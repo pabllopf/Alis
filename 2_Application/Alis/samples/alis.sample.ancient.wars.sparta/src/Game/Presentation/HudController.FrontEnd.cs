@@ -1122,14 +1122,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawScreenTitle(ui, w, Loc.T("options.title"), 1.3f);
             ui.Text(UiTheme.FitText(Loc.T("menu.profile_prefix", _game.Profile.ProfileName), 320f, 0.82f), w - 44f, 10f, UiTheme.Dim, 0.82f, UiTextAlign.Right, false);
 
-            string[] tabs = { Loc.T("options.video"), Loc.T("options.audio"), Loc.T("options.game"), Loc.T("options.network"), Loc.T("options.controls") };
-            string[] tabIcons = { "options", "audio", "soldier", "network", "keys" };
-            int[] tabOrder = _game.OptionsOpenedFromGame ? new[] { 0, 1, 2, 4 } : new[] { 0, 1, 2, 3, 4 };
-            float tabStep = tabOrder.Length == 4 ? 290f : 230f;
+            string[] tabs = { Loc.T("options.video"), Loc.T("options.audio"), Loc.T("options.game"), Loc.T("options.network"), Loc.T("options.controls"), Loc.T("options.effects") };
+            string[] tabIcons = { "options", "audio", "soldier", "network", "keys", "speed" };
+            int[] tabOrder = _game.OptionsOpenedFromGame ? new[] { 0, 1, 2, 4, 5 } : new[] { 0, 1, 2, 3, 4, 5 };
+            float tabWidth = tabOrder.Length >= 6 ? 180f : 224f;
+            float tabStep = tabOrder.Length >= 6 ? 188f : 230f;
             for (int i = 0; i < tabOrder.Length; i++)
             {
                 int tab = tabOrder[i];
-                MenuButton(ui, 68f + i * tabStep, 62f, 224f, 34f, tabs[tab], () => _game.SetOptionsTab(tab), tabIcons[tab], _game.OptionsTab == tab, true, tabs[tab], 0.95f);
+                MenuButton(ui, 68f + i * tabStep, 62f, tabWidth, 34f, tabs[tab], () => _game.SetOptionsTab(tab), tabIcons[tab], _game.OptionsTab == tab, true, tabs[tab], 0.95f);
             }
 
             UiTheme.DrawPanel(ui, 56f, 104f, 1168f, 466f, true);
@@ -1156,8 +1157,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     }
 
                     break;
-                default:
+                case 4:
                     DrawControlsTab(ui);
+                    break;
+                default:
+                    DrawEffectsTab(ui);
                     break;
             }
 
@@ -1278,6 +1282,108 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             y += 38f;
             DrawToggleRow(ui, x, y, width, Loc.T("options.particles"), _game.Profile.ParticlesEnabled, _game.ToggleParticlesEnabled);
             DrawOptionNote(ui, x, 462f, width, Loc.T("options.video_note"), 4);
+        }
+
+        private void DrawEffectsTab(UiBatch ui)
+        {
+            PlayerProfile profile = _game.Profile;
+            DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.particles"), "speed");
+            float x = 94f;
+            float width = 512f;
+            float y = 150f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.particles"), profile.ParticlesEnabled, _game.ToggleParticlesEnabled);
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.particle_density"),
+                profile.ParticleDensity.ToString("0.00") + "x", () => _game.AdjustParticleDensity(-0.05f),
+                () => _game.AdjustParticleDensity(0.05f),
+                GraphicsOptions.SliderFraction(profile.ParticleDensity, GraphicsOptions.ParticleDensityMin, GraphicsOptions.ParticleDensityMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.particle_size"),
+                profile.ParticleSize.ToString("0.00") + "x", () => _game.AdjustParticleSize(-0.05f),
+                () => _game.AdjustParticleSize(0.05f),
+                GraphicsOptions.SliderFraction(profile.ParticleSize, GraphicsOptions.ParticleSizeMin, GraphicsOptions.ParticleSizeMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.particle_lifetime"),
+                profile.ParticleLifetime.ToString("0.00") + "x", () => _game.AdjustParticleLifetime(-0.05f),
+                () => _game.AdjustParticleLifetime(0.05f),
+                GraphicsOptions.SliderFraction(profile.ParticleLifetime, GraphicsOptions.ParticleLifetimeMin, GraphicsOptions.ParticleLifetimeMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.particle_speed"),
+                profile.ParticleSpeed.ToString("0.00") + "x", () => _game.AdjustParticleSpeed(-0.05f),
+                () => _game.AdjustParticleSpeed(0.05f),
+                GraphicsOptions.SliderFraction(profile.ParticleSpeed, GraphicsOptions.ParticleSpeedMin, GraphicsOptions.ParticleSpeedMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.particle_opacity"),
+                profile.ParticleOpacity.ToString("0.00") + "x", () => _game.AdjustParticleOpacity(-0.05f),
+                () => _game.AdjustParticleOpacity(0.05f),
+                GraphicsOptions.SliderFraction(profile.ParticleOpacity, GraphicsOptions.ParticleOpacityMin, GraphicsOptions.ParticleOpacityMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.particle_budget"),
+                profile.ParticleBudget.ToString(), () => _game.AdjustParticleBudget(-GraphicsOptions.ParticleBudgetStep),
+                () => _game.AdjustParticleBudget(GraphicsOptions.ParticleBudgetStep),
+                GraphicsOptions.SliderFraction(profile.ParticleBudget, GraphicsOptions.ParticleBudgetMin, GraphicsOptions.ParticleBudgetMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.particle_wind"),
+                profile.ParticleWind.ToString("0.00") + "x", () => _game.AdjustParticleWind(-0.05f),
+                () => _game.AdjustParticleWind(0.05f),
+                GraphicsOptions.SliderFraction(profile.ParticleWind, GraphicsOptions.ParticleWindMin, GraphicsOptions.ParticleWindMax));
+            y += 35f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.footprints"), profile.Footprints, _game.ToggleFootprints);
+            DrawOptionNote(ui, x, 468f, width, Loc.T("options.particles_note"), 3);
+
+            DrawOptionCard(ui, 646f, 116f, 562f, 442f, Loc.T("options.section.shadows_lights"), "options");
+            x = 668f;
+            width = 518f;
+            y = 150f;
+            DrawCycleRow(ui, x, y, width, Loc.T("options.shadows"), QualityLabel(profile.ShadowsQuality),
+                _game.CycleShadowsQuality, Loc.T("options.shadows"));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.shadow_opacity"),
+                profile.ShadowOpacity.ToString("0.00") + "x", () => _game.AdjustShadowOpacity(-0.05f),
+                () => _game.AdjustShadowOpacity(0.05f),
+                GraphicsOptions.SliderFraction(profile.ShadowOpacity, GraphicsOptions.ShadowOpacityMin, GraphicsOptions.ShadowOpacityMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.shadow_softness"),
+                profile.ShadowSoftness.ToString("0.00") + "x", () => _game.AdjustShadowSoftness(-0.05f),
+                () => _game.AdjustShadowSoftness(0.05f),
+                GraphicsOptions.SliderFraction(profile.ShadowSoftness, GraphicsOptions.ShadowSoftnessMin, GraphicsOptions.ShadowSoftnessMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.shadow_size"),
+                profile.ShadowSize.ToString("0.00") + "x", () => _game.AdjustShadowSize(-0.05f),
+                () => _game.AdjustShadowSize(0.05f),
+                GraphicsOptions.SliderFraction(profile.ShadowSize, GraphicsOptions.ShadowSizeMin, GraphicsOptions.ShadowSizeMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.shadow_offset_x"),
+                profile.ShadowOffsetX.ToString("0.00"), () => _game.AdjustShadowOffsetX(-0.05f),
+                () => _game.AdjustShadowOffsetX(0.05f),
+                GraphicsOptions.SliderFraction(profile.ShadowOffsetX, GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.shadow_offset_y"),
+                profile.ShadowOffsetY.ToString("0.00"), () => _game.AdjustShadowOffsetY(-0.05f),
+                () => _game.AdjustShadowOffsetY(0.05f),
+                GraphicsOptions.SliderFraction(profile.ShadowOffsetY, GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax));
+            y += 35f;
+            DrawToggleRow(ui, x, y, width, Loc.T("options.lights"), profile.DynamicLights, _game.ToggleDynamicLights);
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.light_intensity"),
+                profile.LightIntensity.ToString("0.00") + "x", () => _game.AdjustLightIntensity(-0.05f),
+                () => _game.AdjustLightIntensity(0.05f),
+                GraphicsOptions.SliderFraction(profile.LightIntensity, GraphicsOptions.LightIntensityMin, GraphicsOptions.LightIntensityMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.light_radius"),
+                profile.LightRadius.ToString("0.00") + "x", () => _game.AdjustLightRadius(-0.05f),
+                () => _game.AdjustLightRadius(0.05f),
+                GraphicsOptions.SliderFraction(profile.LightRadius, GraphicsOptions.LightRadiusMin, GraphicsOptions.LightRadiusMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.light_flicker"),
+                profile.LightFlicker.ToString("0.00") + "x", () => _game.AdjustLightFlicker(-0.05f),
+                () => _game.AdjustLightFlicker(0.05f),
+                GraphicsOptions.SliderFraction(profile.LightFlicker, GraphicsOptions.LightFlickerMin, GraphicsOptions.LightFlickerMax));
+            y += 35f;
+            DrawCompactSliderRow(ui, x, y, width, Loc.T("options.night_darkness"),
+                profile.NightDarkness.ToString("0.00") + "x", () => _game.AdjustNightDarkness(-0.05f),
+                () => _game.AdjustNightDarkness(0.05f),
+                GraphicsOptions.SliderFraction(profile.NightDarkness, GraphicsOptions.NightDarknessMin, GraphicsOptions.NightDarknessMax));
         }
 
         private void DrawGameTab(UiBatch ui)

@@ -20,6 +20,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     /// </summary>
     public sealed class ParticleEffects
     {
+        /// <summary>Default maximum profile-configurable particle budget.</summary>
+        public const int DefaultParticleBudget = 1800;
+
         private readonly ParticleSystem _system;
 
         private readonly ParticleEmitter _footDust;
@@ -45,11 +48,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         private float _windY;
 
         /// <summary>Creates the particle effects helper.</summary>
-        /// <param name="capacity">Maximum live particles.</param>
+        /// <param name="capacity">Maximum live particles (profile budgets are capped by this capacity).</param>
         /// <param name="seed">Deterministic particle RNG seed.</param>
-        public ParticleEffects(int capacity = 1800, uint seed = 0x51A7C0DEu)
+        public ParticleEffects(int capacity = 5000, uint seed = 0x51A7C0DEu)
         {
             _system = new ParticleSystem(capacity, seed);
+            _system.ActiveLimit = Math.Min(DefaultParticleBudget, capacity);
 
             _footDust = new ParticleEmitter
             {
@@ -404,6 +408,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
         /// <summary>Underlying particle simulation (diagnostics and tests).</summary>
         public ParticleSystem System => _system;
+
+        /// <summary>
+        ///     Applies the live particle style: emission density, size/lifetime/speed scales, opacity
+        ///     and active budget. Values are clamped and affect future emissions without clearing
+        ///     particles already alive.
+        /// </summary>
+        /// <param name="density">Emission multiplier in [0, 4] (1 = authored counts).</param>
+        /// <param name="size">Diameter multiplier in [0.1, 4] (1 = authored sizes).</param>
+        /// <param name="lifetime">Lifetime multiplier in [0.1, 4] (1 = authored lifetimes).</param>
+        /// <param name="speed">Initial speed multiplier in [0.1, 4] (1 = authored speeds).</param>
+        /// <param name="opacity">Alpha multiplier in [0.05, 2] (1 = authored alpha).</param>
+        /// <param name="budget">Active particle budget in [1, capacity].</param>
+        public void SetStyle(float density, float size, float lifetime, float speed, float opacity, int budget)
+        {
+            _system.Density = Math.Clamp(density, 0f, 4f);
+            _system.SizeScale = Math.Clamp(size, 0.1f, 4f);
+            _system.LifeScale = Math.Clamp(lifetime, 0.1f, 4f);
+            _system.SpeedScale = Math.Clamp(speed, 0.1f, 4f);
+            _system.OpacityScale = Math.Clamp(opacity, 0.05f, 2f);
+            _system.ActiveLimit = Math.Clamp(budget, 1, _system.Capacity);
+        }
 
         /// <summary>Sets the map height and clears live particles for a new battle.</summary>
         /// <param name="mapHeight">Map height in tiles.</param>

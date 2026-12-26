@@ -2307,7 +2307,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             {
                 _views.ParticlesEnabled = Profile.ParticlesEnabled;
                 _views.FootprintsEnabled = Profile.Footprints;
+                _views.ParticleDensity = Profile.ParticleDensity;
+                _views.ParticleSize = Profile.ParticleSize;
+                _views.ParticleLifetime = Profile.ParticleLifetime;
+                _views.ParticleSpeed = Profile.ParticleSpeed;
+                _views.ParticleOpacity = Profile.ParticleOpacity;
+                _views.ParticleBudget = Profile.ParticleBudget;
+                _views.ParticleWind = Profile.ParticleWind;
                 _views.ShadowsQuality = Profile.ShadowsQuality;
+                _views.ShadowOpacity = Profile.ShadowOpacity;
+                _views.ShadowSoftness = Profile.ShadowSoftness;
+                _views.ShadowSize = Profile.ShadowSize;
+                _views.ShadowOffsetX = Profile.ShadowOffsetX;
+                _views.ShadowOffsetY = Profile.ShadowOffsetY;
                 _views.WaterReflections = Profile.WaterReflections;
                 _views.WaterRefraction = Profile.WaterRefraction;
                 if (reloadTextures)
@@ -2425,7 +2437,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                     OptionsTab = 0;
                     if (int.TryParse(Environment.GetEnvironmentVariable("ALIS_RTS_OPTIONS_TAB"), out int requestedTab))
                     {
-                        OptionsTab = ((requestedTab % 5) + 5) % 5;
+                        OptionsTab = ((requestedTab % 6) + 6) % 6;
                     }
 
                     break;
@@ -7197,10 +7209,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         }
 
         /// <summary>Selects an options tab.</summary>
-        /// <param name="tab">0 Video, 1 Audio, 2 Game, 3 Network, 4 Controls.</param>
+        /// <param name="tab">0 Video, 1 Audio, 2 Game, 3 Network, 4 Controls, 5 Effects.</param>
         public void SetOptionsTab(int tab)
         {
-            int next = ((tab % 5) + 5) % 5;
+            int next = ((tab % 6) + 6) % 6;
             bool changed = next != OptionsTab;
             OptionsTab = next;
             FrontEndStatus = string.Empty;
@@ -7572,6 +7584,179 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
+        private void CommitEffectOption(bool changed)
+        {
+            if (!changed)
+            {
+                return;
+            }
+
+            MarkCustomQuality();
+            Persistence.ProfileStore.Save(Profile);
+            ApplyGraphicsProfile(false);
+            _audio?.PlayUi("ui.slider", 0.7f);
+        }
+
+        /// <summary>Adjusts particle emission density in [0.25, 2] and applies it live.</summary>
+        /// <param name="delta">Density delta (normally 0.05).</param>
+        public void AdjustParticleDensity(float delta)
+        {
+            float before = Profile.ParticleDensity;
+            Profile.ParticleDensity = Math.Clamp(Profile.ParticleDensity + delta,
+                GraphicsOptions.ParticleDensityMin, GraphicsOptions.ParticleDensityMax);
+            CommitEffectOption(Math.Abs(before - Profile.ParticleDensity) > 0.0001f);
+        }
+
+        /// <summary>Adjusts particle size in [0.5, 2] and applies it live.</summary>
+        /// <param name="delta">Size delta (normally 0.05).</param>
+        public void AdjustParticleSize(float delta)
+        {
+            float before = Profile.ParticleSize;
+            Profile.ParticleSize = Math.Clamp(Profile.ParticleSize + delta,
+                GraphicsOptions.ParticleSizeMin, GraphicsOptions.ParticleSizeMax);
+            CommitEffectOption(Math.Abs(before - Profile.ParticleSize) > 0.0001f);
+        }
+
+        /// <summary>Adjusts particle lifetime in [0.5, 2] and applies it live.</summary>
+        /// <param name="delta">Lifetime delta (normally 0.05).</param>
+        public void AdjustParticleLifetime(float delta)
+        {
+            float before = Profile.ParticleLifetime;
+            Profile.ParticleLifetime = Math.Clamp(Profile.ParticleLifetime + delta,
+                GraphicsOptions.ParticleLifetimeMin, GraphicsOptions.ParticleLifetimeMax);
+            CommitEffectOption(Math.Abs(before - Profile.ParticleLifetime) > 0.0001f);
+        }
+
+        /// <summary>Adjusts particle speed in [0.5, 2] and applies it live.</summary>
+        /// <param name="delta">Speed delta (normally 0.05).</param>
+        public void AdjustParticleSpeed(float delta)
+        {
+            float before = Profile.ParticleSpeed;
+            Profile.ParticleSpeed = Math.Clamp(Profile.ParticleSpeed + delta,
+                GraphicsOptions.ParticleSpeedMin, GraphicsOptions.ParticleSpeedMax);
+            CommitEffectOption(Math.Abs(before - Profile.ParticleSpeed) > 0.0001f);
+        }
+
+        /// <summary>Adjusts particle opacity in [0.2, 1.5] and applies it live.</summary>
+        /// <param name="delta">Opacity delta (normally 0.05).</param>
+        public void AdjustParticleOpacity(float delta)
+        {
+            float before = Profile.ParticleOpacity;
+            Profile.ParticleOpacity = Math.Clamp(Profile.ParticleOpacity + delta,
+                GraphicsOptions.ParticleOpacityMin, GraphicsOptions.ParticleOpacityMax);
+            CommitEffectOption(Math.Abs(before - Profile.ParticleOpacity) > 0.0001f);
+        }
+
+        /// <summary>Adjusts the active particle budget in [200, 5000] and applies it live.</summary>
+        /// <param name="delta">Budget delta (normally 100).</param>
+        public void AdjustParticleBudget(int delta)
+        {
+            int before = Profile.ParticleBudget;
+            Profile.ParticleBudget = Math.Clamp(Profile.ParticleBudget + delta,
+                GraphicsOptions.ParticleBudgetMin, GraphicsOptions.ParticleBudgetMax);
+            CommitEffectOption(before != Profile.ParticleBudget);
+        }
+
+        /// <summary>Adjusts wind influence on smoke, embers and leaves in [0, 2] and applies it live.</summary>
+        /// <param name="delta">Wind delta (normally 0.05).</param>
+        public void AdjustParticleWind(float delta)
+        {
+            float before = Profile.ParticleWind;
+            Profile.ParticleWind = Math.Clamp(Profile.ParticleWind + delta,
+                GraphicsOptions.ParticleWindMin, GraphicsOptions.ParticleWindMax);
+            CommitEffectOption(Math.Abs(before - Profile.ParticleWind) > 0.0001f);
+        }
+
+        /// <summary>Adjusts ground shadow opacity in [0.2, 2] and applies it live.</summary>
+        /// <param name="delta">Opacity multiplier delta (normally 0.05).</param>
+        public void AdjustShadowOpacity(float delta)
+        {
+            float before = Profile.ShadowOpacity;
+            Profile.ShadowOpacity = Math.Clamp(Profile.ShadowOpacity + delta,
+                GraphicsOptions.ShadowOpacityMin, GraphicsOptions.ShadowOpacityMax);
+            CommitEffectOption(Math.Abs(before - Profile.ShadowOpacity) > 0.0001f);
+        }
+
+        /// <summary>Adjusts ground shadow softness in [0.25, 2] and applies it live.</summary>
+        /// <param name="delta">Softness multiplier delta (normally 0.05).</param>
+        public void AdjustShadowSoftness(float delta)
+        {
+            float before = Profile.ShadowSoftness;
+            Profile.ShadowSoftness = Math.Clamp(Profile.ShadowSoftness + delta,
+                GraphicsOptions.ShadowSoftnessMin, GraphicsOptions.ShadowSoftnessMax);
+            CommitEffectOption(Math.Abs(before - Profile.ShadowSoftness) > 0.0001f);
+        }
+
+        /// <summary>Adjusts ground shadow size in [0.5, 2] and applies it live.</summary>
+        /// <param name="delta">Size multiplier delta (normally 0.05).</param>
+        public void AdjustShadowSize(float delta)
+        {
+            float before = Profile.ShadowSize;
+            Profile.ShadowSize = Math.Clamp(Profile.ShadowSize + delta,
+                GraphicsOptions.ShadowSizeMin, GraphicsOptions.ShadowSizeMax);
+            CommitEffectOption(Math.Abs(before - Profile.ShadowSize) > 0.0001f);
+        }
+
+        /// <summary>Adjusts the horizontal sun/shadow offset in [-1, 1] and applies it live.</summary>
+        /// <param name="delta">Offset delta (normally 0.05).</param>
+        public void AdjustShadowOffsetX(float delta)
+        {
+            float before = Profile.ShadowOffsetX;
+            Profile.ShadowOffsetX = Math.Clamp(Profile.ShadowOffsetX + delta,
+                GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax);
+            CommitEffectOption(Math.Abs(before - Profile.ShadowOffsetX) > 0.0001f);
+        }
+
+        /// <summary>Adjusts the vertical sun/shadow offset in [-1, 1] and applies it live.</summary>
+        /// <param name="delta">Offset delta (normally 0.05).</param>
+        public void AdjustShadowOffsetY(float delta)
+        {
+            float before = Profile.ShadowOffsetY;
+            Profile.ShadowOffsetY = Math.Clamp(Profile.ShadowOffsetY + delta,
+                GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax);
+            CommitEffectOption(Math.Abs(before - Profile.ShadowOffsetY) > 0.0001f);
+        }
+
+        /// <summary>Adjusts dynamic light intensity in [0.25, 2.5] and applies it live.</summary>
+        /// <param name="delta">Intensity delta (normally 0.05 or 0.1).</param>
+        public void AdjustLightIntensity(float delta)
+        {
+            float before = Profile.LightIntensity;
+            Profile.LightIntensity = Math.Clamp(Profile.LightIntensity + delta,
+                GraphicsOptions.LightIntensityMin, GraphicsOptions.LightIntensityMax);
+            CommitEffectOption(Math.Abs(before - Profile.LightIntensity) > 0.0001f);
+        }
+
+        /// <summary>Adjusts dynamic light radius in [0.5, 2] and applies it live.</summary>
+        /// <param name="delta">Radius delta (normally 0.05).</param>
+        public void AdjustLightRadius(float delta)
+        {
+            float before = Profile.LightRadius;
+            Profile.LightRadius = Math.Clamp(Profile.LightRadius + delta,
+                GraphicsOptions.LightRadiusMin, GraphicsOptions.LightRadiusMax);
+            CommitEffectOption(Math.Abs(before - Profile.LightRadius) > 0.0001f);
+        }
+
+        /// <summary>Adjusts dynamic light flicker amplitude in [0, 2] and applies it live.</summary>
+        /// <param name="delta">Flicker delta (normally 0.05 or 0.1).</param>
+        public void AdjustLightFlicker(float delta)
+        {
+            float before = Profile.LightFlicker;
+            Profile.LightFlicker = Math.Clamp(Profile.LightFlicker + delta,
+                GraphicsOptions.LightFlickerMin, GraphicsOptions.LightFlickerMax);
+            CommitEffectOption(Math.Abs(before - Profile.LightFlicker) > 0.0001f);
+        }
+
+        /// <summary>Adjusts night tint and night-light darkness in [0, 2] and applies it live.</summary>
+        /// <param name="delta">Darkness delta (normally 0.05 or 0.1).</param>
+        public void AdjustNightDarkness(float delta)
+        {
+            float before = Profile.NightDarkness;
+            Profile.NightDarkness = Math.Clamp(Profile.NightDarkness + delta,
+                GraphicsOptions.NightDarknessMin, GraphicsOptions.NightDarknessMax);
+            CommitEffectOption(Math.Abs(before - Profile.NightDarkness) > 0.0001f);
+        }
+
         /// <summary>Cycles the LAN adapter selection.</summary>
         public void CycleNetworkAdapter()
         {
@@ -7688,6 +7873,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Profile.DynamicLights = true;
             Profile.Footprints = true;
             Profile.ParticlesEnabled = true;
+            Profile.ParticleDensity = 1f;
+            Profile.ParticleSize = 1f;
+            Profile.ParticleLifetime = 1f;
+            Profile.ParticleSpeed = 1f;
+            Profile.ParticleOpacity = 1f;
+            Profile.ParticleBudget = GraphicsOptions.DefaultParticleBudget;
+            Profile.ParticleWind = 1f;
+            Profile.ShadowOpacity = 1f;
+            Profile.ShadowSoftness = 1f;
+            Profile.ShadowSize = 1f;
+            Profile.ShadowOffsetX = 0f;
+            Profile.ShadowOffsetY = 0f;
+            Profile.LightIntensity = 1f;
+            Profile.LightRadius = 1f;
+            Profile.LightFlicker = 1f;
+            Profile.NightDarkness = 1f;
             Profile.TerrainTextureQuality = "high";
             Profile.ObjectTextureQuality = "high";
             Profile.ActorTextureQuality = "high";

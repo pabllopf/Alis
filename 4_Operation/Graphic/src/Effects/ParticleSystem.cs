@@ -188,6 +188,12 @@ namespace Alis.Core.Graphic.Effects
         private readonly uint initialState;
         private uint state;
 
+        private float density = 1f;
+        private float sizeScale = 1f;
+        private float lifeScale = 1f;
+        private float speedScale = 1f;
+        private float opacityScale = 1f;
+
         /// <summary>Creates a particle system with a fixed capacity and deterministic seed.</summary>
         /// <param name="capacity">Maximum number of live particles.</param>
         /// <param name="seed">Non-zero xorshift seed; zero is replaced by the default seed.</param>
@@ -199,6 +205,7 @@ namespace Alis.Core.Graphic.Effects
             }
 
             Capacity = capacity;
+            ActiveLimit = capacity;
             Seed = seed == 0u ? 0x9E3779B9u : seed;
             initialState = Seed;
             state = Seed;
@@ -207,6 +214,51 @@ namespace Alis.Core.Graphic.Effects
 
         /// <summary>Maximum number of live particles.</summary>
         public int Capacity { get; }
+
+        /// <summary>
+        ///     Active particle budget in [0, Capacity]. Values are capped by <see cref="Capacity" />;
+        ///     zero stops emission without clearing particles already alive.
+        /// </summary>
+        public int ActiveLimit { get; set; }
+
+        /// <summary>
+        ///     Emission multiplier applied to <see cref="ParticleEmitter.Count" />. A value of 1 keeps
+        ///     the deterministic stream unchanged; fractional values round stochastically with the
+        ///     local RNG so long-run counts follow the requested density.
+        /// </summary>
+        public float Density
+        {
+            get => density;
+            set => density = NormalizeNonNegative(value, 1f);
+        }
+
+        /// <summary>Diameter multiplier applied to every spawned particle (1 = authored size).</summary>
+        public float SizeScale
+        {
+            get => sizeScale;
+            set => sizeScale = NormalizeNonNegative(value, 1f);
+        }
+
+        /// <summary>Lifetime multiplier applied to every spawned particle (1 = authored lifetime).</summary>
+        public float LifeScale
+        {
+            get => lifeScale;
+            set => lifeScale = NormalizeNonNegative(value, 1f);
+        }
+
+        /// <summary>Initial velocity multiplier applied to every spawned particle (1 = authored speed).</summary>
+        public float SpeedScale
+        {
+            get => speedScale;
+            set => speedScale = NormalizeNonNegative(value, 1f);
+        }
+
+        /// <summary>Alpha multiplier applied to start and end particle colors (1 = authored opacity).</summary>
+        public float OpacityScale
+        {
+            get => opacityScale;
+            set => opacityScale = NormalizeNonNegative(value, 1f);
+        }
 
         /// <summary>Normalized seed used by the RNG.</summary>
         public uint Seed { get; }
@@ -233,16 +285,41 @@ namespace Alis.Core.Graphic.Effects
                 throw new ArgumentNullException(nameof(emitter));
             }
 
-            int requested = Math.Max(0, emitter.Count);
-            if (requested == 0)
+            int sourceCount = Math.Max(0, emitter.Count);
+            if (sourceCount == 0)
             {
                 return false;
+            }
+
+            int requested;
+            if (density <= 0f)
+            {
+                requested = 0;
+            }
+            else if (density == 1f)
+            {
+                requested = sourceCount;
+            }
+            else
+            {
+                requested = (int) (sourceCount * density + NextFloat());
+            }
+
+            if (requested <= 0)
+            {
+                return false;
+            }
+
+            int limit = Capacity;
+            if (ActiveLimit >= 0 && ActiveLimit < limit)
+            {
+                limit = ActiveLimit;
             }
 
             bool emitted = false;
             for (int i = 0; i < requested; i++)
             {
-                if (particles.Count >= Capacity)
+                if (particles.Count >= limit)
                 {
                     DroppedCount += requested - i;
                     break;
@@ -260,7 +337,7 @@ namespace Alis.Core.Graphic.Effects
                 }
 
                 float angle = angleDegrees * (CustomMathF.Pi / 180f);
-                float speed = Range(emitter.SpeedMin, emitter.SpeedMax);
+                float speed = Range(emitter.SpeedMin, emitter.SpeedMax) * speedScale;
                 Vector2F velocity = new Vector2F(CustomMathF.Cos(angle) * speed, CustomMathF.Sin(angle) * speed);
 
                 float spawnRadius = CustomMathF.Max(0f, emitter.SpawnRadius);
@@ -272,7 +349,7 @@ namespace Alis.Core.Graphic.Effects
                     position += new Vector2F(CustomMathF.Cos(spawnAngle) * radius, CustomMathF.Sin(spawnAngle) * radius);
                 }
 
-                float life = CustomMathF.Max(0.0001f, Range(emitter.LifeMin, emitter.LifeMax));
+                float life = CustomMathF.Max(0.0001f, Range(emitter.LifeMin, emitter.LifeMax) * lifeScale);
                 Particle particle = new Particle
                 {
                     Position = position,
@@ -281,13 +358,13 @@ namespace Alis.Core.Graphic.Effects
                     Drag = CustomMathF.Max(0f, emitter.Drag),
                     Rotation = Range(emitter.RotationMin, emitter.RotationMax),
                     AngularVelocity = Range(emitter.AngularVelocityMin, emitter.AngularVelocityMax),
-                    SizeStart = CustomMathF.Max(0f, Range(emitter.SizeStartMin, emitter.SizeStartMax)),
-                    SizeEnd = CustomMathF.Max(0f, Range(emitter.SizeEndMin, emitter.SizeEndMax)),
+                    SizeStart = CustomMathF.Max(0f, Range(emitter.SizeStartMin, emitter.SizeStartMax) * sizeScale),
+                    SizeEnd = CustomMathF.Max(0f, Range(emitter.SizeEndMin, emitter.SizeEndMax) * sizeScale),
                     Stretch = CustomMathF.Max(0.05f, emitter.Stretch),
                     Life = life,
                     MaxLife = life,
-                    StartColor = emitter.StartColor,
-                    EndColor = emitter.EndColor,
+                    StartColor = ScaleAlpha(emitter.StartColor, opacityScale),
+                    EndColor = ScaleAlpha(emitter.EndColor, opacityScale),
                     Shape = emitter.Shape,
                     Seed = NextFloat(),
                     Depth = emitter.Depth
@@ -340,6 +417,27 @@ namespace Alis.Core.Graphic.Effects
         private bool IsFinite(float dt)
         {
             return !float.IsNaN(dt) && !float.IsInfinity(dt);
+        }
+
+        private static float NormalizeNonNegative(float value, float fallback)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value) || value < 0f)
+            {
+                return fallback;
+            }
+
+            return value;
+        }
+
+        private static Color ScaleAlpha(Color color, float scale)
+        {
+            if (scale == 1f)
+            {
+                return color;
+            }
+
+            int alpha = (int) CustomMathF.Clamp(color.A * scale, 0f, 255f);
+            return new Color(color.R, color.G, color.B, alpha);
         }
 
         /// <summary>Removes every particle and resets the RNG stream to the initial seed.</summary>
