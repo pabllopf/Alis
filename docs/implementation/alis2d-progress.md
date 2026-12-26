@@ -219,3 +219,26 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
   `MultiProfileAndOptionsTests` 1, `WorldEffectsTests` 1); suite del sample **568/568** en
   `Debug`/`Release` × `net8.0`/`net10.0`; `WorldEffectsTests` 10/10; Release `netstandard2.0` de
   `Alis.Core.Graphic` correcta; captura de la pestaña Efectos revisada. Commit: `1dc0fee1a`.
+
+
+## Integración de módulos Alis en el runtime del Engine (26/12/2026)
+
+- **Runtime (`SceneRuntime`)**: expone directamente los módulos reales que ya consume:
+  `PhysicsWorld` (`Alis.Core.Physic.WorldPhysic`), `EcsWorld` (`Alis.Core.Ecs.Scene`),
+  `AudioEngine` (`Alis.Core.Audio.AudioEngine`) y el backend/dispositivo de
+  `Alis.Core.Graphic`; integra `SceneVfxSystem` (partículas sobre
+  `Alis.Core.Graphic.Effects.ParticleSystem`) en `Step`/`Dispose`; `ModuleStatus()` devuelve
+  `EngineModuleSnapshot` con contadores vivos y `Describe()`/`VerifyModulesPresent()`.
+- **Física sobre Alis.Core.Physic:** `ScenePhysicsWorld` añade `RayCast` (delegado nativo del
+  mundo), `QueryAabb` y `QueryPoint` en unidades de escena, con filtro de objeto ignorado y
+  excluyendo los límites del mundo.
+- **ECS sobre Alis.Core.Ecs:** `SceneEcsRuntime` sincroniza transforms/velocidades/renderables y
+  consulta renderables mediante `Query<With<SceneEcsRenderableTag>>`; el runtime mantiene las
+  consultas de gameplay/culling/cámara sobre el `Scene` del módulo.
+- **Gráficos y audio:** `SceneGlRenderer` usa `IGraphicsDevice`/`GraphicsRuntime`; `SceneAudioSystem`
+  usa `AudioEngine`/`AudioMixer`/`AudioLibrary`; la UI del Engine (GameWindow) muestra el snapshot
+  combinado de módulos y la consola añade `modules` (localizado en 6 idiomas) usando
+  `EditorState.RuntimeModules`; el modo Play registra `MODULE_RUNTIME_READY` con el resumen.
+- **Pruebas:** `EngineModuleIntegrationTests` (3) en `Alis.Test` y `EngineModuleUsageTests` (2) en
+  `Engine.Test`; `Alis.Test` **1117** (+4 omitidos) y `Engine.Test` **310**; Release
+  `netstandard2.0` de `Alis` correcta. Commit: `a4febcf2a`.
