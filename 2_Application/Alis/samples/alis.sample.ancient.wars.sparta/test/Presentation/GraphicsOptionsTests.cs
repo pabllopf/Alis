@@ -36,6 +36,85 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(textures, profile.ActorTextureQuality);
         }
 
+        /// <summary>Effect style ranges clamp, presets configure particles/shadows/lights and sliders map fractions.</summary>
+        [Fact]
+        public void ShouldNormalizeAndPresetParticleShadowAndLightOptions()
+        {
+            PlayerProfile defaults = new PlayerProfile();
+            Assert.Equal(1f, defaults.ParticleDensity, 3);
+            Assert.Equal(1f, defaults.ParticleSize, 3);
+            Assert.Equal(1f, defaults.ParticleLifetime, 3);
+            Assert.Equal(1f, defaults.ParticleSpeed, 3);
+            Assert.Equal(1f, defaults.ParticleOpacity, 3);
+            Assert.Equal(1800, defaults.ParticleBudget);
+            Assert.Equal(1f, defaults.ParticleWind, 3);
+            Assert.Equal(1f, defaults.ShadowOpacity, 3);
+            Assert.Equal(1f, defaults.ShadowSoftness, 3);
+            Assert.Equal(1f, defaults.ShadowSize, 3);
+            Assert.Equal(0f, defaults.ShadowOffsetX, 3);
+            Assert.Equal(0f, defaults.ShadowOffsetY, 3);
+            Assert.Equal(1f, defaults.LightIntensity, 3);
+            Assert.Equal(1f, defaults.LightRadius, 3);
+            Assert.Equal(1f, defaults.LightFlicker, 3);
+            Assert.Equal(1f, defaults.NightDarkness, 3);
+
+            PlayerProfile low = new PlayerProfile();
+            GraphicsOptions.ApplyQualityPreset(low, "low");
+            Assert.Equal(0.5f, low.ParticleDensity, 3);
+            Assert.Equal(600, low.ParticleBudget);
+            Assert.Equal(0.8f, low.ShadowOpacity, 3);
+            Assert.Equal(0.7f, low.LightIntensity, 3);
+            Assert.Equal(0.8f, low.NightDarkness, 3);
+
+            PlayerProfile medium = new PlayerProfile();
+            GraphicsOptions.ApplyQualityPreset(medium, "medium");
+            Assert.Equal(0.8f, medium.ParticleDensity, 3);
+            Assert.Equal(1200, medium.ParticleBudget);
+            Assert.Equal(1.2f, medium.ShadowSoftness, 3);
+            Assert.Equal(0.85f, medium.LightIntensity, 3);
+
+            PlayerProfile invalid = new PlayerProfile
+            {
+                ParticleDensity = 99f,
+                ParticleSize = -1f,
+                ParticleLifetime = float.NaN,
+                ParticleSpeed = 0f,
+                ParticleOpacity = 99f,
+                ParticleBudget = 99999,
+                ParticleWind = -5f,
+                ShadowOpacity = 99f,
+                ShadowSoftness = 0f,
+                ShadowSize = 99f,
+                ShadowOffsetX = -99f,
+                ShadowOffsetY = 99f,
+                LightIntensity = 0f,
+                LightRadius = 99f,
+                LightFlicker = -5f,
+                NightDarkness = 99f
+            };
+            GraphicsOptions.NormalizeEffects(invalid);
+            Assert.Equal(GraphicsOptions.ParticleDensityMax, invalid.ParticleDensity, 3);
+            Assert.Equal(GraphicsOptions.ParticleSizeMin, invalid.ParticleSize, 3);
+            Assert.Equal(1f, invalid.ParticleLifetime, 3);
+            Assert.Equal(GraphicsOptions.ParticleSpeedMin, invalid.ParticleSpeed, 3);
+            Assert.Equal(GraphicsOptions.ParticleOpacityMax, invalid.ParticleOpacity, 3);
+            Assert.Equal(GraphicsOptions.ParticleBudgetMax, invalid.ParticleBudget);
+            Assert.Equal(GraphicsOptions.ParticleWindMin, invalid.ParticleWind, 3);
+            Assert.Equal(GraphicsOptions.ShadowOpacityMax, invalid.ShadowOpacity, 3);
+            Assert.Equal(GraphicsOptions.ShadowSoftnessMin, invalid.ShadowSoftness, 3);
+            Assert.Equal(GraphicsOptions.ShadowSizeMax, invalid.ShadowSize, 3);
+            Assert.Equal(GraphicsOptions.ShadowOffsetMin, invalid.ShadowOffsetX, 3);
+            Assert.Equal(GraphicsOptions.ShadowOffsetMax, invalid.ShadowOffsetY, 3);
+            Assert.Equal(GraphicsOptions.LightIntensityMin, invalid.LightIntensity, 3);
+            Assert.Equal(GraphicsOptions.LightRadiusMax, invalid.LightRadius, 3);
+            Assert.Equal(GraphicsOptions.LightFlickerMin, invalid.LightFlicker, 3);
+            Assert.Equal(GraphicsOptions.NightDarknessMax, invalid.NightDarkness, 3);
+            Assert.Equal(1f, GraphicsOptions.SliderFraction(5f, 1f, 3f), 3);
+            Assert.Equal(0.5f, GraphicsOptions.SliderFraction(2f, 1f, 3f), 3);
+            Assert.Equal(1f, GraphicsOptions.SliderFraction(99f, 1f, 3f), 3);
+            Assert.Equal(0f, GraphicsOptions.SliderFraction(float.NaN, 1f, 3f), 3);
+        }
+
         /// <summary>Quality cycling wraps through presets and lands on high from custom.</summary>
         [Fact]
         public void ShouldCycleQualityAndTextureQuality()

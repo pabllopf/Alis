@@ -69,6 +69,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>True to emit procedural particles and weather effects.</summary>
         public bool ParticlesEnabled { get; set; } = true;
 
+        /// <summary>Particle emission density multiplier in [0.25, 2] (1 = authored counts).</summary>
+        public float ParticleDensity { get; set; } = 1f;
+
+        /// <summary>Particle diameter multiplier in [0.5, 2] (1 = authored sizes).</summary>
+        public float ParticleSize { get; set; } = 1f;
+
+        /// <summary>Particle lifetime multiplier in [0.5, 2] (1 = authored durations).</summary>
+        public float ParticleLifetime { get; set; } = 1f;
+
+        /// <summary>Particle initial speed multiplier in [0.5, 2] (1 = authored speeds).</summary>
+        public float ParticleSpeed { get; set; } = 1f;
+
+        /// <summary>Particle opacity multiplier in [0.2, 1.5] (1 = authored colors).</summary>
+        public float ParticleOpacity { get; set; } = 1f;
+
+        /// <summary>Maximum live particles in [200, 5000].</summary>
+        public int ParticleBudget { get; set; } = 1800;
+
+        /// <summary>Wind influence multiplier in [0, 2] applied to smoke, embers and leaves.</summary>
+        public float ParticleWind { get; set; } = 1f;
+
+        /// <summary>Ground shadow opacity multiplier in [0.2, 2] (1 = authored opacity).</summary>
+        public float ShadowOpacity { get; set; } = 1f;
+
+        /// <summary>Ground shadow softness multiplier in [0.25, 2] (1 = authored softness).</summary>
+        public float ShadowSoftness { get; set; } = 1f;
+
+        /// <summary>Ground shadow size multiplier in [0.5, 2] (1 = authored footprint).</summary>
+        public float ShadowSize { get; set; } = 1f;
+
+        /// <summary>Horizontal sun/shadow offset in [-1, 1] (fraction of shadow width).</summary>
+        public float ShadowOffsetX { get; set; }
+
+        /// <summary>Vertical sun/shadow offset in [-1, 1] (fraction of shadow height).</summary>
+        public float ShadowOffsetY { get; set; }
+
+        /// <summary>Dynamic light intensity multiplier in [0.25, 2.5] (1 = authored brightness).</summary>
+        public float LightIntensity { get; set; } = 1f;
+
+        /// <summary>Dynamic light radius multiplier in [0.5, 2] (1 = authored glow size).</summary>
+        public float LightRadius { get; set; } = 1f;
+
+        /// <summary>Dynamic light flicker amplitude in [0, 2] (0 = steady glow).</summary>
+        public float LightFlicker { get; set; } = 1f;
+
+        /// <summary>Night tint and night-light darkness multiplier in [0, 2] (1 = authored night).</summary>
+        public float NightDarkness { get; set; } = 1f;
+
         /// <summary>Terrain texture quality ("low", "medium" or "high").</summary>
         public string TerrainTextureQuality { get; set; } = "high";
 

@@ -782,10 +782,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
             float t = world.Time;
-            float night = NightStrength(t);
+            float nightScale = _game.Profile != null
+                ? Math.Clamp(_game.Profile.NightDarkness, GraphicsOptions.NightDarknessMin, GraphicsOptions.NightDarknessMax)
+                : 1f;
+            float night = NightStrength(t) * nightScale;
             if (night > 0.05f)
             {
-                ui.Rect(0f, 0f, w, h, new Color(18, 26, 58, (int) Math.Clamp(night * 34f, 0f, 34f)));
+                ui.Rect(0f, 0f, w, h, new Color(18, 26, 58, (int) Math.Clamp(night * 34f, 0f, 68f)));
             }
 
             if (_game.Profile != null && !_game.Profile.ParticlesEnabled)
@@ -1246,8 +1249,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             CameraRig camera = _game.Camera;
             int humanId = world.LocalPlayerId;
             float time = world.Time;
-            float pulse = 0.85f + MathF.Sin(time * 7.5f) * 0.12f;
-            float night = NightStrength(time);
+            float intensity = Math.Clamp(_game.Profile.LightIntensity,
+                GraphicsOptions.LightIntensityMin, GraphicsOptions.LightIntensityMax);
+            float radius = Math.Clamp(_game.Profile.LightRadius,
+                GraphicsOptions.LightRadiusMin, GraphicsOptions.LightRadiusMax);
+            float flicker = Math.Clamp(_game.Profile.LightFlicker,
+                GraphicsOptions.LightFlickerMin, GraphicsOptions.LightFlickerMax);
+            float nightScale = Math.Clamp(_game.Profile.NightDarkness,
+                GraphicsOptions.NightDarknessMin, GraphicsOptions.NightDarknessMax);
+            float pulse = 1f + MathF.Sin(time * 7.5f) * 0.12f * flicker;
+            float night = Math.Clamp(NightStrength(time) * nightScale, 0f, 2f);
             foreach (Building building in world.Buildings)
             {
                 if (building.IsDead)
@@ -1276,14 +1287,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                 if (burning)
                 {
-                    float size = baseSize * 1.75f * pulse;
-                    int alpha = (int) Math.Clamp(150f * pulse, 0f, 255f);
+                    float size = baseSize * 1.75f * pulse * radius;
+                    int alpha = (int) Math.Clamp(150f * pulse * intensity, 0f, 255f);
                     ui.Image(glow, center.X - size * 0.5f, center.Y - size * 0.5f, size, size, new Color(255, 142, 62, alpha));
                 }
                 else
                 {
-                    float size = baseSize * 0.78f * (0.75f + night * 0.55f) * pulse;
-                    int alpha = (int) Math.Clamp(62f * night, 0f, 255f);
+                    float size = baseSize * 0.78f * (0.75f + night * 0.55f) * pulse * radius;
+                    int alpha = (int) Math.Clamp(62f * night * pulse * intensity, 0f, 255f);
                     ui.Image(glow, center.X - size * 0.5f, center.Y - size * 0.5f, size, size, new Color(255, 214, 142, alpha));
                 }
             }
@@ -1296,7 +1307,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 Vector2 center = camera.SimToScreen(unit.Pos);
-                float size = camera.PixelsPerTile * 1.55f * pulse;
+                float size = camera.PixelsPerTile * 1.55f * pulse * radius;
                 if (center.X + size < 0f || center.Y + size < 0f ||
                     center.X - size > frame.ViewportWidth || center.Y - size > frame.ViewportHeight)
                 {
@@ -1324,7 +1335,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 ui.Image(glow, center.X - size * 0.5f, center.Y - size * 0.5f, size, size,
-                    new Color(255, 150, 66, (int) Math.Clamp(145f * pulse, 0f, 255f)));
+                    new Color(255, 150, 66, (int) Math.Clamp(145f * pulse * intensity, 0f, 255f)));
             }
         }
 

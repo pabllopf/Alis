@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
+using Alis.Sample.Ancient.Wars.Sparta.Game.Presentation;
 using Xunit;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
@@ -71,6 +72,89 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
                 Assert.Equal(0.75f, loaded.MouseSensitivity, 3);
                 Assert.Equal("Wi-Fi", loaded.NetworkAdapter);
                 Assert.Equal(2302, loaded.NetworkPort);
+            }
+            finally
+            {
+                if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+        /// <summary>Particle, shadow and light customization survives JSON roundtrip and normalizes invalid values.</summary>
+        [Fact]
+        public void ShouldRoundTripAndNormalizeEffectOptions()
+        {
+            string path = TempProfile();
+            try
+            {
+                PlayerProfile saved = new PlayerProfile
+                {
+                    ParticleDensity = 1.75f,
+                    ParticleSize = 1.4f,
+                    ParticleLifetime = 1.3f,
+                    ParticleSpeed = 0.8f,
+                    ParticleOpacity = 1.25f,
+                    ParticleBudget = 3200,
+                    ParticleWind = 1.5f,
+                    ShadowOpacity = 1.6f,
+                    ShadowSoftness = 1.4f,
+                    ShadowSize = 1.3f,
+                    ShadowOffsetX = -0.4f,
+                    ShadowOffsetY = 0.6f,
+                    LightIntensity = 1.8f,
+                    LightRadius = 1.25f,
+                    LightFlicker = 1.5f,
+                    NightDarkness = 1.2f
+                };
+                ProfileStore.Save(saved, path);
+                PlayerProfile loaded = ProfileStore.Load(path);
+                Assert.Equal(1.75f, loaded.ParticleDensity, 3);
+                Assert.Equal(1.4f, loaded.ParticleSize, 3);
+                Assert.Equal(1.3f, loaded.ParticleLifetime, 3);
+                Assert.Equal(0.8f, loaded.ParticleSpeed, 3);
+                Assert.Equal(1.25f, loaded.ParticleOpacity, 3);
+                Assert.Equal(3200, loaded.ParticleBudget);
+                Assert.Equal(1.5f, loaded.ParticleWind, 3);
+                Assert.Equal(1.6f, loaded.ShadowOpacity, 3);
+                Assert.Equal(1.4f, loaded.ShadowSoftness, 3);
+                Assert.Equal(1.3f, loaded.ShadowSize, 3);
+                Assert.Equal(-0.4f, loaded.ShadowOffsetX, 3);
+                Assert.Equal(0.6f, loaded.ShadowOffsetY, 3);
+                Assert.Equal(1.8f, loaded.LightIntensity, 3);
+                Assert.Equal(1.25f, loaded.LightRadius, 3);
+                Assert.Equal(1.5f, loaded.LightFlicker, 3);
+                Assert.Equal(1.2f, loaded.NightDarkness, 3);
+
+                PlayerProfile invalid = new PlayerProfile
+                {
+                    ParticleDensity = 99f,
+                    ParticleSize = 0f,
+                    ParticleBudget = 1,
+                    ParticleWind = 99f,
+                    ShadowOpacity = 0f,
+                    ShadowSoftness = 99f,
+                    ShadowSize = 0f,
+                    ShadowOffsetX = -99f,
+                    ShadowOffsetY = 99f,
+                    LightIntensity = 0f,
+                    LightRadius = 0f,
+                    LightFlicker = 99f,
+                    NightDarkness = 99f
+                };
+                ProfileStore.Save(invalid, path);
+                PlayerProfile normalized = ProfileStore.Load(path);
+                Assert.Equal(GraphicsOptions.ParticleDensityMax, normalized.ParticleDensity, 3);
+                Assert.Equal(GraphicsOptions.ParticleSizeMin, normalized.ParticleSize, 3);
+                Assert.Equal(GraphicsOptions.ParticleBudgetMin, normalized.ParticleBudget);
+                Assert.Equal(GraphicsOptions.ParticleWindMax, normalized.ParticleWind, 3);
+                Assert.Equal(GraphicsOptions.ShadowOpacityMin, normalized.ShadowOpacity, 3);
+                Assert.Equal(GraphicsOptions.ShadowSoftnessMax, normalized.ShadowSoftness, 3);
+                Assert.Equal(GraphicsOptions.ShadowSizeMin, normalized.ShadowSize, 3);
+                Assert.Equal(GraphicsOptions.ShadowOffsetMin, normalized.ShadowOffsetX, 3);
+                Assert.Equal(GraphicsOptions.ShadowOffsetMax, normalized.ShadowOffsetY, 3);
+                Assert.Equal(GraphicsOptions.LightIntensityMin, normalized.LightIntensity, 3);
+                Assert.Equal(GraphicsOptions.LightRadiusMin, normalized.LightRadius, 3);
+                Assert.Equal(GraphicsOptions.LightFlickerMax, normalized.LightFlicker, 3);
+                Assert.Equal(GraphicsOptions.NightDarknessMax, normalized.NightDarkness, 3);
             }
             finally
             {

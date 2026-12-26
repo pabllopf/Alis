@@ -300,7 +300,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
                 Assert.Equal(1, game.OptionsTab);
                 game.SetOptionsTab(1);
                 game.SetOptionsTab(-1);
-                Assert.Equal(4, game.OptionsTab);
+                Assert.Equal(5, game.OptionsTab);
+                game.SetOptionsTab(6);
+                Assert.Equal(0, game.OptionsTab);
 
                 game.AdjustMasterVolume(0.2f);
                 Assert.Equal(1f, game.Profile.MasterVolume, 3);
