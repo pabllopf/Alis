@@ -6,7 +6,7 @@ using Alis.Core.Physic.Dynamics;
 using EcsWorld = Alis.Core.Ecs.Scene;
 using RuntimeAudioEngine = Alis.Core.Audio.AudioEngine;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Composite runtime for play mode: ECS scene, 2D physics, gameplay, animation, audio, camera and culling.

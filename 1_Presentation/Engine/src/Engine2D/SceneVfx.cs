@@ -5,7 +5,7 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Effects;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Emission shape hint for CPU particle effects.</summary>
     public enum SceneVfxShape

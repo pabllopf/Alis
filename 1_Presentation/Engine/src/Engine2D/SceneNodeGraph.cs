@@ -1,8 +1,7 @@
-using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>Kind of visual node in a scene script graph.</summary>
     public enum SceneNodeKind

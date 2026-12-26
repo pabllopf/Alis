@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Logging;
-using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Runtime executor for visual node-script graphs attached to scene objects.

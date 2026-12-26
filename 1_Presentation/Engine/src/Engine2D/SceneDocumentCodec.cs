@@ -5,7 +5,7 @@ using System.Text;
 using Alis.Core.Aspect.Data.Json;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     AOT-safe JSON codec for <see cref="SceneDocument" />.

@@ -7,6 +7,7 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Engine2D;
 using Alis.Core.Aspect.Memory;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Audio;

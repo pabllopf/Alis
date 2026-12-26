@@ -1,7 +1,7 @@
 using System;
 using Alis.Core.Aspect.Math.Vector;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Geometry helpers for 2D scene objects.

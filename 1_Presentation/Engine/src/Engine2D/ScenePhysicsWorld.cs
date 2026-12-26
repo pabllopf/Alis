@@ -7,7 +7,7 @@ using Alis.Core.Physic.Dynamics;
 using Alis.Core.Physic.Dynamics.Contacts;
 using Alis.Core.Physic.Dynamics.Joints;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>First object hit by a scene-space physics ray cast.</summary>
     public readonly struct ScenePhysicsRayHit

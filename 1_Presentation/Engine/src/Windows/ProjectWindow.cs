@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;

@@ -1,9 +1,8 @@
-using System;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
-namespace Alis.Core.Engine2D
+namespace Alis.App.Engine.Engine2D
 {
     /// <summary>
     ///     Runtime camera system that drives the scene camera follow, smoothing, clamping and ECS camera component.

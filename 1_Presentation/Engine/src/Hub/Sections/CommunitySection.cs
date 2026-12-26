@@ -1,5 +1,10 @@
+using Alis.App.Engine.Core;
+using Alis.App.Engine.Hub.Entities;
+using Alis.Core.Aspect.Data.Localization;
+using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Platforms;
+using Alis.Extension.Graphic.Ui;
 // --------------------------------------------------------------------------
 // 
 //                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
@@ -29,13 +34,7 @@ using Alis.Core.Graphic.Platforms;
 // 
 //  --------------------------------------------------------------------------
 
-using Alis.App.Engine.Core;
-using Alis.App.Engine.Hub.Entities;
-using Alis.Core.Aspect.Data.Localization;
-using Alis.Core.Aspect.Math.Vector;
-using Alis.Extension.Graphic.Ui;
-
-namespace Alis.App.Engine.Hub
+namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
     ///     The community section class

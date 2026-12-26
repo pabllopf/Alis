@@ -43,7 +43,6 @@ using Alis.Core.Ecs.Kernel;
 using Alis.Core.Ecs.Systems.Configuration;
 using Alis.Core.Ecs.Systems.Configuration.Graphic;
 using Alis.Core.Ecs.Systems.Configuration.Physic;
-using Alis.Core.Engine2D;
 using Alis.Core.Ecs.Systems.Scope;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.OpenGL;
@@ -121,7 +120,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <summary>
         ///     Provides the last OpenGL error code; replaceable for tests.
         /// </summary>
-        internal Func<int> glErrorProvider = () => Gl.GlGetError();
+        public Func<int> glErrorProvider = () => Gl.GlGetError();
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="GraphicManager" /> class
@@ -173,7 +172,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         ///     OpenGL viewport when it changed. Called once per frame after native events are polled.
         /// </summary>
         /// <returns>True when the metrics changed during this refresh.</returns>
-        internal bool RefreshViewportMetrics()
+        public bool RefreshViewportMetrics()
         {
             if (platform == null)
             {
@@ -481,7 +480,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         private KeyModifiers ReadModifiers() => platform is IModifierKeySource source ? source.GetModifiers() : KeyModifiers.None;
 
-        internal void UpdatePointerState()
+        public void UpdatePointerState()
         {
             if (platform == null)
             {
@@ -659,7 +658,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 
         /// <summary>Reads the current OpenGL back buffer and writes it as a 32-bit BMP file.</summary>
         /// <param name="path">Destination file path.</param>
-        internal static void CaptureBackBuffer(string path)
+        public static void CaptureBackBuffer(string path)
         {
             int[] viewport = new int[4];
             Gl.GlGetIntegerv(0x0BA2, viewport); // GL_VIEWPORT
@@ -933,7 +932,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <param name="spriteGameObjects">The sprite game objects</param>
         /// <param name="camera">The camera</param>
         /// <param name="pixelsPerMeter">The pixels per meter</param>
-        internal static void RenderSprites(GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects, RefTuple<Camera> camera, float pixelsPerMeter)
+        public static void RenderSprites(GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects, RefTuple<Camera> camera, float pixelsPerMeter)
         {
             RenderSprites(spriteGameObjects, null, camera, pixelsPerMeter);
         }
@@ -947,7 +946,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <param name="effects">Optional world effects batch; null keeps the plain sprite pass.</param>
         /// <param name="camera">Camera query tuple.</param>
         /// <param name="pixelsPerMeter">Pixels per world unit at zoom 1.</param>
-        internal static void RenderSprites(GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects, WorldEffectsBatch effects,
+        public static void RenderSprites(GameObjectQueryEnumerator.QueryEnumerable spriteGameObjects, WorldEffectsBatch effects,
             RefTuple<Camera> camera, float pixelsPerMeter)
         {
             SpriteDrawBuffer.Clear();
@@ -1020,7 +1019,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         ///     first (behind) and equal depths keep their relative order.
         /// </summary>
         /// <param name="sprites">The list of game objects holding a sprite component.</param>
-        internal static void SortSpritesByDepth(List<GameObject> sprites)
+        public static void SortSpritesByDepth(List<GameObject> sprites)
         {
             if (sprites == null || sprites.Count < 2)
             {
@@ -1098,12 +1097,6 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         {
             if (string.IsNullOrEmpty(iconPath))
             {
-                return;
-            }
-
-            if (Engine2DPlatform.IsBrowser())
-            {
-                platform.SetWindowIcon(Path.GetFileName(iconPath));
                 return;
             }
 
