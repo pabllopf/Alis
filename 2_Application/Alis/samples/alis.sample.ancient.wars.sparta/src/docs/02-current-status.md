@@ -1,10 +1,10 @@
 # 02 — Current project status
 
 > As-of date: **2026-12-23** (v1.0 update; the detailed inventory below is kept as historical and the current status is summarized in §0). This document describes what exists *today* in the repository, not
-> what is planned. The plan is in `06-hoja-de-ruta.md`; the **detailed gap against the
+> what is planned. The plan is in `06-roadmap.md`; the **detailed gap against the
 > Documentary Encyclopedia** (and the adjusted next steps) is in
-> [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md). Before this latest iteration,
-> the expanded inventory was kept in `10-registro-de-progreso.md`.
+> [`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md). Before this latest iteration,
+> the expanded inventory was kept in `10-progress-log.md`.
 
 <p align="center"><img src="screenshoots/11_gameplay_base.png" alt="Lacedaemonian base at Thermopylae with the gameplay HUD." width="760"><br><sub>Lacedaemonian base at Thermopylae with the gameplay HUD.</sub></p>
 
@@ -341,7 +341,7 @@
   and over world targets. Gameplay tips can be enabled/disabled from the card itself or Options → Game,
   with a persistent preference (`ShowTutorialHints`).
   On macOS, the window is clamped and centered within the visible desktop when changing resolution.
-  Reference and details in `12-interfaz-original.md`.
+  Reference and details in `12-original-interface.md`.
 - **Web export (`browser-wasm`):** the sample is also published as a static bundle
   (`index.html`, `main.js`, `_framework/`, `app.ico`, and `app.bmp`) with Mono + Emscripten/WebGL2 and
   OpenAL. The `browser-wasm` profile is enabled only with `RuntimeIdentifier=browser-wasm` and does not touch
@@ -366,8 +366,8 @@
   wrap), eliminating crooked clipping of sprites, icons, and terrain text; chunks use
   `chunk_{mapId}_r{row}_c{col}.bmp`.
 - **Pending:** only `F6-02`…`F6-04` (editor, more content, and mods), post-1.0; `F6-01`
-  (network multiplayer) is complete. Details and checklist in `15-lanzamiento-v1.md` and
-  `06-hoja-de-ruta.md`.
+  (network multiplayer) is complete. Details and checklist in `15-v1-release.md` and
+  `06-roadmap.md`.
 
 ## 1. Snapshot
 
@@ -461,7 +461,7 @@ src/
   research/crafting, and **paid, timed retraining** (already trained units
   do not change loadout for free; during training they are immobile, ignore orders, do not
   fight, and remain targetable). **Technologies (5)**, hero/support abilities, states, and triggers
-  described in `09-guia-de-datos.md` and `11-enciclopedia-y-brecha.md`.
+  described in `09-data-guide.md` and `11-encyclopedia-and-gap.md`.
 - **Missions (3):** `mission_thermopylae.json`, `mission_persia.json`, `mission_egypt.json`;
   56×40 map with 8×8 tiles per chunk, 22 trees, 7 gold deposits, and 9 hunt nodes; players,
   starting buildings/units, primary/secondary objectives, and AI configuration.
@@ -535,7 +535,7 @@ src/
   help, F12 log, results, and **Wiki/Encyclopedia** (7 chapters, 193 entries, F2, portraits,
   and full EN/ES/FR entries). Original procedural art (460 BMPs in `Assets/Sprites/UI/ui_*.bmp`, 244
   32×32 icons, 204 96×96 portraits, and 3 faction banners) and image rendering in `UiBatch`/`UiRenderer`. Details in
-  `12-interfaz-original.md`.
+  `12-original-interface.md`.
 - **Audio:** reusable `Alis.Core.Audio` module (`AudioMixer`, `AudioLibrary`, `AudioEngine`,
   `MusicDirector`) integrated with `GameAudio`/`AudioCatalog`: 10 original tracks with adaptive
   music (menu, campaign, load per faction, calm/tension/war, victory/defeat), 3
@@ -549,8 +549,8 @@ src/
   and mixer (`MasterVolume`, `MusicVolume`, `AmbienceVolume`, `SfxVolume`,
   `VoicesVolume`, `Muted`, and per-category mutes) in user JSON; updated when changing
   language/mission/options or winning.
-- **Game physics (`Alis.Core.Physic`):** `Game/Sim/SimPhysics.cs` integrates the 4_Operation/Physic module into the deterministic simulation: `WorldPhysic` world without gravity, circular dynamic bodies with fixed rotation for units, merged static fixtures for terrain/water/rocks and per building/node, categories per owner and naval/walls/gates rules, raycasts for `IsLineWalkableFor`, AABB queries for acquisition and auras, and a soft separation sensor (0.03 tiles/unit/tick). Save/load rebuilds both worlds from cold state and preserves `SimHash`; details in `04-arquitectura-tecnica.md` §4.1.
-- **Effects, particles, and shadows:** `Alis.Core.Graphic.Effects` adds deterministic particle simulation, soft shadows, and batched GL rendering; `ViewSync`/`ParticleEffects` use them for footsteps, trails, work, impacts, areas, smoke/embers, collapses, deaths, states, and abilities on top of the animated sheets. Details in `05-render-2d-y-assets.md` §7.1.
+- **Game physics (`Alis.Core.Physic`):** `Game/Sim/SimPhysics.cs` integrates the 4_Operation/Physic module into the deterministic simulation: `WorldPhysic` world without gravity, circular dynamic bodies with fixed rotation for units, merged static fixtures for terrain/water/rocks and per building/node, categories per owner and naval/walls/gates rules, raycasts for `IsLineWalkableFor`, AABB queries for acquisition and auras, and a soft separation sensor (0.03 tiles/unit/tick). Save/load rebuilds both worlds from cold state and preserves `SimHash`; details in `04-technical-architecture.md` §4.1.
+- **Effects, particles, and shadows:** `Alis.Core.Graphic.Effects` adds deterministic particle simulation, soft shadows, and batched GL rendering; `ViewSync`/`ParticleEffects` use them for footsteps, trails, work, impacts, areas, smoke/embers, collapses, deaths, states, and abilities on top of the animated sheets. Details in `05-2d-rendering-and-assets.md` §7.1.
 - **Animations:** the engine's `Sprite` supports UV regions (`SetSheetFrame`/`SetUvRect`) and the sample uses
   `AnimationLibrary`/`SpriteAnimationPlayer` + `ViewSync` to play **165 procedural sheets**:
   67 units 6×30 (6 clips × 5 canonical views; 8 directions with mirroring) with 48/56/64 px cells (`idle`, `walk`, `attack`, `work`, `death`,
@@ -561,7 +561,7 @@ src/
   `block`), impacts, dust, smoke, fire, states (`heal`, `poison`, `burn`, `stun`,
   `armor_break`, `aura`), bundles (`carry_*`), `stone`, `orb`, and `wreck`. `ViewSync` chooses the clip per simulation state,
   synchronizes effects with the impact frame, animates death/cast, attaches states/auras/smoke/fire
-  to entities, and the HUD draws a pulsing selection and hit flash. Details in `14-animaciones.md`.
+  to entities, and the HUD draws a pulsing selection and hit flash. Details in `14-animations.md`.
 
 ## 4. Tests and verification
 
@@ -601,12 +601,12 @@ src/
   `RunAnalyzersDuringBuild=true` and `EnableAotAnalyzer=true` produces the native binary without
   ALIS/IL diagnostics; the `publish/Alis.Sample.Ancient.Wars.Sparta` binary launches and generates a
   real capture (`ALIS_RTS_DEMO=1`, `ALIS_RTS_SHOT`).
-- Quick commands: see `README.md` in `src/` and `07-plan-de-pruebas.md`.
+- Quick commands: see `README.md` in `src/` and `07-test-plan.md`.
 
 ## 5. Known limitations today
 
 The exhaustive gap listing against the original is in
-[`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md). Summary of what does **not** exist yet:
+[`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md). Summary of what does **not** exist yet:
 
 - **Long campaigns:** v1.0 includes 12 missions (4 per faction) on 12 unique custom maps and
   12 custom maps; the original documents 26 positions (9 Sparta, 8 Persia, 9 Egypt), of
@@ -662,7 +662,7 @@ repeated with audio active. **Animations (F4-81):** sprite UVs in the engine, 16
 (units, equipment, fauna, buildings, scaffold, props, water, arrows), and a
 24-effect atlas, attached states/auras, and effects synchronized with attack/work; AOT validation and
 in-motion captures.
-Updated total: **98 tasks done · 3 pending post-1.0**, **561/561 sample tests**, and **1151/1151 for the network module**; see §0 and `15-lanzamiento-v1.md`. What
+Updated total: **98 tasks done · 3 pending post-1.0**, **561/561 sample tests**, and **1151/1151 for the network module**; see §0 and `15-v1-release.md`. What
 remains pending is listed in `11` §4 and in the `06` backlog.
 
 ## 2026-12-26 — Debug validation mode with all features

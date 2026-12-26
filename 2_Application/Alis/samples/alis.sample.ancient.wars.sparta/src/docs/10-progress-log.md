@@ -1,7 +1,7 @@
 # 10 — Progress log
 
 Log of the plan's progress. Each entry states the date, what was done, key files/tests and the
-next step. Concrete tasks and their checkbox live in `06-hoja-de-ruta.md`.
+next step. Concrete tasks and their checkbox live in `06-roadmap.md`.
 
 <p align="center"><img src="screenshoots/06_options_video_fps.png" alt="Selectable FPS limit in Options → Video." width="760"><br><sub>Selectable FPS limit in Options → Video.</sub></p>
 
@@ -77,7 +77,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-20 — Bilingual localization (EN/ES) and code in English
 
-- **Tasks:** F4-66 completed (marked in `06-hoja-de-ruta.md`). Language persistence
+- **Tasks:** F4-66 completed (marked in `06-roadmap.md`). Language persistence
   in options is noted for F5-02.
 - **What was done:**
   - Localization core: `Game/Localization/LocalizedText.cs` (`{ en, es }` with resolution and
@@ -145,10 +145,10 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 
 ## 2026-12-20 — Integration of the documentary encyclopedia and adjusted plan
 
-- **Source:** added `src/docs/original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`
+- **Source:** added `src/docs/original_game/Ancient_Wars_Sparta_Documentary_Encyclopedia.pdf`
   (48 pp., edition 2026-12-20). Its documentary content was extracted (without copying texts, art or
   audio) and compared with the real code state and the plan.
-- **New document:** `docs/11-enciclopedia-y-brecha.md` with synthesis of the source (modes,
+- **New document:** `docs/11-encyclopedia-and-gap.md` with synthesis of the source (modes,
   interface/controls, exact economy and slots, faction catalogs, designer/loot, heroes and
   veterans, machines/mounts/defenses/naval, environment, campaigns 9/8/9 with 13 titles, audio and
   sources), inventory of what we already have, detected deviations and **detailed gap matrix
@@ -164,13 +164,13 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
     loot selling at half value (individual or lots of 5).
   - Campaigns: 26 documented positions (9/8/9), 13 titles; keep 3–5 per faction as minimum
     v1.0; custom maps and skirmish pending.
-- **Updated documents:** `01-analisis-referencia.md` (source and real coverage matrix),
-  `02-estado-actual.md` (rewritten with the real state at 170 tests and three factions),
-  `03-diseno-juego.md` (validity notice + annex 14 with encyclopedia adjustments),
-  `06-hoja-de-ruta.md` (tasks annotated with documented details + backlog and next step
-  adjusted), `07-plan-de-pruebas.md` (future test priorities), `08-riesgos-y-decisiones.md`
+- **Updated documents:** `01-reference-analysis.md` (source and real coverage matrix),
+  `02-current-status.md` (rewritten with the real state at 170 tests and three factions),
+  `03-game-design.md` (validity notice + annex 14 with encyclopedia adjustments),
+  `06-roadmap.md` (tasks annotated with documented details + backlog and next step
+  adjusted), `07-test-plan.md` (future test priorities), `08-risks-and-decisions.md`
   (D-06 updated, D-14 documentary reference, D-15 own Inaros, scope/evidence risk),
-  `09-guia-de-datos.md` (current schema notice and planned fields), `docs/README.md` (index and
+  `09-data-guide.md` (current schema notice and planned fields), `docs/README.md` (index and
   snapshot). No code changes in this iteration: **170/170 tests remain green**.
 - **Next step:** Step 0 of `11` (fix slots, reassign support, rename classes, register
   D-15), then F4-07/F4-09/F4-01-03 and complete the Persia/Egypt catalogs before siege/naval,
@@ -241,7 +241,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `publish/Alis.Sample.Ancient.Wars.Sparta` launched with `ALIS_RTS_MISSION=egipto`, `ALIS_RTS_DEMO=1`
   and generated a 14,745,654-byte BMP capture without exceptions.
 - **Next step:** keep the AOT rules in all new content and continue the backlog of
-  `11-enciclopedia-y-brecha.md`.
+  `11-encyclopedia-and-gap.md`.
 
 ## 2026-12-20 — Clone of the original interface and own procedural art
 
@@ -305,7 +305,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `src/Game/Presentation/Animation/SpriteAnimation.cs`, `src/Game/Presentation/ViewSync.cs`,
   `src/Game/Presentation/HudController.cs`, `src/Game/RtsGame.cs`,
   `src/tools/generate_animation_assets.py`, `src/Assets/Sprites/**/*_sheet.bmp`,
-  `src/Assets/Sprites/fx/fx_world.bmp`, `test/Presentation/AnimationTests.cs`, `docs/14-animaciones.md`.
+  `src/Assets/Sprites/fx/fx_world.bmp`, `test/Presentation/AnimationTests.cs`, `docs/14-animations.md`.
 - **Tests:** 194 → **199** in the sample (+5 from `AnimationTests`), green on `net8.0` and
   `net10.0`; 4 new `Sprite` UV tests in `Alis.Test` (25/25 filtered sprite tests); 691/691
   audio without regressions.
@@ -328,12 +328,12 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 ```markdown
 ## YYYY-MM-DD — Brief title
 
-- **Tasks:** F4-XX, F4-YY (marked in `06-hoja-de-ruta.md`).
+- **Tasks:** F4-XX, F4-YY (marked in `06-roadmap.md`).
 - **What was done:** …
 - **Key files:** …
 - **Tests:** count before → count after (TFM); new tests: …
 - **Manual verification:** capture/run…
-- **Issues / decisions:** (link with `08-riesgos-y-decisiones.md` if it is a decision).
+- **Issues / decisions:** (link with `08-risks-and-decisions.md` if it is a decision).
 - **Next step:** …
 ```
 
@@ -381,7 +381,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Quality and release (F5-03/04/08/09/10):** `BalanceTelemetry` (headless matches, CSV, mirrors
   per faction), budget test **500 units + 200 buildings with average tick ≤ 4 ms**, cross-platform CI
   (`net8.0`/`net10.0` + AOT linux/windows/macos), fixed application icon,
-  manual/checklist in `15-lanzamiento-v1.md`.
+  manual/checklist in `15-v1-release.md`.
 - **Tests:** **246/246** on `net8.0` and `net10.0` (+41 since 199) and 691/691 audio. Only
   `F6-02`…`F6-04` remain (post-1.0; `F6-01` was completed later).
 
@@ -772,7 +772,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   cover data and mission validation, AOT-safe JSON reading, fog/`MapGrid`/`SimPhysics`,
   economy/resources/entities, auras and stats, statuses and pulses, selection/groups, lobby,
   HUD/theme/UI without GL, menu/options/wiki navigation, `ViewSync` events and persistence with
-  corrupt or empty cases. Details in `07-plan-de-pruebas.md`.
+  corrupt or empty cases. Details in `07-test-plan.md`.
 - **Fixed defects:** `SimWorld.GetAuraMultiplier`/`RefreshCombatCaches` keep the strongest
   aura even if a weaker one with a larger radius appears earlier; `LocalLobby.SetLocalName` computes the
   local player index before modifying the name; `GameDatabase.TryBuilding/TryUnit/TryEquipment/TryTech`
@@ -1487,7 +1487,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Assets:** the **123 WAVs** are regenerated (`Assets/Audio/Voice/Cinematics/`, 16 kHz mono,
   ~32 MB) and the durations of the 41 shots in `cinematics.json` are updated to accommodate the
   pauses and slower pacing; the catalog stays at 289 WAVs (~54 MB).
-- **Documentation and tests:** `13-audio.md`, `05-render-2d-y-assets.md`, `02-estado-actual.md`
+- **Documentation and tests:** `13-audio.md`, `05-2d-rendering-and-assets.md`, `02-current-status.md`
   and this log updated; sample suite on `net8.0`/`net10.0` Debug and Release, AOT
   `osx-arm64` and `browser-wasm` published.
 
@@ -1598,8 +1598,8 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   silence during cinematics; volume still passes through the `Voices` bus and the profile mix.
 - **Tests and documentation:** `GameAudioTests` (4 cases: 289/206 catalog, 67 unique voices
   paired with `gamedata.json` and duration ≤0.5 s in `assets.pack`, global interval and suppression
-  during narration); `13-audio.md`, `07-plan-de-pruebas.md`, `02-estado-actual.md`, `05-render-2d-y-assets.md`,
-  `09-guia-de-datos.md`, `11-enciclopedia-y-brecha.md`, `15-lanzamiento-v1.md`, `README.md` and this
+  during narration); `13-audio.md`, `07-test-plan.md`, `02-current-status.md`, `05-2d-rendering-and-assets.md`,
+  `09-data-guide.md`, `11-encyclopedia-and-gap.md`, `15-v1-release.md`, `README.md` and this
   log updated; sample suite **545/545** on `net8.0`/`net10.0` Debug and Release, AOT
   `osx-arm64` and `browser-wasm` published.
 ## 2026-12-23 — HUD in non-overlapping columns and pause without quick mission switching
@@ -1620,8 +1620,8 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Tests and documentation:** `HudOverlays_ShouldKeepObjectivesTutorialAndEventLogSeparated`
   (checks bounds and absence of overlaps at 1280×720 and 1024×768, tip visible next to the
   log and hidden in diplomacy) and `PauseMenu_ShouldNotOfferQuickMissionSwitching` (pause without
-  "Campaign" and unbound action); `12-interfaz-original.md`, `02-estado-actual.md`,
-  `07-plan-de-pruebas.md`, `11-enciclopedia-y-brecha.md`, `15-lanzamiento-v1.md`, `README.md` and
+  "Campaign" and unbound action); `12-original-interface.md`, `02-current-status.md`,
+  `07-test-plan.md`, `11-encyclopedia-and-gap.md`, `15-v1-release.md`, `README.md` and
   this log updated; sample suite **545/545** on `net8.0`/`net10.0` Debug and Release,
   AOT `osx-arm64` and `browser-wasm` published.
 
@@ -1652,9 +1652,9 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   `AnimationTests.SheetAndClipLookupsShouldReuseCachedInstances`, extensions of
   `ProfileStoreTests` (`FpsLimit` roundtrip/legacy/invalid) and `RtsGameStateTests` (in-game Options and
   main menu show the limit, `ApplyFpsLimit` updates `TargetFrames` and Reset
-  returns to 60); `04-arquitectura-tecnica.md`, `02-estado-actual.md`, `06-hoja-de-ruta.md`,
-  `07-plan-de-pruebas.md`, `11-enciclopedia-y-brecha.md`, `12-interfaz-original.md`,
-  `15-lanzamiento-v1.md`, `README.md` and this log updated; sample suite **545/545**
+  returns to 60); `04-technical-architecture.md`, `02-current-status.md`, `06-roadmap.md`,
+  `07-test-plan.md`, `11-encyclopedia-and-gap.md`, `12-original-interface.md`,
+  `15-v1-release.md`, `README.md` and this log updated; sample suite **545/545**
   on `net8.0`/`net10.0` Debug and Release, AOT `osx-arm64` and `browser-wasm` published.
 
 ## 2026-12-23 — Screenshots, trailers and README with complete gallery
@@ -1700,8 +1700,8 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Tests and documentation:** `TestingGroundsTests` validates margins ≥6 for human buildings, units and
   nodes of the testing field and ≥4 for the bases of the 8-player mode;
   `CameraRigTests.ShouldClampCenterWhenZoomedIn` validates the `340/192` margins (without changing the
-  total count **561**). `02-estado-actual.md`, `05-render-2d-y-assets.md`,
-  `12-interfaz-original.md` and `README.md` updated; no string changes (1181).
+  total count **561**). `02-current-status.md`, `05-2d-rendering-and-assets.md`,
+  `12-original-interface.md` and `README.md` updated; no string changes (1181).
 
 ## 2026-12-23 — Redesign of confirmation icons (ok, check, cross)
 
@@ -1712,7 +1712,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   (`ui_i_ok.bmp`, `ui_i_check.bmp`, `ui_i_cross.bmp`) and are used in confirmation dialogs,
   accept/cancel buttons, Options toggles and lists.
 - **Tests and documents:** `UiThemeAndHudTests` verifies the 32×32 loading of the three icons;
-  `12-interfaz-original.md` and `05-render-2d-y-assets.md` describe the redesign. No changes in
+  `12-original-interface.md` and `05-2d-rendering-and-assets.md` describe the redesign. No changes in
   strings (1181 keys) or test count (561).
 
 ## 2026-12-23 — Custom icons for upgrades, weapons and unit previews
@@ -1756,7 +1756,7 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
 - **Tests:** `UiThemeAndHudTests` verifies alpha 255 in the palette and solid panel fill;
   `RtsGameStateTests.ConfirmationDialogs_ShouldGuardLeavingAndDiscardingBattle` checks that the
   popup queues the opaque `InkSolid` panel and the full-screen scrim. No string changes
-  (1181 keys) or count changes (545 tests); `12-interfaz-original.md`, `02-estado-actual.md` and
+  (1181 keys) or count changes (545 tests); `12-original-interface.md`, `02-current-status.md` and
   `README.md` updated.
 
 ## 2026-12-23 — Smooth neural voices for cinematics
@@ -1771,9 +1771,9 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   peak normalization to 0.91; `tools/requirements-cinematic-voice.txt` pins `edge-tts>=7.4.2` and
   `ffmpeg` is used to decode the neural MP3. The 123 WAVs (~45 MB) are
   versioned and require no network at runtime; `--update-durations` recalculates the 41 shots of
-  `cinematics.json`. `13-audio.md`, `02-estado-actual.md`, `05-render-2d-y-assets.md`,
-  `06-hoja-de-ruta.md`, `08-riesgos-y-decisiones.md`, `09-guia-de-datos.md`,
-  `11-enciclopedia-y-brecha.md`, `docs/README.md` and `README.md` updated.
+  `cinematics.json`. `13-audio.md`, `02-current-status.md`, `05-2d-rendering-and-assets.md`,
+  `06-roadmap.md`, `08-risks-and-decisions.md`, `09-data-guide.md`,
+  `11-encyclopedia-and-gap.md`, `docs/README.md` and `README.md` updated.
 
 ## 2026-12-23 — Cursor only changes in gameplay for helot actions
 
@@ -1793,8 +1793,8 @@ Project then in `samples/alis.sample.rts` (now renamed, see next entry).
   covers helots (axe/repair/move), military selection without icon, HUD regions and main menu with
   default arrow; `Hud_BuildPalette_ShouldUseUnlockedBuildingIconsAndRefreshWhenUnlocked`
   checks that the helot palette does not alter the cursor. No string changes (1181 keys) or
-  test count changes (545/545); `12-interfaz-original.md`, `02-estado-actual.md`,
-  `05-render-2d-y-assets.md`, `07-plan-de-pruebas.md`, `08-riesgos-y-decisiones.md` and `README.md`
+  test count changes (545/545); `12-original-interface.md`, `02-current-status.md`,
+  `05-2d-rendering-and-assets.md`, `07-test-plan.md`, `08-risks-and-decisions.md` and `README.md`
   updated.
 
 ## 2026-12-23 — Rank formations, orientable preview and stance for the whole selection

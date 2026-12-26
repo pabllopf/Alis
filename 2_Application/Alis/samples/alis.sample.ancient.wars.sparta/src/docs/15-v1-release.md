@@ -166,7 +166,7 @@ bars; right-click gives contextual orders; `Shift+right-click` chains destinatio
 
 ## 2. v1.0 criteria checklist (`F5-10`)
 
-| Criterion from `00-vision-y-alcance.md` / plan | Evidence | Status |
+| Criterion from `00-vision-and-scope.md` / plan | Evidence | Status |
 |---|---|---|
 | 3 playable factions with complete own catalog | 3 factions, 16 equipment pieces, 14 technologies, 70 buildings, 67 units; validation and tests | ✅ |
 | Minimum 3–5 missions per faction and own maps | 4 per faction = 12 missions on 12 unique maps + 12 public custom/special templates (+1 Debug-only testing) with themed decoration | ✅ |

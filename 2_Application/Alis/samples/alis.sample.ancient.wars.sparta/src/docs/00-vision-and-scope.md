@@ -22,18 +22,18 @@ mount animals, ships and campaigns with objectives). All **content** (game-speci
 
 The game is the living example of the **Alis** engine: it demonstrates how to build a complete
 management game using only the engine's resources (ECS, sprites, camera, game loop, asset packs)
-plus a few minimal engine extensions documented in `02-estado-actual.md`.
+plus a few minimal engine extensions documented in `02-current-status.md`.
 
 ## 2. Key constraints
 
 | Constraint | Decision |
 |---|---|
-| **It is 2D** | Sprite rendering on OpenGL 3.3 with top-down orthographic projection on a tile grid. No models, no 3D lighting and no real height. See `05-render-2d-y-assets.md`. |
+| **It is 2D** | Sprite rendering on OpenGL 3.3 with top-down orthographic projection on a tile grid. No models, no 3D lighting and no real height. See `05-2d-rendering-and-assets.md`. |
 | **Alis engine** | Own ECS, a single scripted component (`RtsGame`), sprites `Transform + Sprite`, overlay `UiBatch`, BMP assets packaged in `assets.pack` and embedded JSON data. |
 | **No tilemap or pathfinding in the engine** | The grid, occupancy, budgeted A*, separation and future fog of war live in the sample. |
 | **Deterministic and testable simulation** | `Game/Sim` is pure C# with a fixed 30 Hz tick, no OpenGL or ECS; it is tested headless and summarised with `SimHash`. |
 | **Data before code** | Buildings, units, equipment, technologies, missions and factions are validated JSON; adding content should not require touching the systems. |
-| **Mandatory AOT compatibility** | The game must compile and run with `PublishAot` (`dotnet publish -c Release -r <rid>`) without dynamic reflection or reflection-based serializers. The ALIS analyzers (`ALIS001`–`ALIS010`) and the .NET AOT analyzer run on every build (`RunAnalyzersDuringBuild=true`, `EnableAotAnalyzer=true`) and must remain error-free. Data/profile with ALIS JSON (`Alis.Core.Aspect.Data.Json`, `JsonNativeAot`); assets from `assets.pack`/`AssetRegistry`. See `04-arquitectura-tecnica.md` §6.1 and D-16. |
+| **Mandatory AOT compatibility** | The game must compile and run with `PublishAot` (`dotnet publish -c Release -r <rid>`) without dynamic reflection or reflection-based serializers. The ALIS analyzers (`ALIS001`–`ALIS010`) and the .NET AOT analyzer run on every build (`RunAnalyzersDuringBuild=true`, `EnableAotAnalyzer=true`) and must remain error-free. Data/profile with ALIS JSON (`Alis.Core.Aspect.Data.Json`, `JsonNativeAot`); assets from `assets.pack`/`AssetRegistry`. See `04-technical-architecture.md` §6.1 and D-16. |
 | **Solo / incremental work** | Small phases with playable vertical slices; each phase leaves the game in a playable state with tests. |
 
 ## 3. Design pillars

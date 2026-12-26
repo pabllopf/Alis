@@ -1,9 +1,9 @@
 # 11 — Documentary encyclopedia: synthesis, gap, and adjusted plan
 
-> **New source:** `original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf` (48 pages,
+> **New source:** `original_game/Ancient_Wars_Sparta_Documentary_Encyclopedia.pdf` (48 pages,
 > revised edition dated 12/20/2026, 46 sections, evidence codes `ED`/`OBS`/`REG`/`ND`).
 > Supplements the original manual (`Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf`) and the
-> Wikipedia article already analyzed in `01-analisis-referencia.md`.
+> Wikipedia article already analyzed in `01-reference-analysis.md`.
 >
 > **Criterion:** the encyclopedia is a documentary dossier about the 2006/2007 game; it is **not** an
 > implementation specification or an asset source. It is used to contrast mechanics,
@@ -13,9 +13,9 @@
 > can be adapted will be reworked in 2D without copying protected content.
 >
 > **Repo status at time of writing:** 170/170 tests on `net8.0` and `net10.0`; 56 tasks done and 45
-> pending in `06-hoja-de-ruta.md` (F4 22/53, F5 0/10, F6 0/4 at that cutoff; current status F4 53/53, F5 10/10, F6 1/4).
+> pending in `06-roadmap.md` (F4 22/53, F5 0/10, F6 0/4 at that cutoff; current status F4 53/53, F5 10/10, F6 1/4).
 >
-> **Update 2026-12-21:** Phase 4 (53/53) and Phase 5 (10/10) are complete; **561/561 sample tests** + 180 Translator + 151 Dialogue + 693 audio and **98/101 tasks** done (only `F6-02`…`F6-04` remain; `F6-01` network multiplayer completed). Web export (`browser-wasm`, WebGL2/OpenAL/localStorage) has been added as platform support. The inventory and gap matrix below are kept as the initial diagnosis; current status is in `02-estado-actual.md`, `06-hoja-de-ruta.md`, and `15-lanzamiento-v1.md`.
+> **Update 2026-12-21:** Phase 4 (53/53) and Phase 5 (10/10) are complete; **561/561 sample tests** + 180 Translator + 151 Dialogue + 693 audio and **98/101 tasks** done (only `F6-02`…`F6-04` remain; `F6-01` network multiplayer completed). Web export (`browser-wasm`, WebGL2/OpenAL/localStorage) has been added as platform support. The inventory and gap matrix below are kept as the initial diagnosis; current status is in `02-current-status.md`, `06-roadmap.md`, and `15-v1-release.md`.
 >
 > **Expansion of original mechanics (same day):** squads/alliances with vision, auras,
 > objectives, AI and shared minimap; naval boarding with marine superiority and prize crew;
@@ -40,7 +40,7 @@
 > economic AI and difficulty profiles (F4-52); patrol, Shift queue, and F12 log (F4-65).
 > Current counters: **561/561 sample tests** + **1151/1151** `Alis.Extension.Network` (+180 Translator + 151 Dialogue + 693 audio module), **98 tasks done · 3 pending** (`F6-02`…`F6-04`). The
 > following tables keep the original diagnosis; current status is in `02`, `06`, and
-> `10-registro-de-progreso.md`.
+> `10-progress-log.md`.
 
 <p align="center"><img src="screenshoots/09_wiki_units.png" alt="In-game encyclopedia: units chapter." width="760"><br><sub>In-game encyclopedia: units chapter.</sub></p>
 
@@ -292,8 +292,8 @@
   (see `13-audio.md`).
 - **Art/animations:** 95 base world sprites + **165 procedural animation sheets**
   units 6×30 (6 clips × 5 canonical views; 8 directions with mirroring), buildings 4×8 (2 clips × 4 2.5D facades), construction/props/water/arrow, and `fx_world.bmp` 4×24 for
-  tools/effects/states; 460 UI BMPs; see `05-render-2d-y-assets.md` and
-  `14-animaciones.md`.
+  tools/effects/states; 460 UI BMPs; see `05-2d-rendering-and-assets.md` and
+  `14-animations.md`.
 - **Tests:** 199 sample tests on `net8.0` and `net10.0` + 693 audio module tests + engine
   tests (including `Sprite` UV).
 
@@ -353,7 +353,7 @@ Legend: ✅ done · 🟡 partial · ⬜ pending.
 | Building panel with queue/progress/cancel | ✅ | Viewing building upgrades and requirements in green/red missing (`F4-09`, `F4-64`) |
 | Rally point with pennant | 🟡 | Logical rally exists and is marked with an order, not a permanent pennant |
 | Repair/collect automations with blinking border | 🟡 | Auto-repair/auto-salvage exists in simulation and buttons; visual indicator in world missing |
-| Main menu, Load, Options, Credits | ✅ | Visual clone with own procedural art, profile, and navigation (`12-interfaz-original.md`) |
+| Main menu, Load, Options, Credits | ✅ | Visual clone with own procedural art, profile, and navigation (`12-original-interface.md`) |
 | Pause with save/load/restart/options/exit | 🟡 | Tactical pause with resume, save, load, restart, options, wiki, main menu, and exit (no quick mission change); real saving F5-01 missing |
 | Event list/history (F12) | ✅ | Clickable F12 log with jump to position and original style |
 | Original controls (A/M/P/S/K, B/V/N, C/R, E, G/U, F/T) and remap | 🟡 | Current own shortcuts; add patrol, Shift queue, mount/embark, etc. and make them configurable (`F4-65`, `F5-07`) |
@@ -427,7 +427,7 @@ Legend: ✅ done · 🟡 partial · ⬜ pending.
 | Element | 2D status | Gap / task |
 |---|---|---|
 | Own sprites and icon; 56+ procedural BMPs | ✅ | Final art and portraits/icons (`F4-60/F4-80`) |
-| Frame animations (idle/walk/attack/die/gather/build) | ✅ | `F4-81`: 165 procedural UV sheets (units, buildings, construction, props, water, arrows, and 24 effects/tools/states); `14-animaciones.md` |
+| Frame animations (idle/walk/attack/die/gather/build) | ✅ | `F4-81`: 165 procedural UV sheets (units, buildings, construction, props, water, arrows, and 24 effects/tools/states); `14-animations.md` |
 | Visual effects (impacts, arcs, auras, smoke, fire, poison, healing, projectiles) | 🟡 | Impacts, arcs, auras, smoke, fire, poison, healing, animated arrow, and collapse implemented; stone/orb/naval wreckage and weather missing (`F4-82`) |
 | Weather/water/snow/day-night/fires | ⬜ | Light 2D adaptation (`F5-06`) |
 | Original music and own SFX | ✅ | `F4-70`…`F4-72`: `Alis.Core.Audio` (mixer, catalog, voice pool, music director), 289 own WAVs, 5 persistent buses, Audio tab, adaptive music, and per-mission ambiences; **without copying the original OST** (`13-audio.md`) |
@@ -445,7 +445,7 @@ Legend: ✅ done · 🟡 partial · ⬜ pending.
 | Texture/GL error management | ✅ | `F5-05`: sprite textures shared per resource, cache invalidated on quality change, and release when deleting views/exiting |
 | Visual polish/accessibility/quality of life | ⬜ | `F5-06/F5-07` |
 | Packaging/CI/final docs/release | ⬜ | `F5-08/F5-09/F5-10` |
-| Cloned original interface | ✅ | Screens and HUD with own procedural art (`12-interfaz-original.md`, D-17) |
+| Cloned original interface | ✅ | Screens and HUD with own procedural art (`12-original-interface.md`, D-17) |
 | AOT analyzer compatibility | ✅ | `PublishAot` verified on `osx-arm64`; `ALIS001`–`ALIS010` and `IL` at zero; data/profile with ALIS JSON (`Alis.Core.Aspect.Data.Json`) and resources via `assets.pack`/`AssetRegistry` (D-16) |
 | Multiplayer, editor, more content, mods | 🟡 | `F6-01` network multiplayer completed; `F6-02`…`F6-04` (editor, more content, mods) pending |
 
@@ -466,7 +466,7 @@ updated documentation.
    - Rename the Spartan middle class `perieco` → `spartiate` (already applied as English id) and add the Egyptian middle class `Mighty Nadsez`; document that Persian archers
      are design variants of Kara/Noble/Immortal and that Inaros is our own hero.
    - Fix data/count tests and maintain EN/ES/FR parity.
-2. **Document our own decisions in `08-riesgos-y-decisiones.md`**: Inaros as an Egyptian hero
+2. **Document our own decisions in `08-risks-and-decisions.md`**: Inaros as an Egyptian hero
    (not confirmed in the original), our own data names/ids, and 2D simplifications.
 
 ### Step 1 — Faithful management and faction chains (P0/P1)
@@ -582,11 +582,11 @@ updated documentation.
 ## 5. Source traceability
 
 - Original manual: `original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf` (28 pp.).
-- **Documentary encyclopedia:** `original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`
+- **Documentary encyclopedia:** `original_game/Ancient_Wars_Sparta_Documentary_Encyclopedia.pdf`
   (48 pp., edition 12/20/2026, with primary and secondary sources cited on pp. 45–48:
   EN/ES/DE manuals, website and gallery of World Forge, Steam, MobyGames, 3DJuegos/VidaExtra/Vandal,
   GryOnline, WorthPlaying, Game-Over, PCGamingWiki, KeepMoving album catalog, SteamDB,
   Strana Igr magazine no. 2 (227), etc.).
 - Wikipedia article provided by the user (modes, economy, campaigns, reception).
-- Actual code and test status: `02-estado-actual.md`, `06-hoja-de-ruta.md`,
-  `10-registro-de-progreso.md` (170/170 tests on `net8.0` and `net10.0`).
+- Actual code and test status: `02-current-status.md`, `06-roadmap.md`,
+  `10-progress-log.md` (170/170 tests on `net8.0` and `net10.0`).

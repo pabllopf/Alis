@@ -2,8 +2,8 @@
 
 > **Validity (20/12/2026):** this GDD began as the initial Phase 0–3 design; some tables and
 > states in sections 2–13 have fallen behind the current code. The **real state** is in
-> [`02-estado-actual.md`](02-estado-actual.md), the **detailed gap versus the original** is in
-> [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md), and the design corrections
+> [`02-current-status.md`](02-current-status.md), the **detailed gap versus the original** is in
+> [`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md), and the design corrections
 > provided by the documentary Encyclopedia are in **annex 14** at the end of this document (which
 > takes precedence over specific details in the preceding sections).
 > Legend: ✅ already implemented · 🟡 partial · ⬜ planned. Numbers marked as
@@ -457,7 +457,7 @@ etc.) and building upgrades.
   against buildings and walls use the `fire` row as a projectile with ember/smoke trail and
   fiery impact, and burning buildings show fire/smoke even while keeping high health. Pulsing selection
   and hit flash in the HUD. Implementation in `Game/Presentation/Animation/SpriteAnimation.cs`,
-  `ViewSync` and `tools/generate_animation_assets.py`; detail in [`14-animaciones.md`](14-animaciones.md).
+  `ViewSync` and `tools/generate_animation_assets.py`; detail in [`14-animations.md`](14-animations.md).
 
 ## 13. Pacing and balance: acceptance targets
 
@@ -465,7 +465,7 @@ etc.) and building upgrades.
 - With a stable economy of 4–5 helots, the player can sustain an army of 10–15 units
   without starvation and with net growth.
 - In a battle of 6 units versus 6 of similar cost, changing stance/formation/composition
-  must change the winner (design test in `07-plan-de-pruebas.md`).
+  must change the winner (design test in `07-test-plan.md`).
 - Persian waves must be a growing but beatable challenge with the starting economy +
   reinforcements (to be validated with headless simulations and game telemetry).
 
@@ -475,7 +475,7 @@ etc.) and building upgrades.
 ## 14. Annex — Design adjustments according to the documentary Encyclopedia (20/12/2026)
 
 This annex summarizes what the new source confirms or corrects regarding the initial GDD. The full
-comparison and tasks are in [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md).
+comparison and tasks are in [`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md).
 
 ### 14.1 Economy, slots and warehouses
 

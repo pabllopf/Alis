@@ -45,7 +45,7 @@ and excludes JSON from `None`; `GameDatabase.ReadEmbeddedResource` reads them by
 > `SurviveTime`, `Escort`, `CaptureArea` (with `unit`, `col`, `row`, `radius`, `sequential`);
 > embedded missions `mission_persia.json` and `mission_egypt.json`; and the user JSON profile
 > (`ProfileStore`, outside `Assets/Data`). The real state and the gap against the documentary
-> encyclopedia are in `02-estado-actual.md` and `11-enciclopedia-y-brecha.md`.
+> encyclopedia are in `02-current-status.md` and `11-encyclopedia-and-gap.md`.
 >
 > **Campaign rewards:** `CampaignRewardCatalog` assigns each faction a special map
 > (`special_hot_gates`, `special_royal_road`, `special_nile_delta`), a special unit and a
@@ -168,7 +168,7 @@ and excludes JSON from `None`; `GameDatabase.ReadEmbeddedResource` reads them by
 
 Units that do not appear in any building's `trains` cannot be trained (today the piper
 is trained at the Acropolis). Armor classes, damage and costs must match the matrix in
-`03-diseno-juego.md`.
+`03-game-design.md`.
 
 ### 1.6 Current validation rules (`GameDatabase.Validate`)
 
