@@ -1,4 +1,5 @@
 using System;
+using Alis.Core.Graphic;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Logging;

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using Alis.App.Hub.Core;
 using Alis.App.Hub.Localization;
-using Alis.App.Hub.Utils;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;

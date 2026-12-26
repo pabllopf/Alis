@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Alis.Core.Graphic;
 
-namespace Alis.App.Engine.Editor
+namespace Alis.Core.Graphic
 {
     /// <summary>
     ///     Baseline JPEG decoder implemented with the BCL so photo assets can be previewed
@@ -478,7 +478,7 @@ namespace Alis.App.Engine.Editor
 
                     for (int i = 0; i < 64; i++)
                     {
-                        table[i] = (byte) Math.Clamp(ReadUInt16(data, position + (i * 2)), 1, 255);
+                        table[i] = (byte) Math.Min(255, Math.Max(1, ReadUInt16(data, position + (i * 2))));
                     }
 
                     position += 128;
