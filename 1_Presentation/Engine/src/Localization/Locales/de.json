@@ -1002,5 +1002,7 @@
   "Components": "Komponenten",
   "Renderer": "Renderer",
   "No optional components attached.": "Keine optionalen Komponenten angehängt.",
-  "All components attached.": "Alle Komponenten sind angehängt."
+  "All components attached.": "Alle Komponenten sind angehängt.",
+  "Node move speed": "Knoten-Bewegungsgeschwindigkeit",
+  "Adjusts how quickly nodes follow the mouse. Hold Shift for finer movement.": "Steuert, wie schnell Knoten der Maus folgen. Umschalttaste für feinere Bewegung gedrückt halten."
 }
