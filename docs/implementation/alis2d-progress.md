@@ -242,3 +242,26 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Pruebas:** `EngineModuleIntegrationTests` (3) en `Alis.Test` y `EngineModuleUsageTests` (2) en
   `Engine.Test`; `Alis.Test` **1117** (+4 omitidos) y `Engine.Test` **310**; Release
   `netstandard2.0` de `Alis` correcta. Commit: `a4febcf2a`.
+
+
+## Todos los módulos Alis.Core.Aspect en el Engine (26/12/2026)
+
+- **`EngineAspectRuntime`** (`1_Presentation/Engine/src/Core/EngineAspectRuntime.cs`) implementa
+  `IAspectCore` y agrega todos los módulos Aspect usados por el host:
+  - **Aspect.Time**: `Clock` de sesión (`SessionSeconds`), iniciado al arrancar y detenido al liberar.
+  - **Aspect.Logging**: `LoggerFactory` con `LogLevelFilter`, `MemoryLogOutput` e `ILogger`
+    (`Record`, `MemoryLogCount`).
+  - **Aspect.Memory**: conteo seguro de recursos embebidos vía `AssetRegistry.GetResourceNames()`.
+  - **Aspect.Data**: `Loc.CurrentLanguage` / `Loc.NormalizeLanguage` en preferencias.
+  - **Aspect.Math**: `Vector2F` de resolución de diseño (1920×1080).
+  - **Aspect.Fluent**: `EnginePreferencesBuilder : IBuild<ScenePreferences>` encadenable
+    (`WithLanguage`, `WithGraphicsQuality`, `WithResolution`, `WithTargetFps`, `WithVSync`,
+    `WithMasterVolume`, `WithAudioMode`) usado por `CreateDefaultPreferences()`, `Engine.Run` y
+    los fallbacks de `SettingsWindow`.
+  - **Aspect core**: implementación de `IAspectCore`.
+- **Integración:** `SpaceWork.Aspect`; `Engine.Run` construye las preferencias por defecto con el
+  builder Fluent y registra inicio/cierre con el logger Aspect; `GameWindow` muestra tiempo/logs
+  Aspect; la consola incorpora `aspect` / `aspects` con `Aspect runtime: {0}` y el resumen
+  `aspect=[core,data,fluent,logging,math,memory,time] ...`; textos en los 6 idiomas.
+- **Pruebas:** `EngineAspectRuntimeTests` (3) en `Engine.Test`; suite del Engine **313/313**;
+  `Alis.Test` **1117** (+4 omitidos); `Alis` Release `netstandard2.0` correcta. Commit: `1a2bf7440`.

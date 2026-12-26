@@ -177,3 +177,8 @@ Implementado en esta iteración:
 - `ScenePhysicsWorld` añade `RayCast`, `QueryAabb` y `QueryPoint` respaldados por el broadphase y raycast de `Alis.Core.Physic`.
 - `EngineModuleSnapshot`/`EngineModuleStatus` resumen los módulos activos; `GameWindow` muestra el snapshot y la consola admite `modules`; `EditorState` registra `MODULE_RUNTIME_READY`.
 - Verificación: `EngineModuleIntegrationTests` (3) en `Alis.Test`, `EngineModuleUsageTests` (2) en `Engine.Test`; `Alis.Test` 1117 (+4 omitidos), `Engine.Test` 310; `Alis` Release `netstandard2.0` correcta.
+
+## Todos los módulos Alis.Core.Aspect en el Engine (2026-12-26)
+- `EngineAspectRuntime : IAspectCore` agrega `Aspect.Time.Clock`, `Aspect.Logging` (LoggerFactory/ILogger/MemoryLogOutput/LogLevelFilter), `Aspect.Memory.AssetRegistry`, `Aspect.Data.Localization.Loc`, `Aspect.Math.Vector2F` y `Aspect.Fluent.IBuild<ScenePreferences>` (`EnginePreferencesBuilder`).
+- `SpaceWork.Aspect`, `Engine.Run` (preferencias Fluent por defecto y trazas de sesión), `SettingsWindow`, `GameWindow` y el nuevo comando de consola `aspect` consumen el runtime Aspect.
+- Verificación: `EngineAspectRuntimeTests` (3), `Engine.Test` 313/313, `Alis.Test` 1117 (+4 omitidos), `Alis` Release `netstandard2.0` correcta. Commit: `1a2bf7440`.
