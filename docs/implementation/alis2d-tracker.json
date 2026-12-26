@@ -1,16 +1,17 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "a2e9b4c88",
+  "commit": "a4febcf2a",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
   },
   "verification": {
-    "engineTests": 308,
-    "alisTests": 1114,
+    "engineTests": 310,
+    "alisTests": 1117,
     "hubTests": 108,
     "audioTests": 695,
+    "engineModules": "SceneRuntime usa y expone Alis.Core.Physic.WorldPhysic, Alis.Core.Ecs.Scene, Alis.Core.Audio.AudioEngine y GraphicsRuntime/IGraphicsDevice; SceneVfx integrado; raycast/AABB/point physics queries; GameWindow y comando modules",
     "engineUi": "ExportWindow con perfiles Windows/macOS/Linux/Web, cola asíncrona, cancelación, zip y log; accesos en File/Export..., Build Profiles, barra inferior y sidebar",
     "exportVerifiedArtifacts": "win-x64 PE32+, linux-x64 ELF, linux-arm64, osx-x64 Mach-O, osx-arm64 NativeAOT Mach-O, browser-wasm AppBundle",
     "coreGraphicNetstandard20": "Compilación correcta 0 errores",
