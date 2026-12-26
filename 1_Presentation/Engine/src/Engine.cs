@@ -1708,6 +1708,7 @@ namespace Alis.App.Engine
             DrawSidebarToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer (Shift+click to hide)"));
             DrawSidebarSeparator();
             DrawSidebarToolButton(EditorToolWindowId.Game, FontAwesome5.Gamepad, Loc.T("Game View (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Metrics, FontAwesome5.ChartLine, Loc.T("Runtime Metrics"));
             DrawSidebarToolButton(EditorToolWindowId.Scene, FontAwesome5.Hashtag, Loc.T("Scene View (Shift+click to hide)"));
             DrawSidebarSeparator();
 
@@ -2025,6 +2026,7 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(SettingsWindow.WindowName, dockIdRightTop);
 
             ImGui.DockBuilderDockWindow(AudioPlayerWindow.WindowName, dockIdRightBottom);
+            ImGui.DockBuilderDockWindow(MetricsWindow.NameWindow, dockIdRightBottom);
 
             ImGui.DockBuilderDockWindow(GameWindow.NameWindow, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(SceneWindow.NameWindow, dockIdCenterTop);
@@ -2052,6 +2054,7 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Inspector, dockIdLeftTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Settings, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.AudioPlayer, dockIdRightBottom);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Metrics, dockIdRightBottom);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Game, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Scene, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Preview, dockIdCenterTop);

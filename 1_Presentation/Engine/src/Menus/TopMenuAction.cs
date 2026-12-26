@@ -182,6 +182,7 @@ namespace Alis.App.Engine.Menus
             MenuActions["Audio Player"] = ShowAudioPlayer;
             MenuActions["Preview"] = ShowPreview;
             MenuActions["Video Player"] = ShowVideoPlayer;
+            MenuActions["Runtime Metrics"] = ShowMetrics;
             MenuActions["Settings"] = ShowSettings;
 
             MenuActions["Show Changes"] = ShowChanges;
@@ -1487,6 +1488,7 @@ namespace Alis.App.Engine.Menus
         private static void ShowAudioPlayer() => ShowWindow(EditorToolWindowId.AudioPlayer);
         private static void ShowPreview() => ShowWindow(EditorToolWindowId.Preview);
         private static void ShowVideoPlayer() => ShowWindow(EditorToolWindowId.VideoPlayer);
+        private static void ShowMetrics() => ShowWindow(EditorToolWindowId.Metrics);
 
         private static void ShowChanges()
         {

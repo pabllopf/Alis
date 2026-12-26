@@ -1004,5 +1004,22 @@
   "No optional components attached.": "No hay componentes opcionales añadidos.",
   "All components attached.": "Todos los componentes están añadidos.",
   "Node move speed": "Velocidad de movimiento",
-  "Adjusts how quickly nodes follow the mouse. Hold Shift for finer movement.": "Ajusta la rapidez con la que los nodos siguen el ratón. Mantén Shift para un movimiento más fino."
+  "Adjusts how quickly nodes follow the mouse. Hold Shift for finer movement.": "Ajusta la rapidez con la que los nodos siguen el ratón. Mantén Shift para un movimiento más fino.",
+  "Runtime Metrics": "Métricas en tiempo real",
+  "Press Play to record FPS, frame time, CPU, memory and resource usage.": "Pulsa Play para registrar FPS, tiempo de fotograma, CPU, memoria y uso de recursos.",
+  "Press Play in the Edit menu to start recording runtime metrics.": "Pulsa Play en el menú Editar para empezar a registrar métricas en tiempo real.",
+  "Recording": "Grabando",
+  "Last session": "Última sesión",
+  "Clear samples": "Limpiar muestras",
+  "Recorded frames: {0}  ·  {1:0.0}s": "Fotogramas registrados: {0}  ·  {1:0.0}s",
+  "FPS: {0:0.0} (avg {1:0.0})  ·  Frame: {2:0.00} ms (p95 {3:0.00})  ·  Sim: {4:0.00} ms": "FPS: {0:0.0} (media {1:0.0})  ·  Fotograma: {2:0.00} ms (p95 {3:0.00})  ·  Sim: {4:0.00} ms",
+  "CPU {0:0.0}%  ·  Heap {1:0.0} MB  ·  Working set {2:0.0} MB  ·  Alloc {3:0} KB/frame": "CPU {0:0.0}%  ·  Heap {1:0.0} MB  ·  Memoria activa {2:0.0} MB  ·  Asignación {3:0} KB/fotograma",
+  "GC gen0 {0} · gen1 {1} · gen2 {2}  ·  Render {3} objects · {4} draw calls · {5} culled": "GC gen0 {0} · gen1 {1} · gen2 {2}  ·  Render {3} objetos · {4} draw calls · {5} descartados",
+  "Objects": "Objetos",
+  "Physics bodies": "Cuerpos físicos",
+  "Contacts": "Contactos",
+  "ECS entities": "Entidades ECS",
+  "Audio voices": "Voces de audio",
+  "VFX particles": "Partículas VFX",
+  "Executed nodes": "Nodos ejecutados"
 }

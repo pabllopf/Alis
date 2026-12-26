@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using Alis.App.Engine.Engine2D;
 using Alis.Core.Aspect.Data.Localization;
@@ -22,6 +23,9 @@ namespace Alis.App.Engine.Editor
         private SceneObject _clipboard;
         private SceneRuntime _runtime;
         private SceneInputState _gameplayInput;
+
+        /// <summary>Gets the runtime metrics recorded while Play mode is active.</summary>
+        public RuntimeMetricsTracker Metrics { get; } = new RuntimeMetricsTracker();
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="EditorState" /> class.
@@ -1694,7 +1698,10 @@ namespace Alis.App.Engine.Editor
             }
 
             EnsureRuntime();
+            long startTimestamp = Stopwatch.GetTimestamp();
             _runtime.Step(step);
+            double simulationMs = (Stopwatch.GetTimestamp() - startTimestamp) * 1000.0 / Stopwatch.Frequency;
+            Metrics.Capture(_runtime, deltaTime, simulationMs);
             RuntimeTime += step;
         }
 
@@ -1713,6 +1720,7 @@ namespace Alis.App.Engine.Editor
             RuntimeScene = Scene.Clone();
             _runtime = new SceneRuntime(RuntimeScene);
             _runtime.Input.Set(_gameplayInput);
+            Metrics.BeginSession();
             LogRuntimeModules(_runtime);
             RuntimeTime = 0f;
             IsPlaying = true;
@@ -1770,7 +1778,10 @@ namespace Alis.App.Engine.Editor
 
             EnsureRuntime();
             const float step = 1f / 60f;
+            long startTimestamp = Stopwatch.GetTimestamp();
             _runtime.Step(step);
+            double simulationMs = (Stopwatch.GetTimestamp() - startTimestamp) * 1000.0 / Stopwatch.Frequency;
+            Metrics.Capture(_runtime, step, simulationMs);
             RuntimeTime += step;
             IsPaused = true;
             SetStatus(Loc.T("Stepped"));
@@ -1781,6 +1792,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void Stop()
         {
+            Metrics.EndSession();
             if (RuntimeScene != null)
             {
                 SceneSimulation.Reset(RuntimeScene);
