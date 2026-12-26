@@ -287,6 +287,14 @@ namespace Alis.App.Engine.Windows
             if (selected != null)
             {
                 SceneRenderer.DrawSelection(drawList, selected, view, editor.Tool);
+                for (int i = 0; i < editor.Scene.Objects.Count; i++)
+                {
+                    SceneObject other = editor.Scene.Objects[i];
+                    if (other != null && other.Id != selected.Id && editor.IsSelected(other.Id))
+                    {
+                        SceneRenderer.DrawSelectionHighlight(drawList, other, view);
+                    }
+                }
             }
 
             DrawHud(drawList, editor, view);
@@ -307,9 +315,8 @@ namespace Alis.App.Engine.Windows
             if (editor.FrameSelectedRequested)
             {
                 editor.FrameSelectedRequested = false;
-                SceneObject selected = editor.GetSelectedObject();
-                Bounds2D target = selected != null
-                    ? SceneGeometry.GetBounds(selected).Expand(20f)
+                Bounds2D target = editor.GetSelectedObject() != null
+                    ? editor.GetSelectionBounds().Expand(20f)
                     : SceneGeometry.GetSceneBounds(editor.Scene);
                 view.Fit(target, 36f);
                 editor.ViewCenter = view.Center;
@@ -398,12 +405,28 @@ namespace Alis.App.Engine.Windows
             }
 
             SceneObject picked = PickObject(editor.Scene, worldMouse);
-            editor.SelectObject(picked?.Id ?? 0);
+            ImGuiIoPtr io = ImGui.GetIo();
+            bool additive = io.KeyCtrl || io.KeySuper || io.KeyShift;
             if (picked == null)
             {
+                if (!additive)
+                {
+                    editor.DeselectAll();
+                }
+
                 return;
             }
 
+            if (additive)
+            {
+                editor.ToggleSelection(picked.Id);
+                editor.SetStatus(editor.IsSelected(picked.Id)
+                    ? Loc.F("Added {0} to selection.", picked.Name)
+                    : Loc.F("Removed {0} from selection.", picked.Name));
+                return;
+            }
+
+            editor.SelectObject(picked.Id);
             editor.SetStatus(Loc.F("Selected {0}", picked.Name));
             if (editor.Tool == EditorTool.Move && !picked.Locked)
             {
