@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.Json;
-using Alis.App.Engine.Editor;
+using Alis.Core.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Xunit;
 
-namespace Alis.App.Engine.Test.Editor
+namespace Alis.Test.Engine2D
 {
     /// <summary>Tests for the headless CLI, scene validation, export, simulation, rendering and profiler.</summary>
     public class EngineCliTests
