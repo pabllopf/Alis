@@ -374,3 +374,19 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   modifiers, character delivery and Hub; macOS tests cover UTF-8 capture, shortcut suppression
   and buffer cleanup. Focused suites: `Engine.Test` 11/11, `Graphic.Ui.Test` 155/155 and 79/79,
   `Graphic.Test` macOS 62/62.
+
+
+## Draggable sidebar tool window buttons (26/12/2026)
+
+- **Sidebar ordering (`EditorToolWindowManager`)**: tracks the default left/right ordered button lists
+  and side assignments for all 16 tool windows; `MoveToolWindow` and `MoveToolWindowRelative` reorder
+  buttons within a sidebar or move them to the opposite one with clamped insert positions;
+  `ResetSidebarOrder` and the layout reset action restore the default sides and order.
+- **UI (`Engine`/`ToolWindowDragDrop`)**: both vertical stripes render from the manager order, drag
+  buttons with an ImGui tool-window payload, show an insertion line on buttons or a highlighted empty
+  drop zone, accept drops before/after a target button or appended at the end, and validate payload
+  type, size and enum range. Click focus and Shift+click hide behavior are preserved.
+- **Tests**: `SidebarDragDropTests` (6) perform real ImGui drags to reorder within a sidebar, move a
+  button to the opposite sidebar, append it in the empty zone, verify hover feedback and reject
+  foreign, short and out-of-range payloads; `EditorUiWorkflowTests` adds manager ordering, reset and
+  icon/tooltip mapping coverage.

@@ -29,6 +29,7 @@
 
 using Alis.Core.Graphic;
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -1603,7 +1604,7 @@ namespace Alis.App.Engine
         }
 
         /// <summary>
-        ///     Draws the left tool window stripe (Explorer, Project, Inspector, Assets, Console).
+        ///     Draws the left tool window stripe with its draggable tool window buttons.
         /// </summary>
         internal void DrawLeftSidebar()
         {
@@ -1615,18 +1616,8 @@ namespace Alis.App.Engine
             DrawSidebarFrame("Sidebar1", false);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
-            DrawSidebarToolButton(EditorToolWindowId.Hierarchy, FontAwesome5.ProjectDiagram, Loc.T("Explorer / Hierarchy (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.Project, FontAwesome5.Stream, Loc.T("Project & Scenes (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.Inspector, FontAwesome5.InfoCircle, Loc.T("Inspector (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.NodeGraph, FontAwesome5.ProjectDiagram, Loc.T("Node Graph / Visual Scripting (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, Loc.T("Assets / Files (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.Preview, FontAwesome5.FileImage, Loc.T("Preview (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.VideoPlayer, FontAwesome5.Film, Loc.T("Video Player (Shift+click to hide)"));
-            DrawSidebarSeparator();
-            DrawSidebarToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.Changes, FontAwesome5.FileAlt, Loc.T("Git Changes (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.History, FontAwesome5.History, Loc.T("Git History & Branches (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.Export, FontAwesome5.FileExport, Loc.T("Export / Build (Shift+click to hide)"));
+            DrawSidebarItems(EditorToolWindowSidebar.Left);
+            DrawSidebarDropZone(EditorToolWindowSidebar.Left);
             ImGui.PopFont();
 
             ImGui.End();
@@ -1635,7 +1626,7 @@ namespace Alis.App.Engine
         }
 
         /// <summary>
-        ///     Draws the right tool window stripe (Settings, Audio, Game, Scene and layout reset).
+        ///     Draws the right tool window stripe with its draggable tool window buttons and layout reset.
         /// </summary>
         internal void DrawRightSidebar()
         {
@@ -1647,12 +1638,7 @@ namespace Alis.App.Engine
             DrawSidebarFrame("Sidebar2", true);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
-            DrawSidebarToolButton(EditorToolWindowId.Settings, FontAwesome5.Wrench, Loc.T("Settings (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer (Shift+click to hide)"));
-            DrawSidebarSeparator();
-            DrawSidebarToolButton(EditorToolWindowId.Game, FontAwesome5.Gamepad, Loc.T("Game View (Shift+click to hide)"));
-            DrawSidebarToolButton(EditorToolWindowId.Metrics, FontAwesome5.ChartLine, Loc.T("Runtime Metrics"));
-            DrawSidebarToolButton(EditorToolWindowId.Scene, FontAwesome5.Hashtag, Loc.T("Scene View (Shift+click to hide)"));
+            DrawSidebarItems(EditorToolWindowSidebar.Right);
             DrawSidebarSeparator();
 
             PushSidebarButtonStyle(new Vector4F(0.72f, 0.76f, 0.82f, 1f));
@@ -1670,11 +1656,89 @@ namespace Alis.App.Engine
                 ImGui.EndTooltip();
             }
 
+            DrawSidebarDropZone(EditorToolWindowSidebar.Right);
             ImGui.PopFont();
 
             ImGui.End();
             ImGui.PopStyleVar();
             ImGui.PopStyleColor();
+        }
+
+        private void DrawSidebarItems(EditorToolWindowSidebar side)
+        {
+            IReadOnlyList<EditorToolWindowId> items = _spaceWork.ToolWindows.GetSidebarItems(side);
+            for (int i = 0; i < items.Count; i++)
+            {
+                EditorToolWindowId id = items[i];
+                if (i > 0 && GetSidebarGroup(items[i - 1]) != GetSidebarGroup(id))
+                {
+                    DrawSidebarSeparator();
+                }
+
+                DrawSidebarToolButton(id, side, GetSidebarIcon(id), Loc.T(GetSidebarTooltipKey(id)));
+            }
+        }
+
+        internal static string GetSidebarIcon(EditorToolWindowId id)
+        {
+            return id switch
+            {
+                EditorToolWindowId.Hierarchy => FontAwesome5.ProjectDiagram,
+                EditorToolWindowId.Project => FontAwesome5.Stream,
+                EditorToolWindowId.Inspector => FontAwesome5.InfoCircle,
+                EditorToolWindowId.NodeGraph => FontAwesome5.ProjectDiagram,
+                EditorToolWindowId.Assets => FontAwesome5.FolderOpen,
+                EditorToolWindowId.Preview => FontAwesome5.FileImage,
+                EditorToolWindowId.VideoPlayer => FontAwesome5.Film,
+                EditorToolWindowId.Console => FontAwesome5.Terminal,
+                EditorToolWindowId.Changes => FontAwesome5.FileAlt,
+                EditorToolWindowId.History => FontAwesome5.History,
+                EditorToolWindowId.Export => FontAwesome5.FileExport,
+                EditorToolWindowId.Settings => FontAwesome5.Wrench,
+                EditorToolWindowId.AudioPlayer => FontAwesome5.Music,
+                EditorToolWindowId.Game => FontAwesome5.Gamepad,
+                EditorToolWindowId.Metrics => FontAwesome5.ChartLine,
+                EditorToolWindowId.Scene => FontAwesome5.Hashtag,
+                _ => FontAwesome5.InfoCircle
+            };
+        }
+
+        internal static string GetSidebarTooltipKey(EditorToolWindowId id)
+        {
+            return id switch
+            {
+                EditorToolWindowId.Hierarchy => "Explorer / Hierarchy (Shift+click to hide)",
+                EditorToolWindowId.Project => "Project & Scenes (Shift+click to hide)",
+                EditorToolWindowId.Inspector => "Inspector (Shift+click to hide)",
+                EditorToolWindowId.NodeGraph => "Node Graph / Visual Scripting (Shift+click to hide)",
+                EditorToolWindowId.Assets => "Assets / Files (Shift+click to hide)",
+                EditorToolWindowId.Preview => "Preview (Shift+click to hide)",
+                EditorToolWindowId.VideoPlayer => "Video Player (Shift+click to hide)",
+                EditorToolWindowId.Console => "Run / Output console (Shift+click to hide)",
+                EditorToolWindowId.Changes => "Git Changes (Shift+click to hide)",
+                EditorToolWindowId.History => "Git History & Branches (Shift+click to hide)",
+                EditorToolWindowId.Export => "Export / Build (Shift+click to hide)",
+                EditorToolWindowId.Settings => "Settings (Shift+click to hide)",
+                EditorToolWindowId.AudioPlayer => "Audio Player & Mixer (Shift+click to hide)",
+                EditorToolWindowId.Game => "Game View (Shift+click to hide)",
+                EditorToolWindowId.Metrics => "Runtime Metrics",
+                EditorToolWindowId.Scene => "Scene View (Shift+click to hide)",
+                _ => "Inspector (Shift+click to hide)"
+            };
+        }
+
+        private static int GetSidebarGroup(EditorToolWindowId id)
+        {
+            return id switch
+            {
+                EditorToolWindowId.Hierarchy or EditorToolWindowId.Project or EditorToolWindowId.Inspector or
+                    EditorToolWindowId.NodeGraph or EditorToolWindowId.Assets or EditorToolWindowId.Preview or
+                    EditorToolWindowId.VideoPlayer => 0,
+                EditorToolWindowId.Console or EditorToolWindowId.Changes or EditorToolWindowId.History or
+                    EditorToolWindowId.Export => 1,
+                EditorToolWindowId.Settings or EditorToolWindowId.AudioPlayer => 2,
+                _ => 3
+            };
         }
 
         private void DrawDebugBuildWatermark()
@@ -1721,7 +1785,7 @@ namespace Alis.App.Engine
             ImGui.SetCursorPosY(6f);
         }
 
-        private void DrawSidebarToolButton(EditorToolWindowId id, string icon, string tooltip)
+        internal void DrawSidebarToolButton(EditorToolWindowId id, EditorToolWindowSidebar side, string icon, string tooltip)
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
             bool visible = manager.IsVisible(id);
@@ -1744,6 +1808,18 @@ namespace Alis.App.Engine
                     1f);
             }
 
+            ToolWindowDragDrop.BeginSource(id, tooltip);
+            if (ToolWindowDragDrop.TryAcceptTarget(out EditorToolWindowId draggedId, out bool delivery))
+            {
+                Vector2F mouse = ImGui.GetMousePos();
+                bool after = mouse.Y > (min.Y + max.Y) * 0.5f;
+                DrawSidebarDropIndicator(min, max, after);
+                if (delivery)
+                {
+                    manager.MoveToolWindowRelative(draggedId, side, id, after);
+                }
+            }
+
             if (clicked)
             {
                 if (ImGui.GetIo().KeyShift)
@@ -1762,6 +1838,36 @@ namespace Alis.App.Engine
                 ImGui.TextUnformatted(tooltip);
                 ImGui.EndTooltip();
             }
+        }
+
+        internal void DrawSidebarDropZone(EditorToolWindowSidebar side)
+        {
+            EditorToolWindowManager manager = _spaceWork.ToolWindows;
+            float availableHeight = ImGui.GetContentRegionAvail().Y;
+            float height = Math.Max(24f, availableHeight);
+            ImGui.InvisibleButton($"##sidebarDropZone{(int) side}", new Vector2F(32f, height));
+
+            if (ToolWindowDragDrop.TryAcceptTarget(out EditorToolWindowId draggedId, out bool delivery))
+            {
+                Vector2F min = ImGui.GetItemRectMin();
+                Vector2F max = ImGui.GetItemRectMax();
+                ImGui.GetWindowDrawList().AddRectFilled(min, max,
+                    ImGui.GetColorU32(new Vector4F(0.24f, 0.58f, 0.90f, 0.18f)), 3f);
+                if (delivery)
+                {
+                    manager.MoveToolWindow(draggedId, side, manager.GetSidebarItems(side).Count);
+                }
+            }
+        }
+
+        private static void DrawSidebarDropIndicator(Vector2F min, Vector2F max, bool after)
+        {
+            float y = after ? max.Y + 2f : min.Y - 2f;
+            ImGui.GetWindowDrawList().AddLine(
+                new Vector2F(min.X - 2f, y),
+                new Vector2F(max.X + 2f, y),
+                ImGui.GetColorU32(new Vector4F(0.26f, 0.59f, 0.98f, 1f)),
+                2.5f);
         }
 
         private static void PushSidebarButtonStyle(Vector4F textColor)

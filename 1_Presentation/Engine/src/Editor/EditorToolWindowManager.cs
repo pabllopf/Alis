@@ -28,19 +28,54 @@ namespace Alis.App.Engine.Editor
     }
 
     /// <summary>
-    ///     Rider-style tool window visibility, focus and dock restoration state for the editor.
+    ///     Identifies the vertical menu bar that hosts a tool window button.
+    /// </summary>
+    public enum EditorToolWindowSidebar
+    {
+        Left,
+        Right
+    }
+
+    /// <summary>
+    ///     Rider-style tool window visibility, focus, sidebar ordering and dock restoration state for the editor.
     /// </summary>
     public sealed class EditorToolWindowManager
     {
+        private static readonly EditorToolWindowId[] DefaultLeftSidebar =
+        {
+            EditorToolWindowId.Hierarchy,
+            EditorToolWindowId.Project,
+            EditorToolWindowId.Inspector,
+            EditorToolWindowId.NodeGraph,
+            EditorToolWindowId.Assets,
+            EditorToolWindowId.Preview,
+            EditorToolWindowId.VideoPlayer,
+            EditorToolWindowId.Console,
+            EditorToolWindowId.Changes,
+            EditorToolWindowId.History,
+            EditorToolWindowId.Export
+        };
+
+        private static readonly EditorToolWindowId[] DefaultRightSidebar =
+        {
+            EditorToolWindowId.Settings,
+            EditorToolWindowId.AudioPlayer,
+            EditorToolWindowId.Game,
+            EditorToolWindowId.Metrics,
+            EditorToolWindowId.Scene
+        };
+
         private readonly Dictionary<EditorToolWindowId, bool> _visible = new Dictionary<EditorToolWindowId, bool>();
         private readonly Dictionary<EditorToolWindowId, string> _windowNames = new Dictionary<EditorToolWindowId, string>();
         private readonly Dictionary<EditorToolWindowId, uint> _dockIds = new Dictionary<EditorToolWindowId, uint>();
         private readonly HashSet<EditorToolWindowId> _restorePending = new HashSet<EditorToolWindowId>();
         private readonly HashSet<EditorToolWindowId> _focusPending = new HashSet<EditorToolWindowId>();
+        private readonly List<EditorToolWindowId> _leftSidebar = new List<EditorToolWindowId>();
+        private readonly List<EditorToolWindowId> _rightSidebar = new List<EditorToolWindowId>();
         private bool _resetLayoutRequested;
 
         /// <summary>
-        ///     Initializes every tool window as visible.
+        ///     Initializes every tool window as visible in its default sidebar.
         /// </summary>
         public EditorToolWindowManager()
         {
@@ -48,12 +83,85 @@ namespace Alis.App.Engine.Editor
             {
                 _visible[id] = true;
             }
+
+            ResetSidebarOrder();
         }
 
         /// <summary>
         ///     Gets whether the tool window is currently open.
         /// </summary>
         public bool IsVisible(EditorToolWindowId id) => !_visible.TryGetValue(id, out bool visible) || visible;
+
+        /// <summary>
+        ///     Gets the sidebar that currently hosts the tool window button.
+        /// </summary>
+        public EditorToolWindowSidebar GetSidebar(EditorToolWindowId id)
+        {
+            return _rightSidebar.Contains(id) ? EditorToolWindowSidebar.Right : EditorToolWindowSidebar.Left;
+        }
+
+        /// <summary>
+        ///     Gets the ordered tool window buttons hosted by the given sidebar.
+        /// </summary>
+        public IReadOnlyList<EditorToolWindowId> GetSidebarItems(EditorToolWindowSidebar side)
+        {
+            return new List<EditorToolWindowId>(GetSidebarList(side));
+        }
+
+        /// <summary>
+        ///     Moves a tool window button to a sidebar and final zero-based position.
+        /// </summary>
+        public void MoveToolWindow(EditorToolWindowId id, EditorToolWindowSidebar targetSide, int targetIndex)
+        {
+            _leftSidebar.Remove(id);
+            _rightSidebar.Remove(id);
+
+            List<EditorToolWindowId> target = GetSidebarList(targetSide);
+            int index = Math.Clamp(targetIndex, 0, target.Count);
+            target.Insert(index, id);
+        }
+
+        /// <summary>
+        ///     Moves a tool window button relative to another button in the target sidebar.
+        /// </summary>
+        public void MoveToolWindowRelative(EditorToolWindowId id, EditorToolWindowSidebar targetSide, EditorToolWindowId targetId, bool after)
+        {
+            List<EditorToolWindowId> target = GetSidebarList(targetSide);
+            int targetIndex = target.IndexOf(targetId);
+            if (targetIndex < 0)
+            {
+                MoveToolWindow(id, targetSide, target.Count);
+                return;
+            }
+
+            int insertionIndex = targetIndex + (after ? 1 : 0);
+            if (GetSidebar(id) == targetSide)
+            {
+                int sourceIndex = target.IndexOf(id);
+                if (sourceIndex < insertionIndex)
+                {
+                    insertionIndex--;
+                }
+            }
+
+            MoveToolWindow(id, targetSide, insertionIndex);
+        }
+
+        /// <summary>
+        ///     Restores every sidebar to its default button order and side.
+        /// </summary>
+        public void ResetSidebarOrder()
+        {
+            _leftSidebar.Clear();
+            _rightSidebar.Clear();
+            _leftSidebar.AddRange(DefaultLeftSidebar);
+            _rightSidebar.AddRange(DefaultRightSidebar);
+        }
+
+        private List<EditorToolWindowId> GetSidebarList(EditorToolWindowSidebar side)
+        {
+            return side == EditorToolWindowSidebar.Right ? _rightSidebar : _leftSidebar;
+        }
 
         /// <summary>
         ///     Registers the ImGui window name for a tool window.
@@ -118,7 +226,7 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Requests a full reset of the default dock layout and visibility state.
+        ///     Requests a full reset of the default dock layout, visibility state and sidebar order.
         /// </summary>
         public void RequestResetLayout()
         {
@@ -143,6 +251,7 @@ namespace Alis.App.Engine.Editor
                 _focusPending.Remove(id);
             }
 
+            ResetSidebarOrder();
             return true;
         }
 
