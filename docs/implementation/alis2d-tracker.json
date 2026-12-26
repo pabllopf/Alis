@@ -7,10 +7,10 @@
     "deferredOrExcludedImplemented": false
   },
   "verification": {
-    "engineTests": 291,
-    "alisTests": 1096,
+    "engineTests": 292,
+    "alisTests": 1103,
+    "engineUi": "SettingsWindow añade sección Diagnostics and traces",
     "coreGraphicNetstandard20": "Compilación correcta 0 errores",
-    "engineUi": "No modificada en esta iteración",
     "alisNetstandard20": "Compilación correcta 0 errores"
   },
   "items": [
@@ -148,8 +148,9 @@
     {
       "id": "DBG-01",
       "status": "PARTIAL",
-      "evidence": "Consola existente + validación de escenas y profiler; agrupación/export de consola avanzada pendiente",
+      "evidence": "Consola existente + EngineDiagnostics estructurado (niveles, ring buffer, consola/archivo, stats/export), SceneValidator y profiler",
       "tests": [
+        "2_Application/Alis/test/Engine2D/EngineDiagnosticsTests.cs",
         "2_Application/Alis/test/Engine2D/EngineCliTests.cs"
       ]
     },
@@ -407,6 +408,15 @@
       "id": "H6",
       "status": "PARTIAL",
       "evidence": "Build/test net8/osx-arm64 y netstandard2.0 Core.Graphic verificados; falta matriz nativa 17 TFM/12 RID en runners reales"
+    },
+    {
+      "id": "BUILD-DEBUG-GUARD",
+      "status": "DONE",
+      "evidence": "EngineBuildInfo (título/CLI/watermark/log), guardas EngineGuard Debug/Release y targets MSBuild RejectDebugPublish ALIS001 en Engine/Hub",
+      "tests": [
+        "2_Application/Alis/test/Engine2D/EngineDiagnosticsTests.cs",
+        "1_Presentation/Engine/test/PlanProgressTests.cs"
+      ]
     }
   ]
 }

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using Alis.Core.Aspect.Data.Localization;
+using Alis.Core.Aspect.Logging.Abstractions;
 
 namespace Alis.Core.Engine2D
 {
@@ -39,6 +40,24 @@ namespace Alis.Core.Engine2D
 
         /// <summary>Gets or sets persisted input binding overrides JSON.</summary>
         public string InputOverridesJson { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the minimum trace level name (Off/Critical/Error/Warning/Info/Debug/Trace).</summary>
+        public string TraceLevel { get; set; } = "Info";
+
+        /// <summary>Gets or sets whether debug-only validations run in Debug builds.</summary>
+        public bool EnableDebugValidation { get; set; } = true;
+
+        /// <summary>Gets or sets whether Debug builds fail fast on Error severity validation.</summary>
+        public bool StrictValidation { get; set; } = true;
+
+        /// <summary>Gets or sets whether logs are written to console.</summary>
+        public bool WriteLogsToConsole { get; set; } = true;
+
+        /// <summary>Gets or sets whether logs are appended to a file.</summary>
+        public bool WriteLogsToFile { get; set; }
+
+        /// <summary>Gets or sets the optional log file path.</summary>
+        public string LogFilePath { get; set; } = string.Empty;
 
         /// <summary>Normalizes ranges and language code, returning true when values changed.</summary>
         public bool Normalize()
@@ -96,6 +115,28 @@ namespace Alis.Core.Engine2D
                 changed = true;
             }
 
+            LogLevel traceLevel;
+            if (!EngineDiagnostics.TryParseLevel(TraceLevel, out traceLevel))
+            {
+                TraceLevel = "Info";
+                changed = true;
+            }
+            else
+            {
+                string canonical = EngineDiagnostics.LevelName(traceLevel);
+                if (!string.Equals(TraceLevel, canonical, StringComparison.Ordinal))
+                {
+                    TraceLevel = canonical;
+                    changed = true;
+                }
+            }
+
+            if (LogFilePath == null)
+            {
+                LogFilePath = string.Empty;
+                changed = true;
+            }
+
             return changed;
         }
 
@@ -122,6 +163,17 @@ namespace Alis.Core.Engine2D
             InputOverridesJson = string.Empty;
         }
 
+        /// <summary>Resets diagnostics and trace preferences to defaults.</summary>
+        public void ResetDiagnostics()
+        {
+            TraceLevel = "Info";
+            EnableDebugValidation = true;
+            StrictValidation = true;
+            WriteLogsToConsole = true;
+            WriteLogsToFile = false;
+            LogFilePath = string.Empty;
+        }
+
         /// <summary>Resets every preference to defaults.</summary>
         public void ResetAll()
         {
@@ -130,6 +182,7 @@ namespace Alis.Core.Engine2D
             ResetAudio();
             ResetVideo();
             ResetInput();
+            ResetDiagnostics();
         }
 
         /// <summary>Creates a copy of the preferences.</summary>
@@ -144,7 +197,13 @@ namespace Alis.Core.Engine2D
             VSync = VSync,
             ShowGrid = ShowGrid,
             UiScale = UiScale,
-            InputOverridesJson = InputOverridesJson
+            InputOverridesJson = InputOverridesJson,
+            TraceLevel = TraceLevel,
+            EnableDebugValidation = EnableDebugValidation,
+            StrictValidation = StrictValidation,
+            WriteLogsToConsole = WriteLogsToConsole,
+            WriteLogsToFile = WriteLogsToFile,
+            LogFilePath = LogFilePath
         };
 
         /// <summary>Applies the language to the runtime localization service when available.</summary>
@@ -210,6 +269,12 @@ namespace Alis.Core.Engine2D
             AppendBool(builder, ref first, "ShowGrid", preferences.ShowGrid);
             AppendFloat(builder, ref first, "UiScale", preferences.UiScale);
             AppendString(builder, ref first, "InputOverridesJson", preferences.InputOverridesJson);
+            AppendString(builder, ref first, "TraceLevel", preferences.TraceLevel);
+            AppendBool(builder, ref first, "EnableDebugValidation", preferences.EnableDebugValidation);
+            AppendBool(builder, ref first, "StrictValidation", preferences.StrictValidation);
+            AppendBool(builder, ref first, "WriteLogsToConsole", preferences.WriteLogsToConsole);
+            AppendBool(builder, ref first, "WriteLogsToFile", preferences.WriteLogsToFile);
+            AppendString(builder, ref first, "LogFilePath", preferences.LogFilePath);
             builder.Append('}');
             return builder.ToString();
         }
@@ -257,7 +322,13 @@ namespace Alis.Core.Engine2D
                     VSync = GetBool(root, "VSync", true),
                     ShowGrid = GetBool(root, "ShowGrid", true),
                     UiScale = GetFloat(root, "UiScale", 1f),
-                    InputOverridesJson = GetString(root, "InputOverridesJson", string.Empty)
+                    InputOverridesJson = GetString(root, "InputOverridesJson", string.Empty),
+                    TraceLevel = GetString(root, "TraceLevel", "Info"),
+                    EnableDebugValidation = GetBool(root, "EnableDebugValidation", true),
+                    StrictValidation = GetBool(root, "StrictValidation", true),
+                    WriteLogsToConsole = GetBool(root, "WriteLogsToConsole", true),
+                    WriteLogsToFile = GetBool(root, "WriteLogsToFile", false),
+                    LogFilePath = GetString(root, "LogFilePath", string.Empty)
                 };
                 if (result.SchemaVersion > 1)
                 {

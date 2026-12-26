@@ -411,4 +411,8 @@
                              Visible="false" />
        </ItemGroup>
 
+
+    <Target Name="RejectDebugPublish" BeforeTargets="Publish;Pack" Condition="'$(Configuration)' == 'Debug' AND '$(AllowDebugPublish)' != 'true'">
+        <Error Code="ALIS001" Text="Debug builds cannot be published or distributed. Use -c Release. To allow a local diagnostic publish, pass -p:AllowDebugPublish=true." />
+    </Target>
 </Project>

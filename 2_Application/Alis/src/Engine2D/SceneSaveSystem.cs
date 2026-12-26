@@ -739,11 +739,13 @@ namespace Alis.Core.Engine2D
             if (!_backend.TryWrite(PrimaryKey(slot), serialized, out string writeError))
             {
                 result.Message = "Could not commit save: " + writeError;
+                EngineDiagnostics.Error("Save", "SAVE_COMMIT_FAILED", result.Message, null, "slot=" + SanitizeSlot(slot));
                 return false;
             }
 
             result.Succeeded = true;
             result.Message = "Saved slot " + SanitizeSlot(slot) + ".";
+            EngineDiagnostics.Info("Save", "SAVE_COMMITTED", result.Message, "slot=" + SanitizeSlot(slot));
             return true;
         }
 
@@ -782,6 +784,7 @@ namespace Alis.Core.Engine2D
                     result.Succeeded = true;
                     result.RecoveredFromBackup = true;
                     result.Message = "Primary save unavailable (" + primaryError + "); recovered backup for slot " + slot + ".";
+                    EngineDiagnostics.Warning("Save", "SAVE_BACKUP_RECOVERED", result.Message, "slot=" + SanitizeSlot(slot));
                     return true;
                 }
             }
@@ -792,6 +795,7 @@ namespace Alis.Core.Engine2D
 
             result.Message = "Could not load slot " + slot + ": " + primaryError +
                              (string.IsNullOrEmpty(backupError) ? string.Empty : "; backup: " + backupError);
+            EngineDiagnostics.Error("Save", "SAVE_LOAD_FAILED", result.Message, null, "slot=" + SanitizeSlot(slot));
             return false;
         }
 

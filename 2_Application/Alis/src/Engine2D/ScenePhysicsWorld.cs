@@ -239,22 +239,39 @@ namespace Alis.Core.Engine2D
         /// </summary>
         public void Step(float deltaTime)
         {
+            if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime))
+            {
+                EngineDiagnostics.Warning("Physics", "PHYSICS_INVALID_DELTA",
+                    "Invalid physics delta ignored.", "scene=" + _scene.Name);
+                return;
+            }
+
             float remaining = EngineMath.Clamp(Sanitize(deltaTime, 0f), 0f, 0.05f);
             if (remaining <= 0f)
             {
                 return;
             }
 
-            _triggerEvents.Clear();
-            while (remaining > 0.00001f)
+            try
             {
-                float step = EngineMathF.Min(remaining, MaxSubStep);
-                ApplyScaledGravity();
-                _world.Step(step);
-                remaining -= step;
-            }
+                _triggerEvents.Clear();
+                while (remaining > 0.00001f)
+                {
+                    float step = EngineMathF.Min(remaining, MaxSubStep);
+                    ApplyScaledGravity();
+                    _world.Step(step);
+                    remaining -= step;
+                }
 
-            SynchronizeSceneObjects();
+                SynchronizeSceneObjects();
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Critical("Physics", "PHYSICS_STEP_FAILED",
+                    "Physics world step failed.", exception, "scene=" + _scene.Name);
+                throw new EngineValidationException("PHYSICS_STEP_FAILED", exception.Message,
+                    EngineIssueSeverity.Critical, "scene=" + _scene.Name, exception);
+            }
         }
 
         private void CreateWorldBounds()
@@ -296,9 +313,11 @@ namespace Alis.Core.Engine2D
                 {
                     CreateBodyForObject(sceneObject);
                 }
-                catch
+                catch (Exception exception)
                 {
-                    // Invalid or degenerate colliders are ignored instead of breaking play mode.
+                    EngineDiagnostics.Error("Physics", "PHYSICS_BODY_CREATE_FAILED",
+                        "Invalid or degenerate collider ignored for object #" + sceneObject.Id + ".", exception,
+                        "object=" + sceneObject.Id + " name=" + sceneObject.Name);
                 }
             }
         }
