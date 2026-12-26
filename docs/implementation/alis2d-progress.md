@@ -144,3 +144,23 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Game Window**: se retiraron los botones Play/Pause/Step/Stop de la ventana Game; queda solo la barra de estado
   (modo, tiempo, FPS y aviso) y los controles se usan desde el menú superior Edit, que añade **Reset Play** para
   reiniciar la simulación desde cero. Commit: `2414d13b3`.
+
+
+## Integración Git y GitHub en el editor (26/12/2026)
+
+- **`GitService`**: integración C# AOT-safe sobre el CLI `git` con `ArgumentList` (sin shell), timeout,
+  `GIT_TERMINAL_PROMPT=0`, lectura de `status --porcelain=v1 -z -b`, diff, stage/unstage por archivo o total,
+  commit/commit-all, descarte seguro, init, ramas (crear/checkout/borrar/merge), fetch/pull/push/sync, historial
+  (`log` decorado) y detección de rama base; URLs de GitHub para repositorio, commit y pull request.
+- **`ChangesWindow`**: estado de rama/upstream/ahead-behind, lista de cambios con colores y acciones por archivo
+  (Stage/Unstage/Discard con confirmación), botones globales Stage All/Unstage All/Fetch/Pull/Push/Sync, commit y
+  commit-all, diff con colores, abrir en GitHub y crear pull request.
+- **`HistoryWindow`**: historial de commits con detalle, filtro `All branches`, listas de ramas locales/remotas,
+  crear/checkout/borrar/merge de ramas, fetch/pull/push/sync, copiar hash, abrir commit en GitHub y crear PR.
+- **Integración UI**: grupo **Git** en el menú superior con todas las acciones; botones de Changes y History en el
+  menú inferior (overlay e inline) y sidebar; indicador de rama clicable que abre History; ventanas ocultas por
+  defecto y con dock propio; `EditorProjectInfo` soporta `.git` como archivo (`gitdir:`) para worktrees/submódulos.
+- **Pruebas**: repositorios temporales reales para status/stage/diff/commit/ramas/discard/init/URLs GitHub, remoto
+  bare local para push/pull/fetch/sync y render nativo ImGui de ambas ventanas.
+- **Verificación**: `Engine.Test` 303; `Alis.Test` 1114 + 4 omitidos; `Hub.Test` 108; Release `netstandard2.0`
+  de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas. Commit: `4f5b0bd7a`.
