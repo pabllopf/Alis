@@ -516,8 +516,9 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The unmanaged buffer pointer.</returns>
         private static IntPtr AllocateTextBuffer(string text, uint bufferSize, out int capacity)
         {
-            capacity = (int)Math.Max(1u, Math.Min(bufferSize, (uint)int.MaxValue));
+            capacity = (int)Math.Max(2u, Math.Min(bufferSize, (uint)int.MaxValue));
             IntPtr buffer = Marshal.AllocHGlobal(capacity);
+            Marshal.Copy(new byte[capacity], 0, buffer, capacity);
             WriteNullTerminatedUtf8(buffer, capacity, text);
             return buffer;
         }
@@ -608,11 +609,12 @@ namespace Alis.Extension.Graphic.Ui
                 throw new ArgumentNullException(nameof(label));
             }
 
-            int length = buf == null ? 1 : Math.Max(1, buf.Length);
-            int capacity = Math.Max(1, Math.Min(length, (int)Math.Min(bufSize, (uint)int.MaxValue)));
+            int length = buf == null ? 2 : Math.Max(2, buf.Length);
+            int capacity = Math.Max(2, Math.Min(length, (int)Math.Min(bufSize, (uint)int.MaxValue)));
             IntPtr buffer = Marshal.AllocHGlobal(capacity);
             try
             {
+                Marshal.Copy(new byte[capacity], 0, buffer, capacity);
                 if (buf != null && buf.Length > 0)
                 {
                     Marshal.Copy(buf, 0, buffer, Math.Min(buf.Length, capacity));
