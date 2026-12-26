@@ -4,7 +4,7 @@ cd ../../../
 
 echo ""
 echo "----------------------------------------"
-echo "TAMAÑO DE MÓDULOS COMPILADOS (Release) EXCLUYENDO samples, app, test, generator"
+echo "COMPILED MODULE SIZE (Release) EXCLUDING samples, app, test, generator"
 echo "----------------------------------------"
 
 echo ""
@@ -12,7 +12,7 @@ echo "INFO:"
 find . -type d -path "*/bin/OsxArm64/Release" \
     | grep -Ev "samples|app|test|generator" \
     | while read -r dir; do
-        echo "Módulo: $dir"
+        echo "Module: $dir"
         du -hs "$dir"
         echo "----------------------------------------"
     done

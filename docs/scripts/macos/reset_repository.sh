@@ -40,46 +40,46 @@ git tag -l > "$TEMP_DIR/tags_list.txt"
 # Download all releases from GitHub and save them to separate JSON files
 echo "Downloading releases from GitHub..."
 
-# Variables de configuración
+# Configuration variables
 REPO="pabllopf/Alis"
 PAGE=1
 
-# Loop a través de todas las páginas de releases
+# Loop through all release pages
 while true; do
-  # Realizar la solicitud para obtener la página actual de releases
+  # Make the request to get the current release page
   RESPONSE=$(curl -s -H "Authorization: token $TOKEN" \
     "https://api.github.com/repos/$REPO/releases?page=$PAGE&per_page=100")
 
-  # Verificar si la respuesta está vacía, lo que significa que no hay más releases
+  # Check if the response is empty, which means there are no more releases
   if [ -z "$RESPONSE" ]; then
     break
   fi
 
-  # Procesar cada release individualmente
+  # Process each release individually
   echo "$RESPONSE" | jq -c '.[]' | while read -r release; do
-    # Obtener información de la release
+    # Get release information
     tag_name=$(echo "$release" | jq -r '.tag_name')
     
-    # Verificar que el tag_name no esté vacío antes de guardar
+    # Verify that tag_name is not empty before saving
     if [[ -z "$tag_name" ]]; then
-        echo "Error: tag_name faltante en release, saltando."
+        echo "Error: missing tag_name in release, skipping."
         continue
     fi
 
-    # Crear un archivo JSON separado para cada release, manteniendo saltos de línea
+    # Create a separate JSON file for each release, keeping line breaks
     RELEASE_FILE="$TEMP_DIR/release_$tag_name.json"
     echo "$release" | jq '.' > "$RELEASE_FILE"
 
     echo "Saved release $tag_name to $RELEASE_FILE"
   done
 
-  # Verificar si hemos recibido menos de `per_page`, lo que indica la última página
+  # Check if we received fewer than `per_page`, indicating the last page
   NUM_RELEASES=$(echo "$RESPONSE" | jq -r 'length')
   if [ "$NUM_RELEASES" -lt 100 ]; then
     break
   fi
 
-  # Incrementar el número de página para obtener la siguiente página
+  # Increment the page number to get the next page
   PAGE=$((PAGE + 1))
 done
 
@@ -231,7 +231,7 @@ if [[ "$response3" != "y" && "$response3" != "Y" ]]; then
   exit 1
 fi
 
-# Definir el rango de versiones desde v0.0.0 hasta v0.4.5
+# Define the version range from v0.0.0 to v0.4.5
 echo "Starting to iterate over versions from v0.0.0 to v0.4.5..."
 
 for i in {0..4}; do
@@ -239,18 +239,18 @@ for i in {0..4}; do
     for k in {0..9}; do
       release_tag="v0.$j.$k"
 
-      # Obtener los detalles del changelog para esta versión (tag)
+      # Get the changelog details for this version (tag)
       echo "Fetching release notes for $release_tag from changelog.md..."
-      release_notes=$(sed -n "/## \[$release_tag\]/, /## \[/p" changelog.md | sed '$d')  # Ajusta según el formato del changelog
+      release_notes=$(sed -n "/## \[$release_tag\]/, /## \[/p" changelog.md | sed '$d')  # Adjust according to the changelog format
       if [[ -z "$release_notes" ]]; then
         echo "No release notes found for $release_tag. Skipping..."
         continue
       fi
 
-      # Crear la release en GitHub
+      # Create the release on GitHub
       echo "Creating GitHub release for $release_tag..."
 
-      # Construir la lista de archivos a subir
+      # Build the list of files to upload
       files_to_upload=""
       temp_dir=".temp/$release_tag"
       for file in "$temp_dir"/*; do
@@ -260,7 +260,7 @@ for i in {0..4}; do
       done
 
       if [[ -n "$files_to_upload" ]]; then
-        # Crear la release y adjuntar los archivos
+        # Create the release and attach the files
         gh release create "$release_tag" \
           --title "$release_tag has arrived !!!" \
           --notes "$release_notes" \

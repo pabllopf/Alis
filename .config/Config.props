@@ -3,9 +3,9 @@
     
     <PropertyGroup>
         <!--
-            En Debug local solo compilamos los TFMs modernos para no multiplicar cada build
-            por 6. Release mantiene la matriz completa de publicación. Si se necesita la
-            matriz histórica en Debug, usar -p:AlisFullTargetFrameworks=true.
+            In local Debug builds we only compile the modern TFMs so as not to multiply each build
+            by 6. Release keeps the full publication matrix. If the historical
+            matrix is needed in Debug, use -p:AlisFullTargetFrameworks=true.
         -->
         <TargetFrameworks Condition="'$(Configuration)' == 'Debug' AND '$(AlisFullTargetFrameworks)' != 'true'">
             net8.0;net10.0;
@@ -264,9 +264,9 @@
 
 
     <!--
-        Referencias explícitas entre capas para Debug y Release.
-        Sin globs ** en ProjectReference: se evita recorrer el árbol en cada evaluación
-        y las evaluaciones recursivas de GetTargetFrameworks entre proyectos multitarget.
+        Explicit references between layers for Debug and Release.
+        No ** globs in ProjectReference: avoids traversing the tree on each evaluation
+        and recursive GetTargetFrameworks evaluations between multi-target projects.
     -->
     <ItemGroup>
         <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation'))"

@@ -50,7 +50,7 @@ jobs:
       
           versionfinal="$major.$minor.$patch"
       
-          # 👇 Diferencia clave: en Ubuntu no se usan comillas vacías con -i
+          # 👇 Key difference: on Ubuntu, empty quotes are not used with -i
           sed -i "s/$version/$versionfinal/" "$file"
       
           echo "version=$versionfinal" >> "$GITHUB_OUTPUT"
@@ -133,29 +133,29 @@ jobs:
       - name: Check disk space and clean if needed
         shell: bash
         run: |
-          echo "💽 Espacio en disco antes de limpiar:"
+          echo "💽 Disk space before cleanup:"
           df -h /
 
           THRESHOLD_GB=25
           FREE_GB=$(df -BG / | tail -1 | awk '{print $4}' | sed 's/G//')
 
           if (( FREE_GB < THRESHOLD_GB )); then
-            echo "⚠️ Espacio libre menor de ${THRESHOLD_GB}GB. Limpiando..."
+            echo "⚠️ Free space below ${THRESHOLD_GB}GB. Cleaning..."
             sudo rm -rf /usr/share/dotnet/sdk/NuGetFallbackFolder || true
             sudo rm -rf /opt/hostedtoolcache/dotnet || true
             sudo rm -rf "$HOME/.nuget/packages" || true
             sudo apt-get clean
             docker system prune -af || true
           else
-            echo "✅ Espacio suficiente: ${FREE_GB}GB libres."
+            echo "✅ Enough space: ${FREE_GB}GB free."
           fi
 
-          echo "💽 Espacio en disco después de limpiar:"
+          echo "💽 Disk space after cleanup:"
           df -h /
 
-      - name: Build extensiones automáticamente
+      - name: Build extensions automatically
         run: |
-          echo "Buscando proyectos..."
+          echo "Searching for projects..."
           
           if [[ "${{ matrix.framework }}" == netcoreapp* ]]; then
            runtimes=("win-x64" "linux-x64" "osx-x64")
@@ -166,11 +166,11 @@ jobs:
           for proj in $(find 1_Presentation/Extension -name "*.csproj" \
             | grep -viE "sample|generator|benchmark|template|Alis.App|test"); do
           
-            echo "Compilando $proj ->  -c Release"
+            echo "Building $proj ->  -c Release"
             dotnet build "$proj" -c Release
           
             for rt in "${runtimes[@]}"; do
-              echo "Compilando $proj -> fw=${{ matrix.framework }}, rt=$rt"
+              echo "Building $proj -> fw=${{ matrix.framework }}, rt=$rt"
               dotnet build "$proj" \
                 -c Release \
                 -f "${{ matrix.framework }}" \
@@ -252,19 +252,19 @@ jobs:
       - name: Build Core (${{ matrix.group_name }})
         shell: bash
         run: |
-          echo "🧩 Iniciando compilación para ${{ matrix.group_name }}"
+          echo "🧩 Starting build for ${{ matrix.group_name }}"
           IFS=' ' read -r -a frameworks <<< "${{ matrix.frameworks }}"
           IFS=' ' read -r -a runtimes <<< "${{ matrix.runtimes }}"
 
-          echo "Buscando proyectos core..."
+          echo "Searching for core projects..."
           for proj in $(find . -name "*.csproj" | grep -viE "sample|generator|benchmark|template|Alis.App|extension|test"); do
-            echo "🧱 Compilando $proj (base Release)"
+            echo "🧱 Building $proj (base Release)"
             dotnet build "$proj" -c Release -m:4 --verbosity quiet || exit 1
 
             for fw in "${frameworks[@]}"; do
               echo "➡️ Framework: $fw"
               for rt in "${runtimes[@]}"; do
-                echo "⚙️ Compilando $proj -> fw=$fw, rt=$rt"
+                echo "⚙️ Building $proj -> fw=$fw, rt=$rt"
                 dotnet build "$proj" -c Release -m:4 --verbosity quiet -f "$fw" -r "$rt" || exit 1
               done
             done
@@ -302,13 +302,13 @@ jobs:
         framework: [ net8.0 ]
     steps:
 
-      - name: Limpiar entorno
+      - name: Clean environment
         run: |
-          echo "Limpiando entorno..."
+          echo "Cleaning environment..."
           rm -rf /Users/runner/.dotnet
           rm -rf /Users/runner/.nuget
           
-          echo "Entorno limpio."
+          echo "Environment clean."
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -418,13 +418,13 @@ jobs:
     runs-on: macos-15-intel
     steps:
 
-      - name: Limpiar entorno
+      - name: Clean environment
         run: |
-          echo "Limpiando entorno..."
+          echo "Cleaning environment..."
           rm -rf /Users/runner/.dotnet
           rm -rf /Users/runner/.nuget
           
-          echo "Entorno limpio."
+          echo "Environment clean."
 
       - name: Checkout
         uses: actions/checkout@v7
@@ -447,20 +447,20 @@ jobs:
 
       - name: Restore artifacts to original locations
         run: |
-          echo "📂 Restaurando artefactos a sus ubicaciones originales..."
+          echo "📂 Restoring artifacts to their original locations..."
           cd restored-artifacts
 
           find . -type f | while read file; do
-            # Elimina sólo el prefijo "./build-*" pero mantiene el resto
+            # Removes only the "./build-*" prefix but keeps the rest
             cleaned_path=$(echo "$file" | sed -E 's|^\./[^/]+/||')
             target_path="/Users/runner/work/Alis/Alis/$(dirname "$cleaned_path")"
 
-            echo "📄 Copiando: $file -> $target_path/"
+            echo "📄 Copying: $file -> $target_path/"
             mkdir -p "$target_path"
             cp "$file" "$target_path/"
           done
 
-          echo "✅ Restauración completada."
+          echo "✅ Restoration completed."
 
       - name: Get current version
         id: get-version

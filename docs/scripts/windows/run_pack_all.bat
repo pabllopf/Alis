@@ -4,10 +4,10 @@ cd ../../../
 set "version=6.0.0"
 set "publishDir=.\.publish\%version%"
 
-rem Crear carpeta de salida
+rem Create output folder
 if not exist "%publishDir%" mkdir "%publishDir%"
 
-rem Recorrer todos los .csproj y empaquetar excepto los excluidos
+rem Iterate all .csproj files and pack them except excluded ones
 for /r %%f in (*.csproj) do (
     set "project=%%f"
     call :ProcessProject "%%f"
@@ -20,7 +20,7 @@ set "proj=%~1"
 
 echo %proj% | findstr /i /r "\.Template\. \.App\. \.Test\. \.Benchmark \.Sample\." >nul
 if %errorlevel%==0 (
-    rem Coincide con exclusiones → saltar
+    rem Matches exclusions -> skip
     goto :eof
 )
 

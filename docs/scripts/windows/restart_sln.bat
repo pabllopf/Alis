@@ -41,10 +41,10 @@ for /r %%i in (*.csproj) do (
 
 setlocal EnableExtensions EnableDelayedExpansion
 
-rem --- 1) Localizar la solucion ---
+rem --- 1) Locate the solution ---
 set "sln=%~1"
 if not defined sln (
-  set "dir=%~dp0../../../"        rem carpeta del script (con \ final)
+  set "dir=%~dp0../../../"        rem script folder (with trailing \)
   :find_sln
   if exist "%dir%alis.sln" set "sln=%dir%alis.sln" & goto sln_found
   for %%d in ("%dir%\..") do set "next=%%~dpd"
@@ -54,19 +54,19 @@ if not defined sln (
 )
 :sln_found
 
-rem --- 2) Base = carpeta donde está la .sln (con \ final) ---
+rem --- 2) Base = folder containing the .sln (with trailing \) ---
 for %%z in ("%sln%") do set "base=%%~dpz"
 if not "%base:~-1%"=="\" set "base=%base%\"
 
-echo Usando solucion: %sln%
+echo Using solution: %sln%
 echo Base: %base%
 
-rem --- 3) Añadir todos los .csproj bajo la base ---
+rem --- 3) Add all .csproj files under the base ---
 for /r "%base%" %%i in (*.csproj) do (
   set "rel=%%~dpi"
   set "rel=!rel:%base%=!"
 
-  rem aplanar carpetas especiales
+  rem flatten special folders
   for %%F in (sample src test generator) do set "rel=!rel:%%F\=!"
 
   if "!rel:~-1!"=="\" set "rel=!rel:~0,-1!"
@@ -81,8 +81,8 @@ for /r "%base%" %%i in (*.csproj) do (
 goto :eof
 
 :no_sln
-echo ERROR: No se encontro "alis.sln" desde "%~dp0" hacia arriba. Pasa la ruta como primer parametro:
-echo     add-all.bat "C:\repositorios\Alis\alis.sln"
+echo ERROR: Could not find "alis.sln" upward from "%~dp0". Pass the path as the first argument:
+echo     add-all.bat "C:\repos\Alis\alis.sln"
 exit /b 1
 
 

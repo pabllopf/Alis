@@ -64,15 +64,15 @@ select yn in "Yes" "No"; do
           
      
       
-      # 1) Localizar la solución
+      # 1) Locate the solution
       sln="$1"
       if [[ -z "$sln" ]]; then
         dir="$(cd "$(dirname "$0")/../../../" && pwd)"
         while [[ ! -f "$dir/Alis.sln" ]]; do
           next="$(dirname "$dir")"
           if [[ "$dir" == "$next" ]]; then
-            echo "ERROR: No se encontró Alis.sln desde $(dirname "$0") hacia arriba."
-            echo "Pasa la ruta como primer parámetro: ./add-all.sh /ruta/a/Alis.sln"
+            echo "ERROR: Alis.sln was not found upward from $(dirname "$0")."
+            echo "Pass the path as the first parameter: ./add-all.sh /path/to/Alis.sln"
             exit 1
           fi
           dir="$next"
@@ -80,10 +80,10 @@ select yn in "Yes" "No"; do
         sln="$dir/Alis.sln"
       fi
       
-      # 2) Base = carpeta donde está la .sln
+      # 2) Base = folder where the .sln is located
       base="$(cd "$(dirname "$sln")" && pwd)/"
       
-      echo "Usando solución: $sln"
+      echo "Using solution: $sln"
       echo "Base: $base"
       
       # add 2_Application/Alis/src/Alis.csproj
@@ -100,7 +100,7 @@ select yn in "Yes" "No"; do
       
               
       
-     # Añadir todos los .csproj bajo la base, quitando carpetas src, test, generator, sample, desktop, web, android e ios del path relativo, excluyendo Alis.csproj
+     # Add all .csproj under the base, removing src, test, generator, sample, desktop, web, android and ios folders from the relative path, excluding Alis.csproj
      find "$base" -name "*.csproj" -type f | while read -r csproj; do
        relpath="${csproj#$base}"
        folder=$(dirname "$relpath" | sed -E 's/(^|\/)(src|test|generator|sample|desktop|web|android|ios)(\/|$)/\1/g' | sed 's/^\/\+//;s/\/\+$//')

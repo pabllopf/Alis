@@ -14,36 +14,36 @@ find "$BASE_DIR" -type f -iname "*.wav" | while read -r file; do
     base="${name%.*}"
     temp="$dir/$base.tmp.wav"
 
-    # Tamaño original en KB
+    # Original size in KB
     size_orig=$(du -k "$file" | cut -f1)
 
-    # Detectar duración
+    # Detect duration
     duration=$(ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "$file")
     duration=${duration%.*}
 
     ffmpeg -y -i "$file" -ac 1 -ar 16000 -acodec pcm_s16le "$temp" -hide_banner -loglevel error
 
-    # Verificar creación
+    # Verify creation
     if [ ! -f "$temp" ]; then
-        echo "⚠️ Error al comprimir $file"
+        echo "⚠️ Error compressing $file"
         continue
     fi
 
-    # Tamaño nuevo
+    # New size
     size_new=$(du -k "$temp" | cut -f1)
     mv "$temp" "$file"
 
     reduction=$((100 * (size_orig - size_new) / size_orig))
 
     if [ "$size_new" -lt "$size_orig" ]; then
-        echo -e "🎵 $file → ${GREEN}${reduction}% reducción${NC}"
+        echo -e "🎵 $file → ${GREEN}${reduction}% reduction${NC}"
     else
-        echo -e "🎵 $file → ${RED}+${reduction#-}% incremento${NC}"
+        echo -e "🎵 $file → ${RED}+${reduction#-}% increase${NC}"
     fi
 
     echo "   ➜ Original: ${size_orig} KB"
-    echo "   ➜ Comprimido: ${size_new} KB"
+    echo "   ➜ Compressed: ${size_new} KB"
     echo "----------------------------------------"
 done
 
-echo "✅ Compresión completada en todos los WAV de '$BASE_DIR'."
+echo "✅ Compression completed for all WAV files in '$BASE_DIR'."

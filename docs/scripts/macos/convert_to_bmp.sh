@@ -2,62 +2,62 @@
 
 cd ../../../
 
-# 📦 Directorio base
+# 📦 Base directory
 BASE_DIR="."
 
-# 🎨 Colores para salida
+# 🎨 Colors for output
 GREEN="\033[0;32m"
 RED="\033[0;31m"
-NC="\033[0m" # Sin color
+NC="\033[0m" # No color
 
-# 🧭 Buscar archivos de imagen (png, jpg, jpeg, bmp)
+# 🧭 Find image files (png, jpg, jpeg, bmp)
 find "$BASE_DIR" -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.bmp" \) | while read -r file; do
     dir=$(dirname "$file")
     name=$(basename "$file")
     base="${name%.*}"
     output="$dir/$base.bmp"
 
-    # Tamaño original en KB
+    # Original size in KB
     size_orig=$(du -k "$file" | cut -f1)
 
-    # Convertir con ImageMagick → BMP con compresión RLE y 8 bits de profundidad
+    # Convert with ImageMagick → BMP with RLE compression and 8-bit depth
     magick "$file" -colors 8 -compress RLE "$output" 2>/dev/null
 
-    # Verificar que se creó correctamente
+    # Verify it was created correctly
     if [ ! -f "$output" ]; then
-        echo "⚠️ Error al convertir $file"
+        echo "⚠️ Error converting $file"
         continue
     fi
 
-    # Tamaño nuevo en KB
+    # New size in KB
     size_new=$(du -k "$output" | cut -f1)
 
-    # Calcular porcentaje de reducción
+    # Calculate reduction percentage
     if [ "$size_orig" -gt 0 ]; then
         reduction=$((100 * (size_orig - size_new) / size_orig))
     else
         reduction=0
     fi
 
-    # Mostrar resultados con color
+    # Show results in color
     if [ "$size_new" -lt "$size_orig" ]; then
-        echo -e "🖼️  $file → ${GREEN}${reduction}% reducción${NC}"
+        echo -e "🖼️  $file → ${GREEN}${reduction}% reduction${NC}"
     else
-        echo -e "🖼️  $file → ${RED}+${reduction#-}% incremento${NC}"
+        echo -e "🖼️  $file → ${RED}+${reduction#-}% increase${NC}"
     fi
 
     echo "   ➜ Original: ${size_orig} KB"
-    echo "   ➜ BMP nuevo: ${size_new} KB"
+    echo "   ➜ New BMP: ${size_new} KB"
 
-    # Borrar original (solo si no es el mismo archivo)
+    # Delete original (only if it is not the same file)
     if [ "$file" != "$output" ]; then
         rm "$file"
-        echo "   ❌ Archivo original eliminado."
+        echo "   ❌ Original file deleted."
     else
-        echo "   🔄 BMP reescrito con compresión."
+        echo "   🔄 BMP rewritten with compression."
     fi
 
     echo "----------------------------------------"
 done
 
-echo "✅ Conversión completada en todos los subdirectorios de '$BASE_DIR'."
+echo "✅ Conversion completed in all subdirectories of '$BASE_DIR'."
