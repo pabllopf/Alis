@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "2d1f00ee0",
+  "commit": "f65ef15c5",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
   },
   "verification": {
-    "engineTests": 293,
-    "alisTests": 1111,
+    "engineTests": 296,
+    "alisTests": 1114,
     "hubTests": 108,
     "audioTests": 695,
-    "engineUi": "SettingsWindow añade Graphics (calidad, render, display, culling, batching, color grading) y Audio (5 buses, mutes, max voices, spatial) con persistencia y aplicación en vivo",
+    "engineUi": "SettingsWindow + TopMenuAction modales Undo/Rename/Search/Unused assets y catálogo de menús ampliado",
     "coreGraphicNetstandard20": "Compilación correcta 0 errores",
     "alisNetstandard20": "Compilación correcta 0 errores",
     "coreAudioNetstandard20": "Compilación correcta 0 errores",
@@ -439,6 +439,16 @@
       "tests": [
         "4_Operation/Audio/test/AudioSettingsTests.cs",
         "2_Application/Alis/test/Engine2D/GraphicsAudioConfigurationTests.cs"
+      ]
+    },
+    {
+      "id": "MENU-TOP-UPGRADE",
+      "status": "DONE",
+      "evidence": "Menús superiores con acciones reales sin placeholders: multiselección, modales Undo History/Rename/Search/Remove Unused, creación de formas/UI/audio, componentes/behaviors, orden, vista/zoom, opciones gráficas/display, referencias y limpieza segura de assets, resumen/consola y Build Profiles/New Project",
+      "tests": [
+        "1_Presentation/Engine/test/Menus/MenuActionsBehaviorTests.cs",
+        "1_Presentation/Engine/test/MenusAndIconsTests.cs",
+        "2_Application/Alis/test/Engine2D/SceneAssetReferencesTests.cs"
       ]
     }
   ]
