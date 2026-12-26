@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "f65ef15c5",
+  "commit": "2414d13b3",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
@@ -444,7 +444,7 @@
     {
       "id": "MENU-TOP-UPGRADE",
       "status": "DONE",
-      "evidence": "Menús superiores con acciones reales sin placeholders: multiselección, modales Undo History/Rename/Search/Remove Unused, creación de formas/UI/audio, componentes/behaviors, orden, vista/zoom, opciones gráficas/display, referencias y limpieza segura de assets, resumen/consola y Build Profiles/New Project",
+      "evidence": "Menús superiores con acciones reales sin placeholders: multiselección, modales Undo History/Rename/Search/Remove Unused, creación de formas/UI/audio, componentes/behaviors, orden, vista/zoom, opciones gráficas/display, referencias y limpieza segura de assets, resumen/consola y Build Profiles/New Project; Game Window sin botones de reproducción (solo estado/tiempo/FPS) y Reset Play en Edit",
       "tests": [
         "1_Presentation/Engine/test/Menus/MenuActionsBehaviorTests.cs",
         "1_Presentation/Engine/test/MenusAndIconsTests.cs",
