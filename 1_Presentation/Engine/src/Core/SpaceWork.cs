@@ -147,6 +147,7 @@ namespace Alis.App.Engine.Core
         /// </summary>
         public SpaceWork()
         {
+            Aspect = new EngineAspectRuntime();
             GraphicsBackendSettings.RegisterBackends();
             ToolWindows = new EditorToolWindowManager();
             Editor = new EditorState();
@@ -230,6 +231,11 @@ namespace Alis.App.Engine.Core
         ///     Gets the 2D editor state shared by the editor windows.
         /// </summary>
         public EditorState Editor { get; }
+
+        /// <summary>
+        ///     Gets the Alis.Core.Aspect runtime services (time, logging, memory, data, math, fluent and core marker).
+        /// </summary>
+        public EngineAspectRuntime Aspect { get; }
 
         /// <summary>
         ///     Gets the shared editor top menu definition renderer.

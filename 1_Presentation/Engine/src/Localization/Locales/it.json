@@ -921,7 +921,9 @@
   "• Press Delete over the canvas to remove a selected node or link.": "• Premere Elimina sull'area di disegno per rimuovere un nodo o collegamento selezionato.",
   "• Target -1 means the object that triggered this event.": "• Target -1 indica l'oggetto che ha attivato questo evento.",
   "• Wire Then/True/False outputs to Exec inputs.": "• Collegare le uscite Then/True/False agli ingressi Exec.",
-  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Comandi: aiuto, cancella, riproduci, metti in pausa, ferma, fai un passo, salva, carica, campione, nuovo, scena, moduli, genera <forma>, seleziona <id>, cancella, duplica, copia, incolla, cornice, ripristina layout, grafica [id], nodi, nodo nuovo|elimina|aggiungi <tipo>|rimuovi <id>|link <da> <a>|link <da> <fromPin> <to> <toPin>|info",
   "Runtime modules: {0}": "Moduli runtime: {0}",
-  "Start Play mode to inspect the active runtime modules.": "Avvia la modalità Play per ispezionare i moduli attivi del runtime."
+  "Start Play mode to inspect the active runtime modules.": "Avvia la modalità Play per ispezionare i moduli attivi del runtime.",
+  "Aspect runtime: {0}": "Runtime Aspect: {0}",
+  "Aspect runtime is not available.": "Il runtime Aspect non è disponibile.",
+  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, aspect, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Comandi: aiuto, cancella, riproduci, metti in pausa, ferma, fai un passo, salva, carica, campione, nuovo, scena, moduli, genera <forma>, seleziona <id>, cancella, duplica, copia, incolla, cornice, ripristina layout, grafica [id], nodi, nodo nuovo|elimina|aggiungi <tipo>|rimuovi <id>|link <da> <a>|link <da> <fromPin> <to> <toPin>|info"
 }

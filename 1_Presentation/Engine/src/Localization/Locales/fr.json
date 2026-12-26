@@ -921,7 +921,9 @@
   "• Press Delete over the canvas to remove a selected node or link.": "• Appuyez sur Supprimer sur le canevas pour supprimer un nœud ou un lien sélectionné.",
   "• Target -1 means the object that triggered this event.": "• Target -1 désigne l'objet qui a déclenché cet événement.",
   "• Wire Then/True/False outputs to Exec inputs.": "• Câblez les sorties Then/True/False aux entrées Exec.",
-  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Commandes : aide, effacer, jouer, pause, arrêter, étape, enregistrer, charger, échantillonner, nouveau, scène, modules, générer <forme>, sélectionner <id>, supprimer, dupliquer, copier, coller, encadrer, réinitialiser la mise en page, graphiques [id], nœuds, nœud nouveau|supprimer|ajouter <kind>|supprimer <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info",
   "Runtime modules: {0}": "Modules d’exécution : {0}",
-  "Start Play mode to inspect the active runtime modules.": "Lancez le mode Play pour inspecter les modules actifs du runtime."
+  "Start Play mode to inspect the active runtime modules.": "Lancez le mode Play pour inspecter les modules actifs du runtime.",
+  "Aspect runtime: {0}": "Runtime Aspect : {0}",
+  "Aspect runtime is not available.": "Le runtime Aspect n’est pas disponible.",
+  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, aspect, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Commandes : aide, effacer, jouer, pause, arrêter, étape, enregistrer, charger, échantillonner, nouveau, scène, modules, aspect, générer <forme>, sélectionner <id>, supprimer, dupliquer, copier, coller, encadrer, réinitialiser la mise en page, graphiques [id], nœuds, nœud nouveau|supprimer|ajouter <kind>|supprimer <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info"
 }

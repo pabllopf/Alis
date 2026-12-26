@@ -59,14 +59,14 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
-            RenderStatus(editor);
+            RenderStatus(editor, SpaceWork?.Aspect);
             ImGui.Separator();
             string projectRoot = SpaceWork != null ? SpaceWork.Project.Path : string.Empty;
             RenderViewport(editor, projectRoot);
             ImGui.End();
         }
 
-        private static void RenderStatus(EditorState editor)
+        private static void RenderStatus(EditorState editor, EngineAspectRuntime aspect)
         {
             string state = editor.IsPlaying ? (editor.IsPaused ? Loc.T("Paused") : Loc.T("Playing")) : Loc.T("Edit Mode");
             if (editor.IsPlaying)
@@ -80,6 +80,12 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             ImGui.Text(Loc.F("Time {0:0.00}s  |  FPS {1:0}", editor.RuntimeTime, ImGui.GetIo().Framerate));
+            if (aspect != null)
+            {
+                ImGui.SameLine();
+                ImGui.TextDisabled($"Aspect {aspect.SessionSeconds:0}s | logs {aspect.MemoryLogCount}");
+            }
+
             ImGui.SameLine();
             ImGui.TextDisabled(Loc.T("Playback controls are in the Edit menu."));
         }

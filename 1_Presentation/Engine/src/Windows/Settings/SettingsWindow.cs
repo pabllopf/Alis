@@ -586,7 +586,8 @@ namespace Alis.App.Engine.Windows.Settings
             }
             catch (Exception exception)
             {
-                _preferences = new ScenePreferences();
+                _preferences = SpaceWork?.Aspect?.CreateDefaultPreferences() ??
+                               new EnginePreferencesBuilder().Build();
                 _preferenceError = exception.Message;
                 EngineDiagnostics.Error("Settings", "PREFERENCES_LOAD_FAILED", exception.Message, exception);
             }
@@ -596,7 +597,8 @@ namespace Alis.App.Engine.Windows.Settings
         {
             if (_preferences == null)
             {
-                _preferences = new ScenePreferences();
+                _preferences = SpaceWork?.Aspect?.CreateDefaultPreferences() ??
+                               new EnginePreferencesBuilder().Build();
             }
 
             _preferences.Normalize();
