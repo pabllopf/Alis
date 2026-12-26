@@ -218,5 +218,56 @@ namespace Alis.App.Engine.Test
             Assert.Contains("EngineRuntimeSettings.TargetFrameTime", engine);
             Assert.Contains("GraphicsDisplaySettings.Apply", engine);
         }
+
+        [Fact]
+        public void GitIntegration_IsImplementedAcrossServiceWindowsMenusAndBottomBar()
+        {
+            string root = FindRoot();
+            string[] files =
+            {
+                Path.Combine("1_Presentation", "Engine", "src", "Editor", "GitService.cs"),
+                Path.Combine("1_Presentation", "Engine", "src", "Editor", "GitUi.cs"),
+                Path.Combine("1_Presentation", "Engine", "src", "Windows", "ChangesWindow.cs"),
+                Path.Combine("1_Presentation", "Engine", "src", "Windows", "HistoryWindow.cs")
+            };
+            foreach (string relative in files)
+            {
+                Assert.True(File.Exists(Path.Combine(root, relative)), "Missing Git integration file: " + relative);
+            }
+
+            string service = File.ReadAllText(Path.Combine(root, files[0]));
+            Assert.Contains("ArgumentList", service);
+            Assert.Contains("UseShellExecute = false", service);
+            Assert.DoesNotContain("cmd.exe", service, StringComparison.OrdinalIgnoreCase);
+            Assert.DoesNotContain("/bin/sh", service, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains("GIT_TERMINAL_PROMPT", service);
+            Assert.Contains("TryGetGitHubWebUrl", service);
+            Assert.Contains("BuildPullRequestUrl", service);
+            Assert.Contains("CommitAll", service);
+
+            string catalog = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Menus", "EditorMenuCatalog.cs"));
+            Assert.Contains("Group(\"Git\")", catalog);
+            Assert.Contains("Show Changes", catalog);
+            Assert.Contains("Show History & Branches", catalog);
+            Assert.Contains("Git Stage All", catalog);
+            Assert.Contains("Open on GitHub", catalog);
+            Assert.Contains("Create Pull Request", catalog);
+
+            string actions = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Menus", "TopMenuAction.cs"));
+            Assert.Contains("\"Show Changes\"", actions);
+            Assert.Contains("\"Git Sync\"", actions);
+            Assert.Contains("\"Open on GitHub\"", actions);
+
+            string spaceWork = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Core", "SpaceWork.cs"));
+            Assert.Contains("new ChangesWindow(this)", spaceWork);
+            Assert.Contains("new HistoryWindow(this)", spaceWork);
+            Assert.Contains("EditorToolWindowId.Changes", spaceWork);
+            Assert.Contains("EditorToolWindowId.History", spaceWork);
+
+            string bottom = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Menus", "BottomMenu.cs"));
+            Assert.Contains("EditorToolWindowId.Changes", bottom);
+            Assert.Contains("EditorToolWindowId.History", bottom);
+            Assert.Contains("Open Git history and branches", bottom);
+        }
     }
 }

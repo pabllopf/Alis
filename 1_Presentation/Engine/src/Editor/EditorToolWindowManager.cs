@@ -20,7 +20,9 @@ namespace Alis.App.Engine.Editor
         VideoPlayer,
         Settings,
         Scene,
-        Game
+        Game,
+        Changes,
+        History
     }
 
     /// <summary>

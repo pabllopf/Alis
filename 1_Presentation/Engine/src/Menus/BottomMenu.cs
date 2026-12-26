@@ -135,6 +135,8 @@ namespace Alis.App.Engine.Menus
             DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console"));
             DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Assets, FontAwesome5.FolderOpen, Loc.T("Assets / Files"));
             DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer"));
+            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.Changes, FontAwesome5.FileAlt, Loc.T("Git Changes"));
+            DrawOverlayToolButton(drawList, ref cursor, y, EditorToolWindowId.History, FontAwesome5.History, Loc.T("Git History & Branches"));
 
             DrawOverlaySeparator(drawList, ref cursor, y);
 
@@ -154,7 +156,20 @@ namespace Alis.App.Engine.Menus
             string branchText = $"{FontAwesome5.CodeBranch} {ResolveBranch()}";
             Vector2F branchSize = MeasureOverlayText(branchText);
             rightCursor -= branchSize.X;
-            drawList.AddText(new Vector2F(rightCursor, y + (bottomMenuHeight - branchSize.Y) * 0.5f), ImGui.GetColorU32(new Vector4F(0.62f, 0.78f, 0.95f, 1f)), branchText);
+            Vector2F branchPos = new Vector2F(rightCursor, y + (bottomMenuHeight - branchSize.Y) * 0.5f);
+            Vector2F branchMin = new Vector2F(branchPos.X - 3f, branchPos.Y - 2f);
+            Vector2F branchMax = new Vector2F(branchPos.X + branchSize.X + 3f, branchPos.Y + branchSize.Y + 2f);
+            bool branchHovered = ImGui.IsMouseHoveringRect(branchMin, branchMax);
+            drawList.AddText(branchPos, ImGui.GetColorU32(branchHovered ? new Vector4F(0.82f, 0.90f, 1f, 1f) : new Vector4F(0.62f, 0.78f, 0.95f, 1f)), branchText);
+            if (branchHovered)
+            {
+                DrawOverlayTooltip(drawList, branchMin, branchMax, Loc.T("Open Git history and branches"), y);
+                if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
+                {
+                    SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.History);
+                }
+            }
+
             rightCursor -= 8f;
 
             DrawOverlaySeparatorRight(drawList, ref rightCursor, y);
@@ -373,6 +388,8 @@ namespace Alis.App.Engine.Menus
             DrawToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console"));
             DrawToolButton(EditorToolWindowId.Assets, FontAwesome5.FolderOpen, Loc.T("Assets / Files"));
             DrawToolButton(EditorToolWindowId.AudioPlayer, FontAwesome5.Music, Loc.T("Audio Player & Mixer"));
+            DrawToolButton(EditorToolWindowId.Changes, FontAwesome5.FileAlt, Loc.T("Git Changes"));
+            DrawToolButton(EditorToolWindowId.History, FontAwesome5.History, Loc.T("Git History & Branches"));
 
             if (editor != null)
             {

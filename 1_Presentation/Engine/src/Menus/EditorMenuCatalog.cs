@@ -199,6 +199,24 @@ namespace Alis.App.Engine.Menus
             Add(window, "Reset Layout", "Reset Layout");
             groups.Add(window);
 
+            AppMenuGroup git = Group("Git");
+            Add(git, "Show Changes", "Show Changes");
+            Add(git, "Show History & Branches", "Show History");
+            Add(git, "Initialize Repository", "Git Init");
+            Separator(git);
+            Add(git, "Refresh", "Git Refresh");
+            Add(git, "Stage All Changes", "Git Stage All");
+            Add(git, "Unstage All Changes", "Git Unstage All");
+            Separator(git);
+            Add(git, "Fetch", "Git Fetch");
+            Add(git, "Pull", "Git Pull");
+            Add(git, "Push", "Git Push");
+            Add(git, "Sync", "Git Sync");
+            Separator(git);
+            Add(git, "Create Pull Request", "Create Pull Request");
+            Add(git, "Open on GitHub", "Open on GitHub");
+            groups.Add(git);
+
             AppMenuGroup help = Group("Help");
             Add(help, "About Alis", "About Alis");
             Add(help, "Preferences...", "Preferences");

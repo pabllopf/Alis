@@ -1640,6 +1640,8 @@ namespace Alis.App.Engine
             DrawSidebarToolButton(EditorToolWindowId.VideoPlayer, FontAwesome5.Film, Loc.T("Video Player (Shift+click to hide)"));
             DrawSidebarSeparator();
             DrawSidebarToolButton(EditorToolWindowId.Console, FontAwesome5.Terminal, Loc.T("Run / Output console (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.Changes, FontAwesome5.FileAlt, Loc.T("Git Changes (Shift+click to hide)"));
+            DrawSidebarToolButton(EditorToolWindowId.History, FontAwesome5.History, Loc.T("Git History & Branches (Shift+click to hide)"));
             ImGui.PopFont();
 
             ImGui.End();
@@ -1997,6 +1999,8 @@ namespace Alis.App.Engine
 
             ImGui.DockBuilderDockWindow(AssetsWindow.WindowName, dockIdCenterBottomLeft);
             ImGui.DockBuilderDockWindow(ConsoleWindow.NameWindow, dockIdCenterBottomLeft);
+            ImGui.DockBuilderDockWindow(ChangesWindow.WindowName, dockIdCenterBottomLeft);
+            ImGui.DockBuilderDockWindow(HistoryWindow.WindowName, dockIdCenterBottomLeft);
 
             if (_spaceWork.ToolWindows != null)
             {
@@ -2012,6 +2016,8 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.NodeGraph, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Assets, dockIdCenterBottomLeft);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Console, dockIdCenterBottomLeft);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Changes, dockIdCenterBottomLeft);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.History, dockIdCenterBottomLeft);
             }
 
             ImGui.DockBuilderFinish(dockspaceId);

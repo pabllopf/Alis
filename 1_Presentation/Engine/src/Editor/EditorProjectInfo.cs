@@ -27,6 +27,19 @@ namespace Alis.App.Engine.Editor
                 for (int depth = 0; depth < 12 && !string.IsNullOrEmpty(directory); depth++)
                 {
                     string gitPath = Path.Combine(directory, ".git");
+                    if (File.Exists(gitPath))
+                    {
+                        string gitFile = File.ReadAllText(gitPath).Trim();
+                        const string gitDirPrefix = "gitdir:";
+                        if (gitFile.StartsWith(gitDirPrefix, StringComparison.OrdinalIgnoreCase))
+                        {
+                            string gitDir = gitFile.Substring(gitDirPrefix.Length).Trim();
+                            gitPath = Path.IsPathRooted(gitDir)
+                                ? gitDir
+                                : Path.GetFullPath(Path.Combine(directory, gitDir));
+                        }
+                    }
+
                     string headPath = Path.Combine(gitPath, "HEAD");
                     if (File.Exists(headPath))
                     {
