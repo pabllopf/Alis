@@ -175,6 +175,19 @@ namespace Alis.App.Engine.Menus
             MenuActions["Video Player"] = ShowVideoPlayer;
             MenuActions["Settings"] = ShowSettings;
 
+            MenuActions["Show Changes"] = ShowChanges;
+            MenuActions["Show History"] = ShowHistory;
+            MenuActions["Git Init"] = GitInit;
+            MenuActions["Git Refresh"] = GitRefresh;
+            MenuActions["Git Stage All"] = GitStageAll;
+            MenuActions["Git Unstage All"] = GitUnstageAll;
+            MenuActions["Git Fetch"] = GitFetch;
+            MenuActions["Git Pull"] = GitPull;
+            MenuActions["Git Push"] = GitPush;
+            MenuActions["Git Sync"] = GitSync;
+            MenuActions["Open on GitHub"] = OpenOnGitHub;
+            MenuActions["Create Pull Request"] = CreatePullRequest;
+
             MenuActions["Alis Manual"] = AlisManual;
             MenuActions["API Reference"] = ApiReference;
             MenuActions["Report Bug"] = ReportBug;
@@ -1431,6 +1444,175 @@ namespace Alis.App.Engine.Menus
         private static void ShowPreview() => ShowWindow(EditorToolWindowId.Preview);
         private static void ShowVideoPlayer() => ShowWindow(EditorToolWindowId.VideoPlayer);
 
+        private static void ShowChanges()
+        {
+            ShowWindow(EditorToolWindowId.Changes);
+        }
+
+        private static void ShowHistory()
+        {
+            ShowWindow(EditorToolWindowId.History);
+        }
+
+        private static bool TryGetGitRoot(out string root)
+        {
+            root = string.Empty;
+            if (_spaceWork == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return false;
+            }
+
+            GitStatusResult status = GitService.GetStatus(_spaceWork.Project.Path);
+            if (!status.IsRepository)
+            {
+                string message = GitUi.DescribeUnavailable(status);
+                Status(message);
+                _spaceWork.ConsoleWindow?.WriteLine(message, true);
+                return false;
+            }
+
+            root = status.RepositoryRoot;
+            return true;
+        }
+
+        private static void ReportGitResult(string label, GitCommandResult result)
+        {
+            string message = GitUi.DescribeResult(result);
+            string text = result.Success ? label + ": " + message : label + " failed: " + message;
+            Status(text);
+            _spaceWork?.ConsoleWindow?.WriteLine(text, !result.Success);
+        }
+
+        private static void RunGitRootAction(string label, Func<string, GitCommandResult> action)
+        {
+            if (!TryGetGitRoot(out string root))
+            {
+                return;
+            }
+
+            GitCommandResult result;
+            try
+            {
+                result = action(root);
+            }
+            catch (Exception exception)
+            {
+                result = GitCommandResult.Fail(exception.Message);
+            }
+
+            ReportGitResult(label, result);
+        }
+
+        private static void GitInit()
+        {
+            if (_spaceWork == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            GitCommandResult result = GitService.Init(_spaceWork.Project.Path);
+            ReportGitResult(Loc.T("Initialize Repository"), result);
+        }
+
+        private static void GitRefresh()
+        {
+            if (_spaceWork == null)
+            {
+                Status(Loc.T("No editor is available."));
+                return;
+            }
+
+            GitStatusResult status = GitService.GetStatus(_spaceWork.Project.Path);
+            if (!status.IsRepository)
+            {
+                string message = GitUi.DescribeUnavailable(status);
+                Status(message);
+                _spaceWork.ConsoleWindow?.WriteLine(message, true);
+                return;
+            }
+
+            string branch = status.IsDetached
+                ? Loc.T("Detached HEAD")
+                : string.IsNullOrEmpty(status.Branch) ? Loc.T("No branch") : status.Branch;
+            string summary = branch + " · " + Loc.F("{0} staged, {1} unstaged", status.StagedCount, status.UnstagedCount);
+            Status(summary);
+            _spaceWork.ConsoleWindow?.WriteLine(summary);
+        }
+
+        private static void GitStageAll() =>
+            RunGitRootAction(Loc.T("Stage All Changes"), root => GitService.StageAll(root));
+
+        private static void GitUnstageAll() =>
+            RunGitRootAction(Loc.T("Unstage All Changes"), root => GitService.UnstageAll(root));
+
+        private static void GitFetch() => RunGitRootAction(Loc.T("Fetch"), root => GitService.Fetch(root));
+        private static void GitPull() => RunGitRootAction(Loc.T("Pull"), root => GitService.Pull(root));
+        private static void GitPush() => RunGitRootAction(Loc.T("Push"), root => GitService.Push(root));
+        private static void GitSync() => RunGitRootAction(Loc.T("Sync"), root => GitService.Sync(root));
+
+        private static void OpenOnGitHub()
+        {
+            if (!TryGetGitRoot(out string root))
+            {
+                return;
+            }
+
+            if (!GitService.TryGetGitHubWebUrl(root, out string url, out string error))
+            {
+                string message = Loc.F("GitHub URL unavailable: {0}", error);
+                Status(message);
+                _spaceWork?.ConsoleWindow?.WriteLine(message, true);
+                return;
+            }
+
+            OpenUrl(url);
+            Status(Loc.F("Opened {0}", url));
+        }
+
+        private static void CreatePullRequest()
+        {
+            if (!TryGetGitRoot(out string root))
+            {
+                return;
+            }
+
+            GitStatusResult status = GitService.GetStatus(root);
+            if (!status.IsRepository)
+            {
+                string message = GitUi.DescribeUnavailable(status);
+                Status(message);
+                _spaceWork?.ConsoleWindow?.WriteLine(message, true);
+                return;
+            }
+
+            if (!GitService.TryGetGitHubWebUrl(root, out string url, out string error))
+            {
+                string message = Loc.F("GitHub URL unavailable: {0}", error);
+                Status(message);
+                _spaceWork?.ConsoleWindow?.WriteLine(message, true);
+                return;
+            }
+
+            if (status.IsDetached || string.IsNullOrEmpty(status.Branch))
+            {
+                Status(Loc.T("Detached HEAD cannot create a pull request."));
+                return;
+            }
+
+            string baseBranch = GitService.ResolveDefaultBaseBranch(root);
+            if (string.Equals(baseBranch, status.Branch, StringComparison.OrdinalIgnoreCase))
+            {
+                Status(Loc.T("Current branch is already the base branch."));
+                return;
+            }
+
+            string pullUrl = GitService.BuildPullRequestUrl(url, status.Branch, baseBranch);
+            OpenUrl(pullUrl);
+            Status(Loc.F("Opened pull request page for {0}.", status.Branch));
+        }
+
         private static void AlisManual()
         {
             OpenUrl(Urls.AlisEngine);
@@ -1446,7 +1628,7 @@ namespace Alis.App.Engine.Menus
             OpenUrl(Urls.AlisBugReport);
         }
 
-        private static void OpenUrl(string url)
+        internal static void OpenUrl(string url)
         {
             if (OperatingSystem.IsBrowser())
             {

@@ -167,6 +167,8 @@ namespace Alis.App.Engine.Core
             PreviewWindow = new PreviewWindow(this);
             VideoPlayerWindow = new VideoPlayerWindow(this);
             AssetsWindow = new AssetsWindow(this);
+            ChangesWindow = new ChangesWindow(this);
+            HistoryWindow = new HistoryWindow(this);
 
             ToolWindows.RegisterWindow(EditorToolWindowId.Hierarchy, SolutionWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Project, ProjectWindow.NameWindow);
@@ -180,6 +182,10 @@ namespace Alis.App.Engine.Core
             ToolWindows.RegisterWindow(EditorToolWindowId.Settings, SettingsWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Scene, SceneWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Game, GameWindow.NameWindow);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Changes, ChangesWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.History, HistoryWindow.WindowName);
+            ToolWindows.Hide(EditorToolWindowId.Changes);
+            ToolWindows.Hide(EditorToolWindowId.History);
 
             BottomMenu = new BottomMenu(this);
 
@@ -308,6 +314,12 @@ namespace Alis.App.Engine.Core
         /// </summary>
         internal VideoPlayerWindow VideoPlayerWindow { get; }
 
+        /// <summary>Gets the source-control working tree changes window.</summary>
+        internal ChangesWindow ChangesWindow { get; }
+
+        /// <summary>Gets the Git history and branches window.</summary>
+        internal HistoryWindow HistoryWindow { get; }
+
         /// <summary>
         ///     Gets the value of the assets window
         /// </summary>
@@ -363,6 +375,8 @@ namespace Alis.App.Engine.Core
             PreviewWindow.Initialize();
             VideoPlayerWindow.Initialize();
             AssetsWindow.Initialize();
+            ChangesWindow.Initialize();
+            HistoryWindow.Initialize();
             SettingsWindow.Initialize();
         }
         
@@ -393,6 +407,8 @@ namespace Alis.App.Engine.Core
             PreviewWindow.Start();
             VideoPlayerWindow.Start();
             AssetsWindow.Start();
+            ChangesWindow.Start();
+            HistoryWindow.Start();
             SettingsWindow.Start();
         }
 
@@ -495,6 +511,16 @@ namespace Alis.App.Engine.Core
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Assets))
             {
                 AssetsWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Changes))
+            {
+                ChangesWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.History))
+            {
+                HistoryWindow.Render();
             }
 
             BottomMenu.RenderInline();
