@@ -49,6 +49,16 @@ namespace Alis.Core.Engine2D
             AppendFloat(builder, ref first, "CameraOffsetY", camera.FollowOffset.Y);
             AppendFloat(builder, ref first, "CameraSmoothing", camera.Smoothing);
             AppendBool(builder, ref first, "CameraClampToWorld", camera.ClampToWorld);
+            AppendFloat(builder, ref first, "CameraDeadZoneX", camera.DeadZoneSize.X);
+            AppendFloat(builder, ref first, "CameraDeadZoneY", camera.DeadZoneSize.Y);
+            AppendFloat(builder, ref first, "CameraLookAheadTime", camera.LookAheadTime);
+            AppendFloat(builder, ref first, "CameraMaxLookAhead", camera.MaxLookAhead);
+            AppendFloat(builder, ref first, "CameraTrauma", camera.Trauma);
+            AppendFloat(builder, ref first, "CameraShakeDecay", camera.ShakeDecay);
+            AppendFloat(builder, ref first, "CameraShakeMaxOffset", camera.ShakeMaxOffset);
+            AppendFloat(builder, ref first, "CameraMinZoom", camera.MinZoom);
+            AppendFloat(builder, ref first, "CameraMaxZoom", camera.MaxZoom);
+            AppendBool(builder, ref first, "CameraPixelSnap", camera.PixelSnap);
             AppendName(builder, ref first, "Objects");
             builder.Append('[');
 
@@ -150,7 +160,18 @@ namespace Alis.Core.Engine2D
                             GetFloat(root, "CameraOffsetX", 0f),
                             GetFloat(root, "CameraOffsetY", 0f)),
                         Smoothing = EngineMathF.Max(0f, GetFloat(root, "CameraSmoothing", 5f)),
-                        ClampToWorld = GetBool(root, "CameraClampToWorld", true)
+                        ClampToWorld = GetBool(root, "CameraClampToWorld", true),
+                        DeadZoneSize = new Vector2F(
+                            EngineMathF.Max(0f, GetFloat(root, "CameraDeadZoneX", 0f)),
+                            EngineMathF.Max(0f, GetFloat(root, "CameraDeadZoneY", 0f))),
+                        LookAheadTime = EngineMathF.Max(0f, GetFloat(root, "CameraLookAheadTime", 0f)),
+                        MaxLookAhead = EngineMathF.Max(0f, GetFloat(root, "CameraMaxLookAhead", 120f)),
+                        Trauma = EngineMath.Clamp(GetFloat(root, "CameraTrauma", 0f), 0f, 1f),
+                        ShakeDecay = EngineMathF.Max(0f, GetFloat(root, "CameraShakeDecay", 1.5f)),
+                        ShakeMaxOffset = EngineMathF.Max(0f, GetFloat(root, "CameraShakeMaxOffset", 20f)),
+                        MinZoom = EngineMathF.Max(0.001f, GetFloat(root, "CameraMinZoom", 0.02f)),
+                        MaxZoom = EngineMathF.Max(0.001f, GetFloat(root, "CameraMaxZoom", 16f)),
+                        PixelSnap = GetBool(root, "CameraPixelSnap", false)
                     },
                     Objects = new List<SceneObject>(),
                     Joints = new List<SceneJoint>(),
@@ -268,6 +289,9 @@ namespace Alis.Core.Engine2D
             AppendFloat(builder, ref first, "GravityScale", sceneObject.GravityScale);
             AppendFloat(builder, ref first, "Restitution", sceneObject.Restitution);
             AppendFloat(builder, ref first, "Friction", sceneObject.Friction);
+            AppendInt(builder, ref first, "CollisionCategories", (int) (sceneObject.CollisionCategories & 0x7FFFFFFFu));
+            AppendInt(builder, ref first, "CollisionMask", (int) (sceneObject.CollisionMask & 0x7FFFFFFFu));
+            AppendInt(builder, ref first, "CollisionGroup", sceneObject.CollisionGroup);
             AppendString(builder, ref first, "Tag", sceneObject.Tag);
             AppendString(builder, ref first, "TexturePath", sceneObject.TexturePath);
             AppendInt(builder, ref first, "SpriteColumns", sceneObject.SpriteColumns);
@@ -433,6 +457,9 @@ namespace Alis.Core.Engine2D
                 GravityScale = GetFloat(values, "GravityScale", 1f),
                 Restitution = GetFloat(values, "Restitution", 0.25f),
                 Friction = GetFloat(values, "Friction", 0.5f),
+                CollisionCategories = (uint) GetInt(values, "CollisionCategories", 0x7FFFFFFF) & 0x7FFFFFFFu,
+                CollisionMask = (uint) GetInt(values, "CollisionMask", 0x7FFFFFFF) & 0x7FFFFFFFu,
+                CollisionGroup = GetInt(values, "CollisionGroup", 0),
                 Tag = GetString(values, "Tag", "Untagged"),
                 TexturePath = GetString(values, "TexturePath", string.Empty),
                 SpriteColumns = EngineMath.Max(1, GetInt(values, "SpriteColumns", 1)),
