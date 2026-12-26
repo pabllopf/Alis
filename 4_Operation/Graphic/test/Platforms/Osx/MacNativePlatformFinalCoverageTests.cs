@@ -320,14 +320,14 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
         public void HandleKeyDownEvent_MultipleCharacters_AccumulatesText()
         {
             IntPtr first = CreateKeyboardEvent(AnsiAKeyCode, 'n', true);
-            IntPtr second = CreateKeyboardEvent(1, 'ñ', true);
+            IntPtr second = CreateKeyboardEvent(1, 'ü', true);
 
             MacNativePlatform platform = new MacNativePlatform();
             platform.HandleKeyDownEvent(first);
             platform.HandleKeyDownEvent(second);
 
             Assert.True(platform.TryGetLastInputCharacters(out string chars));
-            Assert.Equal("nñ", chars);
+            Assert.Equal("nü", chars);
             Assert.False(platform.TryGetLastInputCharacters(out _));
         }
 

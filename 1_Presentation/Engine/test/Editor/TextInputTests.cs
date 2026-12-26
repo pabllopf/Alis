@@ -84,15 +84,15 @@ namespace Alis.App.Engine.Test
 
             ClickFocusField(session, io, () => buffer.InputText("##Field", 64));
 
-            io.AddInputCharactersUtf8("Hola");
+            io.AddInputCharactersUtf8("Hello");
             session.RenderWindow(() => RenderFieldWindow(() => buffer.InputText("##Field", 64)));
-            Assert.Equal("Hola", buffer.Text);
+            Assert.Equal("Hello", buffer.Text);
 
             io.AddKeyEvent(ImGuiKey.Backspace, true);
             session.RenderWindow(() => RenderFieldWindow(() => buffer.InputText("##Field", 64)));
             io.AddKeyEvent(ImGuiKey.Backspace, false);
             session.RenderWindow(() => RenderFieldWindow(() => buffer.InputText("##Field", 64)));
-            Assert.Equal("Hol", buffer.Text);
+            Assert.Equal("Hell", buffer.Text);
         }
 
         [NativeImGuiFact]
@@ -295,14 +295,14 @@ namespace Alis.App.Engine.Test
 
             ClickFocusField(session, io, () => buffer.InputText("##EngineField", 64));
 
-            platform.NextInputCharacters = "Hola";
+            platform.NextInputCharacters = "Hello";
             engine.ProcessPendingInput();
             session.RenderWindow(() => RenderFieldWindow(() => buffer.InputText("##EngineField", 64)));
-            Assert.Equal("Hola", buffer.Text);
+            Assert.Equal("Hello", buffer.Text);
 
             engine.ProcessPendingInput();
             session.RenderWindow(() => RenderFieldWindow(() => buffer.InputText("##EngineField", 64)));
-            Assert.Equal("Hola", buffer.Text);
+            Assert.Equal("Hello", buffer.Text);
         }
 
         private class PlainPlatform : INativePlatform

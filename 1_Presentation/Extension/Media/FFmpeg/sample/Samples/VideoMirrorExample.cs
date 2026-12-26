@@ -30,7 +30,7 @@
 namespace Alis.Extension.Media.FFmpeg.Sample.Samples
 {
     /// <summary>
-    ///     Reproduccion de video con espejo horizontal.
+    ///     Video playback with a horizontal mirror.
     /// </summary>
     internal class VideoMirrorExample : VideoExampleBase
     {

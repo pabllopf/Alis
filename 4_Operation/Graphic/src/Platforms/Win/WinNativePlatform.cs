@@ -252,7 +252,7 @@ namespace Alis.Core.Graphic.Platforms.Win
             hDc = User32.GetDC(hWnd);
             if (hDc == IntPtr.Zero)
             {
-                Logger.Info("No se pudo obtener el HDC de la ventana (GetDC devolvió 0x0)");
+                Logger.Info("Could not get the window HDC (GetDC returned 0x0)");
                 return false;
             }
 
@@ -366,7 +366,7 @@ namespace Alis.Core.Graphic.Platforms.Win
 
             if (!contextOk)
             {
-                Logger.Info("No se pudo crear el contexto OpenGL con ninguna configuración. Verifica drivers y compatibilidad OpenGL en tu sistema.");
+                Logger.Info("Could not create the OpenGL context with any configuration. Check drivers and OpenGL compatibility on your system.");
                 return false;
             }
 
@@ -800,7 +800,7 @@ namespace Alis.Core.Graphic.Platforms.Win
         public float GetMouseWheel() => 0.0f;
 
         /// <summary>
-        ///     Crea la ventana y le asigna un icono BMP usando el path proporcionado (Win32 API)
+        ///     Creates the window and assigns a BMP icon using the provided path (Win32 API)
         /// </summary>
         public bool Initialize(int width, int height, string title, string iconPath)
         {
@@ -1130,7 +1130,7 @@ namespace Alis.Core.Graphic.Platforms.Win
             winY = GetWindowPositionY();
             winW = GetWindowWidth();
             winH = GetWindowHeight();
-            fbW = winW; // En este caso, asumimos que el framebuffer tiene el mismo tamaño que la ventana
+            fbW = winW; // In this case, assume the framebuffer has the same size as the window
             fbH = winH;
         }
 

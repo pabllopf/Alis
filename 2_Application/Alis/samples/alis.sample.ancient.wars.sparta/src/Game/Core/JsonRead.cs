@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:JsonRead.cs
-//  Alis: Guerras del Egeo — AOT-safe JSON helpers built on JsonDocument
+//  Alis: Aegean Wars — AOT-safe JSON helpers built on JsonDocument
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

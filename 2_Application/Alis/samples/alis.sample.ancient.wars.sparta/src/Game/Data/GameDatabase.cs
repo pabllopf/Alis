@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:GameDatabase.cs
-//  Alis: Guerras del Egeo — loads, indexes and validates the data-driven game rules
+//  Alis: Aegean Wars — loads, indexes and validates the data-driven game rules
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

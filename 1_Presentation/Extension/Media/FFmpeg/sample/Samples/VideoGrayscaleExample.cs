@@ -30,7 +30,7 @@
 namespace Alis.Extension.Media.FFmpeg.Sample.Samples
 {
     /// <summary>
-    ///     Reproduccion de video en escala de grises.
+    ///     Grayscale video playback.
     /// </summary>
     internal class VideoGrayscaleExample : VideoExampleBase
     {

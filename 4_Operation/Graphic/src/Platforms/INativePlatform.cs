@@ -97,7 +97,7 @@ namespace Alis.Core.Graphic.Platforms
         ///     Polls the events
         /// </summary>
         /// <returns>True if events were polled, false if the window was closed</returns>
-        bool PollEvents(); // Devuelve false si la ventana se ha cerrado
+        bool PollEvents(); // Returns false if the window has been closed
 
         /// <summary>
         ///     Cleanups this instance

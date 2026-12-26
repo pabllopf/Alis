@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:Loc.cs
-//  Alis: Guerras del Egeo — runtime localization (English / Spanish / French) on the Alis translator
+//  Alis: Aegean Wars — runtime localization (English / Spanish / French) on the Alis translator
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

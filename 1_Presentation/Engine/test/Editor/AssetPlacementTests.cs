@@ -109,9 +109,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(string.Empty, AssetDragDrop.DecodePayload(Array.Empty<byte>()));
             Assert.Empty(AssetDragDrop.EncodePayload(string.Empty));
 
-            byte[] payload = AssetDragDrop.EncodePayload("Sprites/Espada_ñ.png");
+            byte[] payload = AssetDragDrop.EncodePayload("Sprites/Sword_ü.png");
             Assert.NotEmpty(payload);
-            Assert.Equal("Sprites/Espada_ñ.png", AssetDragDrop.DecodePayload(payload));
+            Assert.Equal("Sprites/Sword_ü.png", AssetDragDrop.DecodePayload(payload));
         }
 
         private static string FindRoot()

@@ -87,7 +87,7 @@ namespace Alis.Benchmark.Iterators
         }
 
         /// <summary>
-        ///     Iteración optimizada con ref y Unsafe.Add
+        ///     Optimized iteration with ref and Unsafe.Add
         /// </summary>
         [Benchmark]
         public void Unsafe_For_Span_GetReference()

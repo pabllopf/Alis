@@ -64,8 +64,8 @@ namespace Alis.App.Engine.Hub.Entities
                     $"Item {i + 1}",
                     $"Description for Item {i + 1}",
                     $"https://www.example.com/{i + 1}",
-                    100, // Altura de la imagen
-                    100 // Ancho de la imagen
+                    100, // Image height
+                    100 // Image width
                 );
 
                 Items.Add(item);

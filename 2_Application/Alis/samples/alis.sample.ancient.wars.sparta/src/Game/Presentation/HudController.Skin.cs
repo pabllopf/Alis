@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:HudController.Skin.cs
-//  Alis: Guerras del Egeo — original-style in-game HUD, designer and overlays
+//  Alis: Aegean Wars — original-style in-game HUD, designer and overlays
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

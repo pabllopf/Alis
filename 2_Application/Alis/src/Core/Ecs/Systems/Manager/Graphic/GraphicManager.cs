@@ -606,7 +606,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
             catch (Exception ex)
             {
-                Logger.Warning($"No se pudo grabar el fotograma: {ex.Message}");
+                Logger.Warning($"Could not record the frame: {ex.Message}");
                 _recordCompleted = true;
                 try
                 {
@@ -646,7 +646,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
             catch (Exception ex)
             {
-                Logger.Warning($"No se pudo capturar el fotograma: {ex.Message}");
+                Logger.Warning($"Could not capture the frame: {ex.Message}");
             }
 
             if (ExitAfterCapture)

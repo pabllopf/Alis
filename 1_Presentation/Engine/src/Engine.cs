@@ -889,7 +889,7 @@ namespace Alis.App.Engine
 
                 if (isDown)
                 {
-                    Logger.Trace($"Botón ratón {i}: {"PRESIONADO"}");
+                    Logger.Trace($"Mouse button {i}: {"PRESSED"}");
                 }
             }
 
@@ -903,12 +903,12 @@ namespace Alis.App.Engine
             if (Math.Abs(wheel) > float.Epsilon)
             {
                 io.AddMouseWheelEvent(0.0f, wheel);
-                Logger.Trace($"Rueda ratón: {wheel}");
+                Logger.Trace($"Mouse wheel: {wheel}");
             }
 
             if (ImGui.IsAnyMouseDown())
             {
-                Logger.Trace("Algún botón de ratón está presionado.");
+                Logger.Trace("A mouse button is pressed.");
             }
         }
 
@@ -1942,9 +1942,9 @@ namespace Alis.App.Engine
 
             ImGui.DockBuilderSetNodeSize(dockspaceId, fullSize);
 
-            float leftRatio = 0.20f; // ancho de la columna izquierda (20%)
-            float rightRatio = 0.25f; // ancho de la columna derecha (20%)
-            float bottomRatio = 0.30f; // altura común para todas las zonas inferiores (20%)
+            float leftRatio = 0.20f; // width of the left column (20%)
+            float rightRatio = 0.25f; // width of the right column (20%)
+            float bottomRatio = 0.30f; // shared height of all bottom zones (20%)
 
             uint dockMainId = dockspaceId;
 

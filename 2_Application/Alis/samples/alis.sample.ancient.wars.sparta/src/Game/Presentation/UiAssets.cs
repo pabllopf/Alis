@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:UiAssets.cs
-//  Alis: Guerras del Egeo — cached BMP images for the HUD and front-end screens
+//  Alis: Aegean Wars — cached BMP images for the HUD and front-end screens
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

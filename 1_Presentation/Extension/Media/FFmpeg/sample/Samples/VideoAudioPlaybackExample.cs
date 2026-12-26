@@ -34,7 +34,7 @@ using Alis.Extension.Media.FFmpeg.Audio;
 namespace Alis.Extension.Media.FFmpeg.Sample.Samples
 {
     /// <summary>
-    ///     Reproduccion de video en la ventana OpenGL junto al audio del mismo asset.
+    ///     Video playback in the OpenGL window together with the audio of the same asset.
     /// </summary>
     internal class VideoAudioPlaybackExample : VideoExampleBase
     {
@@ -60,7 +60,7 @@ namespace Alis.Extension.Media.FFmpeg.Sample.Samples
             }
             catch (Exception ex)
             {
-                Logger.Info($"No se pudo iniciar el audio para '{VideoAssetName}': {ex.Message}");
+                Logger.Info($"Could not start audio for '{VideoAssetName}': {ex.Message}");
             }
         }
 

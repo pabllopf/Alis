@@ -342,7 +342,7 @@ namespace Alis.App.Engine.Test.Engine2D
         [Fact]
         public void TextLayout_WrapsAccentsTruncatesAndReportsFallback()
         {
-            SceneTextLayoutResult wrapped = SceneTextLayout.Layout("Hola información del juego", 16f, 120f);
+            SceneTextLayoutResult wrapped = SceneTextLayout.Layout("Café résumé game information", 16f, 120f);
             Assert.True(wrapped.Lines.Count >= 2);
             Assert.True(wrapped.Width <= 120.01f);
             Assert.True(wrapped.Height > 0f);
@@ -350,7 +350,7 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(wrapped.GlyphCount > 10);
 
             SceneTextLayoutResult truncated = SceneTextLayout.Layout(
-                "Una etiqueta muy larga que no cabe en dos lineas de texto", 16f, 100f, 2);
+                "A very long label that does not fit in two lines of text", 16f, 100f, 2);
             Assert.Equal(2, truncated.Lines.Count);
             Assert.True(truncated.Truncated);
             Assert.EndsWith("...", truncated.Lines[1]);
@@ -362,12 +362,12 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("abc", SceneTextLayout.TruncateWithEllipsis("abc", 16f, 100f));
             Assert.Equal("...", SceneTextLayout.TruncateWithEllipsis("abc", 16f, 1f));
 
-            SceneTextLayoutResult multiline = SceneTextLayout.Layout("Linea1\nLínea2\n", 10f);
+            SceneTextLayoutResult multiline = SceneTextLayout.Layout("Line1\nLine2\n", 10f);
             Assert.Equal(3, multiline.Lines.Count);
-            Assert.Equal("Línea2", multiline.Lines[1]);
+            Assert.Equal("Line2", multiline.Lines[1]);
             Assert.Equal("", multiline.Lines[2]);
 
-            SceneTextLayoutResult unicode = SceneTextLayout.Layout("Hola \U0001F600 mundo \u03A9", 12f, 0f);
+            SceneTextLayoutResult unicode = SceneTextLayout.Layout("Hello \U0001F600 world \u03A9", 12f, 0f);
             Assert.True(unicode.GlyphCount > 10);
             Assert.True(unicode.FallbackGlyphCount >= 2);
             Assert.Equal(30f, SceneTextLayout.GetAlignOffset(SceneTextAlign.Center, 100f, 40f), 3);

@@ -221,21 +221,21 @@ namespace Alis.App.Engine.Menus
             if (ImGui.Button($"{FontAwesome5.Save}"))
             {
                 SpaceWork?.Editor?.SaveScene(SpaceWork.Project.Path);
-                Logger.Info("Guardando...");
+                Logger.Info("Saving...");
             }
 
             ImGui.SameLine();
 
             if (ImGui.Button($"{FontAwesome5.FileCode}"))
             {
-                Logger.Info("Código...");
+                Logger.Info("Code...");
             }
 
             ImGui.SameLine();
 
             if (ImGui.Button($"{FontAwesome5.Cog}"))
             {
-                Logger.Info("Configuración...");
+                Logger.Info("Settings...");
             }
         }
 

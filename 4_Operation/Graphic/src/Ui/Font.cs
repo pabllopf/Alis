@@ -312,8 +312,8 @@ namespace Alis.Core.Graphic.Ui
                 SetupBuffers();
             }
 
-            int charWidth = 10; // ancho de cada carácter en la textura BMP
-            int charHeight = 16; // alto de cada carácter en la textura BMP
+            int charWidth = 10; // width of each character in the BMP texture
+            int charHeight = 16; // height of each character in the BMP texture
             int charsPerRow = 28; // caracteres por fila
             int xSpacing = 1; // espaciado horizontal
             int ySpacing = 0; // espaciado vertical
@@ -322,10 +322,10 @@ namespace Alis.Core.Graphic.Ui
                 InitializeCharacterRectsFromAtlas(charWidth, charHeight, charsPerRow, xSpacing, ySpacing);
             }
 
-            float fontSize = sizeFont; // valor lógico de la fuente (por ejemplo, 1)
-            float pixelsPerUnit = 32.0f; // 1 unidad lógica equivale a 32 píxeles en pantalla
+            float fontSize = sizeFont; // logical font value (for example, 1)
+            float pixelsPerUnit = 32.0f; // 1 logical unit equals 32 pixels on screen
             float screenCharWidth = fontSize * pixelsPerUnit;
-            float screenCharHeight = fontSize * pixelsPerUnit * ((float) charHeight / charWidth); // mantiene proporción
+            float screenCharHeight = fontSize * pixelsPerUnit * ((float) charHeight / charWidth); // preserves aspect ratio
 
             Vector2F cameraPosition = new Vector2F(0, 0);
             Vector2F cameraResolution = new Vector2F(800, 600);
@@ -389,7 +389,7 @@ namespace Alis.Core.Graphic.Ui
                 localVerticesHandle.Free();
                 Gl.GlDrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, IntPtr.Zero);
 
-                posX += screenCharWidth + xSpacing; // avanzar según el tamaño lógico en pantalla
+                posX += screenCharWidth + xSpacing; // advance by the logical size on screen
             }
 
             Gl.GlDisable(EnableCap.Blend);

@@ -74,7 +74,7 @@ namespace Alis.App.Engine.Editor
 
                 if (Width <= 0 || Height <= 0)
                 {
-                    Error = "Metadatos de vídeo inválidos.";
+                    Error = "Invalid video metadata.";
                     return false;
                 }
 
@@ -258,7 +258,7 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class NativeVideoSource : System.IDisposable
     {
-        public string Error { get; private set; } = "El módulo opcional FFmpeg no está incluido en esta compilación.";
+        public string Error { get; private set; } = "The optional FFmpeg module is not included in this build.";
         public int Width { get; private set; }
         public int Height { get; private set; }
         public double Duration { get; private set; }

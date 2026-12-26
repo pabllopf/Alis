@@ -565,17 +565,17 @@ namespace Alis.Core.Aspect.Fluent.Generator
 
             if (t.StartsWith("Newtonsoft.Json.JsonConvert", StringComparison.Ordinal))
             {
-                return true; // aunque Newtonsoft puede configurarse, la configuración por defecto usa reflexión
+                return true; // although Newtonsoft can be configured, the default configuration uses reflection
             }
 
             if (t.StartsWith("System.Text.Json.JsonSerializer", StringComparison.Ordinal))
             {
-                return true; // System.Text.Json puede requerir metadata para AOT
+                return true; // System.Text.Json may require metadata for AOT
             }
 
             if (t.Contains("XmlSerializer"))
             {
-                return true; // XmlSerializer genera assemblies dinámicamente o usa reflection
+                return true; // XmlSerializer generates assemblies dynamically or uses reflection
             }
 
             return false;

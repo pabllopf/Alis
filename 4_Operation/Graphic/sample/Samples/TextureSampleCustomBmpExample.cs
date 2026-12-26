@@ -36,7 +36,7 @@ using Alis.Core.Graphic.OpenGL.Enums;
 namespace Alis.Core.Graphic.Sample.Samples
 {
     /// <summary>
-    ///     Ejemplo: Renderiza una textura BMP personalizada sobre un quad
+    ///     Example: Renders a custom BMP texture onto a quad
     /// </summary>
     public class TextureSampleCustomBmpExample : IExample
     {
@@ -160,8 +160,8 @@ namespace Alis.Core.Graphic.Sample.Samples
             Gl.GenerateMipmap(TextureTarget.Texture2D);
 
             Gl.GlUseProgram(shaderProgram);
-            Gl.GlActiveTexture(TextureUnit.Texture0); // Activar unidad de textura 0
-            Gl.GlUniform1I(Gl.GlGetUniformLocation(shaderProgram, "texture1"), 0); // Usar entero para sampler2D
+            Gl.GlActiveTexture(TextureUnit.Texture0); // Activate texture unit 0
+            Gl.GlUniform1I(Gl.GlGetUniformLocation(shaderProgram, "texture1"), 0); // Use an integer for sampler2D
         }
 
         /// <summary>
@@ -173,7 +173,7 @@ namespace Alis.Core.Graphic.Sample.Samples
             Gl.GlClear(ClearBufferMasks.ColorBufferBit | ClearBufferMasks.DepthBufferBit);
             Gl.GlUseProgram(shaderProgram);
             Gl.GlBindVertexArray(vao);
-            Gl.GlActiveTexture(TextureUnit.Texture0); // Activar unidad de textura 0
+            Gl.GlActiveTexture(TextureUnit.Texture0); // Activate texture unit 0
             Gl.GlBindTexture(TextureTarget.Texture2D, texture);
             Gl.GlEnable(EnableCap.Blend);
             Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);

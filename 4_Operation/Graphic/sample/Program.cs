@@ -55,19 +55,19 @@ namespace Alis.Core.Graphic.Sample
 #elif linuxx64 || linuxx86 || linuxarm64 || linuxarm || linux
             platform = new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
 #else
-            throw new Exception("Sistema operativo no soportado");
+            throw new Exception("Unsupported operating system");
 #endif
 
-            Logger.Info("Elige el ejemplo a mostrar:");
-            Logger.Info("0: Fondo rojo");
-            Logger.Info("1: Triángulo blanco");
-            Logger.Info("2: Cubo (vacío)");
-            Logger.Info("3: Cuadrado sin rellenar");
-            Logger.Info("4: Textura personalizada (BMP)");
+            Logger.Info("Choose the example to display:");
+            Logger.Info("0: Red background");
+            Logger.Info("1: White triangle");
+            Logger.Info("2: Cube (empty)");
+            Logger.Info("3: Unfilled square");
+            Logger.Info("4: Custom texture (BMP)");
             Logger.Info("5: Load font with custom bmp");
             Logger.Info("6: Load font with custom bmp 2");
             Logger.Info("7: Load font with timer");
-            Logger.Info("Opción: ");
+            Logger.Info("Option: ");
             int option = 0;
             string input = Console.ReadLine();
             int.TryParse(input, out option);
@@ -86,7 +86,7 @@ namespace Alis.Core.Graphic.Sample
             bool ok = platform.Initialize(800, 600, "C# + OpenGL Platform");
             if (!ok)
             {
-                Logger.Info("No se pudo inicializar la ventana ni el contexto OpenGL. El programa se cerrará.");
+                Logger.Info("Could not initialize the window or the OpenGL context. The program will exit.");
                 platform.Cleanup();
                 return;
             }
@@ -98,7 +98,7 @@ namespace Alis.Core.Graphic.Sample
 
             example.Initialize();
             platform.ShowWindow();
-            platform.SetTitle("C# + OpenGL Platform - Ejemplo " + option);
+            platform.SetTitle("C# + OpenGL Platform - Example " + option);
 
             bool running = true;
             while (running)
@@ -106,7 +106,7 @@ namespace Alis.Core.Graphic.Sample
                 running = platform.PollEvents();
                 if (platform.TryGetLastKeyPressed(out ConsoleKey key))
                 {
-                    Logger.Info($"Tecla pulsada: {key}");
+                    Logger.Info($"Key pressed: {key}");
                 }
 
                 example.Draw();

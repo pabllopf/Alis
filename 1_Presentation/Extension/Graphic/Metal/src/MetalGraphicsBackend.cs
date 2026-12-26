@@ -51,13 +51,13 @@ namespace Alis.Extension.Graphic.Metal
             {
                 if (!OperatingSystem.IsMacOS())
                 {
-                    return "Metal solo está disponible en macOS.";
+                    return "Metal is only available on macOS.";
                 }
 
                 bool frameworkFound = ProbeFramework();
                 return frameworkFound
-                    ? "Metal framework detectado, pero el renderer Metal aún no está incluido en este módulo."
-                    : "No se encontró Metal.framework.";
+                    ? "Metal framework detected, but the Metal renderer is not included in this module yet."
+                    : "Metal.framework was not found.";
             }
         }
 

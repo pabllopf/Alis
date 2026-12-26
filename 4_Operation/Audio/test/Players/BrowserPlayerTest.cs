@@ -788,7 +788,7 @@ namespace Alis.Core.Audio.Test.Players
             {
                 Assert.True(
                     ex.Message.Contains("OpenAL") ||
-                    ex.Message.Contains("contexto") ||
+                    ex.Message.Contains("context") ||
                     ex.Message.Contains("context"),
                     "Exception message should mention OpenAL context issue");
             }

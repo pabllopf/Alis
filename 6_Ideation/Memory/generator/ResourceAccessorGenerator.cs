@@ -71,8 +71,8 @@ namespace Alis.Core.Aspect.Memory.Generator
                 {
                     DiagnosticDescriptor descInfo = new DiagnosticDescriptor(
                         "ALIS0013",
-                        "Proyecto no ejecutable",
-                        "El generador no se ejecuta en proyectos de tipo {0}",
+                        "Non-executable project",
+                        "The generator does not run for projects of kind {0}",
                         CategoryAotResources,
                         DiagnosticSeverity.Info,
                         true);

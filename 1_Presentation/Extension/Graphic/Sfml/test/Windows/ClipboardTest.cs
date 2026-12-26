@@ -163,7 +163,7 @@ namespace Alis.Extension.Graphic.Sfml.Test.Windows
         public void SetAndGetContents_UnicodeText()
         {
             using ClipboardSnapshot snapshot = new ClipboardSnapshot();
-            const string expected = "¡Hola! ñoño 中文 𝄞";
+            const string expected = "Hello! üñîçødé 中文 𝄞";
             Clipboard.Contents = expected;
             string actual = Clipboard.Contents;
             Assert.Equal(expected, actual);

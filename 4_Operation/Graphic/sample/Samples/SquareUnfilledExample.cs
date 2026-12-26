@@ -35,7 +35,7 @@ using Alis.Core.Graphic.OpenGL.Enums;
 namespace Alis.Core.Graphic.Sample.Samples
 {
     /// <summary>
-    ///     Ejemplo: Renderiza dos cuadrados sin rellenar en rojo
+    ///     Example: Renders two unfilled squares in red
     /// </summary>
     public class SquareUnfilledExample : IExample
     {
@@ -131,13 +131,13 @@ namespace Alis.Core.Graphic.Sample.Samples
         /// </summary>
         public void Draw()
         {
-            Gl.GlDisable(EnableCap.DepthTest); // Desactiva el buffer de profundidad
-            Gl.GlClearColor(0f, 0f, 0f, 1f); // Fondo negro
+            Gl.GlDisable(EnableCap.DepthTest); // Disables the depth buffer
+            Gl.GlClearColor(0f, 0f, 0f, 1f); // Black background
             Gl.GlClear(ClearBufferMasks.ColorBufferBit | ClearBufferMasks.DepthBufferBit); // Limpia color y profundidad
             Gl.GlBindVertexArray(vao);
             Gl.GlUseProgram(shaderProgram);
-            Gl.GlLineWidth(1.0f); // Usar el valor seguro para Core Profile
-            Gl.GlDrawArrays(PrimitiveType.LineLoop, 0, 4); // Dibuja el contorno del cuadrado
+            Gl.GlLineWidth(1.0f); // Use the safe value for Core Profile
+            Gl.GlDrawArrays(PrimitiveType.LineLoop, 0, 4); // Draws the square outline
         }
 
         /// <summary>

@@ -51,13 +51,13 @@ namespace Alis.Extension.Graphic.Vulkan
             {
                 if (OperatingSystem.IsBrowser())
                 {
-                    return "Vulkan no está disponible en navegador (WebGL2/WebGPU).";
+                    return "Vulkan is not available in the browser (WebGL2/WebGPU).";
                 }
 
                 bool loaderFound = ProbeLoader();
                 return loaderFound
-                    ? "Cargador Vulkan detectado, pero el renderer Vulkan aún no está incluido en este módulo."
-                    : "No se encontró el cargador Vulkan (vulkan-1 / libvulkan).";
+                    ? "Vulkan loader detected, but the Vulkan renderer is not included in this module yet."
+                    : "The Vulkan loader (vulkan-1 / libvulkan) was not found.";
             }
         }
 

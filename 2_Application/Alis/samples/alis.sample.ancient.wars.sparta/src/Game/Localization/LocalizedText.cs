@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:LocalizedText.cs
-//  Alis: Guerras del Egeo — localized text value (data translations or translation key)
+//  Alis: Aegean Wars — localized text value (data translations or translation key)
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

@@ -268,7 +268,7 @@ namespace Alis.Extension.Graphic.Ui.Sample
             Debug.Assert(io.NativePtr != IntPtr.Zero, "ImGui IO no inicializado");
 
             _platform.GetMouseState(out int mouseX, out int mouseY, out bool[] mouseButtons);
-            Debug.Assert((mouseButtons != null) && (mouseButtons.Length >= 3), "mouseButtons debe tener al menos 3 elementos");
+            Debug.Assert((mouseButtons != null) && (mouseButtons.Length >= 3), "mouseButtons must have at least 3 elements");
 
             _platform.GetWindowMetrics(out int winX, out int winY,
                 out int winW, out int winH,
@@ -300,7 +300,7 @@ namespace Alis.Extension.Graphic.Ui.Sample
             io.AddMousePosEvent(mx, my);
 
 
-            //Logger.Trace($"POS MOUSE MONITOR: X={mouseScreenX}, Y={mouseScreenY} | POS MOUSE DENTRO VENTANA: X={relativeMouseXOnWindows}, Y={relativeMouseYOnWindows} | Windows Size: W={windowWidth}, H={windowHeight} | Windows Pos: X={windowsPosX}, Y={windowsPosY}");
+            //Logger.Trace($"MONITOR MOUSE POS: X={mouseScreenX}, Y={mouseScreenY} | MOUSE POS INSIDE WINDOW: X={relativeMouseXOnWindows}, Y={relativeMouseYOnWindows} | Window Size: W={windowWidth}, H={windowHeight} | Window Pos: X={windowsPosX}, Y={windowsPosY}");
 
             for (int i = 0; i < 5; i++)
             {
@@ -309,7 +309,7 @@ namespace Alis.Extension.Graphic.Ui.Sample
 
                 if (isDown)
                 {
-                    Logger.Trace($"Botón ratón {i}: {"PRESIONADO"}");
+                    Logger.Trace($"Mouse button {i}: {"PRESSED"}");
                 }
             }
 
@@ -317,12 +317,12 @@ namespace Alis.Extension.Graphic.Ui.Sample
             if (Math.Abs(wheel) > float.Epsilon)
             {
                 io.AddMouseWheelEvent(0.0f, wheel);
-                Logger.Trace($"Rueda ratón: {wheel}");
+                Logger.Trace($"Mouse wheel: {wheel}");
             }
 
             if (ImGui.IsAnyMouseDown())
             {
-                Logger.Trace("Algún botón de ratón está presionado.");
+                Logger.Trace("A mouse button is pressed.");
             }
         }
 

@@ -1,6 +1,6 @@
 //  --------------------------------------------------------------------------
 //  File:HudController.Overlays.cs
-//  Alis: Guerras del Egeo — pause, help, event log, designer and result overlays
+//  Alis: Aegean Wars — pause, help, event log, designer and result overlays
 //  Copyright (c) 2021 GNU General Public License v3.0
 //  --------------------------------------------------------------------------
 

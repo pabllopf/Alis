@@ -139,7 +139,7 @@ namespace Alis.Extension.Language.Translator.Test
         public void Equals_DifferentName_ReturnsFalse()
         {
             Lang a = new Lang("en", "English");
-            Lang b = new Lang("en", "Inglés");
+            Lang b = new Lang("en", "English (US)");
 
             Assert.False(a.Equals(b));
         }

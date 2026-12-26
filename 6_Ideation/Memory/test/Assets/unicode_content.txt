@@ -1,1 +1,1 @@
-Test with unicode: español, 中文, 日本語, العربية, 🚀🎮💻
+Test with unicode: français, 中文, 日本語, العربية, 🚀🎮💻

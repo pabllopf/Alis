@@ -216,7 +216,7 @@ namespace Alis.Core.Audio.Test.Players
                 method.Invoke(player, new object[] { "nonexistent_file_12345.wav" }));
 
             Assert.IsType<FileNotFoundException>(ex.InnerException);
-            Assert.Contains("no existe", ex.InnerException.Message);
+            Assert.Contains("does not exist", ex.InnerException.Message);
         }
     }
 }
