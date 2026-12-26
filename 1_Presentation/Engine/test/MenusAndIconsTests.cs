@@ -123,7 +123,7 @@ namespace Alis.App.Engine.Test
         }
 
         [Fact]
-        public void EngineAndHub_AppIconFilesAreValidAndBundledInProject()
+        public void Engine_AppIconFilesAreValidAndBundledInProject()
         {
             string root = FindRepositoryRoot();
             Assert.False(string.IsNullOrEmpty(root));
@@ -133,24 +133,21 @@ namespace Alis.App.Engine.Test
             AssertIconFile(Path.Combine(engineLogo, "Engine_app.ico"), 0x00);
             AssertIconFile(Path.Combine(engineLogo, "Engine_app.icns"), (byte) 'i');
             AssertBmp25x(Path.Combine(engineLogo, "Engine_app_256.bmp"));
+            AssertIconFile(Path.Combine(engineLogo, "logo.png"), 0x89);
+            AssertIconFile(Path.Combine(engineLogo, "logo.ico"), 0x00);
+            AssertIconFile(Path.Combine(engineLogo, "logo.icns"), (byte) 'i');
+            AssertBmp25x(Path.Combine(engineLogo, "logo_256.bmp"));
 
-            string hubLogo = Path.Combine(root, "1_Presentation", "Hub", "src", "Properties");
-            AssertIconFile(Path.Combine(hubLogo, "logo.png"), 0x89);
-            AssertIconFile(Path.Combine(hubLogo, "logo.ico"), 0x00);
-            AssertIconFile(Path.Combine(hubLogo, "logo.icns"), (byte) 'i');
-            AssertBmp25x(Path.Combine(hubLogo, "logo_256.bmp"));
-
-            string infoPlist = File.ReadAllText(Path.Combine(hubLogo, "Info.plist"));
+            string infoPlist = File.ReadAllText(Path.Combine(engineLogo, "Info.plist"));
             Assert.Contains("logo.icns", infoPlist);
             Assert.Contains("CFBundleName", infoPlist);
             Assert.Contains("NSHighResolutionCapable", infoPlist);
+            Assert.Contains("Alis.App.Engine", infoPlist);
 
             string engineProject = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Alis.App.Engine.csproj"));
             Assert.Contains("ApplicationIcon", engineProject);
             Assert.Contains("Engine_app.ico", engineProject);
-            string hubProject = File.ReadAllText(Path.Combine(root, "1_Presentation", "Hub", "src", "Alis.App.Hub.csproj"));
-            Assert.Contains("ApplicationIcon", hubProject);
-            Assert.Contains("logo.ico", hubProject);
+            Assert.DoesNotContain("Alis.App.Hub", engineProject);
         }
 
         private static void AssertIconFile(string path, byte expectedFirstByte)

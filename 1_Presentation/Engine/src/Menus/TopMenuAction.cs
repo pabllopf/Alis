@@ -46,6 +46,14 @@ namespace Alis.App.Engine.Menus
             MenuActions["About Alis"] = AboutAlis;
             MenuActions["Preferences"] = Preferences;
             MenuActions["Quit Alis"] = QuitAlis;
+            MenuActions["Open Hub"] = OpenHub;
+            MenuActions["Open Editor"] = OpenEditor;
+            MenuActions["Hub Projects"] = () => OpenHubSection(0);
+            MenuActions["Hub Installs"] = () => OpenHubSection(1);
+            MenuActions["Hub Learn"] = () => OpenHubSection(2);
+            MenuActions["Hub Community"] = () => OpenHubSection(3);
+            MenuActions["Hub Refresh"] = RefreshHub;
+            MenuActions["Install Editor"] = () => OpenHubSection(1);
 
             MenuActions["New Scene"] = NewScene;
             MenuActions["Open Scene"] = OpenScene;
@@ -192,6 +200,9 @@ namespace Alis.App.Engine.Menus
             MenuActions["Alis Manual"] = AlisManual;
             MenuActions["API Reference"] = ApiReference;
             MenuActions["Report Bug"] = ReportBug;
+            MenuActions["Report a Bug"] = ReportBug;
+            MenuActions["Alis Website"] = AlisWebsite;
+            MenuActions["Documentation"] = ApiReference;
 
             // Legacy aliases keep old identifiers functional for automation and shortcuts.
             MenuActions["Select Children"] = SelectSameTag;
@@ -561,8 +572,45 @@ namespace Alis.App.Engine.Menus
 
         private static void Preferences()
         {
+            if (_spaceWork != null && _spaceWork.IsHubMode)
+            {
+                _spaceWork.HubWindow.RequestPreferences();
+                return;
+            }
+
             ShowWindow(EditorToolWindowId.Settings);
             Status(Loc.T("Preferences opened in Settings."));
+        }
+
+        private static void OpenHub()
+        {
+            _spaceWork?.OpenHub();
+        }
+
+        private static void OpenEditor()
+        {
+            _spaceWork?.OpenEditor();
+        }
+
+        private static void OpenHubSection(int section)
+        {
+            if (_spaceWork == null)
+            {
+                return;
+            }
+
+            _spaceWork.OpenHub();
+            _spaceWork.HubWindow.SelectSection(section);
+        }
+
+        private static void RefreshHub()
+        {
+            if (_spaceWork == null || !_spaceWork.IsHubMode)
+            {
+                return;
+            }
+
+            _spaceWork.HubWindow.RefreshActiveSection();
         }
 
         private static void QuitAlis()
@@ -1622,6 +1670,11 @@ namespace Alis.App.Engine.Menus
         private static void ReportBug()
         {
             OpenUrl(Urls.AlisBugReport);
+        }
+
+        private static void AlisWebsite()
+        {
+            OpenUrl(Urls.AlisEngine);
         }
 
         internal static void OpenUrl(string url)

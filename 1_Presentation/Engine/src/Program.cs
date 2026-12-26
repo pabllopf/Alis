@@ -34,7 +34,7 @@ namespace Alis.App.Engine
     /// <summary>
     ///     The program class
     /// </summary>
-    internal static class Program
+    public static class Program
     {
         /// <summary>
         ///     Main the args
@@ -43,6 +43,15 @@ namespace Alis.App.Engine
         public static void Main(string[] args)
         {
             Alis.App.Engine.Localization.EngineLocalization.Initialize();
+            if (args != null && TryResolveHostMode(args, out Alis.App.Engine.Core.HostMode hostMode, out bool hostModeOnly))
+            {
+                if (hostModeOnly)
+                {
+                    new Engine(hostMode).Run();
+                    return;
+                }
+            }
+
             if (args != null && args.Length > 0 &&
                 (string.Equals(args[0], "--export", StringComparison.OrdinalIgnoreCase) ||
                  string.Equals(args[0], "--list-export-targets", StringComparison.OrdinalIgnoreCase)))
@@ -68,6 +77,42 @@ namespace Alis.App.Engine
             }
 
             new Engine().Run();
+        }
+
+        /// <summary>
+        ///     Resolves explicit workspace flags passed on startup (--hub / --editor).
+        /// </summary>
+        public static bool TryResolveHostMode(string[] args, out Alis.App.Engine.Core.HostMode mode, out bool hostModeOnly)
+        {
+            mode = Alis.App.Engine.Core.HostMode.Editor;
+            hostModeOnly = false;
+            if (args == null || args.Length == 0)
+            {
+                return false;
+            }
+
+            bool sawMode = false;
+            for (int i = 0; i < args.Length; i++)
+            {
+                string argument = args[i];
+                if (string.Equals(argument, "--hub", StringComparison.OrdinalIgnoreCase))
+                {
+                    mode = Alis.App.Engine.Core.HostMode.Hub;
+                    sawMode = true;
+                }
+                else if (string.Equals(argument, "--editor", StringComparison.OrdinalIgnoreCase))
+                {
+                    mode = Alis.App.Engine.Core.HostMode.Editor;
+                    sawMode = true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            hostModeOnly = sawMode;
+            return sawMode;
         }
     }
 }
