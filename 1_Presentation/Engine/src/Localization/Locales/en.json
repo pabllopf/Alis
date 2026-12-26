@@ -150,7 +150,6 @@
   "Color": "Color",
   "Color and post-processing": "Color and post-processing",
   "Columns": "Columns",
-  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info",
   "Commit": "Commit",
   "Commit All": "Commit All",
   "Commit message": "Commit message",
@@ -921,5 +920,8 @@
   "• Delay resumes the chain after the configured seconds.": "• Delay resumes the chain after the configured seconds.",
   "• Press Delete over the canvas to remove a selected node or link.": "• Press Delete over the canvas to remove a selected node or link.",
   "• Target -1 means the object that triggered this event.": "• Target -1 means the object that triggered this event.",
-  "• Wire Then/True/False outputs to Exec inputs.": "• Wire Then/True/False outputs to Exec inputs."
+  "• Wire Then/True/False outputs to Exec inputs.": "• Wire Then/True/False outputs to Exec inputs.",
+  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info",
+  "Runtime modules: {0}": "Runtime modules: {0}",
+  "Start Play mode to inspect the active runtime modules.": "Start Play mode to inspect the active runtime modules."
 }

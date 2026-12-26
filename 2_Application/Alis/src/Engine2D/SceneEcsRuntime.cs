@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs;
+using Alis.Core.Ecs.Systems;
 using EcsWorld = Alis.Core.Ecs.Scene;
 
 namespace Alis.Core.Engine2D
@@ -147,6 +148,23 @@ namespace Alis.Core.Engine2D
 
         /// <summary>Gets the number of ECS entities in the runtime scene.</summary>
         public int EntityCount => EcsScene.EntityCount;
+
+        /// <summary>Gets the number of entities tagged as renderable through an Alis.Core.Ecs query.</summary>
+        public int RenderableEntityCount
+        {
+            get
+            {
+                int count = 0;
+                GameObjectQueryEnumerator.QueryEnumerable entities =
+                    EcsScene.Query<With<SceneEcsRenderableTag>>().EnumerateWithEntities();
+                foreach (GameObject _ in entities)
+                {
+                    count++;
+                }
+
+                return count;
+            }
+        }
 
         /// <summary>Tries to get the ECS entity linked to a scene object.</summary>
         public bool TryGetEntity(int objectId, out GameObject entity)

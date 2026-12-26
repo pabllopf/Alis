@@ -61,6 +61,16 @@ namespace Alis.App.Engine.Editor
         public SceneAudioSystem RuntimeAudio => IsPlaying ? _runtime?.Audio : null;
 
         /// <summary>
+        ///     Gets a snapshot of the live Alis physics, graphics, ECS and audio modules used while playing.
+        /// </summary>
+        public EngineModuleSnapshot RuntimeModules => IsPlaying && _runtime != null
+            ? _runtime.ModuleStatus()
+            : EngineModuleSnapshot.Empty;
+
+        /// <summary>Gets a single-line diagnostic summary of the active runtime modules.</summary>
+        public string RuntimeModuleSummary => RuntimeModules.Describe();
+
+        /// <summary>
         ///     Gets the selected object identifier.
         /// </summary>
         public int SelectedObjectId { get; private set; }
@@ -1323,10 +1333,26 @@ namespace Alis.App.Engine.Editor
             RuntimeScene = Scene.Clone();
             _runtime = new SceneRuntime(RuntimeScene);
             _runtime.Input.Set(_gameplayInput);
+            LogRuntimeModules(_runtime);
             RuntimeTime = 0f;
             IsPlaying = true;
             IsPaused = false;
             SetStatus(Loc.T("Playing"));
+        }
+
+        private static void LogRuntimeModules(SceneRuntime runtime)
+        {
+            string missing = string.Empty;
+            if (EngineModuleStatus.VerifyModulesPresent(runtime, out missing))
+            {
+                EngineDiagnostics.Info("Runtime", "MODULE_RUNTIME_READY", runtime.ModuleStatus().Describe(),
+                    "scene=" + runtime.Scene.Name);
+            }
+            else
+            {
+                EngineDiagnostics.Warning("Runtime", "MODULE_RUNTIME_INCOMPLETE",
+                    "Missing runtime modules: " + missing + ".", "scene=" + runtime.Scene.Name);
+            }
         }
 
         /// <summary>
@@ -1655,6 +1681,7 @@ namespace Alis.App.Engine.Editor
             {
                 _runtime = new SceneRuntime(RuntimeScene);
                 _runtime.Input.Set(_gameplayInput);
+                LogRuntimeModules(_runtime);
             }
         }
 

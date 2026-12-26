@@ -150,7 +150,6 @@
   "Color": "Color",
   "Color and post-processing": "Color y posprocesado",
   "Columns": "columnas",
-  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Comandos: ayuda, borrar, reproducir, pausar, detener, paso, guardar, cargar, muestrear, nuevo, escena, generar <forma>, seleccionar <id>, eliminar, duplicar, copiar, pegar, marco, restablecer diseño, gráficos [id], nodos, nodo nuevo|eliminar|agregar <tipo>|eliminar <id>|enlace <de> <a>|enlace <de> <dePin> <a> <toPin>|info",
   "Commit": "Confirmar",
   "Commit All": "Confirmar todo",
   "Commit message": "Mensaje de confirmación",
@@ -921,5 +920,8 @@
   "• Delay resumes the chain after the configured seconds.": "• El retardo reanuda la cadena después de los segundos configurados.",
   "• Press Delete over the canvas to remove a selected node or link.": "• Presione Eliminar sobre el lienzo para eliminar un nodo o vínculo seleccionado.",
   "• Target -1 means the object that triggered this event.": "• Objetivo -1 significa el objeto que desencadenó este evento.",
-  "• Wire Then/True/False outputs to Exec inputs.": "• Conecte las salidas Entonces/Verdadero/Falso a las entradas Exec."
+  "• Wire Then/True/False outputs to Exec inputs.": "• Conecte las salidas Entonces/Verdadero/Falso a las entradas Exec.",
+  "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info": "Comandos: ayuda, borrar, reproducir, pausar, detener, paso, guardar, cargar, muestrear, nuevo, escena, módulos, generar <forma>, seleccionar <id>, eliminar, duplicar, copiar, pegar, marco, restablecer diseño, gráficos [id], nodos, nodo nuevo|eliminar|agregar <tipo>|eliminar <id>|enlace <de> <a>|enlace <de> <dePin> <a> <toPin>|info",
+  "Runtime modules: {0}": "Módulos de runtime: {0}",
+  "Start Play mode to inspect the active runtime modules.": "Inicia el modo Play para inspeccionar los módulos activos del runtime."
 }
