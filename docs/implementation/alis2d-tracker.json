@@ -1,17 +1,18 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "4f5b0bd7a",
+  "commit": "a2e9b4c88",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
   },
   "verification": {
-    "engineTests": 303,
+    "engineTests": 308,
     "alisTests": 1114,
     "hubTests": 108,
     "audioTests": 695,
-    "engineUi": "ChangesWindow e HistoryWindow con Git CLI + grupo Git en menú superior + botones en menú inferior/sidebar",
+    "engineUi": "ExportWindow con perfiles Windows/macOS/Linux/Web, cola asíncrona, cancelación, zip y log; accesos en File/Export..., Build Profiles, barra inferior y sidebar",
+    "exportVerifiedArtifacts": "win-x64 PE32+, linux-x64 ELF, linux-arm64, osx-x64 Mach-O, osx-arm64 NativeAOT Mach-O, browser-wasm AppBundle",
     "coreGraphicNetstandard20": "Compilación correcta 0 errores",
     "alisNetstandard20": "Compilación correcta 0 errores",
     "coreAudioNetstandard20": "Compilación correcta 0 errores",
@@ -458,6 +459,15 @@
       "tests": [
         "1_Presentation/Engine/test/Git/GitServiceTests.cs",
         "1_Presentation/Engine/test/Git/GitIntegrationUiTests.cs",
+        "1_Presentation/Engine/test/PlanProgressTests.cs"
+      ]
+    },
+    {
+      "id": "EXPORT-MULTIPLATFORM",
+      "status": "DONE",
+      "evidence": "EngineExportService con perfiles Windows x64/x86/ARM64, macOS arm64/x64, Linux x64/arm64/arm y browser-wasm; publish asíncrono, NativeAOT en host, zip y AppBundle web; CLI --list-export-targets/--export; ExportWindow y accesos en menús/barra/sidebar",
+      "tests": [
+        "1_Presentation/Engine/test/Export/EngineExportTests.cs",
         "1_Presentation/Engine/test/PlanProgressTests.cs"
       ]
     }

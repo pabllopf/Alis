@@ -164,3 +164,23 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
   bare local para push/pull/fetch/sync y render nativo ImGui de ambas ventanas.
 - **Verificación**: `Engine.Test` 303; `Alis.Test` 1114 + 4 omitidos; `Hub.Test` 108; Release `netstandard2.0`
   de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas. Commit: `4f5b0bd7a`.
+
+
+## Exportación multiplataforma del motor (26/12/2026)
+
+- **`EngineExportService`**: perfiles de exportación para **Windows x64/x86/ARM64**, **macOS Apple Silicon/Intel**,
+  **Linux x64/ARM64/ARM32** y **Web (browser-wasm)**. Ejecuta `dotnet publish` con `ArgumentList` (sin shell),
+  configuración Release, self-contained, `-v:quiet`, timeout de 30 min y cancelación; usa NativeAOT automáticamente
+  para el RID nativo del host (sin propagar la propiedad a las referencias multi-TFM) y self-contained para el resto.
+- **Empaquetado**: log por trabajo, carpeta `Builds/<target>/publish`, archivo `Alis-<target>-<version>.zip`);
+  en Web copia el `AppBundle` real (index.html, main.js, `_framework`) y descarta la salida intermedia.
+- **CLI**: `--list-export-targets` y `--export <id[,id...]|all>` con `--output`, `--project`, `--no-archive`,
+  `--aot/--no-aot`; integrado en `Program.Main` antes del CLI headless existente.
+- **UI**: ventana **Export / Build** con lista de perfiles, botones Export/Export All, cola de trabajos, cancelación,
+  opción de archivo `.zip`, log en vivo y resultado (carpeta, zip, log). Accesible desde `File → Export...`,
+  `Build Profiles`, barra inferior y sidebar; ventana oculta por defecto y con dock propio.
+- **Evidencia real en macOS arm64**: exportaciones completadas con artefacto y zip para Windows x64 (PE32+),
+  Linux x64 (ELF), Linux ARM64, macOS Intel x64 (Mach-O), macOS Apple Silicon arm64 con NativeAOT (Mach-O) y Web
+  (AppBundle WebAssembly listo); los perfiles Windows x86/ARM64 y Linux ARM32 usan el mismo pipeline de publish.
+- **Verificación**: `Engine.Test` 308; `Alis.Test` 1114 + 4 omitidos; `Hub.Test` 108; Release `netstandard2.0`
+  de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas. Commit: `a2e9b4c88`.
