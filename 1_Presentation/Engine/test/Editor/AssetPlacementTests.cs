@@ -34,6 +34,7 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(32f, placed.Size.X, 3);
             Assert.Equal(32f, placed.Size.Y, 3);
             Assert.Equal(placed.Id, editor.SelectedObjectId);
+            Assert.True(placed.HasComponent(SceneComponentKind.Renderer));
             Assert.Contains("Sprites/Engine_hero_sheet.png", editor.StatusMessage);
             Assert.True(editor.CanUndo);
         }
@@ -60,6 +61,7 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal("Audio/Engine_jump.wav", clip.Resource);
             Assert.Contains("Audio/Engine_jump.wav", editor.StatusMessage);
             Assert.Equal(placed.Id, editor.SelectedObjectId);
+            Assert.True(placed.HasComponent(SceneComponentKind.AudioSource));
         }
 
         [Fact]

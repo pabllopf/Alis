@@ -588,6 +588,7 @@ namespace Alis.App.Engine.Editor
                 SpriteFrame = 0,
                 Order = Scene.GetNextOrder()
             };
+            sprite.AddComponent(SceneComponentKind.Renderer);
             Scene.Objects.Add(sprite);
             SelectObject(sprite.Id);
             SetStatus(Loc.F("Placed sprite: {0}", relativePath));
@@ -627,6 +628,7 @@ namespace Alis.App.Engine.Editor
                 AudioVolume = 1f,
                 AudioMaxDistance = 600f
             };
+            audioObject.AddComponent(SceneComponentKind.AudioSource);
             Scene.Objects.Add(audioObject);
             SelectObject(audioObject.Id);
             SetStatus(Loc.F("Placed audio: {0}", relativePath));
@@ -806,6 +808,11 @@ namespace Alis.App.Engine.Editor
                 FontSize = fontSize,
                 Order = Scene.GetNextOrder()
             };
+            if (shape != SceneShapeKind.Empty)
+            {
+                sceneObject.AddComponent(SceneComponentKind.Renderer);
+            }
+
             Scene.Objects.Add(sceneObject);
             SelectObject(sceneObject.Id);
             SetStatus(Loc.F("Created {0}", sceneObject.Name));
@@ -1107,6 +1114,7 @@ namespace Alis.App.Engine.Editor
             Scene.AnimationClips.Add(clip);
             if (owner != null)
             {
+                owner.AddComponent(SceneComponentKind.Animator);
                 owner.AnimationClipId = clip.Id;
                 owner.AnimationAutoPlay = true;
             }
@@ -1146,6 +1154,139 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Attaches an optional component to an object, initializing its default state.
+        /// </summary>
+        public bool AddComponent(SceneObject owner, SceneComponentKind kind)
+        {
+            if (IsPlaying || owner == null || owner.HasComponent(kind))
+            {
+                return false;
+            }
+
+            BeforeChange();
+            AttachComponentState(owner, kind);
+            owner.AddComponent(kind);
+            SetStatus(Loc.F("Added {0}", ComponentDisplayName(kind)));
+            return true;
+        }
+
+        /// <summary>
+        ///     Removes an optional component from an object and clears its active configuration.
+        /// </summary>
+        public bool RemoveComponent(SceneObject owner, SceneComponentKind kind)
+        {
+            if (IsPlaying || owner == null || !owner.HasComponent(kind))
+            {
+                return false;
+            }
+
+            BeforeChange();
+            DetachComponentState(owner, kind);
+            owner.RemoveComponent(kind);
+            SetStatus(Loc.F("Removed {0}", ComponentDisplayName(kind)));
+            return true;
+        }
+
+        private static string ComponentDisplayName(SceneComponentKind kind)
+        {
+            switch (kind)
+            {
+                case SceneComponentKind.Renderer:
+                    return Loc.T("Renderer");
+                case SceneComponentKind.Physics2D:
+                    return Loc.T("Physics 2D");
+                case SceneComponentKind.Animator:
+                    return Loc.T("Animator");
+                case SceneComponentKind.AudioSource:
+                    return Loc.T("Audio Source");
+                case SceneComponentKind.GameplayBehavior:
+                    return Loc.T("Gameplay Behaviors");
+                case SceneComponentKind.NodeScript:
+                    return Loc.T("Node Script");
+                default:
+                    return kind.ToString();
+            }
+        }
+
+        private static void AttachComponentState(SceneObject owner, SceneComponentKind kind)
+        {
+            switch (kind)
+            {
+                case SceneComponentKind.Renderer:
+                    if (owner.Shape == SceneShapeKind.Empty)
+                    {
+                        owner.Shape = SceneShapeKind.Rectangle;
+                    }
+
+                    owner.Visible = true;
+                    break;
+                case SceneComponentKind.Physics2D:
+                    owner.PhysicsEnabled = true;
+                    break;
+                case SceneComponentKind.Animator:
+                    owner.AnimationAutoPlay = true;
+                    break;
+                case SceneComponentKind.AudioSource:
+                    owner.AudioEnabled = true;
+                    break;
+                case SceneComponentKind.GameplayBehavior:
+                    if (owner.Behaviors == null)
+                    {
+                        owner.Behaviors = new List<SceneBehavior>();
+                    }
+
+                    break;
+                case SceneComponentKind.NodeScript:
+                    if (owner.NodeGraph == null)
+                    {
+                        SceneNodeGraph graph = SceneNodeGraph.CreateStarterGraph();
+                        graph.Name = owner.Name + " Nodes";
+                        owner.NodeGraph = graph;
+                    }
+
+                    break;
+            }
+        }
+
+        private static void DetachComponentState(SceneObject owner, SceneComponentKind kind)
+        {
+            switch (kind)
+            {
+                case SceneComponentKind.Renderer:
+                    owner.Shape = SceneShapeKind.Empty;
+                    owner.TexturePath = string.Empty;
+                    owner.SpriteColumns = 1;
+                    owner.SpriteRows = 1;
+                    owner.SpriteFrame = 0;
+                    owner.FlipX = false;
+                    owner.FlipY = false;
+                    break;
+                case SceneComponentKind.Physics2D:
+                    owner.PhysicsEnabled = false;
+                    break;
+                case SceneComponentKind.Animator:
+                    owner.AnimationClipId = 0;
+                    owner.AnimationAutoPlay = false;
+                    break;
+                case SceneComponentKind.AudioSource:
+                    owner.AudioClipId = 0;
+                    owner.AudioEnabled = false;
+                    owner.AudioPlayOnStart = false;
+                    break;
+                case SceneComponentKind.GameplayBehavior:
+                    if (owner.Behaviors != null)
+                    {
+                        owner.Behaviors.Clear();
+                    }
+
+                    break;
+                case SceneComponentKind.NodeScript:
+                    owner.NodeGraph = null;
+                    break;
+            }
+        }
+
+        /// <summary>
         ///     Adds a built-in gameplay behavior component to an object.
         /// </summary>
         public SceneBehavior AddBehavior(SceneObject owner, SceneBehaviorKind kind)
@@ -1161,6 +1302,7 @@ namespace Alis.App.Engine.Editor
                 owner.Behaviors = new List<SceneBehavior>();
             }
 
+            owner.AddComponent(SceneComponentKind.GameplayBehavior);
             SceneBehavior behavior = new SceneBehavior
             {
                 Name = MakeUniqueBehaviorName(owner, kind.ToString()),
@@ -1254,6 +1396,7 @@ namespace Alis.App.Engine.Editor
             Scene.AudioClips.Add(clip);
             if (owner != null)
             {
+                owner.AddComponent(SceneComponentKind.AudioSource);
                 owner.AudioClipId = clip.Id;
                 owner.AudioEnabled = true;
             }
@@ -1316,6 +1459,12 @@ namespace Alis.App.Engine.Editor
 
             if (owner.NodeGraph != null)
             {
+                if (!owner.HasComponent(SceneComponentKind.NodeScript))
+                {
+                    BeforeChange();
+                    owner.AddComponent(SceneComponentKind.NodeScript);
+                }
+
                 return owner.NodeGraph;
             }
 
@@ -1328,6 +1477,7 @@ namespace Alis.App.Engine.Editor
             SceneNodeGraph graph = SceneNodeGraph.CreateStarterGraph();
             graph.Name = owner.Name + " Nodes";
             owner.NodeGraph = graph;
+            owner.AddComponent(SceneComponentKind.NodeScript);
             SetStatus(Loc.F("Created node script for {0}", owner.Name));
             return owner.NodeGraph;
         }
@@ -1439,15 +1589,17 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public bool DeleteNodeGraph(SceneObject owner)
         {
-            if (owner == null || owner.NodeGraph == null || IsPlaying)
+            if (owner == null || IsPlaying || (owner.NodeGraph == null && !owner.HasComponent(SceneComponentKind.NodeScript)))
             {
                 return false;
             }
 
             BeforeChange();
+            bool hadGraph = owner.NodeGraph != null;
             owner.NodeGraph = null;
+            owner.RemoveComponent(SceneComponentKind.NodeScript);
             SetStatus(Loc.F("Removed node script from {0}", owner.Name));
-            return true;
+            return hadGraph;
         }
 
         /// <summary>

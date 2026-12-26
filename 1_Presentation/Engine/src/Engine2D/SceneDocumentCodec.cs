@@ -312,6 +312,7 @@ namespace Alis.App.Engine.Engine2D
             AppendBool(builder, ref first, "AudioPlayOnStart", sceneObject.AudioPlayOnStart);
             AppendFloat(builder, ref first, "AudioVolume", sceneObject.AudioVolume);
             AppendFloat(builder, ref first, "AudioMaxDistance", sceneObject.AudioMaxDistance);
+            AppendString(builder, ref first, "Components", SerializeComponentNames(sceneObject.Components));
             AppendName(builder, ref first, "Behaviors");
             builder.Append('[');
             if (sceneObject.Behaviors != null)
@@ -521,9 +522,69 @@ namespace Alis.App.Engine.Engine2D
                 sceneObject.NodeGraph = DeserializeNodeGraph(nodeGraphRaw);
             }
 
+            if (values.TryGetValue("Components", out string componentsRaw))
+            {
+                sceneObject.Components = ParseComponentNames(componentsRaw);
+            }
+            else
+            {
+                sceneObject.RefreshDefaultComponents();
+            }
+
             return sceneObject;
         }
 
+
+        private static string SerializeComponentNames(List<SceneComponentKind> components)
+        {
+            if (components == null || components.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            StringBuilder builder = new StringBuilder();
+            for (int i = 0; i < components.Count; i++)
+            {
+                SceneComponentKind kind = components[i];
+                if (!Enum.IsDefined(typeof(SceneComponentKind), kind))
+                {
+                    continue;
+                }
+
+                if (builder.Length > 0)
+                {
+                    builder.Append(',');
+                }
+
+                builder.Append(kind.ToString());
+            }
+
+            return builder.ToString();
+        }
+
+        private static List<SceneComponentKind> ParseComponentNames(string raw)
+        {
+            List<SceneComponentKind> components = new List<SceneComponentKind>();
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return components;
+            }
+
+            string[] parts = raw.Split(',');
+            for (int i = 0; i < parts.Length; i++)
+            {
+                string part = parts[i].Trim();
+                if (part.Length == 0 || !Enum.TryParse(part, true, out SceneComponentKind kind) ||
+                    !Enum.IsDefined(typeof(SceneComponentKind), kind) || components.Contains(kind))
+                {
+                    continue;
+                }
+
+                components.Add(kind);
+            }
+
+            return components;
+        }
 
         private static void SerializeNodeGraph(StringBuilder builder, SceneNodeGraph graph)
         {

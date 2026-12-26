@@ -998,5 +998,9 @@
   "Placed sprite: {0}": "Sprite placé : {0}",
   "Placed audio: {0}": "Audio placé : {0}",
   "Placed asset: {0}": "Actif placé : {0}",
-  "Stop play mode to place assets": "Arrêtez le mode lecture pour placer des actifs"
+  "Stop play mode to place assets": "Arrêtez le mode lecture pour placer des actifs",
+  "Components": "Composants",
+  "Renderer": "Moteur de rendu",
+  "No optional components attached.": "Aucun composant optionnel attaché.",
+  "All components attached.": "Tous les composants sont attachés."
 }
