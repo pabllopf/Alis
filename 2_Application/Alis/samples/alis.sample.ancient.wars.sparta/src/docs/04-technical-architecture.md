@@ -330,7 +330,7 @@ burn, healing), `ShipBoardedEvent`, `CaptureEvent` (machines/animals/ships),
   a typed tree over `Alis.Core.Aspect.Data.Json.JsonNativeAot` (`Game/Core/AlisJson.cs`:
   case-insensitive properties, comments and trailing commas tolerated) and build the
   POCOs; `System.Text.Json` and reflective `JsonSerializer` are never used. Validation and in-memory indexes;
-  see full schema in `09-guia-de-datos.md`.
+  see full schema in `09-data-guide.md`.
 - **`Assets/Data/mission_*.json`** → `MissionDef` with the same AOT-safe parser.
   `ValidateMission()` covers map (dimensions, rows, characters), nodes, players,
   starting buildings/units, objectives (with trilingual text or key), triggers and the `ai` block.
@@ -420,7 +420,7 @@ The game must be compatible with **Ahead-of-Time** compilation (`PublishAot`, `S
   `Camera.Resolution = (ViewportWidth/Zoom, ViewportHeight/Zoom)`. `32 × zoom` logical px per tile.
 - **Sprite scale:** `ViewSync.SpriteScale = 1.0`; 32 px art occupies one tile. The engine
   places sprites with `ndcOffset = 2·(pos − camPos)/(res/ppm)` and `ndcScale = (size/ppm·scale)/(res/ppm)`
-  (see `05-render-2d-y-assets.md`).
+  (see `05-2d-rendering-and-assets.md`).
 - **HUD and screens:** `HudController.Build(ui, frame)` writes to `Context.Ui` (`UiBatch`:
   `Rect`, `Panel`, `Outline`, `Line`, `Text`, `BackgroundImage`, `Image`) and rebuilds
   `_regions` (rect + callback + tooltip). `HudController` is split into partials
@@ -433,7 +433,7 @@ The game must be compatible with **Ahead-of-Time** compilation (`PublishAot`, `S
   and rally banner. `UiRenderer` draws
   backgrounds, solids/lines, portraits/icons and text (with texture cache) and clears the batch.
   `RtsGame.Screen` decides between front-end screens and gameplay; `ALIS_RTS_SCREEN` allows capturing
-  each screen (see `12-interfaz-original.md`).
+  each screen (see `12-original-interface.md`).
 - **Keyboard events:** `IOnPressKey`/`IOnHoldKey`/`IOnReleaseKey` in `RtsGame`. Pressed keys
   are queued and processed on the next `OnUpdate`; held keys are used for panning.
   **Limitation:** `KeyEventInfo` does not include modifiers (Shift/Ctrl/Alt); for additive selection,
@@ -494,7 +494,7 @@ Does not exist yet. Proposed design:
 - **Formations:** `FormationLayouts.ComputeSlots(units, destination, formation)`; applied in
   `HandleMove` and used when resuming after an attack-move. In Phase 4: orientation according to the direction
   of advance (already done), configurable width and archers formation behind infantry.
-- **Mission AI:** see `03-diseno-juego.md` §10. Future AI must make decisions using only
+- **Mission AI:** see `03-game-design.md` §10. Future AI must make decisions using only
   commands (never mutating state), which guarantees that an AI-controlled player is
   indistinguishable from a human one in the simulation. Economic AI assigns the nearest free
   workers (up to 20 tiles) to its unmanned machines and avoids re-sending orders to operators

@@ -2,9 +2,9 @@
 
 > **This is the document that is updated as work progresses.** Each task has an id
 > (`F4-01`, `F5-03`…). When completing it: change `[ ]` to `[x]`, record the entry in
-> `10-registro-de-progreso.md` and update `02-estado-actual.md` if the technical state changes.
-> Legend: `[x]` done · `[ ]` pending. Context for each system: `03-diseno-juego.md`;
-> technical detail: `04-arquitectura-tecnica.md`.
+> `10-progress-log.md` and update `02-current-status.md` if the technical state changes.
+> Legend: `[x]` done · `[ ]` pending. Context for each system: `03-game-design.md`;
+> technical detail: `04-technical-architecture.md`.
 
 <p align="center"><img src="screenshoots/06_options_video_fps.png" alt="Options → Video with the 30/60/120 FPS limit." width="760"><br><sub>Options → Video with the 30/60/120 FPS limit.</sub></p>
 
@@ -26,7 +26,7 @@
 
 > **Cross-cutting requirement — AOT compatibility:** the game must build with `PublishAot` without
 > dynamic reflection or reflective serializers (`ALIS001`–`ALIS010` and the .NET AOT analyzer at
-> zero; see `04-arquitectura-tecnica.md` §6.1 and D-16). Verification: `dotnet publish -c Release -f
+> zero; see `04-technical-architecture.md` §6.1 and D-16). Verification: `dotnet publish -c Release -f
 > net10.0 -r <rid>` and launching/capturing the native binary. Apply to all new content.
 
 ---
@@ -86,7 +86,7 @@
 
 > **State 2026-12-20 (updated after the Encyclopedia):** done F4-01…F4-09, F4-10, F4-11, F4-20, F4-21, F4-22, F4-30…F4-34, F4-40, F4-41, F4-52, F4-61, F4-62, F4-63, F4-64, F4-65, F4-66, F4-70…F4-72, F4-81 and F4-90.
 > Partial: F4-23, F4-42, F4-43, F4-45, F4-50, F4-51, F5-02. Already present: per-race slots/warehouses, upgrade chains, two-handed equipment/loot sale, veterans and level-6 heroes, optional economic AI and difficulties, Shift patrol/queue and F12 log.
-> Detail in `10-registro-de-progreso.md` and gap in `11-enciclopedia-y-brecha.md`.
+> Detail in `10-progress-log.md` and gap in `11-encyclopedia-and-gap.md`.
 
 ### 4.1 Faithful management of the original
 
@@ -112,7 +112,7 @@
   gather as food; `HuntCommand` order and rendering in `ViewSync`. Tests.
 - [x] **F4-07 Per-race warehouses.** Lacedaemonians: global warehouse for all 3 resources (current).
   Persians and Egyptians: separate wood warehouse and food warehouse; gold capacity depends
-  on the main building. Dropoffs per resource. Tests. **Encyclopedia:** Sparta = gold/wood Warehouse + Granary; Persia and Egypt = separate wood and food warehouses; gold capacity according to main center (see `11-enciclopedia-y-brecha.md` §1.3/§3.3).
+  on the main building. Dropoffs per resource. Tests. **Encyclopedia:** Sparta = gold/wood Warehouse + Granary; Persia and Egypt = separate wood and food warehouses; gold capacity according to main center (see `11-encyclopedia-and-gap.md` §1.3/§3.3).
 - [x] **F4-08 Per-race worker slots.** Lacedaemonian farm 3; Persian sheepfold 2; Egyptian oasis
   4; gold refinery/sieve 3/4; data and tests. **Encyclopedia:** Spartan Farm **3**, Persian Sheepfold **2**, Persian Refinery **3**, Egyptian Oasis **4**, Egyptian Sieve **4**; correct farm (2→3) and sieve (3→4).
 - [x] **F4-09 Building upgrades and requirements.** Acropolis→Palace chain (and equivalents),
@@ -216,7 +216,7 @@
 - [x] **F4-63 Screens.** Main menu with profile, faction selection with banners, campaign/mission selection with illustration and
   story, narrative loading, custom game with the 9 documented maps plus the Debug-only testing grounds, options
   (video/audio/game/controls), load, credits, networked multiplayer for up to 4 players, tactical pause, help/F12 and
-  results; own procedural art and automated captures per screen (see `12-interfaz-original.md`).
+  results; own procedural art and automated captures per screen (see `12-original-interface.md`).
   **Note:** real game saving is still in F5-01 and key remapping in F5-07.
 - [x] **F4-64 Technology tree and queues.** Visual technology/equipment panel with states
   (available, researching, researched, crafting, crafted), full queue with progress and
@@ -255,7 +255,7 @@
 
 - [x] **F4-80 Sprites for all new content.** Persian and Egyptian units and buildings,
   machines, mounts, ships, walls/traps, stationary weapons; portraits and icons (see inventory
-  in `05-render-2d-y-assets.md` §4.3).
+  in `05-2d-rendering-and-assets.md` §4.3).
 - [x] **F4-81 Frame animations.** Procedural directional UV sheets for the 67 units
   (6×30 = 6 clips × 5 canonical views S/SE/E/NE/N mirrored to 8 directions; idle, walk,
   attack, work/gather/build, die, cast; battering ram and panther included), the 70
@@ -266,7 +266,7 @@
   `fx_world.bmp` (165 sheets + 4×24 atlas); `ViewSync` synchronizes impacts with frames and attaches states/auras/smoke/fire;
   pulsing selection and hit flash in the HUD; `Sprite` UV tests and
   `AnimationTests`. No texture reload per frame (the sheet is uploaded once). Detail in
-  `14-animaciones.md`.
+  `14-animations.md`.
 - [x] **F4-82 2D effects.** Impacts, hit arcs, auras, smoke/dust, fire, poison, healing,
   projectiles (arrow, stone, orb), ship debris.
 
@@ -279,7 +279,7 @@
 > campaign dialogues on the loading screen and 141 glyphs in `BitmapFontData`.
 - [x] **F4-83 Decide the fate of the extra assets.** Review the unintegrated folders
   (`Sprites/UI`, `Enemys`, `Town`, `Dungeons`, `Sounds`…) by style and license; reuse as a base
-  for UI/effects or remove them from the sample. Document the decision in `08-riesgos-y-decisiones.md`.
+  for UI/effects or remove them from the sample. Document the decision in `08-risks-and-decisions.md`.
 
 ### 4.9 Engine (support for Phase 4)
 
@@ -318,7 +318,7 @@
   native AOT publish `dotnet publish -c Release -r <rid>`, verification of embedded assets and
   of the AOT binary launch).
 - [x] **F5-09 Final documentation** (game README, manual, this plan up to date, data guide).
-- [x] **F5-10 v1.0 release criteria** (checklist from the success table of `00-vision-y-alcance.md`).
+- [x] **F5-10 v1.0 release criteria** (checklist from the success table of `00-vision-and-scope.md`).
 
 ## Phase 6 — Post-1.0
 
@@ -331,9 +331,9 @@
 
 ## Scope adjustments from the documentary Encyclopedia (20/12/2026)
 
-The new source (`original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`) confirms and
+The new source (`original_game/Ancient_Wars_Sparta_Documentary_Encyclopedia.pdf`) confirms and
 details the Phase 4 systems. The full analysis is in
-[`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md); decisions affecting the plan:
+[`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md); decisions affecting the plan:
 
 - **Exact capabilities:** Spartan Farm 3, Persian Sheepfold 2, Persian Refinery 3, Egyptian Oasis 4,
   Egyptian Sieve 4; the Spartan mine has no documented figure. Correct `farm` (2→3) and
@@ -382,5 +382,5 @@ details the Phase 4 systems. The full analysis is in
 ### Recommended next step
 
 The v1.0 sample is complete according to the agreed scope; the release checklist and summarized
-manual are in [`15-lanzamiento-v1.md`](15-lanzamiento-v1.md). After 1.0, the map/mission
+manual are in [`15-v1-release.md`](15-v1-release.md). After 1.0, the map/mission
 editor, extra content and external mods remain (`F6-02`…`F6-04`); networked multiplayer (`F6-01`) is already implemented.

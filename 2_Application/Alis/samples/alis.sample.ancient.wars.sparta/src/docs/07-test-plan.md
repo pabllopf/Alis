@@ -20,7 +20,7 @@
 | **Visual / automated manual** | Real launch, frame capture with `ALIS_RTS_SHOT` and demo with `ALIS_RTS_DEMO`; review of screenshots. | `src/` + environment variables | When closing each milestone. |
 | **AOT and analyzers** | Zero `ALIS001`–`ALIS010` and .NET `IL` diagnostics with `RunAnalyzersDuringBuild=true` and `EnableAotAnalyzer=true`; `dotnet publish -c Release -f net10.0 -r <rid>` and launch of the native binary with a screenshot. | `src/Alis.Sample.Ancient.Wars.Sparta.csproj` + `publish` command | Every data, input/output or release change. |
 | **Web (browser-wasm)** | `GlWebGLModeTests` (5, GLSL ES 3.00 adaptation), `BrowserPlayerLoopSemanticsTests` (2, voice cleanup) and `PersistentStorageTests` (3, desktop branch); smoke tests in headless Chrome of the `AppBundle/` bundle (WebGL2, canvas fitted to the viewport with DPR 1×/2× and live resize, scaled clicks, input, audio, `localStorage`, `F5` and wiki) at 900×600, 1920×1080 and 1280×720. | `4_Operation/Graphic/test`, `4_Operation/Audio/test`, `test/Persistence`, `src/web/` | Every platform, audio, persistence or web release change. |
-| **Performance** | Headless scenarios with many units (time per tick) and FPS in a real run. | `test/` (to create `PerformanceTests`) + F3 | Phases 4–5 (budget in `04-arquitectura-tecnica.md` §8). |
+| **Performance** | Headless scenarios with many units (time per tick) and FPS in a real run. | `test/` (to create `PerformanceTests`) + F3 | Phases 4–5 (budget in `04-technical-architecture.md` §8). |
 
 Conventions (per `docs/testing-conventions.md` in the repository): xUnit, names
 `Should<Result>When<Condition>`, `[Theory]`/`[InlineData]` for boundaries, one behavior per
@@ -247,8 +247,8 @@ A roadmap task is considered done when:
    `GameDataTests` passes.
 5. The game launches and is playable (or at least a screen is captured with `ALIS_RTS_SHOT` if it is
    visual); no new console errors.
-6. `02-estado-actual.md`, `06-hoja-de-ruta.md` (checkbox) and `10-registro-de-progreso.md` are updated.
-7. If applicable, `09-guia-de-datos.md` and/or `05-render-2d-y-assets.md` are updated.
+6. `02-current-status.md`, `06-roadmap.md` (checkbox) and `10-progress-log.md` are updated.
+7. If applicable, `09-data-guide.md` and/or `05-2d-rendering-and-assets.md` are updated.
 
 ### Manual checklist per milestone (smoke test)
 

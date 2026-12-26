@@ -130,7 +130,7 @@ so there is no need to duplicate sprites for feedback.
   projectiles and effects. Buildings use 4 2.5D facades (mirror/obliqueness/volume) to
   support three-dimensional reading without moving to a 3D engine.
 - **Frame animations:** implemented in F4-81 and extended to direction via sheets and `Sprite` UVs
-  (`docs/14-animaciones.md`): units 6×30, buildings 4×8, construction, props, water, arrow and
+  (`docs/14-animations.md`): units 6×30, buildings 4×8, construction, props, water, arrow and
   `fx_world.bmp` 4×24 effects redrawn. Loose BMP sprites are also used for UI portraits, rubble and corpses;
   per-shader tint is already integrated.
 - **Silhouette and readability:** each class reads by silhouette and palette (pelta/round shield with
@@ -339,7 +339,7 @@ backgrounds, emblem, minimap ring and `ui_light_glow.bmp` (soft halo for dynamic
 lights). The new screens and overlays
 (profiles, named save, five-tab options, networked multiplayer, chat, diplomacy,
 expanded pause, minimap with trapezoid and ring buttons) are documented in
-`12-interfaz-original.md`.
+`12-original-interface.md`.
 
 ---
 

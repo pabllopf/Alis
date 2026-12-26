@@ -5,15 +5,15 @@
 > **Sample folder:** `2_Application/Alis/samples/alis.sample.ancient.wars.sparta/`
 > **Study reference:** *Ancient Wars: Sparta* (2006, World Forge / Playlogic).
 > Original manual in [`original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf`](original_game/Ancient_Wars_-_Sparta_-_Manual_-_PC.pdf),
-> **Documentary encyclopedia** in [`original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`](original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf)
+> **Documentary encyclopedia** in [`original_game/Ancient_Wars_Sparta_Documentary_Encyclopedia.pdf`](original_game/Ancient_Wars_Sparta_Documentary_Encyclopedia.pdf)
 > (48 pp., edition 2026-12-20: mechanics, catalogs, campaigns, interface, audio and sources)
 > and the Wikipedia article provided by the user (modes, economy, combat, campaigns, reception).
 
 This directory is the **complete, living plan** for the game. Everything that needs to be built, what
 is already done and what is missing lives here in Markdown, separated by areas. **This plan is updated
-as work progresses**: each completed task is marked in `06-hoja-de-ruta.md`, logged in
-`10-registro-de-progreso.md` and, if code or architecture changes, reflected in
-`02-estado-actual.md`.
+as work progresses**: each completed task is marked in `06-roadmap.md`, logged in
+`10-progress-log.md` and, if code or architecture changes, reflected in
+`02-current-status.md`.
 
 ---
 
@@ -40,22 +40,22 @@ All screenshots are in [`screenshoots/README.md`](screenshoots/README.md) (20 re
 
 | Document | What it contains |
 |---|---|
-| [`00-vision-y-alcance.md`](00-vision-y-alcance.md) | 2D game vision, design pillars, scope by version, what is out of scope and intellectual property policy. |
-| [`01-analisis-referencia.md`](01-analisis-referencia.md) | Analysis of the original game (manual + Wikipedia): modes, economy, workers, buildings, units, equipment, combat, campaigns, UI and criticism. **Translation of each system to 2D** and what we adopt. |
-| [`02-estado-actual.md`](02-estado-actual.md) | Real current state of the project: what is implemented, code map, data, tests, how to run it and gaps against the full design. |
-| [`03-diseno-juego.md`](03-diseno-juego.md) | Operational 2D GDD: loop, resources, workers, buildings, units, unit designer, combat, heroes, support, siege, mounts, naval, fog, campaigns, AI, HUD and controls. |
-| [`04-arquitectura-tecnica.md`](04-arquitectura-tecnica.md) | Software architecture: deterministic simulation, fixed tick, commands/events, AOT-safe JSON data, decoupled presentation, performance and planned extensions. |
-| [`05-render-2d-y-assets.md`](05-render-2d-y-assets.md) | How the game looks and is drawn in 2D: camera, tiles, sprites, Y-sort, animations, HUD, 2D fog, asset pipeline and art gap. |
-| [`06-hoja-de-ruta.md`](06-hoja-de-ruta.md) | **Living roadmap** by phases with `[x]`/`[ ]` checkboxes and prioritized backlog. This is the document that is updated most often. |
-| [`07-plan-de-pruebas.md`](07-plan-de-pruebas.md) | Test strategy, current catalog, tests to add by phase and acceptance criteria. |
-| [`08-riesgos-y-decisiones.md`](08-riesgos-y-decisiones.md) | Design decisions already made (summarized ADRs), risks and open questions. |
-| [`09-guia-de-datos.md`](09-guia-de-datos.md) | Current and future JSON schema, how to add buildings, units, equipment, technologies, missions, maps and factions. |
-| [`10-registro-de-progreso.md`](10-registro-de-progreso.md) | Chronological log of plan progress and recommended next step. |
-| [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md) | **Synthesis of the documentary encyclopedia, inventory of what we have, detailed gap against the original and next steps adjusted to 2D** (source of truth for prioritizing F4/F5). |
-| [`12-interfaz-original.md`](12-interfaz-original.md) | **Clone of the original interface**: inventory of screens, visual fidelity, own procedural art, navigation and automated screenshots. |
+| [`00-vision-and-scope.md`](00-vision-and-scope.md) | 2D game vision, design pillars, scope by version, what is out of scope and intellectual property policy. |
+| [`01-reference-analysis.md`](01-reference-analysis.md) | Analysis of the original game (manual + Wikipedia): modes, economy, workers, buildings, units, equipment, combat, campaigns, UI and criticism. **Translation of each system to 2D** and what we adopt. |
+| [`02-current-status.md`](02-current-status.md) | Real current state of the project: what is implemented, code map, data, tests, how to run it and gaps against the full design. |
+| [`03-game-design.md`](03-game-design.md) | Operational 2D GDD: loop, resources, workers, buildings, units, unit designer, combat, heroes, support, siege, mounts, naval, fog, campaigns, AI, HUD and controls. |
+| [`04-technical-architecture.md`](04-technical-architecture.md) | Software architecture: deterministic simulation, fixed tick, commands/events, AOT-safe JSON data, decoupled presentation, performance and planned extensions. |
+| [`05-2d-rendering-and-assets.md`](05-2d-rendering-and-assets.md) | How the game looks and is drawn in 2D: camera, tiles, sprites, Y-sort, animations, HUD, 2D fog, asset pipeline and art gap. |
+| [`06-roadmap.md`](06-roadmap.md) | **Living roadmap** by phases with `[x]`/`[ ]` checkboxes and prioritized backlog. This is the document that is updated most often. |
+| [`07-test-plan.md`](07-test-plan.md) | Test strategy, current catalog, tests to add by phase and acceptance criteria. |
+| [`08-risks-and-decisions.md`](08-risks-and-decisions.md) | Design decisions already made (summarized ADRs), risks and open questions. |
+| [`09-data-guide.md`](09-data-guide.md) | Current and future JSON schema, how to add buildings, units, equipment, technologies, missions, maps and factions. |
+| [`10-progress-log.md`](10-progress-log.md) | Chronological log of plan progress and recommended next step. |
+| [`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md) | **Synthesis of the documentary encyclopedia, inventory of what we have, detailed gap against the original and next steps adjusted to 2D** (source of truth for prioritizing F4/F5). |
+| [`12-original-interface.md`](12-original-interface.md) | **Clone of the original interface**: inventory of screens, visual fidelity, own procedural art, navigation and automated screenshots. |
 | [`13-audio.md`](13-audio.md) | **Audio**: reusable `Alis.Core.Audio` module, 289-clip catalog, adaptive music, ambiences, SFX, unit voices and EN/ES/FR cinematic narration, mix options, sound art and validation. |
-| [`14-animaciones.md`](14-animaciones.md) | **Animations**: sprite UVs and tint in the engine, 6×30 unit sheets (5 canonical views → 8 directions with mirroring), 4×8 building sheets (4 2.5D facades), props/construction/water, 24-effect atlas and tools, states/attachments and validation. |
-| [`15-lanzamiento-v1.md`](15-lanzamiento-v1.md) | **v1.0 release**: condensed manual, success criteria checklist, balance telemetry, packaging/AOT/CI and post-1.0 debt. |
+| [`14-animations.md`](14-animations.md) | **Animations**: sprite UVs and tint in the engine, 6×30 unit sheets (5 canonical views → 8 directions with mirroring), 4×8 building sheets (4 2.5D facades), props/construction/water, 24-effect atlas and tools, states/attachments and validation. |
+| [`15-v1-release.md`](15-v1-release.md) | **v1.0 release**: condensed manual, success criteria checklist, balance telemetry, packaging/AOT/CI and post-1.0 debt. |
 
 The original documents of the reference game are in `original_game/` and **are not modified**.
 
@@ -70,7 +70,7 @@ The original documents of the reference game are in `original_game/` and **are n
 | ⬜ | Pending: does not exist yet. |
 | 🧪 | Pending specific test or manual verification. |
 
-In `06-hoja-de-ruta.md` tasks use Markdown checkboxes (`- [x]` / `- [ ]`) and identifiers
+In `06-roadmap.md` tasks use Markdown checkboxes (`- [x]` / `- [ ]`) and identifiers
 `F4-03`, `F5-01`, etc. so they can be referenced from commits, issues and the progress log.
 
 ---
@@ -94,10 +94,10 @@ In `06-hoja-de-ruta.md` tasks use Markdown checkboxes (`- [x]` / `- [ ]`) and id
   viewport with a *backing store* adjusted to `devicePixelRatio` (capped at 2×), resize and clicks in logical
   coordinates. Verified in headless Chrome (menu, match, wiki, input, audio, persistence, `F5`,
   DPR 1×/2× and resizing); native builds keep AOT and the desktop backend. Details in
-  `../README.md` and `04-arquitectura-tecnica.md` §3.1.
+  `../README.md` and `04-technical-architecture.md` §3.1.
 - **Unique custom maps and decorations:** 12 campaign maps, 9 custom, 3 special and 1 Debug-only testing ground (25 layouts from 40×32 to 72×56; 24 public) with rivers, fords, islands with causeways, passes, oases, expanded nodes and 12 thematic procedural decorations per map (`tools/map_layouts.py` + `generate_terrain_assets.py`, 748 chunks); `MapLayoutTests` tests.
 - **Clean HUD and confirmations:** the in-game bar only shows hero, help and audio (everything else lives in pause/keybindings); in-game Options hides resolution/display mode/Network and keeps the window when restoring values; exiting, abandoning, restarting, changing mission, loading, overwriting/deleting slots/profiles/progress or leaving a room request modal confirmation (`HudController.Confirm.cs`).
-- **Full replicated interface:** main menu with emblem and title on an opaque plaque below the top strip, **Players** with multiple profiles, faction selector before the campaign (Spartans/Egyptians/Persians), campaign/mission selector, narrative loading, custom game with per-participant rows and detailed tactical map preview at map scale (textured terrain, grid, rules, scale, resources and bases), 5-tab options (Video/Audio/Game/Network/Controls), save/load with name and `F5`, network multiplayer for up to 4 players over `Alis.Extension.Network` (host/guest rooms, polling, chat and lockstep), chat and diplomacy (`TransferCommand`), HUD with wind/trapezoid minimap/pips/stars/banner, opaque tooltips clamped to the viewport, pause with save and restart, wiki and results. **460 UI BMPs** and 1181 EN/ES/FR keys; details in `12-interfaz-original.md`.
+- **Full replicated interface:** main menu with emblem and title on an opaque plaque below the top strip, **Players** with multiple profiles, faction selector before the campaign (Spartans/Egyptians/Persians), campaign/mission selector, narrative loading, custom game with per-participant rows and detailed tactical map preview at map scale (textured terrain, grid, rules, scale, resources and bases), 5-tab options (Video/Audio/Game/Network/Controls), save/load with name and `F5`, network multiplayer for up to 4 players over `Alis.Extension.Network` (host/guest rooms, polling, chat and lockstep), chat and diplomacy (`TransferCommand`), HUD with wind/trapezoid minimap/pips/stars/banner, opaque tooltips clamped to the viewport, pause with save and restart, wiki and results. **460 UI BMPs** and 1181 EN/ES/FR keys; details in `12-original-interface.md`.
 - **HUD without overlaps and pause without quick mission switching:** objectives/alerts, tips and event log occupy separate responsive columns (left, center and right) that recalculate when opened/closed without overlapping; the tip stays visible with the F12 log open. Tactical pause removes "Campaign" and the `M` key no longer opens quick mission switching (19 remappable actions).
 - **Per-unit selection voices:** each of the **67 units** has its own short clip
   (`voice.unit.<id>`, 0.19–0.43 s) with a profile by faction/class/role; on selection it plays only
@@ -121,9 +121,9 @@ In `06-hoja-de-ruta.md` tasks use Markdown checkboxes (`- [x]` / `- [ ]`) and id
   and Audio tab) and **procedural animations** (165 frame
   sheets for units, buildings, tools, props and effects). Unit confirmations are
   non-linguistic formant cues; cinematic narration is spoken and subtitled in the
-  three languages. The complete gap is in `11-enciclopedia-y-brecha.md`, screen details
-  in `12-interfaz-original.md`, audio in `13-audio.md` and animations in
-  `14-animaciones.md`.
+  three languages. The complete gap is in `11-encyclopedia-and-gap.md`, screen details
+  in `12-original-interface.md`, audio in `13-audio.md` and animations in
+  `14-animations.md`.
 - **Languages:** the game is in **English (default), Spanish and French**; `EN`/`ES`/`FR` buttons
   in the top bar and menu, `L` key (cycle English → Spanish → French) or variable
   `ALIS_RTS_LANG=en|es|fr`. Code, identifiers and assets are in English; documentation
@@ -131,10 +131,10 @@ In `06-hoja-de-ruta.md` tasks use Markdown checkboxes (`- [x]` / `- [ ]`) and id
   `src/Assets/Data/strings-{en,es,fr}.json` (1181 keys) and in the trilingual fields
   `{ "en": …, "es": …, "fr": … }` of `gamedata.json`/missions; dialogues in
   `campaign_dialogues.json`.
-- **Phase 4 status:** basic faithful management (unit designer, variable cost, loot stock, workshops with workers, repair and hunting), 2D fog of war, hero abilities, statuses/area damage, all support units, selection groups/modifiers, manual weapon mode, **three playable factions** (Lacedaemonians, Persians, Egyptians) with their own missions, new triggers/objectives, queue with cancellation/refund, minimap with fog/markers, persistent profile and mission/pause menus. After the documentary encyclopedia, the adjusted order (faithful slots/storage, complete faction catalogs, building upgrades, machines/mounts/naval, campaigns/maps, worker AI, screens/saving, audio/art) is in `11-enciclopedia-y-brecha.md` §4 and in the backlog of `06`. Audio (F4-70…F4-72) is already implemented and validated.
+- **Phase 4 status:** basic faithful management (unit designer, variable cost, loot stock, workshops with workers, repair and hunting), 2D fog of war, hero abilities, statuses/area damage, all support units, selection groups/modifiers, manual weapon mode, **three playable factions** (Lacedaemonians, Persians, Egyptians) with their own missions, new triggers/objectives, queue with cancellation/refund, minimap with fog/markers, persistent profile and mission/pause menus. After the documentary encyclopedia, the adjusted order (faithful slots/storage, complete faction catalogs, building upgrades, machines/mounts/naval, campaigns/maps, worker AI, screens/saving, audio/art) is in `11-encyclopedia-and-gap.md` §4 and in the backlog of `06`. Audio (F4-70…F4-72) is already implemented and validated.
 - **Complete design coverage:** Phases 0–3 complete; Phase 4 (content and systems from the original:
   3 playable factions, unit designer, fog, full support, mounts, naval, campaigns) and
-  **v1.0 completed** (98/101 tasks; the remaining 4 are F6 post-1.0): documented catalog of 3 factions, siege/crewing/naval/mounts, 12-mission campaigns, 0–8 player skirmish according to map capacity, economic/adaptive AI, save/load, options/remap, weather/fire, performance and release. Details in `06-hoja-de-ruta.md` and `15-lanzamiento-v1.md`.
+  **v1.0 completed** (98/101 tasks; the remaining 4 are F6 post-1.0): documented catalog of 3 factions, siege/crewing/naval/mounts, 12-mission campaigns, 0–8 player skirmish according to map capacity, economic/adaptive AI, save/load, options/remap, weather/fire, performance and release. Details in `06-roadmap.md` and `15-v1-release.md`.
 
 ### How to run and test
 
@@ -157,15 +157,15 @@ Game guide, controls and condensed architecture: [`../README.md`](../README.md).
 
 ## How to maintain this plan
 
-1. **When finishing a task** from the roadmap: mark `[x]` in `06-hoja-de-ruta.md` and add a dated
-   entry in `10-registro-de-progreso.md` (what was done, key files, tests).
+1. **When finishing a task** from the roadmap: mark `[x]` in `06-roadmap.md` and add a dated
+   entry in `10-progress-log.md` (what was done, key files, tests).
 2. **If the technical status changes** (new systems, files, test counts, data): update
-   `02-estado-actual.md` and, if applicable, `04-arquitectura-tecnica.md` or `05-render-2d-y-assets.md`.
+   `02-current-status.md` and, if applicable, `04-technical-architecture.md` or `05-2d-rendering-and-assets.md`.
 3. **If a design decision is made** (for example: isometric vs. top-down, limited loot weapon
-   stock, number of missions): note it in `08-riesgos-y-decisiones.md` and adjust
-   `03-diseno-juego.md`.
-4. **If content is added or the JSON schema changes**: update `09-guia-de-datos.md`.
-5. **New tests**: add them to the catalog in `07-plan-de-pruebas.md`.
+   stock, number of missions): note it in `08-risks-and-decisions.md` and adjust
+   `03-game-design.md`.
+4. **If content is added or the JSON schema changes**: update `09-data-guide.md`.
+5. **New tests**: add them to the catalog in `07-test-plan.md`.
 6. The snapshot in this README (date, number of tests, current phase) is updated on every iteration.
 
 > **Status notes:** the sample was renamed and moved to `alis.sample.ancient.wars.sparta/src`
@@ -173,4 +173,4 @@ Game guide, controls and condensed architecture: [`../README.md`](../README.md).
 > in `test/` were restored. The visible game name is **Ancient Wars: Sparta** in window,
 > menu, loading, credits and bundle; credits cite **ALIS Engine - https://www.alisengine.com**.
 > Code, ids and assets are in English and the game is trilingual English/Spanish/French
-> (see `10-registro-de-progreso.md`).
+> (see `10-progress-log.md`).

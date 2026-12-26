@@ -12,13 +12,13 @@ Sources studied:
   «The Main Screen», «Units» (1. Unit control, 2. Battles, 3. Formations, 4. Unit producing,
   5. Heroes, 6. Siege weapons / War animals / Stationary weapons, 7. Ships, 8. Workers), «Controls»,
   and the faction chapters: **Sparta** (buildings, units and ships), **Persians** and **Egyptians**.
-- **Documentary encyclopedia** (`original_game/Ancient_Wars_Sparta_Enciclopedia_Documental.pdf`,
+- **Documentary encyclopedia** (`original_game/Ancient_Wars_Sparta_Documentary_Encyclopedia.pdf`,
   48 pages, revised edition 20/12/2026): dossier with 46 sections on identity, modes,
   interface, controls, economy, buildings, units, equipment, combat, heroes, siege, animals,
   naval, environment, faction catalogs, campaigns (26 positions and 13 titles) and presentation/audio;
   it distinguishes manual evidence, screenshot evidence and external records, and marks what is undetermined (`ND`). The
   synthesis, the gap against our 2D version and the adjusted plan are in
-  [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md).
+  [`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md).
 - **Wikipedia article** provided by the user: fact sheet, game modes, resources and workers,
   combat, the three campaigns, development, legal dispute and **reception/reviews** (Metacritic 59,
   Eurogamer 4/10, GameSpot 6.3/10, IGN 5.8–6/10, GamesRadar 2/5).
@@ -214,7 +214,7 @@ sorting (Y-sort) and layers. Each system of the original is adapted as follows:
 | Buildings | 3D models, free rotation | `w×h` tile sprites centered on their footprint; green/red ghost; grid placement (no rotation in v1; 2 optional orientations). |
 | Units | Models with 3D animation | 2D 32 px (1 tile) sprites with horizontal flip according to orientation; frame animation (idle/walk/attack/…) in Phase 4–5; for now procedural tilt/lunge. |
 | Mounts and machines | 3D animals/vehicles with passengers | 2D sprites with crew slots: the unit "drives" a mount/machine drawn beneath it; when the operators die the machine is left empty and capturable. |
-| Projectiles | 3D physics / parabola | Arrows as a rotated sprite traveling in a straight 2D line for 0.08–0.45 s; catapult stones with a parabola simulated on screen (vertical offset `-h·4t(1−t)`). Damage is instant on firing or on impact (decision in `04-arquitectura-tecnica.md`). |
+| Projectiles | 3D physics / parabola | Arrows as a rotated sprite traveling in a straight 2D line for 0.08–0.45 s; catapult stones with a parabola simulated on screen (vertical offset `-h·4t(1−t)`). Damage is instant on firing or on impact (decision in `04-technical-architecture.md`). |
 | Walls, gates, ladders | Walkable 3D geometry | Walls = 1-cell buildings that block the grid; gates = cell traversable for the owner; ladders/towers = machines that allow crossing walls; all validated in `MapGrid`. |
 | Naval | 3D water with buoyancy | Water is a terrain type; ships and barges move through water cells with their own cost/pathfinding; embark when stepping on the shore. |
 | Fog of war | Volumetric | 2D per-player visibility grid (3 states: unknown / explored / visible); sprites and enemy units are hidden outside sight; dark cell overlay on screen and minimap. |
@@ -227,7 +227,7 @@ sorting (Y-sort) and layers. Each system of the original is adapted as follows:
 **Projection decision:** top-down orthographic on a grid (not isometric) because the engine draws
 axis-aligned quads and sorts by `Depth`; a 2:1 isometric view would be possible later with
 diamond sprites and a draw offset, but it multiplies the art and selection rules. It is left
-as a future aesthetic option (see `08-riesgos-y-decisiones.md`, D-02).
+as a future aesthetic option (see `08-risks-and-decisions.md`, D-02).
 
 ## 8. Lessons from reviews of the original (what to avoid)
 
@@ -244,7 +244,7 @@ as a future aesthetic option (see `08-riesgos-y-decisiones.md`, D-02).
 ## 9. Coverage matrix reference → our game (updated 2026-12-20)
 
 Legend: ✅ implemented · 🟡 partial · ⬜ pending. Details of each gap, with tasks and implementation
-order, are in [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md).
+order, are in [`11-encyclopedia-and-gap.md`](11-encyclopedia-and-gap.md).
 
 | Original system | Current 2D status |
 |---|---|
@@ -273,7 +273,7 @@ order, are in [`11-enciclopedia-y-brecha.md`](11-enciclopedia-y-brecha.md).
 | Campaigns and progression (26 documented positions) | 🟡 (3 missions on one map; completed profile) |
 | Configurable skirmish and difficulty | ⬜ |
 | Original-style HUD (minimap with markers, cancellable queue, groups, Alt, clickable notifications, feedback) | ✅ (portrait/icons, F12, Shift queue, patrol and audio integrated) |
-| Screens: main menu, loading, options, credits, results | ✅ (full clone with own procedural art; see `12-interfaz-original.md`) |
+| Screens: main menu, loading, options, credits, results | ✅ (full clone with own procedural art; see `12-original-interface.md`) |
 | Save/load and persistent options | 🟡 (JSON profile of language/mission/completed/volumes; game save missing) |
 | Audio and music | ✅ (289 own WAVs: adaptive music, 3 ambiences, 70 SFX, 206 voices; `Alis.Core.Audio` + persistent options; see `13-audio.md`) |
 | 2D animations and effects | 🟡 (static sprites, markers/projectiles; frames and effects missing) |
