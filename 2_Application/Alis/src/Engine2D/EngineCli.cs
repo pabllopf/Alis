@@ -1,0 +1,409 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Backends;
+
+namespace Alis.Core.Engine2D
+{
+    /// <summary>
+    ///     Headless command-line entry point for validation, deterministic simulation, canonical export and software rendering.
+    ///     It never creates a window, native graphics context or editor UI.
+    /// </summary>
+    public static class EngineCli
+    {
+        /// <summary>Engine CLI version reported by info/help.</summary>
+        public const string Version = "1.5.6";
+
+        /// <summary>Executes CLI arguments and returns the process exit code (0 ok, 1 failure, 2 usage).</summary>
+        public static int Run(string[] args, TextWriter output = null, TextWriter error = null)
+        {
+            output = output ?? Console.Out;
+            error = error ?? Console.Error;
+            if (args == null || args.Length == 0)
+            {
+                WriteUsage(output);
+                return 2;
+            }
+
+            string command = args[0].ToLowerInvariant();
+            try
+            {
+                switch (command)
+                {
+                    case "help":
+                    case "--help":
+                    case "-h":
+                        WriteUsage(output);
+                        return 0;
+                    case "version":
+                    case "--version":
+                        output.WriteLine("Alis.App.Engine " + Version);
+                        return 0;
+                    case "info":
+                        return RunInfo(output);
+                    case "validate":
+                        return RunValidate(args, output, error);
+                    case "export":
+                        return RunExport(args, output, error);
+                    case "run":
+                        return RunSimulation(args, output, error);
+                    case "render":
+                        return RunRender(args, output, error);
+                    default:
+                        error.WriteLine("Unknown command: " + args[0]);
+                        WriteUsage(error);
+                        return 2;
+                }
+            }
+            catch (Exception exception)
+            {
+                error.WriteLine("error: " + exception.Message);
+                return 1;
+            }
+        }
+
+        private static int RunInfo(TextWriter output)
+        {
+            PlatformCapabilities capabilities = PlatformCapabilities.DetectHeadless();
+            output.WriteLine("engine: Alis.App.Engine " + Version);
+            output.WriteLine("rid: " + capabilities.Rid);
+            output.WriteLine("tfm: " + capabilities.TargetFramework);
+            output.WriteLine("tier: " + capabilities.GraphicsTier);
+            output.WriteLine("pointer: " + capabilities.PointerSize * 8 + "-bit");
+            output.WriteLine("aot: " + capabilities.Aot);
+            output.WriteLine("commands: help, version, info, validate, export, run, render");
+            return 0;
+        }
+
+        private static int RunValidate(string[] args, TextWriter output, TextWriter error)
+        {
+            if (args.Length < 2)
+            {
+                error.WriteLine("usage: validate <scene.json>");
+                return 2;
+            }
+
+            if (!TryLoadScene(args[1], out SceneDocument scene, out string loadError))
+            {
+                error.WriteLine(loadError);
+                return 1;
+            }
+
+            SceneValidationResult validation = SceneValidator.Validate(scene);
+            for (int i = 0; i < validation.Messages.Count; i++)
+            {
+                SceneValidationMessage message = validation.Messages[i];
+                output.WriteLine(message.Severity.ToString().ToLowerInvariant() + ": " + message.Message);
+            }
+
+            output.WriteLine("valid: " + (validation.IsValid ? "true" : "false") + " errors=" + validation.ErrorCount +
+                             " warnings=" + (validation.Messages.Count - validation.ErrorCount));
+            return validation.IsValid ? 0 : 1;
+        }
+
+        private static int RunExport(string[] args, TextWriter output, TextWriter error)
+        {
+            if (args.Length < 3)
+            {
+                error.WriteLine("usage: export <scene.json> <out.json>");
+                return 2;
+            }
+
+            if (!TryLoadScene(args[1], out SceneDocument scene, out string loadError))
+            {
+                error.WriteLine(loadError);
+                return 1;
+            }
+
+            SceneValidationResult validation = SceneValidator.Validate(scene);
+            if (!validation.IsValid)
+            {
+                error.WriteLine("Scene validation failed with " + validation.ErrorCount + " error(s); export aborted.");
+                return 1;
+            }
+
+            string json = SceneDocumentCodec.Serialize(scene);
+            string directory = Path.GetDirectoryName(Path.GetFullPath(args[2]));
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            File.WriteAllText(args[2], json, Encoding.UTF8);
+            output.WriteLine("exported: " + args[2] + " bytes=" + Encoding.UTF8.GetByteCount(json));
+            return 0;
+        }
+
+        private static int RunSimulation(string[] args, TextWriter output, TextWriter error)
+        {
+            if (args.Length < 2)
+            {
+                error.WriteLine("usage: run <scene.json> --ticks N [--dt 0.016] [--save slot --save-dir dir]");
+                return 2;
+            }
+
+            if (!TryParseOptions(args, 2, out Dictionary<string, string> options, out string optionError))
+            {
+                error.WriteLine(optionError);
+                return 2;
+            }
+
+            int ticks = GetIntOption(options, "ticks", 60);
+            float dt = GetFloatOption(options, "dt", 1f / 60f);
+            if (ticks < 0 || dt <= 0f || float.IsNaN(dt) || dt > 0.25f)
+            {
+                error.WriteLine("run requires --ticks >= 0 and 0 < --dt <= 0.25.");
+                return 2;
+            }
+
+            if (!TryLoadScene(args[1], out SceneDocument scene, out string loadError))
+            {
+                error.WriteLine(loadError);
+                return 1;
+            }
+
+            SceneValidationResult validation = SceneValidator.Validate(scene);
+            if (!validation.IsValid)
+            {
+                error.WriteLine("Scene validation failed with " + validation.ErrorCount + " error(s); run aborted.");
+                for (int i = 0; i < validation.Messages.Count; i++)
+                {
+                    if (validation.Messages[i].Severity == SceneValidationSeverity.Error)
+                    {
+                        error.WriteLine("error: " + validation.Messages[i].Message);
+                    }
+                }
+
+                return 1;
+            }
+
+            using SceneRuntime runtime = new SceneRuntime(scene);
+            for (int i = 0; i < ticks; i++)
+            {
+                runtime.Step(dt);
+            }
+
+            output.WriteLine("ticks=" + ticks + " time=" + runtime.Time.ToString("0.###", CultureInfo.InvariantCulture) +
+                             " objects=" + runtime.Scene.Objects.Count + " script_errors=" + runtime.CSharpScripts.Errors.Count);
+            if (options.TryGetValue("save", out string slot))
+            {
+                string directory = options.TryGetValue("save-dir", out string saveDir) && !string.IsNullOrWhiteSpace(saveDir)
+                    ? saveDir
+                    : Path.Combine(Path.GetTempPath(), "AlisCliSaves");
+                SceneSaveSystem saveSystem = new SceneSaveSystem();
+                SceneSaveDocument document = saveSystem.Capture(slot, runtime, runtime.Time);
+                SceneSaveStore store = new SceneSaveStore(new FileSaveStorageBackend(directory));
+                if (!store.Save(slot, document, out SceneSaveStoreResult result))
+                {
+                    error.WriteLine("save failed: " + result.Message);
+                    return 1;
+                }
+
+                output.WriteLine("saved: " + slot + " dir=" + directory);
+            }
+
+            return 0;
+        }
+
+        private static int RunRender(string[] args, TextWriter output, TextWriter error)
+        {
+            if (args.Length < 3)
+            {
+                error.WriteLine("usage: render <scene.json> <out.bmp> --width W --height H [--zoom Z]");
+                return 2;
+            }
+
+            if (!TryParseOptions(args, 3, out Dictionary<string, string> options, out string optionError))
+            {
+                error.WriteLine(optionError);
+                return 2;
+            }
+
+            int width = GetIntOption(options, "width", 320);
+            int height = GetIntOption(options, "height", 180);
+            if (width <= 0 || height <= 0 || width > 4096 || height > 4096)
+            {
+                error.WriteLine("render dimensions must be between 1 and 4096.");
+                return 2;
+            }
+
+            if (!TryLoadScene(args[1], out SceneDocument scene, out string loadError))
+            {
+                error.WriteLine(loadError);
+                return 1;
+            }
+
+            SceneValidationResult validation = SceneValidator.Validate(scene);
+            if (!validation.IsValid)
+            {
+                error.WriteLine("Scene validation failed with " + validation.ErrorCount + " error(s); render aborted.");
+                return 1;
+            }
+
+            float zoom = GetFloatOption(options, "zoom", 0f);
+            if (zoom <= 0f)
+            {
+                zoom = MathF.Min(width / MathF.Max(1f, scene.WorldSize.X), height / MathF.Max(1f, scene.WorldSize.Y));
+            }
+
+            SceneView view = new SceneView
+            {
+                Origin = new Vector2F(0f, 0f),
+                Size = new Vector2F(width, height),
+                Center = new Vector2F(scene.WorldSize.X * 0.5f, scene.WorldSize.Y * 0.5f),
+                Zoom = zoom
+            };
+            SoftwareFramebuffer framebuffer = SoftwareSceneRenderer.Render(scene, view, width, height);
+            string directory = Path.GetDirectoryName(Path.GetFullPath(args[2]));
+            if (!string.IsNullOrEmpty(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            WriteBmp(args[2], framebuffer);
+            output.WriteLine("rendered: " + args[2] + " size=" + width + "x" + height + " objects=" +
+                             SoftwareSceneRenderer.LastObjectsDrawn + " sprites=" + SoftwareSceneRenderer.LastSpritesDrawn);
+            return 0;
+        }
+
+        private static bool TryLoadScene(string path, out SceneDocument scene, out string error)
+        {
+            scene = null;
+            error = string.Empty;
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                error = "Scene path is required.";
+                return false;
+            }
+
+            if (!File.Exists(path))
+            {
+                error = "Scene file not found: " + path;
+                return false;
+            }
+
+            string json;
+            try
+            {
+                json = File.ReadAllText(path, Encoding.UTF8);
+            }
+            catch (Exception exception)
+            {
+                error = "Could not read scene file: " + exception.Message;
+                return false;
+            }
+
+            if (!SceneDocumentCodec.TryDeserialize(json, out scene))
+            {
+                error = "Could not parse scene JSON: " + path;
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool TryParseOptions(string[] args, int start, out Dictionary<string, string> options,
+            out string error)
+        {
+            options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            error = string.Empty;
+            for (int i = start; i < args.Length; i++)
+            {
+                string arg = args[i];
+                if (!arg.StartsWith("--", StringComparison.Ordinal))
+                {
+                    error = "Unexpected argument: " + arg;
+                    return false;
+                }
+
+                string key = arg.Substring(2);
+                if (key.Length == 0)
+                {
+                    error = "Invalid option: " + arg;
+                    return false;
+                }
+
+                if (i + 1 >= args.Length)
+                {
+                    error = "Option requires a value: " + arg;
+                    return false;
+                }
+
+                options[key] = args[++i];
+            }
+
+            return true;
+        }
+
+        private static int GetIntOption(Dictionary<string, string> options, string key, int fallback) =>
+            options.TryGetValue(key, out string value) &&
+            int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
+                ? parsed
+                : fallback;
+
+        private static float GetFloatOption(Dictionary<string, string> options, string key, float fallback) =>
+            options.TryGetValue(key, out string value) &&
+            float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)
+                ? parsed
+                : fallback;
+
+        private static void WriteBmp(string path, SoftwareFramebuffer framebuffer)
+        {
+            int width = framebuffer.Width;
+            int height = framebuffer.Height;
+            int rowSize = (width * 3 + 3) & ~3;
+            int pixelBytes = rowSize * height;
+            using FileStream stream = File.Create(path);
+            using BinaryWriter writer = new BinaryWriter(stream);
+            writer.Write((byte)'B');
+            writer.Write((byte)'M');
+            writer.Write(54 + pixelBytes);
+            writer.Write(0);
+            writer.Write(54);
+            writer.Write(40);
+            writer.Write(width);
+            writer.Write(height);
+            writer.Write((short)1);
+            writer.Write((short)24);
+            writer.Write(0);
+            writer.Write(pixelBytes);
+            writer.Write(2835);
+            writer.Write(2835);
+            writer.Write(0);
+            writer.Write(0);
+            for (int y = height - 1; y >= 0; y--)
+            {
+                int written = 0;
+                for (int x = 0; x < width; x++)
+                {
+                    Rgba32 pixel = framebuffer.GetPixel(x, y);
+                    writer.Write(pixel.B);
+                    writer.Write(pixel.G);
+                    writer.Write(pixel.R);
+                    written += 3;
+                }
+
+                while (written < rowSize)
+                {
+                    writer.Write((byte)0);
+                    written++;
+                }
+            }
+        }
+
+        private static void WriteUsage(TextWriter writer)
+        {
+            writer.WriteLine("Alis Engine CLI " + Version);
+            writer.WriteLine("usage:");
+            writer.WriteLine("  info");
+            writer.WriteLine("  validate <scene.json>");
+            writer.WriteLine("  export <scene.json> <out.json>");
+            writer.WriteLine("  run <scene.json> --ticks N [--dt 0.016] [--save slot --save-dir dir]");
+            writer.WriteLine("  render <scene.json> <out.bmp> --width W --height H [--zoom Z]");
+            writer.WriteLine("  version");
+        }
+    }
+}
