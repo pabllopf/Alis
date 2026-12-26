@@ -118,3 +118,25 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Verificación**: `Alis.Test` 1111 superados / 4 omitidos; `Engine.Test` 293; `Hub.Test` 108; `Alis.Core.Audio.Test`
   695; builds Release `netstandard2.0` de `Alis`, `Alis.Core.Graphic` y `Alis.Core.Audio`; publicación Release AOT
   `osx-arm64` y `browser-wasm` correctas. Commit base: `2d1f00ee0`.
+
+
+## Menús superiores completos y útiles (26/12/2026)
+
+- **Catálogo** (`EditorMenuCatalog`): nuevas opciones reales en File/Edit/View/Assets/GameObject/Component/Tools/Window/Help:
+  cargar/restaurar escena, selección avanzada (misma capa/etiqueta, siguiente/anterior, invertir, todo), pegar en el
+  centro de la vista, zoom, pantalla completa, VSync, calidad gráfica cíclica, color grading, creación de todas las
+  formas + texto UI + fuente de audio, orden render (adelante/atrás), física/animación/audio/scripts/behaviors,
+  referencias en escena, limpieza segura de assets sin usar, resumen de escena y ayuda de comandos.
+- **Multiselección** (`EditorState`): conjunto de seleccionados con selección primaria compatible, Ctrl/Shift clic en
+  escena/jerarquía, borrado/copia/pegado/corte/duplicado/desplazamiento por lotes, portapapeles múltiple, marco de
+  selección compuesta, bloqueo de vista al seleccionado, historial clear y helpers de alineado/movimiento a la vista.
+- **Modales** (`TopMenuAction`): Undo History con contadores y limpieza, Rename Object, Search Scene por nombre y
+  confirmación de Remove Unused Assets; Build Profiles muestra perfil de build + opciones gráficas y New Project crea
+  una carpeta de proyecto nueva.
+- **Assets**: `SceneAssetReferences` normaliza referencias, detecta texturas/audio/clips usados y localiza/elimina
+  únicamente archivos no referenciados dentro de `Assets/`; `AssetsWindow.RefreshAssets` invalida previews y cachés.
+- **Consola**: `ConsoleWindow.WriteLine` permite que los comandos de menú publiquen resúmenes y ayuda; se añadieron
+  traducciones en los 6 idiomas del Engine.
+- **Verificación**: `Alis.Test` 1114 superados / 4 omitidos; `Engine.Test` 296; `Hub.Test` 108; `Alis.Core.Audio.Test`
+  695; Release `netstandard2.0` de `Alis` correcta; publicación Release AOT `osx-arm64` y `browser-wasm` correctas.
+  Commit base: `f65ef15c5`.
