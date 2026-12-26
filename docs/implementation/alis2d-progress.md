@@ -341,3 +341,20 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
   codecs de assets para prefabs/timelines/esqueletos, import TMX, listas virtualizadas/shaping RTL,
   constraints/attachments avanzados de esqueleto, navmesh triangulado de geometría arbitraria y
   certificación nativa en los 17 TFM / 12 RID.
+
+## Cobertura de pruebas al 100% (26/12/2026)
+
+- **Pruebas de ramas añadidas**: `Engine2DBranchCoverageTests` (14), `Engine2DBranchCoverage2Tests` (6) y
+  `Engine2DBranchCoverage3Tests` (3), junto con ampliaciones en `GraphicSpriteContextCoverageTests`,
+  `Engine2DGlRendererResidualTests` y `EngineDiagnosticsCliCoverageTests`, cubren las condiciones limite de
+  entrada/animacion/audio/navegacion/UI/render/scripting/guardado/tilemaps/VFX/esqueletos, ademas de las
+  ramas de `GraphicManager`, `Sprite` y `ContextHandler`.
+- **Ajustes de produccion sin exclusiones**: se simplificaron condiciones defensivas o inalcanzables en
+  `Engine2D` y `GraphicManager`/`Sprite` (por ejemplo `SceneTextLayout` usa `StringBuilder.ToString()`
+  explicito, se eliminan ternarios redundantes y la deteccion de navegador del icono usa
+  `Engine2DPlatform.IsBrowser()` testeable). No hay atributos `ExcludeFromCodeCoverage` en `Alis`.
+- **Cobertura medida con `coverlet.collector`** (`Alis.Test`, Debug `net8.0`): **100% de lineas**
+  (`21849/21849`) y **100% de ramas** (`8567/8567`). `Alis.Test`: **1341 superadas + 4 omitidas**.
+- **Verificacion completa**: `Alis.Test` Debug y Release correctas; `Engine.Test` 422/422 en Debug y Release;
+  `Installer.Test` 9/9; `Alis` Release `netstandard2.0` compila con 0 errores. Commit del codigo:
+  `792157a4c`.

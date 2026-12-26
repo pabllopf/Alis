@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "updatedDate": "2026-12-26",
-  "commit": "492764760",
+  "commit": "792157a4c",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
   },
   "verification": {
     "engineTests": 422,
-    "alisTests": 1140,
+    "alisTests": 1341,
     "hubTests": 0,
     "audioTests": 695,
     "aspectModules": "EngineAspectRuntime (IAspectCore) integra Aspect.Time.Clock, Aspect.Logging (LoggerFactory/ILogger/MemoryLogOutput/LogLevelFilter), Aspect.Memory.AssetRegistry, Aspect.Data.Localization.Loc, Aspect.Math.Vector2F y Aspect.Fluent.IBuild<ScenePreferences>; comando aspect y estado en GameWindow",
@@ -21,7 +21,14 @@
     "aotOsxArm64": "Publicación Release correcta",
     "wasmRelease": "Publicación Release correcta",
     "installerTests": 9,
-    "newEngine2DTests": 23
+    "newEngine2DTests": 331,
+    "alisSkippedTests": 4,
+    "coverageDebugNet8": {
+      "tool": "coverlet.collector (cobertura)",
+      "lines": "21849/21849 (100%)",
+      "branches": "8567/8567 (100%)",
+      "exclusions": "sin atributos ExcludeFromCodeCoverage en Alis"
+    }
   },
   "items": [
     {
