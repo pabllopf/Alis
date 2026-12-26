@@ -358,3 +358,24 @@ dinámica, retarget externo, IA de gameplay, etc.) permanecen fuera de alcance o
 - **Verificacion completa**: `Alis.Test` Debug y Release correctas; `Engine.Test` 422/422 en Debug y Release;
   `Installer.Test` 9/9; `Alis` Release `netstandard2.0` compila con 0 errores. Commit del codigo:
   `792157a4c`.
+
+## Corrección de entrada de texto en el editor y Hub (26/12/2026)
+
+- **macOS (`MacNativePlatform`)**: los eventos `keyDown` acumulan caracteres UTF-8 imprimibles en un buffer
+  consumido por `TryGetLastInputCharacters`, filtran atajos con `Control`/`Command` y registran los
+  modificadores de `Command` izquierdo/derecho. Antes la implementación devolvía siempre `false` y no
+  llegaba ningún carácter a ImGui.
+- **Wrappers ImGui (`ImGuiP4`/`ImGuiIOPtr`)**: `InputText`, `InputTextMultiline` e `InputTextWithHint`
+  usan buffers nativos reales terminados en NUL (antes las sobrecargas `byte[]`, `ref string` y multilínea
+  pasaban `IntPtr.Zero` o arrays temporales y perdían el texto editado). `AddInputCharactersUtf8` añade el
+  terminador NUL para que el nativo no lea fuera del array.
+- **Motor (`Engine.ProcessKeyWithImgui`)**: se eliminó el bloque duplicado de mapeo de teclado, se corrigió
+  el mapeo de teclado numérico y se envían a ImGui los modificadores `Shift`, `Ctrl`, `Alt` y `Super`.
+  `ProcessPendingInput` entrega los caracteres UTF-8 capturados por la plataforma.
+- **Hub**: `ProjectsSection` y `LearnSection` usan `UiTextBuffer` persistentes en lugar de punteros ANSI
+  temporales o strings locales, de modo que búsqueda, nombre de proyecto, ruta y versión conservan lo
+  escrito entre frames.
+- **Pruebas**: `TextInputTests` (11) cubren foco por clic, escritura, borrado, wrappers de ImGui,
+  modificadores, entrega de caracteres y Hub; las pruebas de macOS cubren captura UTF-8, supresión de
+  atajos y limpieza del buffer. Suites focalizadas: `Engine.Test` 11/11, `Graphic.Ui.Test` 155/155 y 79/79,
+  `Graphic.Test` macOS 62/62.
