@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "auditDate": "2026-12-25",
-  "commit": "058edcf021c454bbfdebef7f917652eb3cc3e573",
+  "commit": "ee9f47dd6fc7451eafc1a93462cf7dd188e34813",
   "host": "macOS 27.3 arm64 (osx-arm64), .NET SDK 10.0.203",
   "policy": {
     "fullCartesianProduct": false,
@@ -178,9 +178,10 @@
       "sdk": "10.0.203 (multi-SDK host)",
       "runtime": null,
       "evidence": [
-        "dotnet build 4_Operation/Graphic/src/Alis.Core.Graphic.csproj -c Release -f netstandard2.0"
+        "dotnet build 4_Operation/Graphic/src/Alis.Core.Graphic.csproj -c Release -f netstandard2.0",
+        "dotnet build 2_Application/Alis/src/Alis.csproj -c Release -f netstandard2.0"
       ],
-      "reason": "Alis.Core.Graphic compila en netstandard2.0 (SoftwareFramebuffer/PlatformCapabilities incluidos); matriz completa de librerías portable pendiente"
+      "reason": "Alis.Core.Graphic y el módulo Alis.Core.Engine2D de Alis compilan en Release netstandard2.0; falta harness de consumidores legacy/Framework"
     },
     {
       "kind": "tfm",
