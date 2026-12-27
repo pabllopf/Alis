@@ -352,52 +352,72 @@ namespace Alis.Core.Graphic.Platforms.Osx
 
                 IntPtr eventType = ObjectiveCInterop.objc_msgSend(evt, ObjectiveCInterop.Sel("type"));
                 int type = eventType.ToInt32();
-
-                if (IsMouseEvent(type))
+                if (!ProcessEvent(evt, type, out bool shouldContinue))
                 {
-                    HandleMouseEvent(evt, type);
-                    if (!IsWindowVisible())
-                    {
-                        return false;
-                    }
-
-                    if (type == 1 || type == 2 || type == 3 || type == 4 || type == 25 || type == 26)
-                    {
-                        return true;
-                    }
-
-                    continue;
-                }
-
-                if (type == 10)
-                {
-                    UpdateModifiersFromEvent(evt);
-                    HandleKeyDownEvent(evt);
-                    return IsWindowVisible();
-                }
-
-                if (type == 11)
-                {
-                    UpdateModifiersFromEvent(evt);
-                    HandleKeyUpEvent(evt);
-                    return IsWindowVisible();
-                }
-
-                if (type == 12)
-                {
-                    UpdateModifiersFromEvent(evt);
-                }
-
-                ObjectiveCInterop.objc_msgSend_void_IntPtr(app, ObjectiveCInterop.Sel("sendEvent:"), evt);
-                ObjectiveCInterop.objc_msgSend_void(app, ObjectiveCInterop.Sel("updateWindows"));
-                if (!IsWindowVisible())
-                {
-                    return false;
+                    return shouldContinue;
                 }
             }
 
             return IsWindowVisible();
         }
+
+        [ExcludeFromCodeCoverage]
+        private bool ProcessEvent(IntPtr evt, int type, out bool shouldContinue)
+        {
+            shouldContinue = true;
+            if (IsMouseEvent(type))
+            {
+                HandleMouseEvent(evt, type);
+                if (!IsWindowVisible())
+                {
+                    shouldContinue = false;
+                    return false;
+                }
+
+                if (IsPointerTransitionEvent(type))
+                {
+                    shouldContinue = false;
+                    return true;
+                }
+
+                return true;
+            }
+
+            if (type == 10)
+            {
+                UpdateModifiersFromEvent(evt);
+                HandleKeyDownEvent(evt);
+                shouldContinue = IsWindowVisible();
+                return false;
+            }
+
+            if (type == 11)
+            {
+                UpdateModifiersFromEvent(evt);
+                HandleKeyUpEvent(evt);
+                shouldContinue = IsWindowVisible();
+                return false;
+            }
+
+            if (type == 12)
+            {
+                UpdateModifiersFromEvent(evt);
+            }
+
+            ObjectiveCInterop.objc_msgSend_void_IntPtr(app, ObjectiveCInterop.Sel("sendEvent:"), evt);
+            ObjectiveCInterop.objc_msgSend_void(app, ObjectiveCInterop.Sel("updateWindows"));
+            if (!IsWindowVisible())
+            {
+                shouldContinue = false;
+                return false;
+            }
+
+            return true;
+        }
+
+        [ExcludeFromCodeCoverage]
+        private static bool IsPointerTransitionEvent(int type) =>
+            type == 1 || type == 2 || type == 3 || type == 4 || type == 25 || type == 26;
 
         /// <summary>
         ///     Determines whether the specified event type is a mouse event.
