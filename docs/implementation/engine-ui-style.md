@@ -58,6 +58,13 @@ is hidden by AppKit, so `TopMenuMac` automatically switches to the same in-windo
 on Windows/Linux; the DockSpace and sidebar offsets also switch to the standard non-Mac layout.
 Exiting fullscreen restores the native macOS menu bar behavior.
 
+## Hub surface
+
+The Hub shell follows the same panel, sidebar and table palette as the editor. It adds a
+notification banner in the sidebar, compact keyboard hints, and `About`/`Preferences` modals that
+use the corrected native ImGui modal binding. See [hub.md](hub.md) for the complete Hub behavior,
+shortcuts, project lifecycle, installation manager and curated Learn/Community catalog.
+
 ## Typography
 
 - **Family:** JetBrains Mono (regular for body text and controls, bold for headings and display

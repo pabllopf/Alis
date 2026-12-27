@@ -29,34 +29,32 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
-using System.Net.Http;
-using System.Security;
-using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Hub.Entities;
 using Alis.Core.Aspect.Data.Localization;
-using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
 namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
-    ///     The editor installation section class
+    ///     The editor installation section: asynchronous release discovery, installed editor scanning,
+    ///     safe installation launching, cross-platform folder/terminal actions and confirmed deletion.
     /// </summary>
     /// <seealso cref="ASection" />
     public class EditorInstallationSection : ASection
     {
-        /// <summary>
-        /// The get environment variable
-        /// </summary>
-        private static readonly string ReleasesApiUrl = Environment.GetEnvironmentVariable("GITHUB_RELEASES_API_URL") ?? new UriBuilder("https", "api.github.com", -1, "/repos/pabllopf/Alis/releases").Uri.ToString();
+        private readonly HubEditorInstallationManager _manager;
+        private readonly HubReleaseService _releaseService;
+        private readonly bool _ownsReleaseService;
+        private readonly List<HubReleaseInfo> _releases = new List<HubReleaseInfo>();
 
         /// <summary>
-        /// The installed version
+        /// The installed versions discovered under the editor installation root.
         /// </summary>
         private List<InstalledVersion> installedVersions = new List<InstalledVersion>();
 
@@ -71,53 +69,246 @@ namespace Alis.App.Engine.Hub.Sections
         internal int selectedVersionIndex;
 
         /// <summary>
-        ///     The empty
+        ///     The available release tags in descending order.
         /// </summary>
         internal string[] versions = Array.Empty<string>();
+
+        private bool versionsLoaded;
+        private bool _releaseLoading;
+        private bool _releaseError;
+        private string _releaseStatus = string.Empty;
+        private Task<HubReleaseFetchResult> _releaseTask;
+        private CancellationTokenSource _releaseCancellation;
+        private bool _installPopupRequested;
+        private string _feedback = string.Empty;
+        private bool _feedbackIsError;
+        private InstalledVersion _pendingDelete;
+        private bool _deletePopupRequested;
+        private bool _deleteModalOpen;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="EditorInstallationSection" /> class
         /// </summary>
         /// <param name="spaceWork">The space work</param>
-        public EditorInstallationSection(SpaceWork spaceWork) : base(spaceWork)
+        public EditorInstallationSection(SpaceWork spaceWork) : this(spaceWork, new HubEditorInstallationManager(),
+            new HubReleaseService(), true)
         {
         }
 
-        private bool versionsLoaded;
+        /// <summary>Initializes the section with explicit services for tests and shared Hub wiring.</summary>
+        internal EditorInstallationSection(SpaceWork spaceWork, HubEditorInstallationManager manager,
+            HubReleaseService releaseService, bool ownsReleaseService = false) : base(spaceWork)
+        {
+            _manager = manager ?? new HubEditorInstallationManager();
+            if (releaseService == null)
+            {
+                _releaseService = new HubReleaseService();
+                _ownsReleaseService = true;
+            }
+            else
+            {
+                _releaseService = releaseService;
+                _ownsReleaseService = ownsReleaseService;
+            }
+        }
+
+        /// <summary>Gets the installation manager used by this section.</summary>
+        internal HubEditorInstallationManager Manager => _manager;
+
+        /// <summary>Gets the currently installed editor builds.</summary>
+        internal IReadOnlyList<InstalledVersion> InstalledVersions => installedVersions;
+
+        /// <summary>Gets the downloaded release metadata.</summary>
+        internal IReadOnlyList<HubReleaseInfo> AvailableReleases => _releases;
+
+        /// <summary>Gets whether a release request is currently running.</summary>
+        internal bool IsLoadingReleases => _releaseLoading;
+
+        /// <summary>Gets the last release request status message.</summary>
+        internal string ReleaseStatus => _releaseStatus;
+
+        /// <summary>Gets whether the last release request failed.</summary>
+        internal bool ReleaseError => _releaseError;
+
+        /// <summary>Gets the last operation feedback message.</summary>
+        internal string Feedback => _feedback;
+
+        /// <summary>Gets whether the last feedback message is an error.</summary>
+        internal bool FeedbackIsError => _feedbackIsError;
+
+        /// <summary>Gets the pending installation awaiting deletion confirmation.</summary>
+        internal InstalledVersion PendingDelete => _pendingDelete;
 
         /// <summary>
         ///     Installs the new version
         /// </summary>
         private void InstallNewVersion()
         {
+            RequestInstallPopup();
+        }
+
+        /// <summary>Opens the install modal on the next render and starts a non-blocking release fetch.</summary>
+        internal void RequestInstallPopup()
+        {
+            _installPopupRequested = true;
+            IsVisible = true;
             EnsureVersionsLoaded();
-            ImGui.OpenPopup(Loc.T("Install New Version"));
         }
 
         private void EnsureVersionsLoaded()
         {
-            if (versionsLoaded)
-            {
-                return;
-            }
-
-            versionsLoaded = true;
             if (OperatingSystem.IsBrowser())
             {
                 versions = Array.Empty<string>();
+                versionsLoaded = false;
+                _releaseStatus = Loc.T("Installing editors is unavailable in the browser host.");
+                _releaseError = true;
                 return;
             }
 
+            if (_releaseTask != null || _releaseLoading)
+            {
+                return;
+            }
+
+            if (versionsLoaded && versions.Length > 0)
+            {
+                return;
+            }
+
+            BeginReleaseFetch();
+        }
+
+        /// <summary>Starts an asynchronous release fetch without blocking the UI thread.</summary>
+        internal void BeginReleaseFetch()
+        {
+            if (OperatingSystem.IsBrowser())
+            {
+                _releaseStatus = Loc.T("Installing editors is unavailable in the browser host.");
+                _releaseError = true;
+                return;
+            }
+
+            if (_releaseTask != null)
+            {
+                return;
+            }
+
+            _releaseCancellation?.Dispose();
+            _releaseCancellation = new CancellationTokenSource();
+            _releaseLoading = true;
+            _releaseError = false;
+            _releaseStatus = Loc.T("Loading available versions...");
+            _releaseTask = _releaseService.FetchReleasesAsync(_releaseCancellation.Token);
+        }
+
+        /// <summary>Cancels any in-flight release request.</summary>
+        internal void CancelReleaseFetch()
+        {
             try
             {
-                List<string> availableVersions = FetchAvailableVersionsAsync().GetAwaiter().GetResult();
-                versions = availableVersions.ToArray();
+                _releaseCancellation?.Cancel();
+            }
+            catch
+            {
+                // Cancellation is best-effort.
+            }
+        }
+
+        /// <summary>Clears cached releases and starts a fresh non-blocking request (retry path).</summary>
+        internal void RefreshAvailableVersions()
+        {
+            CancelReleaseFetch();
+            _releaseTask = null;
+            _releaseCancellation?.Dispose();
+            _releaseCancellation = null;
+            _releaseLoading = false;
+            versionsLoaded = false;
+            versions = Array.Empty<string>();
+            _releases.Clear();
+            selectedVersionIndex = 0;
+            BeginReleaseFetch();
+        }
+
+        /// <summary>Waits for the current release request, if any, and applies its result.</summary>
+        internal async Task WaitForReleaseFetchAsync()
+        {
+            Task<HubReleaseFetchResult> task = _releaseTask;
+            if (task != null)
+            {
+                await task.ConfigureAwait(false);
+            }
+
+            PollReleaseFetch();
+        }
+
+        private void PollReleaseFetch()
+        {
+            if (_releaseTask == null || !_releaseTask.IsCompleted)
+            {
+                return;
+            }
+
+            Task<HubReleaseFetchResult> task = _releaseTask;
+            _releaseTask = null;
+            HubReleaseFetchResult result;
+            try
+            {
+                result = task.GetAwaiter().GetResult();
             }
             catch (Exception exception)
             {
-                Logger.Info("Unable to fetch available editor versions: " + exception.Message);
-                versions = Array.Empty<string>();
+                result = new HubReleaseFetchResult {Error = Loc.T("Release request failed: ") + exception.Message};
             }
+
+            _releaseLoading = false;
+            if (!result.Success)
+            {
+                _releaseError = true;
+                _releaseStatus = string.IsNullOrWhiteSpace(result.Error)
+                    ? Loc.T("Could not load available versions.")
+                    : result.Error;
+                versions = Array.Empty<string>();
+                versionsLoaded = false;
+                return;
+            }
+
+            _releases.Clear();
+            List<string> tags = new List<string>();
+            HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < result.Releases.Count; i++)
+            {
+                HubReleaseInfo release = result.Releases[i];
+                if (release == null || release.Draft || string.IsNullOrWhiteSpace(release.Tag))
+                {
+                    continue;
+                }
+
+                _releases.Add(release);
+                if (seen.Add(release.Tag.Trim()))
+                {
+                    tags.Add(release.Tag.Trim());
+                }
+            }
+
+            versions = tags.ToArray();
+            versionsLoaded = true;
+            _releaseError = false;
+            if (versions.Length == 0)
+            {
+                _releaseStatus = Loc.T("No published versions were found.");
+            }
+            else
+            {
+                selectedVersionIndex = Math.Clamp(selectedVersionIndex, 0, versions.Length - 1);
+                _releaseStatus = Loc.F("Loaded {0} available version(s).", versions.Length);
+            }
+        }
+
+        /// <summary>Poll for fetch completion before rendering, if a fetch is pending.</summary>
+        internal void Update()
+        {
+            PollReleaseFetch();
         }
 
         /// <summary>
@@ -125,61 +316,158 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         internal void RenderInstallNewVersionPopup()
         {
-            ImGui.SetNextWindowSize(new Vector2F(500, 250));
-            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 250, ImGui.GetIo().DisplaySize.Y / 2 - 125));
-            if (ImGui.BeginPopupModal(Loc.T("Install New Version"), ref IsVisible, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            PollReleaseFetch();
+            if (_installPopupRequested)
             {
-                if (versions.Length == 0)
-                {
-                    ImGui.Text(Loc.T("No versions available."));
-                    ImGui.Separator();
-                    if (ImGui.Button(Loc.T("Close")))
-                    {
-                        ImGui.CloseCurrentPopup();
-                        IsVisible = false;
-                    }
+                _installPopupRequested = false;
+                IsVisible = true;
+                ImGui.OpenPopup(Loc.T("Install New Version"));
+            }
 
-                    ImGui.EndPopup();
-                    return;
-                }
+            if (!IsVisible && !_releaseLoading && !ImGui.IsPopupOpen(Loc.T("Install New Version")))
+            {
+                return;
+            }
 
-                ImGui.Text(Loc.T("Select the version to install:"));
+            ImGui.SetNextWindowSize(new Vector2F(560, 330));
+            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 280,
+                ImGui.GetIo().DisplaySize.Y / 2 - 165));
+            if (!ImGui.BeginPopupModal(Loc.T("Install New Version"), ref IsVisible,
+                    ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            {
+                return;
+            }
+
+            if (OperatingSystem.IsBrowser())
+            {
+                ImGui.TextWrapped(Loc.T("Installing editors is unavailable in the browser host."));
                 ImGui.Separator();
-
-                ImGui.SetNextItemWidth(100);
-                if (ImGui.BeginCombo(Loc.T("Version"), $"{versions[selectedVersionIndex]}", ImGuiComboFlags.HeightLarge))
+                if (ImGui.Button(Loc.T("Close") + "##installCloseBrowser"))
                 {
-                    for (int i = 0; i < versions.Length; i++)
-                    {
-                        if (ImGui.Selectable($"{versions[i]}"))
-                        {
-                            selectedVersionIndex = i;
-                        }
-                    }
-
-                    ImGui.EndCombo();
-                }
-
-                ImGui.Separator();
-
-                if (ImGui.Button(Loc.T("Install")))
-                {
-                    string selectedVersion = versions[selectedVersionIndex];
-                    StartInstallation(selectedVersion);
-                    ImGui.CloseCurrentPopup();
                     IsVisible = false;
-                }
-
-                ImGui.SameLine();
-
-                if (ImGui.Button(Loc.T("Cancel")))
-                {
                     ImGui.CloseCurrentPopup();
-                    IsVisible = false;
                 }
 
                 ImGui.EndPopup();
+                return;
             }
+
+            if (_releaseLoading)
+            {
+                ImGui.TextWrapped(Loc.T("Loading available versions..."));
+                ImGui.Spacing();
+                if (ImGui.Button(Loc.T("Cancel") + "##cancelReleaseFetch"))
+                {
+                    CancelReleaseFetch();
+                    IsVisible = false;
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(_releaseStatus))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, _releaseError ? EditorTheme.Error : EditorTheme.TextSecondary);
+                ImGui.TextWrapped(_releaseStatus);
+                ImGui.PopStyleColor();
+            }
+
+            if (versions.Length == 0)
+            {
+                ImGui.Separator();
+                if (ImGui.Button(Loc.T("Retry") + "##retryReleases"))
+                {
+                    RefreshAvailableVersions();
+                }
+
+                ImGui.SameLine();
+                if (ImGui.Button(Loc.T("Close") + "##installCloseEmpty"))
+                {
+                    IsVisible = false;
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+                return;
+            }
+
+            selectedVersionIndex = Math.Clamp(selectedVersionIndex, 0, versions.Length - 1);
+            ImGui.Text(Loc.T("Select the version to install:"));
+            ImGui.Separator();
+
+            ImGui.SetNextItemWidth(160);
+            if (ImGui.BeginCombo(Loc.T("Version"), $"{versions[selectedVersionIndex]}",
+                    ImGuiComboFlags.HeightLarge))
+            {
+                for (int i = 0; i < versions.Length; i++)
+                {
+                    if (ImGui.Selectable(versions[i] + "##installVersion" + i, i == selectedVersionIndex))
+                    {
+                        selectedVersionIndex = i;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            HubReleaseInfo selectedRelease = FindRelease(versions[selectedVersionIndex]);
+            if (selectedRelease != null)
+            {
+                ImGui.Spacing();
+                ImGui.TextDisabled(string.IsNullOrEmpty(selectedRelease.Name) ? selectedRelease.Tag : selectedRelease.Name);
+                if (!string.IsNullOrEmpty(selectedRelease.Summary))
+                {
+                    ImGui.TextWrapped(selectedRelease.Summary);
+                }
+            }
+
+            ImGui.Separator();
+            if (ImGui.Button(Loc.T("Install") + "##confirmInstallVersion"))
+            {
+                string selectedVersion = versions[selectedVersionIndex];
+                if (TryStartInstallation(selectedVersion))
+                {
+                    IsVisible = false;
+                    ImGui.CloseCurrentPopup();
+                }
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Refresh") + "##refreshInstallVersions"))
+            {
+                RefreshAvailableVersions();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Cancel") + "##cancelInstallVersion"))
+            {
+                IsVisible = false;
+                ImGui.CloseCurrentPopup();
+            }
+
+            if (_feedbackIsError && !string.IsNullOrEmpty(_feedback))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
+                ImGui.TextWrapped(_feedback);
+                ImGui.PopStyleColor();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private HubReleaseInfo FindRelease(string tag)
+        {
+            for (int i = 0; i < _releases.Count; i++)
+            {
+                if (string.Equals(_releases[i].Tag, tag, StringComparison.OrdinalIgnoreCase))
+                {
+                    return _releases[i];
+                }
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -188,48 +476,49 @@ namespace Alis.App.Engine.Hub.Sections
         /// <param name="version">The version</param>
         internal void StartInstallation(string version)
         {
+            _ = TryStartInstallation(version);
+        }
+
+        /// <summary>Starts the bundled installer for a version and reports structured feedback.</summary>
+        internal bool TryStartInstallation(string version)
+        {
+            if (string.IsNullOrWhiteSpace(version))
+            {
+                SetFeedback(Loc.T("Select a version to install."), true);
+                return false;
+            }
+
             if (OperatingSystem.IsBrowser())
             {
-                Logger.Info("Installing editors is not available in the browser host.");
-                return;
+                SetFeedback(Loc.T("Installing editors is unavailable in the browser host."), true);
+                return false;
             }
 
-            string installerPath = GetInstallerPath();
+            if (!_manager.TryStartInstallation(version.Trim(), out string error))
+            {
+                SetFeedback(string.IsNullOrWhiteSpace(error)
+                    ? string.IsNullOrWhiteSpace(_manager.LastError)
+                        ? Loc.T("Could not start the installer.")
+                        : _manager.LastError
+                    : error, true);
+                return false;
+            }
 
-            if (!string.IsNullOrEmpty(installerPath) && File.Exists(installerPath))
-            {
-                string installRoot = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Editor");
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = installerPath,
-                    Arguments = $"-versionToInstall \"{version.Replace("\"", string.Empty)}\" -installDir \"{installRoot.Replace("\"", string.Empty)}\"",
-                    UseShellExecute = true
-                });
-            }
-            else
-            {
-                Logger.Info("Installer not found at: " + installerPath);
-            }
+            SetFeedback(Loc.F("Installing version {0} in the background.", version.Trim()), false);
+            return true;
         }
 
-        /// <summary>
-        ///     Gets the installer path
-        /// </summary>
-        /// <returns>The installer path or null when the optional installer bundle is absent.</returns>
-        private static string GetInstallerPath()
+        /// <summary>Scans installed editor folders once and returns the updated list.</summary>
+        internal IReadOnlyList<InstalledVersion> RefreshInstalledVersions()
         {
-            string basePath = AppDomain.CurrentDomain.BaseDirectory;
-            string installerPath = Path.Combine(basePath, "Installer");
-            if (!Directory.Exists(installerPath))
+            DetectInstalledVersions();
+            if (!string.IsNullOrEmpty(_manager.LastError))
             {
-                return null;
+                SetFeedback(_manager.LastError, true);
             }
 
-            string searchPattern = OperatingSystem.IsWindows() ? "Alis.App.Installer.exe" : "Alis.App.Installer";
-            string[] files = Directory.GetFiles(installerPath, searchPattern, SearchOption.AllDirectories);
-            return files.Length == 0 ? null : files[0];
+            return installedVersions;
         }
-
 
         /// <summary>
         ///     Reveals the in finder using the specified path
@@ -239,11 +528,17 @@ namespace Alis.App.Engine.Hub.Sections
         {
             if (OperatingSystem.IsBrowser())
             {
+                SetFeedback(Loc.T("Opening folders is unavailable in the browser host."), true);
                 return;
             }
 
-            ValidateFilePath(path);
-            Process.Start(new ProcessStartInfo("/usr/bin/open", path) { UseShellExecute = true });
+            if (!HubShellLauncher.TryOpenFolder(path, out string error))
+            {
+                SetFeedback(error, true);
+                return;
+            }
+
+            SetFeedback(Loc.T("Opened installation folder."), false);
         }
 
         /// <summary>
@@ -254,46 +549,124 @@ namespace Alis.App.Engine.Hub.Sections
         {
             if (OperatingSystem.IsBrowser())
             {
+                SetFeedback(Loc.T("Opening a terminal is unavailable in the browser host."), true);
                 return;
             }
 
-            ValidateFilePath(path);
-            Process.Start(new ProcessStartInfo("/usr/bin/open", "-a Terminal " + path) { UseShellExecute = true });
-        }
-
-        /// <summary>
-        ///     Validates that a file path is safe to use with shell commands
-        /// </summary>
-        /// <param name="path">The path to validate</param>
-        private static void ValidateFilePath(string path)
-        {
-            if (string.IsNullOrWhiteSpace(path))
+            if (!HubShellLauncher.TryOpenTerminal(path, out string error))
             {
-                throw new ArgumentException("Path cannot be null or empty.", nameof(path));
+                SetFeedback(error, true);
+                return;
             }
 
-            string[] dangerousChars = { ";", "|", "&", "$", "`", "(", ")", "{", "}", "<", ">", "?", "*", "[", "]", "\\", "\"" };
-            foreach (string charSeq in dangerousChars)
+            SetFeedback(Loc.T("Opened terminal."), false);
+        }
+
+        /// <summary>Requests deletion confirmation for an installed editor.</summary>
+        internal void RequestDeleteInstallation(InstalledVersion version)
+        {
+            if (version == null)
             {
-                if (path.Contains(charSeq))
+                return;
+            }
+
+            _pendingDelete = version;
+            _deleteModalOpen = true;
+            _deletePopupRequested = true;
+        }
+
+        /// <summary>Deletes an installation through the guarded manager.</summary>
+        internal bool ConfirmDeleteInstallation(InstalledVersion version, out string error)
+        {
+            error = string.Empty;
+            if (version == null)
+            {
+                error = Loc.T("No installation selected.");
+                return false;
+            }
+
+            if (!_manager.TryDelete(version.InstallPath, out error))
+            {
+                if (string.IsNullOrWhiteSpace(error))
                 {
-                    throw new SecurityException($"Path contains potentially dangerous characters: {charSeq}");
+                    error = _manager.LastError;
+                }
+
+                SetFeedback(string.IsNullOrWhiteSpace(error) ? Loc.T("Could not delete installation.") : error,
+                    true);
+                return false;
+            }
+
+            if (string.Equals(_pendingDelete?.InstallPath, version.InstallPath, StringComparison.OrdinalIgnoreCase))
+            {
+                _pendingDelete = null;
+            }
+
+            DetectInstalledVersions();
+            SetFeedback(Loc.F("Deleted editor version {0}.", version.Version ?? string.Empty), false);
+            return true;
+        }
+
+        private void RenderDeleteConfirmationPopup()
+        {
+            if (_deletePopupRequested)
+            {
+                _deletePopupRequested = false;
+                if (_pendingDelete != null)
+                {
+                    _deleteModalOpen = true;
+                    ImGui.OpenPopup(Loc.T("Delete Installation"));
                 }
             }
-        }
 
-        /// <summary>
-        ///     Deletes the installation using the specified path
-        /// </summary>
-        /// <param name="path">The path</param>
-        private static void DeleteInstallation(string path)
-        {
-            if (OperatingSystem.IsBrowser())
+            if (_pendingDelete == null || !_deleteModalOpen)
             {
                 return;
             }
 
-            Directory.Delete(path, true);
+            ImGui.SetNextWindowSize(new Vector2F(520, 200));
+            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 260,
+                ImGui.GetIo().DisplaySize.Y / 2 - 100));
+            if (!ImGui.BeginPopupModal(Loc.T("Delete Installation"), ref _deleteModalOpen,
+                    ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            {
+                return;
+            }
+
+            ImGui.TextWrapped(Loc.F("Delete installed editor {0}?", _pendingDelete.Version ?? string.Empty));
+            ImGui.TextDisabled(_pendingDelete.InstallPath ?? string.Empty);
+            ImGui.Separator();
+            if (ImGui.Button(Loc.T("Delete") + "##confirmDeleteInstallation"))
+            {
+                InstalledVersion target = _pendingDelete;
+                if (ConfirmDeleteInstallation(target, out _))
+                {
+                    _deleteModalOpen = false;
+                    ImGui.CloseCurrentPopup();
+                }
+                else if (_pendingDelete == target)
+                {
+                    _pendingDelete = null;
+                    _deleteModalOpen = false;
+                    ImGui.CloseCurrentPopup();
+                }
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Cancel") + "##cancelDeleteInstallation"))
+            {
+                _pendingDelete = null;
+                _deleteModalOpen = false;
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private void SetFeedback(string message, bool isError)
+        {
+            _feedback = message ?? string.Empty;
+            _feedbackIsError = isError;
         }
 
         /// <summary>
@@ -305,71 +678,11 @@ namespace Alis.App.Engine.Hub.Sections
         }
 
         /// <summary>
-        ///     Fetches the available versions
-        /// </summary>
-        /// <returns>The version list</returns>
-        private static async Task<List<string>> FetchAvailableVersionsAsync()
-        {
-            List<string> versionList = new List<string>();
-
-            using HttpClient client = new HttpClient();
-            client.Timeout = TimeSpan.FromSeconds(5);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Alis-Hub");
-
-            using HttpResponseMessage response = await client.GetAsync(ReleasesApiUrl);
-            response.EnsureSuccessStatusCode();
-
-            string json = await response.Content.ReadAsStringAsync();
-            using JsonDocument document = JsonDocument.Parse(json);
-
-            if (document.RootElement.ValueKind != JsonValueKind.Array)
-            {
-                return versionList;
-            }
-
-            foreach (JsonElement release in document.RootElement.EnumerateArray())
-            {
-                if (release.TryGetProperty("tag_name", out JsonElement tag) &&
-                    (tag.ValueKind == JsonValueKind.String))
-                {
-                    string version = tag.GetString();
-                    if (!string.IsNullOrWhiteSpace(version))
-                    {
-                        versionList.Add(version);
-                    }
-                }
-            }
-
-            return versionList;
-        }
-
-        /// <summary>
         ///     Detects the installed versions
         /// </summary>
         internal void DetectInstalledVersions()
         {
-            installedVersions = new List<InstalledVersion>();
-            if (OperatingSystem.IsBrowser())
-            {
-                return;
-            }
-
-            string dirProject = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Editor");
-            if (!Directory.Exists(dirProject))
-            {
-                return;
-            }
-
-            string[] directories = Directory.GetDirectories(dirProject, "v*", SearchOption.TopDirectoryOnly);
-
-            Array.Sort(directories, (a, b) => string.Compare(b, a, StringComparison.Ordinal));
-
-            foreach (string directory in directories)
-            {
-                string version = Path.GetFileName(directory);
-                string releaseDate = Directory.GetCreationTime(directory).ToString("yyyy-MM-dd");
-                installedVersions.Add(new InstalledVersion(version, releaseDate, directory));
-            }
+            installedVersions = _manager.ScanInstalled();
         }
 
         /// <summary>
@@ -377,6 +690,7 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnStart()
         {
+            DetectInstalledVersions();
         }
 
         /// <summary>
@@ -384,25 +698,56 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnUpdate()
         {
+            PollReleaseFetch();
         }
 
         /// <summary>
         ///     Ons the render
         /// </summary>
-       public override void OnRender(float scale)
+        public override void OnRender(float scale)
         {
-            DetectInstalledVersions();
+            PollReleaseFetch();
 
             if (ImGui.Button(Loc.T("Install New Version")))
             {
                 InstallNewVersion();
             }
 
-            RenderInstallNewVersionPopup();
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Refresh") + "##refreshInstalled"))
+            {
+                RefreshInstalledVersions();
+                SetFeedback(Loc.T("Installed editor list refreshed."), false);
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Check for Updates") + "##checkReleases"))
+            {
+                RefreshAvailableVersions();
+                RequestInstallPopup();
+            }
+
+            if (_releaseLoading)
+            {
+                ImGui.SameLine();
+                ImGui.TextDisabled(Loc.T("Loading available versions..."));
+            }
+            else if (!string.IsNullOrEmpty(_releaseStatus) && _releaseError)
+            {
+                ImGui.TextColored(EditorTheme.Error, _releaseStatus);
+            }
+
+            if (!string.IsNullOrEmpty(_feedback))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, _feedbackIsError ? EditorTheme.Error : EditorTheme.Success);
+                ImGui.TextWrapped(_feedback);
+                ImGui.PopStyleColor();
+            }
 
             ImGui.NewLine();
-
             RenderInstallationsTable();
+            RenderInstallNewVersionPopup();
+            RenderDeleteConfirmationPopup();
         }
 
         /// <summary>
@@ -410,22 +755,29 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         internal void RenderInstallationsTable()
         {
-            if (!ImGui.BeginTable("InstallsTable", 3, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg))
+            if (!ImGui.BeginTable("InstallsTable", 4, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg))
             {
                 return;
             }
 
-            ImGui.TableSetupColumn(Loc.T("Version") + "##colVersion", ImGuiTableColumnFlags.WidthFixed, 100);
-            ImGui.TableSetupColumn(Loc.T("Installation Date") + "##colDate", ImGuiTableColumnFlags.WidthFixed, 150);
+            ImGui.TableSetupColumn(Loc.T("Version") + "##colVersion", ImGuiTableColumnFlags.WidthFixed, 110);
+            ImGui.TableSetupColumn(Loc.T("Installation Date") + "##colDate", ImGuiTableColumnFlags.WidthFixed, 140);
+            ImGui.TableSetupColumn(Loc.T("Status") + "##colStatus", ImGuiTableColumnFlags.WidthFixed, 100);
             ImGui.TableSetupColumn(Loc.T("Actions") + "##colActions", ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableHeadersRow();
 
-            foreach (InstalledVersion version in installedVersions)
+            for (int i = 0; i < installedVersions.Count; i++)
             {
-                RenderInstallationRow(version);
+                RenderInstallationRow(installedVersions[i]);
             }
 
             ImGui.EndTable();
+            if (installedVersions.Count == 0)
+            {
+                ImGui.TextDisabled(OperatingSystem.IsBrowser()
+                    ? Loc.T("Installed editors are unavailable in the browser host.")
+                    : Loc.T("No installed editor versions were found."));
+            }
         }
 
         /// <summary>
@@ -433,22 +785,33 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         internal void RenderInstallationRow(InstalledVersion version)
         {
+            if (version == null)
+            {
+                return;
+            }
+
+            string versionLabel = version.Version ?? string.Empty;
             ImGui.TableNextRow();
 
             ImGui.TableSetColumnIndex(0);
-            ImGui.Text(version.Version);
+            ImGui.Text(versionLabel);
 
             ImGui.TableSetColumnIndex(1);
-            ImGui.Text(version.ReleaseDate);
+            ImGui.Text(version.ReleaseDate ?? string.Empty);
 
             ImGui.TableSetColumnIndex(2);
+            bool latest = _manager.IsLatestInstalled(versionLabel, installedVersions);
+            ImGui.TextColored(latest ? EditorTheme.Success : EditorTheme.TextSecondary,
+                latest ? Loc.T("Latest") : Loc.T("Installed"));
 
-            if (ImGui.Button(Loc.T("Actions") + $"##{version.Version}"))
+            ImGui.TableSetColumnIndex(3);
+            string popupId = $"ActionsPopup##{versionLabel}##{version.InstallPath}";
+            if (ImGui.Button(Loc.T("Actions") + $"##{versionLabel}"))
             {
-                ImGui.OpenPopup($"ActionsPopup##{version.Version}");
+                ImGui.OpenPopup(popupId);
             }
 
-            if (ImGui.BeginPopup($"ActionsPopup##{version.Version}"))
+            if (ImGui.BeginPopup(popupId))
             {
                 if (ImGui.MenuItem(Loc.T("Reveal in Finder")))
                 {
@@ -460,9 +823,10 @@ namespace Alis.App.Engine.Hub.Sections
                     OpenInTerminal(version.InstallPath);
                 }
 
+                ImGui.Separator();
                 if (ImGui.MenuItem(Loc.T("Delete")))
                 {
-                    DeleteInstallation(version.InstallPath);
+                    RequestDeleteInstallation(version);
                 }
 
                 ImGui.EndPopup();
@@ -474,6 +838,13 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnDestroy()
         {
+            CancelReleaseFetch();
+            _releaseCancellation?.Dispose();
+            _releaseCancellation = null;
+            if (_ownsReleaseService)
+            {
+                _releaseService.Dispose();
+            }
         }
     }
 }

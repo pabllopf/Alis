@@ -32,12 +32,13 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security;
+using System.Threading.Tasks;
 using Alis.App.Engine.Browser;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
+using Alis.App.Engine.Extensions;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
@@ -50,20 +51,15 @@ using Alis.Extension.Io.FileDialog;
 namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
-    ///     The projects section class
+    ///     The projects section: real recent-project persistence, project creation, import,
+    ///     repository cloning, validation, filtering, sorting, pinning and browser local folders.
     /// </summary>
     /// <seealso cref="ASection" />
     public class ProjectsSection : ASection
     {
-        /// <summary>
-        /// The not connected status
-        /// </summary>
         private const string NotConnectedStatus = "NOT CONNECTED";
+        private const string EmbeddedSampleName = "Embedded sample project";
 
-        /// <summary>
-        /// Gets the sample path
-        /// </summary>
-        /// <returns>The string</returns>
         private static string GetSamplePath()
         {
             if (OperatingSystem.IsBrowser())
@@ -93,58 +89,42 @@ namespace Alis.App.Engine.Hub.Sections
             return "/alis/Engine/sample/alis.app.engine.sample";
         }
 
-#if DEBUG
-        private List<Project> projects = new List<Project>
-        {
-            new Project("MacOS Project", GetSamplePath(), NotConnectedStatus, "3 days ago", "v1.5.0"),
-            new Project("MacOS Project (latest)", GetSamplePath(), NotConnectedStatus, "3 days ago", "v1.5.3")
-        };
-#else
-        /// <summary>
-        /// The not connected status
-        /// </summary>
-        private List<Project> projects = new List<Project>
-        {
-            new Project("MacOS Project (latest)", GetSamplePath(), NotConnectedStatus, "3 days ago", "v0.9.0"),
-            new Project("Windows Project", GetSamplePath(), NotConnectedStatus, "5 minutes ago", "v0.9.0")
-        };
-#endif
+        private readonly HubProjectCatalog _catalog;
+        private readonly HubProjectService _projectService;
+        private readonly List<Project> _allProjects = new List<Project>();
+        private readonly List<Project> _visibleProjects = new List<Project>();
+        private bool _catalogLoaded;
 
-
-        /// <summary>
-        ///     The selected project index
-        /// </summary>
+        private List<Project> projects = new List<Project>();
         internal int selectedProjectIndex = -1;
-
-        /// <summary>
-        ///     The show create project popup
-        /// </summary>
-        private bool showCreateProjectPopup;
-        
-        /// <summary>
-        ///     The empty
-        /// </summary>
+        private string _selectedProjectPath = string.Empty;
         internal string searchQuery = string.Empty;
+        private HubProjectSortMode _sortMode = HubProjectSortMode.Recent;
+        private bool _showCreatePopup;
+        private bool _createPopupRequested;
+        private bool _showImportPopup;
+        private bool _importPopupRequested;
+        private bool _showClonePopup;
+        private bool _clonePopupRequested;
+        private string _feedback = string.Empty;
+        private bool _feedbackIsError;
+        private bool _openAfterCreate = true;
+        private bool _openAfterImport = true;
+        private bool _openAfterClone = true;
+        private Task<HubCloneResult> _cloneTask;
+        private string _cloneStatus = string.Empty;
+        private bool _cloneStatusIsError;
+        private HubProjectInspection _selectedInspection;
 
-        /// <summary>
-        ///     Search field buffer.
-        /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(256);
-
-        /// <summary>
-        ///     New project name field buffer.
-        /// </summary>
         private readonly UiTextBuffer _projectNameBuffer = new UiTextBuffer(100);
-
-        /// <summary>
-        ///     New project path field buffer.
-        /// </summary>
         private readonly UiTextBuffer _projectPathBuffer = new UiTextBuffer(256);
-
-        /// <summary>
-        ///     Editor version field buffer.
-        /// </summary>
         private readonly UiTextBuffer _editorVersionBuffer = new UiTextBuffer(50);
+        private readonly UiTextBuffer _promptBuffer = new UiTextBuffer(2048);
+        private readonly UiTextBuffer _importPathBuffer = new UiTextBuffer(512);
+        private readonly UiTextBuffer _cloneUrlBuffer = new UiTextBuffer(512);
+        private readonly UiTextBuffer _cloneParentBuffer = new UiTextBuffer(512);
+        private readonly UiTextBuffer _cloneNameBuffer = new UiTextBuffer(128);
 
         private string _pendingLocalOpenId = string.Empty;
         private bool _autoOpenLocalAfterPick;
@@ -152,21 +132,67 @@ namespace Alis.App.Engine.Hub.Sections
         private string _browserMessage = string.Empty;
         private bool _browserMessageIsError;
 
-        /// <summary>
-        ///     Initializes a new instance of the <see cref="ProjectsSection" /> class
-        /// </summary>
-        /// <param name="spaceWork">The space work</param>
-        public ProjectsSection(SpaceWork spaceWork) : base(spaceWork)
+        internal string projectName = string.Empty;
+        internal string projectPath = string.Empty;
+        internal string editorVersion = string.Empty;
+        private string _projectPrompt = string.Empty;
+        private string _importPath = string.Empty;
+        private string _cloneUrl = string.Empty;
+        private string _cloneParent = string.Empty;
+        private string _cloneName = string.Empty;
+
+        /// <summary>Gets the shared recent-project catalog.</summary>
+        internal HubProjectCatalog Catalog => _catalog;
+
+        /// <summary>Gets the project lifecycle service.</summary>
+        internal HubProjectService ProjectService => _projectService;
+
+        /// <summary>Initializes a projects section with the default catalog.</summary>
+        public ProjectsSection(SpaceWork spaceWork) : this(spaceWork, new HubProjectCatalog(), new HubProjectService())
         {
         }
 
-        /// <summary>
-        ///     Opens the project using the specified project
-        /// </summary>
-        /// <param name="project">The project</param>
+        /// <summary>Initializes a projects section with an explicit catalog and service for tests or shared Hub state.</summary>
+        internal ProjectsSection(SpaceWork spaceWork, HubProjectCatalog catalog, HubProjectService projectService) : base(spaceWork)
+        {
+            _catalog = catalog ?? new HubProjectCatalog();
+            _projectService = projectService ?? new HubProjectService();
+            projectPath = GetDefaultProjectsDirectory();
+            editorVersion = EngineCli.Version;
+        }
+
+        /// <summary>Requests opening the New Project modal on the next frame.</summary>
+        internal void RequestCreateProject()
+        {
+            _showCreatePopup = true;
+            _createPopupRequested = true;
+        }
+
+        /// <summary>Requests opening the Import Project modal on the next frame.</summary>
+        internal void RequestImportProject()
+        {
+            _showImportPopup = true;
+            _importPopupRequested = true;
+        }
+
+        /// <summary>Requests opening the Clone Repository modal on the next frame.</summary>
+        internal void RequestCloneProject()
+        {
+            _showClonePopup = true;
+            _clonePopupRequested = true;
+        }
+
+        /// <summary>Opens the embedded sample project in the editor.</summary>
+        internal void OpenEmbeddedSample()
+        {
+            string samplePath = GetSamplePath();
+            Project sample = new Project(EmbeddedSampleName, samplePath, "Embedded", "now", EngineCli.Version);
+            OpenProject(sample);
+        }
+
+        /// <summary>Opens the project using the specified project.</summary>
         internal void OpenProject(Project project)
         {
-            Logger.Info($"Opening project: {project.Name}");
             if (BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId))
             {
                 BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.RefreshStatus();
@@ -184,91 +210,120 @@ namespace Alis.App.Engine.Hub.Sections
                 return;
             }
 
-            SpaceWork?.OpenProjectInEditor(project);
+            if (_projectService.Inspect(project.Path, out HubProjectInspection inspection))
+            {
+                RememberOpened(project, inspection, "local");
+                SetFeedback("Opened " + inspection.Name + ".", false);
+                SpaceWork?.OpenProjectInEditor(new Project(inspection.Name, inspection.Path,
+                    project.CloudStatus, "now", inspection.EditorVersion));
+                return;
+            }
+
+            SetFeedback(string.IsNullOrWhiteSpace(inspection.Error)
+                ? "Project folder is unavailable: " + project.Path
+                : inspection.Error, true);
         }
 
-        /// <summary>
-        ///     Reveals the in finder using the specified path
-        /// </summary>
-        /// <param name="path">The path</param>
+        private void RememberOpened(Project project, HubProjectInspection inspection, string source)
+        {
+            string name = inspection != null && !string.IsNullOrWhiteSpace(inspection.Name) ? inspection.Name : project.Name;
+            string version = inspection != null ? inspection.EditorVersion : project.EditorVersion;
+            _catalog.AddOrUpdate(name, project.Path, version, source);
+            if (!_catalog.Save(out string saveError))
+            {
+                _feedback = "Project opened, but recent projects could not be saved: " + saveError;
+                _feedbackIsError = true;
+            }
+        }
+
+        /// <summary>Reveals a path in the platform file manager or reports a safe failure.</summary>
         internal void RevealInFinder(string path)
         {
             if (OperatingSystem.IsBrowser())
             {
+                SetFeedback("Opening folders is unavailable in the browser host.", true);
                 return;
             }
 
-            ValidateFilePath(path);
-            Process.Start(new ProcessStartInfo("/usr/bin/open", path) { UseShellExecute = true });
+            if (!HubShellLauncher.TryOpenFolder(path, out string error))
+            {
+                SetFeedback(error, true);
+                return;
+            }
+
+            SetFeedback("Opened folder in file manager.", false);
         }
 
-        /// <summary>
-        ///     Opens the in terminal using the specified path
-        /// </summary>
-        /// <param name="path">The path</param>
+        /// <summary>Opens a terminal in the supplied path or reports a safe failure.</summary>
         internal void OpenInTerminal(string path)
         {
             if (OperatingSystem.IsBrowser())
             {
+                SetFeedback("Opening a terminal is unavailable in the browser host.", true);
                 return;
             }
 
-            ValidateFilePath(path);
-            Process.Start(new ProcessStartInfo("/usr/bin/open", "-a Terminal " + path) { UseShellExecute = true });
-        }
-
-        /// <summary>
-        ///     Validates that a file path is safe to use with shell commands
-        /// </summary>
-        /// <param name="path">The path to validate</param>
-        private static void ValidateFilePath(string path)
-        {
-            if (string.IsNullOrWhiteSpace(path))
+            if (!HubShellLauncher.TryOpenTerminal(path, out string error))
             {
-                throw new ArgumentException("Path cannot be null or empty.", nameof(path));
+                SetFeedback(error, true);
+                return;
             }
 
-            string[] dangerousChars = { ";", "|", "&", "$", "`", "(", ")", "{", "}", "<", ">", "?", "*", "[", "]", "\\", "\"" };
-            foreach (string charSeq in dangerousChars)
+            SetFeedback("Opened terminal.", false);
+        }
+
+        private static string GetDefaultProjectsDirectory()
+        {
+            try
             {
-                if (path.Contains(charSeq))
+                string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                if (!string.IsNullOrWhiteSpace(documents) && Directory.Exists(documents))
                 {
-                    throw new SecurityException($"Path contains potentially dangerous characters: {charSeq}");
+                    return Path.Combine(documents, "Alis Projects");
+                }
+
+                string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                if (!string.IsNullOrWhiteSpace(home) && Directory.Exists(home))
+                {
+                    return Path.Combine(home, "Alis Projects");
                 }
             }
+            catch
+            {
+                // Fall through to the current directory.
+            }
+
+            return Path.Combine(Environment.CurrentDirectory, "Alis Projects");
         }
 
-        /// <summary>
-        ///     Ons the init
-        /// </summary>
+        /// <inheritdoc />
         public override void OnInit()
         {
+            EnsureCatalogLoaded();
         }
 
-        /// <summary>
-        ///     Ons the start
-        /// </summary>
+        /// <inheritdoc />
         public override void OnStart()
         {
+            EnsureCatalogLoaded();
             RefreshBrowserLocalProjects();
         }
 
-        /// <summary>
-        ///     Ons the update
-        /// </summary>
+        /// <inheritdoc />
         public override void OnUpdate()
         {
+            PollCloneTask();
         }
 
-        /// <summary>
-        ///     Ons the render
-        /// </summary>
+        /// <inheritdoc />
         public override void OnRender(float scale)
         {
             float buttonWidth = 75 * scale;
             float elementHeight = 30 * scale;
             float spaceBetween = 10 * scale;
 
+            EnsureCatalogLoaded();
+            PollCloneTask();
             ImGui.Separator();
             ImGui.Spacing();
 
@@ -276,28 +331,63 @@ namespace Alis.App.Engine.Hub.Sections
 
             RenderSearchBar(buttonWidth, elementHeight, spaceBetween);
 
-            ImGui.PopStyleVar(2);
+            ImGui.PopStyleVar(1);
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (elementHeight - ImGui.GetTextLineHeight()) / 2);
             ImGui.Separator();
             RefreshBrowserLocalProjects();
             RenderBrowserLocalControls();
 
+            RenderFeedback();
             ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new Vector2F(10, 15));
-
             RenderProjectTable(elementHeight);
-
             ImGui.PopStyleVar(1);
+            RenderSelectedProjectPanel();
+            RenderCreateProjectPopup();
+            RenderImportProjectPopup();
+            RenderCloneProjectPopup();
         }
 
-        /// <summary>
-        ///     Renders the search bar using the specified button width
-        /// </summary>
-        /// <param name="buttonWidth">The button width</param>
-        /// <param name="elementHeight">The element height</param>
-        /// <param name="spaceBetween">The space between</param>
+        private void RenderFeedback()
+        {
+            if (string.IsNullOrEmpty(_feedback))
+            {
+                return;
+            }
+
+            ImGui.PushStyleColor(ImGuiCol.Text, _feedbackIsError ? EditorTheme.Error : EditorTheme.Success);
+            ImGui.TextWrapped(_feedback);
+            ImGui.PopStyleColor();
+        }
+
+        private void SetFeedback(string message, bool isError)
+        {
+            _feedback = message ?? string.Empty;
+            _feedbackIsError = isError;
+        }
+
+        private void EnsureCatalogLoaded()
+        {
+            if (_catalogLoaded)
+            {
+                return;
+            }
+
+            _catalogLoaded = true;
+            if (!_catalog.Load() && !string.IsNullOrEmpty(_catalog.LastError))
+            {
+                SetFeedback(_catalog.LastError, true);
+            }
+        }
+
+        private static bool IsBrowserProjectHost(BrowserLocalFileSystemStatus status)
+        {
+            return OperatingSystem.IsBrowser() || status.Supported || status.HasProject || status.Projects.Count > 0;
+        }
+
+        /// <summary>Renders the search bar, sort selector and primary project actions.</summary>
         internal void RenderSearchBar(float buttonWidth, float elementHeight, float spaceBetween)
         {
-            float searchBarWidth = ImGui.GetContentRegionAvail().X - (buttonWidth * 4 + spaceBetween * 2);
+            float searchBarWidth = Math.Max(120f, ImGui.GetContentRegionAvail().X - (buttonWidth * 5 + spaceBetween * 5 + 130f));
             float iconHeight = ImGui.GetTextLineHeight();
             float verticalOffset = (elementHeight - iconHeight) / 2;
 
@@ -309,204 +399,553 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.SetNextItemWidth(searchBarWidth);
 
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(5, (elementHeight - iconHeight) / 2));
-
             if (!string.Equals(_searchBuffer.Text, searchQuery, StringComparison.Ordinal))
             {
                 _searchBuffer.Write(searchQuery);
             }
 
-            if (_searchBuffer.InputText("##Search", 256))
+            ImGui.InputTextWithHint("##Search", Loc.T("Search projects"), ref searchQuery, 256);
+            if (!string.Equals(_searchBuffer.Text, searchQuery, StringComparison.Ordinal))
             {
-                searchQuery = _searchBuffer.Text;
-                Logger.Info("Search query: " + searchQuery);
+                _searchBuffer.Write(searchQuery);
             }
 
             ImGui.PopStyleVar(1);
+            if (ImGui.IsItemActive())
+            {
+                // Keep both buffers synchronized when the hint overload updates the string.
+                _searchBuffer.Write(searchQuery);
+            }
+
             ImGui.SameLine();
             ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 5.0f);
-
             RenderButtons(buttonWidth, elementHeight, verticalOffset);
+            ImGui.PopStyleVar(1);
         }
 
-        /// <summary>
-        ///     Renders the buttons using the specified button width
-        /// </summary>
-        /// <param name="buttonWidth">The button width</param>
-        /// <param name="elementHeight">The element height</param>
-        /// <param name="verticalOffset">The vertical offset</param>
-        internal void RenderButtons(float buttonWidth, float elementHeight, float verticalOffset)
+        private void RenderButtons(float buttonWidth, float elementHeight, float verticalOffset)
         {
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
             if (ImGui.Button(Loc.T("Create"), new Vector2F(buttonWidth, elementHeight)))
             {
-                CreateProject();
+                RequestCreateProject();
             }
 
-            RenderCreateProjectPopup();
+            ImGui.SameLine();
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
+            if (ImGui.Button(Loc.T("Import"), new Vector2F(buttonWidth, elementHeight)))
+            {
+                RequestImportProject();
+            }
 
             ImGui.SameLine();
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            _ = ImGui.Button(Loc.T("Import"), new Vector2F(buttonWidth, elementHeight));
+            if (ImGui.Button(Loc.T("Clone"), new Vector2F(buttonWidth, elementHeight)))
+            {
+                RequestCloneProject();
+            }
 
             ImGui.SameLine();
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            _ = ImGui.Button(Loc.T("Clone"), new Vector2F(buttonWidth, elementHeight));
+            string[] sortLabels = {Loc.T("Recent"), Loc.T("Name"), Loc.T("Version"), Loc.T("Path")};
+            int sortIndex = (int) _sortMode;
+            ImGui.SetNextItemWidth(120f);
+            if (ImGui.BeginCombo("##HubProjectSort", sortLabels[sortIndex]))
+            {
+                for (int i = 0; i < sortLabels.Length; i++)
+                {
+                    if (ImGui.Selectable(sortLabels[i] + "##HubSort" + i, i == sortIndex))
+                    {
+                        _sortMode = (HubProjectSortMode) i;
+                        RefreshCurrentList();
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            ImGui.SameLine();
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
+            if (ImGui.Button(Loc.T("Refresh"), new Vector2F(buttonWidth, elementHeight)))
+            {
+                RefreshCurrentList();
+                SetFeedback("Project list refreshed.", false);
+            }
         }
 
-        /// <summary>
-        ///     Creates the project
-        /// </summary>
-        private static void CreateProject()
-        {
-            ImGui.OpenPopup(Loc.T("New Project"));
-        }
-
-        /// <summary>
-        ///     The empty
-        /// </summary>
-        internal string projectName = string.Empty;
-
-        /// <summary>
-        ///     The empty
-        /// </summary>
-        internal string projectPath = string.Empty;
-
-        /// <summary>
-        ///     The empty
-        /// </summary>
-        internal string editorVersion = string.Empty;
-
-        /// <summary>
-        ///     Renders the create project popup
-        /// </summary>
+        /// <summary>Renders the New Project modal with real validation, creation and optional prompt scaffold.</summary>
         internal void RenderCreateProjectPopup()
         {
-            ImGui.SetNextWindowSize(new Vector2F(600, 350));
-            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 300, ImGui.GetIo().DisplaySize.Y / 2 - 175));
-            if (ImGui.BeginPopupModal(Loc.T("New Project"), ref showCreateProjectPopup, ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            if (_createPopupRequested)
             {
-                if (!string.Equals(_projectNameBuffer.Text, projectName, StringComparison.Ordinal))
+                _createPopupRequested = false;
+                _showCreatePopup = true;
+                ImGui.OpenPopup(Loc.T("New Project"));
+            }
+
+            if (!_showCreatePopup)
+            {
+                return;
+            }
+
+            ImGui.SetNextWindowSize(new Vector2F(620, 430));
+            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 310, ImGui.GetIo().DisplaySize.Y / 2 - 215));
+            if (!ImGui.BeginPopupModal(Loc.T("New Project"), ref _showCreatePopup,
+                    ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            {
+                return;
+            }
+
+            if (OperatingSystem.IsBrowser())
+            {
+                ImGui.TextWrapped("Creating new projects is available in the desktop editor. Use Open local folder to edit an existing browser project.");
+                if (ImGui.Button(Loc.T("Close") + "##createCloseBrowser"))
                 {
-                    _projectNameBuffer.Write(projectName);
-                }
-
-                ImGui.Text(Loc.T("Project Name:"));
-                if (_projectNameBuffer.InputText("##ProjectName", 100))
-                {
-                    projectName = _projectNameBuffer.Text;
-                }
-
-                if (!string.Equals(_projectPathBuffer.Text, projectPath, StringComparison.Ordinal))
-                {
-                    _projectPathBuffer.Write(projectPath);
-                }
-
-                ImGui.Text(Loc.T("Project Path:"));
-                if (_projectPathBuffer.InputText("##ProjectPath", 256))
-                {
-                    projectPath = _projectPathBuffer.Text;
-                }
-
-                ImGui.SameLine();
-
-                if (OperatingSystem.IsBrowser())
-                {
-                    if (ImGui.Button($"{FontAwesome5.Folder}## Browse"))
-                    {
-                        _autoOpenLocalAfterPick = false;
-                        BrowserLocalFileSystem.PickProject();
-                    }
-
-                    BrowserLocalFileSystemStatus localStatus = BrowserLocalFileSystem.Current;
-                    if (localStatus.CanUseFiles)
-                    {
-                        string localPath = BrowserLocalFileSystem.GetProjectPath(localStatus.Id);
-                        if (!string.Equals(projectPath, localPath, StringComparison.Ordinal))
-                        {
-                            projectPath = localPath;
-                            _projectPathBuffer.Write(projectPath);
-                        }
-                    }
-
-                    if (!string.IsNullOrEmpty(localStatus.Notice))
-                    {
-                        ImGui.SameLine();
-                        ImGui.TextDisabled(localStatus.Notice);
-                    }
-                }
-                else
-                {
-#if ALIS_EXTENSION_IO_FILEDIALOG
-                    if (ImGui.Button($"{FontAwesome5.Folder}## Browse"))
-                    {
-                        IFilePicker filePicker = FilePickerFactory.CreateFilePicker();
-
-                        FilePickerOptions options = new FilePickerOptions
-                        {
-                            Title = Loc.T("Select Project Folder"),
-                            DefaultPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                            AllowMultiple = false
-                        };
-                        FilePickerResult selectedFile = filePicker.PickFile(options);
-
-                        if (selectedFile.IsSuccess)
-                        {
-                            projectPath = selectedFile.SelectedPath;
-                            _projectPathBuffer.Write(projectPath);
-                            Logger.Info("Selected project path: " + projectPath);
-                        }
-                    }
-#else
-                    ImGui.BeginDisabled();
-                    ImGui.Button($"{FontAwesome5.Folder}## Browse");
-                    ImGui.EndDisabled();
-#endif
-                }
-
-                if (!string.Equals(_editorVersionBuffer.Text, editorVersion, StringComparison.Ordinal))
-                {
-                    _editorVersionBuffer.Write(editorVersion);
-                }
-
-                ImGui.Text(Loc.T("Editor Version:"));
-                if (_editorVersionBuffer.InputText("##EditorVersion", 50))
-                {
-                    editorVersion = _editorVersionBuffer.Text;
-                }
-
-                ImGui.Separator();
-
-                if (ImGui.Button(Loc.T("Create")))
-                {
-                    ImGui.CloseCurrentPopup();
-                }
-
-                ImGui.SameLine();
-
-                if (ImGui.Button(Loc.T("Cancel")))
-                {
+                    _showCreatePopup = false;
                     ImGui.CloseCurrentPopup();
                 }
 
                 ImGui.EndPopup();
+                return;
+            }
+
+            if (!string.Equals(_projectNameBuffer.Text, projectName, StringComparison.Ordinal))
+            {
+                _projectNameBuffer.Write(projectName);
+            }
+
+            ImGui.Text(Loc.T("Project Name:"));
+            if (_projectNameBuffer.InputText("##ProjectName", 100))
+            {
+                projectName = _projectNameBuffer.Text.Trim();
+            }
+
+            if (!string.Equals(_projectPathBuffer.Text, projectPath, StringComparison.Ordinal))
+            {
+                _projectPathBuffer.Write(projectPath);
+            }
+
+            ImGui.Text(Loc.T("Parent Folder:"));
+            ImGui.SetNextItemWidth(450f);
+            if (_projectPathBuffer.InputText("##ProjectPath", 256))
+            {
+                projectPath = _projectPathBuffer.Text.Trim();
+            }
+
+            ImGui.SameLine();
+#if ALIS_EXTENSION_IO_FILEDIALOG
+            if (ImGui.Button($"{FontAwesome5.Folder}##BrowseParent"))
+            {
+                IFilePicker picker = FilePickerFactory.CreateFilePicker();
+                FilePickerResult selected = picker.PickFile(new FilePickerOptions
+                {
+                    Title = Loc.T("Select Parent Folder"),
+                    DefaultPath = string.IsNullOrWhiteSpace(projectPath) ? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) : projectPath,
+                    AllowMultiple = false
+                });
+                if (selected.IsSuccess && !string.IsNullOrWhiteSpace(selected.SelectedPath))
+                {
+                    projectPath = selected.SelectedPath;
+                    _projectPathBuffer.Write(projectPath);
+                }
+            }
+#else
+            ImGui.BeginDisabled();
+            ImGui.Button($"{FontAwesome5.Folder}##BrowseParent");
+            ImGui.EndDisabled();
+#endif
+
+            if (!string.Equals(_editorVersionBuffer.Text, editorVersion, StringComparison.Ordinal))
+            {
+                _editorVersionBuffer.Write(editorVersion);
+            }
+
+            ImGui.Text(Loc.T("Editor Version:"));
+            ImGui.SetNextItemWidth(160f);
+            if (_editorVersionBuffer.InputText("##EditorVersion", 50))
+            {
+                editorVersion = _editorVersionBuffer.Text.Trim();
+            }
+
+            if (!string.Equals(_promptBuffer.Text, _projectPrompt, StringComparison.Ordinal))
+            {
+                _promptBuffer.Write(_projectPrompt);
+            }
+
+            ImGui.Text(Loc.T("Optional game prompt:") + " (e.g. Create a complete platformer with coins)");
+            if (ImGui.InputTextMultiline("##NewProjectPrompt", ref _projectPrompt, 1024, new Vector2F(0f, 70f)))
+            {
+                _promptBuffer.Write(_projectPrompt);
+            }
+
+            ImGui.Checkbox(Loc.T("Open project after creation"), ref _openAfterCreate);
+            if (!string.IsNullOrEmpty(_feedback) && _feedbackIsError)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
+                ImGui.TextWrapped(_feedback);
+                ImGui.PopStyleColor();
+            }
+
+            ImGui.Separator();
+            if (ImGui.Button(Loc.T("Create") + "##ConfirmCreateProject"))
+            {
+                CreateProjectFromFields();
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Cancel") + "##CancelCreateProject"))
+            {
+                _showCreatePopup = false;
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private void CreateProjectFromFields()
+        {
+            HubProjectCreateResult result = _projectService.Create(projectPath, projectName, editorVersion, _projectPrompt);
+            if (!result.Success)
+            {
+                SetFeedback(result.Error, true);
+                return;
+            }
+
+            _catalog.AddOrUpdate(result.Project.Name, result.ProjectPath, result.Inspection.EditorVersion, "created");
+            if (!_catalog.Save(out string saveError))
+            {
+                SetFeedback("Project created, but recent projects could not be saved: " + saveError, true);
+            }
+            else
+            {
+                SetFeedback("Created project " + result.Project.Name + " at " + result.ProjectPath + ".", false);
+            }
+
+            _showCreatePopup = false;
+            ImGui.CloseCurrentPopup();
+            _selectedProjectPath = result.ProjectPath;
+            RefreshCurrentList();
+            if (_openAfterCreate)
+            {
+                OpenProject(result.Project);
             }
         }
 
-        /// <summary>
-        ///     Renders the project table using the specified element height
-        /// </summary>
-        /// <param name="elementHeight">The element height</param>
+        private void RenderImportProjectPopup()
+        {
+            if (_importPopupRequested)
+            {
+                _importPopupRequested = false;
+                _showImportPopup = true;
+                ImGui.OpenPopup(Loc.T("Import Project"));
+            }
+
+            if (!_showImportPopup)
+            {
+                return;
+            }
+
+            ImGui.SetNextWindowSize(new Vector2F(640, 250));
+            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 320, ImGui.GetIo().DisplaySize.Y / 2 - 125));
+            if (!ImGui.BeginPopupModal(Loc.T("Import Project"), ref _showImportPopup,
+                    ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            {
+                return;
+            }
+
+            if (OperatingSystem.IsBrowser())
+            {
+                ImGui.TextWrapped("Use Open local folder in the browser controls to import a local folder.");
+                if (ImGui.Button(Loc.T("Close") + "##importCloseBrowser"))
+                {
+                    _showImportPopup = false;
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+                return;
+            }
+
+            if (!string.Equals(_importPathBuffer.Text, _importPath, StringComparison.Ordinal))
+            {
+                _importPathBuffer.Write(_importPath);
+            }
+
+            ImGui.Text(Loc.T("Existing project folder:"));
+            ImGui.SetNextItemWidth(520f);
+            if (_importPathBuffer.InputText("##ImportPath", 512))
+            {
+                _importPath = _importPathBuffer.Text.Trim();
+            }
+
+            ImGui.SameLine();
+#if ALIS_EXTENSION_IO_FILEDIALOG
+            if (ImGui.Button($"{FontAwesome5.Folder}##BrowseImport"))
+            {
+                IFilePicker picker = FilePickerFactory.CreateFilePicker();
+                FilePickerResult selected = picker.PickFile(new FilePickerOptions
+                {
+                    Title = Loc.T("Select Project Folder"),
+                    DefaultPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                    AllowMultiple = false
+                });
+                if (selected.IsSuccess && !string.IsNullOrWhiteSpace(selected.SelectedPath))
+                {
+                    _importPath = selected.SelectedPath;
+                    _importPathBuffer.Write(_importPath);
+                }
+            }
+#else
+            ImGui.BeginDisabled();
+            ImGui.Button($"{FontAwesome5.Folder}##BrowseImport");
+            ImGui.EndDisabled();
+#endif
+            ImGui.Checkbox(Loc.T("Open project after import"), ref _openAfterImport);
+            if (_feedbackIsError && !string.IsNullOrEmpty(_feedback))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
+                ImGui.TextWrapped(_feedback);
+                ImGui.PopStyleColor();
+            }
+
+            ImGui.Separator();
+            if (ImGui.Button(Loc.T("Import") + "##ConfirmImportProject"))
+            {
+                if (!_projectService.Import(_importPath, out HubProjectInspection inspection))
+                {
+                    SetFeedback(string.IsNullOrWhiteSpace(inspection.Error) ? "Invalid project folder." : inspection.Error, true);
+                }
+                else
+                {
+                    Project imported = new Project(inspection.Name, inspection.Path, "Imported", "now", inspection.EditorVersion);
+                    _catalog.AddOrUpdate(imported.Name, imported.Path, imported.EditorVersion, "imported");
+                    _catalog.Save(out _);
+                    _selectedProjectPath = imported.Path;
+                    _showImportPopup = false;
+                    ImGui.CloseCurrentPopup();
+                    RefreshCurrentList();
+                    SetFeedback("Imported project " + imported.Name + ".", false);
+                    if (_openAfterImport)
+                    {
+                        OpenProject(imported);
+                    }
+                }
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Cancel") + "##CancelImportProject"))
+            {
+                _showImportPopup = false;
+                ImGui.CloseCurrentPopup();
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private void RenderCloneProjectPopup()
+        {
+            if (_clonePopupRequested)
+            {
+                _clonePopupRequested = false;
+                _showClonePopup = true;
+                ImGui.OpenPopup(Loc.T("Clone Repository"));
+            }
+
+            if (!_showClonePopup)
+            {
+                return;
+            }
+
+            ImGui.SetNextWindowSize(new Vector2F(640, 310));
+            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 320, ImGui.GetIo().DisplaySize.Y / 2 - 155));
+            if (!ImGui.BeginPopupModal(Loc.T("Clone Repository"), ref _showClonePopup,
+                    ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
+            {
+                return;
+            }
+
+            if (OperatingSystem.IsBrowser())
+            {
+                ImGui.TextWrapped("Cloning repositories is available in the desktop editor.");
+                if (ImGui.Button(Loc.T("Close") + "##cloneCloseBrowser"))
+                {
+                    _showClonePopup = false;
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+                return;
+            }
+
+            if (string.IsNullOrEmpty(_cloneParent))
+            {
+                _cloneParent = projectPath;
+            }
+
+            if (!string.Equals(_cloneUrlBuffer.Text, _cloneUrl, StringComparison.Ordinal))
+            {
+                _cloneUrlBuffer.Write(_cloneUrl);
+            }
+
+            if (!string.Equals(_cloneParentBuffer.Text, _cloneParent, StringComparison.Ordinal))
+            {
+                _cloneParentBuffer.Write(_cloneParent);
+            }
+
+            if (!string.Equals(_cloneNameBuffer.Text, _cloneName, StringComparison.Ordinal))
+            {
+                _cloneNameBuffer.Write(_cloneName);
+            }
+
+            ImGui.Text(Loc.T("Repository URL:"));
+            ImGui.SetNextItemWidth(560f);
+            if (_cloneUrlBuffer.InputText("##CloneUrl", 512))
+            {
+                _cloneUrl = _cloneUrlBuffer.Text.Trim();
+            }
+
+            ImGui.Text(Loc.T("Destination parent folder:"));
+            ImGui.SetNextItemWidth(560f);
+            if (_cloneParentBuffer.InputText("##CloneParent", 512))
+            {
+                _cloneParent = _cloneParentBuffer.Text.Trim();
+            }
+
+            ImGui.Text(Loc.T("Folder name (optional):"));
+            ImGui.SetNextItemWidth(260f);
+            if (_cloneNameBuffer.InputText("##CloneName", 128))
+            {
+                _cloneName = _cloneNameBuffer.Text.Trim();
+            }
+
+            ImGui.Checkbox(Loc.T("Open project after cloning"), ref _openAfterClone);
+            if (!string.IsNullOrEmpty(_cloneStatus))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, _cloneStatusIsError ? EditorTheme.Error : EditorTheme.Warning);
+                ImGui.TextWrapped(_cloneStatus);
+                ImGui.PopStyleColor();
+            }
+
+            ImGui.Separator();
+            ImGui.BeginDisabled(_cloneTask != null);
+            if (ImGui.Button(Loc.T("Clone") + "##ConfirmClone"))
+            {
+                StartCloneFromFields();
+            }
+
+            ImGui.EndDisabled();
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Cancel") + "##CancelClone"))
+            {
+                if (_cloneTask == null)
+                {
+                    _showClonePopup = false;
+                    ImGui.CloseCurrentPopup();
+                }
+            }
+
+            ImGui.EndPopup();
+        }
+
+        private void StartCloneFromFields()
+        {
+            if (!HubProjectService.IsSupportedCloneSource(_cloneUrl, out string sourceError))
+            {
+                _cloneStatus = sourceError;
+                _cloneStatusIsError = true;
+                return;
+            }
+
+            string name = string.IsNullOrWhiteSpace(_cloneName) ? DeriveCloneProjectName(_cloneUrl) : _cloneName.Trim();
+            string parent = string.IsNullOrWhiteSpace(_cloneParent) ? projectPath : _cloneParent.Trim();
+            string url = _cloneUrl.Trim();
+            _cloneName = name;
+            _cloneParent = parent;
+            _cloneStatus = "Cloning repository...";
+            _cloneStatusIsError = false;
+            _cloneTask = Task.Run(() => _projectService.CloneRepository(url, parent, name));
+        }
+
+        private static string DeriveCloneProjectName(string url)
+        {
+            string value = (url ?? string.Empty).Trim().TrimEnd('/');
+            int slash = value.LastIndexOfAny(new[] {'/', ':'});
+            string name = slash >= 0 ? value.Substring(slash + 1) : value;
+            if (name.EndsWith(".git", StringComparison.OrdinalIgnoreCase))
+            {
+                name = name.Substring(0, name.Length - 4);
+            }
+
+            return string.IsNullOrWhiteSpace(name) ? "ClonedProject" : name;
+        }
+
+        private void PollCloneTask()
+        {
+            if (_cloneTask == null || !_cloneTask.IsCompleted)
+            {
+                return;
+            }
+
+            Task<HubCloneResult> task = _cloneTask;
+            _cloneTask = null;
+            HubCloneResult result;
+            try
+            {
+                result = task.GetAwaiter().GetResult();
+            }
+            catch (Exception exception)
+            {
+                result = new HubCloneResult {Error = "Clone failed: " + exception.Message};
+            }
+
+            if (!result.Success)
+            {
+                _cloneStatus = result.Error;
+                _cloneStatusIsError = true;
+                SetFeedback(result.Error, true);
+                return;
+            }
+
+            HubProjectInspection inspection = result.Inspection;
+            string name = inspection != null && !string.IsNullOrWhiteSpace(inspection.Name)
+                ? inspection.Name
+                : Path.GetFileName(result.ProjectPath);
+            string version = inspection != null ? inspection.EditorVersion : EngineCli.Version;
+            _catalog.AddOrUpdate(name, result.ProjectPath, version, "cloned");
+            _catalog.Save(out _);
+            _selectedProjectPath = result.ProjectPath;
+            _cloneStatus = "Cloned " + result.ProjectPath + ".";
+            _cloneStatusIsError = false;
+            _showClonePopup = false;
+            ImGui.CloseCurrentPopup();
+            RefreshCurrentList();
+            SetFeedback(_cloneStatus, false);
+            if (_openAfterClone)
+            {
+                OpenProject(new Project(name, result.ProjectPath, "Cloned", "now", version));
+            }
+        }
+
+        /// <summary>Renders the project table using the current filtered and sorted list.</summary>
         internal void RenderProjectTable(float elementHeight)
         {
-            if (ImGui.BeginTable("ProjectTable", 4, ImGuiTableFlags.Borders | ImGuiTableFlags.Resizable))
+            if (projects.Count == 0)
+            {
+                ImGui.TextDisabled(string.IsNullOrWhiteSpace(searchQuery)
+                    ? Loc.T("No projects yet. Create, import or clone a project to get started.")
+                    : Loc.T("No projects match the current search."));
+                return;
+            }
+
+            if (ImGui.BeginTable("ProjectTable", 5,
+                    ImGuiTableFlags.Borders | ImGuiTableFlags.Resizable | ImGuiTableFlags.RowBg))
             {
                 ImGui.TableSetupColumn(Loc.T("NAME") + "##colName", ImGuiTableColumnFlags.WidthStretch);
                 ImGui.TableSetupColumn(Loc.T("PATH") + "##colPath", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn(Loc.T("MODIFIED") + "##colModified", ImGuiTableColumnFlags.WidthFixed, 120);
-                ImGui.TableSetupColumn(Loc.T("EDITOR VERSION") + "##colEditorVersion", ImGuiTableColumnFlags.WidthFixed, 150);
+                ImGui.TableSetupColumn(Loc.T("STATUS") + "##colStatus", ImGuiTableColumnFlags.WidthFixed, 90);
+                ImGui.TableSetupColumn(Loc.T("MODIFIED") + "##colModified", ImGuiTableColumnFlags.WidthFixed, 130);
+                ImGui.TableSetupColumn(Loc.T("EDITOR VERSION") + "##colEditorVersion", ImGuiTableColumnFlags.WidthFixed, 130);
                 ImGui.TableHeadersRow();
-
-                projects = projects.OrderBy(p => p.Name).ToList();
 
                 for (int i = 0; i < projects.Count; i++)
                 {
@@ -517,48 +956,77 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
-        /// <summary>
-        ///     Renders the project row using the specified index
-        /// </summary>
-        /// <param name="index">The index</param>
-        /// <param name="elementHeight">The element height</param>
+        /// <summary>Renders a single project row.</summary>
         internal void RenderProjectRow(int index, float elementHeight)
         {
+            if (index < 0 || index >= projects.Count)
+            {
+                return;
+            }
+
             Project project = projects[index];
+            bool selected = string.Equals(project.Path, _selectedProjectPath, StringComparison.OrdinalIgnoreCase);
             ImGui.TableNextRow();
-
             ImGui.TableNextColumn();
-            float rowHeight = 50;
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (elementHeight - rowHeight) / 2);
+            float rowHeight = 42;
+            if (selected)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Header, EditorTheme.Selection);
+                ImGui.PushStyleColor(ImGuiCol.HeaderHovered, EditorTheme.Selection);
+            }
 
-            if (ImGui.Selectable($"##Row{index}", selectedProjectIndex == index, ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowDoubleClick, new Vector2F(0, rowHeight)))
+            if (ImGui.Selectable($"##Row{index}", selected,
+                    ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowDoubleClick,
+                    new Vector2F(0, rowHeight)))
             {
                 selectedProjectIndex = index;
-
+                _selectedProjectPath = project.Path;
+                _selectedInspection = null;
                 if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
                 {
                     OpenProject(project);
                 }
             }
 
-            if (ImGui.IsItemHovered() && ImGui.IsMouseClicked(ImGuiMouseButton.Right))
+            if (selected)
             {
-                ImGui.OpenPopup($"ContextMenu##{index}");
-                Logger.Info("Right-clicked on project: " + project.Name);
+                ImGui.PopStyleColor(2);
             }
 
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (rowHeight - elementHeight) / 2);
+            bool hovered = ImGui.IsItemHovered();
             ImGui.SameLine();
-            ImGui.TextColored(new Vector4F(1.0f, 1.0f, 1.0f, 1.0f), project.Name);
+            HubProjectRecord record = _catalog.Find(project.Path);
+            string pin = record != null && record.Pinned ? FontAwesome5.Thumbtack + " " : string.Empty;
+            ImGui.TextUnformatted(pin + project.Name);
+
+            if (hovered && ImGui.IsMouseClicked(ImGuiMouseButton.Right))
+            {
+                ImGui.OpenPopup($"ContextMenu##{index}");
+            }
 
             ImGui.TableNextColumn();
-            ImGui.TextColored(new Vector4F(0.7f, 0.7f, 0.7f, 1.0f), project.Path);
+            ImGui.TextColored(EditorTheme.TextSecondary, project.Path);
 
             ImGui.TableNextColumn();
-            ImGui.TextColored(new Vector4F(0.8f, 0.8f, 0.8f, 1.0f), project.ModifiedDate);
+            bool exists = Directory.Exists(project.Path) || BrowserLocalFileSystem.TryGetProjectId(project.Path, out _);
+            if (project.CloudStatus == "Missing" || !exists)
+            {
+                ImGui.TextColored(EditorTheme.Error, Loc.T("Missing"));
+            }
+            else if (project.CloudStatus == "Embedded")
+            {
+                ImGui.TextColored(EditorTheme.Info, Loc.T("Embedded"));
+            }
+            else
+            {
+                ImGui.TextColored(EditorTheme.Success, record != null && record.Pinned ? Loc.T("Pinned") : Loc.T("Local"));
+            }
 
             ImGui.TableNextColumn();
-            ImGui.TextColored(new Vector4F(0.8f, 0.8f, 0.8f, 1.0f), project.EditorVersion);
+            ImGui.TextColored(EditorTheme.TextSecondary, project.ModifiedDate);
+
+            ImGui.TableNextColumn();
+            ImGui.TextColored(EditorTheme.TextSecondary, project.EditorVersion);
 
             if (ImGui.BeginPopup($"ContextMenu##{index}"))
             {
@@ -566,14 +1034,102 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
-        /// <summary>
-        ///     Synchronizes the Hub project list with local folders remembered by the browser.
-        /// </summary>
+        private void RenderSelectedProjectPanel()
+        {
+            if (string.IsNullOrEmpty(_selectedProjectPath))
+            {
+                return;
+            }
+
+            Project selected = projects.Find(item => string.Equals(item.Path, _selectedProjectPath, StringComparison.OrdinalIgnoreCase));
+            if (selected.Path == null)
+            {
+                return;
+            }
+
+            ImGui.Separator();
+            EditorUi.Section(Loc.T("Selected project"));
+            ImGui.TextUnformatted(selected.Name);
+            ImGui.TextDisabled(selected.Path);
+            if (BrowserLocalFileSystem.TryGetProjectId(selected.Path, out string localProjectId))
+            {
+                ImGui.TextDisabled("Browser local folder: " + localProjectId);
+                BrowserLocalFileSystemStatus browserStatus = BrowserLocalFileSystem.Current;
+                if (browserStatus.HasProject && string.Equals(browserStatus.Id, localProjectId, StringComparison.OrdinalIgnoreCase))
+                {
+                    ImGui.TextDisabled("Permission: " + browserStatus.Permission +
+                                       (browserStatus.Ready ? "  |  Read/write ready" : string.Empty));
+                }
+            }
+            else
+            {
+                if (_selectedInspection == null || !string.Equals(_selectedInspection.Path, selected.Path, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!_projectService.Inspect(selected.Path, out _selectedInspection))
+                    {
+                        ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
+                        ImGui.TextWrapped(_selectedInspection.Error);
+                        ImGui.PopStyleColor();
+                    }
+                }
+
+                if (_selectedInspection != null && _selectedInspection.Valid)
+                {
+                    ImGui.TextDisabled(Loc.F("Scenes: {0}  Scripts: {1}  Asset files: {2}  Git: {3}  Version: {4}",
+                        _selectedInspection.SceneCount, _selectedInspection.ScriptCount, _selectedInspection.AssetCount,
+                        _selectedInspection.HasGit ? "yes" : "no", _selectedInspection.EditorVersion));
+                    for (int i = 0; i < _selectedInspection.Warnings.Count; i++)
+                    {
+                        ImGui.TextColored(EditorTheme.Warning, _selectedInspection.Warnings[i]);
+                    }
+                }
+            }
+
+            if (ImGui.Button(Loc.T("Open") + "##selectedOpen"))
+            {
+                OpenProject(selected);
+            }
+
+            if (ImGui.Button(Loc.T("Open Folder") + "##selectedOpenFolder"))
+            {
+                RevealInFinder(selected.Path);
+            }
+
+            if (ImGui.Button(Loc.T("Open in Terminal") + "##selectedTerminal"))
+            {
+                OpenInTerminal(selected.Path);
+            }
+
+            HubProjectRecord record = _catalog.Find(selected.Path);
+            string pinLabel = record != null && record.Pinned ? Loc.T("Unpin") : Loc.T("Pin");
+            if (ImGui.Button(pinLabel + "##selectedPin"))
+            {
+                bool next = record == null || !record.Pinned;
+                if (_catalog.SetPinned(selected.Path, next))
+                {
+                    _catalog.Save(out _);
+                    RefreshCurrentList();
+                }
+            }
+
+            if (ImGui.Button(Loc.T("Remove from List") + "##selectedRemove"))
+            {
+                _catalog.Remove(selected.Path);
+                _catalog.Save(out _);
+                _selectedProjectPath = string.Empty;
+                _selectedInspection = null;
+                RefreshCurrentList();
+            }
+        }
+
+        /// <summary>Synchronizes the Hub project list with browser local folders and desktop recents.</summary>
         internal void RefreshBrowserLocalProjects()
         {
             BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.RefreshStatus();
-            if (!OperatingSystem.IsBrowser() && !status.Supported && !status.HasProject && status.Projects.Count == 0)
+            if (!IsBrowserProjectHost(status))
             {
+                EnsureCatalogLoaded();
+                RefreshDesktopProjects();
                 return;
             }
 
@@ -589,7 +1145,7 @@ namespace Alis.App.Engine.Hub.Sections
             if (!string.Equals(signature, _lastLocalSignature, StringComparison.Ordinal))
             {
                 _lastLocalSignature = signature;
-                projects.Clear();
+                _allProjects.Clear();
                 for (int i = 0; i < status.Projects.Count; i++)
                 {
                     BrowserLocalProjectEntry entry = status.Projects[i];
@@ -598,17 +1154,18 @@ namespace Alis.App.Engine.Hub.Sections
                         continue;
                     }
 
-                    projects.Add(new Project(entry.Name, BrowserLocalFileSystem.GetProjectPath(entry.Id),
+                    AddUnique(_allProjects, new Project(entry.Name, BrowserLocalFileSystem.GetProjectPath(entry.Id),
                         entry.IsActive ? "Local folder (active)" : "Local folder", "now", EngineCli.Version));
                 }
 
                 if (status.HasProject && !string.IsNullOrEmpty(status.Id) && !IsProjectInList(status.Id))
                 {
-                    projects.Add(new Project(status.Name, BrowserLocalFileSystem.GetProjectPath(status.Id),
+                    AddUnique(_allProjects, new Project(status.Name, BrowserLocalFileSystem.GetProjectPath(status.Id),
                         "Local folder (active)", "now", EngineCli.Version));
                 }
 
-                projects.Add(new Project("Embedded sample project", GetSamplePath(), "Embedded", "now", EngineCli.Version));
+                AddUnique(_allProjects, new Project(EmbeddedSampleName, GetSamplePath(), "Embedded", "now", EngineCli.Version));
+                ApplyBrowserFilterAndSort();
                 selectedProjectIndex = -1;
             }
 
@@ -640,12 +1197,12 @@ namespace Alis.App.Engine.Hub.Sections
                     _browserMessageIsError = false;
                     bool found = false;
                     Project target = default;
-                    for (int i = 0; i < projects.Count; i++)
+                    for (int i = 0; i < _allProjects.Count; i++)
                     {
-                        if (BrowserLocalFileSystem.TryGetProjectId(projects[i].Path, out string projectId) &&
+                        if (BrowserLocalFileSystem.TryGetProjectId(_allProjects[i].Path, out string projectId) &&
                             string.Equals(projectId, id, StringComparison.OrdinalIgnoreCase))
                         {
-                            target = projects[i];
+                            target = _allProjects[i];
                             found = true;
                             break;
                         }
@@ -668,11 +1225,119 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
-        private bool IsProjectInList(string localId)
+        private void RefreshDesktopProjects()
         {
+            projects = new List<Project>();
+            List<HubProjectRecord> records = _catalog.Search(searchQuery, _sortMode);
+            for (int i = 0; i < records.Count; i++)
+            {
+                Project project = records[i].ToProject();
+                AddUnique(projects, project);
+            }
+
+            string samplePath = GetSamplePath();
+            if (SampleMatchesSearch(samplePath))
+            {
+                AddUnique(projects, new Project(EmbeddedSampleName, samplePath, "Embedded", "now", EngineCli.Version));
+            }
+
+            UpdateSelectedIndex();
+        }
+
+        private bool SampleMatchesSearch(string samplePath)
+        {
+            string needle = (searchQuery ?? string.Empty).Trim();
+            if (needle.Length == 0)
+            {
+                return true;
+            }
+
+            return EmbeddedSampleName.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   (samplePath ?? string.Empty).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private void ApplyBrowserFilterAndSort()
+        {
+            projects = new List<Project>();
+            List<Project> filtered = new List<Project>();
+            for (int i = 0; i < _allProjects.Count; i++)
+            {
+                Project project = _allProjects[i];
+                string needle = (searchQuery ?? string.Empty).Trim();
+                if (needle.Length == 0 ||
+                    (project.Name ?? string.Empty).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (project.Path ?? string.Empty).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    (project.EditorVersion ?? string.Empty).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    filtered.Add(project);
+                }
+            }
+
+            switch (_sortMode)
+            {
+                case HubProjectSortMode.Name:
+                    filtered.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+                    break;
+                case HubProjectSortMode.Version:
+                    filtered.Sort((a, b) => string.Compare(b.EditorVersion, a.EditorVersion, StringComparison.OrdinalIgnoreCase));
+                    break;
+                case HubProjectSortMode.Path:
+                    filtered.Sort((a, b) => string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase));
+                    break;
+                default:
+                    filtered.Sort((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase));
+                    break;
+            }
+
+            projects.AddRange(filtered);
+            UpdateSelectedIndex();
+        }
+
+        private void RefreshCurrentList()
+        {
+            RefreshBrowserLocalProjects();
+            if (!IsBrowserProjectHost(BrowserLocalFileSystem.RefreshStatus()))
+            {
+                RefreshDesktopProjects();
+            }
+        }
+
+        private void UpdateSelectedIndex()
+        {
+            selectedProjectIndex = -1;
+            if (string.IsNullOrEmpty(_selectedProjectPath))
+            {
+                return;
+            }
+
             for (int i = 0; i < projects.Count; i++)
             {
-                if (BrowserLocalFileSystem.TryGetProjectId(projects[i].Path, out string id) &&
+                if (string.Equals(projects[i].Path, _selectedProjectPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    selectedProjectIndex = i;
+                    return;
+                }
+            }
+        }
+
+        private static void AddUnique(List<Project> list, Project project)
+        {
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (string.Equals(list[i].Path, project.Path, StringComparison.OrdinalIgnoreCase))
+                {
+                    return;
+                }
+            }
+
+            list.Add(project);
+        }
+
+        private bool IsProjectInList(string localId)
+        {
+            for (int i = 0; i < _allProjects.Count; i++)
+            {
+                if (BrowserLocalFileSystem.TryGetProjectId(_allProjects[i].Path, out string id) &&
                     string.Equals(id, localId, StringComparison.OrdinalIgnoreCase))
                 {
                     return true;
@@ -686,7 +1351,7 @@ namespace Alis.App.Engine.Hub.Sections
         internal void RenderBrowserLocalControls()
         {
             BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.Current;
-            if (!OperatingSystem.IsBrowser() && !status.Supported && !status.HasProject && status.Projects.Count == 0)
+            if (!IsBrowserProjectHost(status))
             {
                 return;
             }
@@ -761,15 +1426,16 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.Separator();
         }
 
-        /// <summary>
-        ///     Renders the context menu using the specified project
-        /// </summary>
-        /// <param name="project">The project</param>
-        /// <param name="index">The index</param>
+        /// <summary>Renders the context menu for a project row.</summary>
         internal void RenderContextMenu(Project project, int index)
         {
             if (BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId))
             {
+                if (ImGui.MenuItem(Loc.T("Open")))
+                {
+                    OpenProject(project);
+                }
+
                 if (ImGui.MenuItem("Forget local folder"))
                 {
                     BrowserLocalFileSystem.ForgetProject(localId);
@@ -779,7 +1445,12 @@ namespace Alis.App.Engine.Hub.Sections
             }
             else
             {
-                if (ImGui.MenuItem(Loc.T("Reveal in Finder")))
+                if (ImGui.MenuItem(Loc.T("Open")))
+                {
+                    OpenProject(project);
+                }
+
+                if (ImGui.MenuItem(Loc.T("Open Folder")))
                 {
                     RevealInFinder(project.Path);
                 }
@@ -789,20 +1460,50 @@ namespace Alis.App.Engine.Hub.Sections
                     OpenInTerminal(project.Path);
                 }
 
+                HubProjectRecord record = _catalog.Find(project.Path);
+                string pinLabel = record != null && record.Pinned ? Loc.T("Unpin") : Loc.T("Pin");
+                if (ImGui.MenuItem(pinLabel))
+                {
+                    _catalog.SetPinned(project.Path, record == null || !record.Pinned);
+                    _catalog.Save(out _);
+                    RefreshCurrentList();
+                }
+
+                if (ImGui.MenuItem(Loc.T("Copy Path")))
+                {
+                    ImGui.SetClipboardText(project.Path ?? string.Empty);
+                    SetFeedback("Copied project path.", false);
+                }
+
                 if (ImGui.MenuItem(Loc.T("Remove from List")))
                 {
-                    projects.RemoveAt(index);
+                    _catalog.Remove(project.Path);
+                    _catalog.Save(out _);
+                    if (string.Equals(_selectedProjectPath, project.Path, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _selectedProjectPath = string.Empty;
+                        _selectedInspection = null;
+                    }
+
+                    RefreshCurrentList();
                 }
             }
 
             ImGui.EndPopup();
         }
 
-        /// <summary>
-        ///     Ons the destroy
-        /// </summary>
+        /// <inheritdoc />
         public override void OnDestroy()
         {
+            _searchBuffer.Dispose();
+            _projectNameBuffer.Dispose();
+            _projectPathBuffer.Dispose();
+            _editorVersionBuffer.Dispose();
+            _promptBuffer.Dispose();
+            _importPathBuffer.Dispose();
+            _cloneUrlBuffer.Dispose();
+            _cloneParentBuffer.Dispose();
+            _cloneNameBuffer.Dispose();
         }
     }
 }

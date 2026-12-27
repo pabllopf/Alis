@@ -440,6 +440,31 @@ namespace Alis.Extension.Graphic.Ui.Test
                 _ = ImGui.BeginPopupModal("p5-modal-closed-open", ref modalOpen);
                 _ = ImGui.BeginPopupModal("p5-modal-closed-flags", ref modalOpen, ImGuiWindowFlags.NoTitleBar);
 
+                ImGui.OpenPopup("p5-modal-open-default");
+                if (ImGui.BeginPopupModal("p5-modal-open-default"))
+                {
+                    ImGui.CloseCurrentPopup();
+                    ImGui.EndPopup();
+                }
+
+                ImGui.OpenPopup("p5-modal-open-ref");
+                bool modalOpenRef = true;
+                if (ImGui.BeginPopupModal("p5-modal-open-ref", ref modalOpenRef))
+                {
+                    modalOpenRef = false;
+                    ImGui.CloseCurrentPopup();
+                    ImGui.EndPopup();
+                }
+
+                ImGui.OpenPopup("p5-modal-open-flags");
+                bool modalOpenFlags = true;
+                if (ImGui.BeginPopupModal("p5-modal-open-flags", ref modalOpenFlags, ImGuiWindowFlags.NoTitleBar))
+                {
+                    modalOpenFlags = false;
+                    ImGui.CloseCurrentPopup();
+                    ImGui.EndPopup();
+                }
+
                 _ = ImGui.BeginPopupContextItem();
                 _ = ImGui.BeginPopupContextItem("p5-ctx-item");
                 _ = ImGui.BeginPopupContextItem("p5-ctx-item-flags", ImGuiPopupFlags.MouseButtonRight);

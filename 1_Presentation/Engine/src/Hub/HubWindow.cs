@@ -31,11 +31,11 @@ using System;
 using System.Collections.Generic;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Hub.Sections;
 using Alis.App.Engine.Localization;
 using Alis.App.Engine.Menus;
 using Alis.Core.Aspect.Data.Localization;
-
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
@@ -44,7 +44,8 @@ using Alis.Extension.Graphic.Ui.Fonts;
 namespace Alis.App.Engine.Hub
 {
     /// <summary>
-    ///     The hub menu class
+    ///     The hub menu class: unified project, installation, learning and community shell with
+    ///     notifications, keyboard navigation and preference/about modals.
     /// </summary>
     public class HubWindow : AWindow
     {
@@ -86,11 +87,19 @@ namespace Alis.App.Engine.Hub
 
         private bool _openAboutRequested;
         private bool _openPreferencesRequested;
-
-        //internal string searchQuery = " ";  // Variable para el buscador
+        private bool _showAboutModal;
+        private bool _showPreferencesModal;
+        private string _notification = string.Empty;
+        private bool _notificationIsError;
 
         /// <summary>Gets the currently selected Hub section index.</summary>
         public int SelectedSection => selectedMenuItem;
+
+        /// <summary>Gets the current global Hub notification message.</summary>
+        public string Notification => _notification;
+
+        /// <summary>Gets whether the current notification represents an error.</summary>
+        public bool NotificationIsError => _notificationIsError;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="HubWindow" /> class
@@ -103,6 +112,20 @@ namespace Alis.App.Engine.Hub
             ProjectsSection = new ProjectsSection(spaceWork);
             EditorInstallationSection = new EditorInstallationSection(spaceWork);
             LearnSection = new LearnSection(spaceWork);
+        }
+
+        /// <summary>Shows a global Hub notification banner.</summary>
+        public void Notify(string message, bool isError = false)
+        {
+            _notification = message ?? string.Empty;
+            _notificationIsError = isError;
+        }
+
+        /// <summary>Dismisses the global Hub notification banner.</summary>
+        public void DismissNotification()
+        {
+            _notification = string.Empty;
+            _notificationIsError = false;
         }
 
         /// <summary>
@@ -159,6 +182,8 @@ namespace Alis.App.Engine.Hub
                 ImGui.EndMenuBar();
             }
 
+            HandleShortcuts();
+
             float menuBarHeight = inlineMenu ? ImGui.GetFrameHeight() : 0f;
             RenderSidebar(scale, screenSize, menuBarHeight);
             RenderMainContentArea(scale, screenSize, menuBarHeight);
@@ -206,6 +231,45 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        private void HandleShortcuts()
+        {
+            if (ImGui.GetIo().WantTextInput)
+            {
+                return;
+            }
+
+            bool modifier = ImGui.GetIo().KeyCtrl || ImGui.GetIo().KeySuper;
+            if (modifier && ImGui.IsKeyPressed(ImGuiKey._1))
+            {
+                selectedMenuItem = 0;
+            }
+            else if (modifier && ImGui.IsKeyPressed(ImGuiKey._2))
+            {
+                selectedMenuItem = 1;
+            }
+            else if (modifier && ImGui.IsKeyPressed(ImGuiKey._3))
+            {
+                selectedMenuItem = 2;
+            }
+            else if (modifier && ImGui.IsKeyPressed(ImGuiKey._4))
+            {
+                selectedMenuItem = 3;
+            }
+            else if ((modifier && ImGui.IsKeyPressed(ImGuiKey.R)) || ImGui.IsKeyPressed(ImGuiKey.F5))
+            {
+                RefreshActiveSection();
+                Notify(Loc.T("Hub section refreshed."));
+            }
+            else if (modifier && ImGui.IsKeyPressed(ImGuiKey.Comma))
+            {
+                _openPreferencesRequested = true;
+            }
+            else if (ImGui.IsKeyPressed(ImGuiKey.F1))
+            {
+                selectedMenuItem = 2;
+            }
+        }
+
         private void RenderInlineMenuBar()
         {
             List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups();
@@ -247,38 +311,71 @@ namespace Alis.App.Engine.Hub
             if (_openAboutRequested)
             {
                 _openAboutRequested = false;
+                _showAboutModal = true;
                 ImGui.OpenPopup(Loc.T("About Alis"));
             }
 
             if (_openPreferencesRequested)
             {
                 _openPreferencesRequested = false;
+                _showPreferencesModal = true;
                 ImGui.OpenPopup(Loc.T("Preferences"));
             }
 
-            if (ImGui.BeginPopupModal(Loc.T("About Alis")))
+            if (_showAboutModal && ImGui.BeginPopupModal(Loc.T("About Alis"), ref _showAboutModal))
             {
                 ImGui.TextUnformatted(Loc.T("Alis Hub"));
-                ImGui.TextUnformatted(Loc.T("Version latest"));
+                ImGui.TextUnformatted(Loc.F("Version {0}", EngineCli.Version));
                 ImGui.TextUnformatted(Loc.T("by Pablo Perdomo Falcón"));
                 ImGui.Separator();
-                ImGui.TextUnformatted(Loc.T("Manage projects, editor installations and community resources."));
+                ImGui.TextWrapped(Loc.T("Manage projects, editor installations and community resources."));
                 ImGui.Spacing();
+                if (ImGui.Button(Loc.T("Open Website") + "##aboutWebsite"))
+                {
+                    if (HubShellLauncher.TryOpenUrl(HubContentCatalog.WebsiteUrl, out string error))
+                    {
+                        Notify(Loc.T("Opened the Alis website."));
+                    }
+                    else
+                    {
+                        Notify(error, true);
+                    }
+                }
+
+                ImGui.SameLine();
+                if (ImGui.Button(Loc.T("Documentation") + "##aboutDocs"))
+                {
+                    if (HubShellLauncher.TryOpenUrl(HubContentCatalog.RepositoryUrl + "/blob/master/docs/implementation/engine-ui-style.md",
+                            out string error))
+                    {
+                        Notify(Loc.T("Opened documentation."));
+                    }
+                    else
+                    {
+                        Notify(error, true);
+                    }
+                }
+
+                ImGui.SameLine();
                 if (ImGui.Button(Loc.T("Close") + "##aboutClose"))
                 {
+                    _showAboutModal = false;
                     ImGui.CloseCurrentPopup();
                 }
 
                 ImGui.EndPopup();
             }
 
-            if (ImGui.BeginPopupModal(Loc.T("Preferences")))
+            if (_notificationIsError && !string.IsNullOrEmpty(_notification) && _showAboutModal)
+            {
+                ImGui.TextColored(EditorTheme.Error, _notification);
+            }
+
+            if (_showPreferencesModal && ImGui.BeginPopupModal(Loc.T("Preferences"), ref _showPreferencesModal))
             {
                 ImGui.TextUnformatted(Loc.T("Preferences"));
                 ImGui.Separator();
-                ImGui.TextUnformatted(Loc.T("Hub preferences and default editor paths."));
-                ImGui.Spacing();
-                ImGui.TextUnformatted(Loc.T("Language"));
+                ImGui.TextDisabled(Loc.T("Language"));
                 LanguageInfo current = null;
                 IReadOnlyList<LanguageInfo> languages = Loc.Languages;
                 for (int i = 0; i < languages.Count; i++)
@@ -306,8 +403,35 @@ namespace Alis.App.Engine.Hub
                 }
 
                 ImGui.Spacing();
+                ImGui.Separator();
+                ImGui.TextDisabled(Loc.T("Keyboard Shortcuts"));
+                ImGui.BulletText("Ctrl/Cmd + 1..4 — " + Loc.T("Switch Hub section"));
+                ImGui.BulletText("Ctrl/Cmd + R / F5 — " + Loc.T("Refresh active section"));
+                ImGui.BulletText("Ctrl/Cmd + , — " + Loc.T("Open preferences"));
+                ImGui.BulletText("F1 — " + Loc.T("Open Learn"));
+                ImGui.Spacing();
+                ImGui.Separator();
+                ImGui.TextDisabled(Loc.F("Recent project list: {0}",
+                    ProjectsSection.Catalog.GetRecords().Count + " entries"));
+                if (ImGui.Button(Loc.T("Clear Recent Projects") + "##prefsClearRecents"))
+                {
+                    ProjectsSection.Catalog.Clear();
+                    if (ProjectsSection.Catalog.Save(out string error))
+                    {
+                        Notify(Loc.T("Recent projects cleared. Project files were kept."));
+                    }
+                    else
+                    {
+                        Notify(error, true);
+                    }
+
+                    RefreshActiveSection();
+                }
+
+                ImGui.Spacing();
                 if (ImGui.Button(Loc.T("Close") + "##prefsClose"))
                 {
+                    _showPreferencesModal = false;
                     ImGui.CloseCurrentPopup();
                 }
 
@@ -325,10 +449,28 @@ namespace Alis.App.Engine.Hub
             float contentHeight = MathF.Max(120f, screenSize.Y - menuBarHeight - 20 * scale);
             ImGui.BeginChild("Sidebar", new Vector2F(220 * scale, contentHeight), true);
 
+            ImGui.TextDisabled("ALIS HUB");
             ImGui.Separator();
             ButtonsLeftMenu(scale);
 
-            ImGui.SetCursorPosY(MathF.Max(ImGui.GetCursorPosY(), contentHeight - 120 * scale));
+            if (!string.IsNullOrEmpty(_notification))
+            {
+                ImGui.Spacing();
+                ImGui.PushStyleColor(ImGuiCol.Text, _notificationIsError ? EditorTheme.Error : EditorTheme.Success);
+                ImGui.TextWrapped(_notification);
+                ImGui.PopStyleColor();
+                if (ImGui.Button(Loc.T("Dismiss") + "##hubNotificationDismiss"))
+                {
+                    DismissNotification();
+                }
+            }
+
+            ImGui.Spacing();
+            ImGui.Separator();
+            ImGui.TextDisabled("Ctrl/Cmd+1-4 · F1 · F5");
+
+            ImGui.SetCursorPosY(MathF.Max(ImGui.GetCursorPosY(), contentHeight - 175 * scale));
+            ImGui.TextDisabled("Alis " + EngineCli.Version);
             if (ImGui.Button($"{FontAwesome5.Terminal} {Loc.T("Open Editor")}", new Vector2F(200 * scale, 40 * scale)))
             {
                 SpaceWork?.OpenEditor();
@@ -337,6 +479,11 @@ namespace Alis.App.Engine.Hub
             if (ImGui.Button($"{FontAwesome5.Cog} {Loc.T("Preferences")}", new Vector2F(200 * scale, 40 * scale)))
             {
                 _openPreferencesRequested = true;
+            }
+
+            if (ImGui.Button($"{FontAwesome5.InfoCircle} {Loc.T("About Alis")}", new Vector2F(200 * scale, 32 * scale)))
+            {
+                _openAboutRequested = true;
             }
 
             ImGui.EndChild();
@@ -352,8 +499,38 @@ namespace Alis.App.Engine.Hub
             float contentHeight = MathF.Max(120f, screenSize.Y - menuBarHeight - 20 * scale);
             ImGui.SameLine();
             ImGui.BeginChild("MainContent", new Vector2F(screenSize.X - 220 * scale, contentHeight), false);
+            RenderMainContentHeader();
             RenderMainContent(scale);
             ImGui.EndChild();
+        }
+
+        private void RenderMainContentHeader()
+        {
+            string title;
+            string description;
+            switch (selectedMenuItem)
+            {
+                case 1:
+                    title = Loc.T("Installs");
+                    description = Loc.T("Manage installed editor versions and install new releases.");
+                    break;
+                case 2:
+                    title = Loc.T("Learn");
+                    description = Loc.T("Search tutorials, documentation, videos and productivity tips.");
+                    break;
+                case 3:
+                    title = Loc.T("Community");
+                    description = Loc.T("Explore official samples, documentation, releases and support links.");
+                    break;
+                default:
+                    title = Loc.T("Projects");
+                    description = Loc.T("Create, import, clone and open your Alis projects.");
+                    break;
+            }
+
+            ImGui.TextUnformatted(title);
+            ImGui.TextDisabled(description);
+            ImGui.Separator();
         }
 
         /// <summary>

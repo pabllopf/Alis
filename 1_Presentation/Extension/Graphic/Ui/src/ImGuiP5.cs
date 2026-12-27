@@ -548,7 +548,8 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool BeginPopupModal(string name)
         {
-            byte ret = ImGuiNative.igBeginPopupModal(Encoding.UTF8.GetBytes(name), true, 0);
+            bool open = true;
+            byte ret = ImGuiNative.igBeginPopupModal(Encoding.UTF8.GetBytes(name), ref open, 0);
             return ret != 0;
         }
 
@@ -560,7 +561,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool BeginPopupModal(string name, ref bool pOpen)
         {
-            byte ret = ImGuiNative.igBeginPopupModal(Encoding.UTF8.GetBytes(name), pOpen, 0);
+            byte ret = ImGuiNative.igBeginPopupModal(Encoding.UTF8.GetBytes(name), ref pOpen, 0);
             return ret != 0;
         }
 
@@ -573,7 +574,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The bool</returns>
         public static bool BeginPopupModal(string name, ref bool pOpen, ImGuiWindowFlags flags)
         {
-            byte ret = ImGuiNative.igBeginPopupModal(Encoding.UTF8.GetBytes(name), pOpen, flags);
+            byte ret = ImGuiNative.igBeginPopupModal(Encoding.UTF8.GetBytes(name), ref pOpen, flags);
             return ret != 0;
         }
 

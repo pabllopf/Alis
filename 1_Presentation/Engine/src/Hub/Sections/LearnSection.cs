@@ -1,10 +1,3 @@
-using System.Collections.Generic;
-using Alis.App.Engine.Core;
-using Alis.App.Engine.Editor;
-using Alis.App.Engine.Hub.Entities;
-using Alis.Core.Aspect.Data.Localization;
-using Alis.Core.Graphic.Platforms;
-using Alis.Extension.Graphic.Ui;
 // --------------------------------------------------------------------------
 // 
 //                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
@@ -34,10 +27,20 @@ using Alis.Extension.Graphic.Ui;
 // 
 //  --------------------------------------------------------------------------
 
+using System;
+using System.Collections.Generic;
+using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
+using Alis.App.Engine.Hub.Entities;
+using Alis.Core.Aspect.Data.Localization;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Extension.Graphic.Ui;
+
 namespace Alis.App.Engine.Hub.Sections
 {
     /// <summary>
-    ///     The learn section class
+    ///     The learn section: searchable tutorials, documentation, videos and tips backed by the
+    ///     curated local Hub content catalog with safe external URL launching.
     /// </summary>
     /// <seealso cref="ASection" />
     public class LearnSection : ASection
@@ -55,7 +58,7 @@ namespace Alis.App.Engine.Hub.Sections
         /// <summary>
         ///     The show tutorials
         /// </summary>
-        private bool showTutorials;
+        private bool showTutorials = true;
 
         /// <summary>
         ///     The show videos
@@ -67,6 +70,12 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         private readonly UiTextBuffer _documentationSearchBuffer = new UiTextBuffer(100);
 
+        private readonly List<HubContentResource> _resources = HubContentCatalog.CreateLearningResources();
+        private string _categoryFilter = string.Empty;
+        private HubContentResource _selectedResource;
+        private string _feedback = string.Empty;
+        private bool _feedbackIsError;
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="LearnSection" /> class
         /// </summary>
@@ -74,6 +83,18 @@ namespace Alis.App.Engine.Hub.Sections
         public LearnSection(SpaceWork spaceWork) : base(spaceWork)
         {
         }
+
+        /// <summary>Gets the curated learning resources displayed by the section.</summary>
+        internal IReadOnlyList<HubContentResource> Resources => _resources;
+
+        /// <summary>Gets the selected learning resource, if any.</summary>
+        internal HubContentResource SelectedResource => _selectedResource;
+
+        /// <summary>Gets the last operation feedback message.</summary>
+        internal string Feedback => _feedback;
+
+        /// <summary>Gets whether the last feedback message is an error.</summary>
+        internal bool FeedbackIsError => _feedbackIsError;
 
         /// <summary>
         ///     Ons the init
@@ -102,47 +123,31 @@ namespace Alis.App.Engine.Hub.Sections
         public override void OnRender(float scale)
         {
             ImGui.Text(Loc.T("Learn and Explore"));
+            ImGui.TextDisabled(Loc.F("{0} curated guides, references and tips", _resources.Count));
             ImGui.Separator();
 
-            if (ImGui.Button("📚 " + Loc.T("Tutorials")))
+            if (TabButton("📚 " + Loc.T("Tutorials"), showTutorials))
             {
-                showTutorials = true;
-                showDocumentation = false;
-                showVideos = false;
-                showTips = false;
+                SelectTab(showTutorials: true);
             }
 
-            ImGui.SameLine(); // Place the next button on the same line
-
-            if (ImGui.Button("📖 " + Loc.T("Documentation")))
+            ImGui.SameLine();
+            if (TabButton("📖 " + Loc.T("Documentation"), showDocumentation))
             {
-                showTutorials = false;
-                showDocumentation = true;
-                showVideos = false;
-                showTips = false;
+                SelectTab(showDocumentation: true);
             }
 
-            ImGui.SameLine(); // Place the next button on the same line
-
-            if (ImGui.Button("🎥 " + Loc.T("Videos")))
+            ImGui.SameLine();
+            if (TabButton("🎥 " + Loc.T("Videos"), showVideos))
             {
-                showTutorials = false;
-                showDocumentation = false;
-                showVideos = true;
-                showTips = false;
+                SelectTab(showVideos: true);
             }
 
-            ImGui.SameLine(); // Place the next button on the same line
-
-            if (ImGui.Button("💡 " + Loc.T("Tips")))
+            ImGui.SameLine();
+            if (TabButton("💡 " + Loc.T("Tips"), showTips))
             {
-                showTutorials = false;
-                showDocumentation = false;
-                showVideos = false;
-                showTips = true;
+                SelectTab(showTips: true);
             }
-
-            //ImGui.PopStyleColor(3);  // Reset to default button styles
 
             ImGui.Separator();
 
@@ -150,21 +155,49 @@ namespace Alis.App.Engine.Hub.Sections
             {
                 DisplayTutorials();
             }
-
-            if (showDocumentation)
+            else if (showDocumentation)
             {
                 DisplayDocumentation();
             }
-
-            if (showVideos)
+            else if (showVideos)
             {
                 DisplayVideos();
             }
-
-            if (showTips)
+            else if (showTips)
             {
                 DisplayTips();
             }
+            else
+            {
+                SelectTab(showTutorials: true);
+            }
+        }
+
+        private static bool TabButton(string label, bool selected)
+        {
+            if (selected)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Selection);
+            }
+
+            bool clicked = ImGui.Button(label);
+            if (selected)
+            {
+                ImGui.PopStyleColor();
+            }
+
+            return clicked;
+        }
+
+        private void SelectTab(bool showTutorials = false, bool showDocumentation = false, bool showVideos = false,
+            bool showTips = false)
+        {
+            this.showTutorials = showTutorials;
+            this.showDocumentation = showDocumentation;
+            this.showVideos = showVideos;
+            this.showTips = showTips;
+            _categoryFilter = string.Empty;
+            _selectedResource = null;
         }
 
         /// <summary>
@@ -172,32 +205,15 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnDestroy()
         {
+            _documentationSearchBuffer.Dispose();
         }
-
 
         /// <summary>
         ///     Displays the tutorials
         /// </summary>
         internal void DisplayTutorials()
         {
-            ImGui.Text(Loc.T("Step-by-Step Tutorials"));
-            ImGui.Separator();
-
-            List<LearningResource> tutorials = new List<LearningResource>
-            {
-                new LearningResource("Getting Started", "Learn the basics of the platform", "tutorials/getting_started.html"),
-                new LearningResource("Advanced Features", "Dive into advanced functionality", "tutorials/advanced_features.html"),
-                new LearningResource("Customization", "Tailor the platform to your needs", "tutorials/customization.html")
-            };
-
-            foreach (LearningResource tutorial in tutorials)
-            {
-                ImGui.BulletText(Loc.F("{0}: {1}", Loc.T(tutorial.Title), Loc.T(tutorial.Description)));
-                if (ImGui.Button(Loc.T("Open") + $"##{tutorial.Title}"))
-                {
-                    PlatformLauncher.OpenUrl(tutorial.Url);
-                }
-            }
+            DisplayResources(HubContentKind.Tutorial, Loc.T("Step-by-Step Tutorials"));
         }
 
         /// <summary>
@@ -205,71 +221,234 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         private void DisplayDocumentation()
         {
-            ImGui.Text(Loc.T("Search Documentation"));
-            _documentationSearchBuffer.InputText(Loc.T("Search") + "##LearnSearch", 100);
-            string searchQuery = _documentationSearchBuffer.Text;
-
-            ImGui.NewLine();
-            ImGui.Text(Loc.T("Popular Topics:"));
-            ImGui.BulletText(Loc.T("API Reference"));
-            ImGui.BulletText(Loc.T("Configuration Guide"));
-            ImGui.BulletText(Loc.T("Deployment Guide"));
-
-            if (!string.IsNullOrEmpty(searchQuery))
-            {
-                ImGui.NewLine();
-                ImGui.Text(Loc.F("Search results for: {0}", searchQuery));
-                ImGui.BulletText(Loc.T("Result 1"));
-                ImGui.BulletText(Loc.T("Result 2"));
-                ImGui.BulletText(Loc.T("Result 3"));
-            }
+            DisplayResources(HubContentKind.Documentation, Loc.T("Documentation"));
         }
-
 
         /// <summary>
         ///     Displays the videos
         /// </summary>
         internal void DisplayVideos()
         {
-            ImGui.Text(Loc.T("Learning Videos"));
-            ImGui.Separator();
-
-            List<LearningResource> videos = new List<LearningResource>
-            {
-                new LearningResource("Introduction Video", "A quick introduction to the platform", "videos/introduction.mp4"),
-                new LearningResource("Feature Overview", "Detailed explanation of features", "videos/features.mp4"),
-                new LearningResource("Webinar Replay", "Watch a recent webinar", "videos/webinar.mp4")
-            };
-
-            foreach (LearningResource video in videos)
-            {
-                if (ImGui.Button($"▶ {Loc.T(video.Title)}"))
-                {
-                    PlatformLauncher.OpenUrl(video.Url);
-                }
-            }
+            DisplayResources(HubContentKind.Video, Loc.T("Learning Videos"));
         }
 
         /// <summary>
         ///     Displays the tips
         /// </summary>
-        private static void DisplayTips()
+        private void DisplayTips()
         {
-            List<string> tips = new List<string>
-            {
-                "Use keyboard shortcuts to speed up your workflow.",
-                "Regularly check for updates to stay up-to-date.",
-                "Explore community forums for additional support.",
-                "Customize your settings for better performance."
-            };
+            DisplayResources(HubContentKind.Tip, Loc.T("Quick Tips"));
+        }
 
-            ImGui.Text(Loc.T("Quick Tips"));
+        private void DisplayResources(HubContentKind kind, string heading)
+        {
+            ImGui.Text(heading);
+            ImGui.SameLine();
+            List<HubContentResource> allOfKind = HubContentCatalog.Search(_resources, string.Empty, kind);
+            ImGui.TextDisabled(Loc.F("{0} resource(s)", allOfKind.Count));
             ImGui.Separator();
 
-            for (int i = 0; i < tips.Count; i++)
+            float searchWidth = Math.Max(160f, ImGui.GetContentRegionAvail().X - 280f);
+            ImGui.SetNextItemWidth(searchWidth);
+            _documentationSearchBuffer.InputText(Loc.T("Search") + "##LearnSearch", 100);
+            string searchQuery = _documentationSearchBuffer.Text ?? string.Empty;
+
+            ImGui.SameLine();
+            List<string> categories = HubContentCatalog.GetCategories(allOfKind);
+            if (!string.IsNullOrEmpty(_categoryFilter) && !categories.Contains(_categoryFilter))
             {
-                ImGui.BulletText(Loc.T(tips[i]));
+                _categoryFilter = string.Empty;
             }
+
+            ImGui.SetNextItemWidth(200f);
+            string categoryLabel = string.IsNullOrEmpty(_categoryFilter)
+                ? Loc.T("All Categories")
+                : _categoryFilter;
+            if (ImGui.BeginCombo("##LearnCategoryFilter", categoryLabel))
+            {
+                if (ImGui.Selectable(Loc.T("All Categories") + "##category-all", string.IsNullOrEmpty(_categoryFilter)))
+                {
+                    _categoryFilter = string.Empty;
+                }
+
+                for (int i = 0; i < categories.Count; i++)
+                {
+                    string category = categories[i];
+                    if (ImGui.Selectable(category + "##category-" + i,
+                            string.Equals(_categoryFilter, category, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        _categoryFilter = category;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            List<HubContentResource> filtered = HubContentCatalog.Search(allOfKind, searchQuery, kind);
+            if (!string.IsNullOrEmpty(_categoryFilter))
+            {
+                for (int i = filtered.Count - 1; i >= 0; i--)
+                {
+                    if (!string.Equals(filtered[i].Category, _categoryFilter, StringComparison.OrdinalIgnoreCase))
+                    {
+                        filtered.RemoveAt(i);
+                    }
+                }
+            }
+
+            if (!string.IsNullOrEmpty(searchQuery) || !string.IsNullOrEmpty(_categoryFilter))
+            {
+                ImGui.TextDisabled(Loc.F("Showing {0} of {1} resource(s)", filtered.Count, allOfKind.Count));
+            }
+
+            if (filtered.Count == 0)
+            {
+                ImGui.Spacing();
+                ImGui.TextDisabled(Loc.T("No learning resources match the current filters."));
+            }
+            else
+            {
+                ImGui.Spacing();
+                RenderResourceTable(filtered);
+            }
+
+            if (_selectedResource != null && _selectedResource.Kind == kind)
+            {
+                RenderPreview(_selectedResource);
+            }
+
+            RenderFeedback();
+        }
+
+        private void RenderResourceTable(List<HubContentResource> resources)
+        {
+            string tableId = "LearnResourcesTable##" + resources.Count + "##" + _documentationSearchBuffer.Text;
+            if (!ImGui.BeginTable(tableId, 4,
+                    ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable))
+            {
+                return;
+            }
+
+            ImGui.TableSetupColumn(Loc.T("Title") + "##learnTitle", ImGuiTableColumnFlags.WidthStretch);
+            ImGui.TableSetupColumn(Loc.T("Category") + "##learnCategory", ImGuiTableColumnFlags.WidthFixed, 130);
+            ImGui.TableSetupColumn(Loc.T("Duration") + "##learnDuration", ImGuiTableColumnFlags.WidthFixed, 80);
+            ImGui.TableSetupColumn(Loc.T("Actions") + "##learnActions", ImGuiTableColumnFlags.WidthFixed, 170);
+            ImGui.TableHeadersRow();
+
+            for (int i = 0; i < resources.Count; i++)
+            {
+                HubContentResource resource = resources[i];
+                ImGui.TableNextRow();
+
+                ImGui.TableSetColumnIndex(0);
+                bool selected = _selectedResource != null &&
+                                string.Equals(_selectedResource.Id, resource.Id, StringComparison.OrdinalIgnoreCase);
+                if (ImGui.Selectable(resource.Title + "##learnSelect-" + resource.Id, selected,
+                        ImGuiSelectableFlags.SpanAllColumns))
+                {
+                    _selectedResource = resource;
+                }
+
+                if (ImGui.IsItemHovered())
+                {
+                    ImGui.SetTooltip(resource.Description);
+                }
+
+                ImGui.TableSetColumnIndex(1);
+                ImGui.TextColored(EditorTheme.TextSecondary, resource.Category);
+
+                ImGui.TableSetColumnIndex(2);
+                string duration = resource.DurationMinutes > 0
+                    ? Loc.F("{0} min", resource.DurationMinutes)
+                    : "—";
+                ImGui.TextColored(EditorTheme.TextSecondary, duration);
+
+                ImGui.TableSetColumnIndex(3);
+                if (ImGui.Button(Loc.T("Open") + "##learnOpen-" + resource.Id))
+                {
+                    _selectedResource = resource;
+                    OpenResource(resource);
+                }
+
+                ImGui.SameLine();
+                if (ImGui.Button(Loc.T("Details") + "##learnDetails-" + resource.Id))
+                {
+                    _selectedResource = resource;
+                }
+            }
+
+            ImGui.EndTable();
+        }
+
+        private void RenderPreview(HubContentResource resource)
+        {
+            ImGui.Spacing();
+            ImGui.Separator();
+            ImGui.TextUnformatted(resource.Title);
+            ImGui.TextDisabled(resource.Category + (resource.DurationMinutes > 0
+                ? "  ·  " + Loc.F("{0} min", resource.DurationMinutes)
+                : string.Empty));
+            ImGui.TextWrapped(resource.Description);
+            if (resource.Tags.Count > 0)
+            {
+                string tags = string.Empty;
+                for (int i = 0; i < resource.Tags.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        tags += ", ";
+                    }
+
+                    tags += resource.Tags[i];
+                }
+
+                ImGui.TextDisabled("#" + tags.Replace(", ", "  #"));
+            }
+
+            if (ImGui.Button(Loc.T("Open Resource") + "##learnPreviewOpen"))
+            {
+                OpenResource(resource);
+            }
+
+            ImGui.SameLine();
+            if (ImGui.Button(Loc.T("Close") + "##learnPreviewClose"))
+            {
+                _selectedResource = null;
+            }
+        }
+
+        /// <summary>Opens a curated resource with a safe URL check and structured feedback.</summary>
+        internal bool OpenResource(HubContentResource resource)
+        {
+            if (resource == null)
+            {
+                _feedback = Loc.T("No learning resource selected.");
+                _feedbackIsError = true;
+                return false;
+            }
+
+            if (!HubShellLauncher.TryOpenUrl(resource.Url, out string error))
+            {
+                _feedback = error;
+                _feedbackIsError = true;
+                return false;
+            }
+
+            _feedback = Loc.F("Opened {0}.", resource.Title);
+            _feedbackIsError = false;
+            return true;
+        }
+
+        private void RenderFeedback()
+        {
+            if (string.IsNullOrEmpty(_feedback))
+            {
+                return;
+            }
+
+            ImGui.PushStyleColor(ImGuiCol.Text, _feedbackIsError ? EditorTheme.Error : EditorTheme.Success);
+            ImGui.TextWrapped(_feedback);
+            ImGui.PopStyleColor();
         }
     }
 }

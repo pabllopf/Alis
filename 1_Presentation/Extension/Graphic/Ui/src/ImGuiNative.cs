@@ -263,7 +263,7 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The byte</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "igBeginPopupModal")]
-        public static extern byte igBeginPopupModal(byte[] name, bool pOpen, ImGuiWindowFlags flags);
+        public static extern byte igBeginPopupModal(byte[] name, ref bool pOpen, ImGuiWindowFlags flags);
 
         /// <summary>
         ///     Igs the begin tab bar using the specified str id
