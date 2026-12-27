@@ -250,7 +250,15 @@ namespace Alis.Core.Ecs.Components.Render
                 col = columns - 1;
             }
 
-            int visualRow = row < 0 ? 0 : row >= rows ? rows - 1 : row;
+            int visualRow = row;
+            if (visualRow < 0)
+            {
+                visualRow = 0;
+            }
+            else if (visualRow >= rows)
+            {
+                visualRow = rows - 1;
+            }
             UvOffsetX = col / (float) columns;
             UvOffsetY = (rows - 1 - visualRow) / (float) rows;
             UvScaleX = 1f / columns;
