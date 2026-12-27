@@ -86,50 +86,46 @@ namespace Alis.Core.Aspect.Logging.Outputs
             }
 
             string formatted = _formatter.Format(entry);
-            bool colorChanged = false;
-            ConsoleColor originalColor = default;
+            ConsoleColor originalColor;
+            try
+            {
+                originalColor = Console.ForegroundColor;
+                Console.ForegroundColor = GetColor(entry.Level);
+            }
+            catch (PlatformNotSupportedException)
+            {
+                // Browser and other consoles without color support still receive the log line.
+                Console.WriteLine(formatted);
+                return;
+            }
 
             try
             {
-                try
-                {
-                    originalColor = Console.ForegroundColor;
-                    Console.ForegroundColor = entry.Level switch
-                    {
-                        LogLevel.Trace => ConsoleColor.Gray,
-                        LogLevel.Debug => ConsoleColor.Cyan,
-                        LogLevel.Info => ConsoleColor.White,
-                        LogLevel.Warning => ConsoleColor.Yellow,
-                        LogLevel.Error => ConsoleColor.Red,
-                        LogLevel.Critical => ConsoleColor.Magenta,
-                        _ => ConsoleColor.White
-                    };
-                    colorChanged = true;
-                }
-                catch (PlatformNotSupportedException)
-                {
-                    // Browser and other consoles without color support still receive the log line.
-                    colorChanged = false;
-                }
-
                 Console.WriteLine(formatted);
             }
             finally
             {
-                if (colorChanged)
+                try
                 {
-                    try
-                    {
-                        Console.ForegroundColor = originalColor;
-                    }
-                    catch (PlatformNotSupportedException)
-                    {
-                        // Ignore consoles that cannot restore colors.
-                    }
+                    Console.ForegroundColor = originalColor;
+                }
+                catch (PlatformNotSupportedException)
+                {
+                    // Ignore consoles that cannot restore colors.
                 }
             }
         }
 
+        private static ConsoleColor GetColor(LogLevel level) => level switch
+        {
+            LogLevel.Trace => ConsoleColor.Gray,
+            LogLevel.Debug => ConsoleColor.Cyan,
+            LogLevel.Info => ConsoleColor.White,
+            LogLevel.Warning => ConsoleColor.Yellow,
+            LogLevel.Error => ConsoleColor.Red,
+            LogLevel.Critical => ConsoleColor.Magenta,
+            _ => ConsoleColor.White
+        };
 
         /// <summary>
         ///     No-op for console output since <see cref="Console.WriteLine"/> writes immediately.
