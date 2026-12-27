@@ -176,6 +176,8 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         ///     True when running inside a browser WebAssembly runtime.
         /// </summary>
+        private static void SetCurrent(WebAssemblyPlatform platform) => s_current = platform;
+
         private static bool IsBrowserRuntime()
         {
 #if NET5_0_OR_GREATER
@@ -191,7 +193,7 @@ namespace Alis.Core.Graphic.Platforms.Web
         [ExcludeFromCodeCoverage]
         public bool Initialize(int width, int height, string title, string iconPath)
         {
-            s_current = this;
+            SetCurrent(this);
             if (_isInitialized)
             {
                 return true;
