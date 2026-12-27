@@ -1042,22 +1042,44 @@ namespace Alis.App.Engine.Editor
 
         private void UploadNativeVideoFrame()
         {
-            if (_nativeVideoFrameRgb == null)
+            byte[] rgba = BuildVideoPreviewRgba(_nativeVideoFrameRgb, _nativeVideoFrameWidth,
+                _nativeVideoFrameHeight, out int destWidth, out int destHeight);
+            if (rgba == null)
             {
                 return;
             }
 
-            int sourceWidth = _nativeVideoFrameWidth;
-            int sourceHeight = _nativeVideoFrameHeight;
-            byte[] source = _nativeVideoFrameRgb;
-            if (source == null || source.Length < sourceWidth * sourceHeight * 3)
+            Image image = Image.FromRgba(destWidth, destHeight, rgba);
+            IntPtr texture = TextureLibrary.Upload(image);
+            if (texture == IntPtr.Zero)
             {
                 return;
+            }
+
+            TextureLibrary.DeleteTexture(VideoTexture);
+            VideoTexture = texture;
+            VideoWidth = destWidth;
+            VideoHeight = destHeight;
+        }
+
+        /// <summary>
+        ///     Scales one top-down raw RGB24 video frame into a top-down RGBA preview frame.
+        ///     Rows are copied top-to-bottom so the preview UV mapping stays upright on macOS.
+        /// </summary>
+        internal static byte[] BuildVideoPreviewRgba(byte[] source, int sourceWidth, int sourceHeight,
+            out int destWidth, out int destHeight)
+        {
+            destWidth = 0;
+            destHeight = 0;
+            if (source == null || sourceWidth <= 0 || sourceHeight <= 0 ||
+                source.Length < sourceWidth * sourceHeight * 3)
+            {
+                return null;
             }
 
             float scale = MathF.Min(1f, MathF.Min(480f / sourceWidth, 270f / sourceHeight));
-            int destWidth = Math.Max(1, (int) MathF.Round(sourceWidth * scale));
-            int destHeight = Math.Max(1, (int) MathF.Round(sourceHeight * scale));
+            destWidth = Math.Max(1, (int) MathF.Round(sourceWidth * scale));
+            destHeight = Math.Max(1, (int) MathF.Round(sourceHeight * scale));
             byte[] rgba = new byte[destWidth * destHeight * 4];
             for (int y = 0; y < destHeight; y++)
             {
@@ -1076,17 +1098,7 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
-            Image image = Image.FromRgba(destWidth, destHeight, rgba);
-            IntPtr texture = TextureLibrary.Upload(image);
-            if (texture == IntPtr.Zero)
-            {
-                return;
-            }
-
-            TextureLibrary.DeleteTexture(VideoTexture);
-            VideoTexture = texture;
-            VideoWidth = destWidth;
-            VideoHeight = destHeight;
+            return rgba;
         }
 
         private void UpdateNativeAudio()

@@ -114,6 +114,7 @@ namespace Alis.Core.Graphic
                 reader.BaseStream.Seek(18, SeekOrigin.Begin);
                 int width = reader.ReadInt32();
                 int height = reader.ReadInt32();
+                bool topDown = height < 0;
                 if (height < 0)
                 {
                     height = -height;
@@ -173,6 +174,13 @@ namespace Alis.Core.Graphic
                     throw new NotSupportedException($"Unsupported BMP compression type: {compression}");
                 }
 
+                // BMP files with a positive height store rows bottom-up; normalize every
+                // decoded BMP to the top-down row order used by PNG/JPEG and the previews.
+                if (!topDown)
+                {
+                    FlipRowsVertical(rawData, width, height);
+                }
+
                 return new Image(width, height, rawData);
             }
         }
@@ -187,6 +195,30 @@ namespace Alis.Core.Graphic
             using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read))
             {
                 return LoadFromStream(stream);
+            }
+        }
+
+        private static void FlipRowsVertical(byte[] rgba, int width, int height)
+        {
+            if (rgba == null || width <= 0 || height <= 1)
+            {
+                return;
+            }
+
+            int rowSize = width * 4;
+            if (rgba.Length < rowSize * height)
+            {
+                return;
+            }
+
+            byte[] scratch = new byte[rowSize];
+            for (int top = 0, bottom = height - 1; top < bottom; top++, bottom--)
+            {
+                int topOffset = top * rowSize;
+                int bottomOffset = bottom * rowSize;
+                Buffer.BlockCopy(rgba, topOffset, scratch, 0, rowSize);
+                Buffer.BlockCopy(rgba, bottomOffset, rgba, topOffset, rowSize);
+                Buffer.BlockCopy(scratch, 0, rgba, bottomOffset, rowSize);
             }
         }
 
@@ -252,7 +284,9 @@ namespace Alis.Core.Graphic
         {
             for (int y = 0; y < height; y++)
             {
-                int row = y; // Corrected: always load from top to bottom
+                // Rows are written in BMP storage order; LoadFromStream normalizes bottom-up
+                // files to top-down after decoding.
+                int row = y;
                 switch (bitsPerPixel)
                 {
                     case 24:

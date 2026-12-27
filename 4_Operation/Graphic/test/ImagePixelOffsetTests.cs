@@ -29,7 +29,8 @@ namespace Alis.Core.Graphic.Test
             Assert.Equal(height, image.Height);
             for (int dataY = 0; dataY < height; dataY++)
             {
-                int logicalY = height - 1 - dataY;
+                // Decoded images are normalized to top-down rows: row 0 is the image top.
+                int logicalY = dataY;
                 for (int x = 0; x < width; x++)
                 {
                     int index = (dataY * width + x) * 4;
