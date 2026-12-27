@@ -477,7 +477,7 @@ namespace Alis.Extension.Network.Client
             }
 
             using MemoryStream assembled = new MemoryStream();
-            assembled.Write(buffer, 0, result.Count);
+            await assembled.WriteAsync(buffer, 0, result.Count, cancellationToken);
             while (!result.EndOfMessage)
             {
                 result = await _serverSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
