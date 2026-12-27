@@ -169,6 +169,19 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets whether a bind pose was captured.</summary>
         public bool HasBindPose => _bindLocalPose.Count > 0;
 
+        /// <summary>Gets a copy of a captured bind-pose bone, or false when none exists.</summary>
+        public bool TryGetBindPoseBone(int boneId, out SceneBone bone)
+        {
+            if (_bindLocalPose.TryGetValue(boneId, out SceneBone bind))
+            {
+                bone = bind.Clone();
+                return true;
+            }
+
+            bone = null;
+            return false;
+        }
+
         /// <summary>Adds a bone if its id is unique and parent exists without cycles.</summary>
         public bool TryAddBone(SceneBone bone, out string error)
         {

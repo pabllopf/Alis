@@ -52,6 +52,8 @@ namespace Alis.App.Engine.Engine2D
                         return RunSimulation(args, output, error);
                     case "render":
                         return RunRender(args, output, error);
+                    case "assets":
+                        return RunAssets(args, output, error);
                     default:
                         error.WriteLine("Unknown command: " + args[0]);
                         WriteUsage(error);
@@ -81,8 +83,149 @@ namespace Alis.App.Engine.Engine2D
             output.WriteLine("publishable: true");
 #endif
             output.WriteLine("graphics: " + EngineRuntimeSettings.Graphics.Describe());
-            output.WriteLine("commands: help, version, info, validate, export, run, render");
+            output.WriteLine("commands: help, version, info, validate, export, run, render, assets");
             return 0;
+        }
+
+        private static int RunAssets(string[] args, TextWriter output, TextWriter error)
+        {
+            if (args.Length < 3)
+            {
+                error.WriteLine("usage: assets <scan|import|reimport> <projectRoot> [assetPath] [--target id] [--settings key=value;key=value]");
+                return 2;
+            }
+
+            string action = (args[1] ?? string.Empty).ToLowerInvariant();
+            string projectRoot = args[2];
+            if (Engine2DPlatform.IsBrowser())
+            {
+                error.WriteLine("assets requires a desktop project folder.");
+                return 1;
+            }
+
+            AssetImportPipeline pipeline = new AssetImportPipeline(projectRoot);
+            if (action == "scan")
+            {
+                AssetCatalog catalog = pipeline.ScanCatalog();
+                output.WriteLine("assets=" + catalog.Entries.Count + " diagnostics=" + catalog.Diagnostics.Count);
+                for (int i = 0; i < catalog.Entries.Count; i++)
+                {
+                    AssetCatalogEntry entry = catalog.Entries[i];
+                    output.WriteLine("asset " + entry.Metadata.AssetId + " " + entry.SourcePath + " importer=" +
+                                     entry.Metadata.ImporterId + " source=" + (entry.HasSource ? "ok" : "missing"));
+                }
+
+                int errors = 0;
+                for (int i = 0; i < catalog.Diagnostics.Count; i++)
+                {
+                    AssetDiagnostic diagnostic = catalog.Diagnostics[i];
+                    if (diagnostic.Severity == AssetDiagnosticSeverity.Error)
+                    {
+                        errors++;
+                    }
+
+                    output.WriteLine(diagnostic.Severity.ToString().ToLowerInvariant() + ": " +
+                                     diagnostic.Code + " " + diagnostic.Message +
+                                     (diagnostic.Path.Length > 0 ? " [" + diagnostic.Path + "]" : string.Empty));
+                }
+
+                return errors == 0 ? 0 : 1;
+            }
+
+            if (action == "import")
+            {
+                if (args.Length < 4)
+                {
+                    error.WriteLine("usage: assets import <projectRoot> <assetPath> [--target id] [--settings key=value;key=value]");
+                    return 2;
+                }
+
+                if (!TryParseOptions(args, 4, out Dictionary<string, string> options, out string optionError))
+                {
+                    error.WriteLine(optionError);
+                    return 2;
+                }
+
+                AssetImportSettings settings = new AssetImportSettings();
+                if (options.TryGetValue("settings", out string rawSettings))
+                {
+                    string[] pairs = rawSettings.Split(new[] {';'}, StringSplitOptions.RemoveEmptyEntries);
+                    for (int i = 0; i < pairs.Length; i++)
+                    {
+                        int split = pairs[i].IndexOf('=');
+                        if (split <= 0)
+                        {
+                            error.WriteLine("invalid setting: " + pairs[i]);
+                            return 2;
+                        }
+
+                        settings.SetValue(pairs[i].Substring(0, split), pairs[i].Substring(split + 1));
+                    }
+                }
+
+                string target = options.TryGetValue("target", out string targetValue) ? targetValue : "default";
+                AssetImportRecord record = pipeline.ImportFile(args[3], settings, target);
+                for (int i = 0; i < record.Diagnostics.Count; i++)
+                {
+                    output.WriteLine(record.Diagnostics[i].Severity.ToString().ToLowerInvariant() + ": " +
+                                     record.Diagnostics[i].Code + " " + record.Diagnostics[i].Message);
+                }
+
+                if (!record.Success)
+                {
+                    error.WriteLine("import failed: " + record.Error);
+                    return 1;
+                }
+
+                output.WriteLine("status=" + record.Status.ToString().ToLowerInvariant() + " assetId=" +
+                                 (record.Metadata != null ? record.Metadata.AssetId : string.Empty) +
+                                 " importKey=" + (record.Metadata != null ? record.Metadata.ImportKey : string.Empty));
+                return 0;
+            }
+
+            if (action == "reimport")
+            {
+                AssetCatalog catalog = pipeline.ScanCatalog();
+                List<AssetImportRequest> requests = new List<AssetImportRequest>();
+                for (int i = 0; i < catalog.Entries.Count; i++)
+                {
+                    AssetCatalogEntry entry = catalog.Entries[i];
+                    if (!entry.HasSource)
+                    {
+                        continue;
+                    }
+
+                    AssetImportSettings settings = new AssetImportSettings();
+                    if (!AssetImportSettings.TryDeserialize(entry.Metadata.SettingsJson, out settings, out string settingsError))
+                    {
+                        output.WriteLine("error: " + settingsError + " [" + entry.SourcePath + "]");
+                        continue;
+                    }
+
+                    requests.Add(new AssetImportRequest
+                    {
+                        SourcePath = entry.SourcePath,
+                        Settings = settings,
+                        Target = entry.Metadata.Target
+                    });
+                }
+
+                AssetBatchResult batch = pipeline.ImportBatch(requests);
+                output.WriteLine("reimported=" + batch.ImportedCount + " upToDate=" + batch.UpToDateCount +
+                                 " failed=" + batch.FailedCount);
+                for (int i = 0; i < batch.Records.Count; i++)
+                {
+                    if (!batch.Records[i].Success)
+                    {
+                        output.WriteLine("error: " + batch.Records[i].SourcePath + ": " + batch.Records[i].Error);
+                    }
+                }
+
+                return batch.FailedCount == 0 ? 0 : 1;
+            }
+
+            error.WriteLine("Unknown assets action: " + action);
+            return 2;
         }
 
         private static int RunValidate(string[] args, TextWriter output, TextWriter error)
@@ -410,6 +553,7 @@ namespace Alis.App.Engine.Engine2D
             writer.WriteLine("  export <scene.json> <out.json>");
             writer.WriteLine("  run <scene.json> --ticks N [--dt 0.016] [--save slot --save-dir dir]");
             writer.WriteLine("  render <scene.json> <out.bmp> --width W --height H [--zoom Z]");
+            writer.WriteLine("  assets <scan|import|reimport> <projectRoot> [assetPath] [--target id] [--settings key=value;key=value]");
             writer.WriteLine("  version");
         }
     }

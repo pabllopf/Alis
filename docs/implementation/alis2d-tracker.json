@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "updatedDate": "2026-12-26",
-  "commit": "792157a4c",
+  "updatedDate": "2026-12-27",
+  "commit": "56d491448",
   "policy": {
     "newModulesCreated": false,
     "deferredOrExcludedImplemented": false
@@ -573,6 +573,37 @@
       "tests": [
         "1_Presentation/Engine/test/Engine2D/SceneCompletenessExtrasTests.cs"
       ]
+    },
+    {
+      "id": "AST-02/03/04/05/08/09/10",
+      "status": "DONE",
+      "evidence": "SceneAssetPipeline.cs: typed importer registry, atomic .meta GUID/sub-asset sidecars, canonical settings/import keys with dependency hashes, cache skip/invalidation, transactional artifacts, batch isolation/cancellation, sidecar-preserving moves, catalog duplicate/orphan/cycle/relink/provenance diagnostics and CLI assets scan/import/reimport",
+      "tests": [
+        "1_Presentation/Engine/test/Engine2D/SceneAssetPipelineTests.cs"
+      ]
+    },
+    {
+      "id": "ASSET-CODECS",
+      "status": "DONE",
+      "evidence": "SceneAssetCodecs.cs: deterministic versioned JSON codecs for prefab libraries, timelines libraries, animator state machines and skeletons including bind pose; SceneDocumentCodec object JSON helpers",
+      "tests": [
+        "1_Presentation/Engine/test/Engine2D/SceneAssetCodecTests.cs"
+      ]
+    },
+    {
+      "id": "AST-01/06/07",
+      "status": "PARTIAL",
+      "evidence": "AssetsWindow explorer exists; metadata/reimport/preview UI, debounced watcher and cooperative background import workers remain pending (see docs/implementation/alis2d-plan-review.md)"
+    },
+    {
+      "id": "MAT-01..12",
+      "status": "MISSING",
+      "evidence": "No unified 2D material/lighting/post-process pipeline; global grading options and CPU particles exist only (see docs/implementation/alis2d-plan-review.md)"
+    },
+    {
+      "id": "GEO-05/TEXT-RASTER",
+      "status": "PARTIAL",
+      "evidence": "Text layout/wrap/fallback exists; glyph rasterization and atlas drawing are missing (see docs/implementation/alis2d-plan-review.md)"
     }
   ]
 }

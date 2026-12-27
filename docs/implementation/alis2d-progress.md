@@ -459,3 +459,33 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 - All new cases are statically declared xUnit theory rows or test methods (no MemberData/ClassData
   runtime generation and no placeholder assertions).
 - Full solution verification: 39 test projects, **50,454 passed**, **0 failed**, 648 skipped.
+
+
+## Plan review: asset import pipeline and standalone asset codecs (27/12/2026)
+
+Review of the full 419-ID master plan against the current repository is recorded in
+`docs/implementation/alis2d-plan-review.md`. The increment closes the previously missing
+asset metadata/import chain and standalone asset serialization debt.
+
+- **Asset pipeline (`SceneAssetPipeline.cs`):** explicit `IAssetImporter` registry with
+  texture (PNG/BMP/JPEG + sprite slicing), UTF-8 data and WAV/OGG audio importers plus custom
+  C# importers; atomic `.meta` sidecars with persistent GUIDs and deterministic sub-asset
+  GUIDs; canonical settings JSON; SHA-256 source/dependency hashes and deterministic import
+  keys (`source + settings + importer id/version + dependency hashes + target`); cache hits
+  skip importer execution and invalidate on source/settings/version/target/dependency/artifact
+  changes; transactional derived artifact commits with rollback, batch isolation and
+  cancellation, path/size bounds, sidecar-preserving moves; catalog scanning for duplicate
+  GUID/content, orphan metadata, unimported sources, dependency cycles, relink suggestions,
+  label/collection/provenance filters and deterministic inventory JSON.
+- **CLI (`EngineCli.cs`):** `assets scan <projectRoot>`, `assets import <projectRoot>
+  <assetPath> [--target id] [--settings key=value;key=value]` and `assets reimport
+  <projectRoot>`.
+- **Standalone asset codecs (`SceneAssetCodecs.cs`):** deterministic versioned JSON codecs
+  for prefabs + prefab libraries, animation timelines + libraries, animator state machines
+  (parameters/states/transitions/conditions with validation) and skeletons (hierarchy
+  reconstruction, bind pose and slots). `SceneDocumentCodec` exposes object-level JSON
+  helpers used by the prefab codec.
+- **Tests:** `SceneAssetPipelineTests` (7) and `SceneAssetCodecTests` (5) cover cache keys,
+  invalidation, transactional failure preservation, batch/corrupt/oversized/traversal cases,
+  duplicate/orphan/cycle diagnostics, relinking, moves, schema rejection and complex object
+  roundtrips.

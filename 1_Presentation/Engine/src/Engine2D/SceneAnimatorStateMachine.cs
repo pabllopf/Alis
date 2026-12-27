@@ -352,6 +352,20 @@ namespace Alis.App.Engine.Engine2D
         public bool TryGetParameter(string name, out SceneAnimatorParameter parameter) =>
             _parameters.TryGetValue(name ?? string.Empty, out parameter);
 
+        /// <summary>Returns typed parameter definitions in deterministic name order.</summary>
+        public List<SceneAnimatorParameter> GetParameters()
+        {
+            List<string> names = new List<string>(_parameters.Keys);
+            names.Sort(StringComparer.Ordinal);
+            List<SceneAnimatorParameter> result = new List<SceneAnimatorParameter>(names.Count);
+            for (int i = 0; i < names.Count; i++)
+            {
+                result.Add(_parameters[names[i]].Clone());
+            }
+
+            return result;
+        }
+
         /// <summary>Initializes to the default state (or first state), resetting runtime time.</summary>
         public bool Initialize(out string error)
         {

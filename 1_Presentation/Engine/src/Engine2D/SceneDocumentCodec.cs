@@ -116,6 +116,44 @@ namespace Alis.App.Engine.Engine2D
         }
 
         /// <summary>
+        ///     Serializes one scene object to JSON using the canonical scene object schema.
+        /// </summary>
+        public static string SerializeObjectJson(SceneObject sceneObject)
+        {
+            if (sceneObject == null)
+            {
+                throw new ArgumentNullException(nameof(sceneObject));
+            }
+
+            StringBuilder builder = new StringBuilder(512);
+            SerializeObject(builder, sceneObject);
+            return builder.ToString();
+        }
+
+        /// <summary>
+        ///     Deserializes one scene object from the canonical scene object schema.
+        /// </summary>
+        public static bool TryDeserializeObjectJson(string json, out SceneObject sceneObject)
+        {
+            sceneObject = null;
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return false;
+            }
+
+            try
+            {
+                sceneObject = DeserializeObject(json);
+                return sceneObject != null;
+            }
+            catch
+            {
+                sceneObject = null;
+                return false;
+            }
+        }
+
+        /// <summary>
         ///     Deserializes a scene document from JSON.
         /// </summary>
         public static bool TryDeserialize(string json, out SceneDocument scene)

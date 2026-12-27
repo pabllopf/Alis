@@ -39,7 +39,8 @@ namespace Alis.App.Engine.Test
                          "SceneDocument.cs", "SceneRuntime.cs", "SceneInputActions.cs", "SceneSaveSystem.cs",
                          "ScenePrefabs.cs", "SceneTilemaps.cs", "SceneAnimationTimeline.cs", "SceneNavigation.cs",
                          "SceneVfx.cs", "SceneVectorGeometry.cs", "SceneUi.cs", "SceneSkeleton.cs",
-                         "SceneValidation.cs", "EngineCli.cs", "SoftwareSceneRenderer.cs"
+                         "SceneValidation.cs", "EngineCli.cs", "SoftwareSceneRenderer.cs",
+                         "SceneAssetPipeline.cs", "SceneAssetCodecs.cs"
                      })
             {
                 Assert.True(File.Exists(Path.Combine(engine2D, moved)), "Missing Engine2D module file: " + moved);
@@ -78,6 +79,8 @@ namespace Alis.App.Engine.Test
             Assert.Contains("VFX-01/02/05/10", ids);
             Assert.Contains("UIX-01..07/09", ids);
             Assert.Contains("RIG-04/05/06", ids);
+            Assert.Contains("AST-02/03/04/05/08/09/10", ids);
+            Assert.Contains("ASSET-CODECS", ids);
 
             // Deferred/excluded features must not be reported as done.
             foreach (JsonElement item in rootElement.GetProperty("items").EnumerateArray())

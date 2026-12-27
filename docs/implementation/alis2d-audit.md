@@ -79,3 +79,17 @@ Goal: map the modular C# master plan onto the actual code, without assuming prop
 
 ## 5. Decisions requiring owner approval before creating new modules
 Any extraction into new assemblies (`Alis.Graphics2D`, `Alis.Modules.*`, `Alis.Tools.*`, `Alis.Editor.*` as separate projects) requires an explicit question. In the meantime, features are implemented in `Alis.App.Engine`/existing libraries so as not to break the solution or multiply assemblies.
+
+## Plan review update — 27/12/2026
+
+- Assets/catalog/import is no longer metadata-free: `SceneAssetPipeline.cs` adds persistent
+  `.meta` GUIDs, deterministic sub-assets, importer registry, canonical settings, dependency
+  hashes/import keys, cache skip/invalidation, transactional derived commits, moves/catalog
+  diagnostics and CLI `assets` commands. Editor metadata/reimport UI and background watcher
+  remain partial (`AST-01/06/07`).
+- New `SceneAssetCodecs.cs` adds standalone deterministic codecs for prefab libraries,
+  timelines, animator state machines and skeletons, closing the earlier serialization debt.
+- Remaining largest gaps identified: unified 2D materials/lighting/post-processing
+  (`MAT-01..12`), glyph rasterization/atlas text rendering, editor integration of new models,
+  advanced audio/VFX/rigging and real multi-RID/TFM compatibility certification.
+- Full gap review: `docs/implementation/alis2d-plan-review.md`.
