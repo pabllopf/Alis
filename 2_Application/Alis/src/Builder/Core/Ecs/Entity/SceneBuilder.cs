@@ -101,10 +101,14 @@ namespace Alis.Builder.Core.Ecs.Entity
         }
 
         /// <summary>
-        ///     Names the value
+        ///     Sets the logical scene name used for scene lookup and transitions.
         /// </summary>
-        /// <param name="value">The value</param>
+        /// <param name="value">The scene name.</param>
         /// <returns>The scene builder</returns>
-        public SceneBuilder Name(string value) => this;
+        public SceneBuilder Name(string value)
+        {
+            Scene.Name = value ?? string.Empty;
+            return this;
+        }
     }
 }

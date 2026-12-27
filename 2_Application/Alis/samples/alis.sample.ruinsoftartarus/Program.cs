@@ -28,13 +28,12 @@
 //  --------------------------------------------------------------------------
 
 using Alis.Core.Ecs;
-using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems;
 
 namespace Alis.Sample.RuinsOfTartarus
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point for the playable Ruins of Tartarus sample.
     /// </summary>
     public static class Program
     {
@@ -50,69 +49,24 @@ namespace Alis.Sample.RuinsOfTartarus
                     .General(general => general
                         .Name("Ruins of Tartarus")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Ruins of Tartarus game.")
-                        .Debug(false)
+                        .Description("Arena wave shooter set in the ruins of Tartarus")
                         .License("GNU General Public License v3.0")
-                        .Icon("app.ico")
-                        .Build()
-                    )
+                        .Icon("Sprites/Icons/Players/Default-Icon-Player.bmp"))
                     .Audio(audio => audio
-                        .Volume(100)
-                    )
+                        .Volume(45))
                     .Graphic(graphic => graphic
-                        .Resolution(1024, 768)
-                    )
+                        .Resolution(1280, 720))
                     .Physic(physic => physic
-                        .Gravity(0.0f, -9.8f)
-                        .Debug(true)
-                    )
+                        .Debug(false)
+                        .Gravity(0f, 0f))
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Name("Dungeon Entrance")
-                        .Add<GameObject>(camera => camera
-                            .Name("Main Camera")
-                            .Transform(trasform => trasform
-                                .Position(0, 0)
-                                .Rotation(0)
-                                .Scale(1.0f, 1.0f)
-                            )
-                            .WithComponent<Camera>(cam => cam
-                                .Resolution(1024, 768)
-                            )
-                        )
-                        .Add<GameObject>(background => background
-                            .Name("Background")
-                            .Tag("Environment")
-                            .Transform(trasform => trasform
-                                .Position(0, 0)
-                                .Rotation(0)
-                                .Scale(1.0f, 1.0f)
-                            )
-                            .WithComponent<Sprite>(sprite => sprite
-                                .Depth(-3)
-                                .SetTexture("Frame001.bmp")
-                                .Build()
-                            )
-                            .WithComponent<Animator>(animator => animator
-                                .AddAnimation(animation => animation
-                                    .Name("Run")
-                                    .Order(0)
-                                    .Speed(0.04f)
-                                    .AddFrame(frame => frame
-                                        .File("Frame001.bmp")
-                                        .Build())
-                                    .AddFrame(frame => frame
-                                        .File("Frame002.bmp")
-                                        .Build())
-                                    .AddFrame(frame => frame
-                                        .File("Frame001.bmp")
-                                        .Build())
-                                    .AddFrame(frame => frame
-                                        .File("Frame002.bmp")
-                                        .Build())
-                                    .Build())
-                                .Build())
+                        .Name("Ruins of Tartarus")
+                        .Add<GameObject>(director => director
+                            .Name("Ruins Director")
+                            .Tag("Director")
+                            .WithComponent(new RuinsDirector())
                         )
                     )
                 )

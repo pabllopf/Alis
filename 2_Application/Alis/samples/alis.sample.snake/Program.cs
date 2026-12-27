@@ -27,12 +27,13 @@
 // 
 //  --------------------------------------------------------------------------
 
+using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
 namespace Alis.Sample.Snake
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point for the playable Snake sample.
     /// </summary>
     public static class Program
     {
@@ -44,6 +45,31 @@ namespace Alis.Sample.Snake
         {
             VideoGame
                 .Create()
+                .Settings(setting => setting
+                    .General(general => general
+                        .Name("Snake")
+                        .Author("Pablo Perdomo Falcón")
+                        .Description("Classic Snake with menus, score and pause")
+                        .License("GNU General Public License v3.0")
+                        .Icon("app.ico"))
+                    .Audio(audio => audio
+                        .Volume(55))
+                    .Graphic(graphic => graphic
+                        .Resolution(1280, 720))
+                    .Physic(physic => physic
+                        .Debug(false)
+                        .Gravity(0.0f, 0.0f))
+                )
+                .World(sceneManager => sceneManager
+                    .Add<Scene>(gameScene => gameScene
+                        .Name("Snake")
+                        .Add<GameObject>(director => director
+                            .Name("Snake Director")
+                            .Tag("Director")
+                            .WithComponent(new SnakeDirector())
+                        )
+                    )
+                )
                 .Run();
         }
     }

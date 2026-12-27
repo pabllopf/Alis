@@ -46,8 +46,15 @@
 
     </PropertyGroup>
 
-    <ItemGroup>
+        <ItemGroup>
+        <Compile Remove="test/**/*.cs"/>
+        <None Remove="test/**/*"/>
+        <EmbeddedResource Remove="test/**/*"/>
+    </ItemGroup>
+
+<ItemGroup>
         <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"/>
+        <InternalsVisibleTo Include="Alis.Sample.Egg.Test"/>
     </ItemGroup>
 
     <ItemGroup>

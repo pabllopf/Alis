@@ -520,21 +520,41 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="command">Image command.</param>
         private static void AppendImage(UiImage command)
         {
-            float x0 = command.X;
-            float y0 = command.Y;
-            float x1 = command.X + command.Width;
-            float y1 = command.Y + command.Height;
+            float textureWidth = command.Image != null && command.Image.Width > 0 ? command.Image.Width : 1f;
+            float textureHeight = command.Image != null && command.Image.Height > 0 ? command.Image.Height : 1f;
+            float u0 = command.SourceX / textureWidth;
+            float u1 = (command.SourceX + command.SourceWidth) / textureWidth;
+            float vTop = 1f - command.SourceY / textureHeight;
+            float vBottom = 1f - (command.SourceY + command.SourceHeight) / textureHeight;
+
+            float halfWidth = command.Width * 0.5f;
+            float halfHeight = command.Height * 0.5f;
+            float centerX = command.X + halfWidth;
+            float centerY = command.Y + halfHeight;
+            float radians = command.RotationDegrees * (float) Math.PI / 180f;
+            float cos = CustomMathF.Cos(radians);
+            float sin = CustomMathF.Sin(radians);
+
+            float x0 = centerX + (-halfWidth * cos) - (-halfHeight * sin);
+            float y0 = centerY + (-halfWidth * sin) + (-halfHeight * cos);
+            float x1 = centerX + (halfWidth * cos) - (-halfHeight * sin);
+            float y1 = centerY + (halfWidth * sin) + (-halfHeight * cos);
+            float x2 = centerX + (halfWidth * cos) - (halfHeight * sin);
+            float y2 = centerY + (halfWidth * sin) + (halfHeight * cos);
+            float x3 = centerX + (-halfWidth * cos) - (halfHeight * sin);
+            float y3 = centerY + (-halfWidth * sin) + (halfHeight * cos);
+
             float r = command.Tint.R / 255f;
             float g = command.Tint.G / 255f;
             float b = command.Tint.B / 255f;
             float a = command.Tint.A / 255f;
             EnsureImageCapacity(TextFloatsPerVertex * 6);
-            AddImageVertex(x0, y0, r, g, b, a, 0f, 1f);
-            AddImageVertex(x1, y0, r, g, b, a, 1f, 1f);
-            AddImageVertex(x1, y1, r, g, b, a, 1f, 0f);
-            AddImageVertex(x0, y0, r, g, b, a, 0f, 1f);
-            AddImageVertex(x1, y1, r, g, b, a, 1f, 0f);
-            AddImageVertex(x0, y1, r, g, b, a, 0f, 0f);
+            AddImageVertex(x0, y0, r, g, b, a, u0, vTop);
+            AddImageVertex(x1, y1, r, g, b, a, u1, vTop);
+            AddImageVertex(x2, y2, r, g, b, a, u1, vBottom);
+            AddImageVertex(x0, y0, r, g, b, a, u0, vTop);
+            AddImageVertex(x2, y2, r, g, b, a, u1, vBottom);
+            AddImageVertex(x3, y3, r, g, b, a, u0, vBottom);
         }
 
         /// <summary>Ensures the image staging buffer can hold the requested number of extra floats.</summary>

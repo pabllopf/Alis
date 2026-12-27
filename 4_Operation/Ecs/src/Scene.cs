@@ -284,6 +284,12 @@ namespace Alis.Core.Ecs
         public int EntityCount => NextEntityId - RecycledEntityIds.Count;
 
         /// <summary>
+        ///     Gets or sets the logical name used to find and load the scene.
+        ///     Scene names are matched case-insensitively by <see cref="Systems.Manager.Scene.SceneManager" />.
+        /// </summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>
         ///     Gets the value of the allow structual changes
         /// </summary>
         public bool AllowStructualChanges => _allowStructuralChanges == -1;

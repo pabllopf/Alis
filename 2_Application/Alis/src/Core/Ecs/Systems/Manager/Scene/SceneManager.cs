@@ -425,15 +425,68 @@ namespace Alis.Core.Ecs.Systems.Manager.Scene
 
 
         /// <summary>
-        ///     Loads the scene using the specified game scene
+        ///     Loads a scene by numeric index or logical scene name. Numeric strings keep the
+        ///     historical index behavior; otherwise the loaded scene list is searched
+        ///     case-insensitively by <see cref="Ecs.Scene.Name" />.
         /// </summary>
-        /// <param name="gameScene">The game scene</param>
+        /// <param name="gameScene">The scene index or logical scene name.</param>
         public void LoadScene(string gameScene)
         {
+            if (string.IsNullOrWhiteSpace(gameScene))
+            {
+                return;
+            }
+
             if (int.TryParse(gameScene, out int id))
             {
-                LoadScene(id);
+                if (id >= 0 && id < LoadedScenes.Count)
+                {
+                    LoadScene(id);
+                }
+
+                return;
             }
+
+            int sceneIndex = FindSceneIndex(gameScene);
+            if (sceneIndex >= 0)
+            {
+                LoadScene(sceneIndex);
+            }
+        }
+
+        /// <summary>
+        ///     Finds a loaded scene by logical name using case-insensitive comparison.
+        /// </summary>
+        /// <param name="sceneName">The logical scene name.</param>
+        /// <returns>The loaded scene, or null when no matching scene exists.</returns>
+        public Ecs.Scene FindScene(string sceneName)
+        {
+            int index = FindSceneIndex(sceneName);
+            return index >= 0 ? LoadedScenes[index] : null;
+        }
+
+        /// <summary>
+        ///     Finds the index of a loaded scene by logical name.
+        /// </summary>
+        /// <param name="sceneName">The logical scene name.</param>
+        /// <returns>The zero-based scene index, or -1 when missing.</returns>
+        private int FindSceneIndex(string sceneName)
+        {
+            if (string.IsNullOrWhiteSpace(sceneName))
+            {
+                return -1;
+            }
+
+            for (int i = 0; i < LoadedScenes.Count; i++)
+            {
+                Ecs.Scene scene = LoadedScenes[i];
+                if (scene != null && string.Equals(scene.Name, sceneName, StringComparison.OrdinalIgnoreCase))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>

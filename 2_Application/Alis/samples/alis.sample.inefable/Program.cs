@@ -28,13 +28,12 @@
 //  --------------------------------------------------------------------------
 
 using Alis.Core.Ecs;
-using Alis.Core.Ecs.Components.Render;
 using Alis.Core.Ecs.Systems;
 
 namespace Alis.Sample.Inefable
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point for the playable Inefable dungeon sample.
     /// </summary>
     public static class Program
     {
@@ -50,50 +49,24 @@ namespace Alis.Sample.Inefable
                     .General(general => general
                         .Name("Inefable")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Roguelike 2D multiplayer with RPG and arcade components")
-                        .Debug(false)
+                        .Description("Top-down dungeon wave shooter with assets, audio and menus")
                         .License("GNU General Public License v3.0")
-                        .Icon("app.ico")
-                        .Build()
-                    )
+                        .Icon("Icon/app.bmp"))
                     .Audio(audio => audio
-                        .Volume(100)
-                    )
+                        .Volume(45))
                     .Graphic(graphic => graphic
-                        .Resolution(1024, 768)
-                    )
+                        .Resolution(1280, 720))
                     .Physic(physic => physic
-                        .Gravity(0.0f, -9.8f)
-                        .Debug(true)
-                    )
+                        .Debug(false)
+                        .Gravity(0f, 0f))
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Name("Dungeon Entrance")
-                        .Add<GameObject>(camera => camera
-                            .Name("Main Camera")
-                            .Transform(trasform => trasform
-                                .Position(0, 0)
-                                .Rotation(0)
-                                .Scale(1.0f, 1.0f)
-                            )
-                            .WithComponent<Camera>(cam => cam
-                                .Resolution(1024, 768)
-                            )
-                        )
-                        .Add<GameObject>(background => background
-                            .Name("Background")
-                            .Tag("Environment")
-                            .Transform(trasform => trasform
-                                .Position(0, 0)
-                                .Rotation(0)
-                                .Scale(1.0f, 1.0f)
-                            )
-                            .WithComponent<Sprite>(sprite => sprite
-                                .Depth(-3)
-                                .SetTexture("Draw001.bmp")
-                                .Build()
-                            )
+                        .Name("Inefable")
+                        .Add<GameObject>(director => director
+                            .Name("Inefable Director")
+                            .Tag("Director")
+                            .WithComponent(new InefableDirector())
                         )
                     )
                 )

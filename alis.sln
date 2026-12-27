@@ -79,6 +79,23 @@
         <Project Path="2_Application/Alis/samples/alis.sample.inefable/desktop/Alis.Sample.Inefable.Desktop.csproj" />
     </Folder>
 
+
+    <Folder Name="/2_Application/Alis/samples/tests/">
+        <Project Path="2_Application/Alis/samples/alis.sample.asteroid/test/Alis.Sample.Asteroid.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.dino/test/Alis.Sample.Dino.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.egg/test/Alis.Sample.Egg.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.empty/test/Alis.Sample.Empty.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.flappy.bird/test/Alis.Sample.Flappy.Bird.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.inefable/test/Alis.Sample.Inefable.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.king.platform/test/Alis.Sample.King.Platform.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.pong/test/Alis.Sample.Pong.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.rogue/test/Alis.Sample.Rogue.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.ruinsoftartarus/test/Alis.Sample.RuinsOfTartarus.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.snake/test/Alis.Sample.Snake.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.space.simulator/test/Alis.Sample.Space.Simulator.Test.csproj" />
+        <Project Path="2_Application/Alis/samples/alis.sample.splitcamera/test/Alis.Sample.SplitCamera.Test.csproj" />
+    </Folder>
+
     <!-- ===================== -->
     <!-- 3 STRUCTURATION       -->
     <!-- ===================== -->

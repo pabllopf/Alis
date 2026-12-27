@@ -33,7 +33,7 @@ using Alis.Core.Ecs.Systems;
 namespace Alis.Sample.SplitCamera
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point for the playable Split Camera sample.
     /// </summary>
     public static class Program
     {
@@ -47,26 +47,26 @@ namespace Alis.Sample.SplitCamera
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
-                        .Name("T-Rex Dino Game")
+                        .Name("Split Camera")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("T-Rex Dino Game")
+                        .Description("Local two-player split-screen star duel with menus")
                         .License("GNU General Public License v3.0")
-                        .Icon("app.bmp")
-                    )
+                        .Icon("icon/app.bmp"))
                     .Audio(audio => audio
-                        .Volume(50)
-                    )
+                        .Volume(45))
                     .Graphic(graphic => graphic
-                        .Resolution(800, 600)
-                    )
+                        .Resolution(1280, 720))
                     .Physic(physic => physic
-                        .Gravity(0.0f, -9.8f)
-                    )
+                        .Debug(false)
+                        .Gravity(0f, 0f))
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Add<GameObject>(soundTrack => soundTrack
-                            .Name("Sound Track")
+                        .Name("Split Camera")
+                        .Add<GameObject>(director => director
+                            .Name("Split Camera Director")
+                            .Tag("Director")
+                            .WithComponent(new SplitCameraDirector())
                         )
                     )
                 )

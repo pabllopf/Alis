@@ -188,6 +188,25 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="tint">Multiplicative tint color.</param>
         /// <param name="background">True to render before solid geometry.</param>
         public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background)
+            : this(image, x, y, width, height, tint, background, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, 0f)
+        {
+        }
+
+        /// <summary>Initializes an image command with an atlas source rectangle and rotation.</summary>
+        /// <param name="image">Image pixels to draw.</param>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Width in pixels.</param>
+        /// <param name="height">Height in pixels.</param>
+        /// <param name="tint">Multiplicative tint color.</param>
+        /// <param name="background">True to render before solid geometry.</param>
+        /// <param name="sourceX">Source rectangle left coordinate in image pixels.</param>
+        /// <param name="sourceY">Source rectangle top coordinate in image pixels.</param>
+        /// <param name="sourceWidth">Source rectangle width in image pixels.</param>
+        /// <param name="sourceHeight">Source rectangle height in image pixels.</param>
+        /// <param name="rotationDegrees">Clockwise rotation around the destination center in degrees.</param>
+        public UiImage(GameImage image, float x, float y, float width, float height, Color tint, bool background,
+            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees = 0f)
         {
             Image = image;
             X = x;
@@ -196,6 +215,11 @@ namespace Alis.Core.Graphic.Ui
             Height = height;
             Tint = tint;
             Background = background;
+            SourceX = sourceX;
+            SourceY = sourceY;
+            SourceWidth = sourceWidth;
+            SourceHeight = sourceHeight;
+            RotationDegrees = rotationDegrees;
         }
 
         /// <summary>Gets the image to draw.</summary>
@@ -218,6 +242,21 @@ namespace Alis.Core.Graphic.Ui
 
         /// <summary>Gets whether the image renders before solid geometry.</summary>
         public bool Background { get; }
+
+        /// <summary>Gets the source rectangle left coordinate in image pixels.</summary>
+        public float SourceX { get; }
+
+        /// <summary>Gets the source rectangle top coordinate in image pixels.</summary>
+        public float SourceY { get; }
+
+        /// <summary>Gets the source rectangle width in image pixels.</summary>
+        public float SourceWidth { get; }
+
+        /// <summary>Gets the source rectangle height in image pixels.</summary>
+        public float SourceHeight { get; }
+
+        /// <summary>Gets the clockwise rotation around the destination center in degrees.</summary>
+        public float RotationDegrees { get; }
     }
 
     /// <summary>
@@ -349,7 +388,7 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="tint">Optional multiplicative tint; white when omitted.</param>
         public void BackgroundImage(GameImage image, float x, float y, float width, float height, Color? tint = null)
         {
-            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), true);
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), true, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, 0f);
         }
 
         /// <summary>Queues an image drawn after lines and before text (portraits, icons, illustrations).</summary>
@@ -359,19 +398,72 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="width">Width in pixels.</param>
         /// <param name="height">Height in pixels.</param>
         /// <param name="tint">Optional multiplicative tint; white when omitted.</param>
-        public void Image(GameImage image, float x, float y, float width, float height, Color? tint = null)
+        /// <param name="rotationDegrees">Clockwise rotation around the destination center in degrees.</param>
+        public void Image(GameImage image, float x, float y, float width, float height, Color? tint = null, float rotationDegrees = 0f)
         {
-            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false);
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false, 0f, 0f, image != null ? image.Width : 0f, image != null ? image.Height : 0f, rotationDegrees);
         }
 
-        private void QueueImage(GameImage image, float x, float y, float width, float height, Color tint, bool background)
+        /// <summary>Queues a source-rectangle image command drawn after lines and before text.</summary>
+        /// <param name="image">Atlas or sprite-sheet image.</param>
+        /// <param name="x">Left coordinate in pixels.</param>
+        /// <param name="y">Top coordinate in pixels.</param>
+        /// <param name="width">Destination width in pixels.</param>
+        /// <param name="height">Destination height in pixels.</param>
+        /// <param name="sourceX">Source rectangle left coordinate in image pixels.</param>
+        /// <param name="sourceY">Source rectangle top coordinate in image pixels.</param>
+        /// <param name="sourceWidth">Source rectangle width in image pixels.</param>
+        /// <param name="sourceHeight">Source rectangle height in image pixels.</param>
+        /// <param name="tint">Optional multiplicative tint; white when omitted.</param>
+        /// <param name="rotationDegrees">Clockwise rotation around the destination center in degrees.</param>
+        public void ImageRegion(GameImage image, float x, float y, float width, float height,
+            float sourceX, float sourceY, float sourceWidth, float sourceHeight, Color? tint = null, float rotationDegrees = 0f)
+        {
+            QueueImage(image, x, y, width, height, tint ?? new Color(255, 255, 255, 255), false,
+                sourceX, sourceY, sourceWidth, sourceHeight, rotationDegrees);
+        }
+
+        private void QueueImage(GameImage image, float x, float y, float width, float height, Color tint, bool background,
+            float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees)
         {
             if (image == null || width <= 0f || height <= 0f || tint.A == 0 || image.Data == null || image.Width <= 0 || image.Height <= 0)
             {
                 return;
             }
 
-            _images.Add(new UiImage(image, x, y, width, height, tint, background));
+            float safeSourceX = sourceX;
+            float safeSourceY = sourceY;
+            float safeSourceWidth = sourceWidth <= 0f ? image.Width : sourceWidth;
+            float safeSourceHeight = sourceHeight <= 0f ? image.Height : sourceHeight;
+            if (safeSourceX < 0f)
+            {
+                safeSourceWidth += safeSourceX;
+                safeSourceX = 0f;
+            }
+
+            if (safeSourceY < 0f)
+            {
+                safeSourceHeight += safeSourceY;
+                safeSourceY = 0f;
+            }
+
+            if (safeSourceX >= image.Width || safeSourceY >= image.Height || safeSourceWidth <= 0f || safeSourceHeight <= 0f)
+            {
+                return;
+            }
+
+            if (safeSourceX + safeSourceWidth > image.Width)
+            {
+                safeSourceWidth = image.Width - safeSourceX;
+            }
+
+            if (safeSourceY + safeSourceHeight > image.Height)
+            {
+                safeSourceHeight = image.Height - safeSourceY;
+            }
+
+            _images.Add(new UiImage(image, x, y, width, height, tint, background,
+                safeSourceX, safeSourceY, safeSourceWidth, safeSourceHeight, rotationDegrees));
         }
 
         /// <summary>

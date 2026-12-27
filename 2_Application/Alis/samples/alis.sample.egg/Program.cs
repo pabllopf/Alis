@@ -33,7 +33,7 @@ using Alis.Core.Ecs.Systems;
 namespace Alis.Sample.Egg
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point for the playable Egg catcher sample.
     /// </summary>
     public static class Program
     {
@@ -49,24 +49,24 @@ namespace Alis.Sample.Egg
                     .General(general => general
                         .Name("The Egg")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("T-Rex Dino Game")
+                        .Description("Catch eggs and golden yolks with the frying pan")
                         .License("GNU General Public License v3.0")
-                        .Icon("app.ico")
-                    )
+                        .Icon("app.ico"))
                     .Audio(audio => audio
-                        .Volume(50)
-                    )
+                        .Volume(50))
                     .Graphic(graphic => graphic
-                        .Resolution(800, 600)
-                    )
+                        .Resolution(1280, 720))
                     .Physic(physic => physic
-                        .Gravity(0.0f, -9.8f)
-                    )
+                        .Debug(false)
+                        .Gravity(0f, 0f))
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Add<GameObject>(soundTrack => soundTrack
-                            .Name("Sound Track")
+                        .Name("The Egg")
+                        .Add<GameObject>(director => director
+                            .Name("Egg Director")
+                            .Tag("Director")
+                            .WithComponent(new EggDirector())
                         )
                     )
                 )

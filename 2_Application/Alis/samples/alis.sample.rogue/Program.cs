@@ -33,7 +33,7 @@ using Alis.Core.Ecs.Systems;
 namespace Alis.Sample.Rogue
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point for the playable Rogue dungeon sample.
     /// </summary>
     public static class Program
     {
@@ -47,26 +47,26 @@ namespace Alis.Sample.Rogue
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
-                        .Name("T-Rex Dino Game")
+                        .Name("Rogue")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("T-Rex Dino Game")
+                        .Description("Top-down dungeon crawler with treasure, enemies, attacks and floors")
                         .License("GNU General Public License v3.0")
-                        .Icon("app.bmp")
-                    )
+                        .Icon("app.bmp"))
                     .Audio(audio => audio
-                        .Volume(50)
-                    )
+                        .Volume(50))
                     .Graphic(graphic => graphic
-                        .Resolution(800, 600)
-                    )
+                        .Resolution(1280, 720))
                     .Physic(physic => physic
-                        .Gravity(0.0f, -9.8f)
-                    )
+                        .Debug(false)
+                        .Gravity(0f, 0f))
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Add<GameObject>(soundTrack => soundTrack
-                            .Name("Sound Track")
+                        .Name("Rogue")
+                        .Add<GameObject>(director => director
+                            .Name("Rogue Director")
+                            .Tag("Director")
+                            .WithComponent(new RogueDirector())
                         )
                     )
                 )

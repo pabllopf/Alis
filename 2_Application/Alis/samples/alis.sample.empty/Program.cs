@@ -27,12 +27,13 @@
 // 
 //  --------------------------------------------------------------------------
 
+using Alis.Core.Ecs;
 using Alis.Core.Ecs.Systems;
 
 namespace Alis.Sample.Empty
 {
     /// <summary>
-    ///     The program class
+    ///     Entry point for the playable starter arcade sample.
     /// </summary>
     public static class Program
     {
@@ -42,7 +43,34 @@ namespace Alis.Sample.Empty
         /// <param name="args">The args</param>
         public static void Main(string[] args)
         {
-            VideoGame.Create().Run();
+            VideoGame
+                .Create()
+                .Settings(setting => setting
+                    .General(general => general
+                        .Name("Alis Starter")
+                        .Author("Pablo Perdomo Falcón")
+                        .Description("Minimal playable dodge-and-collect starter sample")
+                        .License("GNU General Public License v3.0")
+                        .Icon("app.ico"))
+                    .Audio(audio => audio
+                        .Volume(50))
+                    .Graphic(graphic => graphic
+                        .Resolution(1280, 720))
+                    .Physic(physic => physic
+                        .Debug(false)
+                        .Gravity(0f, 0f))
+                )
+                .World(sceneManager => sceneManager
+                    .Add<Scene>(gameScene => gameScene
+                        .Name("Starter")
+                        .Add<GameObject>(director => director
+                            .Name("Starter Director")
+                            .Tag("Director")
+                            .WithComponent(new EmptyDirector())
+                        )
+                    )
+                )
+                .Run();
         }
     }
 }

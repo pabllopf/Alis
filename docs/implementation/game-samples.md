@@ -1,0 +1,38 @@
+# Playable Game Samples
+
+Every game sample under `2_Application/Alis/samples` is now playable, uses its existing art/audio assets
+(or newly generated generic assets where an existing sample lacked them), includes a main menu, pause
+overlay and restart/game-over flow, and has a dedicated xUnit test project.
+
+## Samples
+
+| Sample | Test project | Mechanics and menus |
+|---|---|---|
+| `alis.sample.ancient.wars.sparta` | `Alis.Sample.Ancient.Wars.Sparta.Test` | Existing complete RTS sample; verified and included in the solution. |
+| `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses `player.bmp`, `asteroid_*.bmp`, music and SFX. |
+| `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses `app.bmp`, `dino_assets.bmp` and soundtrack. |
+| `alis.sample.egg` | `Alis.Sample.Egg.Test` | Catch eggs, yolks and whites with the frying pan while avoiding glass; lives, score, pause and menus. Uses `sarten.bmp`, `egg.bmp`, `yema.bmp`, `clara.bmp`, `vitro.bmp` and audio. |
+| `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal playable starter: dodge hazards and collect stars with lives and menus. Uses `app.bmp` and generated `soundtrack.wav`. |
+| `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio. |
+| `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aiming, projectiles, three enemy types, coins, hearts, five-wave victory and menus. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
+| `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Side-scrolling platformer with platforms, coins, patrolling enemies, stomping, damage, goal/victory and menus. Uses tilemap/player/enemy sprites and audio. |
+| `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
+| `alis.sample.rogue` | `Alis.Sample.Rogue.Test` | Top-down dungeon crawler with grid collision, treasure collection, exit portal, enemy pursuit, melee attacks, floors and menus. Uses player/tilemap sprites and soundtrack. |
+| `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Arena wave shooter with ruin pillars, projectiles, enemies, pickups, five waves and menus. Uses board/background/bullet/character art and sounds. |
+| `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
+| `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | Zero-gravity flight with rotation/thrust/fuel, crystal collection, station docking, deliveries, asteroid damage, victory and menus. Uses `app.bmp`, soundtrack and generated ship/asteroid/crystal/station sprites. |
+| `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | Two-player split-screen duel with independent cameras, dashing, star race and menus. Uses player/tilemap sprites and soundtrack. |
+
+## Generic engine additions
+
+- `Scene.Name` and name-based `SceneManager.LoadScene(string)` / `FindScene(string)`; `SceneBuilder.Name`
+  now stores the scene name.
+- `UiViewport` for aspect-fit logical canvases, letterbox offsets and pointer coordinate mapping.
+- `UiMenu` and `UiMenuStyle` for reusable keyboard/pointer-aware vertical menus drawn through `UiBatch`.
+- `UiBatch` source-rectangle image regions and rotation support, including `UiImage` metadata and renderer
+  vertex generation.
+- `ImmediateModeGame` base component for immediate-mode games: viewport resolution, clamped delta time,
+  input routing, safe asset loading and audio helpers.
+
+All new engine behavior is covered by `Alis.Core.Graphic.Test` and `Alis.Test`; each sample has its own
+deterministic logic tests under its `test/` folder.
