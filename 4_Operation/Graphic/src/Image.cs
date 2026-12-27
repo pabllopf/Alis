@@ -100,91 +100,111 @@ namespace Alis.Core.Graphic
         {
             using (BinaryReader reader = new BinaryReader(stream))
             {
-                if (reader.ReadByte() != 'B' || reader.ReadByte() != 'M')
-                {
-                    throw new InvalidDataException("Not a valid BMP file (missing BM header)");
-                }
-
-                reader.BaseStream.Seek(10, SeekOrigin.Begin);
-                int pixelDataOffset = reader.ReadInt32();
-
-                reader.BaseStream.Seek(14, SeekOrigin.Begin);
-                int headerSize = reader.ReadInt32();
-
-                reader.BaseStream.Seek(18, SeekOrigin.Begin);
-                int width = reader.ReadInt32();
-                int height = reader.ReadInt32();
-                bool topDown = height < 0;
-                if (height < 0)
-                {
-                    height = -height;
-                }
-
-                reader.BaseStream.Seek(28, SeekOrigin.Begin);
-                short bitsPerPixel = reader.ReadInt16();
-
-                reader.BaseStream.Seek(30, SeekOrigin.Begin);
-                int compression = reader.ReadInt32();
-
-                int bytesPerPixel = bitsPerPixel / 8;
-                int rowPadded = (width * bitsPerPixel + 31) / 32 * 4;
-                byte[] rawData = new byte[height * width * 4];
-
-                ReadOnlySpan<byte> palette = LoadPalette(reader, headerSize, bitsPerPixel);
-
-                int[] bitfieldsMasks = null;
-                if (compression == 3)
-                {
-                    reader.BaseStream.Seek(headerSize + 14, SeekOrigin.Begin);
-                    bitfieldsMasks = new int[bitsPerPixel == 32 ? 4 : 3];
-                    for (int i = 0; i < bitfieldsMasks.Length; i++)
-                    {
-                        bitfieldsMasks[i] = reader.ReadInt32();
-                    }
-
-                    reader.BaseStream.Seek(pixelDataOffset, SeekOrigin.Begin);
-                }
-
-                if (compression == 3)
-                {
-                    reader.BaseStream.Seek(pixelDataOffset, SeekOrigin.Begin);
-                }
-
-                // Uncompressed and RLE pixel streams begin at the file's declared pixel-data offset;
-                // reading straight after the header (offset 34) shifted every row by header bytes.
-                if (compression == 0 || compression == 1 || compression == 2)
-                {
-                    reader.BaseStream.Seek(pixelDataOffset, SeekOrigin.Begin);
-                }
-
-                if (compression == 0 || compression == 3)
-                {
-                    LoadBmpRgb(reader, width, height, bitsPerPixel, rawData, palette, rowPadded, bytesPerPixel);
-                }
-                else if ((compression == 1) && (bitsPerPixel == 8))
-                {
-                    LoadBmpRle8(reader, width, height, rawData, palette);
-                }
-                else if ((compression == 2) && (bitsPerPixel == 4))
-                {
-                    LoadBmpRle4(reader, width, height, rawData, palette);
-                }
-                else
-                {
-                    throw new NotSupportedException($"Unsupported BMP compression type: {compression}");
-                }
+                BmpHeader header = ReadBmpHeader(reader);
+                ReadOnlySpan<byte> palette = LoadPalette(reader, header.HeaderSize, header.BitsPerPixel);
+                byte[] rawData = DecodeBmpData(reader, header, palette);
 
                 // BMP files with a positive height store rows bottom-up; normalize every
                 // decoded BMP to the top-down row order used by PNG/JPEG and the previews.
-                if (!topDown)
+                if (!header.TopDown)
                 {
-                    FlipRowsVertical(rawData, width, height);
+                    FlipRowsVertical(rawData, header.Width, header.Height);
                 }
 
-                return new Image(width, height, rawData);
+                return new Image(header.Width, header.Height, rawData);
             }
         }
 
+        private static BmpHeader ReadBmpHeader(BinaryReader reader)
+        {
+            if (reader.ReadByte() != 'B' || reader.ReadByte() != 'M')
+            {
+                throw new InvalidDataException("Not a valid BMP file (missing BM header)");
+            }
+
+            reader.BaseStream.Seek(10, SeekOrigin.Begin);
+            int pixelDataOffset = reader.ReadInt32();
+            reader.BaseStream.Seek(14, SeekOrigin.Begin);
+            int headerSize = reader.ReadInt32();
+            reader.BaseStream.Seek(18, SeekOrigin.Begin);
+            int width = reader.ReadInt32();
+            int height = reader.ReadInt32();
+            bool topDown = height < 0;
+            if (height < 0)
+            {
+                height = -height;
+            }
+
+            reader.BaseStream.Seek(28, SeekOrigin.Begin);
+            short bitsPerPixel = reader.ReadInt16();
+            reader.BaseStream.Seek(30, SeekOrigin.Begin);
+            int compression = reader.ReadInt32();
+            return new BmpHeader
+            {
+                PixelDataOffset = pixelDataOffset,
+                HeaderSize = headerSize,
+                Width = width,
+                Height = height,
+                TopDown = topDown,
+                BitsPerPixel = bitsPerPixel,
+                Compression = compression
+            };
+        }
+
+        private static byte[] DecodeBmpData(BinaryReader reader, BmpHeader header, ReadOnlySpan<byte> palette)
+        {
+            short bitsPerPixel = header.BitsPerPixel;
+            int width = header.Width;
+            int height = header.Height;
+            int compression = header.Compression;
+            int bytesPerPixel = bitsPerPixel / 8;
+            int rowPadded = (width * bitsPerPixel + 31) / 32 * 4;
+            byte[] rawData = new byte[height * width * 4];
+            if (compression == 3)
+            {
+                reader.BaseStream.Seek(header.HeaderSize + 14, SeekOrigin.Begin);
+                int[] bitfieldsMasks = new int[bitsPerPixel == 32 ? 4 : 3];
+                for (int i = 0; i < bitfieldsMasks.Length; i++)
+                {
+                    bitfieldsMasks[i] = reader.ReadInt32();
+                }
+            }
+
+            if (compression == 0 || compression == 1 || compression == 2 || compression == 3)
+            {
+                reader.BaseStream.Seek(header.PixelDataOffset, SeekOrigin.Begin);
+            }
+
+            if (compression == 0 || compression == 3)
+            {
+                LoadBmpRgb(reader, width, height, bitsPerPixel, rawData, palette, rowPadded, bytesPerPixel);
+            }
+            else if ((compression == 1) && (bitsPerPixel == 8))
+            {
+                LoadBmpRle8(reader, width, height, rawData, palette);
+            }
+            else if ((compression == 2) && (bitsPerPixel == 4))
+            {
+                LoadBmpRle4(reader, width, height, rawData, palette);
+            }
+            else
+            {
+                throw new NotSupportedException($"Unsupported BMP compression type: {compression}");
+            }
+
+            return rawData;
+        }
+
+        private struct BmpHeader
+        {
+            public int PixelDataOffset;
+            public int HeaderSize;
+            public int Width;
+            public int Height;
+            public bool TopDown;
+            public short BitsPerPixel;
+            public int Compression;
+        }
         /// <summary>
         ///     Loads the path
         /// </summary>
