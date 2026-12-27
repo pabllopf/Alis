@@ -240,7 +240,16 @@ namespace Alis.Core.Ecs.Components.Render
                 throw new ArgumentOutOfRangeException(nameof(rows), "Rows must be positive.");
             }
 
-            int col = column < 0 ? 0 : column >= columns ? columns - 1 : column;
+            int col = column;
+            if (col < 0)
+            {
+                col = 0;
+            }
+            else if (col >= columns)
+            {
+                col = columns - 1;
+            }
+
             int visualRow = row < 0 ? 0 : row >= rows ? rows - 1 : row;
             UvOffsetX = col / (float) columns;
             UvOffsetY = (rows - 1 - visualRow) / (float) rows;
