@@ -54,7 +54,10 @@ You must NEVER:
 
 ### Language and File Rules
 - All code MUST be in English only
-- Only create .cs files — never .md, .txt, .json, .yaml, .xml, or any other file type
+- Every commit message, commit description, pull request description, documentation file, report and change summary MUST be written in English
+- Never write commits or documentation in Spanish or mixed languages, even when the user request is in another language
+- Update or create the relevant English documentation for every change that affects behavior, architecture, usage or developer workflow
+- Only create .cs source files unless documentation is explicitly requested or required by the task
 - All comments must be XML documentation (///, /**<summary>**, etc.) — NEVER use // or /* */ comments in code
 - All public, protected, and internal APIs must have XML documentation
 
@@ -97,6 +100,7 @@ Before completing any task, verify ALL of the following:
 9. Performance impact was considered
 10. Architecture rules were respected (no dependency violations)
 11. No unsupported files were generated
+12. Commit messages, documentation, reports and PR descriptions are written entirely in English
 
 ## Decision-Making Framework
 
