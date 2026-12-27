@@ -443,46 +443,19 @@ namespace Alis.Extension.Network.Client
                 while ((_serverSocket.State == WebSocketState.Open) && !cancellationToken.IsCancellationRequested)
                 {
                     WebSocketReceiveResult result = await _serverSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
-
                     if (result.MessageType == WebSocketMessageType.Close)
                     {
                         await _serverSocket.CloseAsync(WebSocketCloseStatus.NormalClosure, null, cancellationToken);
                         break;
                     }
 
-                    if (!result.EndOfMessage)
+                    (result, buffer) = await AssembleMessageAsync(buffer, result, cancellationToken);
+                    if (result.MessageType == WebSocketMessageType.Close)
                     {
-                        using MemoryStream assembled = new MemoryStream();
-                        assembled.Write(buffer, 0, result.Count);
-                        while (!result.EndOfMessage)
-                        {
-                            result = await _serverSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
-                            if (result.MessageType == WebSocketMessageType.Close)
-                            {
-                                break;
-                            }
-
-                            assembled.Write(buffer, 0, result.Count);
-                        }
-
-                        if (result.MessageType == WebSocketMessageType.Close)
-                        {
-                            break;
-                        }
-
-                        buffer = assembled.ToArray();
-                        result = new WebSocketReceiveResult(buffer.Length, result.MessageType, true);
+                        break;
                     }
 
-                    string json = Encoding.UTF8.GetString(buffer, 0, result.Count);
-                    NetworkMessageEnvelope envelope = _serializer.DeserializeEnvelope(json);
-
-                    if (_messageHandlers.TryGetValue(envelope.Channel, out Func<string, string, Task> handler))
-                    {
-                        await handler(envelope.SenderId, envelope.Payload);
-                    }
-
-                    ServerMessageReceived?.Invoke(this, new ServerMessageEventArgs(envelope.Channel, envelope.Payload));
+                    await DispatchMessageAsync(buffer, result.Count);
                 }
             }
             catch (Exception ex)
@@ -495,6 +468,48 @@ namespace Alis.Extension.Network.Client
             }
         }
 
+        private async Task<(WebSocketReceiveResult Result, byte[] Buffer)> AssembleMessageAsync(byte[] buffer,
+            WebSocketReceiveResult result, CancellationToken cancellationToken)
+        {
+            if (result.EndOfMessage)
+            {
+                return (result, buffer);
+            }
+
+            using MemoryStream assembled = new MemoryStream();
+            assembled.Write(buffer, 0, result.Count);
+            while (!result.EndOfMessage)
+            {
+                result = await _serverSocket.ReceiveAsync(new ArraySegment<byte>(buffer), cancellationToken);
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    break;
+                }
+
+                assembled.Write(buffer, 0, result.Count);
+            }
+
+            if (result.MessageType == WebSocketMessageType.Close)
+            {
+                return (result, buffer);
+            }
+
+            byte[] assembledBuffer = assembled.ToArray();
+            return (new WebSocketReceiveResult(assembledBuffer.Length, result.MessageType, true), assembledBuffer);
+        }
+
+        private async Task DispatchMessageAsync(byte[] buffer, int count)
+        {
+            string json = Encoding.UTF8.GetString(buffer, 0, count);
+            NetworkMessageEnvelope envelope = _serializer.DeserializeEnvelope(json);
+
+            if (_messageHandlers.TryGetValue(envelope.Channel, out Func<string, string, Task> handler))
+            {
+                await handler(envelope.SenderId, envelope.Payload);
+            }
+
+            ServerMessageReceived?.Invoke(this, new ServerMessageEventArgs(envelope.Channel, envelope.Payload));
+        }
         /// <inheritdoc />
         protected override void StopOnDispose() => DisconnectAsync().Wait(TimeSpan.FromSeconds(5));
 
