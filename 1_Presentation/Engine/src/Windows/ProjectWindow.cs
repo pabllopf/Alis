@@ -157,6 +157,28 @@ namespace Alis.App.Engine.Windows
 
             ImGui.EndDisabled();
 
+            EditorUi.Section("Scripts");
+            List<string> scripts = ScriptStorage.ListScripts(project.Path);
+            if (scripts.Count == 0)
+            {
+                ImGui.TextDisabled("No C# scripts found in this project.");
+            }
+            else
+            {
+                for (int i = 0; i < scripts.Count; i++)
+                {
+                    if (ImGui.Selectable(scripts[i]))
+                    {
+                        SpaceWork.ScriptEditorWindow?.OpenScript(scripts[i]);
+                    }
+                }
+            }
+
+            if (ImGui.Button("New Script"))
+            {
+                SpaceWork.ScriptEditorWindow?.RequestNewScript();
+            }
+
             EditorUi.Section(Loc.T("Status"));
             ImGui.TextWrapped(editor.StatusMessage ?? string.Empty);
             ImGui.End();

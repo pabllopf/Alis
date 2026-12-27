@@ -38,6 +38,9 @@ namespace Alis.App.Engine.Menus
             Add(file, "New Project", "New Project");
             Add(file, "Open Project", "Open Project");
             Add(file, "Save Project", "Save Project");
+            Add(file, "New Script", "New Script");
+            Add(file, "Save Script", "Save Script");
+            Add(file, "Save All Scripts", "Save All Scripts");
             Separator(file);
             Add(file, "Export...", "Export...");
             Add(file, "Build Profiles", "Build Profiles");
@@ -184,6 +187,7 @@ namespace Alis.App.Engine.Menus
             Add(tools, "Scene Summary", "Scene Summary");
             Separator(tools);
             Add(tools, "Open Node Graph Editor", "Open Node Graph Editor");
+            Add(tools, "Open Script Editor", "Open Script Editor");
             Add(tools, "Open Console", "Open Console");
             Add(tools, "Open Asset Browser", "Open Asset Browser");
             Add(tools, "Open Settings", "Open Settings");
@@ -199,6 +203,7 @@ namespace Alis.App.Engine.Menus
             Add(window, "Hierarchy", "Hierarchy");
             Add(window, "Console", "Console");
             Add(window, "Node Graph", "Node Graph");
+            Add(window, "Script Editor", "Script Editor");
             Add(window, "Assets", "Assets");
             Add(window, "Project", "Project");
             Add(window, "Audio Player", "Audio Player");

@@ -170,6 +170,30 @@ namespace Alis.App.Engine.Editor
         /// <summary>Folder icon fill on neutral trees.</summary>
         public static readonly Vector4F FolderIcon = Rgb(0xA7, 0xB1, 0xC2);
 
+        /// <summary>C# keyword highlight colour.</summary>
+        public static readonly Vector4F SyntaxKeyword = Rgb(0xCF, 0x8E, 0x6D);
+
+        /// <summary>C# type and class name highlight colour.</summary>
+        public static readonly Vector4F SyntaxType = Rgb(0xB5, 0xBC, 0xF0);
+
+        /// <summary>C# method call highlight colour.</summary>
+        public static readonly Vector4F SyntaxMethod = Rgb(0x56, 0xA8, 0xF5);
+
+        /// <summary>C# string and character literal highlight colour.</summary>
+        public static readonly Vector4F SyntaxString = Rgb(0x6A, 0xAB, 0x73);
+
+        /// <summary>C# numeric literal highlight colour.</summary>
+        public static readonly Vector4F SyntaxNumber = Rgb(0x2A, 0xAC, 0xB8);
+
+        /// <summary>C# comment highlight colour.</summary>
+        public static readonly Vector4F SyntaxComment = Rgb(0x7A, 0x7E, 0x85);
+
+        /// <summary>C# preprocessor directive highlight colour.</summary>
+        public static readonly Vector4F SyntaxPreprocessor = Rgb(0xB3, 0xAE, 0x60);
+
+        /// <summary>C# punctuation highlight colour.</summary>
+        public static readonly Vector4F SyntaxPunctuation = TextSecondary;
+
         /// <summary>Returns a copy of a colour with a new alpha channel.</summary>
         public static Vector4F WithAlpha(Vector4F color, float alpha)
         {

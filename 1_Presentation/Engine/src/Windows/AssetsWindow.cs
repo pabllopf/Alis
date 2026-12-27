@@ -220,6 +220,11 @@ namespace Alis.App.Engine.Windows
                 CreateNewFolder();
             }
 
+            if (ImGui.Selectable("New C# Script"))
+            {
+                SpaceWork?.ScriptEditorWindow?.RequestNewScript();
+            }
+
             if (ImGui.Selectable(Loc.T("Save Current Scene")))
             {
                 EditorState editor = SpaceWork?.Editor;
@@ -699,6 +704,17 @@ namespace Alis.App.Engine.Windows
 
             _selectedDirectory = string.Empty;
             _selectedFile = item.Key;
+            if (ScriptStorage.IsCSharpScriptPath(item.Name))
+            {
+                string path = item.Embedded ? item.RelativePath : item.Key;
+                if (SpaceWork?.ScriptEditorWindow?.OpenFromAssetPath(path) == true)
+                {
+                    SpaceWork.Editor?.SetStatus("Opened script: " + item.RelativePath);
+                }
+
+                return;
+            }
+
             OpenPreview(item, true, true);
             SpaceWork?.Editor?.SetStatus(Loc.F("Preview: {0}", item.RelativePath));
         }

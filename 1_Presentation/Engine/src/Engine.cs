@@ -1518,6 +1518,7 @@ namespace Alis.App.Engine
                 EditorToolWindowId.Project => FontAwesome5.Stream,
                 EditorToolWindowId.Inspector => FontAwesome5.InfoCircle,
                 EditorToolWindowId.NodeGraph => FontAwesome5.ProjectDiagram,
+                EditorToolWindowId.ScriptEditor => FontAwesome5.FileCode,
                 EditorToolWindowId.Assets => FontAwesome5.FolderOpen,
                 EditorToolWindowId.Preview => FontAwesome5.FileImage,
                 EditorToolWindowId.VideoPlayer => FontAwesome5.Film,
@@ -1542,6 +1543,7 @@ namespace Alis.App.Engine
                 EditorToolWindowId.Project => "Project & Scenes (Shift+click to hide)",
                 EditorToolWindowId.Inspector => "Inspector (Shift+click to hide)",
                 EditorToolWindowId.NodeGraph => "Node Graph / Visual Scripting (Shift+click to hide)",
+                EditorToolWindowId.ScriptEditor => "Script Editor (Shift+click to hide)",
                 EditorToolWindowId.Assets => "Assets / Files (Shift+click to hide)",
                 EditorToolWindowId.Preview => "Preview (Shift+click to hide)",
                 EditorToolWindowId.VideoPlayer => "Video Player (Shift+click to hide)",
@@ -1563,8 +1565,8 @@ namespace Alis.App.Engine
             return id switch
             {
                 EditorToolWindowId.Hierarchy or EditorToolWindowId.Project or EditorToolWindowId.Inspector or
-                    EditorToolWindowId.NodeGraph or EditorToolWindowId.Assets or EditorToolWindowId.Preview or
-                    EditorToolWindowId.VideoPlayer => 0,
+                    EditorToolWindowId.NodeGraph or EditorToolWindowId.ScriptEditor or EditorToolWindowId.Assets or
+                    EditorToolWindowId.Preview or EditorToolWindowId.VideoPlayer => 0,
                 EditorToolWindowId.Console or EditorToolWindowId.Changes or EditorToolWindowId.History or
                     EditorToolWindowId.Export => 1,
                 EditorToolWindowId.Settings or EditorToolWindowId.AudioPlayer => 2,
@@ -1911,6 +1913,7 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(PreviewWindow.WindowName, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(VideoPlayerWindow.WindowName, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(NodeGraphWindow.WindowName, dockIdCenterTop);
+            ImGui.DockBuilderDockWindow(ScriptEditorWindow.WindowName, dockIdCenterTop);
 
             
             ImGui.DockBuilderDockWindow("Gizmo", dockIdCenterTop);
@@ -1938,6 +1941,7 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Preview, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.VideoPlayer, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.NodeGraph, dockIdCenterTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.ScriptEditor, dockIdCenterTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Assets, dockIdCenterBottomLeft);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Console, dockIdCenterBottomLeft);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Changes, dockIdCenterBottomLeft);

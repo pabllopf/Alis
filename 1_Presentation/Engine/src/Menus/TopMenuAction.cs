@@ -64,6 +64,9 @@ namespace Alis.App.Engine.Menus
             MenuActions["New Project"] = NewProject;
             MenuActions["Open Project"] = OpenProject;
             MenuActions["Save Project"] = SaveProject;
+            MenuActions["New Script"] = NewScript;
+            MenuActions["Save Script"] = SaveScript;
+            MenuActions["Save All Scripts"] = SaveAllScripts;
             MenuActions["Export..."] = ShowExport;
             MenuActions["Build Profiles"] = BuildProfiles;
             MenuActions["Build And Run"] = BuildAndRun;
@@ -166,6 +169,7 @@ namespace Alis.App.Engine.Menus
             MenuActions["Scene Summary"] = ShowSceneSummary;
             MenuActions["Console Command Help"] = ConsoleCommandHelp;
             MenuActions["Open Node Graph Editor"] = ShowNodeGraph;
+            MenuActions["Open Script Editor"] = ShowScriptEditor;
             MenuActions["Open Console"] = ShowConsole;
             MenuActions["Open Asset Browser"] = ShowAssets;
             MenuActions["Open Settings"] = ShowSettings;
@@ -177,6 +181,7 @@ namespace Alis.App.Engine.Menus
             MenuActions["Hierarchy"] = ShowHierarchy;
             MenuActions["Console"] = ShowConsole;
             MenuActions["Node Graph"] = ShowNodeGraph;
+            MenuActions["Script Editor"] = ShowScriptEditor;
             MenuActions["Assets"] = ShowAssets;
             MenuActions["Project"] = ShowProject;
             MenuActions["Audio Player"] = ShowAudioPlayer;
@@ -1479,6 +1484,33 @@ namespace Alis.App.Engine.Menus
 
         private static void ShowInspector() => ShowWindow(EditorToolWindowId.Inspector);
         private static void ShowNodeGraph() => ShowWindow(EditorToolWindowId.NodeGraph);
+
+        private static void ShowScriptEditor()
+        {
+            ShowWindow(EditorToolWindowId.ScriptEditor);
+            Status("Script editor opened.");
+        }
+
+        private static void NewScript()
+        {
+            ShowWindow(EditorToolWindowId.ScriptEditor);
+            _spaceWork?.ScriptEditorWindow?.RequestNewScript();
+        }
+
+        private static void SaveScript()
+        {
+            if (_spaceWork?.ScriptEditorWindow?.SaveCurrent() == true)
+            {
+                Status("Script saved.");
+            }
+        }
+
+        private static void SaveAllScripts()
+        {
+            int saved = _spaceWork?.ScriptEditorWindow?.SaveAll() ?? 0;
+            Status("Saved " + saved + " script(s).");
+        }
+
         private static void ShowConsole() => ShowWindow(EditorToolWindowId.Console);
         private static void ShowSettings() => ShowWindow(EditorToolWindowId.Settings);
         private static void ShowScene() => ShowWindow(EditorToolWindowId.Scene);

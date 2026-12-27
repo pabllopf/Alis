@@ -165,6 +165,7 @@ namespace Alis.App.Engine.Core
             SettingsWindow = new SettingsWindow(this);
             InspectorWindow = new InspectorWindow(this);
             NodeGraphWindow = new NodeGraphWindow(this);
+            ScriptEditorWindow = new ScriptEditorWindow(this);
             SolutionWindow = new SolutionWindow(this);
             SceneWindow = new SceneWindow(this);
             ProjectWindow = new ProjectWindow(this);
@@ -181,6 +182,7 @@ namespace Alis.App.Engine.Core
             ToolWindows.RegisterWindow(EditorToolWindowId.Project, ProjectWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Inspector, InspectorWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.NodeGraph, NodeGraphWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.ScriptEditor, ScriptEditorWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Assets, AssetsWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Console, ConsoleWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Preview, PreviewWindow.WindowName);
@@ -340,6 +342,9 @@ namespace Alis.App.Engine.Core
         /// </summary>
         internal NodeGraphWindow NodeGraphWindow { get; }
 
+        /// <summary>Gets the in-engine C# script editor window.</summary>
+        internal ScriptEditorWindow ScriptEditorWindow { get; }
+
         /// <summary>
         ///     Gets the value of the solution window
         /// </summary>
@@ -443,6 +448,7 @@ namespace Alis.App.Engine.Core
             GameWindow.Initialize();
             InspectorWindow.Initialize();
             NodeGraphWindow.Initialize();
+            ScriptEditorWindow.Initialize();
             SolutionWindow.Initialize();
             SceneWindow.Initialize();
             ProjectWindow.Initialize();
@@ -478,6 +484,7 @@ namespace Alis.App.Engine.Core
             GameWindow.Start();
             InspectorWindow.Start();
             NodeGraphWindow.Start();
+            ScriptEditorWindow.Start();
             SolutionWindow.Start();
             SceneWindow.Start();
             ProjectWindow.Start();
@@ -573,6 +580,11 @@ namespace Alis.App.Engine.Core
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.NodeGraph))
             {
                 NodeGraphWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.ScriptEditor))
+            {
+                ScriptEditorWindow.Render();
             }
 
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Hierarchy))

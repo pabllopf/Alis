@@ -1021,5 +1021,10 @@
   "ECS entities": "ECS-Entitäten",
   "Audio voices": "Audiostimmen",
   "VFX particles": "VFX-Partikel",
-  "Executed nodes": "Ausgeführte Knoten"
+  "Executed nodes": "Ausgeführte Knoten",
+  "New Script": "New Script",
+  "Save Script": "Save Script",
+  "Save All Scripts": "Save All Scripts",
+  "Open Script Editor": "Open Script Editor",
+  "Script Editor": "Script Editor"
 }
