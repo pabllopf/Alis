@@ -1127,7 +1127,16 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 
         public void Dispose()
         {
-            platform = null;
+            Dispose(true);
+            GC.SuppressFinalize(this);
+        }
+
+        protected virtual void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                platform = null;
+            }
         }
     }
 }
