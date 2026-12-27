@@ -261,48 +261,63 @@ namespace Alis.Extension.Network.Core
                 return parsed;
             }
 
-            bool numericDotsOnly = true;
-            for (int i = 0; i < host.Length; i++)
-            {
-                if (host[i] != '.' && (host[i] < '0' || host[i] > '9'))
-                {
-                    numericDotsOnly = false;
-                    break;
-                }
-            }
-
-            if (numericDotsOnly)
+            if (IsNumericDotsOnly(host))
             {
                 throw new FormatException("Invalid IP address: " + host);
             }
 
-            try
+            IPAddress resolved = TryResolveHost(host, resolver);
+            if (resolved != null)
             {
-                IPAddress[] addresses = (resolver ?? Dns.GetHostAddresses)(host);
-                if (addresses != null)
-                {
-                    for (int i = 0; i < addresses.Length; i++)
-                    {
-                        if (addresses[i] != null && addresses[i].AddressFamily == AddressFamily.InterNetwork)
-                        {
-                            return addresses[i];
-                        }
-                    }
-
-                    if (addresses.Length > 0 && addresses[0] != null)
-                    {
-                        return addresses[0];
-                    }
-                }
-            }
-            catch (Exception ex) when (!(ex is FormatException))
-            {
-                throw new FormatException("Unable to resolve listen host: " + host, ex);
+                return resolved;
             }
 
             throw new FormatException("Unable to resolve listen host: " + host);
         }
 
+        private static bool IsNumericDotsOnly(string host)
+        {
+            for (int i = 0; i < host.Length; i++)
+            {
+                if (host[i] != '.' && (host[i] < '0' || host[i] > '9'))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static IPAddress TryResolveHost(string host, Func<string, IPAddress[]> resolver)
+        {
+            try
+            {
+                IPAddress[] addresses = (resolver ?? Dns.GetHostAddresses)(host);
+                return SelectPreferredAddress(addresses);
+            }
+            catch (Exception ex) when (!(ex is FormatException))
+            {
+                throw new FormatException("Unable to resolve listen host: " + host, ex);
+            }
+        }
+
+        private static IPAddress SelectPreferredAddress(IPAddress[] addresses)
+        {
+            if (addresses == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < addresses.Length; i++)
+            {
+                if (addresses[i] != null && addresses[i].AddressFamily == AddressFamily.InterNetwork)
+                {
+                    return addresses[i];
+                }
+            }
+
+            return addresses.Length > 0 ? addresses[0] : null;
+        }
         /// <summary>
         ///     Stops listening
         /// </summary>
