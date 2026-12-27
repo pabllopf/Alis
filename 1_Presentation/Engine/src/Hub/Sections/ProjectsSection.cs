@@ -41,7 +41,9 @@ using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
+#if ALIS_EXTENSION_IO_FILEDIALOG
 using Alis.Extension.Io.FileDialog;
+#endif
 
 namespace Alis.App.Engine.Hub.Sections
 {
@@ -379,6 +381,7 @@ namespace Alis.App.Engine.Hub.Sections
 
                 ImGui.SameLine();
 
+#if ALIS_EXTENSION_IO_FILEDIALOG
                 if (ImGui.Button($"{FontAwesome5.Folder}## Browse"))
                 {
                     IFilePicker filePicker = FilePickerFactory.CreateFilePicker();
@@ -398,6 +401,11 @@ namespace Alis.App.Engine.Hub.Sections
                         Logger.Info("Selected project path: " + projectPath);
                     }
                 }
+#else
+                ImGui.BeginDisabled();
+                ImGui.Button($"{FontAwesome5.Folder}## Browse");
+                ImGui.EndDisabled();
+#endif
 
                 if (!string.Equals(_editorVersionBuffer.Text, editorVersion, StringComparison.Ordinal))
                 {

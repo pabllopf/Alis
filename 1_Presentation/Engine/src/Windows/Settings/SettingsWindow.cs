@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
+using Alis.App.Engine.Extensions;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
@@ -189,6 +190,17 @@ namespace Alis.App.Engine.Windows.Settings
             if (ImGui.Button(Loc.T("Reset Tool Window Layout")))
             {
                 SpaceWork?.ToolWindows?.RequestResetLayout();
+            }
+
+            EditorUi.Section(Loc.T("Extensions"));
+            int enabledExtensions = SpaceWork?.ExtensionsWindow != null
+                ? SpaceWork.ExtensionsWindow.GetEnabledCount()
+                : ProjectExtensionStore.CountEnabled(SpaceWork?.Project.Path ?? string.Empty);
+            ImGui.TextWrapped(Loc.F("Enabled {0} of {1} extensions for this project.",
+                enabledExtensions, EngineExtensionCatalog.All.Count));
+            if (ImGui.Button(Loc.T("Manage extensions...") + "##settingsManageExtensions"))
+            {
+                SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Extensions);
             }
 
             EditorUi.Section(Loc.T("Diagnostics and traces"));

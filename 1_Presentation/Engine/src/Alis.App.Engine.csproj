@@ -119,6 +119,21 @@
         <AlisExtensionMediaFFmpeg Condition="'$(AlisExtensionMediaFFmpeg)' == ''">true</AlisExtensionMediaFFmpeg>
         <AlisExtensionUpdater Condition="'$(AlisExtensionUpdater)' == ''">true</AlisExtensionUpdater>
         <AlisExtensionFileDialog Condition="'$(AlisExtensionFileDialog)' == ''">true</AlisExtensionFileDialog>
+        <AlisExtensionGraphicGlfw Condition="'$(AlisExtensionGraphicGlfw)' == ''">false</AlisExtensionGraphicGlfw>
+        <AlisExtensionGraphicSdl2 Condition="'$(AlisExtensionGraphicSdl2)' == ''">false</AlisExtensionGraphicSdl2>
+        <AlisExtensionGraphicSfml Condition="'$(AlisExtensionGraphicSfml)' == ''">false</AlisExtensionGraphicSfml>
+        <AlisExtensionLanguageDialogue Condition="'$(AlisExtensionLanguageDialogue)' == ''">false</AlisExtensionLanguageDialogue>
+        <AlisExtensionLanguageTranslator Condition="'$(AlisExtensionLanguageTranslator)' == ''">false</AlisExtensionLanguageTranslator>
+        <AlisExtensionMathHighSpeedPriorityQueue Condition="'$(AlisExtensionMathHighSpeedPriorityQueue)' == ''">false</AlisExtensionMathHighSpeedPriorityQueue>
+        <AlisExtensionMathProceduralDungeon Condition="'$(AlisExtensionMathProceduralDungeon)' == ''">false</AlisExtensionMathProceduralDungeon>
+        <AlisExtensionNetwork Condition="'$(AlisExtensionNetwork)' == ''">false</AlisExtensionNetwork>
+        <AlisExtensionProfile Condition="'$(AlisExtensionProfile)' == ''">false</AlisExtensionProfile>
+        <AlisExtensionSecurity Condition="'$(AlisExtensionSecurity)' == ''">false</AlisExtensionSecurity>
+        <AlisExtensionThread Condition="'$(AlisExtensionThread)' == ''">false</AlisExtensionThread>
+        <AlisExtensionAdsGoogleAds Condition="'$(AlisExtensionAdsGoogleAds)' == ''">false</AlisExtensionAdsGoogleAds>
+        <AlisExtensionCloudDropBox Condition="'$(AlisExtensionCloudDropBox)' == ''">false</AlisExtensionCloudDropBox>
+        <AlisExtensionCloudGoogleDrive Condition="'$(AlisExtensionCloudGoogleDrive)' == ''">false</AlisExtensionCloudGoogleDrive>
+        <AlisExtensionPaymentStripe Condition="'$(AlisExtensionPaymentStripe)' == ''">false</AlisExtensionPaymentStripe>
     </PropertyGroup>
     <PropertyGroup Condition="'$(AlisGraphicsOpenGL)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/OpenGL/src/Alis.Extension.Graphic.OpenGL.csproj')">
         <DefineConstants>$(DefineConstants);ALIS_GRAPHICS_OPENGL</DefineConstants>
@@ -134,6 +149,12 @@
     </PropertyGroup>
     <PropertyGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm' AND '$(AlisExtensionMediaFFmpeg)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Media/FFmpeg/src/Alis.Extension.Media.FFmpeg.csproj')">
         <DefineConstants>$(DefineConstants);ALIS_EXTENSION_MEDIA_FFMPEG</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(AlisExtensionFileDialog)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_EXTENSION_IO_FILEDIALOG</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(AlisExtensionUpdater)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_EXTENSION_UPDATER</DefineConstants>
     </PropertyGroup>
 
     <ItemGroup>
@@ -152,6 +173,24 @@
     </ItemGroup>
     <ItemGroup Condition="'$(RuntimeIdentifier)' != 'browser-wasm' AND '$(AlisExtensionMediaFFmpeg)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Media/FFmpeg/src/Alis.Extension.Media.FFmpeg.csproj')">
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Media/FFmpeg/src/Alis.Extension.Media.FFmpeg.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Condition="'$(AlisExtensionGraphicGlfw)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Glfw/src/Alis.Extension.Graphic.Glfw.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Graphic/Glfw/src/Alis.Extension.Graphic.Glfw.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionGraphicSdl2)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Sdl2/src/Alis.Extension.Graphic.Sdl2.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Graphic/Sdl2/src/Alis.Extension.Graphic.Sdl2.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionGraphicSfml)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Graphic/Sfml/src/Alis.Extension.Graphic.Sfml.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Graphic/Sfml/src/Alis.Extension.Graphic.Sfml.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionLanguageDialogue)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Language/Dialogue/src/Alis.Extension.Language.Dialogue.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Language/Dialogue/src/Alis.Extension.Language.Dialogue.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionLanguageTranslator)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionMathHighSpeedPriorityQueue)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/Alis.Extension.Math.HighSpeedPriorityQueue.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Math/HighSpeedPriorityQueue/src/Alis.Extension.Math.HighSpeedPriorityQueue.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionMathProceduralDungeon)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Math/ProceduralDungeon/src/Alis.Extension.Math.ProceduralDungeon.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Math/ProceduralDungeon/src/Alis.Extension.Math.ProceduralDungeon.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionNetwork)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Network/src/Alis.Extension.Network.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Network/src/Alis.Extension.Network.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionProfile)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Profile/src/Alis.Extension.Profile.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Profile/src/Alis.Extension.Profile.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionSecurity)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Security/src/Alis.Extension.Security.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Security/src/Alis.Extension.Security.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionThread)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Thread/src/Alis.Extension.Thread.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Thread/src/Alis.Extension.Thread.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionAdsGoogleAds)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Ads/GoogleAds/src/Alis.Extension.Ads.GoogleAds.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Ads/GoogleAds/src/Alis.Extension.Ads.GoogleAds.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionCloudDropBox)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Cloud/DropBox/src/Alis.Extension.Cloud.DropBox.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Cloud/DropBox/src/Alis.Extension.Cloud.DropBox.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionCloudGoogleDrive)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Cloud/GoogleDrive/src/Alis.Extension.Cloud.GoogleDrive.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Cloud/GoogleDrive/src/Alis.Extension.Cloud.GoogleDrive.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionPaymentStripe)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Payment/Stripe/src/Alis.Extension.Payment.Stripe.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Payment/Stripe/src/Alis.Extension.Payment.Stripe.csproj"/>
     </ItemGroup>
 
     <PropertyGroup Condition="'$(RuntimeIdentifier)' == 'browser-wasm'">

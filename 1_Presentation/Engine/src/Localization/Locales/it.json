@@ -1026,5 +1026,20 @@
   "Save Script": "Save Script",
   "Save All Scripts": "Save All Scripts",
   "Open Script Editor": "Open Script Editor",
-  "Script Editor": "Script Editor"
+  "Script Editor": "Script Editor",
+  "Extensions": "Estensioni",
+  "Extensions...": "Estensioni...",
+  "Extensions opened.": "Estensioni aperte.",
+  "Extensions / Plugins (Shift+click to hide)": "Estensioni / Plugin (Maiusc+clic per nascondere)",
+  "Enabled {0} of {1} extensions for this project.": "Abilitate {0} di {1} estensioni per questo progetto.",
+  "Enable all": "Abilita tutte",
+  "Reset defaults": "Ripristina predefiniti",
+  "Disable optional": "Disabilita opzionali",
+  "Project extension selection controls which optional extension assemblies are included in Export / Build. Disabled extensions are left out of the compiled output.": "La selezione delle estensioni del progetto controlla quali assembly opzionali sono inclusi in Esporta / Compila. Le estensioni disabilitate restano escluse dall'output compilato.",
+  "Project: {0}": "Progetto: {0}",
+  "Settings: {0}": "Impostazioni: {0}",
+  "Filter extensions": "Filtra estensioni",
+  "Required": "Obbligatoria",
+  "Compiled in engine build": "Compilata in questa build del motore",
+  "Manage extensions...": "Gestisci estensioni..."
 }

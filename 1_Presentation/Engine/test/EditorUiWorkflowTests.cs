@@ -29,10 +29,11 @@ namespace Alis.App.Engine.Test
             IReadOnlyList<EditorToolWindowId> right = manager.GetSidebarItems(EditorToolWindowSidebar.Right);
 
             Assert.Equal(12, left.Count);
-            Assert.Equal(5, right.Count);
+            Assert.Equal(6, right.Count);
             Assert.Equal(EditorToolWindowId.Hierarchy, left[0]);
             Assert.Equal(EditorToolWindowId.Export, left[left.Count - 1]);
             Assert.Equal(EditorToolWindowId.Settings, right[0]);
+            Assert.Equal(EditorToolWindowId.Extensions, right[1]);
             Assert.Equal(EditorToolWindowId.Scene, right[right.Count - 1]);
             Assert.Equal(EditorToolWindowSidebar.Left, manager.GetSidebar(EditorToolWindowId.Hierarchy));
             Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Game));

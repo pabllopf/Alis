@@ -14,6 +14,7 @@ namespace Alis.App.Engine.Editor
         Inspector,
         NodeGraph,
         ScriptEditor,
+        Extensions,
         Assets,
         Preview,
         Console,
@@ -61,6 +62,7 @@ namespace Alis.App.Engine.Editor
         private static readonly EditorToolWindowId[] DefaultRightSidebar =
         {
             EditorToolWindowId.Settings,
+            EditorToolWindowId.Extensions,
             EditorToolWindowId.AudioPlayer,
             EditorToolWindowId.Game,
             EditorToolWindowId.Metrics,

@@ -7,6 +7,7 @@ using System.Security;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
+using Alis.App.Engine.Extensions;
 using Alis.App.Engine.Localization;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
@@ -170,6 +171,8 @@ namespace Alis.App.Engine.Menus
             MenuActions["Console Command Help"] = ConsoleCommandHelp;
             MenuActions["Open Node Graph Editor"] = ShowNodeGraph;
             MenuActions["Open Script Editor"] = ShowScriptEditor;
+            MenuActions["Extensions..."] = ShowExtensions;
+            MenuActions["Plugins..."] = ShowExtensions;
             MenuActions["Open Console"] = ShowConsole;
             MenuActions["Open Asset Browser"] = ShowAssets;
             MenuActions["Open Settings"] = ShowSettings;
@@ -182,6 +185,8 @@ namespace Alis.App.Engine.Menus
             MenuActions["Console"] = ShowConsole;
             MenuActions["Node Graph"] = ShowNodeGraph;
             MenuActions["Script Editor"] = ShowScriptEditor;
+            MenuActions["Extensions"] = ShowExtensions;
+            MenuActions["Plugins"] = ShowExtensions;
             MenuActions["Assets"] = ShowAssets;
             MenuActions["Project"] = ShowProject;
             MenuActions["Audio Player"] = ShowAudioPlayer;
@@ -705,6 +710,7 @@ namespace Alis.App.Engine.Menus
                 try
                 {
                     Directory.CreateDirectory(Path.Combine(projectPath, "Assets", "Scenes"));
+                    ProjectExtensionStore.Save(projectPath, ProjectExtensionSettings.CreateDefault(), out _);
                 }
                 catch
                 {
@@ -1489,6 +1495,12 @@ namespace Alis.App.Engine.Menus
         {
             ShowWindow(EditorToolWindowId.ScriptEditor);
             Status("Script editor opened.");
+        }
+
+        private static void ShowExtensions()
+        {
+            ShowWindow(EditorToolWindowId.Extensions);
+            Status(Loc.T("Extensions opened."));
         }
 
         private static void NewScript()

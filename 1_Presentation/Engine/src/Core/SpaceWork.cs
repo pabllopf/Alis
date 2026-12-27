@@ -166,6 +166,7 @@ namespace Alis.App.Engine.Core
             InspectorWindow = new InspectorWindow(this);
             NodeGraphWindow = new NodeGraphWindow(this);
             ScriptEditorWindow = new ScriptEditorWindow(this);
+            ExtensionsWindow = new ExtensionsWindow(this);
             SolutionWindow = new SolutionWindow(this);
             SceneWindow = new SceneWindow(this);
             ProjectWindow = new ProjectWindow(this);
@@ -345,6 +346,9 @@ namespace Alis.App.Engine.Core
         /// <summary>Gets the in-engine C# script editor window.</summary>
         internal ScriptEditorWindow ScriptEditorWindow { get; }
 
+        /// <summary>Gets the plugin and extension manager window.</summary>
+        internal ExtensionsWindow ExtensionsWindow { get; }
+
         /// <summary>
         ///     Gets the value of the solution window
         /// </summary>
@@ -449,6 +453,7 @@ namespace Alis.App.Engine.Core
             InspectorWindow.Initialize();
             NodeGraphWindow.Initialize();
             ScriptEditorWindow.Initialize();
+            ExtensionsWindow.Initialize();
             SolutionWindow.Initialize();
             SceneWindow.Initialize();
             ProjectWindow.Initialize();
@@ -485,6 +490,7 @@ namespace Alis.App.Engine.Core
             InspectorWindow.Start();
             NodeGraphWindow.Start();
             ScriptEditorWindow.Start();
+            ExtensionsWindow.Start();
             SolutionWindow.Start();
             SceneWindow.Start();
             ProjectWindow.Start();
@@ -585,6 +591,11 @@ namespace Alis.App.Engine.Core
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.ScriptEditor))
             {
                 ScriptEditorWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Extensions))
+            {
+                ExtensionsWindow.Render();
             }
 
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Hierarchy))

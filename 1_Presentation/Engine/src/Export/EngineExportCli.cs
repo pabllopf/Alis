@@ -45,13 +45,14 @@ namespace Alis.App.Engine.Export
 
                 if (args.Length < 2)
                 {
-                    error.WriteLine("usage: --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--no-archive]");
+                    error.WriteLine("usage: --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--project-root <dir>] [--no-archive]");
                     return 2;
                 }
 
                 List<string> requested = new List<string>();
                 string outputRoot = string.Empty;
                 string projectFile = string.Empty;
+                string projectRoot = string.Empty;
                 bool createArchive = true;
                 bool? aotOverride = null;
                 string firstTargets = args[1];
@@ -83,7 +84,8 @@ namespace Alis.App.Engine.Export
                     }
 
                     if (string.Equals(argument, "--output", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(argument, "--project", StringComparison.OrdinalIgnoreCase))
+                        string.Equals(argument, "--project", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(argument, "--project-root", StringComparison.OrdinalIgnoreCase))
                     {
                         if (i + 1 >= args.Length)
                         {
@@ -96,9 +98,13 @@ namespace Alis.App.Engine.Export
                         {
                             outputRoot = value;
                         }
-                        else
+                        else if (string.Equals(argument, "--project", StringComparison.OrdinalIgnoreCase))
                         {
                             projectFile = value;
+                        }
+                        else
+                        {
+                            projectRoot = value;
                         }
 
                         continue;
@@ -157,6 +163,7 @@ namespace Alis.App.Engine.Export
                     {
                         TargetId = target.Id,
                         ProjectFile = projectFile,
+                        ProjectRoot = projectRoot,
                         OutputRoot = outputRoot,
                         CreateArchive = createArchive,
                         NativeAotOverride = aotOverride,
@@ -194,7 +201,7 @@ namespace Alis.App.Engine.Export
         private static void WriteUsage(TextWriter error)
         {
             error.WriteLine("usage: Alis.App.Engine --list-export-targets");
-            error.WriteLine("       Alis.App.Engine --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--no-archive] [--aot|--no-aot]");
+            error.WriteLine("       Alis.App.Engine --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--project-root <dir>] [--no-archive] [--aot|--no-aot]");
         }
     }
 }

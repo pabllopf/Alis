@@ -1,0 +1,4 @@
+{
+  "schemaVersion": 1,
+  "enabled": ["graphics.direct3d", "graphics.metal", "graphics.opengl", "graphics.ui", "graphics.vulkan", "io.filedialog", "media.ffmpeg", "service.updater"]
+}

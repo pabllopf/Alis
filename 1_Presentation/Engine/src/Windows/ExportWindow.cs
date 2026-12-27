@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Export;
+using Alis.App.Engine.Extensions;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
@@ -115,6 +116,14 @@ namespace Alis.App.Engine.Windows
             {
                 ImGui.TextDisabled(_projectFile);
                 ImGui.TextDisabled(Loc.F("Output: {0}", _outputRoot));
+            }
+
+            string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
+            if (!string.IsNullOrEmpty(projectRoot))
+            {
+                ProjectExtensionSettings extensionSettings = ProjectExtensionStore.Load(projectRoot);
+                ImGui.TextDisabled(Loc.F("Enabled {0} of {1} extensions for this project.",
+                    extensionSettings.EnabledIds.Count, EngineExtensionCatalog.All.Count));
             }
 
             bool archive = _createArchive;
@@ -313,6 +322,7 @@ namespace Alis.App.Engine.Windows
             {
                 TargetId = targetId,
                 ProjectFile = _projectFile,
+                ProjectRoot = SpaceWork?.Project.Path ?? string.Empty,
                 OutputRoot = _outputRoot,
                 CreateArchive = _createArchive,
                 CancellationToken = _activeCts.Token,

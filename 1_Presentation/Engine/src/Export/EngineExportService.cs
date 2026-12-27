@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Alis.App.Engine.Engine2D;
+using Alis.App.Engine.Extensions;
 
 namespace Alis.App.Engine.Export
 {
@@ -53,6 +54,12 @@ namespace Alis.App.Engine.Export
 
         /// <summary>Gets or sets an optional project file; when empty the Engine project is resolved.</summary>
         public string ProjectFile { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the workspace project folder whose extension settings are applied.</summary>
+        public string ProjectRoot { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets an explicit extension selection overriding the project settings file.</summary>
+        public List<string> EnabledExtensions { get; set; }
 
         /// <summary>Gets or sets the output root directory; each target writes into a subfolder.</summary>
         public string OutputRoot { get; set; } = string.Empty;
@@ -339,6 +346,16 @@ namespace Alis.App.Engine.Export
         public static List<string> BuildPublishArguments(string projectFile, EngineExportTarget target, string publishDirectory,
             bool useNativeAot, string configuration = "Release")
         {
+            return BuildPublishArguments(projectFile, target, publishDirectory, useNativeAot, configuration, null);
+        }
+
+        /// <summary>
+        ///     Builds publish arguments with explicit extension switches so disabled optional
+        ///     extension projects are excluded from the compiled output.
+        /// </summary>
+        public static List<string> BuildPublishArguments(string projectFile, EngineExportTarget target, string publishDirectory,
+            bool useNativeAot, string configuration, IEnumerable<string> enabledExtensions)
+        {
             List<string> args = new List<string>
             {
                 "publish",
@@ -356,6 +373,11 @@ namespace Alis.App.Engine.Export
                 "--nologo",
                 "-v:quiet"
             };
+            if (enabledExtensions != null)
+            {
+                args.InsertRange(args.Count - 2, EngineExtensionCatalog.BuildMsBuildArguments(enabledExtensions));
+            }
+
             // Passing PublishAot=true on the command line propagates it to every referenced
             // multi-target project and breaks legacy TFMs. The Engine project enables AOT for
             // the executable itself in csproj; only an explicit disable is passed globally.
@@ -437,7 +459,9 @@ namespace Alis.App.Engine.Export
                 useNativeAot = false;
             }
 
-            List<string> arguments = BuildPublishArguments(projectFile, target, dotnetOutputDirectory, useNativeAot, "Release");
+            List<string> enabledExtensions = ResolveEnabledExtensions(request);
+            List<string> arguments = BuildPublishArguments(projectFile, target, dotnetOutputDirectory, useNativeAot,
+                "Release", enabledExtensions);
             string executable = ResolveDotnetExecutable();
             string commandLine = FormatCommand(executable, arguments);
             result.CommandLine = commandLine;
@@ -487,6 +511,7 @@ namespace Alis.App.Engine.Export
                 }
             }
 
+            AppendLine("[export] extensions: " + EngineExtensionCatalog.DescribeSelection(enabledExtensions));
             Process process = null;
             try
             {
@@ -652,6 +677,21 @@ namespace Alis.App.Engine.Export
         public static EngineExportResult Export(EngineExportRequest request)
         {
             return ExportAsync(request).GetAwaiter().GetResult();
+        }
+
+        private static List<string> ResolveEnabledExtensions(EngineExportRequest request)
+        {
+            if (request.EnabledExtensions != null)
+            {
+                return EngineExtensionCatalog.GetEnabledIdList(request.EnabledExtensions);
+            }
+
+            if (!string.IsNullOrWhiteSpace(request.ProjectRoot))
+            {
+                return ProjectExtensionStore.Load(request.ProjectRoot).EnabledIds;
+            }
+
+            return EngineExtensionCatalog.GetEnabledIdList(null);
         }
 
         private static string FindWebAppBundle(string projectFile)
