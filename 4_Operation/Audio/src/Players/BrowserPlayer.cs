@@ -49,7 +49,6 @@ namespace Alis.Core.Audio.Players
         ///     Shared OpenAL device and context used by every browser voice.
         /// </summary>
         private static readonly object ContextLock = new object();
-        private static IntPtr _device = IntPtr.Zero;
         private static IntPtr _context = IntPtr.Zero;
 
         /// <summary>
@@ -86,13 +85,13 @@ namespace Alis.Core.Audio.Players
             {
                 if (_context == IntPtr.Zero)
                 {
-                    _device = OpenAl.alcOpenDevice(null);
-                    if (_device == IntPtr.Zero)
+                    IntPtr device = OpenAl.alcOpenDevice(null);
+                    if (device == IntPtr.Zero)
                     {
                         throw new InvalidOperationException("Could not open the OpenAL device");
                     }
 
-                    _context = OpenAl.alcCreateContext(_device, IntPtr.Zero);
+                    _context = OpenAl.alcCreateContext(device, IntPtr.Zero);
                     if (_context == IntPtr.Zero)
                     {
                         throw new InvalidOperationException("Could not create the OpenAL context");
