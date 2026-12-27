@@ -298,37 +298,51 @@ namespace Alis.Core.Graphic.OpenGL
                 {
                     int x0 = dx * sw / dw;
                     int x1 = Math.Max(x0 + 1, (dx + 1) * sw / dw);
-                    float sumR = 0f, sumG = 0f, sumB = 0f, sumA = 0f;
-                    int samples = 0;
-                    for (int sy = y0; sy < y1 && sy < sh; sy++)
-                    {
-                        int row = sy * sw * 4;
-                        for (int sx = x0; sx < x1 && sx < sw; sx++)
-                        {
-                            int p = row + sx * 4;
-                            int alpha = src[p + 3];
-                            float weight = alpha;
-                            sumR += src[p] * weight;
-                            sumG += src[p + 1] * weight;
-                            sumB += src[p + 2] * weight;
-                            sumA += alpha;
-                            samples++;
-                        }
-                    }
-
-                    int outIndex = (dy * dw + dx) * 4;
-                    if (sumA > 0.0001f)
-                    {
-                        dst[outIndex] = (byte) CustomMathF.Clamp((int) Math.Round(sumR / sumA), 0, 255);
-                        dst[outIndex + 1] = (byte) CustomMathF.Clamp((int) Math.Round(sumG / sumA), 0, 255);
-                        dst[outIndex + 2] = (byte) CustomMathF.Clamp((int) Math.Round(sumB / sumA), 0, 255);
-                    }
-
-                    dst[outIndex + 3] = (byte) CustomMathF.Clamp((int) Math.Round(samples > 0 ? sumA / samples : 0f), 0, 255);
+                    SampleRegion(src, sw, sh, x0, x1, y0, y1, out float sumR, out float sumG, out float sumB,
+                        out float sumA, out int samples);
+                    WriteDownscaledPixel(dst, (dy * dw + dx) * 4, sumR, sumG, sumB, sumA, samples);
                 }
             }
 
             return Image.FromRgba(dw, dh, dst);
+        }
+
+        private static void SampleRegion(byte[] src, int sw, int sh, int x0, int x1, int y0, int y1,
+            out float sumR, out float sumG, out float sumB, out float sumA, out int samples)
+        {
+            sumR = 0f;
+            sumG = 0f;
+            sumB = 0f;
+            sumA = 0f;
+            samples = 0;
+            for (int sy = y0; sy < y1 && sy < sh; sy++)
+            {
+                int row = sy * sw * 4;
+                for (int sx = x0; sx < x1 && sx < sw; sx++)
+                {
+                    int p = row + sx * 4;
+                    int alpha = src[p + 3];
+                    float weight = alpha;
+                    sumR += src[p] * weight;
+                    sumG += src[p + 1] * weight;
+                    sumB += src[p + 2] * weight;
+                    sumA += alpha;
+                    samples++;
+                }
+            }
+        }
+
+        private static void WriteDownscaledPixel(byte[] dst, int outIndex, float sumR, float sumG, float sumB,
+            float sumA, int samples)
+        {
+            if (sumA > 0.0001f)
+            {
+                dst[outIndex] = (byte) CustomMathF.Clamp((int) Math.Round(sumR / sumA), 0, 255);
+                dst[outIndex + 1] = (byte) CustomMathF.Clamp((int) Math.Round(sumG / sumA), 0, 255);
+                dst[outIndex + 2] = (byte) CustomMathF.Clamp((int) Math.Round(sumB / sumA), 0, 255);
+            }
+
+            dst[outIndex + 3] = (byte) CustomMathF.Clamp((int) Math.Round(samples > 0 ? sumA / samples : 0f), 0, 255);
         }
     }
 }
