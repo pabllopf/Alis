@@ -1026,28 +1026,38 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 return;
             }
 
-            int count = sprites.Count;
-            if (count <= 32)
+            if (sprites.Count <= 32)
             {
-                for (int i = 1; i < count; i++)
-                {
-                    GameObject current = sprites[i];
-                    int currentDepth = current.Get<Sprite>().Depth;
-                    int j = i - 1;
-                    while (j >= 0 && sprites[j].Get<Sprite>().Depth > currentDepth)
-                    {
-                        sprites[j + 1] = sprites[j];
-                        j--;
-                    }
-
-                    sprites[j + 1] = current;
-                }
-
+                SortSpritesByInsertion(sprites);
                 return;
             }
 
+            SortSpritesByMerge(sprites);
+        }
+
+        private static void SortSpritesByInsertion(List<GameObject> sprites)
+        {
+            int count = sprites.Count;
+            for (int i = 1; i < count; i++)
+            {
+                GameObject current = sprites[i];
+                int currentDepth = current.Get<Sprite>().Depth;
+                int j = i - 1;
+                while (j >= 0 && sprites[j].Get<Sprite>().Depth > currentDepth)
+                {
+                    sprites[j + 1] = sprites[j];
+                    j--;
+                }
+
+                sprites[j + 1] = current;
+            }
+        }
+
+        private static void SortSpritesByMerge(List<GameObject> sprites)
+        {
             // Bottom-up stable merge sort keeps equal depths in insertion order while avoiding the
             // quadratic worst case of insertion sort on maps with hundreds of visible sprites.
+            int count = sprites.Count;
             while (SpriteSortBuffer.Count < count)
             {
                 SpriteSortBuffer.Add(default);
@@ -1059,36 +1069,41 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 {
                     int mid = Math.Min(left + width, count);
                     int right = Math.Min(left + (width << 1), count);
-                    int i = left;
-                    int j = mid;
-                    int k = left;
-                    while (i < mid && j < right)
-                    {
-                        if (sprites[j].Get<Sprite>().Depth < sprites[i].Get<Sprite>().Depth)
-                        {
-                            SpriteSortBuffer[k++] = sprites[j++];
-                        }
-                        else
-                        {
-                            SpriteSortBuffer[k++] = sprites[i++];
-                        }
-                    }
-
-                    while (i < mid)
-                    {
-                        SpriteSortBuffer[k++] = sprites[i++];
-                    }
-
-                    while (j < right)
-                    {
-                        SpriteSortBuffer[k++] = sprites[j++];
-                    }
+                    MergeSpriteRange(sprites, left, mid, right);
                 }
 
                 for (int i = 0; i < count; i++)
                 {
                     sprites[i] = SpriteSortBuffer[i];
                 }
+            }
+        }
+
+        private static void MergeSpriteRange(List<GameObject> sprites, int left, int mid, int right)
+        {
+            int i = left;
+            int j = mid;
+            int k = left;
+            while (i < mid && j < right)
+            {
+                if (sprites[j].Get<Sprite>().Depth < sprites[i].Get<Sprite>().Depth)
+                {
+                    SpriteSortBuffer[k++] = sprites[j++];
+                }
+                else
+                {
+                    SpriteSortBuffer[k++] = sprites[i++];
+                }
+            }
+
+            while (i < mid)
+            {
+                SpriteSortBuffer[k++] = sprites[i++];
+            }
+
+            while (j < right)
+            {
+                SpriteSortBuffer[k++] = sprites[j++];
             }
         }
 
