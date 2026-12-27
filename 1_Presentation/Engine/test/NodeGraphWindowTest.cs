@@ -93,11 +93,17 @@ namespace Alis.App.Engine.Test
                 session.RenderWindow(window.Render);
                 ImGui.GetIo().AddMousePosEvent(x + 10f, y + 5f);
                 session.RenderWindow(window.Render);
+                // Holding the mouse still must not let the node snap or drift on the next frame.
+                session.RenderWindow(window.Render);
+                Assert.Equal(before.X + 3.5f, node.Position.X, 2);
+                Assert.Equal(before.Y + 1.75f, node.Position.Y, 2);
+
                 ImGui.GetIo().AddMouseButtonEvent(0, false);
                 session.RenderWindow(window.Render);
 
-                Assert.Equal(before.X + 5f, node.Position.X, 2);
-                Assert.Equal(before.Y + 2.5f, node.Position.Y, 2);
+                Assert.Equal(node.Id, window.SelectedNodeId);
+                Assert.Equal(before.X + 3.5f, node.Position.X, 2);
+                Assert.Equal(before.Y + 1.75f, node.Position.Y, 2);
                 Assert.True(spaceWork.Editor.Undo());
                 SceneGraphNode restored = spaceWork.Editor.GetSelectedObject()?.NodeGraph?.Nodes[0];
                 Assert.NotNull(restored);
