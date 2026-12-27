@@ -192,7 +192,7 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="text">Text to measure.</param>
         /// <param name="scale">Pixel scale.</param>
         /// <returns>Width in pixels.</returns>
-        public float MeasureWidth(string text, float scale = 1f)
+        public static float MeasureWidth(string text, float scale = 1f)
         {
             if (string.IsNullOrEmpty(text))
             {

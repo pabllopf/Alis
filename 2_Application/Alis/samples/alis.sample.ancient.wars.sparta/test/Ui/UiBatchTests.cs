@@ -199,7 +199,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
         [InlineData("AB\nABCD", 2f, 48f)]
         public void ShouldMeasureWidthWhenTextIsProvided(string text, float scale, float expected)
         {
-            float width = BitmapFont.Default.MeasureWidth(text, scale);
+            float width = BitmapFont.MeasureWidth(text, scale);
 
             Assert.Equal(expected, width, 4);
         }

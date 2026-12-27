@@ -626,7 +626,7 @@ namespace Alis.Core.Graphic.Ui
         private static void AppendText(UiText text)
         {
             float shadowOffset = CustomMathF.Max(1f, text.Scale);
-            float width = BitmapFont.Default.MeasureWidth(text.Text, text.Scale);
+            float width = BitmapFont.MeasureWidth(text.Text, text.Scale);
             float anchorX = text.X;
             if (text.Align == UiTextAlign.Center)
             {
