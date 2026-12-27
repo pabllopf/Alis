@@ -237,11 +237,7 @@ namespace Alis.Core.Graphic.OpenGL
                 }
             }
 
-            if (float.IsNaN(scale) || scale <= 0f)
-            {
-                scale = 1f;
-            }
-            else if (scale > 1f)
+            if (float.IsNaN(scale) || scale <= 0f || scale > 1f)
             {
                 scale = 1f;
             }
