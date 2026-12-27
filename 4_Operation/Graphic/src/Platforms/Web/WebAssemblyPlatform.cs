@@ -45,7 +45,7 @@ namespace Alis.Core.Graphic.Platforms.Web
     ///     in WebAssembly environments for cross-platform game development.
     /// </summary>
     
-    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
+    public class WebAssemblyPlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IKeyTransitionSource, IMouseButtonTransitionSource
     {
         /// <summary>Most recently created platform used by unmanaged input callbacks.</summary>
         private static WebAssemblyPlatform s_current;
@@ -91,6 +91,8 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// The key pressed queue
         /// </summary>
         internal readonly Queue<ConsoleKey> _keyPressedQueue;
+        private readonly Queue<KeyValuePair<ConsoleKey, bool>> _keyTransitions;
+        private readonly Queue<KeyValuePair<int, bool>> _mouseButtonTransitions;
         /// <summary>
         /// The input character builder
         /// </summary>
@@ -137,6 +139,8 @@ namespace Alis.Core.Graphic.Platforms.Web
 
             _keyStates = new Dictionary<ConsoleKey, bool>();
             _keyPressedQueue = new Queue<ConsoleKey>();
+            _keyTransitions = new Queue<KeyValuePair<ConsoleKey, bool>>();
+            _mouseButtonTransitions = new Queue<KeyValuePair<int, bool>>();
             _inputCharacterBuilder = new StringBuilder();
             _mouseButtons = new bool[5] { false, false, false, false, false };
             _mouseWheelDelta = 0.0f;
@@ -421,6 +425,28 @@ namespace Alis.Core.Graphic.Platforms.Web
         }
 #endif
 
+        private const int MaxPendingInputTransitions = 512;
+
+        private void EnqueueKeyTransition(ConsoleKey key, bool down)
+        {
+            if (_keyTransitions.Count >= MaxPendingInputTransitions)
+            {
+                _keyTransitions.Dequeue();
+            }
+
+            _keyTransitions.Enqueue(new KeyValuePair<ConsoleKey, bool>(key, down));
+        }
+
+        private void EnqueueMouseButtonTransition(int button, bool down)
+        {
+            if (_mouseButtonTransitions.Count >= MaxPendingInputTransitions)
+            {
+                _mouseButtonTransitions.Dequeue();
+            }
+
+            _mouseButtonTransitions.Enqueue(new KeyValuePair<int, bool>(button, down));
+        }
+
         /// <summary>
         ///     Callback for keyboard key down events
         /// </summary>
@@ -431,6 +457,7 @@ namespace Alis.Core.Graphic.Platforms.Web
             {
                 _keyStates[key] = true;
                 _keyPressedQueue.Enqueue(key);
+                EnqueueKeyTransition(key, true);
             }
         }
 
@@ -440,9 +467,10 @@ namespace Alis.Core.Graphic.Platforms.Web
         internal void OnKeyUp(int keyCode, int location)
         {
             ConsoleKey key = ConvertKeyCode(keyCode);
-            if (_keyStates.ContainsKey(key))
+            if (_keyStates.TryGetValue(key, out bool wasDown) && wasDown)
             {
                 _keyStates[key] = false;
+                EnqueueKeyTransition(key, false);
             }
         }
 
@@ -468,9 +496,10 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         internal void OnMouseDown(int button, int x, int y, int clientX, int clientY)
         {
-            if ((button >= 0) && (button < _mouseButtons.Length))
+            if ((button >= 0) && (button < _mouseButtons.Length) && !_mouseButtons[button])
             {
                 _mouseButtons[button] = true;
+                EnqueueMouseButtonTransition(button, true);
             }
             _mouseX = clientX;
             _mouseY = clientY;
@@ -481,9 +510,10 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         internal void OnMouseUp(int button, int x, int y, int clientX, int clientY)
         {
-            if ((button >= 0) && (button < _mouseButtons.Length))
+            if ((button >= 0) && (button < _mouseButtons.Length) && _mouseButtons[button])
             {
                 _mouseButtons[button] = false;
+                EnqueueMouseButtonTransition(button, false);
             }
             _mouseX = clientX;
             _mouseY = clientY;
@@ -905,6 +935,8 @@ namespace Alis.Core.Graphic.Platforms.Web
             EmscriptenWeb.SetCursorVisible(true);
             _keyStates.Clear();
             _keyPressedQueue.Clear();
+            _keyTransitions.Clear();
+            _mouseButtonTransitions.Clear();
             _inputCharacterBuilder.Clear();
             _gamepadStates.Clear();
             _mouseWheelDelta = 0.0f;
@@ -945,6 +977,38 @@ namespace Alis.Core.Graphic.Platforms.Web
             }
 
             key = ConsoleKey.NoName;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueKeyTransition(out ConsoleKey key, out bool down)
+        {
+            if (_keyTransitions.Count > 0)
+            {
+                KeyValuePair<ConsoleKey, bool> transition = _keyTransitions.Dequeue();
+                key = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            key = default;
+            down = false;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueMouseButtonTransition(out int button, out bool down)
+        {
+            if (_mouseButtonTransitions.Count > 0)
+            {
+                KeyValuePair<int, bool> transition = _mouseButtonTransitions.Dequeue();
+                button = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            button = -1;
+            down = false;
             return false;
         }
 

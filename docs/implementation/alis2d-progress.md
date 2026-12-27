@@ -390,3 +390,22 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   button to the opposite sidebar, append it in the empty zone, verify hover feedback and reject
   foreign, short and out-of-range payloads; `EditorUiWorkflowTests` adds manager ordering, reset and
   icon/tooltip mapping coverage.
+
+## Cross-platform text input and key transition hardening (27/12/2026)
+
+- **Ordered input transitions**: `IKeyTransitionSource` and `IMouseButtonTransitionSource` let
+  Windows, Linux, macOS and WebAssembly platforms queue key and mouse-button press/release edges.
+  `Engine.ProcessKeyWithImgui` and `Engine.UpdateMousePosAndButtons` drain these queues before
+  rendering, so fast taps cannot be lost when down/up events arrive between frames (fixes
+  Backspace/Delete/Enter/arrow input and click-to-focus in low-frame-rate or event-draining loops).
+- **Command/Super modifiers**: `KeyModifiers` adds `Super`; macOS maps Command (`NsEventModifierCommand`),
+  Windows maps the Win keys, and Linux/Web include their Super/Meta flags. `Engine` forwards
+  `ImGuiKey.LeftSuper` so Cmd/Ctrl-style text shortcuts reach ImGui text fields and the code editor.
+- **UTF-8 Web input**: the Emscripten keyboard bridge decodes the first UTF-8 code point from
+  `KeyboardEvent.key` instead of accepting only single-byte keys, fixing accented characters and `ñ`
+  in browser text fields; dead/compose placeholder names are ignored.
+- **Hinted text wrapper**: `ImGui.InputTextWithHint` now has `ref string` overloads that write the
+  edited buffer back into the caller's variable, matching the other `InputText` wrappers.
+- **Tests**: `TextInputTests` covers the hinted wrapper, transition-queued Backspace deletion and
+  mouse-button transitions; `MacNativePlatformFinalCoverageTests` and modifier tests cover queued
+  macOS transitions and Command flag mapping.

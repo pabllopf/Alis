@@ -42,7 +42,7 @@ namespace Alis.Core.Graphic.Platforms.Osx
     /// <summary>
     ///     Native platform for macOS, coordinating the window and OpenGL context
     /// </summary>
-    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, ISwapIntervalPlatform
+    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, ISwapIntervalPlatform, IKeyTransitionSource, IMouseButtonTransitionSource
     {
         /// <summary>True while the native system pointer was hidden for the custom game cursor.</summary>
         private bool cursorHidden;
@@ -83,6 +83,9 @@ namespace Alis.Core.Graphic.Platforms.Osx
         ///     Accumulated printable characters captured from native key-down events.
         /// </summary>
         internal readonly StringBuilder pendingInputCharacters = new StringBuilder();
+
+        private readonly Queue<KeyValuePair<ConsoleKey, bool>> keyTransitions = new Queue<KeyValuePair<ConsoleKey, bool>>();
+        private readonly Queue<KeyValuePair<int, bool>> mouseButtonTransitions = new Queue<KeyValuePair<int, bool>>();
 
         /// <summary>
         /// </summary>
@@ -126,6 +129,8 @@ namespace Alis.Core.Graphic.Platforms.Osx
         {
             pendingInputCharacters.Clear();
             pressedKeys.Clear();
+            keyTransitions.Clear();
+            mouseButtonTransitions.Clear();
             ObjectiveCInterop.NSApplicationLoad();
             pool = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSAutoreleasePool"), ObjectiveCInterop.Sel("new"));
             app = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSApplication"), ObjectiveCInterop.Sel("sharedApplication"));
@@ -306,6 +311,8 @@ namespace Alis.Core.Graphic.Platforms.Osx
 
             pressedKeys.Clear();
             pendingInputCharacters.Clear();
+            keyTransitions.Clear();
+            mouseButtonTransitions.Clear();
             ReleaseNativePool(pool);
         }
 
@@ -415,26 +422,26 @@ namespace Alis.Core.Graphic.Platforms.Osx
             switch (type)
             {
                 case 1:
-                    mouseButtons[0] = true;
+                    SetMouseButtonState(0, true);
                     break;
                 case 2:
-                    mouseButtons[0] = false;
+                    SetMouseButtonState(0, false);
                     break;
                 case 3:
-                    mouseButtons[1] = true;
+                    SetMouseButtonState(1, true);
                     break;
                 case 4:
-                    mouseButtons[1] = false;
+                    SetMouseButtonState(1, false);
                     break;
                 case 22:
                     double deltaY = ObjectiveCInterop.objc_msgSend_double(evt, ObjectiveCInterop.Sel("deltaY"));
                     mouseWheel += (float) deltaY;
                     break;
                 case 25:
-                    mouseButtons[2] = true;
+                    SetMouseButtonState(2, true);
                     break;
                 case 26:
-                    mouseButtons[2] = false;
+                    SetMouseButtonState(2, false);
                     break;
             }
 
@@ -455,8 +462,42 @@ namespace Alis.Core.Graphic.Platforms.Osx
             mouseY = (int) Math.Round(location.Y);
         }
 
+        private const int MaxPendingInputTransitions = 512;
+
+        private void EnqueueKeyTransition(ConsoleKey key, bool down)
+        {
+            if (keyTransitions.Count >= MaxPendingInputTransitions)
+            {
+                keyTransitions.Dequeue();
+            }
+
+            keyTransitions.Enqueue(new KeyValuePair<ConsoleKey, bool>(key, down));
+        }
+
+        private void EnqueueMouseButtonTransition(int button, bool down)
+        {
+            if (mouseButtonTransitions.Count >= MaxPendingInputTransitions)
+            {
+                mouseButtonTransitions.Dequeue();
+            }
+
+            mouseButtonTransitions.Enqueue(new KeyValuePair<int, bool>(button, down));
+        }
+
+        /// <summary>Updates a mouse button state and queues its transition for ImGui input.</summary>
+        private void SetMouseButtonState(int button, bool down)
+        {
+            if (button < 0 || button >= mouseButtons.Length || mouseButtons[button] == down)
+            {
+                return;
+            }
+
+            mouseButtons[button] = down;
+            EnqueueMouseButtonTransition(button, down);
+        }
+
         /// <summary>Returns the keyboard modifiers currently held.</summary>
-        /// <returns>The held Shift, Control and Alt keys.</returns>
+        /// <returns>The held Shift, Control, Alt and Command keys.</returns>
         public Alis.Core.Aspect.Fluent.KeyModifiers GetModifiers() => modifiers;
 
         /// <summary>Maps native NSEvent modifier flags to engine key modifiers.</summary>
@@ -478,6 +519,11 @@ namespace Alis.Core.Graphic.Platforms.Osx
             if ((flags & NsEventModifierOption) != 0)
             {
                 result |= Alis.Core.Aspect.Fluent.KeyModifiers.Alt;
+            }
+
+            if ((flags & NsEventModifierCommand) != 0)
+            {
+                result |= Alis.Core.Aspect.Fluent.KeyModifiers.Super;
             }
 
             return result;
@@ -518,7 +564,10 @@ namespace Alis.Core.Graphic.Platforms.Osx
             }
 
             lastKeyPressed = mappedKey;
-            pressedKeys.Add(mappedKey);
+            if (pressedKeys.Add(mappedKey))
+            {
+                EnqueueKeyTransition(mappedKey, true);
+            }
         }
 
         /// <summary>
@@ -574,7 +623,10 @@ namespace Alis.Core.Graphic.Platforms.Osx
                 return;
             }
 
-            pressedKeys.Remove(mappedKey);
+            if (pressedKeys.Remove(mappedKey))
+            {
+                EnqueueKeyTransition(mappedKey, false);
+            }
         }
 
         /// <summary>
@@ -680,11 +732,14 @@ namespace Alis.Core.Graphic.Platforms.Osx
             if (isKeyDown)
             {
                 lastKeyPressed = mapped.Value;
-                pressedKeys.Add(mapped.Value);
+                if (pressedKeys.Add(mapped.Value))
+                {
+                    EnqueueKeyTransition(mapped.Value, true);
+                }
             }
-            else
+            else if (pressedKeys.Remove(mapped.Value))
             {
-                pressedKeys.Remove(mapped.Value);
+                EnqueueKeyTransition(mapped.Value, false);
             }
         }
 
@@ -812,6 +867,38 @@ namespace Alis.Core.Graphic.Platforms.Osx
             }
 
             chars = string.Empty;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueKeyTransition(out ConsoleKey key, out bool down)
+        {
+            if (keyTransitions.Count > 0)
+            {
+                KeyValuePair<ConsoleKey, bool> transition = keyTransitions.Dequeue();
+                key = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            key = default;
+            down = false;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueMouseButtonTransition(out int button, out bool down)
+        {
+            if (mouseButtonTransitions.Count > 0)
+            {
+                KeyValuePair<int, bool> transition = mouseButtonTransitions.Dequeue();
+                button = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            button = -1;
+            down = false;
             return false;
         }
 

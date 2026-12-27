@@ -456,12 +456,13 @@ EM_JS(const char*, alis_fs_file_list_js, (), {
     }
 });
 
-static void update_modifiers(int shift, int ctrl, int alt)
+static void update_modifiers(int shift, int ctrl, int alt, int meta)
 {
     int flags = 0;
     if (shift) flags |= 1;
     if (ctrl) flags |= 2;
     if (alt) flags |= 4;
+    if (meta) flags |= 8;
     g_modifierFlags = flags;
 }
 
@@ -470,21 +471,67 @@ static int is_modifier_key(int keyCode)
     return keyCode == 16 || keyCode == 17 || keyCode == 18 || keyCode == 91 || keyCode == 92 || keyCode == 93;
 }
 
+static unsigned int decode_first_utf8_codepoint(const char* text)
+{
+    if (!text || text[0] == 0)
+    {
+        return 0;
+    }
+
+    const unsigned char* bytes = (const unsigned char*) text;
+    if (bytes[0] < 0x80)
+    {
+        return bytes[0];
+    }
+
+    if ((bytes[0] & 0xE0) == 0xC0 && bytes[1] != 0)
+    {
+        return ((unsigned int) (bytes[0] & 0x1F) << 6) | (unsigned int) (bytes[1] & 0x3F);
+    }
+
+    if ((bytes[0] & 0xF0) == 0xE0 && bytes[1] != 0 && bytes[2] != 0)
+    {
+        return ((unsigned int) (bytes[0] & 0x0F) << 12) |
+               ((unsigned int) (bytes[1] & 0x3F) << 6) |
+               (unsigned int) (bytes[2] & 0x3F);
+    }
+
+    if ((bytes[0] & 0xF8) == 0xF0 && bytes[1] != 0 && bytes[2] != 0 && bytes[3] != 0)
+    {
+        return ((unsigned int) (bytes[0] & 0x07) << 18) |
+               ((unsigned int) (bytes[1] & 0x3F) << 12) |
+               ((unsigned int) (bytes[2] & 0x3F) << 6) |
+               (unsigned int) (bytes[3] & 0x3F);
+    }
+
+    return 0;
+}
+
+static int is_special_key_name(const char* key)
+{
+    return strcmp(key, "Dead") == 0 || strcmp(key, "Process") == 0 ||
+           strcmp(key, "Unidentified") == 0 || strcmp(key, "Compose") == 0;
+}
+
 static EM_BOOL on_key_down(int eventType, const EmscriptenKeyboardEvent* e, void* userData)
 {
     (void) eventType;
     (void) userData;
-    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey);
+    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey, e->metaKey);
 
     if (!is_modifier_key((int) e->keyCode) && g_onKeyDown)
     {
         g_onKeyDown((int) e->keyCode, (int) e->location);
     }
 
-    if (g_onCharInput && e->key[0] != 0 && e->key[1] == 0 &&
-        !is_modifier_key((int) e->keyCode) && !e->ctrlKey && !e->metaKey && !e->altKey && e->key[0] >= 32)
+    if (g_onCharInput && e->key[0] != 0 && !is_special_key_name(e->key) &&
+        !is_modifier_key((int) e->keyCode) && !e->ctrlKey && !e->metaKey && !e->altKey)
     {
-        g_onCharInput((unsigned int) (unsigned char) e->key[0]);
+        unsigned int codePoint = decode_first_utf8_codepoint(e->key);
+        if (codePoint >= 32 && codePoint != 127)
+        {
+            g_onCharInput(codePoint);
+        }
     }
 
     if (e->ctrlKey && !(e->keyCode >= 48 && e->keyCode <= 57))
@@ -499,7 +546,7 @@ static EM_BOOL on_key_up(int eventType, const EmscriptenKeyboardEvent* e, void* 
 {
     (void) eventType;
     (void) userData;
-    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey);
+    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey, e->metaKey);
 
     if (!is_modifier_key((int) e->keyCode) && g_onKeyUp)
     {
@@ -547,7 +594,7 @@ static EM_BOOL on_mouse_move(int eventType, const EmscriptenMouseEvent* e, void*
 {
     (void) eventType;
     (void) userData;
-    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey);
+    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey, e->metaKey);
     if (g_onMouseMove)
     {
         int x = to_logical_x(e->targetX);
@@ -562,7 +609,7 @@ static EM_BOOL on_mouse_down(int eventType, const EmscriptenMouseEvent* e, void*
 {
     (void) eventType;
     (void) userData;
-    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey);
+    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey, e->metaKey);
     if (g_onMouseDown)
     {
         int x = to_logical_x(e->targetX);
@@ -577,7 +624,7 @@ static EM_BOOL on_mouse_up(int eventType, const EmscriptenMouseEvent* e, void* u
 {
     (void) eventType;
     (void) userData;
-    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey);
+    update_modifiers(e->shiftKey, e->ctrlKey, e->altKey, e->metaKey);
     if (g_onMouseUp)
     {
         int x = to_logical_x(e->targetX);
@@ -592,7 +639,7 @@ static EM_BOOL on_mouse_wheel(int eventType, const EmscriptenWheelEvent* e, void
 {
     (void) eventType;
     (void) userData;
-    update_modifiers(e->mouse.shiftKey, e->mouse.ctrlKey, e->mouse.altKey);
+    update_modifiers(e->mouse.shiftKey, e->mouse.ctrlKey, e->mouse.altKey, e->mouse.metaKey);
     if (g_onMouseWheel)
     {
         int x = to_logical_x(e->mouse.targetX);

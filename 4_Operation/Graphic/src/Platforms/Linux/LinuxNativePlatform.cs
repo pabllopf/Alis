@@ -44,7 +44,7 @@ namespace Alis.Core.Graphic.Platforms.Linux
     /// The linux native platform class
     /// </summary>
     /// <seealso cref="INativePlatform"/>
-    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
+    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IKeyTransitionSource, IMouseButtonTransitionSource
     {
         /// <summary>True while the X11 window hides its system pointer for the custom game cursor.</summary>
         private bool cursorHidden;
@@ -1048,6 +1048,8 @@ namespace Alis.Core.Graphic.Platforms.Linux
             mouseWheelDelta = 0.0f;
             pendingInputCharacters.Clear();
             pressedKeys.Clear();
+            keyTransitions.Clear();
+            mouseButtonTransitions.Clear();
             mouseButtons[0] = false;
             mouseButtons[1] = false;
             mouseButtons[2] = false;
@@ -1332,6 +1334,8 @@ namespace Alis.Core.Graphic.Platforms.Linux
             wmDeleteWindowAtom = IntPtr.Zero;
             mouseWheelDelta = 0.0f;
             pendingInputCharacters.Clear();
+            keyTransitions.Clear();
+            mouseButtonTransitions.Clear();
         }
 
         /// <summary>
@@ -1372,6 +1376,38 @@ namespace Alis.Core.Graphic.Platforms.Linux
             }
 
             key = default;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueKeyTransition(out ConsoleKey key, out bool down)
+        {
+            if (keyTransitions.Count > 0)
+            {
+                KeyValuePair<ConsoleKey, bool> transition = keyTransitions.Dequeue();
+                key = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            key = default;
+            down = false;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueMouseButtonTransition(out int button, out bool down)
+        {
+            if (mouseButtonTransitions.Count > 0)
+            {
+                KeyValuePair<int, bool> transition = mouseButtonTransitions.Dequeue();
+                button = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            button = -1;
+            down = false;
             return false;
         }
 
@@ -1562,6 +1598,9 @@ namespace Alis.Core.Graphic.Platforms.Linux
         /// The console key
         /// </summary>
         private HashSet<ConsoleKey> pressedKeys = new HashSet<ConsoleKey>();
+
+        private readonly Queue<KeyValuePair<ConsoleKey, bool>> keyTransitions = new Queue<KeyValuePair<ConsoleKey, bool>>();
+        private readonly Queue<KeyValuePair<int, bool>> mouseButtonTransitions = new Queue<KeyValuePair<int, bool>>();
 
         /// <summary>The modifier keys currently held.</summary>
         private readonly HashSet<ulong> pressedModifierKeys = new HashSet<ulong>();
@@ -1779,6 +1818,28 @@ namespace Alis.Core.Graphic.Platforms.Linux
             return XTranslateCoordinates(display, window, root, 0, 0, out x, out y, out IntPtr child) != 0;
         }
 
+        private const int MaxPendingInputTransitions = 512;
+
+        private void EnqueueKeyTransition(ConsoleKey key, bool down)
+        {
+            if (keyTransitions.Count >= MaxPendingInputTransitions)
+            {
+                keyTransitions.Dequeue();
+            }
+
+            keyTransitions.Enqueue(new KeyValuePair<ConsoleKey, bool>(key, down));
+        }
+
+        private void EnqueueMouseButtonTransition(int button, bool down)
+        {
+            if (mouseButtonTransitions.Count >= MaxPendingInputTransitions)
+            {
+                mouseButtonTransitions.Dequeue();
+            }
+
+            mouseButtonTransitions.Enqueue(new KeyValuePair<int, bool>(button, down));
+        }
+
         /// <summary>
         /// Handles a keyboard event and updates key, text, and pressed-key state.
         /// </summary>
@@ -1798,11 +1859,14 @@ namespace Alis.Core.Graphic.Platforms.Linux
                 if (isPressed)
                 {
                     lastKeyPressed = mappedKey.Value;
-                    pressedKeys.Add(mappedKey.Value);
+                    if (pressedKeys.Add(mappedKey.Value))
+                    {
+                        EnqueueKeyTransition(mappedKey.Value, true);
+                    }
                 }
-                else
+                else if (pressedKeys.Remove(mappedKey.Value))
                 {
-                    pressedKeys.Remove(mappedKey.Value);
+                    EnqueueKeyTransition(mappedKey.Value, false);
                 }
             }
 
@@ -1822,7 +1886,7 @@ namespace Alis.Core.Graphic.Platforms.Linux
         internal void UpdateModifierKeys(ulong keySym, bool isPressed)
         {
             if (keySym != XkShiftL && keySym != XkShiftR && keySym != XkControlL && keySym != XkControlR &&
-                keySym != XkAltL && keySym != XkAltR)
+                keySym != XkAltL && keySym != XkAltR && keySym != XkSuperL && keySym != XkSuperR)
             {
                 return;
             }
@@ -1850,6 +1914,11 @@ namespace Alis.Core.Graphic.Platforms.Linux
             if (pressedModifierKeys.Contains(XkAltL) || pressedModifierKeys.Contains(XkAltR))
             {
                 result |= KeyModifiers.Alt;
+            }
+
+            if (pressedModifierKeys.Contains(XkSuperL) || pressedModifierKeys.Contains(XkSuperR))
+            {
+                result |= KeyModifiers.Super;
             }
 
             modifiers = result;
@@ -1890,24 +1959,22 @@ namespace Alis.Core.Graphic.Platforms.Linux
         /// <param name="isPressed">Whether the button is pressed.</param>
         internal void UpdateMouseButtonState(uint button, bool isPressed)
         {
-            switch (button)
+            int index = button switch
             {
-                case 1:
-                    mouseButtons[0] = isPressed;
-                    break;
-                case 3:
-                    mouseButtons[1] = isPressed;
-                    break;
-                case 2:
-                    mouseButtons[2] = isPressed;
-                    break;
-                case 8:
-                    mouseButtons[3] = isPressed;
-                    break;
-                case 9:
-                    mouseButtons[4] = isPressed;
-                    break;
+                1 => 0,
+                3 => 1,
+                2 => 2,
+                8 => 3,
+                9 => 4,
+                _ => -1
+            };
+            if (index < 0 || mouseButtons[index] == isPressed)
+            {
+                return;
             }
+
+            mouseButtons[index] = isPressed;
+            EnqueueMouseButtonTransition(index, isPressed);
         }
 
         /// <summary>

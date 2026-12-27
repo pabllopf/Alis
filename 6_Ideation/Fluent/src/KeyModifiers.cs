@@ -47,6 +47,9 @@ namespace Alis.Core.Aspect.Fluent
         Control = 2,
 
         /// <summary>Alt (Option on macOS) is held.</summary>
-        Alt = 4
+        Alt = 4,
+
+        /// <summary>Super/Windows/Command is held.</summary>
+        Super = 8
     }
 }

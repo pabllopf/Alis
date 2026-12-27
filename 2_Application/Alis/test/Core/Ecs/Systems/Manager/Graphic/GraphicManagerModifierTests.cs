@@ -89,6 +89,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             const ulong shift = 1UL << 17;
             const ulong control = 1UL << 18;
             const ulong option = 1UL << 19;
+            const ulong command = 1UL << 20;
             const ulong capsLock = 1UL << 16;
 
             Assert.Equal(KeyModifiers.None, MacNativePlatform.ModifiersFromFlags(capsLock));
@@ -96,6 +97,7 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Assert.Equal(KeyModifiers.Control | KeyModifiers.Alt, MacNativePlatform.ModifiersFromFlags(control | option));
             Assert.Equal(KeyModifiers.Shift | KeyModifiers.Control | KeyModifiers.Alt,
                 MacNativePlatform.ModifiersFromFlags(shift | control | option));
+            Assert.Equal(KeyModifiers.Super, MacNativePlatform.ModifiersFromFlags(command));
         }
 
         private sealed class SpyComponent : IOnPressKey, IOnHoldKey, IOnReleaseKey

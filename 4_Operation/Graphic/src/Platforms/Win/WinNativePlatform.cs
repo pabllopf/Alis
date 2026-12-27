@@ -43,7 +43,7 @@ namespace Alis.Core.Graphic.Platforms.Win
     ///     Provides a Win32 implementation for native platform window and OpenGL context management.
     ///     Designed for scalability and maintainability.
     /// </summary>
-    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform
+    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IKeyTransitionSource, IMouseButtonTransitionSource
     {
         /// <summary>True while the Win32 system pointer was hidden for the custom game cursor.</summary>
         private bool cursorHidden;
@@ -77,6 +77,10 @@ namespace Alis.Core.Graphic.Platforms.Win
         ///     The console key
         /// </summary>
         internal readonly HashSet<ConsoleKey> pressedKeys = new HashSet<ConsoleKey>();
+
+        private readonly Queue<KeyValuePair<ConsoleKey, bool>> keyTransitions = new Queue<KeyValuePair<ConsoleKey, bool>>();
+        private readonly Queue<KeyValuePair<int, bool>> mouseButtonTransitions = new Queue<KeyValuePair<int, bool>>();
+        private readonly bool[] mouseButtonStates = new bool[5];
 
         /// <summary>The Win32 virtual keys of the modifiers currently held.</summary>
         private readonly HashSet<int> pressedModifierVirtualKeys = new HashSet<int>();
@@ -144,6 +148,9 @@ namespace Alis.Core.Graphic.Platforms.Win
         /// <returns></returns>
         public bool Initialize(int w, int h, string t)
         {
+            keyTransitions.Clear();
+            mouseButtonTransitions.Clear();
+            Array.Clear(mouseButtonStates, 0, mouseButtonStates.Length);
             width = w;
             height = h;
             title = t;
@@ -461,15 +468,13 @@ namespace Alis.Core.Graphic.Platforms.Win
                 if (msg.message == (uint) WindowMessage.KeyDown)
                 {
                     UpdateModifierFromVirtualKey(msg.wParam.ToInt32(), true);
-                    lastKeyPressed = (ConsoleKey) msg.wParam.ToInt32();
-                    pressedKeys.Add(lastKeyPressed.Value);
+                    ApplyKeyState((ConsoleKey) msg.wParam.ToInt32(), true);
                 }
 
                 if (msg.message == (uint) WindowMessage.KeyUp)
                 {
                     UpdateModifierFromVirtualKey(msg.wParam.ToInt32(), false);
-                    lastKeyPressed = null;
-                    pressedKeys.Remove((ConsoleKey) msg.wParam.ToInt32());
+                    ApplyKeyState((ConsoleKey) msg.wParam.ToInt32(), false);
                 }
 
                 if (msg.message == (uint) WindowMessage.Close)
@@ -605,6 +610,10 @@ namespace Alis.Core.Graphic.Platforms.Win
                 User32.ReleaseDC(hWnd, hDc);
                 hDc = IntPtr.Zero;
             }
+
+            keyTransitions.Clear();
+            mouseButtonTransitions.Clear();
+            Array.Clear(mouseButtonStates, 0, mouseButtonStates.Length);
         }
 
         /// <summary>
@@ -680,6 +689,93 @@ namespace Alis.Core.Graphic.Platforms.Win
             return false;
         }
 
+        private const int MaxPendingInputTransitions = 512;
+
+        private void EnqueueKeyTransition(ConsoleKey key, bool down)
+        {
+            if (keyTransitions.Count >= MaxPendingInputTransitions)
+            {
+                keyTransitions.Dequeue();
+            }
+
+            keyTransitions.Enqueue(new KeyValuePair<ConsoleKey, bool>(key, down));
+        }
+
+        private void EnqueueMouseButtonTransition(int button, bool down)
+        {
+            if (mouseButtonTransitions.Count >= MaxPendingInputTransitions)
+            {
+                mouseButtonTransitions.Dequeue();
+            }
+
+            mouseButtonTransitions.Enqueue(new KeyValuePair<int, bool>(button, down));
+        }
+
+        private void ApplyKeyState(ConsoleKey key, bool down)
+        {
+            if (down)
+            {
+                if (pressedKeys.Add(key))
+                {
+                    EnqueueKeyTransition(key, true);
+                }
+
+                lastKeyPressed = key;
+            }
+            else
+            {
+                if (pressedKeys.Remove(key))
+                {
+                    EnqueueKeyTransition(key, false);
+                }
+
+                lastKeyPressed = null;
+            }
+        }
+
+        private void SetMouseButtonState(int button, bool down)
+        {
+            if (button < 0 || button >= mouseButtonStates.Length || mouseButtonStates[button] == down)
+            {
+                return;
+            }
+
+            mouseButtonStates[button] = down;
+            EnqueueMouseButtonTransition(button, down);
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueKeyTransition(out ConsoleKey key, out bool down)
+        {
+            if (keyTransitions.Count > 0)
+            {
+                KeyValuePair<ConsoleKey, bool> transition = keyTransitions.Dequeue();
+                key = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            key = default;
+            down = false;
+            return false;
+        }
+
+        /// <inheritdoc />
+        public bool TryDequeueMouseButtonTransition(out int button, out bool down)
+        {
+            if (mouseButtonTransitions.Count > 0)
+            {
+                KeyValuePair<int, bool> transition = mouseButtonTransitions.Dequeue();
+                button = transition.Key;
+                down = transition.Value;
+                return true;
+            }
+
+            button = -1;
+            down = false;
+            return false;
+        }
+
         /// <summary>
         ///     Determines whether the specified console key is pressed
         /// </summary>
@@ -703,7 +799,8 @@ namespace Alis.Core.Graphic.Platforms.Win
             if (normalized == 0xA0 || normalized == 0xA1) normalized = 0x10;
             else if (normalized == 0xA2 || normalized == 0xA3) normalized = 0x11;
             else if (normalized == 0xA4 || normalized == 0xA5) normalized = 0x12;
-            if (normalized != 0x10 && normalized != 0x11 && normalized != 0x12)
+            else if (normalized == 0x5B || normalized == 0x5C) normalized = 0x5B;
+            if (normalized != 0x10 && normalized != 0x11 && normalized != 0x12 && normalized != 0x5B)
             {
                 return;
             }
@@ -721,6 +818,7 @@ namespace Alis.Core.Graphic.Platforms.Win
             if (pressedModifierVirtualKeys.Contains(0x10)) result |= KeyModifiers.Shift;
             if (pressedModifierVirtualKeys.Contains(0x11)) result |= KeyModifiers.Control;
             if (pressedModifierVirtualKeys.Contains(0x12)) result |= KeyModifiers.Alt;
+            if (pressedModifierVirtualKeys.Contains(0x5B)) result |= KeyModifiers.Super;
             modifiers = result;
         }
 
@@ -986,14 +1084,42 @@ namespace Alis.Core.Graphic.Platforms.Win
                     return IntPtr.Zero;
                 case WindowMessage.KeyDown:
                     UpdateModifierFromVirtualKey(wParam.ToInt32(), true);
-                    lastKeyPressed = (ConsoleKey) wParam.ToInt32();
-                    pressedKeys.Add(lastKeyPressed.Value);
+                    ApplyKeyState((ConsoleKey) wParam.ToInt32(), true);
                     break;
                 case WindowMessage.KeyUp:
                     UpdateModifierFromVirtualKey(wParam.ToInt32(), false);
-                    lastKeyPressed = null;
-                    pressedKeys.Remove((ConsoleKey) wParam.ToInt32());
+                    ApplyKeyState((ConsoleKey) wParam.ToInt32(), false);
                     break;
+                case (WindowMessage) 0x0201: // WM_LBUTTONDOWN
+                    SetMouseButtonState(0, true);
+                    break;
+                case (WindowMessage) 0x0202: // WM_LBUTTONUP
+                    SetMouseButtonState(0, false);
+                    break;
+                case (WindowMessage) 0x0204: // WM_RBUTTONDOWN
+                    SetMouseButtonState(1, true);
+                    break;
+                case (WindowMessage) 0x0205: // WM_RBUTTONUP
+                    SetMouseButtonState(1, false);
+                    break;
+                case (WindowMessage) 0x0207: // WM_MBUTTONDOWN
+                    SetMouseButtonState(2, true);
+                    break;
+                case (WindowMessage) 0x0208: // WM_MBUTTONUP
+                    SetMouseButtonState(2, false);
+                    break;
+                case (WindowMessage) 0x020B: // WM_XBUTTONDOWN
+                {
+                    long highWord = wParam.ToInt64() >> 16;
+                    SetMouseButtonState((highWord & 0xFFFF) == 2 ? 4 : 3, true);
+                    break;
+                }
+                case (WindowMessage) 0x020C: // WM_XBUTTONUP
+                {
+                    long highWord = wParam.ToInt64() >> 16;
+                    SetMouseButtonState((highWord & 0xFFFF) == 2 ? 4 : 3, false);
+                    break;
+                }
                 case (WindowMessage) 0x0102: // WM_CHAR
                     char c = (char) wParam.ToInt32();
                     if (!char.IsControl(c))

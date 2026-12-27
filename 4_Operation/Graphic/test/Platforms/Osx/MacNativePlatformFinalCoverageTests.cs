@@ -314,6 +314,28 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
         }
 
         /// <summary>
+        ///     Verifies that key down/up events queue transitions for the ImGui input pipeline.
+        /// </summary>
+        [MacOsOnly]
+        public void HandleKeyDownAndUp_QueueKeyTransitionsInArrivalOrder()
+        {
+            IntPtr keyDownEvent = CreateKeyboardEvent(AnsiAKeyCode, 'a', true);
+            IntPtr keyUpEvent = CreateKeyboardEvent(AnsiAKeyCode, 'a', false);
+
+            MacNativePlatform platform = new MacNativePlatform();
+            platform.HandleKeyDownEvent(keyDownEvent);
+            platform.HandleKeyUpEvent(keyUpEvent);
+
+            Assert.True(platform.TryDequeueKeyTransition(out ConsoleKey downKey, out bool down));
+            Assert.Equal(ConsoleKey.A, downKey);
+            Assert.True(down);
+            Assert.True(platform.TryDequeueKeyTransition(out ConsoleKey upKey, out bool up));
+            Assert.Equal(ConsoleKey.A, upKey);
+            Assert.False(up);
+            Assert.False(platform.TryDequeueKeyTransition(out _, out _));
+        }
+
+        /// <summary>
         ///     Verifies that multiple key events accumulate until consumed and support UTF-8 text.
         /// </summary>
         [MacOsOnly]

@@ -823,6 +823,79 @@ namespace Alis.Extension.Graphic.Ui
 
 
         /// <summary>
+        ///     Draws a text field with a hint and persists edits into the supplied string.
+        /// </summary>
+        public static bool InputTextWithHint(
+            string label,
+            string hint,
+            ref string input,
+            uint maxLength) => InputTextWithHint(label, hint, ref input, maxLength, 0, null, IntPtr.Zero);
+
+        /// <summary>
+        ///     Draws a text field with a hint and persists edits into the supplied string.
+        /// </summary>
+        public static bool InputTextWithHint(
+            string label,
+            string hint,
+            ref string input,
+            uint maxLength,
+            ImGuiInputTextFlags flags) => InputTextWithHint(label, hint, ref input, maxLength, flags, null, IntPtr.Zero);
+
+        /// <summary>
+        ///     Draws a text field with a hint and persists edits into the supplied string.
+        /// </summary>
+        public static bool InputTextWithHint(
+            string label,
+            string hint,
+            ref string input,
+            uint maxLength,
+            ImGuiInputTextFlags flags,
+            ImGuiInputTextCallback callback) => InputTextWithHint(label, hint, ref input, maxLength, flags, callback, IntPtr.Zero);
+
+        /// <summary>
+        ///     Draws a text field with a hint and persists edits into the supplied string.
+        /// </summary>
+        public static bool InputTextWithHint(
+            string label,
+            string hint,
+            ref string input,
+            uint maxLength,
+            ImGuiInputTextFlags flag,
+            ImGuiInputTextCallback callback,
+            IntPtr userData)
+        {
+            if (label == null)
+            {
+                throw new ArgumentNullException(nameof(label));
+            }
+
+            if (hint == null)
+            {
+                throw new ArgumentNullException(nameof(hint));
+            }
+
+            uint requestedSize = Math.Max(maxLength, 1u);
+            IntPtr buffer = AllocateTextBuffer(input, requestedSize, out int capacity);
+            try
+            {
+                bool result = ImGuiNative.igInputTextWithHint(
+                    ToNullTerminatedUtf8(label),
+                    ToNullTerminatedUtf8(hint),
+                    buffer,
+                    (uint) capacity,
+                    flag,
+                    callback,
+                    userData) != 0;
+                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                return result;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(buffer);
+            }
+        }
+
+        /// <summary>
         ///     Describes whether input text with hint
         /// </summary>
         /// <param name="label">The label</param>
@@ -904,7 +977,7 @@ namespace Alis.Extension.Graphic.Ui
             IntPtr buffer = AllocateTextBuffer(input, requestedSize, out int capacity);
             try
             {
-                return ImGuiNative.igInputTextWithHint(
+                bool result = ImGuiNative.igInputTextWithHint(
                     ToNullTerminatedUtf8(label),
                     ToNullTerminatedUtf8(hint),
                     buffer,
@@ -912,6 +985,8 @@ namespace Alis.Extension.Graphic.Ui
                     flag,
                     callback,
                     userData) != 0;
+                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                return result;
             }
             finally
             {

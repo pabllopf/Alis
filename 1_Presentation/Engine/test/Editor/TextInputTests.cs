@@ -151,6 +151,20 @@ namespace Alis.App.Engine.Test
             Assert.Equal("line!", value);
         }
         [NativeImGuiFact]
+        public void ImGui_InputTextWithHintRefString_PersistsTypedCharacters()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            string value = string.Empty;
+
+            ClickFocusField(session, io, () => ImGui.InputTextWithHint("##HintField", "hint", ref value, 64));
+
+            io.AddInputCharactersUtf8("Hinted");
+            session.RenderWindow(() => RenderFieldWindow(() => ImGui.InputTextWithHint("##HintField", "hint", ref value, 64)));
+            Assert.Equal("Hinted", value);
+        }
+
+        [NativeImGuiFact]
         public void ImGuiIo_AddInputCharactersUtf8_EmptyOrNull_IsNoOp()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
@@ -364,7 +378,7 @@ namespace Alis.App.Engine.Test
             }
         }
 
-        private sealed class StubPlatform : PlainPlatform, IModifierKeySource
+        private class StubPlatform : PlainPlatform, IModifierKeySource
         {
             public KeyModifiers Modifiers { get; set; }
             public string NextInputCharacters { get; set; }
@@ -382,6 +396,89 @@ namespace Alis.App.Engine.Test
                 chars = string.Empty;
                 return false;
             }
+        }
+
+        private sealed class TransitionPlatform : StubPlatform, IKeyTransitionSource, IMouseButtonTransitionSource
+        {
+            private readonly Queue<KeyValuePair<ConsoleKey, bool>> _keys = new Queue<KeyValuePair<ConsoleKey, bool>>();
+            private readonly Queue<KeyValuePair<int, bool>> _buttons = new Queue<KeyValuePair<int, bool>>();
+
+            public void EnqueueKey(ConsoleKey key, bool down) => _keys.Enqueue(new KeyValuePair<ConsoleKey, bool>(key, down));
+            public void EnqueueButton(int button, bool down) => _buttons.Enqueue(new KeyValuePair<int, bool>(button, down));
+            public int PendingKeys => _keys.Count;
+            public int PendingButtons => _buttons.Count;
+
+            public bool TryDequeueKeyTransition(out ConsoleKey key, out bool down)
+            {
+                if (_keys.Count > 0)
+                {
+                    KeyValuePair<ConsoleKey, bool> transition = _keys.Dequeue();
+                    key = transition.Key;
+                    down = transition.Value;
+                    return true;
+                }
+
+                key = default;
+                down = false;
+                return false;
+            }
+
+            public bool TryDequeueMouseButtonTransition(out int button, out bool down)
+            {
+                if (_buttons.Count > 0)
+                {
+                    KeyValuePair<int, bool> transition = _buttons.Dequeue();
+                    button = transition.Key;
+                    down = transition.Value;
+                    return true;
+                }
+
+                button = -1;
+                down = false;
+                return false;
+            }
+        }
+
+        [NativeImGuiFact]
+        public void Engine_ProcessKeyTransitions_DeletesAndReleasesFocusedText()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            Engine engine = new Engine();
+            engine._spaceWork.io = io;
+            TransitionPlatform platform = new TransitionPlatform();
+            SetEnginePlatform(engine, platform);
+            using UiTextBuffer buffer = new UiTextBuffer(64);
+            Action render = () => buffer.InputText("##TransitionField", 64);
+            buffer.Write("abc");
+            ClickFocusField(session, io, render);
+
+            platform.EnqueueKey(ConsoleKey.Backspace, true);
+            platform.EnqueueKey(ConsoleKey.Backspace, false);
+            engine.ProcessKeyWithImgui();
+            Assert.Equal(0, platform.PendingKeys);
+            session.RenderWindow(() => RenderFieldWindow(render));
+            session.RenderWindow(() => RenderFieldWindow(render));
+            Assert.Equal("ab", buffer.Text);
+        }
+
+        [NativeImGuiFact]
+        public void Engine_UpdateMouseButtons_DequeuesTransitionsBetweenFrames()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            Engine engine = new Engine();
+            engine._spaceWork.io = io;
+            TransitionPlatform platform = new TransitionPlatform();
+            SetEnginePlatform(engine, platform);
+
+            platform.EnqueueButton(0, true);
+            platform.EnqueueButton(0, false);
+            engine.UpdateMousePosAndButtons();
+            Assert.Equal(0, platform.PendingButtons);
+            session.RenderWindow(() => { });
+            session.RenderWindow(() => { });
+            Assert.False(ImGui.IsMouseDown(ImGuiMouseButton.Left));
         }
     }
 }

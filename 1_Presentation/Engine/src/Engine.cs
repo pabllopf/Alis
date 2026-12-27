@@ -892,16 +892,20 @@ namespace Alis.App.Engine
         internal void UpdateMousePosAndButtons()
         {
             ImGuiIoPtr io = ImGui.GetIo();
+            bool useButtonTransitions = platform is IMouseButtonTransitionSource;
             Span<bool> mouseButtons = stackalloc bool[5];
-            if (platform is ISpanNativePlatform spanPlatform)
+            if (!useButtonTransitions)
             {
-                spanPlatform.GetMouseState(out _, out _, mouseButtons);
-            }
-            else
-            {
-                platform.GetMouseState(out _, out _, out bool[] fallbackButtons);
-                int copyLength = Math.Min(fallbackButtons.Length, mouseButtons.Length);
-                fallbackButtons.AsSpan(0, copyLength).CopyTo(mouseButtons);
+                if (platform is ISpanNativePlatform spanPlatform)
+                {
+                    spanPlatform.GetMouseState(out _, out _, mouseButtons);
+                }
+                else
+                {
+                    platform.GetMouseState(out _, out _, out bool[] fallbackButtons);
+                    int copyLength = Math.Min(fallbackButtons.Length, mouseButtons.Length);
+                    fallbackButtons.AsSpan(0, copyLength).CopyTo(mouseButtons);
+                }
             }
             platform.GetMousePositionInView(out float mx, out float my);
 
@@ -928,14 +932,27 @@ namespace Alis.App.Engine
 
             io.AddMousePosEvent(mx, my);
 
-            for (int i = 0; i < 5; i++)
+            if (platform is IMouseButtonTransitionSource buttonTransitions)
             {
-                bool isDown = i < mouseButtons.Length ? mouseButtons[i] : default;
-                io.AddMouseButtonEvent(i, isDown);
-
-                if (isDown)
+                while (buttonTransitions.TryDequeueMouseButtonTransition(out int button, out bool down))
                 {
-                    Logger.Trace($"Mouse button {i}: {"PRESSED"}");
+                    if (button >= 0 && button < 5)
+                    {
+                        io.AddMouseButtonEvent(button, down);
+                    }
+                }
+            }
+            else
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    bool isDown = i < mouseButtons.Length ? mouseButtons[i] : default;
+                    io.AddMouseButtonEvent(i, isDown);
+
+                    if (isDown)
+                    {
+                        Logger.Trace($"Mouse button {i}: {"PRESSED"}");
+                    }
                 }
             }
 
@@ -1064,6 +1081,19 @@ namespace Alis.App.Engine
         internal void ProcessKeyWithImgui()
         {
             ProcessModifiersWithImgui();
+            if (platform is IKeyTransitionSource keyTransitions)
+            {
+                while (keyTransitions.TryDequeueKeyTransition(out ConsoleKey key, out bool down))
+                {
+                    if (TryMapConsoleKeyToImgui(key, out ImGuiKey mapped))
+                    {
+                        _spaceWork.io.AddKeyEvent(mapped, down);
+                    }
+                }
+
+                return;
+            }
+
             ProcessKey(_spaceWork.io, ConsoleKey.Backspace, ImGuiKey.Backspace);
             ProcessKey(_spaceWork.io, ConsoleKey.Tab, ImGuiKey.Tab);
             ProcessKey(_spaceWork.io, ConsoleKey.Enter, ImGuiKey.Enter);
@@ -1170,6 +1200,111 @@ namespace Alis.App.Engine
             _spaceWork.io.AddKeyEvent(ImGuiKey.LeftShift, (modifiers & KeyModifiers.Shift) != 0);
             _spaceWork.io.AddKeyEvent(ImGuiKey.LeftCtrl, (modifiers & KeyModifiers.Control) != 0);
             _spaceWork.io.AddKeyEvent(ImGuiKey.LeftAlt, (modifiers & KeyModifiers.Alt) != 0);
+            _spaceWork.io.AddKeyEvent(ImGuiKey.LeftSuper, (modifiers & KeyModifiers.Super) != 0);
+        }
+
+        /// <summary>
+        ///     Maps platform keyboard transitions to the corresponding ImGui key.
+        /// </summary>
+        private static bool TryMapConsoleKeyToImgui(ConsoleKey key, out ImGuiKey mapped)
+        {
+            switch (key)
+            {
+                case ConsoleKey.Backspace: mapped = ImGuiKey.Backspace; return true;
+                case ConsoleKey.Tab: mapped = ImGuiKey.Tab; return true;
+                case ConsoleKey.Enter: mapped = ImGuiKey.Enter; return true;
+                case ConsoleKey.Pause: mapped = ImGuiKey.Pause; return true;
+                case ConsoleKey.PrintScreen: mapped = ImGuiKey.PrintScreen; return true;
+                case ConsoleKey.Escape: mapped = ImGuiKey.Escape; return true;
+                case ConsoleKey.Spacebar: mapped = ImGuiKey.Space; return true;
+                case ConsoleKey.PageUp: mapped = ImGuiKey.PageUp; return true;
+                case ConsoleKey.PageDown: mapped = ImGuiKey.PageDown; return true;
+                case ConsoleKey.End: mapped = ImGuiKey.End; return true;
+                case ConsoleKey.Home: mapped = ImGuiKey.Home; return true;
+                case ConsoleKey.Insert: mapped = ImGuiKey.Insert; return true;
+                case ConsoleKey.Delete: mapped = ImGuiKey.Delete; return true;
+                case ConsoleKey.LeftArrow: mapped = ImGuiKey.LeftArrow; return true;
+                case ConsoleKey.UpArrow: mapped = ImGuiKey.UpArrow; return true;
+                case ConsoleKey.RightArrow: mapped = ImGuiKey.RightArrow; return true;
+                case ConsoleKey.DownArrow: mapped = ImGuiKey.DownArrow; return true;
+                case ConsoleKey.D0: mapped = ImGuiKey._0; return true;
+                case ConsoleKey.D1: mapped = ImGuiKey._1; return true;
+                case ConsoleKey.D2: mapped = ImGuiKey._2; return true;
+                case ConsoleKey.D3: mapped = ImGuiKey._3; return true;
+                case ConsoleKey.D4: mapped = ImGuiKey._4; return true;
+                case ConsoleKey.D5: mapped = ImGuiKey._5; return true;
+                case ConsoleKey.D6: mapped = ImGuiKey._6; return true;
+                case ConsoleKey.D7: mapped = ImGuiKey._7; return true;
+                case ConsoleKey.D8: mapped = ImGuiKey._8; return true;
+                case ConsoleKey.D9: mapped = ImGuiKey._9; return true;
+                case ConsoleKey.A: mapped = ImGuiKey.A; return true;
+                case ConsoleKey.B: mapped = ImGuiKey.B; return true;
+                case ConsoleKey.C: mapped = ImGuiKey.C; return true;
+                case ConsoleKey.D: mapped = ImGuiKey.D; return true;
+                case ConsoleKey.E: mapped = ImGuiKey.E; return true;
+                case ConsoleKey.F: mapped = ImGuiKey.F; return true;
+                case ConsoleKey.G: mapped = ImGuiKey.G; return true;
+                case ConsoleKey.H: mapped = ImGuiKey.H; return true;
+                case ConsoleKey.I: mapped = ImGuiKey.I; return true;
+                case ConsoleKey.J: mapped = ImGuiKey.J; return true;
+                case ConsoleKey.K: mapped = ImGuiKey.K; return true;
+                case ConsoleKey.L: mapped = ImGuiKey.L; return true;
+                case ConsoleKey.M: mapped = ImGuiKey.M; return true;
+                case ConsoleKey.N: mapped = ImGuiKey.N; return true;
+                case ConsoleKey.O: mapped = ImGuiKey.O; return true;
+                case ConsoleKey.P: mapped = ImGuiKey.P; return true;
+                case ConsoleKey.Q: mapped = ImGuiKey.Q; return true;
+                case ConsoleKey.R: mapped = ImGuiKey.R; return true;
+                case ConsoleKey.S: mapped = ImGuiKey.S; return true;
+                case ConsoleKey.T: mapped = ImGuiKey.T; return true;
+                case ConsoleKey.U: mapped = ImGuiKey.U; return true;
+                case ConsoleKey.V: mapped = ImGuiKey.V; return true;
+                case ConsoleKey.W: mapped = ImGuiKey.W; return true;
+                case ConsoleKey.X: mapped = ImGuiKey.X; return true;
+                case ConsoleKey.Y: mapped = ImGuiKey.Y; return true;
+                case ConsoleKey.Z: mapped = ImGuiKey.Z; return true;
+                case ConsoleKey.F1: mapped = ImGuiKey.F1; return true;
+                case ConsoleKey.F2: mapped = ImGuiKey.F2; return true;
+                case ConsoleKey.F3: mapped = ImGuiKey.F3; return true;
+                case ConsoleKey.F4: mapped = ImGuiKey.F4; return true;
+                case ConsoleKey.F5: mapped = ImGuiKey.F5; return true;
+                case ConsoleKey.F6: mapped = ImGuiKey.F6; return true;
+                case ConsoleKey.F7: mapped = ImGuiKey.F7; return true;
+                case ConsoleKey.F8: mapped = ImGuiKey.F8; return true;
+                case ConsoleKey.F9: mapped = ImGuiKey.F9; return true;
+                case ConsoleKey.F10: mapped = ImGuiKey.F10; return true;
+                case ConsoleKey.F11: mapped = ImGuiKey.F11; return true;
+                case ConsoleKey.F12: mapped = ImGuiKey.F12; return true;
+                case ConsoleKey.NumPad0: mapped = ImGuiKey.Keypad0; return true;
+                case ConsoleKey.NumPad1: mapped = ImGuiKey.Keypad1; return true;
+                case ConsoleKey.NumPad2: mapped = ImGuiKey.Keypad2; return true;
+                case ConsoleKey.NumPad3: mapped = ImGuiKey.Keypad3; return true;
+                case ConsoleKey.NumPad4: mapped = ImGuiKey.Keypad4; return true;
+                case ConsoleKey.NumPad5: mapped = ImGuiKey.Keypad5; return true;
+                case ConsoleKey.NumPad6: mapped = ImGuiKey.Keypad6; return true;
+                case ConsoleKey.NumPad7: mapped = ImGuiKey.Keypad7; return true;
+                case ConsoleKey.NumPad8: mapped = ImGuiKey.Keypad8; return true;
+                case ConsoleKey.NumPad9: mapped = ImGuiKey.Keypad9; return true;
+                case ConsoleKey.Multiply: mapped = ImGuiKey.KeypadMultiply; return true;
+                case ConsoleKey.Add: mapped = ImGuiKey.KeypadAdd; return true;
+                case ConsoleKey.Subtract: mapped = ImGuiKey.KeypadSubtract; return true;
+                case ConsoleKey.Divide: mapped = ImGuiKey.KeypadDivide; return true;
+                case ConsoleKey.Decimal: mapped = ImGuiKey.KeypadDecimal; return true;
+                case ConsoleKey.OemMinus: mapped = ImGuiKey.Minus; return true;
+                case ConsoleKey.OemComma: mapped = ImGuiKey.Comma; return true;
+                case ConsoleKey.OemPeriod: mapped = ImGuiKey.Period; return true;
+                case ConsoleKey.OemPlus: mapped = ImGuiKey.Equal; return true;
+                case ConsoleKey.Oem1: mapped = ImGuiKey.Semicolon; return true;
+                case ConsoleKey.Oem2: mapped = ImGuiKey.Slash; return true;
+                case ConsoleKey.Oem3: mapped = ImGuiKey.GraveAccent; return true;
+                case ConsoleKey.Oem4: mapped = ImGuiKey.LeftBracket; return true;
+                case ConsoleKey.Oem5: mapped = ImGuiKey.Backslash; return true;
+                case ConsoleKey.Oem6: mapped = ImGuiKey.RightBracket; return true;
+                case ConsoleKey.Oem7: mapped = ImGuiKey.Apostrophe; return true;
+                case ConsoleKey.LeftWindows: mapped = ImGuiKey.LeftSuper; return true;
+                case ConsoleKey.RightWindows: mapped = ImGuiKey.RightSuper; return true;
+                default: mapped = ImGuiKey.None; return false;
+            }
         }
 
         /// <summary>

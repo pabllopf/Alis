@@ -239,6 +239,32 @@ namespace Alis.Core.Graphic.Platforms
     }
 
     /// <summary>
+    ///     Optional platform contract exposing keyboard press/release transitions in arrival order.
+    ///     Event-driven hosts can drain all transitions between frames without losing fast taps.
+    /// </summary>
+    public interface IKeyTransitionSource
+    {
+        /// <summary>Dequeues the next key press or release transition.</summary>
+        /// <param name="key">The key whose state changed.</param>
+        /// <param name="down">True for a key press, false for a key release.</param>
+        /// <returns>True when a transition was available; otherwise false.</returns>
+        bool TryDequeueKeyTransition(out ConsoleKey key, out bool down);
+    }
+
+    /// <summary>
+    ///     Optional platform contract exposing mouse button press/release transitions in arrival order.
+    ///     This preserves clicks that start and finish between two rendered frames.
+    /// </summary>
+    public interface IMouseButtonTransitionSource
+    {
+        /// <summary>Dequeues the next mouse button press or release transition.</summary>
+        /// <param name="button">The zero-based button index (0 left, 1 right, 2 middle, 3-4 aux).</param>
+        /// <param name="down">True for a button press, false for a button release.</param>
+        /// <returns>True when a transition was available; otherwise false.</returns>
+        bool TryDequeueMouseButtonTransition(out int button, out bool down);
+    }
+
+    /// <summary>
     ///     Optional span-based platform contract that complements <see cref="INativePlatform" />
     ///     without adding members to implementations that cannot support spans.
     /// </summary>
