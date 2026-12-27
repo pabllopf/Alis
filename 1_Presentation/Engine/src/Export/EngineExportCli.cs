@@ -45,7 +45,7 @@ namespace Alis.App.Engine.Export
 
                 if (args.Length < 2)
                 {
-                    error.WriteLine("usage: --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--project-root <dir>] [--no-archive]");
+                    error.WriteLine("usage: --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--project-root <dir>] [--configuration Release|Debug] [--self-contained|--no-self-contained] [--single-file] [--trim] [--verbosity <level>] [--no-archive] [--aot|--no-aot]");
                     return 2;
                 }
 
@@ -54,6 +54,11 @@ namespace Alis.App.Engine.Export
                 string projectFile = string.Empty;
                 string projectRoot = string.Empty;
                 bool createArchive = true;
+                bool selfContained = true;
+                bool singleFile = false;
+                bool publishTrimmed = false;
+                string configuration = "Release";
+                string verbosity = "quiet";
                 bool? aotOverride = null;
                 string firstTargets = args[1];
                 string[] parts = firstTargets.Split(new[] {','}, StringSplitOptions.RemoveEmptyEntries);
@@ -71,6 +76,30 @@ namespace Alis.App.Engine.Export
                         continue;
                     }
 
+                    if (string.Equals(argument, "--self-contained", StringComparison.OrdinalIgnoreCase))
+                    {
+                        selfContained = true;
+                        continue;
+                    }
+
+                    if (string.Equals(argument, "--no-self-contained", StringComparison.OrdinalIgnoreCase))
+                    {
+                        selfContained = false;
+                        continue;
+                    }
+
+                    if (string.Equals(argument, "--single-file", StringComparison.OrdinalIgnoreCase))
+                    {
+                        singleFile = true;
+                        continue;
+                    }
+
+                    if (string.Equals(argument, "--trim", StringComparison.OrdinalIgnoreCase))
+                    {
+                        publishTrimmed = true;
+                        continue;
+                    }
+
                     if (string.Equals(argument, "--aot", StringComparison.OrdinalIgnoreCase))
                     {
                         aotOverride = true;
@@ -85,7 +114,9 @@ namespace Alis.App.Engine.Export
 
                     if (string.Equals(argument, "--output", StringComparison.OrdinalIgnoreCase) ||
                         string.Equals(argument, "--project", StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(argument, "--project-root", StringComparison.OrdinalIgnoreCase))
+                        string.Equals(argument, "--project-root", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(argument, "--configuration", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(argument, "--verbosity", StringComparison.OrdinalIgnoreCase))
                     {
                         if (i + 1 >= args.Length)
                         {
@@ -102,9 +133,17 @@ namespace Alis.App.Engine.Export
                         {
                             projectFile = value;
                         }
-                        else
+                        else if (string.Equals(argument, "--project-root", StringComparison.OrdinalIgnoreCase))
                         {
                             projectRoot = value;
+                        }
+                        else if (string.Equals(argument, "--configuration", StringComparison.OrdinalIgnoreCase))
+                        {
+                            configuration = EngineExportService.NormalizeConfiguration(value);
+                        }
+                        else
+                        {
+                            verbosity = EngineExportService.NormalizeVerbosity(value);
                         }
 
                         continue;
@@ -165,6 +204,11 @@ namespace Alis.App.Engine.Export
                         ProjectFile = projectFile,
                         ProjectRoot = projectRoot,
                         OutputRoot = outputRoot,
+                        Configuration = configuration,
+                        SelfContained = selfContained,
+                        SingleFile = singleFile,
+                        PublishTrimmed = publishTrimmed,
+                        Verbosity = verbosity,
                         CreateArchive = createArchive,
                         NativeAotOverride = aotOverride,
                         OnLog = line => output.WriteLine(line)
@@ -201,7 +245,7 @@ namespace Alis.App.Engine.Export
         private static void WriteUsage(TextWriter error)
         {
             error.WriteLine("usage: Alis.App.Engine --list-export-targets");
-            error.WriteLine("       Alis.App.Engine --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--project-root <dir>] [--no-archive] [--aot|--no-aot]");
+            error.WriteLine("       Alis.App.Engine --export <target[,target...]|all> [--output <dir>] [--project <csproj>] [--project-root <dir>] [--configuration Release|Debug] [--self-contained|--no-self-contained] [--single-file] [--trim] [--verbosity <level>] [--no-archive] [--aot|--no-aot]");
         }
     }
 }

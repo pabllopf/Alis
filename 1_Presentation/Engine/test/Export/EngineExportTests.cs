@@ -77,6 +77,34 @@ namespace Alis.App.Engine.Test.Export
         }
 
         [Fact]
+        public void BuildPublishArguments_AppliesCompilationOptions()
+        {
+            string project = Path.Combine(Path.GetTempPath(), "Alis.App.Engine.csproj");
+            EngineExportTarget windows = EngineExportService.FindTarget("windows-x64");
+            Assert.NotNull(windows);
+
+            List<string> args = EngineExportService.BuildPublishArguments(project, windows, "/tmp/out/publish",
+                false, "Debug", new[] {"graphics.ui"}, false, true, true, "detailed");
+            Assert.Equal("Debug", args[args.IndexOf("-c") + 1]);
+            Assert.Contains("-p:AllowDebugPublish=true", args);
+            Assert.Equal("false", args[args.IndexOf("--self-contained") + 1]);
+            Assert.Contains("-p:PublishSingleFile=true", args);
+            Assert.Contains("-p:PublishTrimmed=true", args);
+            Assert.Contains("-p:PublishAot=false", args);
+            Assert.Contains("-v:detailed", args);
+
+            List<string> aotButFrameworkDependent = EngineExportService.BuildPublishArguments(project, windows,
+                "/tmp/out/publish", true, "Release", null, false, false, false, "quiet");
+            Assert.Contains("-p:PublishAot=false", aotButFrameworkDependent);
+            Assert.Contains("-v:quiet", aotButFrameworkDependent);
+
+            Assert.Equal("Release", EngineExportService.NormalizeConfiguration("debug-ish"));
+            Assert.Equal("Debug", EngineExportService.NormalizeConfiguration(" debug "));
+            Assert.Equal("quiet", EngineExportService.NormalizeVerbosity("unknown"));
+            Assert.Equal("normal", EngineExportService.NormalizeVerbosity("NORMAL"));
+        }
+
+        [Fact]
         public void Service_ResolvesProjectRejectsInvalidRequestsAndCliListsTargets()
         {
             Assert.True(EngineExportService.ResolveEngineProject(string.Empty, out string project, out string error), error);
@@ -162,11 +190,46 @@ namespace Alis.App.Engine.Test.Export
                 SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
                 spaceWork.Project = new Project("Export UI", root, "Local", "now", "1.0.0");
                 ExportWindow window = new ExportWindow(spaceWork);
+                string customOutput = Path.Combine(root, "CustomBuilds");
+                window.OutputRoot = customOutput;
+                window.Configuration = "Debug";
+                window.NativeAotMode = 2;
+                window.SelfContained = false;
+                window.SingleFile = true;
+                window.PublishTrimmed = true;
+                window.Verbosity = "normal";
+                window.CreateArchive = false;
                 ImDrawData drawData = session.RenderWindow(window.Render);
                 Assert.True(drawData.Valid != 0);
                 Assert.True(drawData.TotalVtxCount > 0);
                 Assert.False(window.IsExporting);
                 Assert.Null(window.LastResult);
+                Assert.Equal(customOutput, window.OutputRoot);
+
+                EngineExportRequest request = window.CreateExportRequest("windows-x64");
+                Assert.Equal(customOutput, request.OutputRoot);
+                Assert.Equal("Debug", request.Configuration);
+                Assert.False(request.SelfContained);
+                Assert.True(request.SingleFile);
+                Assert.True(request.PublishTrimmed);
+                Assert.Equal("normal", request.Verbosity);
+                Assert.False(request.CreateArchive);
+                Assert.Equal(false, request.NativeAotOverride);
+                Assert.Equal("windows-x64", request.TargetId);
+                Assert.Equal(root, request.ProjectRoot);
+                Assert.False(string.IsNullOrEmpty(request.ProjectFile));
+
+                window.ResetBuildOptions();
+                Assert.Equal("Release", window.Configuration);
+                Assert.True(window.SelfContained);
+                Assert.False(window.SingleFile);
+                Assert.False(window.PublishTrimmed);
+                Assert.Equal("quiet", window.Verbosity);
+                Assert.True(window.CreateArchive);
+                Assert.Equal(0, window.NativeAotMode);
+                window.ResetOutputRootToDefault();
+                Assert.Equal(Path.Combine(root, "Builds"), window.OutputRoot);
+                window.Dispose();
             }
             finally
             {

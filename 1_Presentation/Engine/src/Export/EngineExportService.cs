@@ -64,6 +64,21 @@ namespace Alis.App.Engine.Export
         /// <summary>Gets or sets the output root directory; each target writes into a subfolder.</summary>
         public string OutputRoot { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets the build configuration (Release or Debug).</summary>
+        public string Configuration { get; set; } = "Release";
+
+        /// <summary>Gets or sets whether the published app carries its own .NET runtime.</summary>
+        public bool SelfContained { get; set; } = true;
+
+        /// <summary>Gets or sets whether the publish output uses a single-file executable.</summary>
+        public bool SingleFile { get; set; }
+
+        /// <summary>Gets or sets whether publish trimming is requested.</summary>
+        public bool PublishTrimmed { get; set; }
+
+        /// <summary>Gets or sets the MSBuild verbosity level passed to dotnet publish.</summary>
+        public string Verbosity { get; set; } = "quiet";
+
         /// <summary>Gets or sets whether to package the publish folder into a zip archive.</summary>
         public bool CreateArchive { get; set; } = true;
 
@@ -354,24 +369,26 @@ namespace Alis.App.Engine.Export
         ///     extension projects are excluded from the compiled output.
         /// </summary>
         public static List<string> BuildPublishArguments(string projectFile, EngineExportTarget target, string publishDirectory,
-            bool useNativeAot, string configuration, IEnumerable<string> enabledExtensions)
+            bool useNativeAot, string configuration, IEnumerable<string> enabledExtensions,
+            bool selfContained = true, bool singleFile = false, bool publishTrimmed = false, string verbosity = "quiet")
         {
+            string effectiveConfiguration = NormalizeConfiguration(configuration);
             List<string> args = new List<string>
             {
                 "publish",
                 projectFile,
                 "-c",
-                string.IsNullOrWhiteSpace(configuration) ? "Release" : configuration,
+                effectiveConfiguration,
                 "-f",
                 "net8.0",
                 "-r",
                 target.Rid,
                 "--self-contained",
-                "true",
+                selfContained ? "true" : "false",
                 "-o",
                 publishDirectory,
                 "--nologo",
-                "-v:quiet"
+                "-v:" + NormalizeVerbosity(verbosity)
             };
             if (enabledExtensions != null)
             {
@@ -381,12 +398,51 @@ namespace Alis.App.Engine.Export
             // Passing PublishAot=true on the command line propagates it to every referenced
             // multi-target project and breaks legacy TFMs. The Engine project enables AOT for
             // the executable itself in csproj; only an explicit disable is passed globally.
-            if (!useNativeAot)
+            if (!useNativeAot || !selfContained)
             {
                 args.Insert(args.Count - 2, "-p:PublishAot=false");
             }
 
+            if (singleFile)
+            {
+                args.Insert(args.Count - 2, "-p:PublishSingleFile=true");
+            }
+
+            if (publishTrimmed)
+            {
+                args.Insert(args.Count - 2, "-p:PublishTrimmed=true");
+            }
+
+            if (string.Equals(effectiveConfiguration, "Debug", StringComparison.OrdinalIgnoreCase))
+            {
+                args.Insert(args.Count - 2, "-p:AllowDebugPublish=true");
+            }
+
             return args;
+        }
+
+        /// <summary>Normalizes the supported build configurations to Release or Debug.</summary>
+        public static string NormalizeConfiguration(string configuration)
+        {
+            return string.Equals((configuration ?? string.Empty).Trim(), "Debug", StringComparison.OrdinalIgnoreCase)
+                ? "Debug"
+                : "Release";
+        }
+
+        /// <summary>Normalizes the dotnet publish verbosity argument.</summary>
+        public static string NormalizeVerbosity(string verbosity)
+        {
+            string value = (verbosity ?? string.Empty).Trim().ToLowerInvariant();
+            switch (value)
+            {
+                case "minimal":
+                case "normal":
+                case "detailed":
+                case "diagnostic":
+                    return value;
+                default:
+                    return "quiet";
+            }
         }
 
         /// <summary>Returns a shell-like display string for logging/tooltips (arguments are not executed through a shell).</summary>
@@ -453,15 +509,19 @@ namespace Alis.App.Engine.Export
             string archivePath = Path.Combine(outputRoot, "Alis-" + target.Id + "-" + EngineCli.Version + ".zip");
             result.PublishDirectory = publishDirectory;
             result.LogFilePath = logPath;
+            string configuration = NormalizeConfiguration(request.Configuration);
+            string verbosity = NormalizeVerbosity(request.Verbosity);
             bool useNativeAot = request.NativeAotOverride ?? target.DefaultNativeAot;
-            if (isWeb)
+            if (isWeb || string.Equals(configuration, "Debug", StringComparison.OrdinalIgnoreCase) ||
+                !request.SelfContained)
             {
                 useNativeAot = false;
             }
 
             List<string> enabledExtensions = ResolveEnabledExtensions(request);
             List<string> arguments = BuildPublishArguments(projectFile, target, dotnetOutputDirectory, useNativeAot,
-                "Release", enabledExtensions);
+                configuration, enabledExtensions, request.SelfContained, request.SingleFile, request.PublishTrimmed,
+                verbosity);
             string executable = ResolveDotnetExecutable();
             string commandLine = FormatCommand(executable, arguments);
             result.CommandLine = commandLine;
@@ -512,6 +572,10 @@ namespace Alis.App.Engine.Export
             }
 
             AppendLine("[export] extensions: " + EngineExtensionCatalog.DescribeSelection(enabledExtensions));
+            AppendLine("[export] options: configuration=" + configuration + " selfContained=" +
+                       (request.SelfContained ? "true" : "false") + " nativeAot=" + (useNativeAot ? "true" : "false") +
+                       " singleFile=" + (request.SingleFile ? "true" : "false") + " trimmed=" +
+                       (request.PublishTrimmed ? "true" : "false") + " verbosity=" + verbosity);
             Process process = null;
             try
             {
@@ -586,7 +650,7 @@ namespace Alis.App.Engine.Export
 
                 if (isWeb)
                 {
-                    string appBundle = FindWebAppBundle(projectFile);
+                    string appBundle = FindWebAppBundle(projectFile, configuration);
                     if (string.IsNullOrEmpty(appBundle) || !File.Exists(Path.Combine(appBundle, "index.html")))
                     {
                         result.Message = "dotnet publish succeeded but the WebAssembly AppBundle was not found.";
@@ -694,18 +758,18 @@ namespace Alis.App.Engine.Export
             return EngineExtensionCatalog.GetEnabledIdList(null);
         }
 
-        private static string FindWebAppBundle(string projectFile)
+        private static string FindWebAppBundle(string projectFile, string configuration)
         {
             string projectDirectory = Path.GetDirectoryName(projectFile) ?? string.Empty;
-            string releaseBin = Path.Combine(projectDirectory, "bin", "Release");
-            if (releaseBin.Length == 0 || !Directory.Exists(releaseBin))
+            string configurationBin = Path.Combine(projectDirectory, "bin", configuration ?? "Release");
+            if (configurationBin.Length == 0 || !Directory.Exists(configurationBin))
             {
                 return string.Empty;
             }
 
             try
             {
-                string[] candidates = Directory.GetDirectories(releaseBin, "AppBundle", SearchOption.AllDirectories);
+                string[] candidates = Directory.GetDirectories(configurationBin, "AppBundle", SearchOption.AllDirectories);
                 string best = string.Empty;
                 DateTime bestTime = DateTime.MinValue;
                 for (int i = 0; i < candidates.Length; i++)

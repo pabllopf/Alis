@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,21 +13,30 @@ using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
+#if ALIS_EXTENSION_IO_FILEDIALOG
+using Alis.Extension.Io.FileDialog;
+#endif
 
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     Engine export/build window: lists desktop and web targets, starts asynchronous
-    ///     <c>dotnet publish</c> jobs, packages archives and streams the build log.
+    ///     Engine export/build window: chooses the output directory and compilation options,
+    ///     lists desktop and web targets, runs asynchronous <c>dotnet publish</c> jobs,
+    ///     packages archives and streams the build log.
     /// </summary>
-    public class ExportWindow : IWindow
+    public class ExportWindow : IWindow, IDisposable
     {
         /// <summary>Window title.</summary>
         public static string WindowName => $"{FontAwesome5.FileExport} {Loc.T("Export")}###ExportWindow";
 
+        private static readonly string[] ConfigurationValues = {"Release", "Debug"};
+        private static readonly string[] AotModes = {"Auto", "On", "Off"};
+        private static readonly string[] VerbosityValues = {"quiet", "minimal", "normal", "detailed", "diagnostic"};
+
         private readonly ConcurrentQueue<string> _pendingLogs = new ConcurrentQueue<string>();
         private readonly List<string> _logs = new List<string>(256);
         private readonly List<string> _queue = new List<string>();
+        private readonly UiTextBuffer _outputBuffer = new UiTextBuffer(512);
         private Task<EngineExportResult> _activeTask;
         private CancellationTokenSource _activeCts;
         private string _activeTargetId = string.Empty;
@@ -34,10 +44,17 @@ namespace Alis.App.Engine.Windows
         private string _message = string.Empty;
         private bool _messageIsError;
         private bool _createArchive = true;
+        private bool _selfContained = true;
+        private bool _singleFile;
+        private bool _publishTrimmed;
+        private string _configuration = "Release";
+        private int _nativeAotMode;
+        private string _verbosity = "quiet";
         private bool _scrollToBottom;
         private string _projectFile = string.Empty;
         private string _projectError = string.Empty;
         private string _outputRoot = string.Empty;
+        private bool _disposed;
 
         /// <summary>Initializes the export window for a space work.</summary>
         public ExportWindow(SpaceWork spaceWork) => SpaceWork = spaceWork;
@@ -53,6 +70,66 @@ namespace Alis.App.Engine.Windows
 
         /// <summary>Gets the last status/error message.</summary>
         public string Feedback => _message;
+
+        /// <summary>Gets or sets the export output root directory.</summary>
+        public string OutputRoot
+        {
+            get => _outputRoot;
+            set
+            {
+                _outputRoot = value ?? string.Empty;
+                _outputBuffer.Write(_outputRoot);
+            }
+        }
+
+        /// <summary>Gets or sets the build configuration (Release or Debug).</summary>
+        public string Configuration
+        {
+            get => _configuration;
+            set => _configuration = EngineExportService.NormalizeConfiguration(value);
+        }
+
+        /// <summary>Gets or sets the NativeAOT mode: 0 auto, 1 enabled, 2 disabled.</summary>
+        public int NativeAotMode
+        {
+            get => _nativeAotMode;
+            set => _nativeAotMode = Math.Clamp(value, 0, 2);
+        }
+
+        /// <summary>Gets or sets whether the exported app is self-contained.</summary>
+        public bool SelfContained
+        {
+            get => _selfContained;
+            set => _selfContained = value;
+        }
+
+        /// <summary>Gets or sets whether the publish output uses a single-file executable.</summary>
+        public bool SingleFile
+        {
+            get => _singleFile;
+            set => _singleFile = value;
+        }
+
+        /// <summary>Gets or sets whether publish trimming is requested.</summary>
+        public bool PublishTrimmed
+        {
+            get => _publishTrimmed;
+            set => _publishTrimmed = value;
+        }
+
+        /// <summary>Gets or sets the dotnet publish verbosity.</summary>
+        public string Verbosity
+        {
+            get => _verbosity;
+            set => _verbosity = EngineExportService.NormalizeVerbosity(value);
+        }
+
+        /// <summary>Gets or sets whether to create a zip archive of the publish output.</summary>
+        public bool CreateArchive
+        {
+            get => _createArchive;
+            set => _createArchive = value;
+        }
 
         /// <inheritdoc />
         public void Initialize()
@@ -76,9 +153,134 @@ namespace Alis.App.Engine.Windows
             PollExport();
             EnsureProject();
             RenderHeader();
+            RenderOutputOptions();
+            RenderBuildOptions();
             RenderTargets();
             RenderFooter();
             ImGui.End();
+        }
+
+        /// <summary>Creates an export request using the current window options.</summary>
+        public EngineExportRequest CreateExportRequest(string targetId, CancellationToken cancellationToken = default)
+        {
+            bool? aotOverride = _nativeAotMode == 0 ? (bool?) null : _nativeAotMode == 1;
+            return new EngineExportRequest
+            {
+                TargetId = targetId ?? string.Empty,
+                ProjectFile = _projectFile,
+                ProjectRoot = SpaceWork?.Project.Path ?? string.Empty,
+                OutputRoot = _outputRoot,
+                Configuration = _configuration,
+                SelfContained = _selfContained,
+                SingleFile = _singleFile,
+                PublishTrimmed = _publishTrimmed,
+                Verbosity = _verbosity,
+                CreateArchive = _createArchive,
+                NativeAotOverride = aotOverride,
+                CancellationToken = cancellationToken,
+                OnLog = line => _pendingLogs.Enqueue(line)
+            };
+        }
+
+        /// <summary>Opens a native folder picker to choose the export output directory.</summary>
+        public bool BrowseOutputDirectory()
+        {
+#if ALIS_EXTENSION_IO_FILEDIALOG
+            try
+            {
+                IFilePicker picker = FilePickerFactory.CreateFilePicker();
+                string defaultPath = Directory.Exists(_outputRoot)
+                    ? _outputRoot
+                    : Directory.Exists(SpaceWork?.Project.Path)
+                        ? SpaceWork.Project.Path
+                        : null;
+                FilePickerOptions options = new FilePickerOptions(Loc.T("Select Export Folder"), FileDialogType.SelectFolder)
+                {
+                    AllowDirectories = true,
+                    DefaultPath = defaultPath
+                };
+                FilePickerResult result = picker.PickFolder(options);
+                if (result.IsSuccess && !string.IsNullOrEmpty(result.SelectedPath))
+                {
+                    OutputRoot = result.SelectedPath;
+                    SetMessage("Export directory selected.", false);
+                    return true;
+                }
+            }
+            catch (Exception exception)
+            {
+                SetMessage("Could not open the folder picker: " + exception.Message, true);
+            }
+#else
+            SetMessage("The optional file dialog extension is not included in this build.", true);
+#endif
+            return false;
+        }
+
+        /// <summary>Resets the output directory to the default workspace Builds folder.</summary>
+        public void ResetOutputRootToDefault()
+        {
+            string workspacePath = SpaceWork?.Project.Path ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(workspacePath) && Directory.Exists(workspacePath))
+            {
+                OutputRoot = Path.Combine(workspacePath, "Builds");
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(_projectFile))
+            {
+                string projectDirectory = Path.GetDirectoryName(_projectFile) ?? Environment.CurrentDirectory;
+                OutputRoot = Path.Combine(projectDirectory, "Builds");
+            }
+        }
+
+        /// <summary>Resets build configuration, AOT, packaging and verbosity options to defaults.</summary>
+        public void ResetBuildOptions()
+        {
+            _configuration = "Release";
+            _nativeAotMode = 0;
+            _selfContained = true;
+            _singleFile = false;
+            _publishTrimmed = false;
+            _verbosity = "quiet";
+            _createArchive = true;
+        }
+
+        /// <summary>Opens the output folder in the host file manager when available.</summary>
+        public bool OpenOutputFolder()
+        {
+            if (OperatingSystem.IsBrowser() || string.IsNullOrWhiteSpace(_outputRoot))
+            {
+                return false;
+            }
+
+            try
+            {
+                Directory.CreateDirectory(_outputRoot);
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = _outputRoot,
+                    UseShellExecute = true
+                });
+                return true;
+            }
+            catch (Exception exception)
+            {
+                SetMessage("Could not open output folder: " + exception.Message, true);
+                return false;
+            }
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _outputBuffer.Dispose();
         }
 
         private void EnsureProject()
@@ -91,11 +293,10 @@ namespace Alis.App.Engine.Windows
             if (EngineExportService.ResolveEngineProject(string.Empty, out string project, out string error))
             {
                 _projectFile = project;
-                string projectDirectory = Path.GetDirectoryName(project) ?? Environment.CurrentDirectory;
-                string workspacePath = SpaceWork?.Project.Path ?? string.Empty;
-                _outputRoot = !string.IsNullOrWhiteSpace(workspacePath) && Directory.Exists(workspacePath)
-                    ? Path.Combine(workspacePath, "Builds")
-                    : Path.Combine(projectDirectory, "Builds");
+                if (string.IsNullOrWhiteSpace(_outputRoot))
+                {
+                    ResetOutputRootToDefault();
+                }
             }
             else
             {
@@ -115,7 +316,6 @@ namespace Alis.App.Engine.Windows
             else
             {
                 ImGui.TextDisabled(_projectFile);
-                ImGui.TextDisabled(Loc.F("Output: {0}", _outputRoot));
             }
 
             string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
@@ -126,17 +326,8 @@ namespace Alis.App.Engine.Windows
                     extensionSettings.EnabledIds.Count, EngineExtensionCatalog.All.Count));
             }
 
-            bool archive = _createArchive;
-            if (ImGui.Checkbox(Loc.T("Archive output (.zip)") + "##exportArchive", ref archive))
-            {
-                _createArchive = archive;
-            }
-
-            ImGui.SameLine();
-            ImGui.TextDisabled(Loc.T("NativeAOT is enabled automatically for native host targets."));
             if (_activeTask != null)
             {
-                ImGui.SameLine();
                 if (ImGui.Button(Loc.T("Cancel") + "##exportCancel"))
                 {
                     CancelExport();
@@ -146,10 +337,170 @@ namespace Alis.App.Engine.Windows
             ImGui.Separator();
         }
 
+        private void RenderOutputOptions()
+        {
+            EditorUi.Section(Loc.T("Output directory"));
+            float reserved = 280f;
+            float inputWidth = MathF.Max(180f, ImGui.GetContentRegionAvail().X - reserved);
+            ImGui.SetNextItemWidth(inputWidth);
+            if (_outputBuffer.InputText("##exportOutputRoot", 512))
+            {
+                _outputRoot = _outputBuffer.Text.Trim();
+            }
+
+            ImGui.SameLine();
+#if ALIS_EXTENSION_IO_FILEDIALOG
+            if (ImGui.Button(FontAwesome5.Folder + " " + Loc.T("Browse...") + "##exportBrowseOutput"))
+            {
+                BrowseOutputDirectory();
+            }
+#else
+            ImGui.BeginDisabled();
+            ImGui.Button(FontAwesome5.Folder + " " + Loc.T("Browse...") + "##exportBrowseOutput");
+            ImGui.EndDisabled();
+#endif
+
+            ImGui.SameLine();
+            if (ImGui.SmallButton(Loc.T("Reset default") + "##exportResetOutput"))
+            {
+                ResetOutputRootToDefault();
+            }
+
+            ImGui.SameLine();
+            ImGui.BeginDisabled(OperatingSystem.IsBrowser() || string.IsNullOrWhiteSpace(_outputRoot));
+            if (ImGui.SmallButton(FontAwesome5.FolderOpen + " " + Loc.T("Open folder") + "##exportOpenOutput"))
+            {
+                OpenOutputFolder();
+            }
+
+            ImGui.EndDisabled();
+            ImGui.TextDisabled(Loc.F("Output: {0}", _outputRoot));
+            if (!string.IsNullOrWhiteSpace(_outputRoot) && !Directory.Exists(_outputRoot) && !OperatingSystem.IsBrowser())
+            {
+                ImGui.TextDisabled(Loc.T("The output folder will be created when the export starts."));
+            }
+        }
+
+        private void RenderBuildOptions()
+        {
+            EditorUi.Section(Loc.T("Build options"));
+            ImGui.SetNextItemWidth(150f);
+            if (ImGui.BeginCombo(Loc.T("Configuration") + "##exportConfiguration", _configuration))
+            {
+                for (int i = 0; i < ConfigurationValues.Length; i++)
+                {
+                    string value = ConfigurationValues[i];
+                    if (ImGui.Selectable(value + "##exportConfiguration" + value,
+                            string.Equals(value, _configuration, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        _configuration = value;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            if (string.Equals(_configuration, "Debug", StringComparison.Ordinal))
+            {
+                ImGui.SameLine();
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Warning);
+                ImGui.TextWrapped(Loc.T("Debug builds are for diagnostics only and cannot be distributed."));
+                ImGui.PopStyleColor();
+            }
+
+            ImGui.SetNextItemWidth(190f);
+            if (ImGui.BeginCombo(Loc.T("NativeAOT") + "##exportAotMode", AotModeLabel(_nativeAotMode)))
+            {
+                for (int i = 0; i < AotModes.Length; i++)
+                {
+                    if (ImGui.Selectable(AotModeLabel(i) + "##exportAotMode" + i, i == _nativeAotMode))
+                    {
+                        _nativeAotMode = i;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            ImGui.SameLine();
+            ImGui.TextDisabled(Loc.T("Auto uses the target default."));
+            ImGui.TextDisabled(Loc.T("WebAssembly targets always use NativeAOT disabled."));
+
+            bool selfContained = _selfContained;
+            if (ImGui.Checkbox(Loc.T("Self-contained") + "##exportSelfContained", ref selfContained))
+            {
+                _selfContained = selfContained;
+            }
+
+            ImGui.SameLine();
+            bool singleFile = _singleFile;
+            if (ImGui.Checkbox(Loc.T("Single-file executable") + "##exportSingleFile", ref singleFile))
+            {
+                _singleFile = singleFile;
+            }
+
+            ImGui.SameLine();
+            bool trimmed = _publishTrimmed;
+            if (ImGui.Checkbox(Loc.T("Trim unused assemblies") + "##exportTrimmed", ref trimmed))
+            {
+                _publishTrimmed = trimmed;
+            }
+
+            ImGui.SetNextItemWidth(150f);
+            if (ImGui.BeginCombo(Loc.T("Verbosity") + "##exportVerbosity", _verbosity))
+            {
+                for (int i = 0; i < VerbosityValues.Length; i++)
+                {
+                    string value = VerbosityValues[i];
+                    if (ImGui.Selectable(value + "##exportVerbosity" + i,
+                            string.Equals(value, _verbosity, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        _verbosity = value;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            ImGui.SameLine();
+            bool archive = _createArchive;
+            if (ImGui.Checkbox(Loc.T("Archive output (.zip)") + "##exportArchive", ref archive))
+            {
+                _createArchive = archive;
+            }
+
+            ImGui.SameLine();
+            if (ImGui.SmallButton(Loc.T("Reset build options") + "##exportResetOptions"))
+            {
+                ResetBuildOptions();
+            }
+
+            if (_nativeAotMode == 1 && !_selfContained)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Warning);
+                ImGui.TextWrapped("NativeAOT requires a self-contained build; AOT will be disabled for this export.");
+                ImGui.PopStyleColor();
+            }
+        }
+
+        private static string AotModeLabel(int mode)
+        {
+            switch (mode)
+            {
+                case 1:
+                    return Loc.T("Enabled");
+                case 2:
+                    return Loc.T("Disabled");
+                default:
+                    return Loc.T("Auto (target default)");
+            }
+        }
+
         private void RenderTargets()
         {
             IReadOnlyList<EngineExportTarget> targets = EngineExportService.GetTargets();
-            float height = MathF.Min(290f, MathF.Max(150f, targets.Count * 27f + 42f));
+            ImGui.Separator();
+            float height = MathF.Min(230f, MathF.Max(120f, targets.Count * 25f + 38f));
             ImGui.BeginChild("##ExportTargets", new Vector2F(0f, height), true, ImGuiWindowFlags.HorizontalScrollbar);
             ImGui.TextDisabled(Loc.F("{0} export targets available", targets.Count));
             ImGui.BeginDisabled(string.IsNullOrEmpty(_projectFile));
@@ -247,6 +598,8 @@ namespace Alis.App.Engine.Windows
                 {
                     ImGui.TextDisabled(Loc.F("Log: {0}", _lastResult.LogFilePath));
                 }
+
+                ImGui.TextDisabled(Loc.F("Duration: {0:0.0}s", _lastResult.DurationSeconds));
             }
 
             ImGui.Separator();
@@ -260,7 +613,7 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine();
             ImGui.TextDisabled(Loc.F("{0} log lines", _logs.Count));
-            ImGui.BeginChild("##ExportLog", new Vector2F(0f, 150f), true, ImGuiWindowFlags.HorizontalScrollbar);
+            ImGui.BeginChild("##ExportLog", new Vector2F(0f, 140f), true, ImGuiWindowFlags.HorizontalScrollbar);
             if (_logs.Count == 0)
             {
                 ImGui.TextDisabled(Loc.T("Export log is empty."));
@@ -313,21 +666,17 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
+            if (string.IsNullOrWhiteSpace(_outputRoot))
+            {
+                ResetOutputRootToDefault();
+            }
+
             string targetId = _queue[0];
             _queue.RemoveAt(0);
             _activeTargetId = targetId;
             _lastResult = null;
             _activeCts = new CancellationTokenSource();
-            EngineExportRequest request = new EngineExportRequest
-            {
-                TargetId = targetId,
-                ProjectFile = _projectFile,
-                ProjectRoot = SpaceWork?.Project.Path ?? string.Empty,
-                OutputRoot = _outputRoot,
-                CreateArchive = _createArchive,
-                CancellationToken = _activeCts.Token,
-                OnLog = line => _pendingLogs.Enqueue(line)
-            };
+            EngineExportRequest request = CreateExportRequest(targetId, _activeCts.Token);
             _activeTask = EngineExportService.ExportAsync(request);
         }
 
@@ -396,6 +745,12 @@ namespace Alis.App.Engine.Windows
             {
                 _scrollToBottom = true;
             }
+        }
+
+        private void SetMessage(string message, bool isError)
+        {
+            _message = message ?? string.Empty;
+            _messageIsError = isError;
         }
     }
 }

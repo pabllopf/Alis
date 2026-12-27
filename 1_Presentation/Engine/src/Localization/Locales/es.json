@@ -1046,5 +1046,22 @@
   "Agents...": "Agentes...",
   "Agents opened.": "Agentes abiertos.",
   "Agents (Shift+click to hide)": "Agentes (Mayús+clic para ocultar)",
-  "Manage agents...": "Gestionar agentes..."
+  "Manage agents...": "Gestionar agentes...",
+  "Output directory": "Directorio de salida",
+  "Browse...": "Examinar...",
+  "Reset default": "Restablecer predeterminado",
+  "Open folder": "Abrir carpeta",
+  "The output folder will be created when the export starts.": "La carpeta de salida se creará al iniciar la exportación.",
+  "Build options": "Opciones de compilación",
+  "Configuration": "Configuración",
+  "Debug builds are for diagnostics only and cannot be distributed.": "Las compilaciones Debug son solo para diagnóstico y no se pueden distribuir.",
+  "Auto (target default)": "Automático (valor del destino)",
+  "Auto uses the target default.": "Automático usa el valor predeterminado del destino.",
+  "WebAssembly targets always use NativeAOT disabled.": "Los destinos WebAssembly siempre usan NativeAOT desactivado.",
+  "Single-file executable": "Ejecutable de archivo único",
+  "Trim unused assemblies": "Recortar ensamblados no usados",
+  "Verbosity": "Nivel de detalle",
+  "Reset build options": "Restablecer opciones de compilación",
+  "Select Export Folder": "Seleccionar carpeta de exportación",
+  "Duration: {0:0.0}s": "Duración: {0:0.0}s"
 }
