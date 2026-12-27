@@ -214,7 +214,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
         [InlineData("A\nB\nC", 2f, 84f)]
         public void ShouldMeasureHeightWhenTextIsProvided(string text, float scale, float expected)
         {
-            float height = BitmapFont.Default.MeasureHeight(text, scale);
+            float height = BitmapFont.MeasureHeight(text, scale);
 
             Assert.Equal(expected, height, 4);
         }

@@ -231,7 +231,7 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="text">Text to measure.</param>
         /// <param name="scale">Pixel scale.</param>
         /// <returns>Height in pixels.</returns>
-        public float MeasureHeight(string text, float scale = 1f)
+        public static float MeasureHeight(string text, float scale = 1f)
         {
             if (string.IsNullOrEmpty(text))
             {
