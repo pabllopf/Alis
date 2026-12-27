@@ -587,6 +587,9 @@ namespace Alis.App.Engine
                 "build=" + EngineBuildInfo.ConfigurationName);
             _spaceWork.Aspect.Record("Engine stopping: " + _spaceWork.Aspect.Describe());
             TextureLibrary.Clear();
+#if ALIS_EXTENSION_AI_AGENT
+            _spaceWork?.AgentRuntime?.Dispose();
+#endif
             SceneGlRenderer.Dispose();
             GraphicsRuntime.Clear();
             ImGui.SetCurrentContext(new IntPtr());
@@ -1520,6 +1523,7 @@ namespace Alis.App.Engine
                 EditorToolWindowId.NodeGraph => FontAwesome5.ProjectDiagram,
                 EditorToolWindowId.ScriptEditor => FontAwesome5.FileCode,
                 EditorToolWindowId.Extensions => FontAwesome5.PuzzlePiece,
+                EditorToolWindowId.Agents => FontAwesome5.Robot,
                 EditorToolWindowId.Assets => FontAwesome5.FolderOpen,
                 EditorToolWindowId.Preview => FontAwesome5.FileImage,
                 EditorToolWindowId.VideoPlayer => FontAwesome5.Film,
@@ -1546,6 +1550,7 @@ namespace Alis.App.Engine
                 EditorToolWindowId.NodeGraph => "Node Graph / Visual Scripting (Shift+click to hide)",
                 EditorToolWindowId.ScriptEditor => "Script Editor (Shift+click to hide)",
                 EditorToolWindowId.Extensions => "Extensions / Plugins (Shift+click to hide)",
+                EditorToolWindowId.Agents => "Agents (Shift+click to hide)",
                 EditorToolWindowId.Assets => "Assets / Files (Shift+click to hide)",
                 EditorToolWindowId.Preview => "Preview (Shift+click to hide)",
                 EditorToolWindowId.VideoPlayer => "Video Player (Shift+click to hide)",
@@ -1571,7 +1576,8 @@ namespace Alis.App.Engine
                     EditorToolWindowId.Preview or EditorToolWindowId.VideoPlayer => 0,
                 EditorToolWindowId.Console or EditorToolWindowId.Changes or EditorToolWindowId.History or
                     EditorToolWindowId.Export => 1,
-                EditorToolWindowId.Settings or EditorToolWindowId.Extensions or EditorToolWindowId.AudioPlayer => 2,
+                EditorToolWindowId.Settings or EditorToolWindowId.Extensions or EditorToolWindowId.Agents or
+                    EditorToolWindowId.AudioPlayer => 2,
                 _ => 3
             };
         }
@@ -1907,6 +1913,7 @@ namespace Alis.App.Engine
 
             ImGui.DockBuilderDockWindow(SettingsWindow.WindowName, dockIdRightTop);
             ImGui.DockBuilderDockWindow(ExtensionsWindow.WindowName, dockIdRightTop);
+            ImGui.DockBuilderDockWindow(AgentsWindow.WindowName, dockIdRightTop);
 
             ImGui.DockBuilderDockWindow(AudioPlayerWindow.WindowName, dockIdRightBottom);
             ImGui.DockBuilderDockWindow(MetricsWindow.NameWindow, dockIdRightBottom);
@@ -1938,6 +1945,7 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Inspector, dockIdLeftTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Settings, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Extensions, dockIdRightTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Agents, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.AudioPlayer, dockIdRightBottom);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Metrics, dockIdRightBottom);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Game, dockIdCenterTop);

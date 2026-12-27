@@ -26,6 +26,18 @@ namespace Alis.App.Engine.Extensions
             },
             new EngineExtensionDefinition
             {
+                Id = "ai.agent",
+                DisplayName = "AI Agents & MCP Server",
+                Description = "Embedded MCP server, project editing tools and OpenCode local-model integration for agents.",
+                Category = EngineExtensionCategory.AI,
+                AssemblyName = "Alis.Extension.Ai.Agent",
+                ProjectPath = "1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj",
+                MsBuildProperty = "AlisExtensionAiAgent",
+                DefaultEnabled = true,
+                CompiledInCurrentBuild = IsCompiled(CompiledAiAgent)
+            },
+            new EngineExtensionDefinition
+            {
                 Id = "graphics.opengl",
                 DisplayName = "OpenGL Graphics Backend",
                 Description = "OpenGL windowing and rendering backend for Windows, macOS, Linux and the web.",
@@ -461,6 +473,11 @@ namespace Alis.App.Engine.Extensions
         private const bool CompiledUpdater = true;
 #else
         private const bool CompiledUpdater = false;
+#endif
+#if ALIS_EXTENSION_AI_AGENT
+        private const bool CompiledAiAgent = true;
+#else
+        private const bool CompiledAiAgent = false;
 #endif
     }
 }

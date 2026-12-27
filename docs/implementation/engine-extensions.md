@@ -27,9 +27,10 @@ small.
 - `graphics.ui` (ImGui and editor widgets) is mandatory and cannot be disabled. All other
   catalog entries are optional.
 - Default-enabled extensions preserve the previous engine behavior: GL/Vulkan/Direct3D/Metal
-  backends, file dialogs, FFmpeg media tools and the updater. Dialogue, translation, priority
-  queues, procedural dungeon, networking, profiling, security, threading, Google Ads, Dropbox,
-  Google Drive and Stripe are opt-in by default.
+  backends, file dialogs, FFmpeg media tools, the updater and the AI agents/MCP extension
+  (`ai.agent`). Dialogue, translation, priority queues, procedural dungeon, networking,
+  profiling, security, threading, Google Ads, Dropbox, Google Drive and Stripe are opt-in by
+  default.
 
 Example `project.extensions.json`:
 

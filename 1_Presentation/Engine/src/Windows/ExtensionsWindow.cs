@@ -287,6 +287,9 @@ namespace Alis.App.Engine.Windows
             {
                 SetFeedback(successMessage, false);
                 SpaceWork?.Editor?.SetStatus(successMessage);
+#if ALIS_EXTENSION_AI_AGENT
+                SpaceWork?.AgentRuntime?.SyncWithProject();
+#endif
                 return true;
             }
 

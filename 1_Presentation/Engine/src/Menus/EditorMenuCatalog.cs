@@ -189,6 +189,7 @@ namespace Alis.App.Engine.Menus
             Add(tools, "Open Node Graph Editor", "Open Node Graph Editor");
             Add(tools, "Open Script Editor", "Open Script Editor");
             Add(tools, "Extensions...", "Extensions...");
+            Add(tools, "Agents...", "Agents...");
             Add(tools, "Open Console", "Open Console");
             Add(tools, "Open Asset Browser", "Open Asset Browser");
             Add(tools, "Open Settings", "Open Settings");
@@ -206,6 +207,7 @@ namespace Alis.App.Engine.Menus
             Add(window, "Node Graph", "Node Graph");
             Add(window, "Script Editor", "Script Editor");
             Add(window, "Extensions", "Extensions");
+            Add(window, "Agents", "Agents");
             Add(window, "Assets", "Assets");
             Add(window, "Project", "Project");
             Add(window, "Audio Player", "Audio Player");

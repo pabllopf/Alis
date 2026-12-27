@@ -173,6 +173,8 @@ namespace Alis.App.Engine.Menus
             MenuActions["Open Script Editor"] = ShowScriptEditor;
             MenuActions["Extensions..."] = ShowExtensions;
             MenuActions["Plugins..."] = ShowExtensions;
+            MenuActions["Agents..."] = ShowAgents;
+            MenuActions["Open Agents"] = ShowAgents;
             MenuActions["Open Console"] = ShowConsole;
             MenuActions["Open Asset Browser"] = ShowAssets;
             MenuActions["Open Settings"] = ShowSettings;
@@ -187,6 +189,7 @@ namespace Alis.App.Engine.Menus
             MenuActions["Script Editor"] = ShowScriptEditor;
             MenuActions["Extensions"] = ShowExtensions;
             MenuActions["Plugins"] = ShowExtensions;
+            MenuActions["Agents"] = ShowAgents;
             MenuActions["Assets"] = ShowAssets;
             MenuActions["Project"] = ShowProject;
             MenuActions["Audio Player"] = ShowAudioPlayer;
@@ -711,6 +714,10 @@ namespace Alis.App.Engine.Menus
                 {
                     Directory.CreateDirectory(Path.Combine(projectPath, "Assets", "Scenes"));
                     ProjectExtensionStore.Save(projectPath, ProjectExtensionSettings.CreateDefault(), out _);
+#if ALIS_EXTENSION_AI_AGENT
+                    Alis.App.Engine.Agent.AgentProjectSettingsStore.Save(projectPath,
+                        new Alis.Extension.Ai.Agent.AgentSettings(), out _);
+#endif
                 }
                 catch
                 {
@@ -1501,6 +1508,12 @@ namespace Alis.App.Engine.Menus
         {
             ShowWindow(EditorToolWindowId.Extensions);
             Status(Loc.T("Extensions opened."));
+        }
+
+        private static void ShowAgents()
+        {
+            ShowWindow(EditorToolWindowId.Agents);
+            Status(Loc.T("Agents opened."));
         }
 
         private static void NewScript()

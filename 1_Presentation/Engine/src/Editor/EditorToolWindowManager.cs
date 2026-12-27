@@ -15,6 +15,7 @@ namespace Alis.App.Engine.Editor
         NodeGraph,
         ScriptEditor,
         Extensions,
+        Agents,
         Assets,
         Preview,
         Console,
@@ -63,6 +64,7 @@ namespace Alis.App.Engine.Editor
         {
             EditorToolWindowId.Settings,
             EditorToolWindowId.Extensions,
+            EditorToolWindowId.Agents,
             EditorToolWindowId.AudioPlayer,
             EditorToolWindowId.Game,
             EditorToolWindowId.Metrics,

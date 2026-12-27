@@ -1,0 +1,202 @@
+# Engine Agents and MCP Server
+
+The Alis Engine includes an optional, project-configurable agent integration implemented as
+the `ai.agent` extension (`1_Presentation/Extension/Ai/Agent`). It provides:
+
+- An embedded Model Context Protocol (MCP) server owned by the engine.
+- Project-editing MCP tools for files, assets, C# scripts, scenes and extension selections.
+- OpenCode-compatible local (stdio) and remote (Streamable HTTP) transports.
+- OpenCode configuration generation with local model provider presets (Ollama, LM Studio,
+  vLLM and custom OpenAI-compatible endpoints).
+- An **Agents** tool window with extension state, server controls, edit permissions and
+  OpenCode generation.
+
+## Enabling and configuring the extension
+
+- `ai.agent` is an optional extension in the repository extension catalog. It is enabled by
+  default for new and sample projects and can be enabled or disabled per project from the
+  **Extensions** window or `project.extensions.json`.
+- Disabling `ai.agent` for a project stops its MCP server and prevents it from starting.
+- Project agent settings are stored in `project.agent.json` at the project root. Browser
+  hosts persist the same document in `localStorage` under a project-scoped `project.agent.*`
+  key.
+
+Example `project.agent.json`:
+
+```json
+{
+  "schemaVersion": 1,
+  "enableMcpServer": true,
+  "autoStartServer": true,
+  "host": "127.0.0.1",
+  "port": 43710,
+  "authToken": "",
+  "allowFileWrites": true,
+  "allowFileDeletes": true,
+  "maxFileBytes": 4194304,
+  "provider": "ollama",
+  "baseUrl": "http://127.0.0.1:11434/v1",
+  "model": "qwen3:8b"
+}
+```
+
+### Agents tool window
+
+- Open **Agents** from the right sidebar, **Tools → Agents...**, **Window → Agents**,
+  **Settings → Agents → Manage agents...**, or the `Open Agents` menu alias.
+- Controls:
+  - Enable/disable the MCP server for the project and start it automatically with the engine.
+  - Configure host, port, optional bearer token, file write/delete permissions and max file size.
+  - Select local provider preset (`ollama`, `lmstudio`, `vllm`, `openai-compatible`),
+    base URL and model.
+  - Start/stop the server, save settings, copy the MCP endpoint and write the OpenCode project
+    configuration.
+- If the extension was excluded from the engine binary at compile time, the window reports
+  that the optional `Alis.Extension.Ai.Agent` assembly is not included in the build.
+
+## MCP server transports
+
+### Embedded HTTP server (Streamable HTTP)
+
+- Starts automatically on `http://127.0.0.1:43710/mcp` when `ai.agent` is enabled in the
+  project, `enableMcpServer` is true and `autoStartServer` is true on desktop hosts.
+- If the configured port is busy, the runtime tries the next available ports and reports the
+  active URL in the Agents window.
+- `POST /mcp` accepts JSON-RPC 2.0 MCP messages and returns JSON responses. Notifications
+  return `202 Accepted`. `DELETE /mcp` succeeds; `GET /mcp` returns `405 Method Not Allowed`
+  because the server does not open an SSE stream. Responses include `Mcp-Session-Id`.
+- Optional bearer authentication is enabled when `authToken` is non-empty.
+- The server binds to `host` (default localhost only) and is unavailable in browser hosts.
+
+### Local stdio server (OpenCode local MCP)
+
+Used by OpenCode `type: "local"` servers over newline-delimited JSON-RPC:
+
+```sh
+Alis.App.Engine --mcp-server --project /path/to/project
+# or when launched with dotnet:
+dotnet Alis.App.Engine.dll --mcp-server --project /path/to/project
+```
+
+Headless HTTP mode is also available:
+
+```sh
+Alis.App.Engine --mcp-http --project /path/to/project --port 43710
+```
+
+The CLI also accepts `--host` and `--token` overrides.
+
+### Protocol compatibility
+
+- Implements the MCP `initialize` handshake for protocol revisions `2024-11-05` through
+  `2025-11-25`, `ping`, `tools/list`, `tools/call`, empty `resources/*` and `prompts/list`
+  discovery responses, and `logging/setLevel`.
+- `server/discover` returns `-32601 Method not found`, so OpenCode V2 probes fall back to the
+  legacy initialize handshake. Generated OpenCode configurations set `"protocol": "legacy"`
+  to skip the probe.
+- Tools are returned on `tools/list` with JSON input schemas and called through `tools/call`
+  with standard text/structured content results and `isError` on failures.
+
+## MCP tools
+
+All paths are project-relative and validated to stay inside the project root. Paths using
+`..`, absolute paths, drive separators or colons are rejected. Binary assets use base64
+encoding.
+
+| Tool | Purpose |
+| --- | --- |
+| `get_project_info` | Project root, engine version, script/scene counts, permissions and enabled extensions. |
+| `list_files` | List files/directories (recursive optional, limit, skips `bin`, `obj`, `.git`, `node_modules`). |
+| `read_file` | Read text (`utf8`) or `base64` bytes with size limit. |
+| `write_file` | Create/replace a file from text or base64 bytes (requires write permission). |
+| `delete_file` | Delete a file (requires delete permission). |
+| `create_directory` | Create a directory inside the project. |
+| `list_scripts` / `read_script` | List and read project C# scripts. |
+| `write_script` / `create_script` / `delete_script` | Write, template-create or delete scripts under `Assets/Scripts/`. |
+| `list_scenes` / `read_scene` | List and read scene documents (`Assets/Scenes/*.scene.json`). |
+| `write_scene` / `delete_scene` | Validate and save or delete a scene document. |
+| `validate_scene` | Parse and validate scene JSON by value or scene name. |
+| `scene_summary` | Summarize objects, camera, joints and clip collections. |
+| `list_extensions` / `get_project_extensions` / `set_extension` | Inspect or change the project extension selection. |
+
+After successful edit tools, the runtime refreshes the script list and asset browser in the
+active editor when available.
+
+## OpenCode with local models
+
+The **Agents** window writes or merges `.opencode/opencode.json` (or an existing root
+`opencode.json`) without removing unrelated settings. The generated file contains:
+
+- `mcp.servers.alis`:
+  - `type: "local"` with the engine command and `--mcp-server --project <root>` by default.
+  - Or `type: "remote"` with `url`, `oauth: false` and optional `Authorization` header.
+  - `protocol: "legacy"`.
+- A local provider preset:
+  - `ollama` → `providers.ollama.settings.baseURL` (default `http://127.0.0.1:11434/v1`)
+  - `lmstudio` → `providers.lmstudio.settings.baseURL` (default `http://127.0.0.1:1234/v1`)
+  - `vllm` → `providers.vllm.settings.baseURL` (default `http://127.0.0.1:8000/v1`)
+  - `openai-compatible` → provider id `local`, package
+    `@opencode/ai/providers/openai-compatible`, `settings.baseURL` and listed model.
+- Top-level `model` in `provider/model` form when a model is configured.
+
+Generated example:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "alis": {
+        "type": "local",
+        "command": ["Alis.App.Engine", "--mcp-server", "--project", "/path/to/project"],
+        "cwd": "/path/to/project",
+        "protocol": "legacy"
+      }
+    }
+  },
+  "providers": {
+    "ollama": {
+      "settings": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      }
+    }
+  },
+  "model": "ollama/qwen3:8b"
+}
+```
+
+OpenCode exposes the tools as `alis_<tool-name>` (for example `alis_read_file`,
+`alis_write_scene`, `alis_set_extension`). Existing project `AGENTS.md` instructions apply,
+so agents are expected to edit only through the provided project-relative tools.
+
+## Security and permissions
+
+- The HTTP server binds to localhost by default and must be explicitly exposed to another
+  host.
+- `allowFileWrites=false` blocks `write_file`, `create_directory`, script/scene writes and
+  extension changes.
+- `allowFileDeletes=false` blocks `delete_file`, `delete_script` and `delete_scene`.
+- `maxFileBytes` limits file, script and scene reads/writes.
+- Required extensions such as `graphics.ui` cannot be disabled through `set_extension`.
+- Browser builds keep the extension/window code but do not start the desktop MCP listener.
+
+## Architecture
+
+- `1_Presentation/Extension/Ai/Agent/src/Json/AgentJson.cs`: dependency-free JSON/JSONC parser
+  and writer used by MCP, settings and OpenCode config.
+- `1_Presentation/Extension/Ai/Agent/src/Mcp/McpServer.cs`: MCP JSON-RPC dispatcher, tool
+  registry, stdio transport and Streamable HTTP listener.
+- `1_Presentation/Extension/Ai/Agent/src/AgentSettings.cs`: `project.agent.json` model, codec
+  and provider presets.
+- `1_Presentation/Extension/Ai/Agent/src/OpenCodeConfigBuilder.cs`: OpenCode config
+  generation, recursive merge and file writing.
+- `1_Presentation/Engine/src/Agent/AlisMcpToolProvider.cs`: Alis project editing tools.
+- `1_Presentation/Engine/src/Agent/AgentProjectSettingsStore.cs`: project file/browser storage.
+- `1_Presentation/Engine/src/Agent/AgentRuntime.cs`: server lifecycle, automatic start/stop,
+  extension gating and editor refresh.
+- `1_Presentation/Engine/src/Agent/AgentCli.cs`: `--mcp-server` / `--mcp-http` CLI commands.
+- `1_Presentation/Engine/src/Windows/AgentsWindow.cs`: Agents tool window UI.
+- `1_Presentation/Engine/src/Extensions/EngineExtensionCatalog.cs`: `ai.agent` extension entry
+  and `AlisExtensionAiAgent` MSBuild flag.
+
+Tests live in `1_Presentation/Engine/test/Agent/AgentTests.cs`.

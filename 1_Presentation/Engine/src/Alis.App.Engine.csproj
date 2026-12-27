@@ -119,6 +119,7 @@
         <AlisExtensionMediaFFmpeg Condition="'$(AlisExtensionMediaFFmpeg)' == ''">true</AlisExtensionMediaFFmpeg>
         <AlisExtensionUpdater Condition="'$(AlisExtensionUpdater)' == ''">true</AlisExtensionUpdater>
         <AlisExtensionFileDialog Condition="'$(AlisExtensionFileDialog)' == ''">true</AlisExtensionFileDialog>
+        <AlisExtensionAiAgent Condition="'$(AlisExtensionAiAgent)' == ''">true</AlisExtensionAiAgent>
         <AlisExtensionGraphicGlfw Condition="'$(AlisExtensionGraphicGlfw)' == ''">false</AlisExtensionGraphicGlfw>
         <AlisExtensionGraphicSdl2 Condition="'$(AlisExtensionGraphicSdl2)' == ''">false</AlisExtensionGraphicSdl2>
         <AlisExtensionGraphicSfml Condition="'$(AlisExtensionGraphicSfml)' == ''">false</AlisExtensionGraphicSfml>
@@ -156,12 +157,16 @@
     <PropertyGroup Condition="'$(AlisExtensionUpdater)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj')">
         <DefineConstants>$(DefineConstants);ALIS_EXTENSION_UPDATER</DefineConstants>
     </PropertyGroup>
+    <PropertyGroup Condition="'$(AlisExtensionAiAgent)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj')">
+        <DefineConstants>$(DefineConstants);ALIS_EXTENSION_AI_AGENT</DefineConstants>
+    </PropertyGroup>
 
     <ItemGroup>
         <ProjectReference Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Graphic/Ui/src/Alis.Extension.Graphic.Ui.csproj"/>
         <ProjectReference Condition="'$(AlisExtensionUpdater)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj"/>
         <ProjectReference Condition="'$(AlisExtensionFileDialog)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj"/>
+        <ProjectReference Condition="'$(AlisExtensionAiAgent)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj"/>
     </ItemGroup>
 
 

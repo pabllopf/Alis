@@ -1041,5 +1041,10 @@
   "Filter extensions": "Filtra estensioni",
   "Required": "Obbligatoria",
   "Compiled in engine build": "Compilata in questa build del motore",
-  "Manage extensions...": "Gestisci estensioni..."
+  "Manage extensions...": "Gestisci estensioni...",
+  "Agents": "Agenti",
+  "Agents...": "Agenti...",
+  "Agents opened.": "Agenti aperti.",
+  "Agents (Shift+click to hide)": "Agenti (Maiusc+clic per nascondere)",
+  "Manage agents...": "Gestisci agenti..."
 }

@@ -32,6 +32,9 @@ using System;
 using System.IO;
 using System.Runtime.InteropServices;
 using Alis.App.Engine.Demos;
+#if ALIS_EXTENSION_AI_AGENT
+using Alis.App.Engine.Agent;
+#endif
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
@@ -167,6 +170,10 @@ namespace Alis.App.Engine.Core
             NodeGraphWindow = new NodeGraphWindow(this);
             ScriptEditorWindow = new ScriptEditorWindow(this);
             ExtensionsWindow = new ExtensionsWindow(this);
+            AgentsWindow = new AgentsWindow(this);
+#if ALIS_EXTENSION_AI_AGENT
+            AgentRuntime = new AgentRuntime(this);
+#endif
             SolutionWindow = new SolutionWindow(this);
             SceneWindow = new SceneWindow(this);
             ProjectWindow = new ProjectWindow(this);
@@ -310,6 +317,9 @@ namespace Alis.App.Engine.Core
         public void OpenProjectInEditor(Project project)
         {
             Project = project;
+#if ALIS_EXTENSION_AI_AGENT
+            AgentRuntime?.SyncWithProject();
+#endif
             OpenEditor();
         }
 
@@ -348,6 +358,13 @@ namespace Alis.App.Engine.Core
 
         /// <summary>Gets the plugin and extension manager window.</summary>
         internal ExtensionsWindow ExtensionsWindow { get; }
+
+        /// <summary>Gets the agent and MCP configuration window.</summary>
+        internal AgentsWindow AgentsWindow { get; }
+#if ALIS_EXTENSION_AI_AGENT
+        /// <summary>Gets the embedded agent/MCP runtime.</summary>
+        internal AgentRuntime AgentRuntime { get; }
+#endif
 
         /// <summary>
         ///     Gets the value of the solution window
@@ -454,6 +471,7 @@ namespace Alis.App.Engine.Core
             NodeGraphWindow.Initialize();
             ScriptEditorWindow.Initialize();
             ExtensionsWindow.Initialize();
+            AgentsWindow.Initialize();
             SolutionWindow.Initialize();
             SceneWindow.Initialize();
             ProjectWindow.Initialize();
@@ -491,6 +509,10 @@ namespace Alis.App.Engine.Core
             NodeGraphWindow.Start();
             ScriptEditorWindow.Start();
             ExtensionsWindow.Start();
+            AgentsWindow.Start();
+#if ALIS_EXTENSION_AI_AGENT
+            AgentRuntime.SyncWithProject();
+#endif
             SolutionWindow.Start();
             SceneWindow.Start();
             ProjectWindow.Start();
@@ -596,6 +618,11 @@ namespace Alis.App.Engine.Core
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Extensions))
             {
                 ExtensionsWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Agents))
+            {
+                AgentsWindow.Render();
             }
 
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Hierarchy))

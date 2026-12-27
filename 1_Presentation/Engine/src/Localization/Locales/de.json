@@ -1041,5 +1041,10 @@
   "Filter extensions": "Erweiterungen filtern",
   "Required": "Erforderlich",
   "Compiled in engine build": "In diesem Engine-Build kompiliert",
-  "Manage extensions...": "Erweiterungen verwalten..."
+  "Manage extensions...": "Erweiterungen verwalten...",
+  "Agents": "Agenten",
+  "Agents...": "Agenten...",
+  "Agents opened.": "Agenten geöffnet.",
+  "Agents (Shift+click to hide)": "Agenten (Umschalt+Klick zum Ausblenden)",
+  "Manage agents...": "Agenten verwalten..."
 }

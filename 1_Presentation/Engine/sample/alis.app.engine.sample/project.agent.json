@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "enableMcpServer": true,
+  "autoStartServer": true,
+  "host": "127.0.0.1",
+  "port": 43710,
+  "authToken": "",
+  "allowFileWrites": true,
+  "allowFileDeletes": true,
+  "maxFileBytes": 4194304,
+  "provider": "ollama",
+  "baseUrl": "http://127.0.0.1:11434/v1",
+  "model": "qwen3:8b"
+}

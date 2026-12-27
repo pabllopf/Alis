@@ -18,7 +18,8 @@ namespace Alis.App.Engine.Extensions
         Services,
         Cloud,
         Commerce,
-        Advertising
+        Advertising,
+        AI
     }
 
     /// <summary>

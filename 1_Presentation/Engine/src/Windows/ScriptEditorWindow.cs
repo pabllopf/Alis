@@ -56,6 +56,13 @@ namespace Alis.App.Engine.Windows
         /// <summary>Gets the last status or error message.</summary>
         public string Feedback => _feedback;
 
+        /// <summary>Refreshes the project script list after external edits (for example MCP agent edits).</summary>
+        public void RefreshFromDisk()
+        {
+            RefreshScripts();
+            _lastListRefreshFrame = ImGui.GetFrameCount();
+        }
+
         /// <summary>Gets the reusable editor view.</summary>
         public CodeEditorView EditorView => _editorView;
 

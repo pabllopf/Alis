@@ -53,6 +53,18 @@ namespace Alis.App.Engine
                 }
             }
 
+#if ALIS_EXTENSION_AI_AGENT
+            if (Alis.App.Engine.Agent.AgentCli.TryRun(args, out int agentExitCode))
+            {
+                if (agentExitCode != 0)
+                {
+                    System.Environment.ExitCode = agentExitCode;
+                }
+
+                return;
+            }
+#endif
+
             if (args != null && args.Length > 0 &&
                 (string.Equals(args[0], "--export", StringComparison.OrdinalIgnoreCase) ||
                  string.Equals(args[0], "--list-export-targets", StringComparison.OrdinalIgnoreCase)))
