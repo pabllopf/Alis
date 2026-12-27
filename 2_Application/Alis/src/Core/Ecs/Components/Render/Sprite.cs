@@ -601,11 +601,7 @@ namespace Alis.Core.Ecs.Components.Render
             Gl.GlUniform1F(ContrastLocation, GlobalContrast);
             Gl.GlUniform1I(TextureLocation, 0); // textura en unidad 0
 
-            if (textureLoadedNow)
-            {
-                LastBoundTexture = 0;
-            }
-
+            ResetLastBoundTexture(textureLoadedNow);
             DrawBoundTexture();
         }
 
@@ -621,6 +617,14 @@ namespace Alis.Core.Ecs.Components.Render
             Path = NameFile;
             TextureLoaded = true;
             return true;
+        }
+
+        private static void ResetLastBoundTexture(bool textureLoadedNow)
+        {
+            if (textureLoadedNow)
+            {
+                LastBoundTexture = 0;
+            }
         }
 
         private static bool ConfigurePassState(bool textureLoadedNow)
