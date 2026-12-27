@@ -461,7 +461,7 @@ namespace Alis.Core.Graphic.Effects
                 CustomMathF.Round(from.R + (to.R - from.R) * t),
                 CustomMathF.Round(from.G + (to.G - from.G) * t),
                 CustomMathF.Round(from.B + (to.B - from.B) * t),
-                (int) CustomMathF.Round(from.A + (to.A - from.A) * t));
+                CustomMathF.Round(from.A + (to.A - from.A) * t));
         }
 
         private float Range(float min, float max)
