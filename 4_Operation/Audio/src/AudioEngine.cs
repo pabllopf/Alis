@@ -324,7 +324,7 @@ namespace Alis.Core.Audio
                 }
 
                 voice.Percent = percent;
-                Observe(voice.Player.SetVolume(percent));
+                _ = Observe(voice.Player.SetVolume(percent));
             }
         }
 
@@ -423,9 +423,9 @@ namespace Alis.Core.Audio
                 _lastStarted[clip.Id] = _clock;
             }
 
-            Observe(player.SetVolume(voice.Percent));
+            _ = Observe(player.SetVolume(voice.Percent));
             Task started = loop ? player.PlayLoop(clip.Resource, true) : player.Play(clip.Resource);
-            ObserveFinalizer(started, voice);
+            _ = ObserveFinalizer(started, voice);
             return handle;
         }
 
@@ -500,7 +500,7 @@ namespace Alis.Core.Audio
         }
 
         /// <summary>Marks a voice as finished when its playback task faults.</summary>
-        private static async void ObserveFinalizer(Task task, Voice voice)
+        private static async Task ObserveFinalizer(Task task, Voice voice)
         {
             try
             {
@@ -513,7 +513,7 @@ namespace Alis.Core.Audio
         }
 
         /// <summary>Observes fire-and-forget player tasks without leaking unobserved exceptions.</summary>
-        private static async void Observe(Task task)
+        private static async Task Observe(Task task)
         {
             try
             {
@@ -530,7 +530,7 @@ namespace Alis.Core.Audio
         {
             try
             {
-                Observe(player.Stop());
+                _ = Observe(player.Stop());
             }
             catch (Exception)
             {
