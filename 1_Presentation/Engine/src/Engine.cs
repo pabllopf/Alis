@@ -1563,16 +1563,17 @@ namespace Alis.App.Engine
                 
             _spaceWork.DockSpaceMenu.Update();
                
+            bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
             Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 85);
 
-            if (SpaceWork.IsMacOs)
+            if (useNativeMacMenuLayout)
             {
                 dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 60);
             }
 
             dockSize = dockSize - new Vector2F(80, 0);
 
-            if (SpaceWork.IsMacOs)
+            if (useNativeMacMenuLayout)
             {
                 ImGui.SetWindowPos(new Vector2F(40, 0));
             }
@@ -1829,8 +1830,9 @@ namespace Alis.App.Engine
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
             ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
 
+            bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
             Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 85);
-            if (SpaceWork.IsMacOs)
+            if (useNativeMacMenuLayout)
             {
                 dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 55);
             }
@@ -1842,7 +1844,7 @@ namespace Alis.App.Engine
                                ImGuiWindowFlags.NoScrollWithMouse);
 
             float x = right ? dockSize.X - 35 : 0f;
-            float y = SpaceWork.IsMacOs ? 30f : 56f;
+            float y = useNativeMacMenuLayout ? 30f : 56f;
             ImGui.SetWindowPos(new Vector2F(x, y));
             ImGui.SetWindowSize(new Vector2F(EditorTheme.ToolStripWidth, dockSize.Y));
             ImGui.SetCursorPosY(6f);

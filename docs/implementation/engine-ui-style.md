@@ -50,6 +50,14 @@ Asset icon accents: folders use cool grey `#A7B1C2`; images use cyan `#4CB8C4`; 
 `#D5759B`; audio uses green `#57965C`; video/archive use orange `#D9824C`; code uses purple
 `#9876CF`; fonts use gold `#D6B45C`; shaders and config use blue `#3574F0`.
 
+## macOS fullscreen menu bar
+
+On windowed macOS the editor and Hub use the native global AppKit menu bar and hide the
+duplicate in-window menus. When the window enters native macOS fullscreen the native menu bar
+is hidden by AppKit, so `TopMenuMac` automatically switches to the same in-window top menu used
+on Windows/Linux; the DockSpace and sidebar offsets also switch to the standard non-Mac layout.
+Exiting fullscreen restores the native macOS menu bar behavior.
+
 ## Typography
 
 - **Family:** JetBrains Mono (regular for body text and controls, bold for headings and display

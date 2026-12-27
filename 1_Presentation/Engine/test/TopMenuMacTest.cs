@@ -77,6 +77,48 @@ namespace Alis.App.Engine.Test
             Assert.NotNull(menu);
         }
 
+        [Fact]
+        public void ShouldRenderInWindowMenuBar_UsesNativeMenuOnlyOnWindowedMacOs()
+        {
+            Assert.True(TopMenuMac.ShouldRenderInWindowMenuBar(false, false, false));
+            Assert.True(TopMenuMac.ShouldRenderInWindowMenuBar(false, true, false));
+            Assert.True(TopMenuMac.ShouldRenderInWindowMenuBar(false, true, true));
+            Assert.False(TopMenuMac.ShouldRenderInWindowMenuBar(true, true, false));
+            Assert.True(TopMenuMac.ShouldRenderInWindowMenuBar(true, true, true));
+            Assert.True(TopMenuMac.ShouldRenderInWindowMenuBar(true, false, false));
+            Assert.True(TopMenuMac.ShouldRenderInWindowMenuBar(true, false, true));
+        }
+
+        [Fact]
+        public void LayoutFlags_FallBackToInWindowMenusInMacOsFullscreen()
+        {
+            SpaceWork spaceWork = (SpaceWork)RuntimeHelpers.GetUninitializedObject(typeof(SpaceWork));
+            TopMenuMac menu = new TopMenuMac(spaceWork);
+            menu.IsMacOsOverride = () => true;
+            menu.NativeMenuInstalledOverride = () => true;
+            try
+            {
+                menu.IsFullscreenOverride = () => false;
+                Assert.False(menu.IsMacOsFullscreen);
+                Assert.False(menu.ShouldUseInWindowMenuBar);
+                Assert.True(menu.UseNativeMacMenuLayout);
+
+                menu.IsFullscreenOverride = () => true;
+                Assert.True(menu.IsMacOsFullscreen);
+                Assert.True(menu.ShouldUseInWindowMenuBar);
+                Assert.False(menu.UseNativeMacMenuLayout);
+
+                menu.IsMacOsOverride = () => false;
+                Assert.False(menu.IsMacOsFullscreen);
+                Assert.True(menu.ShouldUseInWindowMenuBar);
+                Assert.False(menu.UseNativeMacMenuLayout);
+            }
+            finally
+            {
+                TopMenuAction.SetSpaceWork(null);
+            }
+        }
+
         /// <summary>
         /// Tests that render should not throw
         /// </summary>

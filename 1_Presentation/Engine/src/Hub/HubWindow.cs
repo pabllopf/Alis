@@ -152,7 +152,7 @@ namespace Alis.App.Engine.Hub
             ImGui.Begin("##MainWindow",
                 ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.MenuBar);
 
-            bool inlineMenu = SpaceWork?.TopMenuMac == null || !SpaceWork.TopMenuMac.IsNativeMenuActive;
+            bool inlineMenu = SpaceWork?.TopMenuMac == null || SpaceWork.TopMenuMac.ShouldUseInWindowMenuBar;
             if (inlineMenu && ImGui.BeginMenuBar())
             {
                 RenderInlineMenuBar();

@@ -143,7 +143,8 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private void RenderTopMenuItems()
         {
-            if (NativeAppMenu.IsInstalled || SpaceWork?.TopMenu == null)
+            TopMenuMac menuMac = SpaceWork?.TopMenuMac;
+            if ((menuMac != null && !menuMac.ShouldUseInWindowMenuBar) || SpaceWork?.TopMenu == null)
             {
                 return;
             }

@@ -1,6 +1,7 @@
 using System;
 using Alis.App.Engine.Core;
 using Alis.Core.Aspect.Data.Localization;
+using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Platforms;
 
 namespace Alis.App.Engine.Menus
@@ -29,7 +30,70 @@ namespace Alis.App.Engine.Menus
         public SpaceWork SpaceWork { get; }
 
         /// <summary>Gets whether the native macOS menu bar is currently installed.</summary>
-        public bool IsNativeMenuActive => NativeAppMenu.IsInstalled;
+        public bool IsNativeMenuActive => NativeMenuInstalledOverride != null
+            ? NativeMenuInstalledOverride()
+            : NativeAppMenu.IsInstalled;
+
+        /// <summary>Gets whether macOS is currently presenting the window in native fullscreen.</summary>
+        public bool IsMacOsFullscreen
+        {
+            get
+            {
+                bool isMac = IsMacOsOverride != null ? IsMacOsOverride() : OperatingSystem.IsMacOS();
+                if (!isMac)
+                {
+                    return false;
+                }
+
+                if (IsFullscreenOverride != null)
+                {
+                    return IsFullscreenOverride();
+                }
+
+                return GraphicsRuntime.Platform is IWindowModePlatform windowMode && windowMode.IsFullscreen;
+            }
+        }
+
+        /// <summary>
+        ///     Gets whether the editor/Hub must draw the top menus inside the window (Windows/Linux
+        ///     behavior). On macOS this is true while the native menu bar is hidden by native
+        ///     fullscreen mode.
+        /// </summary>
+        public bool ShouldUseInWindowMenuBar
+        {
+            get
+            {
+                bool isMac = IsMacOsOverride != null ? IsMacOsOverride() : OperatingSystem.IsMacOS();
+                bool nativeActive = IsNativeMenuActive;
+                bool fullscreen = IsMacOsFullscreen;
+                return ShouldRenderInWindowMenuBar(isMac, nativeActive, fullscreen);
+            }
+        }
+
+        /// <summary>
+        ///     Gets whether the macOS native menu layout offsets (rather than the standard
+        ///     Windows/Linux in-window menu layout) should be used for the workspace chrome.
+        /// </summary>
+        public bool UseNativeMacMenuLayout => !ShouldUseInWindowMenuBar;
+
+        /// <summary>
+        ///     Pure logic deciding between native macOS menu bar and in-window menus. Native menus
+        ///     are used only on a windowed macOS host; fullscreen always falls back to in-window
+        ///     menus like Windows/Linux so the menu remains visible and reachable.
+        /// </summary>
+        internal static bool ShouldRenderInWindowMenuBar(bool isMacOs, bool nativeMenuActive, bool fullscreen)
+        {
+            if (!isMacOs)
+            {
+                return true;
+            }
+
+            return !nativeMenuActive || fullscreen;
+        }
+
+        internal Func<bool> IsMacOsOverride { get; set; }
+        internal Func<bool> IsFullscreenOverride { get; set; }
+        internal Func<bool> NativeMenuInstalledOverride { get; set; }
 
         /// <summary>
         ///     Installs the native macOS menu bar once when running on macOS with a live editor.
@@ -37,7 +101,8 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         public bool EnsureInstalled()
         {
-            if (!OperatingSystem.IsMacOS())
+            bool isMac = IsMacOsOverride != null ? IsMacOsOverride() : OperatingSystem.IsMacOS();
+            if (!isMac)
             {
                 return false;
             }
