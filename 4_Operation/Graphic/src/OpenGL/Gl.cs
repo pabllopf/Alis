@@ -500,7 +500,7 @@ namespace Alis.Core.Graphic.OpenGL
         private static class CommandSlot<T> where T : class
         {
             /// <summary>Generation in which <see cref="Value" /> was resolved.</summary>
-            public static int Generation = -1;
+            internal static int Generation = -1;
 
             /// <summary>Command name associated with <see cref="Value" />.</summary>
             public static string Name;
