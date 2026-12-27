@@ -459,7 +459,7 @@ namespace Alis.Core.Graphic.Effects
             float t = CustomMathF.Clamp(amount, 0f, 1f);
             return new Color(
                 CustomMathF.Round(from.R + (to.R - from.R) * t),
-                (int) CustomMathF.Round(from.G + (to.G - from.G) * t),
+                CustomMathF.Round(from.G + (to.G - from.G) * t),
                 (int) CustomMathF.Round(from.B + (to.B - from.B) * t),
                 (int) CustomMathF.Round(from.A + (to.A - from.A) * t));
         }
