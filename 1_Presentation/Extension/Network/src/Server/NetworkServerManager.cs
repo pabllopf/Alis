@@ -763,42 +763,14 @@ namespace Alis.Extension.Network.Server
                 while (!cancellationToken.IsCancellationRequested)
                 {
                     (string clientId, NetworkMessageEnvelope message) = await _transport.ReceiveAsync(cancellationToken);
-
                     if (message.Channel == "system.disconnect")
                     {
-                        _clientPlayers.TryRemove(clientId, out string disconnectedPlayerId);
-                        if (disconnectedPlayerId == null && message.SenderId != null)
-                        {
-                            disconnectedPlayerId = message.SenderId;
-                        }
-
-                        if (disconnectedPlayerId != null)
-                        {
-                            _clientToSessionMap.TryRemove(disconnectedPlayerId, out _);
-                            if (_playerSessions.TryRemove(disconnectedPlayerId, out string sessionId))
-                            {
-                                await LeaveSessionAsync(sessionId, disconnectedPlayerId, cancellationToken);
-                            }
-
-                            if (_messageHandlers.TryGetValue(message.Channel, out Func<string, string, Task> disconnectHandler))
-                            {
-                                await disconnectHandler(disconnectedPlayerId, message.Payload ?? string.Empty);
-                            }
-                        }
-
+                        await HandleDisconnectAsync(clientId, message, cancellationToken);
                         continue;
                     }
 
-                    if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(message.SenderId))
-                    {
-                        _clientPlayers[clientId] = message.SenderId;
-                        _clientToSessionMap[message.SenderId] = clientId;
-                    }
-
-                    if (_messageHandlers.TryGetValue(message.Channel, out Func<string, string, Task> handler))
-                    {
-                        await handler(message.SenderId, message.Payload);
-                    }
+                    TrackClient(clientId, message.SenderId);
+                    await DispatchMessageAsync(message);
                 }
             }
             catch (Exception ex)
@@ -807,6 +779,48 @@ namespace Alis.Extension.Network.Server
             }
         }
 
+        private async Task HandleDisconnectAsync(string clientId, NetworkMessageEnvelope message,
+            CancellationToken cancellationToken)
+        {
+            _clientPlayers.TryRemove(clientId, out string disconnectedPlayerId);
+            if (disconnectedPlayerId == null && message.SenderId != null)
+            {
+                disconnectedPlayerId = message.SenderId;
+            }
+
+            if (disconnectedPlayerId == null)
+            {
+                return;
+            }
+
+            _clientToSessionMap.TryRemove(disconnectedPlayerId, out _);
+            if (_playerSessions.TryRemove(disconnectedPlayerId, out string sessionId))
+            {
+                await LeaveSessionAsync(sessionId, disconnectedPlayerId, cancellationToken);
+            }
+
+            if (_messageHandlers.TryGetValue(message.Channel, out Func<string, string, Task> disconnectHandler))
+            {
+                await disconnectHandler(disconnectedPlayerId, message.Payload ?? string.Empty);
+            }
+        }
+
+        private void TrackClient(string clientId, string senderId)
+        {
+            if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(senderId))
+            {
+                _clientPlayers[clientId] = senderId;
+                _clientToSessionMap[senderId] = clientId;
+            }
+        }
+
+        private async Task DispatchMessageAsync(NetworkMessageEnvelope message)
+        {
+            if (_messageHandlers.TryGetValue(message.Channel, out Func<string, string, Task> handler))
+            {
+                await handler(message.SenderId, message.Payload);
+            }
+        }
         /// <inheritdoc />
         protected override void StopOnDispose() => StopListeningAsync().Wait(TimeSpan.FromSeconds(5));
 
