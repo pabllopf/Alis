@@ -501,7 +501,7 @@ namespace Alis.Core.Graphic.OpenGL
         private static class CommandSlot<T> where T : class
         {
             /// <summary>Command name associated with <see cref="Value" />.</summary>
-            public static string Name;
+            internal static string Name;
 
             /// <summary>Cached marshalling delegate.</summary>
             public static T Value;
