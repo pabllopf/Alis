@@ -504,7 +504,7 @@ namespace Alis.Core.Graphic.OpenGL
             internal static string Name;
 
             /// <summary>Cached marshalling delegate.</summary>
-            public static T Value;
+            internal static T Value;
         }
 
         private static readonly Dictionary<Type, int> CommandGenerations = new Dictionary<Type, int>();
