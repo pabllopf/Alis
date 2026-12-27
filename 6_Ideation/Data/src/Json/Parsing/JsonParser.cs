@@ -135,60 +135,20 @@ namespace Alis.Core.Aspect.Data.Json.Parsing
             try
             {
                 Dictionary<string, string> result = new Dictionary<string, string>();
-
                 if (string.IsNullOrWhiteSpace(json))
                 {
                     return result;
                 }
 
                 int position = 0;
-                int length = json.Length;
-
                 SkipWhitespace(json, ref position);
-                if ((position >= length) || (json[position] != '{'))
+                if (position >= json.Length || json[position] != '{')
                 {
                     return result;
                 }
 
                 position++;
-
-                while (position < length)
-                {
-                    SkipWhitespace(json, ref position);
-
-                    if ((position >= length) || (json[position] == '}'))
-                    {
-                        break;
-                    }
-
-                    string key = ReadJsonString(json, ref position);
-                    SkipWhitespace(json, ref position);
-
-                    if ((position >= length) || (json[position] != ':'))
-                    {
-                        throw new JsonParsingException($"Expected ':' at position {position}");
-                    }
-
-                    position++;
-                    SkipWhitespace(json, ref position);
-
-                    if ((position < length) && (json[position] == '"'))
-                    {
-                        result[key] = ReadJsonString(json, ref position);
-                    }
-                    else
-                    {
-                        ReadJsonValue(json, ref position);
-                    }
-
-                    SkipWhitespace(json, ref position);
-
-                    if ((position < length) && (json[position] == ','))
-                    {
-                        position++;
-                    }
-                }
-
+                ReadStringDictionaryEntries(json, ref position, result);
                 return result;
             }
             catch (JsonParsingException)
@@ -201,6 +161,47 @@ namespace Alis.Core.Aspect.Data.Json.Parsing
             }
         }
 
+        private void ReadStringDictionaryEntries(string json, ref int position, Dictionary<string, string> result)
+        {
+            int length = json.Length;
+            while (position < length)
+            {
+                SkipWhitespace(json, ref position);
+                if (position >= length || json[position] == '}')
+                {
+                    break;
+                }
+
+                ReadStringDictionaryProperty(json, ref position, result);
+                SkipWhitespace(json, ref position);
+                if (position < length && json[position] == ',')
+                {
+                    position++;
+                }
+            }
+        }
+
+        private void ReadStringDictionaryProperty(string json, ref int position, Dictionary<string, string> result)
+        {
+            int length = json.Length;
+            string key = ReadJsonString(json, ref position);
+            SkipWhitespace(json, ref position);
+            if (position >= length || json[position] != ':')
+            {
+                throw new JsonParsingException($"Expected ':' at position {position}");
+            }
+
+            position++;
+            SkipWhitespace(json, ref position);
+            if (position < length && json[position] == '"')
+            {
+                result[key] = ReadJsonString(json, ref position);
+            }
+            else
+            {
+                ReadJsonValue(json, ref position);
+            }
+        }
         /// <summary>
         /// Parses the json object using the specified json
         /// </summary>
