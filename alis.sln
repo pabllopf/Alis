@@ -7,6 +7,7 @@
     <Folder Name="/2_Application/" />
 
     <Folder Name="/2_Application/Alis/">
+        <Project Path="2_Application/Alis/generator/Alis.Generator.csproj" />
         <Project Path="2_Application/Alis/src/Alis.csproj" />
         <Project Path="2_Application/Alis/test/Alis.Test.csproj" />
     </Folder>
@@ -88,6 +89,7 @@
         <Project Path="3_Structuration/Core/src/Alis.Core.csproj" />
         <Project Path="3_Structuration/Core/test/Alis.Core.Test.csproj" />
         <Project Path="3_Structuration/Core/sample/Alis.Core.Sample.csproj" />
+        <Project Path="3_Structuration/Core/generator/Alis.Core.Generator.csproj" />
     </Folder>
 
     <!-- ===================== -->
@@ -114,12 +116,14 @@
         <Project Path="4_Operation/Audio/src/Alis.Core.Audio.csproj" />
         <Project Path="4_Operation/Audio/test/Alis.Core.Audio.Test.csproj" />
         <Project Path="4_Operation/Audio/sample/Alis.Core.Audio.Sample.csproj" />
+        <Project Path="4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj" />
     </Folder>
 
     <Folder Name="/4_Operation/Physic/">
         <Project Path="4_Operation/Physic/src/Alis.Core.Physic.csproj" />
         <Project Path="4_Operation/Physic/test/Alis.Core.Physic.Test.csproj" />
         <Project Path="4_Operation/Physic/sample/Alis.Core.Physic.Sample.csproj" />
+        <Project Path="4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj" />
     </Folder>
 
     <!-- ===================== -->
@@ -158,12 +162,14 @@
         <Project Path="6_Ideation/Math/src/Alis.Core.Aspect.Math.csproj" />
         <Project Path="6_Ideation/Math/test/Alis.Core.Aspect.Math.Test.csproj" />
         <Project Path="6_Ideation/Math/sample/Alis.Core.Aspect.Math.Sample.csproj" />
+        <Project Path="6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj" />
     </Folder>
 
     <Folder Name="/6_Ideation/Time/">
         <Project Path="6_Ideation/Time/src/Alis.Core.Aspect.Time.csproj" />
         <Project Path="6_Ideation/Time/test/Alis.Core.Aspect.Time.Test.csproj" />
         <Project Path="6_Ideation/Time/sample/Alis.Core.Aspect.Time.Sample.csproj" />
+        <Project Path="6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj" />
     </Folder>
 
     <Folder Name="/6_Ideation/Data/">
@@ -177,6 +183,7 @@
         <Project Path="6_Ideation/Logging/src/Alis.Core.Aspect.Logging.csproj" />
         <Project Path="6_Ideation/Logging/test/Alis.Core.Aspect.Logging.Test.csproj" />
         <Project Path="6_Ideation/Logging/sample/Alis.Core.Aspect.Logging.Sample.csproj" />
+        <Project Path="6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj" />
     </Folder>
 
     <!-- ===================== -->

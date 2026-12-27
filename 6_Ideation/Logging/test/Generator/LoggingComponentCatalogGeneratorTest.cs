@@ -5,7 +5,7 @@
 //                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
 // 
 //  --------------------------------------------------------------------------
-//  File:GitattributesGenerator.cs
+//  File:LoggingComponentCatalogGeneratorTest.cs
 // 
 //  Author:Pablo Perdomo Falcón
 //  Web:https://www.pabllopf.dev/
@@ -27,34 +27,40 @@
 // 
 //  --------------------------------------------------------------------------
 
-using Microsoft.CodeAnalysis;
+using System;
+using Alis.Core.Aspect.Logging.Generator;
+using Xunit;
 
-namespace Alis.Core.Graphic.Generator
+namespace Alis.Core.Aspect.Logging.Test
 {
     /// <summary>
-    ///     The gitattributes generator class
+    ///     Verifies the logging catalog generated at compile time.
     /// </summary>
-    /// <seealso cref="ISourceGenerator" />
-    [Generator]
-    public class GitattributesGenerator : ISourceGenerator
+    public class LoggingComponentCatalogGeneratorTest
     {
-        
         /// <summary>
-        ///     Initializes the context
+        ///     Tests that the generated catalog exposes log level metadata.
         /// </summary>
-        /// <param name="context">The context</param>
-        public void Initialize(GeneratorInitializationContext context)
+        [Fact]
+        public void LoggingComponentCatalog_ShouldExposeLogLevels()
         {
+            Assert.Contains("Trace", LoggingComponentCatalog.LogLevelNames);
+            Assert.Contains("Critical", LoggingComponentCatalog.LogLevelNames);
+            int infoIndex = Array.IndexOf(LoggingComponentCatalog.LogLevelNames, "Info");
+            Assert.True(infoIndex >= 0);
+            Assert.Equal(2, LoggingComponentCatalog.LogLevelValues[infoIndex]);
         }
 
-        
-        
         /// <summary>
-        ///     Executes the context
+        ///     Tests that the generated catalog discovers logging components.
         /// </summary>
-        /// <param name="context">The context</param>
-        public void Execute(GeneratorExecutionContext context)
+        [Fact]
+        public void LoggingComponentCatalog_ShouldDiscoverComponents()
         {
+            Assert.NotEmpty(LoggingComponentCatalog.LoggerTypeNames);
+            Assert.NotEmpty(LoggingComponentCatalog.FormatterTypeNames);
+            Assert.NotEmpty(LoggingComponentCatalog.FilterTypeNames);
+            Assert.NotEmpty(LoggingComponentCatalog.OutputTypeNames);
         }
     }
 }

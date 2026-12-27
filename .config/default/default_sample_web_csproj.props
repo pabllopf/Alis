@@ -753,6 +753,7 @@ namespace $(RootNamespace)
     <ItemGroup>
         <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation')) OR $(ProjectDir.Contains('2_Application'))"
                           Include="
+          $(SolutionDir)2_Application/Alis/generator/Alis.Generator.csproj;
           $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
           $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
           $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
