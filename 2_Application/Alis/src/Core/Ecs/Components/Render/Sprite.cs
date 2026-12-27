@@ -558,15 +558,7 @@ namespace Alis.Core.Ecs.Components.Render
                 return;
             }
 
-            bool textureLoadedNow = false;
-            if (!string.IsNullOrEmpty(NameFile) && !TextureLoaded)
-            {
-                InitializeSharedResources(Context);
-                LoadTexture(NameFile);
-                Path = NameFile;
-                TextureLoaded = true;
-                textureLoadedNow = true;
-            }
+            bool textureLoadedNow = EnsureTextureLoaded();
 
             Vector2F position = gameobject.Get<Transform>().Position;
             float spriteRotation = gameobject.Get<Transform>().Rotation;
@@ -593,23 +585,7 @@ namespace Alis.Core.Ecs.Components.Render
                 worldHeight / (cameraResolution.Y / pixelsPerMeter)
             );
 
-            if (InRenderPass)
-            {
-                if (!PassStateReady)
-                {
-                    Gl.GlUseProgram(SharedShaderProgram);
-                    Gl.GlBindVertexArray(SharedVao);
-                    Gl.GlEnable(EnableCap.Blend);
-                    Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
-                    PassStateReady = true;
-                    textureLoadedNow = true;
-                }
-            }
-            else
-            {
-                Gl.GlUseProgram(SharedShaderProgram);
-                Gl.GlBindVertexArray(SharedVao);
-            }
+            textureLoadedNow = ConfigurePassState(textureLoadedNow);
 
             Gl.GlUniform2F(OffsetLocation, ndcOffset.X, ndcOffset.Y);
             Gl.GlUniform2F(ScaleLocation, ndcScale.X, ndcScale.Y);
@@ -626,6 +602,47 @@ namespace Alis.Core.Ecs.Components.Render
                 LastBoundTexture = 0;
             }
 
+            DrawBoundTexture();
+        }
+
+        private bool EnsureTextureLoaded()
+        {
+            if (string.IsNullOrEmpty(NameFile) || TextureLoaded)
+            {
+                return false;
+            }
+
+            InitializeSharedResources(Context);
+            LoadTexture(NameFile);
+            Path = NameFile;
+            TextureLoaded = true;
+            return true;
+        }
+
+        private bool ConfigurePassState(bool textureLoadedNow)
+        {
+            if (!InRenderPass)
+            {
+                Gl.GlUseProgram(SharedShaderProgram);
+                Gl.GlBindVertexArray(SharedVao);
+                return textureLoadedNow;
+            }
+
+            if (!PassStateReady)
+            {
+                Gl.GlUseProgram(SharedShaderProgram);
+                Gl.GlBindVertexArray(SharedVao);
+                Gl.GlEnable(EnableCap.Blend);
+                Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
+                PassStateReady = true;
+                return true;
+            }
+
+            return textureLoadedNow;
+        }
+
+        private void DrawBoundTexture()
+        {
             if (InRenderPass)
             {
                 if (Texture != LastBoundTexture)
@@ -634,19 +651,16 @@ namespace Alis.Core.Ecs.Components.Render
                 }
 
                 Gl.GlDrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, IntPtr.Zero);
+                return;
             }
-            else
-            {
-                BindTexture(Texture);
 
-                Gl.GlEnable(EnableCap.Blend);
-                Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
-                Gl.GlDrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, IntPtr.Zero);
-                Gl.GlDisable(EnableCap.Blend);
-
-                Gl.GlBindVertexArray(0);
-                Gl.GlUseProgram(0);
-            }
+            BindTexture(Texture);
+            Gl.GlEnable(EnableCap.Blend);
+            Gl.GlBlendFunc(BlendingFactorSrc.SrcAlpha, BlendingFactorDest.OneMinusSrcAlpha);
+            Gl.GlDrawElements(PrimitiveType.Triangles, 6, DrawElementsType.UnsignedInt, IntPtr.Zero);
+            Gl.GlDisable(EnableCap.Blend);
+            Gl.GlBindVertexArray(0);
+            Gl.GlUseProgram(0);
         }
 
 
