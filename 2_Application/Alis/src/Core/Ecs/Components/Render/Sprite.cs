@@ -623,7 +623,7 @@ namespace Alis.Core.Ecs.Components.Render
             return true;
         }
 
-        private bool ConfigurePassState(bool textureLoadedNow)
+        private static bool ConfigurePassState(bool textureLoadedNow)
         {
             if (!InRenderPass)
             {
