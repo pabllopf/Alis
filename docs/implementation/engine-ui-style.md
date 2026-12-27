@@ -98,5 +98,8 @@ shortcuts, project lifecycle, installation manager and curated Learn/Community c
   command prompt uses the informational blue.
 - **Scene and node graph:** canvas `#191A1C`, subtle grid based on `TextPrimary` at 7–14% alpha,
   selection and gizmos use `AccentHover`; node cards are tinted with status/semantic accents.
+  In the Scene viewport, left-clicking an object selects it and reveals the Inspector when it was
+  hidden; right-clicking an object opens its context menu (`Duplicate`, `Delete`, `Frame`) without
+  changing the current selection until an option is chosen.
 - **Media previews:** canvas `#191A1C`, checkerboard built from `PanelAlt`/`SurfaceHover`, amber
   selection frame and blue zoom/transport actions.

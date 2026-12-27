@@ -47,6 +47,21 @@ namespace Alis.App.Engine.Windows
         private int _dragScaleSignY;
         private bool _autoFitScene = true;
         private Vector2F _lastCanvasSize;
+        private const string ObjectContextMenuId = "SceneObjectContextMenu";
+        private int _contextObjectId;
+        private bool _objectContextMenuOpen;
+
+        /// <summary>Gets the screen-space origin of the most recently rendered scene canvas.</summary>
+        internal Vector2F LastCanvasOrigin { get; private set; }
+
+        /// <summary>Gets the size of the most recently rendered scene canvas.</summary>
+        internal Vector2F LastCanvasSize { get; private set; }
+
+        /// <summary>Gets the object identifier targeted by the scene context menu.</summary>
+        internal int ContextMenuObjectId => _contextObjectId;
+
+        /// <summary>Gets whether the scene object context menu is currently open.</summary>
+        internal bool IsObjectContextMenuOpen => _objectContextMenuOpen;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="SceneWindow" /> class.
@@ -249,6 +264,8 @@ namespace Alis.App.Engine.Windows
             string projectRoot = SpaceWork != null ? SpaceWork.Project.Path : string.Empty;
             Vector2F canvasMin = ImGui.GetCursorScreenPos();
             Vector2F canvasSize = new Vector2F(MathF.Max(1f, available.X), MathF.Max(1f, available.Y));
+            LastCanvasOrigin = canvasMin;
+            LastCanvasSize = canvasSize;
             ImGui.InvisibleButton(
                 "##SceneCanvas",
                 canvasSize,
@@ -309,6 +326,7 @@ namespace Alis.App.Engine.Windows
             }
 
             drawList.PopClipRect();
+            RenderObjectContextMenu(editor);
         }
 
         private static string HandleAssetDrop(EditorState editor, SceneView view, string projectRoot,
@@ -468,8 +486,12 @@ namespace Alis.App.Engine.Windows
 
             if (_dragMode == DragMode.None && hovered)
             {
-                if (ImGui.IsMouseClicked(ImGuiMouseButton.Middle) ||
-                    (ImGui.IsMouseClicked(ImGuiMouseButton.Left) && ImGui.IsKeyDown(ImGuiKey.Space)))
+                if (!editor.IsPlaying && ImGui.IsMouseClicked(ImGuiMouseButton.Right))
+                {
+                    HandleRightPress(editor, worldMouse);
+                }
+                else if (ImGui.IsMouseClicked(ImGuiMouseButton.Middle) ||
+                         (ImGui.IsMouseClicked(ImGuiMouseButton.Left) && ImGui.IsKeyDown(ImGuiKey.Space)))
                 {
                     StartPan(editor, mouse);
                 }
@@ -545,10 +567,114 @@ namespace Alis.App.Engine.Windows
 
             editor.SelectObject(picked.Id);
             editor.SetStatus(Loc.F("Selected {0}", picked.Name));
+            RevealInspectorIfHidden();
             if (editor.Tool == EditorTool.Move && !picked.Locked)
             {
                 StartMove(editor, picked, worldMouse);
             }
+        }
+
+        private void HandleRightPress(EditorState editor, Vector2F worldMouse)
+        {
+            SceneObject picked = PickObject(editor.Scene, worldMouse);
+            if (picked == null)
+            {
+                return;
+            }
+
+            _contextObjectId = picked.Id;
+            ImGui.OpenPopup(ObjectContextMenuId);
+        }
+
+        private void RevealInspectorIfHidden()
+        {
+            if (SpaceWork?.ToolWindows == null)
+            {
+                return;
+            }
+
+            if (!SpaceWork.ToolWindows.IsVisible(EditorToolWindowId.Inspector))
+            {
+                SpaceWork.ToolWindows.ShowAndFocus(EditorToolWindowId.Inspector);
+            }
+        }
+
+        private void RenderObjectContextMenu(EditorState editor)
+        {
+            _objectContextMenuOpen = ImGui.BeginPopup(ObjectContextMenuId);
+            if (!_objectContextMenuOpen)
+            {
+                return;
+            }
+
+            SceneObject target = editor.Scene.FindObject(_contextObjectId);
+            if (target == null)
+            {
+                ImGui.CloseCurrentPopup();
+                ImGui.EndPopup();
+                _objectContextMenuOpen = false;
+                return;
+            }
+
+            if (ImGui.MenuItem(Loc.T("Duplicate")))
+            {
+                DuplicateContextObject(editor);
+            }
+
+            if (ImGui.MenuItem(Loc.T("Delete")))
+            {
+                DeleteContextObject(editor);
+            }
+
+            ImGui.Separator();
+            if (ImGui.MenuItem(Loc.T("Frame")))
+            {
+                FrameContextObject(editor);
+            }
+
+            ImGui.EndPopup();
+        }
+
+        /// <summary>Duplicates the object targeted by the scene context menu.</summary>
+        internal void DuplicateContextObject(EditorState editor)
+        {
+            SceneObject target = editor?.Scene.FindObject(_contextObjectId);
+            if (target == null)
+            {
+                return;
+            }
+
+            editor.SelectObject(target.Id);
+            editor.DuplicateSelected();
+            RevealInspectorIfHidden();
+        }
+
+        /// <summary>Deletes the object targeted by the scene context menu.</summary>
+        internal void DeleteContextObject(EditorState editor)
+        {
+            SceneObject target = editor?.Scene.FindObject(_contextObjectId);
+            if (target == null)
+            {
+                return;
+            }
+
+            editor.SelectObject(target.Id);
+            editor.DeleteSelected();
+            RevealInspectorIfHidden();
+        }
+
+        /// <summary>Frames the object targeted by the scene context menu in the scene view.</summary>
+        internal void FrameContextObject(EditorState editor)
+        {
+            SceneObject target = editor?.Scene.FindObject(_contextObjectId);
+            if (target == null)
+            {
+                return;
+            }
+
+            editor.SelectObject(target.Id);
+            editor.FrameSelected();
+            RevealInspectorIfHidden();
         }
 
         private void StartPan(EditorState editor, Vector2F screenMouse)
