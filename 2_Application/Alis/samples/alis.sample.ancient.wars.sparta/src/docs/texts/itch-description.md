@@ -1,4 +1,4 @@
-# ENGLISH
+# Ancient Wars: Sparta
 
 ## Forge your legend
 
@@ -20,28 +20,3 @@ From the walls of your first settlement to the clash of rival armies, every deci
 - **English, Spanish and French:** localized interface, missions and voices.
 
 Choose your civilization. Build your empire. Forge your legend.
-
----
-
-# ESPAÑOL
-
-## Forja tu leyenda
-
-**Construye un imperio. Dirige tus ejércitos. Reescribe la historia.**
-
-Ancient Wars: Sparta 2D es un juego de estrategia en tiempo real de ambientación histórica, con una estética clásica de pixel art. Lidera a los espartanos, persas o egipcios, levanta ciudades prósperas, refuerza tus defensas y libra batallas por tierra y mar.
-
-Desde las murallas de tu primer asentamiento hasta el choque de ejércitos rivales, cada decisión marcará el destino de tu civilización. Gestiona tu economía, investiga tecnologías, negocia mediante la diplomacia, diseña unidades y domina las formaciones para superar a tus enemigos.
-
-## Características
-
-- **3 civilizaciones jugables:** Esparta, Persia y Egipto.
-- **12 misiones de historia:** cuatro por civilización en doce campos de batalla únicos.
-- **67 unidades:** infantería, caballería, elefantes de guerra, máquinas de asedio y unidades navales.
-- **70 edificios:** desarrolla ciudades y construye murallas, torres, puertas y fortificaciones.
-- **Guerra terrestre y naval:** dirige tus tropas en batallas y asedios, y comanda tus flotas.
-- **Profundidad estratégica clásica:** economía, comercio, diplomacia, tecnologías, formaciones, héroes, habilidades y diseño de unidades.
-- **Multijugador online para hasta 4 jugadores:** compite en duelos o forma alianzas.
-- **Inglés, español y francés:** interfaz, misiones y voces localizadas.
-
-Elige tu civilización. Construye tu imperio. Forja tu leyenda.
