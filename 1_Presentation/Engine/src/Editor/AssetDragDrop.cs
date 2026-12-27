@@ -78,11 +78,13 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Accepts an asset payload dropped onto the last ImGui item.
+        ///     Accepts an asset payload over the last ImGui item, reporting whether it is only
+        ///     hovering (preview) or has been released (delivery).
         /// </summary>
-        internal static bool TryAcceptDrop(out string relativePath)
+        internal static bool TryAcceptDrop(out string relativePath, out bool delivery)
         {
             relativePath = string.Empty;
+            delivery = false;
             if (!ImGui.BeginDragDropTarget())
             {
                 return false;
@@ -90,7 +92,9 @@ namespace Alis.App.Engine.Editor
 
             try
             {
-                ImGuiPayload payload = ImGui.AcceptDragDropPayload(PayloadType);
+                ImGuiPayload payload = ImGui.AcceptDragDropPayload(
+                    PayloadType,
+                    ImGuiDragDropFlags.AcceptBeforeDelivery | ImGuiDragDropFlags.AcceptNoDrawDefaultRect);
                 if (payload.Data == IntPtr.Zero || payload.DataSize <= 0)
                 {
                     return false;
@@ -99,12 +103,27 @@ namespace Alis.App.Engine.Editor
                 byte[] bytes = new byte[payload.DataSize];
                 Marshal.Copy(payload.Data, bytes, 0, bytes.Length);
                 relativePath = DecodePayload(bytes);
+                delivery = payload.Delivery != 0;
                 return relativePath.Length > 0;
             }
             finally
             {
                 ImGui.EndDragDropTarget();
             }
+        }
+
+        /// <summary>
+        ///     Accepts an asset payload and returns true only once it has been dropped.
+        /// </summary>
+        internal static bool TryAcceptDrop(out string relativePath)
+        {
+            if (!TryAcceptDrop(out relativePath, out bool delivery) || !delivery)
+            {
+                relativePath = string.Empty;
+                return false;
+            }
+
+            return true;
         }
     }
 }

@@ -432,3 +432,18 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 - `InstallerTests` (10) now cover deterministic URL construction, parser errors, version validation,
   folder/zip installs, unsupported packages and local end-to-end execution. Installer Debug/Release builds
   and tests verified.
+
+
+## Rich asset drag and drop (27/12/2026)
+
+- Extended Assets-to-Scene drag and drop with hover previews (viewport border, snapped crosshair, sprite
+  texture or type ghost and localized label), persistent browser tooltip/footer hints and full tile+label
+  drag hit areas.
+- Placement now supports sprites/images, audio sources + clips, text objects with bounded project/embedded
+  content (up to 2048 chars) and generic markers carrying an `Asset Source` custom component (`Path`/`Type`)
+  for video, fonts, scripts, configs and other assets.
+- Unified sprite-sheet grid detection (`EditorIcons.DetectSpriteSheetGrid`) across placement and preview,
+  fixing square 4x4 named sheets and supporting vertical named strips.
+- Added native drag tests for sprites and audio from the Assets grid into the Scene, deterministic placement
+  and metadata tests, localization keys in six languages, and serialized localization test mutations.
+  `Engine.Test` 837/837 green.

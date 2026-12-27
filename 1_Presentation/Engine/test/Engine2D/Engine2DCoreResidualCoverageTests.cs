@@ -11,6 +11,7 @@ using Xunit;
 namespace Alis.App.Engine.Test.Engine2D
 {
     /// <summary>Coverage for residual branches across core Engine2D systems.</summary>
+    [Collection("Localization")]
     public class Engine2DCoreResidualCoverageTests
     {
         private sealed class StablePlayer : IPlayer

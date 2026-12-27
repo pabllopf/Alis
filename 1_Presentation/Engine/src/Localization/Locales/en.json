@@ -1105,5 +1105,8 @@
   "Removed custom component {0}": "Removed custom component {0}",
   "Renamed custom component to {0}": "Renamed custom component to {0}",
   "Added property {0}": "Added property {0}",
-  "Removed property {0}": "Removed property {0}"
+  "Removed property {0}": "Removed property {0}",
+  "Placed text: {0}": "Placed text: {0}",
+  "Drop to place {0}: {1}": "Drop to place {0}: {1}",
+  "Drag to the Scene to place": "Drag to the Scene to place"
 }

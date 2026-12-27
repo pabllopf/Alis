@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 
@@ -269,7 +272,7 @@ namespace Alis.App.Engine.Windows
             }
 
             HandleFrameRequests(editor, view);
-            HandleAssetDrop(editor, view, projectRoot);
+            string draggedAsset = HandleAssetDrop(editor, view, projectRoot, out Vector2F dropPreviewPosition);
             HandleInput(editor, view, hovered);
 
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
@@ -300,18 +303,119 @@ namespace Alis.App.Engine.Windows
             }
 
             DrawHud(drawList, editor, view);
+            if (!string.IsNullOrEmpty(draggedAsset))
+            {
+                DrawAssetDropPreview(drawList, editor, view, draggedAsset, dropPreviewPosition, projectRoot);
+            }
+
             drawList.PopClipRect();
         }
 
-        private static void HandleAssetDrop(EditorState editor, SceneView view, string projectRoot)
+        private static string HandleAssetDrop(EditorState editor, SceneView view, string projectRoot,
+            out Vector2F snappedWorldPosition)
         {
-            if (!AssetDragDrop.TryAcceptDrop(out string relativePath))
+            snappedWorldPosition = default;
+            if (!AssetDragDrop.TryAcceptDrop(out string relativePath, out bool delivery))
             {
-                return;
+                return null;
             }
 
             Vector2F worldPosition = view.ScreenToWorld(ImGui.GetMousePos());
-            editor.PlaceAsset(relativePath, worldPosition, projectRoot);
+            snappedWorldPosition = editor.SnapEnabled ? editor.SnapPoint(worldPosition) : worldPosition;
+            if (delivery)
+            {
+                editor.PlaceAsset(relativePath, worldPosition, projectRoot);
+                return null;
+            }
+
+            return relativePath;
+        }
+
+        private static void DrawAssetDropPreview(ImDrawListPtr drawList, EditorState editor, SceneView view,
+            string relativePath, Vector2F worldPosition, string projectRoot)
+        {
+            Vector4F accent = editor.IsPlaying ? EditorTheme.Warning : EditorTheme.AccentHover;
+            uint packed = ImGui.GetColorU32(accent);
+            drawList.AddRect(
+                new Vector2F(view.Origin.X + 2f, view.Origin.Y + 2f),
+                new Vector2F(view.Origin.X + view.Size.X - 2f, view.Origin.Y + view.Size.Y - 2f),
+                packed,
+                4f,
+                ImDrawFlags.None,
+                2f);
+
+            if (!editor.IsPlaying)
+            {
+                DrawDropGhost(drawList, editor, view, relativePath, worldPosition, projectRoot, packed);
+                Vector2F screen = view.WorldToScreen(worldPosition);
+                drawList.AddLine(new Vector2F(screen.X - 8f, screen.Y), new Vector2F(screen.X + 8f, screen.Y),
+                    packed, 1.5f);
+                drawList.AddLine(new Vector2F(screen.X, screen.Y - 8f), new Vector2F(screen.X, screen.Y + 8f),
+                    packed, 1.5f);
+            }
+
+            string text = editor.IsPlaying
+                ? Loc.T("Stop play mode to place assets")
+                : Loc.F("Drop to place {0}: {1}", EditorIcons.DescribeAssetType(relativePath),
+                    Path.GetFileName(relativePath)) +
+                  string.Format(CultureInfo.InvariantCulture, "  ({0:0.#}, {1:0.#})", worldPosition.X,
+                      worldPosition.Y);
+            Vector2F mouse = ImGui.GetMousePos();
+            Vector2F textSize = ImGui.CalcTextSize(text);
+            float maxX = view.Origin.X + view.Size.X - textSize.X - 20f;
+            float maxY = view.Origin.Y + view.Size.Y - textSize.Y - 20f;
+            Vector2F labelMin = new Vector2F(
+                Math.Clamp(mouse.X + 18f, view.Origin.X + 8f, MathF.Max(view.Origin.X + 8f, maxX)),
+                Math.Clamp(mouse.Y + 18f, view.Origin.Y + 8f, MathF.Max(view.Origin.Y + 8f, maxY)));
+            Vector2F labelMax = new Vector2F(labelMin.X + textSize.X + 12f, labelMin.Y + textSize.Y + 8f);
+            drawList.AddRectFilled(labelMin, labelMax,
+                ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Background, 0.92f)), 4f);
+            drawList.AddRect(labelMin, labelMax, packed, 4f, ImDrawFlags.None, 1f);
+            drawList.AddText(new Vector2F(labelMin.X + 6f, labelMin.Y + 3f),
+                ImGui.GetColorU32(EditorTheme.TextPrimary), text);
+        }
+
+        private static void DrawDropGhost(ImDrawListPtr drawList, EditorState editor, SceneView view,
+            string relativePath, Vector2F worldPosition, string projectRoot, uint packed)
+        {
+            Vector2F screen = view.WorldToScreen(worldPosition);
+            if (EditorIcons.IsImagePath(relativePath))
+            {
+                EditorState.ResolveSpriteMetrics(relativePath, projectRoot, out int columns, out int rows,
+                    out float width, out float height);
+                float halfWidth = MathF.Max(8f, width * view.Zoom * 0.5f);
+                float halfHeight = MathF.Max(8f, height * view.Zoom * 0.5f);
+                Vector2F p1 = new Vector2F(screen.X - halfWidth, screen.Y - halfHeight);
+                Vector2F p2 = new Vector2F(screen.X + halfWidth, screen.Y - halfHeight);
+                Vector2F p3 = new Vector2F(screen.X + halfWidth, screen.Y + halfHeight);
+                Vector2F p4 = new Vector2F(screen.X - halfWidth, screen.Y + halfHeight);
+                IntPtr texture = TextureLibrary.GetOrLoad(relativePath, projectRoot);
+                if (texture != IntPtr.Zero)
+                {
+                    drawList.AddImageQuad(texture, p1, p2, p3, p4, new Vector2F(0f, 0f),
+                        new Vector2F(1f / columns, 0f), new Vector2F(1f / columns, 1f / rows),
+                        new Vector2F(0f, 1f / rows), ImGui.GetColorU32(new Vector4F(1f, 1f, 1f, 0.65f)));
+                }
+
+                drawList.AddRect(p1, p4, packed, 0f, ImDrawFlags.None, 1.5f);
+                return;
+            }
+
+            if (EditorIcons.IsAudioPath(relativePath))
+            {
+                float radius = MathF.Max(10f, 24f * view.Zoom);
+                drawList.AddCircle(screen, radius, packed, 24, 2f);
+                return;
+            }
+
+            float halfX = EditorIcons.ForPath(relativePath) == EditorIconKind.Text
+                ? MathF.Max(10f, 110f * view.Zoom)
+                : MathF.Max(8f, 24f * view.Zoom);
+            float halfY = EditorIcons.ForPath(relativePath) == EditorIconKind.Text
+                ? MathF.Max(8f, 22f * view.Zoom)
+                : MathF.Max(8f, 24f * view.Zoom);
+            drawList.AddRect(new Vector2F(screen.X - halfX, screen.Y - halfY),
+                new Vector2F(screen.X + halfX, screen.Y + halfY), packed, 3f, ImDrawFlags.None, 2f);
         }
 
         private void HandleFrameRequests(EditorState editor, SceneView view)

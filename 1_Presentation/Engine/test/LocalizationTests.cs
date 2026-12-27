@@ -14,6 +14,7 @@ namespace Alis.App.Engine.Test
     /// <summary>
     ///     Tests for the AOT-safe localization service and the embedded Engine locales.
     /// </summary>
+    [Collection("Localization")]
     public class LocalizationTests
     {
         [Fact]

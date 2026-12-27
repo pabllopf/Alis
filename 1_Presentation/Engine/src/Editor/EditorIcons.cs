@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
@@ -214,6 +215,80 @@ namespace Alis.App.Engine.Editor
             return stem.Contains("sheet", StringComparison.OrdinalIgnoreCase) ||
                    stem.Contains("atlas", StringComparison.OrdinalIgnoreCase) ||
                    stem.Contains("tileset", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        ///     Detects the sprite-sheet grid for an image. Horizontal strips and grids are inferred
+        ///     from the pixel dimensions and sheet-like file names; regular images stay 1x1.
+        /// </summary>
+        public static void DetectSpriteSheetGrid(string assetName, int pixelWidth, int pixelHeight,
+            out int columns, out int rows)
+        {
+            columns = 1;
+            rows = 1;
+            if (pixelWidth <= 0 || pixelHeight <= 0)
+            {
+                return;
+            }
+
+            string stem = Path.GetFileNameWithoutExtension(assetName ?? string.Empty);
+            bool namedSheet = IsSpriteSheetName(stem);
+            bool horizontalStrip = pixelWidth >= pixelHeight * 2 && pixelWidth % pixelHeight == 0;
+            if (horizontalStrip)
+            {
+                columns = Math.Max(1, pixelWidth / pixelHeight);
+            }
+            else if (namedSheet && pixelWidth == pixelHeight && pixelWidth >= 64 && pixelWidth % 16 == 0)
+            {
+                columns = 4;
+                rows = 4;
+            }
+            else if (namedSheet && pixelWidth % pixelHeight == 0)
+            {
+                columns = Math.Max(1, pixelWidth / pixelHeight);
+            }
+            else if (namedSheet && pixelHeight > pixelWidth && pixelHeight % pixelWidth == 0)
+            {
+                rows = Math.Max(1, pixelHeight / pixelWidth);
+            }
+        }
+
+        /// <summary>Returns the localized user-facing type label for an asset path.</summary>
+        public static string DescribeAssetType(string path)
+        {
+            EditorIconKind icon = ForPath(path);
+            switch (icon)
+            {
+                case EditorIconKind.Image:
+                case EditorIconKind.Photo:
+                    return Loc.T("Image");
+                case EditorIconKind.Sprite:
+                case EditorIconKind.SpriteSheet:
+                    return Loc.T("Sprite sheet");
+                case EditorIconKind.Audio:
+                    return Loc.T("Audio");
+                case EditorIconKind.Video:
+                    return Loc.T("Video");
+                case EditorIconKind.Code:
+                    return Loc.T("Source");
+                case EditorIconKind.Config:
+                    return Loc.T("Config");
+                case EditorIconKind.Font:
+                    return Loc.T("Font");
+                case EditorIconKind.Archive:
+                    return Loc.T("Archive");
+                case EditorIconKind.Scene:
+                    return Loc.T("Scene");
+                case EditorIconKind.Shader:
+                    return Loc.T("Shader");
+                case EditorIconKind.Binary:
+                    return Loc.T("Binary");
+                case EditorIconKind.Text:
+                    return Loc.T("Text");
+                default:
+                    string extension = Path.GetExtension(path ?? string.Empty);
+                    return string.IsNullOrEmpty(extension) ? Loc.T("File") : extension.TrimStart('.').ToUpperInvariant();
+            }
         }
 
         /// <summary>Gets a semantic accent color for the asset type.</summary>

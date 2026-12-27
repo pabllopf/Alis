@@ -63,6 +63,9 @@ namespace Alis.App.Engine.Windows
         private float _lastLayoutWidth = -1f;
         private string _previewKey = string.Empty;
 
+        /// <summary>Gets the screen-space center of the last asset tile rendered in grid view.</summary>
+        internal Vector2F LastAssetTileCenter { get; private set; }
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="AssetsWindow" /> class
         /// </summary>
@@ -634,11 +637,13 @@ namespace Alis.App.Engine.Windows
             bool selected = item.IsDirectory
                 ? string.Equals(item.Key, _selectedDirectory, StringComparison.Ordinal)
                 : string.Equals(item.Key, _selectedFile, StringComparison.Ordinal);
-            bool clicked = ImGui.InvisibleButton("##assetTile_" + tileId, tileSize);
+            Vector2F itemSize = new Vector2F(tileSize.X, tileSize.Y + 18f);
+            bool clicked = ImGui.InvisibleButton("##assetTile_" + tileId, itemSize);
             bool hovered = ImGui.IsItemHovered();
             bool doubleClicked = hovered && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
             Vector2F min = ImGui.GetItemRectMin();
-            Vector2F max = ImGui.GetItemRectMax();
+            Vector2F max = new Vector2F(min.X + tileSize.X, min.Y + tileSize.Y);
+            LastAssetTileCenter = new Vector2F((min.X + max.X) * 0.5f, (min.Y + max.Y) * 0.5f);
             bool dragging = !item.IsDirectory && AssetDragDrop.BeginDragSource(item.RelativePath, item.Name);
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
 
@@ -705,7 +710,6 @@ namespace Alis.App.Engine.Windows
             uint labelColor = ImGui.GetColorU32(selected ? EditorTheme.TextPrimary
                 : hovered ? EditorTheme.TextPrimary : EditorTheme.TextSecondary);
             EditorUi.DrawTextEllipsized(drawList, displayName, labelPos, labelMax, labelColor);
-            ImGui.Dummy(new Vector2F(tileSize.X, 18f));
 
             if (hovered && !dragging)
             {
@@ -713,7 +717,8 @@ namespace Alis.App.Engine.Windows
                 ImGui.TextUnformatted(item.IsDirectory ? item.Name + "/" : item.Name);
                 if (!item.IsDirectory)
                 {
-                    ImGui.TextDisabled(DescribeType(item.Name) + (item.Size > 0 ? "  ·  " + FormatFileSize(item.Size) : string.Empty));
+                    ImGui.TextDisabled(EditorIcons.DescribeAssetType(item.Name) + (item.Size > 0 ? "  ·  " + FormatFileSize(item.Size) : string.Empty));
+                    ImGui.TextDisabled(Loc.T("Drag to the Scene to place"));
                 }
 
                 ImGui.EndTooltip();
@@ -770,7 +775,7 @@ namespace Alis.App.Engine.Windows
             EditorIconKind icon = item.IsDirectory ? EditorIconKind.Folder : EditorIcons.ForPath(item.Name);
             EditorIcons.Draw(drawList, icon, new Vector2F(min.X + 4f, min.Y + 3f), new Vector2F(min.X + 22f, min.Y + 21f));
             string name = item.IsDirectory ? item.Name + "/" : item.Name;
-            string sizeText = item.IsDirectory ? Loc.T("folder") : DescribeType(item.Name);
+            string sizeText = item.IsDirectory ? Loc.T("folder") : EditorIcons.DescribeAssetType(item.Name);
             float sizeWidth = EditorUi.MeasureText(sizeText).X;
             uint textColor = ImGui.GetColorU32(selected ? EditorTheme.TextPrimary : EditorTheme.TextSecondary);
             EditorUi.DrawTextEllipsized(drawList, name, new Vector2F(min.X + 28f, min.Y + 4f), MathF.Max(20f, width - sizeWidth - 40f), textColor);
@@ -939,6 +944,8 @@ namespace Alis.App.Engine.Windows
             string relative = GetRelativeAssetPath(_selectedFile, _lastEmbeddedMode);
             long size = GetSelectedSize(_lastProjectRoot, _lastEmbeddedMode);
             ImGui.TextDisabled(size > 0 ? $"{relative}  ·  {FormatFileSize(size)}" : relative);
+            ImGui.SameLine();
+            ImGui.TextDisabled("  ·  " + Loc.T("Drag to the Scene to place"));
             AssetPreviewController preview = _preview;
             if (preview.Kind == AssetPreviewKind.Audio || preview.Kind == AssetPreviewKind.Video)
             {
@@ -1294,42 +1301,6 @@ namespace Alis.App.Engine.Windows
             catch
             {
                 return 0;
-            }
-        }
-
-        private static string DescribeType(string fileName)
-        {
-            EditorIconKind icon = EditorIcons.ForPath(fileName);
-            switch (icon)
-            {
-                case EditorIconKind.Image:
-                case EditorIconKind.Photo:
-                    return Loc.T("Image");
-                case EditorIconKind.Sprite:
-                case EditorIconKind.SpriteSheet:
-                    return Loc.T("Sprite sheet");
-                case EditorIconKind.Audio:
-                    return Loc.T("Audio");
-                case EditorIconKind.Video:
-                    return Loc.T("Video");
-                case EditorIconKind.Code:
-                    return Loc.T("Source");
-                case EditorIconKind.Config:
-                    return Loc.T("Config");
-                case EditorIconKind.Font:
-                    return Loc.T("Font");
-                case EditorIconKind.Archive:
-                    return Loc.T("Archive");
-                case EditorIconKind.Scene:
-                    return Loc.T("Scene");
-                case EditorIconKind.Shader:
-                    return Loc.T("Shader");
-                case EditorIconKind.Binary:
-                    return Loc.T("Binary");
-                case EditorIconKind.Text:
-                    return Loc.T("Text");
-                default:
-                    return string.IsNullOrEmpty(Path.GetExtension(fileName)) ? Loc.T("File") : Path.GetExtension(fileName).TrimStart('.').ToUpperInvariant();
             }
         }
 

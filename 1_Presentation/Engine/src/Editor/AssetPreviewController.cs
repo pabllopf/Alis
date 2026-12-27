@@ -159,21 +159,10 @@ namespace Alis.App.Engine.Editor
                 bool namedSheet = EditorIcons.IsSpriteSheetName(stem);
                 bool aspectSheet = height > 0 && width >= height * 2 && (width % height) == 0;
                 IsSpriteSheet = namedSheet || aspectSheet;
-                if (IsSpriteSheet && height > 0 && (width % height) == 0)
-                {
-                    SpriteColumns = Math.Max(1, width / height);
-                    SpriteRows = 1;
-                }
-                else if (IsSpriteSheet && width == height && width >= 64 && (width % 16) == 0)
-                {
-                    SpriteColumns = 4;
-                    SpriteRows = 4;
-                }
-                else
-                {
-                    SpriteColumns = 1;
-                    SpriteRows = 1;
-                }
+                EditorIcons.DetectSpriteSheetGrid(relativePath, width, height,
+                    out int columns, out int rows);
+                SpriteColumns = columns;
+                SpriteRows = rows;
 
                 SpriteFrame = 0;
                 Format = $"{width} x {height} px  ·  {Path.GetExtension(relativePath ?? string.Empty).TrimStart('.').ToUpperInvariant()}";

@@ -1,8 +1,12 @@
 using System;
 using System.IO;
+using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
+using Alis.App.Engine.Entity;
+using Alis.App.Engine.Windows;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Extension.Graphic.Ui;
 using Xunit;
 
 namespace Alis.App.Engine.Test.Editor
@@ -15,8 +19,7 @@ namespace Alis.App.Engine.Test.Editor
         [Fact]
         public void PlaceAsset_WithSpriteSheet_CreatesTexturedSpriteObject()
         {
-            string root = FindRoot();
-            string engineRoot = Path.Combine(root, "1_Presentation", "Engine", "src");
+            string engineRoot = FindEngineRoot();
             EditorState editor = new EditorState { SnapEnabled = false };
             int before = editor.Scene.Objects.Count;
 
@@ -37,6 +40,31 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(placed.HasComponent(SceneComponentKind.Renderer));
             Assert.Contains("Sprites/Engine_hero_sheet.png", editor.StatusMessage);
             Assert.True(editor.CanUndo);
+        }
+
+        [Fact]
+        public void PlaceAsset_WithSquareSheet_DetectsFourByFourGrid()
+        {
+            string root = CreateTempProject();
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(root, "Assets", "Sprites"));
+                File.WriteAllBytes(Path.Combine(root, "Assets", "Sprites", "hero_sheet.bmp"), CreateBmp24(64, 64));
+                EditorState editor = new EditorState { SnapEnabled = false };
+
+                SceneObject placed = editor.PlaceAsset("Sprites/hero_sheet.bmp", new Vector2F(5f, 7f), root);
+
+                Assert.NotNull(placed);
+                Assert.Equal(4, placed.SpriteColumns);
+                Assert.Equal(4, placed.SpriteRows);
+                Assert.Equal(16f, placed.Size.X, 3);
+                Assert.Equal(16f, placed.Size.Y, 3);
+                Assert.True(placed.HasComponent(SceneComponentKind.Renderer));
+            }
+            finally
+            {
+                DeleteTempProject(root);
+            }
         }
 
         [Fact]
@@ -65,7 +93,39 @@ namespace Alis.App.Engine.Test.Editor
         }
 
         [Fact]
-        public void PlaceAsset_WithMissingImageGenericAndInvalidPaths_UsesFallbacksAndGuards()
+        public void PlaceAsset_WithTextFile_CreatesTextObjectWithAssetSourceComponent()
+        {
+            string root = CreateTempProject();
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(root, "Assets", "Notes"));
+                File.WriteAllText(Path.Combine(root, "Assets", "Notes", "hello.txt"), "Hello from ALIS");
+                EditorState editor = new EditorState { SnapEnabled = false };
+
+                SceneObject placed = editor.PlaceAsset("Notes\\hello.txt", new Vector2F(10f, 20f), root);
+
+                Assert.NotNull(placed);
+                Assert.Equal(SceneShapeKind.Text, placed.Shape);
+                Assert.Equal("hello", placed.Name);
+                Assert.Equal("Hello from ALIS", placed.Text);
+                Assert.Equal(24f, placed.FontSize, 3);
+                Assert.Equal(new Vector2F(10f, 20f), placed.Position);
+                Assert.True(placed.HasComponent(SceneComponentKind.Renderer));
+                SceneCustomComponent source = placed.FindCustomComponent("Asset Source");
+                Assert.NotNull(source);
+                Assert.Equal("Notes/hello.txt", source.GetProperty("Path"));
+                Assert.Equal("Text", source.GetProperty("Type"));
+                Assert.Contains("Notes/hello.txt", editor.StatusMessage);
+                Assert.True(editor.CanUndo);
+            }
+            finally
+            {
+                DeleteTempProject(root);
+            }
+        }
+
+        [Fact]
+        public void PlaceAsset_WithFallbacksAndGenericMediaMetadata_UsesFallbacksAndGuards()
         {
             EditorState editor = new EditorState { SnapEnabled = true };
 
@@ -77,12 +137,28 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(1, missingImage.SpriteRows);
             Assert.Equal(128f, missingImage.Size.X);
 
-            SceneObject marker = editor.PlaceAsset("Notes/readme.txt", new Vector2F(33f, 47f));
+            SceneObject marker = editor.PlaceAsset("Config/Engine_default_config.ini", new Vector2F(33f, 47f));
             Assert.NotNull(marker);
             Assert.Equal(SceneShapeKind.Empty, marker.Shape);
             Assert.Equal(new Vector2F(32f, 48f), marker.Position);
-            Assert.Equal("readme", marker.Name);
-            Assert.Contains("Notes/readme.txt", editor.StatusMessage);
+            Assert.Equal("Engine_default_config", marker.Name);
+            Assert.Contains("Config/Engine_default_config.ini", editor.StatusMessage);
+            SceneCustomComponent configSource = marker.FindCustomComponent("Asset Source");
+            Assert.NotNull(configSource);
+            Assert.Equal("Config/Engine_default_config.ini", configSource.GetProperty("Path"));
+            Assert.Equal("Config", configSource.GetProperty("Type"));
+
+            SceneObject video = editor.PlaceAsset("Video/Engine_trailer.mp4", new Vector2F(0f, 0f));
+            Assert.NotNull(video);
+            Assert.Equal(SceneShapeKind.Empty, video.Shape);
+            SceneCustomComponent videoSource = video.FindCustomComponent("Asset Source");
+            Assert.NotNull(videoSource);
+            Assert.Equal("Video", videoSource.GetProperty("Type"));
+
+            SceneObject textFallback = editor.PlaceAsset("Notes/readme.txt", new Vector2F(0f, 0f));
+            Assert.NotNull(textFallback);
+            Assert.Equal(SceneShapeKind.Text, textFallback.Shape);
+            Assert.Equal("readme", textFallback.Text);
 
             Assert.Null(editor.PlaceAsset("   ", new Vector2F(0f, 0f)));
             Assert.Null(editor.PlaceAsset(null, new Vector2F(0f, 0f)));
@@ -102,6 +178,30 @@ namespace Alis.App.Engine.Test.Editor
         }
 
         [Fact]
+        public void EditorIcons_DetectSpriteSheetGrid_HandlesStripsGridsAndSingleImages()
+        {
+            EditorIcons.DetectSpriteSheetGrid("Sprites/Engine_hero_sheet.png", 128, 32, out int columns, out int rows);
+            Assert.Equal(4, columns);
+            Assert.Equal(1, rows);
+
+            EditorIcons.DetectSpriteSheetGrid("Sprites/hero_sheet.png", 64, 64, out columns, out rows);
+            Assert.Equal(4, columns);
+            Assert.Equal(4, rows);
+
+            EditorIcons.DetectSpriteSheetGrid("Sprites/tileset.png", 32, 96, out columns, out rows);
+            Assert.Equal(1, columns);
+            Assert.Equal(3, rows);
+
+            EditorIcons.DetectSpriteSheetGrid("Photos/photo.jpg", 384, 384, out columns, out rows);
+            Assert.Equal(1, columns);
+            Assert.Equal(1, rows);
+
+            EditorIcons.DetectSpriteSheetGrid("Sprites/empty.png", 0, 0, out columns, out rows);
+            Assert.Equal(1, columns);
+            Assert.Equal(1, rows);
+        }
+
+        [Fact]
         public void AssetDragDrop_PayloadRoundTripsAndNormalizesPaths()
         {
             Assert.Equal("Sprites/Hero.png", AssetDragDrop.NormalizePath(" ./Sprites\\Hero.png "));
@@ -113,6 +213,135 @@ namespace Alis.App.Engine.Test.Editor
             Assert.NotEmpty(payload);
             Assert.Equal("Sprites/Sword_ü.png", AssetDragDrop.DecodePayload(payload));
         }
+
+        [NativeImGuiFact]
+        public void AssetsToScene_RealDragAndDrop_PlacesSpriteAndAudio()
+        {
+            string root = CreateTempProject();
+            try
+            {
+                Directory.CreateDirectory(Path.Combine(root, "Assets", "Sprites"));
+                Directory.CreateDirectory(Path.Combine(root, "Assets", "Audio"));
+                File.WriteAllBytes(Path.Combine(root, "Assets", "Sprites", "hero.bmp"), CreateBmp24(32, 32));
+                File.Copy(Path.Combine(FindEngineRoot(), "Assets", "Audio", "Engine_jump.wav"),
+                    Path.Combine(root, "Assets", "Audio", "jump.wav"));
+
+                using NativeImGuiSession session = NativeImGuiSession.Create();
+                SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+                spaceWork.Project = new Project("Probe", root, "CONNECTED", "now", "1.0.0");
+                AssetsWindow assets = new AssetsWindow(spaceWork);
+                SceneWindow scene = new SceneWindow(spaceWork);
+                ImGuiIoPtr io = ImGui.GetIo();
+                Vector2F source = default;
+
+                void Frame()
+                {
+                    session.BeginFrame();
+                    ImGui.SetNextWindowPos(new Vector2F(20f, 20f));
+                    ImGui.SetNextWindowSize(new Vector2F(500f, 500f));
+                    assets.Render();
+                    source = assets.LastAssetTileCenter;
+                    ImGui.SetNextWindowPos(new Vector2F(540f, 20f));
+                    ImGui.SetNextWindowSize(new Vector2F(600f, 500f));
+                    scene.Render();
+                    session.RenderFrame();
+                }
+
+                Frame();
+                Vector2F target = new Vector2F(840f, 300f);
+
+                assets.currentPath = "/Assets/Sprites";
+                Frame();
+                Frame();
+                int beforeSprite = spaceWork.Editor.Scene.Objects.Count;
+                Vector2F spriteSource = new Vector2F(source.X, source.Y + 38f);
+                DragAsset(session, io, Frame, spriteSource, target, () =>
+                    Assert.Equal(beforeSprite, spaceWork.Editor.Scene.Objects.Count));
+                Assert.Equal(beforeSprite + 1, spaceWork.Editor.Scene.Objects.Count);
+                SceneObject placedSprite = spaceWork.Editor.Scene.Objects[spaceWork.Editor.Scene.Objects.Count - 1];
+                Assert.Equal("Sprites/hero.bmp", placedSprite.TexturePath);
+                Assert.True(placedSprite.HasComponent(SceneComponentKind.Renderer));
+
+                assets.currentPath = "/Assets/Audio";
+                Frame();
+                Frame();
+                int beforeAudioObjects = spaceWork.Editor.Scene.Objects.Count;
+                int beforeAudioClips = spaceWork.Editor.Scene.AudioClips.Count;
+                DragAsset(session, io, Frame, new Vector2F(source.X, source.Y + 38f), target, () =>
+                    Assert.Equal(beforeAudioObjects, spaceWork.Editor.Scene.Objects.Count));
+                Assert.Equal(beforeAudioObjects + 1, spaceWork.Editor.Scene.Objects.Count);
+                Assert.Equal(beforeAudioClips + 1, spaceWork.Editor.Scene.AudioClips.Count);
+                SceneObject placedAudio = spaceWork.Editor.Scene.Objects[spaceWork.Editor.Scene.Objects.Count - 1];
+                Assert.True(placedAudio.HasComponent(SceneComponentKind.AudioSource));
+                SceneAudioClip clip = spaceWork.Editor.Scene.FindAudioClip(placedAudio.AudioClipId);
+                Assert.NotNull(clip);
+                Assert.Equal("Audio/jump.wav", clip.Resource);
+            }
+            finally
+            {
+                DeleteTempProject(root);
+            }
+        }
+
+        private static void DragAsset(NativeImGuiSession session, ImGuiIoPtr io, Action frame, Vector2F from,
+            Vector2F to, Action beforeRelease)
+        {
+            io.AddMousePosEvent(from.X, from.Y);
+            frame();
+            frame();
+            io.AddMouseButtonEvent(0, true);
+            frame();
+            io.AddMousePosEvent(from.X + 10f, from.Y + 5f);
+            frame();
+            frame();
+            io.AddMousePosEvent(to.X, to.Y);
+            frame();
+            frame();
+            beforeRelease();
+            io.AddMouseButtonEvent(0, false);
+            frame();
+            frame();
+        }
+
+        private static string CreateTempProject()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "alis-asset-placement-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(Path.Combine(root, "Assets"));
+            return root;
+        }
+
+        private static void DeleteTempProject(string root)
+        {
+            if (!string.IsNullOrEmpty(root) && Directory.Exists(root))
+            {
+                Directory.Delete(root, true);
+            }
+        }
+
+        private static byte[] CreateBmp24(int width, int height)
+        {
+            int rowSize = ((width * 3 + 3) / 4) * 4;
+            int imageSize = rowSize * height;
+            byte[] data = new byte[54 + imageSize];
+            data[0] = (byte) 'B';
+            data[1] = (byte) 'M';
+            BitConverter.GetBytes(data.Length).CopyTo(data, 2);
+            BitConverter.GetBytes(54).CopyTo(data, 10);
+            BitConverter.GetBytes(40).CopyTo(data, 14);
+            BitConverter.GetBytes(width).CopyTo(data, 18);
+            BitConverter.GetBytes(height).CopyTo(data, 22);
+            BitConverter.GetBytes((short) 1).CopyTo(data, 26);
+            BitConverter.GetBytes((short) 24).CopyTo(data, 28);
+            BitConverter.GetBytes(imageSize).CopyTo(data, 34);
+            for (int i = 54; i < data.Length; i++)
+            {
+                data[i] = 255;
+            }
+
+            return data;
+        }
+
+        private static string FindEngineRoot() => Path.Combine(FindRoot(), "1_Presentation", "Engine", "src");
 
         private static string FindRoot()
         {

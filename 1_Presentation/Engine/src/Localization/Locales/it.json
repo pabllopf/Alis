@@ -1105,5 +1105,8 @@
   "Removed custom component {0}": "Componente personalizzato {0} rimosso",
   "Renamed custom component to {0}": "Componente personalizzato rinominato in {0}",
   "Added property {0}": "Proprietà {0} aggiunta",
-  "Removed property {0}": "Proprietà {0} rimossa"
+  "Removed property {0}": "Proprietà {0} rimossa",
+  "Placed text: {0}": "Testo posizionato: {0}",
+  "Drop to place {0}: {1}": "Rilascia per posizionare {0}: {1}",
+  "Drag to the Scene to place": "Trascina nella Scena per posizionare"
 }

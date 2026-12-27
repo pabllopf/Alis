@@ -10,6 +10,7 @@ using Xunit;
 namespace Alis.App.Engine.Test
 {
     /// <summary>Tests for the Hub embedded localization catalogs.</summary>
+    [Collection("Localization")]
     public class HubLocalizationTests
     {
         [Fact]

@@ -5,6 +5,7 @@ using System.IO;
 using Alis.App.Engine.Engine2D;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Aspect.Memory;
 using Alis.Core.Audio;
 using Alis.Core.Graphic;
 
@@ -16,6 +17,7 @@ namespace Alis.App.Engine.Editor
     public sealed class EditorState
     {
         private const int MaxHistory = 64;
+        private const int MaxPlacedTextLength = 2048;
         private readonly List<string> _undoStack = new List<string>();
         private readonly List<string> _redoStack = new List<string>();
         private readonly HashSet<int> _selectedObjectIds = new HashSet<int>();
@@ -505,8 +507,8 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>
         ///     Places an asset dragged from the Assets window into the scene at a world position.
-        ///     Images become textured sprite objects, audio files become audio sources and other
-        ///     files become named marker objects.
+        ///     Images become textured sprite objects, audio files become audio sources, text files
+        ///     become text objects and other files become named markers with an Asset Source component.
         /// </summary>
         public SceneObject PlaceAsset(string assetPath, Vector2F position, string projectRoot = null)
         {
@@ -540,42 +542,42 @@ namespace Alis.App.Engine.Editor
                 return PlaceSpriteAsset(relative, baseName, spawnPosition, projectRoot);
             }
 
+            if (EditorIcons.ForPath(relative) == EditorIconKind.Text)
+            {
+                return PlaceTextAsset(relative, baseName, spawnPosition, projectRoot);
+            }
+
             return PlaceGenericAsset(relative, baseName, spawnPosition);
+        }
+
+        internal static void ResolveSpriteMetrics(string relativePath, string projectRoot, out int columns,
+            out int rows, out float width, out float height)
+        {
+            columns = 1;
+            rows = 1;
+            width = 128f;
+            height = 128f;
+            if (!TryReadImageDimensions(relativePath, projectRoot, out int pixelWidth, out int pixelHeight))
+            {
+                return;
+            }
+
+            EditorIcons.DetectSpriteSheetGrid(relativePath, pixelWidth, pixelHeight, out columns, out rows);
+            width = MathF.Max(1f, pixelWidth / (float) columns);
+            height = MathF.Max(1f, pixelHeight / (float) rows);
+            float maxSide = MathF.Max(width, height);
+            if (maxSide > 512f)
+            {
+                float scale = 512f / maxSide;
+                width *= scale;
+                height *= scale;
+            }
         }
 
         private SceneObject PlaceSpriteAsset(string relativePath, string baseName, Vector2F position, string projectRoot)
         {
-            int columns = 1;
-            int rows = 1;
-            float width = 128f;
-            float height = 128f;
-            if (TryReadImageDimensions(relativePath, projectRoot, out int pixelWidth, out int pixelHeight))
-            {
-                string stem = Path.GetFileNameWithoutExtension(relativePath);
-                bool namedSheet = EditorIcons.IsSpriteSheetName(stem);
-                bool aspectSheet = pixelHeight > 0 && pixelWidth >= pixelHeight * 2 && pixelWidth % pixelHeight == 0;
-                if ((namedSheet || aspectSheet) && pixelHeight > 0 && pixelWidth % pixelHeight == 0)
-                {
-                    columns = Math.Max(1, pixelWidth / pixelHeight);
-                    rows = 1;
-                }
-                else if (namedSheet && pixelWidth == pixelHeight && pixelWidth >= 64 && pixelWidth % 16 == 0)
-                {
-                    columns = 4;
-                    rows = 4;
-                }
-
-                width = MathF.Max(1f, pixelWidth / (float) columns);
-                height = MathF.Max(1f, pixelHeight / (float) rows);
-                float maxSide = MathF.Max(width, height);
-                if (maxSide > 512f)
-                {
-                    float scale = 512f / maxSide;
-                    width *= scale;
-                    height *= scale;
-                }
-            }
-
+            ResolveSpriteMetrics(relativePath, projectRoot, out int columns, out int rows, out float width,
+                out float height);
             BeforeChange();
             SceneObject sprite = new SceneObject
             {
@@ -639,6 +641,31 @@ namespace Alis.App.Engine.Editor
             return audioObject;
         }
 
+        private SceneObject PlaceTextAsset(string relativePath, string baseName, Vector2F position, string projectRoot)
+        {
+            string content = ReadTextAssetPreview(relativePath, projectRoot, baseName);
+            BeforeChange();
+            SceneObject textObject = new SceneObject
+            {
+                Id = Scene.NextId++,
+                Name = MakeUniqueName(baseName),
+                Shape = SceneShapeKind.Text,
+                Position = position,
+                Size = new Vector2F(220f, 44f),
+                Color = new Vector4F(0.93f, 0.85f, 0.65f, 1f),
+                Rotation = 0f,
+                Text = content,
+                FontSize = 24f,
+                Order = Scene.GetNextOrder()
+            };
+            textObject.AddComponent(SceneComponentKind.Renderer);
+            AttachAssetSource(textObject, relativePath);
+            Scene.Objects.Add(textObject);
+            SelectObject(textObject.Id);
+            SetStatus(Loc.F("Placed text: {0}", relativePath));
+            return textObject;
+        }
+
         private SceneObject PlaceGenericAsset(string relativePath, string baseName, Vector2F position)
         {
             BeforeChange();
@@ -653,10 +680,75 @@ namespace Alis.App.Engine.Editor
                 Rotation = 0f,
                 Order = Scene.GetNextOrder()
             };
+            AttachAssetSource(marker, relativePath);
             Scene.Objects.Add(marker);
             SelectObject(marker.Id);
             SetStatus(Loc.F("Placed asset: {0}", relativePath));
             return marker;
+        }
+
+        private static void AttachAssetSource(SceneObject target, string relativePath)
+        {
+            SceneCustomComponent source = target.AddCustomComponent("Asset Source");
+            if (source == null)
+            {
+                return;
+            }
+
+            source.SetProperty("Path", relativePath);
+            source.SetProperty("Type", EditorIcons.ForPath(relativePath).ToString());
+        }
+
+        private static string ReadTextAssetPreview(string relativePath, string projectRoot, string fallback)
+        {
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(projectRoot) && !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
+                {
+                    string normalized = relativePath.Replace('/', Path.DirectorySeparatorChar);
+                    string[] candidates =
+                    {
+                        Path.Combine(projectRoot, "Assets", normalized),
+                        Path.Combine(projectRoot, normalized)
+                    };
+                    for (int i = 0; i < candidates.Length; i++)
+                    {
+                        if (!File.Exists(candidates[i]))
+                        {
+                            continue;
+                        }
+
+                        using StreamReader reader = File.OpenText(candidates[i]);
+                        return ReadTextPreview(reader) ?? fallback;
+                    }
+                }
+
+                using MemoryStream stream = AssetRegistry.GetResourceMemoryStreamByName(relativePath);
+                using StreamReader embeddedReader = new StreamReader(stream);
+                return ReadTextPreview(embeddedReader) ?? fallback;
+            }
+            catch
+            {
+                return fallback;
+            }
+        }
+
+        private static string ReadTextPreview(StreamReader reader)
+        {
+            char[] buffer = new char[MaxPlacedTextLength];
+            int read = reader.Read(buffer, 0, buffer.Length);
+            if (read <= 0)
+            {
+                return null;
+            }
+
+            string text = new string(buffer, 0, read).Trim();
+            if (text.Length == 0)
+            {
+                return null;
+            }
+
+            return read >= MaxPlacedTextLength ? text + "…" : text;
         }
 
         private static bool TryReadImageDimensions(string relativePath, string projectRoot, out int width, out int height)
