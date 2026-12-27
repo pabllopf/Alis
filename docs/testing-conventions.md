@@ -47,3 +47,19 @@ quality rules used by the test-quality analysis.
 ```text
 dotnet test <test-project> -f net10.0 --collect:"XPlat Code Coverage"
 ```
+
+## Process-wide state isolation
+
+- Tests must not leak process-wide configuration between assemblies or test
+  classes. Save/restore or reset `GraphicsRenderConfiguration`,
+  `AudioConfiguration`, `EngineRuntimeSettings` and `Loc` language state in a
+  `finally` block whenever a test changes them.
+- Preference and storage tests must redirect local application data to a
+  temporary directory (for example with `Engine2DPlatform.SetBrowserOverride`)
+  instead of reading or writing the real user profile.
+- Unit tests must not create real native windows or initialize OS graphics
+  sessions. Clear and restore `GraphicsBackendRegistry` registrations when
+  testing backend selection.
+- Startup hooks referenced through `DOTNET_STARTUP_HOOKS` must declare the
+  `StartupHook` class in the global namespace; .NET resolves that exact
+  assembly-level type name before the test host entry point.

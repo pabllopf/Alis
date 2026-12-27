@@ -32,7 +32,7 @@ namespace Alis.App.Engine.Test
             Assert.Equal(1, rootElement.GetProperty("schemaVersion").GetInt32());
             Assert.True(rootElement.GetProperty("items").GetArrayLength() >= 40);
             Assert.True(File.Exists(Path.Combine(root, "docs", "implementation", "alis2d-progress.md")));
-            string engine2D = Path.Combine(root, "2_Application", "Alis", "src", "Engine2D");
+            string engine2D = Path.Combine(root, "1_Presentation", "Engine", "src", "Engine2D");
             Assert.True(Directory.Exists(engine2D));
             foreach (string moved in new[]
                      {
@@ -190,19 +190,19 @@ namespace Alis.App.Engine.Test
             {
                 Path.Combine("4_Operation", "Graphic", "src", "Backends", "GraphicsRenderSettings.cs"),
                 Path.Combine("4_Operation", "Audio", "src", "AudioSettings.cs"),
-                Path.Combine("2_Application", "Alis", "src", "Engine2D", "EngineRuntimeSettings.cs")
+                Path.Combine("1_Presentation", "Engine", "src", "Engine2D", "EngineRuntimeSettings.cs")
             };
             foreach (string relative in requiredFiles)
             {
                 Assert.True(File.Exists(Path.Combine(root, relative)), "Missing settings module: " + relative);
             }
 
-            string renderer = File.ReadAllText(Path.Combine(root, "2_Application", "Alis", "src", "Engine2D", "SceneGlRenderer.cs"));
+            string renderer = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Engine2D", "SceneGlRenderer.cs"));
             Assert.Contains("BatchPool", renderer);
             Assert.Contains("GraphicsRenderConfiguration.CopyCurrentTo", renderer);
             Assert.Contains("LastVertices", renderer);
             Assert.Contains("FillSortedForRendering", renderer);
-            string software = File.ReadAllText(Path.Combine(root, "2_Application", "Alis", "src", "Engine2D", "SoftwareSceneRenderer.cs"));
+            string software = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Engine2D", "SoftwareSceneRenderer.cs"));
             Assert.Contains("TextureCache", software);
             Assert.Contains("ApplyColorGrading", software);
             Assert.Contains("AntiAliasingFactor", software);

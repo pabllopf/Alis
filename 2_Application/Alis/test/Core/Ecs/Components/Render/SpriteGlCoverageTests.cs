@@ -501,10 +501,9 @@ namespace Alis.Test.Core.Ecs.Components.Render
                 File.WriteAllBytes(path, data);
 
                 Sprite sprite = BuildSprite();
-                object boxed = sprite;
-                typeof(Sprite).GetMethod("LoadTexture", BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(boxed, new object[] { path });
+                sprite.LoadTexture(path);
 
-                Assert.Equal(3u, TextureField?.GetValue(boxed));
+                Assert.Equal(3u, TextureField?.GetValue(sprite));
             }
             finally
             {
@@ -582,11 +581,9 @@ namespace Alis.Test.Core.Ecs.Components.Render
             ResetSpriteStatics();
             Gl.Initialize(SuccessResolver());
             Sprite sprite = BuildSprite();
-            object boxed = sprite;
+            sprite.LoadTexture("dino_assets.bmp");
 
-            typeof(Sprite).GetMethod("LoadTexture", BindingFlags.NonPublic | BindingFlags.Instance)?.Invoke(boxed, new object[] { "dino_assets.bmp" });
-
-            Assert.Equal(3u, TextureField?.GetValue(boxed));
+            Assert.Equal(3u, TextureField?.GetValue(sprite));
         }
 
         /// <summary>

@@ -56,7 +56,7 @@ Goal: map the modular C# master plan onto the actual code, without assuming prop
 ### H0 (this delivery)
 - [x] Actual audit (`docs/implementation/alis2d-audit.md`).
 - [x] ADRs for conventions/toolchain/architecture (`docs/implementation/alis2d-adr.md`).
-- [x] Machine-readable manifest `compatibility/results.json` with the 29 rows (17 TFM + 12 RID) and mobile entries PLANNED, without false certifications.
+- [x] Required 17 TFM + 12 RID matrix and mobile entries PLANNED tracked in the audit, tracker and engine tests without false certifications.
 - [x] Tracker `docs/implementation/alis2d-tracker.json`.
 - [x] Validation tests for the manifest and for the H0 documentation.
 - [ ] Close evidence for more RIDs/TFMs (requires real Windows/Linux/ARM32/musl runners; not available on this host).
@@ -74,7 +74,7 @@ Goal: map the modular C# master plan onto the actual code, without assuming prop
 ## 4. CMP-01..24 — initial status
 - CMP-01: audited in this document (native dependencies inventoried).
 - CMP-02..05: partial; multi-TFM matrix exists in `.config/Config.props`; per-TFM harness and Windows evidence still missing.
-- CMP-06..23: per-row status in `compatibility/results.json`; `CERTIFIED` is not claimed without a real device/runner.
+- CMP-06..23: per-row status tracked in the audit and tracker; `CERTIFIED` is not claimed without a real device/runner.
 - CMP-24: `PLANNED`; no SDK/mobile device, only existing platform extension points.
 
 ## 5. Decisions requiring owner approval before creating new modules

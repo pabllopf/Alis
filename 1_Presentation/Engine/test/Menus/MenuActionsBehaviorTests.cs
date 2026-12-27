@@ -188,6 +188,7 @@ namespace Alis.App.Engine.Test.Menus
             Directory.CreateDirectory(Path.Combine(root, "Assets", "Sprites"));
             File.WriteAllText(Path.Combine(root, "Assets", "Sprites", "used.png"), "used");
             File.WriteAllText(Path.Combine(root, "Assets", "Sprites", "unused.png"), "unused");
+            Engine2DPlatform.SetBrowserOverride(() => false, localAppData: () => root);
             ScenePreferencesStore preferenceStore = new ScenePreferencesStore();
             ScenePreferences previousPreferences = preferenceStore.LoadOrDefault(out _);
             SpaceWork spaceWork = new SpaceWork
@@ -346,13 +347,14 @@ namespace Alis.App.Engine.Test.Menus
                 try
                 {
                     preferenceStore.Save(previousPreferences, out _);
-                    EngineRuntimeSettings.Apply(previousPreferences);
                 }
                 catch
                 {
                     // Best-effort preference restoration for parallel test hosts.
                 }
 
+                EngineRuntimeSettings.ResetAll();
+                Engine2DPlatform.ResetOverrides();
                 if (Directory.Exists(root))
                 {
                     Directory.Delete(root, true);

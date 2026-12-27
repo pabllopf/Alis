@@ -329,10 +329,30 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(whitespace.Normalize());
             Assert.Equal("Windowed", whitespace.WindowMode);
 
-            Alis.Core.Aspect.Data.Localization.Loc.RegisterLanguage("qx", "Qx", "Qx", new Dictionary<string, string>());
-            Assert.True(ScenePreferences.IsKnownLanguage("qx"));
-            ScenePreferences custom = new ScenePreferences { LanguageCode = "qx" };
-            Assert.True(custom.ApplyLocale());
+            try
+            {
+                Alis.Core.Aspect.Data.Localization.Loc.RegisterLanguage("qx", "Qx", "Qx", new Dictionary<string, string>());
+                Assert.True(ScenePreferences.IsKnownLanguage("qx"));
+                ScenePreferences custom = new ScenePreferences { LanguageCode = "qx" };
+                Assert.True(custom.ApplyLocale());
+            }
+            finally
+            {
+                Alis.App.Engine.Localization.EngineLocalization.Reload();
+                Alis.Core.Aspect.Data.Localization.Loc.SetLanguage("en");
+                try
+                {
+                    string languagePreference = Path.Combine(Path.GetTempPath(), "alis_engine_language.txt");
+                    if (File.Exists(languagePreference))
+                    {
+                        File.Delete(languagePreference);
+                    }
+                }
+                catch
+                {
+                    // Best-effort cleanup.
+                }
+            }
 
             SceneDocument scene = new SceneDocument
             {

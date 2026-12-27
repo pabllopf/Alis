@@ -1573,15 +1573,19 @@ namespace Alis.App.Engine.Test.Engine2D
             FakeNativePlatform iconPlatform = new FakeNativePlatform();
             applyIcon.Invoke(null, new object[] { iconPlatform, null });
             Assert.Empty(iconPlatform.IconPaths);
-            Engine2DPlatform.SetBrowserOverride(() => true);
+            FieldInfo browserField = typeof(GraphicManager).GetField("browserDetector",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(browserField);
+            Func<bool> previousBrowserDetector = (Func<bool>) browserField.GetValue(null);
             try
             {
+                browserField.SetValue(null, (Func<bool>) (() => true));
                 applyIcon.Invoke(null, new object[] { iconPlatform, "folder/icon.png" });
                 Assert.Equal("icon.png", Assert.Single(iconPlatform.IconPaths));
             }
             finally
             {
-                Engine2DPlatform.ResetOverrides();
+                browserField.SetValue(null, previousBrowserDetector);
             }
         }
     }

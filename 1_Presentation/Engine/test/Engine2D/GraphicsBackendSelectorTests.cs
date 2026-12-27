@@ -9,12 +9,18 @@ namespace Alis.App.Engine.Test.Engine2D
         public void PreferredBackend_RoundTripsAndRestoresEmptyPreference()
         {
             string previous = GraphicsBackendSelector.GetPreferredBackendId();
+            System.Collections.Generic.IReadOnlyList<IGraphicsBackend> registered =
+                GraphicsBackendRegistry.GetBackends();
             try
             {
                 GraphicsBackendSelector.SetPreferredBackendId("  custom-backend  ");
                 Assert.Equal("custom-backend", GraphicsBackendSelector.GetPreferredBackendId());
                 GraphicsBackendSelector.SetPreferredBackendId(string.Empty);
                 Assert.Equal(string.Empty, GraphicsBackendSelector.GetPreferredBackendId());
+
+                // Avoid creating a real native window in a unit test: with no registered modules the
+                // selector must report the missing backend instead of falling back to an OS backend.
+                GraphicsBackendRegistry.Clear();
                 string message;
                 IGraphicsSession session = GraphicsBackendSelector.CreatePreferredSession(64, 64, "test", out message);
                 Assert.Null(session);
@@ -23,6 +29,11 @@ namespace Alis.App.Engine.Test.Engine2D
             finally
             {
                 GraphicsBackendSelector.SetPreferredBackendId(previous);
+                GraphicsBackendRegistry.Clear();
+                for (int i = 0; i < registered.Count; i++)
+                {
+                    GraphicsBackendRegistry.Register(registered[i]);
+                }
             }
         }
     }

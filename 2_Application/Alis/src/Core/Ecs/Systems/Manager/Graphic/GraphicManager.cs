@@ -1093,10 +1093,28 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         }
 
 
+        /// <summary>Browser detector kept replaceable so the browser icon path can be unit tested without WebAssembly.</summary>
+        private static Func<bool> browserDetector = DetectBrowser;
+
+        private static bool DetectBrowser()
+        {
+#if NET5_0_OR_GREATER
+            return OperatingSystem.IsBrowser();
+#else
+            return false;
+#endif
+        }
+
         private static void ApplyPlatformWindowIcon(INativePlatform platform, string iconPath)
         {
             if (string.IsNullOrEmpty(iconPath))
             {
+                return;
+            }
+
+            if (browserDetector())
+            {
+                platform.SetWindowIcon(Path.GetFileName(iconPath));
                 return;
             }
 

@@ -2,7 +2,7 @@
 
 Date: 26/12/2026. Audited baseline: H0 + incremental implementation and reorganization by modules.
 No new modules, assemblies or projects were created; all new C# code lives in
-`2_Application/Alis/src/Engine2D`, `4_Operation/Graphic/src` and their unit tests (`2_Application/Alis/test/Engine2D` and `4_Operation/Graphic/test`).
+`1_Presentation/Engine/src/Engine2D`, `4_Operation/Graphic/src` and their unit tests (`1_Presentation/Engine/test/Engine2D` and `4_Operation/Graphic/test`).
 The D/X requirements of the plan (network multiplayer, cinematic sequencer, VFX graph, dynamic
 reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 
@@ -41,8 +41,8 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   glyph rendering, advanced controls, world UI, GPU materials/lights and complete visual editor missing.
 - **H5:** state machine/blend spaces, CPU skeleton/IK/skinning and base grid/nav steering; navmesh,
   advanced constraints, retarget/import, GPU VFX (capability-blocked) and authoring tools missing.
-- **H6:** pending native execution on the real 17 TFM / 12 RID; `compatibility/results.json` keeps
-  honest states (only `netstandard2.0` adds `COMPILED` for `Alis.Core.Graphic` and `Alis` with Engine2D;
+- **H6:** pending native execution on the real 17 TFM / 12 RID; the audit and tracker keep
+  honest states (only `netstandard2.0` adds `COMPILED` for `Alis.Core.Graphic` and the Engine2D module;
   `osx-arm64`/`browser-wasm` keep host publish/test evidence).
 
 ## Prioritized debt / pending items
@@ -56,7 +56,7 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 
 ## Reorganization by modules (26/12/2026)
 
-- **`2_Application/Alis/src/Engine2D` (`Alis.Core.Engine2D`)**: scene/document/objects, runtime, camera/culling/ECS,
+- **`1_Presentation/Engine/src/Engine2D` (`Alis.Core.Engine2D`)**: scene/document/objects, runtime, camera/culling/ECS,
   geometry, scene physics, animation/timeline/state machine, scene audio, input actions, scripting/events,
   visual nodes, prefabs, tilemaps, save/checksums/migrations, replay, preferences, grid navigation,
   CPU VFX/trails, UI runtime/layout/focus, text, paths/tessellation/strokes, skeletons/IK/skinning, software/GL rendering,
@@ -71,7 +71,7 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 - **Hub integrated into Engine (`1_Presentation/Engine/src/Hub`)**: the Hub is a mode of the single host
   (sections/windows, project/release/gallery models, unified menus and localization); the standalone
   `1_Presentation/Hub` project was retired after migrating its tests to `Engine.Test`.
-- Generic tests moved to `2_Application/Alis/test/Engine2D` (namespace `Alis.Test.Engine2D`); integration tests
+- Generic tests moved to `1_Presentation/Engine/test/Engine2D` (namespace `Alis.Test.Engine2D`); integration tests
   with `EditorState` remain in `1_Presentation/Engine/test`. The `Alis` module also builds in Release
   `netstandard2.0` via internal compatibility helpers (`Engine2DCompat.cs`).
 - **Backend selector**: `GraphicsBackendSelector` in `Alis.Core.Graphic.Backends` (preference/fallback and

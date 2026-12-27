@@ -58,10 +58,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
                 Image image = Image.Load(path);
                 Assert.Equal(width, image.Width);
                 Assert.Equal(height, image.Height);
-                // Image.Data keeps BMP scanline order (row 0 is the bottom logical row in GL).
+                // Decoded images are normalized to top-down rows: row 0 is the image top.
                 for (int dataY = 0; dataY < height; dataY++)
                 {
-                    int logicalY = height - 1 - dataY;
+                    int logicalY = dataY;
                     for (int x = 0; x < width; x++)
                     {
                         int index = (dataY * width + x) * 4;

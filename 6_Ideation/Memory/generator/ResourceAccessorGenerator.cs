@@ -120,7 +120,7 @@ namespace Alis.Core.Aspect.Memory.Generator
             sb.AppendLine("                return resourceStream;");
             sb.AppendLine("            }");
             sb.AppendLine();
-            sb.AppendLine("            return new MemoryStream(new byte[0], writable: false);");
+            sb.AppendLine("            return null;");
             sb.AppendLine("        }");
             sb.AppendLine("    }");
             sb.AppendLine();
