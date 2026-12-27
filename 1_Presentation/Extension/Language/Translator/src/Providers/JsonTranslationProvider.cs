@@ -92,21 +92,21 @@ namespace Alis.Extension.Language.Translator.Providers
         }
 
         /// <summary>Replaces every translation with the supplied tables.</summary>
-        /// <param name="newTranslations">New translation tables.</param>
+        /// <param name="translations">New translation tables.</param>
         /// <returns>Completed task.</returns>
-        public Task SaveTranslationsAsync(Dictionary<string, Dictionary<string, string>> newTranslations)
+        public Task SaveTranslationsAsync(Dictionary<string, Dictionary<string, string>> translations)
         {
-            if (newTranslations == null)
+            if (translations == null)
             {
-                throw new ArgumentNullException(nameof(newTranslations));
+                throw new ArgumentNullException(nameof(translations));
             }
 
-            translations.Clear();
-            foreach (KeyValuePair<string, Dictionary<string, string>> pair in newTranslations)
+            this.translations.Clear();
+            foreach (KeyValuePair<string, Dictionary<string, string>> pair in translations)
             {
                 if (pair.Value != null)
                 {
-                    translations[pair.Key] = new Dictionary<string, string>(pair.Value, StringComparer.Ordinal);
+                    this.translations[pair.Key] = new Dictionary<string, string>(pair.Value, StringComparer.Ordinal);
                 }
             }
 
