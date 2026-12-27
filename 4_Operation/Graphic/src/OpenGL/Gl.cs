@@ -29,6 +29,7 @@
 
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -499,15 +500,19 @@ namespace Alis.Core.Graphic.OpenGL
         /// <typeparam name="T">Delegate type of the OpenGL command.</typeparam>
         private static class CommandSlot<T> where T : class
         {
-            /// <summary>Generation in which <see cref="Value" /> was resolved.</summary>
-            internal static int Generation = -1;
-
             /// <summary>Command name associated with <see cref="Value" />.</summary>
             public static string Name;
 
             /// <summary>Cached marshalling delegate.</summary>
             public static T Value;
         }
+
+        private static readonly Dictionary<Type, int> CommandGenerations = new Dictionary<Type, int>();
+
+        private static int GetCachedGeneration<T>() =>
+            CommandGenerations.TryGetValue(typeof(T), out int generation) ? generation : -1;
+
+        private static void SetCachedGeneration<T>(int generation) => CommandGenerations[typeof(T)] = generation;
 
         /// <summary>
         ///     Gets the command using the specified command
@@ -531,7 +536,7 @@ namespace Alis.Core.Graphic.OpenGL
                 _commandGeneration++;
             }
 
-            if (CommandSlot<T>.Generation == _commandGeneration && CommandSlot<T>.Name == command &&
+            if (GetCachedGeneration<T>() == _commandGeneration && CommandSlot<T>.Name == command &&
                 CommandSlot<T>.Value != null)
             {
                 return CommandSlot<T>.Value;
@@ -544,7 +549,7 @@ namespace Alis.Core.Graphic.OpenGL
             }
 
             T value = Marshal.GetDelegateForFunctionPointer<T>(ptr);
-            CommandSlot<T>.Generation = _commandGeneration;
+            SetCachedGeneration<T>(_commandGeneration);
             CommandSlot<T>.Name = command;
             CommandSlot<T>.Value = value;
             return value;
