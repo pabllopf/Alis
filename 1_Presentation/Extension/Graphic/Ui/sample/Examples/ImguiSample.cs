@@ -269,6 +269,19 @@ namespace Alis.Extension.Graphic.Ui.Sample.Examples
 
             ImGui.End();
 
+            ImGui.Begin("Alis ImGui Triangle");
+            Vector2F cursor = ImGui.GetCursorScreenPos();
+            ImDrawListPtr triangleList = ImGui.GetWindowDrawList();
+            Vector2F top = new Vector2F(cursor.X + 140f, cursor.Y + 16f);
+            Vector2F left = new Vector2F(cursor.X + 24f, cursor.Y + 220f);
+            Vector2F right = new Vector2F(cursor.X + 256f, cursor.Y + 220f);
+            triangleList.AddTriangleFilled(top, left, right,
+                ImGui.GetColorU32(new Vector4F(0.96f, 0.58f, 0.25f, 1f)));
+            triangleList.AddTriangle(top, left, right,
+                ImGui.GetColorU32(new Vector4F(1f, 1f, 1f, 1f)), 2f);
+            ImGui.Dummy(new Vector2F(280f, 236f));
+            ImGui.End();
+
             ImGui.Render();
             ImDrawData drawData = ImGui.GetDrawData();
             RenderDrawData(drawData);

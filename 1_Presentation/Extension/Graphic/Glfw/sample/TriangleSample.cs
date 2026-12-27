@@ -104,7 +104,7 @@ namespace Alis.Extension.Graphic.Glfw.Sample
             GlfwNative.WindowHint(Hint.AlphaBits, 8);
             GlfwNative.WindowHint(Hint.StencilBits, 8);
 
-            window = GlfwNative.CreateWindow(800, 600, "OpenGL Window", Monitor.None, Window.None);
+            window = GlfwNative.CreateWindow(800, 600, "Alis GLFW Triangle", Monitor.None, Window.None);
             if (window == Window.None)
             {
                 throw new Exception("Failed to create GLFW window");

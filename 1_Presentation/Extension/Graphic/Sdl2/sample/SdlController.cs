@@ -1,280 +1,107 @@
 // --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
 //  File:SdlController.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
+//  Alis Graphics Extension Sample (SDL2)
+// --------------------------------------------------------------------------
 
 using System;
 using System.Threading;
 using Alis.Core.Aspect.Logging;
-using Alis.Core.Aspect.Math.Shapes.Rectangle;
 using Alis.Extension.Graphic.Sdl2.Enums;
 using Alis.Extension.Graphic.Sdl2.Mapping;
 using Alis.Extension.Graphic.Sdl2.Structs;
-using Version = Alis.Extension.Graphic.Sdl2.Structs.Version;
 
 namespace Alis.Extension.Graphic.Sdl2.Sample
 {
     /// <summary>
-    ///     The sdl controller class
+    ///     SDL2 sample that opens a native window and renders an orange triangle.
     /// </summary>
     public static class SdlController
     {
-        /// <summary>
-        ///     The width
-        /// </summary>
-        private const int Width = 640;
+        private const int Width = 800;
+        private const int Height = 600;
 
-        /// <summary>
-        ///     The height
-        /// </summary>
-        private const int Height = 480;
-
-        /// <summary>
-        ///     The blue
-        /// </summary>
-        private static byte _blue;
-
-        /// <summary>
-        ///     The blue
-        /// </summary>
-        private static byte _green;
-
-        /// <summary>
-        ///     The blue
-        /// </summary>
-        private static byte _red;
-
-        /// <summary>
-        ///     The running
-        /// </summary>
-        private static bool _running = true;
-
-        /// <summary>
-        ///     The sdl event
-        /// </summary>
-        private static Event _sdlEvent;
-
-        /// <summary>
-        ///     Runs
-        /// </summary>
+        /// <summary>Runs the SDL2 triangle sample until the window is closed or Escape is pressed.</summary>
         public static void Run()
         {
-            if (Sdl.Init(InitSettings.InitEvents) < 0 || Sdl.Init(InitSettings.InitVideo) < 0)
+            if (Sdl.Init(InitSettings.InitVideo | InitSettings.InitEvents) != 0)
             {
-                Logger.Exception($@"There was an issue initializing SDL. {Sdl.GetError()}");
-            }
-            else
-            {
-                Logger.Info("OnInit all");
+                Logger.Exception($"There was an issue initializing SDL. {Sdl.GetError()}");
+                return;
             }
 
-            Version versionSdl2 = Sdl.GetVersion();
-            Logger.Info($"SDL2 VERSION {versionSdl2.major}.{versionSdl2.minor}.{versionSdl2.patch}");
-
-            Sdl.SetHint(Hint.HintRenderDriver, "opengl");
-
-            WindowSettings flags = WindowSettings.WindowResizable | WindowSettings.WindowShown;
-
-            IntPtr window = Sdl.CreateWindow("Sample", (int) WindowPos.WindowPosCentered, (int) WindowPos.WindowPosCentered, Width, Height, flags);
-
-            if (window == IntPtr.Zero)
+            IntPtr window = IntPtr.Zero;
+            IntPtr renderer = IntPtr.Zero;
+            try
             {
-                Logger.Exception($"There was an issue creating the renderer. {Sdl.GetError()}");
-            }
-            else
-            {
-                Logger.Info("Window created");
-            }
-
-            IntPtr renderer = Sdl.CreateRenderer(
-                window,
-                -1,
-                Renderers.SdlRendererAccelerated);
-
-            if (renderer == IntPtr.Zero)
-            {
-                Logger.Exception($"There was an issue creating the renderer. {Sdl.GetError()}");
-            }
-            else
-            {
-                Logger.Info("Renderer created");
-            }
-
-            Sdlinput();
-
-            RectangleI rectBorder = new RectangleI
-            {
-                X = 0,
-                Y = 0,
-                W = 50,
-                H = 50
-            };
-
-            RectangleI rectFilled = new RectangleI
-            {
-                X = 200,
-                Y = 200,
-                W = 100,
-                H = 100
-            };
-
-            RectangleI tileRectangleI = new RectangleI
-            {
-                X = 0,
-                Y = 0,
-                W = 32,
-                H = 64
-            };
-
-            IntPtr imageTilePtr = Sdl.LoadBmp("Assets/tile000.bmp");
-
-            IntPtr textureTile = Sdl.CreateTextureFromSurface(renderer, imageTilePtr);
-            while (_running)
-            {
-                Sdl.JoystickUpdate();
-
-                while (Sdl.PollEvent(out _sdlEvent) != 0)
+                window = Sdl.CreateWindow("Alis SDL2 Triangle", (int) WindowPos.WindowPosCentered,
+                    (int) WindowPos.WindowPosCentered, Width, Height,
+                    WindowSettings.WindowShown | WindowSettings.WindowResizable);
+                if (window == IntPtr.Zero)
                 {
-                    switch (_sdlEvent.type)
+                    Logger.Exception($"Could not create the SDL window. {Sdl.GetError()}");
+                    return;
+                }
+
+                renderer = Sdl.CreateRenderer(window, -1, Renderers.SdlRendererAccelerated);
+                if (renderer == IntPtr.Zero)
+                {
+                    renderer = Sdl.CreateRenderer(window, -1, Renderers.SdlRendererSoftware);
+                }
+
+                if (renderer == IntPtr.Zero)
+                {
+                    Logger.Exception($"Could not create the SDL renderer. {Sdl.GetError()}");
+                    return;
+                }
+
+                bool running = true;
+                while (running)
+                {
+                    while (Sdl.PollEvent(out Event sdlEvent) != 0)
                     {
-                        case EventType.Quit:
-                            _running = false;
-                            break;
-                        case EventType.Keydown:
-                            if (_sdlEvent.key.KeySym.sym == KeyCodes.Escape)
-                            {
-                                _running = false;
-                            }
-
-                            if (_sdlEvent.key.KeySym.sym == KeyCodes.Up)
-                            {
-                                rectBorder.Y -= 10;
-                            }
-
-                            if (_sdlEvent.key.KeySym.sym == KeyCodes.Down)
-                            {
-                                rectBorder.Y += 10;
-                            }
-
-                            if (_sdlEvent.key.KeySym.sym == KeyCodes.Left)
-                            {
-                                rectBorder.X -= 10;
-                            }
-
-                            if (_sdlEvent.key.KeySym.sym == KeyCodes.Right)
-                            {
-                                rectBorder.X += 10;
-                            }
-
-                            Logger.Info(_sdlEvent.key.KeySym.sym + " was pressed");
-                            break;
+                        if (sdlEvent.type == EventType.Quit ||
+                            (sdlEvent.type == EventType.Keydown && sdlEvent.key.KeySym.sym == KeyCodes.Escape))
+                        {
+                            running = false;
+                        }
                     }
+
+                    Sdl.SetRenderDrawColor(renderer, 18, 22, 31, 255);
+                    Sdl.RenderClear(renderer);
+                    DrawFilledTriangle(renderer, Width * 0.5f, 90f, Width * 0.5f - 190f, 500f, Width * 0.5f + 190f);
+                    Sdl.RenderPresent(renderer);
+                    Thread.Sleep(16);
+                }
+            }
+            finally
+            {
+                if (renderer != IntPtr.Zero)
+                {
+                    Sdl.DestroyRenderer(renderer);
                 }
 
+                if (window != IntPtr.Zero)
+                {
+                    Sdl.DestroyWindow(window);
+                }
 
-                RenderColors();
-
-                Sdl.SetRenderDrawColor(renderer, _red, _green, _blue, 255);
-
-                Sdl.RenderClear(renderer);
-
-                Sdl.SetRenderDrawColor(renderer, 255, 255, 255, 255);
-                //Sdl.RenderDrawRect(renderer, ref rectBorder);
-
-                Sdl.SetRenderDrawColor(renderer, 0, 0, 0, 255);
-
-                //Sdl.RenderFillRect(renderer, ref rectFilled);
-
-                Sdl.RenderCopy(renderer, textureTile, IntPtr.Zero, ref tileRectangleI);
-
-                Sdl.RenderDrawRects(renderer, new[] {rectBorder, rectFilled}, 2);
-
-                Sdl.SetRenderDrawColor(renderer, 255, 0, 0, 255);
-                Sdl.RenderDrawLine(renderer, 0, 0, 100, 100);
-
-                Sdl.RenderPresent(renderer);
-
-
-                Thread.Sleep(1000 / 60);
-            }
-
-            Sdl.DestroyRenderer(renderer);
-            Sdl.DestroyWindow(window);
-            Sdl.Quit();
-        }
-
-        /// <summary>
-        ///     Renders the colors
-        /// </summary>
-        private static void RenderColors()
-        {
-            if (_red < 255)
-            {
-                _red++;
-            }
-            else if (_green < 255)
-            {
-                _green++;
-            }
-            else if (_blue < 255)
-            {
-                _blue++;
-            }
-            else
-            {
-                _red = 0;
-                _green = 0;
-                _blue = 0;
+                Sdl.Quit();
             }
         }
 
-
-        /// <summary>
-        ///     Sdlinputs
-        /// </summary>
-        private static void Sdlinput()
+        private static void DrawFilledTriangle(IntPtr renderer, float topX, float topY, float leftX, float bottomY,
+            float rightX)
         {
-            Sdl.SetHint(Hint.HintXInputEnabled, "0");
-            Sdl.SetHint(Hint.SdlHintJoystickThread, "1");
-
-            for (int i = 0; i < Sdl.NumJoysticks(); i++)
+            Sdl.SetRenderDrawColor(renderer, 245, 148, 64, 255);
+            int startY = (int) MathF.Ceiling(topY);
+            int endY = (int) MathF.Floor(bottomY);
+            float height = MathF.Max(1f, bottomY - topY);
+            for (int y = startY; y <= endY; y++)
             {
-                IntPtr myJoystick = Sdl.JoystickOpen(i);
-                if (myJoystick == IntPtr.Zero)
-                {
-                    Logger.Info(@"Ooops, something fishy's goin' on here!" + Sdl.GetError());
-                }
-                else
-                {
-                    Logger.Info($"[SDL_JoystickName_id = '{i}'] \n" +
-                                $"SDL_JoystickName={Sdl.JoystickName(myJoystick)} \n" +
-                                $"SDL_JoystickNumAxes={Sdl.JoystickNumAxes(myJoystick)} \n" +
-                                $"SDL_JoystickNumButtons={Sdl.JoystickNumButtons(myJoystick)}");
-                }
+                float t = (y - topY) / height;
+                float x1 = topX + (leftX - topX) * t;
+                float x2 = topX + (rightX - topX) * t;
+                Sdl.RenderDrawLineF(renderer, x1, y, x2, y);
             }
         }
     }

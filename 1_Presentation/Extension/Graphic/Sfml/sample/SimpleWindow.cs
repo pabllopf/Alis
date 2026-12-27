@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Sfml.Render;
 using Alis.Extension.Graphic.Sfml.Windows;
 using Styles = Alis.Extension.Graphic.Sfml.Windows.Styles;
@@ -45,18 +46,22 @@ namespace Alis.Extension.Graphic.Sfml.Sample
         {
             VideoMode mode = new VideoMode(800, 600);
             ContextSettings settings = new ContextSettings(0, 0, 0, 2, 1, ContextSettings.Attributes.None, false);
-            RenderWindow window = new RenderWindow(mode, "SFML works!", Styles.Default, settings);
+            RenderWindow window = new RenderWindow(mode, "Alis SFML Triangle", Styles.Default, settings);
             window.KeyPressed += Window_KeyPressed;
 
-            CircleShape circle = new CircleShape(100f)
+            ConvexShape triangle = new ConvexShape(3)
             {
-                FillColor = Color.Blue
+                FillColor = new Color(245, 148, 64)
             };
+            triangle.SetPoint(0, new Vector2F(400f, 80f));
+            triangle.SetPoint(1, new Vector2F(190f, 500f));
+            triangle.SetPoint(2, new Vector2F(610f, 500f));
 
             while (window.IsOpen)
             {
                 window.DispatchEvents();
-                window.Draw(circle);
+                window.Clear(new Color(18, 22, 31));
+                window.Draw(triangle);
 
                 window.Display();
             }

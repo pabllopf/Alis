@@ -43,13 +43,13 @@ namespace Alis.Extension.Graphic.Glfw.Sample
         /// <param name="args">The args</param>
         private static void Main(string[] args)
         {
-            Logger.Log("Enter the number of the sample you want to run:");
-            Logger.Log("1 - Triangle Sample");
-            Logger.Log("2 - Cube Sample");
-            Logger.Log("3 - Render Square Unfilled");
-            Logger.Log("4 - Texture Sample Custom Bmp");
-            int sampleNumber = Convert.ToInt32(Console.ReadLine());
+            int sampleNumber = 1;
+            if (args != null && args.Length > 0 && int.TryParse(args[0], out int requested))
+            {
+                sampleNumber = requested;
+            }
 
+            Logger.Log("Alis GLFW Sample - Triangle window");
             switch (sampleNumber)
             {
                 case 1:

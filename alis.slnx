@@ -2906,15 +2906,23 @@
 
     <Folder Name="/1_Presentation/Extension/Graphic/OpenGL/">
         <Project Path="1_Presentation/Extension/Graphic/OpenGL/src/Alis.Extension.Graphic.OpenGL.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/OpenGL/test/Alis.Extension.Graphic.OpenGL.Test.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/OpenGL/sample/Alis.Extension.Graphic.OpenGL.Sample.csproj" />
     </Folder>
     <Folder Name="/1_Presentation/Extension/Graphic/Vulkan/">
         <Project Path="1_Presentation/Extension/Graphic/Vulkan/src/Alis.Extension.Graphic.Vulkan.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/Vulkan/test/Alis.Extension.Graphic.Vulkan.Test.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/Vulkan/sample/Alis.Extension.Graphic.Vulkan.Sample.csproj" />
     </Folder>
     <Folder Name="/1_Presentation/Extension/Graphic/Direct3D/">
         <Project Path="1_Presentation/Extension/Graphic/Direct3D/src/Alis.Extension.Graphic.Direct3D.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/Direct3D/test/Alis.Extension.Graphic.Direct3D.Test.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/Direct3D/sample/Alis.Extension.Graphic.Direct3D.Sample.csproj" />
     </Folder>
     <Folder Name="/1_Presentation/Extension/Graphic/Metal/">
         <Project Path="1_Presentation/Extension/Graphic/Metal/src/Alis.Extension.Graphic.Metal.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/Metal/test/Alis.Extension.Graphic.Metal.Test.csproj" />
+        <Project Path="1_Presentation/Extension/Graphic/Metal/sample/Alis.Extension.Graphic.Metal.Sample.csproj" />
     </Folder>
 
 </Solution>
