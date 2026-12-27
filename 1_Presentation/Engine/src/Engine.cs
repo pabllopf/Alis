@@ -1669,7 +1669,7 @@ namespace Alis.App.Engine
             float availableHeight = MathF.Max(0f, ImGui.GetContentRegionAvail().Y);
             float spacing = ImGui.GetStyle().ItemSpacing.Y;
             float buttonSize = EditorTheme.ToolButtonSize;
-            int bottomCount = manager.GetSidebarItems(side, EditorToolWindowSection.Bottom).Count;
+            int bottomCount = CountSidebarItems(side, EditorToolWindowSection.Bottom);
 
             DrawSidebarSectionItems(side, EditorToolWindowSection.Top);
 
@@ -1692,12 +1692,32 @@ namespace Alis.App.Engine
             }
         }
 
+        private int CountSidebarItems(EditorToolWindowSidebar side, EditorToolWindowSection section)
+        {
+            IReadOnlyList<EditorToolWindowId> items = _spaceWork.ToolWindows.GetSidebarItems(side, section);
+            int count = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (_spaceWork.IsToolWindowAvailable(items[i]))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
         private void DrawSidebarSectionItems(EditorToolWindowSidebar side, EditorToolWindowSection section)
         {
             IReadOnlyList<EditorToolWindowId> items = _spaceWork.ToolWindows.GetSidebarItems(side, section);
             for (int i = 0; i < items.Count; i++)
             {
                 EditorToolWindowId id = items[i];
+                if (!_spaceWork.IsToolWindowAvailable(id))
+                {
+                    continue;
+                }
+
                 DrawSidebarToolButton(id, side, GetSidebarIcon(id), Loc.T(GetSidebarTooltipKey(id)));
             }
         }

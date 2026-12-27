@@ -261,8 +261,8 @@ namespace Alis.App.Engine.Windows
                 return false;
             }
 
+            SpaceWork?.RefreshExtensionStates(true);
 #if ALIS_EXTENSION_AI_AGENT
-            SpaceWork?.AgentRuntime?.SyncWithProject();
             SetFeedback(enabled ? "ai.agent extension enabled for this project." : "ai.agent extension disabled for this project.", false);
 #endif
             return true;

@@ -572,7 +572,7 @@ namespace Alis.App.Engine.Hub.Sections
                 _promptBuffer.Write(_projectPrompt);
             }
 
-            ImGui.Text(Loc.T("Optional game prompt:") + " (e.g. Create a complete platformer with coins)");
+            ImGui.Text(Loc.T("Optional game prompt:") + " (enables AI Agents & MCP extension; e.g. Create a complete platformer with coins)");
             if (ImGui.InputTextMultiline("##NewProjectPrompt", ref _projectPrompt, 1024, new Vector2F(0f, 70f)))
             {
                 _promptBuffer.Write(_projectPrompt);

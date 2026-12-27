@@ -270,6 +270,13 @@ namespace Alis.App.Engine.Windows
                 ImGui.TextUnformatted(Loc.T("Compiled in engine build"));
                 ImGui.PopStyleColor();
             }
+            else
+            {
+                ImGui.SameLine();
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextMuted);
+                ImGui.TextUnformatted(Loc.T("Not compiled in engine build"));
+                ImGui.PopStyleColor();
+            }
 
             ImGui.Indent();
             ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextSecondary);
@@ -287,9 +294,7 @@ namespace Alis.App.Engine.Windows
             {
                 SetFeedback(successMessage, false);
                 SpaceWork?.Editor?.SetStatus(successMessage);
-#if ALIS_EXTENSION_AI_AGENT
-                SpaceWork?.AgentRuntime?.SyncWithProject();
-#endif
+                SpaceWork?.RefreshExtensionStates(true);
                 return true;
             }
 

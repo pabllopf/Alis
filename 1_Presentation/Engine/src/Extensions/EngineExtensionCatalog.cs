@@ -33,7 +33,7 @@ namespace Alis.App.Engine.Extensions
                 AssemblyName = "Alis.Extension.Ai.Agent",
                 ProjectPath = "1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj",
                 MsBuildProperty = "AlisExtensionAiAgent",
-                DefaultEnabled = true,
+                DefaultEnabled = false,
                 CompiledInCurrentBuild = IsCompiled(CompiledAiAgent)
             },
             new EngineExtensionDefinition

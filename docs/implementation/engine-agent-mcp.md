@@ -128,6 +128,24 @@ encoding.
 After successful edit tools, the runtime refreshes the script list and asset browser in the
 active editor when available.
 
+## Optional extension lifecycle
+
+AI agents, the assistant UI and MCP server are optional through the `ai.agent` extension:
+
+- New projects do not enable `ai.agent` by default; enable it in the **Extensions** window
+  (AI category), through `project.extensions.json`, or by using the game prompt field when
+  creating a project in the Hub (which opts the new project in automatically).
+- When `ai.agent` is disabled for the active project, the Agents sidebar button, Agents/AI
+  Assistant menus, Settings Agents section and Agents tool window are hidden, and agent tasks,
+  prompt scaffolding and MCP server startup return a disabled-extension error. The MCP CLI
+  (`--mcp-server` / `--mcp-http`) also refuses to start for projects where the extension is
+  disabled.
+- When the extension is not compiled into the engine (`-p:AlisExtensionAiAgent=false`, or an
+  export from a project without `ai.agent`), the engine still builds normally and all AI UI and
+  CLI commands stay unavailable.
+- Enabling the extension immediately synchronizes the runtime; disabling it stops any running
+  MCP server and updates native macOS menus when present.
+
 ## OpenCode with local models
 
 The **Agents** window writes or merges `.opencode/opencode.json` (or an existing root

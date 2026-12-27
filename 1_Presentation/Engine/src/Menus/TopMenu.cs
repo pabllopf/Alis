@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Extensions;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
@@ -58,7 +59,7 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         public void RenderMenuBarItems()
         {
-            List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups();
+            List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups(AiAgentExtension.IsAvailable(SpaceWork));
             for (int g = 0; g < groups.Count; g++)
             {
                 AppMenuGroup group = groups[g];

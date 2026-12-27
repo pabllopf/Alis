@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using System.Threading;
 using Alis.App.Engine.Engine2D;
+using Alis.App.Engine.Extensions;
 using Alis.Extension.Ai.Agent;
 
 namespace Alis.App.Engine.Agent
@@ -91,6 +92,14 @@ namespace Alis.App.Engine.Agent
             }
 
             projectRoot = Path.GetFullPath(projectRoot);
+            if (!AiAgentExtension.IsEnabled(projectRoot))
+            {
+                Console.Error.WriteLine("error: the optional ai.agent extension is disabled for this project. " +
+                                        "Enable it in the Extensions window or project.extensions.json before starting the MCP server.");
+                exitCode = 1;
+                return true;
+            }
+
             AgentSettings settings = AgentProjectSettingsStore.Load(projectRoot);
             if (!string.IsNullOrEmpty(hostOverride))
             {

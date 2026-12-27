@@ -16,8 +16,9 @@ Supported flows:
 
 - **Create** (`HubProjectService.Create`): validates the project name, scaffolds
   `project.alis.json`, `Assets/Scenes/Main.scene.json`, the starter `PlayerController.cs` script,
-  default extension settings and `.gitignore`. When the AI agent extension is compiled, an optional
-  game prompt is passed to `GamePromptScaffolder`.
+  default extension settings and `.gitignore`. The default selection is AI-free; supplying an
+  optional game prompt opts the new project into the `ai.agent` extension, writes its agent
+  settings and passes the prompt to `GamePromptScaffolder` when compiled.
 - **Import**: validates an existing folder (manifest optional, with warnings) and adds it to the
   recent-project list.
 - **Clone** (`HubProjectService.CloneRepository`): validates the repository URL/source, runs

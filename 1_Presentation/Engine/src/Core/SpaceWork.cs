@@ -39,6 +39,7 @@ using Alis.App.Engine.Agent;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
+using Alis.App.Engine.Extensions;
 using Alis.App.Engine.Hub;
 using Alis.App.Engine.Hub.Entities;
 using Alis.App.Engine.Menus;
@@ -59,6 +60,10 @@ namespace Alis.App.Engine.Core
         /// </summary>
         private static string browserProjectConfig = string.Empty;
         private bool _wasEditorPlaying;
+        private Project _project;
+        private bool _extensionStateInitialized;
+        private string _extensionStateRoot = "\0";
+        private bool _aiAgentExtensionEnabled;
 
         /// <summary>
         ///     The icon demo
@@ -332,10 +337,66 @@ namespace Alis.App.Engine.Core
             {
                 BrowserLocalFileSystem.OpenProject(localId);
             }
-#if ALIS_EXTENSION_AI_AGENT
-            AgentRuntime?.SyncWithProject();
-#endif
+
+            RefreshExtensionStates(true);
             OpenEditor();
+        }
+
+        /// <summary>Gets whether the optional ai.agent extension is compiled and enabled for the active project.</summary>
+        public bool IsAiAgentExtensionEnabled
+        {
+            get
+            {
+                RefreshExtensionStates();
+                return _aiAgentExtensionEnabled;
+            }
+        }
+
+        /// <summary>Returns whether a tool window can be presented for the active project.</summary>
+        public bool IsToolWindowAvailable(EditorToolWindowId id)
+        {
+            return id != EditorToolWindowId.Agents || IsAiAgentExtensionEnabled;
+        }
+
+        /// <summary>
+        ///     Refreshes cached extension availability for the active project and reacts to changes by
+        ///     stopping or synchronizing the optional agent runtime and rebuilding native menus.
+        /// </summary>
+        public void RefreshExtensionStates(bool force = false)
+        {
+            string root = _project.Path ?? string.Empty;
+            if (!force && _extensionStateInitialized &&
+                string.Equals(_extensionStateRoot, root, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            bool rootChanged = _extensionStateInitialized &&
+                               !string.Equals(_extensionStateRoot, root, StringComparison.Ordinal);
+            _extensionStateRoot = root;
+            _extensionStateInitialized = true;
+            bool enabled = AiAgentExtension.IsEnabled(root);
+            bool changed = enabled != _aiAgentExtensionEnabled;
+            _aiAgentExtensionEnabled = enabled;
+            if (!changed && !force && !rootChanged)
+            {
+                return;
+            }
+
+#if ALIS_EXTENSION_AI_AGENT
+            if (changed || force || rootChanged)
+            {
+                if (enabled)
+                {
+                    AgentRuntime?.SyncWithProject();
+                }
+                else
+                {
+                    AgentRuntime?.StopServer();
+                }
+            }
+#endif
+            TopMenuMac?.RefreshMenus();
         }
 
         /// <summary>
@@ -449,7 +510,15 @@ namespace Alis.App.Engine.Core
         /// <summary>
         ///     Gets or sets the value of the project
         /// </summary>
-        public Project Project { get; set; }
+        public Project Project
+        {
+            get => _project;
+            set
+            {
+                _project = value;
+                _extensionStateInitialized = false;
+            }
+        }
 
         /// <summary>
         ///     Gets or sets the value of the font texture id
@@ -528,6 +597,7 @@ namespace Alis.App.Engine.Core
 #if ALIS_EXTENSION_AI_AGENT
             AgentRuntime.SyncWithProject();
 #endif
+            RefreshExtensionStates(true);
             SolutionWindow.Start();
             SceneWindow.Start();
             ProjectWindow.Start();
@@ -572,6 +642,7 @@ namespace Alis.App.Engine.Core
                 return;
             }
 
+            RefreshExtensionStates();
 #if ALIS_EXTENSION_AI_AGENT
             AgentRuntime?.ProcessEditorCommands();
 #endif
@@ -638,7 +709,8 @@ namespace Alis.App.Engine.Core
                 ExtensionsWindow.Render();
             }
 
-            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Agents))
+            if (IsToolWindowAvailable(EditorToolWindowId.Agents) &&
+                (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Agents)))
             {
                 AgentsWindow.Render();
             }

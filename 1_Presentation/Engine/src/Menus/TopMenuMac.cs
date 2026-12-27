@@ -1,5 +1,6 @@
 using System;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Extensions;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Platforms;
@@ -15,6 +16,8 @@ namespace Alis.App.Engine.Menus
     {
         private bool _installAttempted;
         private bool _languageSubscribed;
+        private bool _installedWithAiAgent;
+        private bool _installedAiAgentKnown;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="TopMenuMac" /> class.
@@ -109,6 +112,12 @@ namespace Alis.App.Engine.Menus
 
             if (NativeAppMenu.IsInstalled)
             {
+                bool currentAiAgent = AiAgentExtension.IsAvailable(SpaceWork);
+                if (_installedAiAgentKnown && currentAiAgent != _installedWithAiAgent)
+                {
+                    InstallMenu(currentAiAgent);
+                }
+
                 return true;
             }
 
@@ -124,15 +133,33 @@ namespace Alis.App.Engine.Menus
                 Loc.LanguageChanged += OnLanguageChanged;
             }
 
-            NativeAppMenu.Install(EditorMenuCatalog.BuildGroups(), TopMenuAction.ExecuteMenuAction);
+            InstallMenu(AiAgentExtension.IsAvailable(SpaceWork));
             return NativeAppMenu.IsInstalled;
+        }
+
+        /// <summary>Rebuilds the native macOS menu when it is already installed.</summary>
+        public void RefreshMenus()
+        {
+            if (!NativeAppMenu.IsInstalled)
+            {
+                return;
+            }
+
+            InstallMenu(AiAgentExtension.IsAvailable(SpaceWork));
+        }
+
+        private void InstallMenu(bool includeAiAgent)
+        {
+            NativeAppMenu.Install(EditorMenuCatalog.BuildGroups(includeAiAgent), TopMenuAction.ExecuteMenuAction);
+            _installedWithAiAgent = includeAiAgent;
+            _installedAiAgentKnown = true;
         }
 
         private void OnLanguageChanged(string language)
         {
             if (_installAttempted && SpaceWork?.Editor != null)
             {
-                NativeAppMenu.Install(EditorMenuCatalog.BuildGroups(), TopMenuAction.ExecuteMenuAction);
+                InstallMenu(AiAgentExtension.IsAvailable(SpaceWork));
             }
         }
 

@@ -910,25 +910,40 @@ namespace Alis.App.Engine.Hub
                     throw new IOException("Could not save starter script: " + scriptError);
                 }
 
-                ProjectExtensionStore.Save(projectRoot, ProjectExtensionSettings.CreateDefault(), out _);
+                ProjectExtensionSettings extensionSettings = ProjectExtensionSettings.CreateDefault();
+                bool promptScaffoldRequested = !string.IsNullOrWhiteSpace(prompt);
+                if (promptScaffoldRequested)
+                {
+                    extensionSettings.SetEnabled("ai.agent", true);
+                }
+
+                ProjectExtensionStore.Save(projectRoot, extensionSettings, out _);
                 File.WriteAllText(Path.Combine(projectRoot, ".gitignore"),
                     "Builds/\n.alis/\nbin/\nobj/\n.DS_Store\n", new UTF8Encoding(false));
 
 #if ALIS_EXTENSION_AI_AGENT
-                Alis.App.Engine.Agent.AgentProjectSettingsStore.Save(projectRoot,
-                    new Alis.Extension.Ai.Agent.AgentSettings(), out _);
-                if (!string.IsNullOrWhiteSpace(prompt))
+                if (extensionSettings.IsEnabled("ai.agent"))
                 {
-                    Alis.App.Engine.Agent.GameScaffoldResult scaffold =
-                        Alis.App.Engine.Agent.GamePromptScaffolder.Create(projectRoot, prompt, "Main");
-                    if (scaffold.Success)
+                    Alis.App.Engine.Agent.AgentProjectSettingsStore.Save(projectRoot,
+                        new Alis.Extension.Ai.Agent.AgentSettings(), out _);
+                    if (promptScaffoldRequested)
                     {
-                        result.Warnings.Add("Generated playable scene and starter script from prompt (" + scaffold.Genre + ").");
+                        Alis.App.Engine.Agent.GameScaffoldResult scaffold =
+                            Alis.App.Engine.Agent.GamePromptScaffolder.Create(projectRoot, prompt, "Main");
+                        if (scaffold.Success)
+                        {
+                            result.Warnings.Add("Generated playable scene and starter script from prompt (" + scaffold.Genre + ").");
+                        }
+                        else
+                        {
+                            result.Warnings.Add("Prompt scaffold skipped: " + scaffold.Error);
+                        }
                     }
-                    else
-                    {
-                        result.Warnings.Add("Prompt scaffold skipped: " + scaffold.Error);
-                    }
+                }
+#else
+                if (promptScaffoldRequested)
+                {
+                    result.Warnings.Add("Prompt scaffold skipped: the AI Agents & MCP extension is not compiled into this engine build.");
                 }
 #endif
                 Inspect(projectRoot, out HubProjectInspection inspection);

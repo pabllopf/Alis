@@ -46,6 +46,13 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        private static ProjectExtensionSettings CreateAiEnabledExtensions()
+        {
+            ProjectExtensionSettings settings = ProjectExtensionSettings.CreateDefault();
+            settings.SetEnabled("ai.agent", true);
+            return settings;
+        }
+
         private static Dictionary<string, object> CallTool(McpToolRegistry registry, string name,
             Dictionary<string, object> arguments = null)
         {
@@ -535,7 +542,7 @@ namespace Alis.App.Engine.Test.Agent
             SpaceWork spaceWork = null;
             try
             {
-                Assert.True(ProjectExtensionStore.Save(root, ProjectExtensionSettings.CreateDefault(), out string extError), extError);
+                Assert.True(ProjectExtensionStore.Save(root, CreateAiEnabledExtensions(), out string extError), extError);
                 AgentSettings settings = new AgentSettings
                 {
                     AutoStartServer = false,
@@ -604,7 +611,7 @@ namespace Alis.App.Engine.Test.Agent
                 using NativeImGuiSession session = NativeImGuiSession.Create();
                 SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
                 spaceWork.Project = new Project("Assistant UI", root, "Local", "now", "1.0.0");
-                Assert.True(ProjectExtensionStore.Save(root, ProjectExtensionSettings.CreateDefault(), out string error), error);
+                Assert.True(ProjectExtensionStore.Save(root, CreateAiEnabledExtensions(), out string error), error);
                 AgentSettings settings = new AgentSettings {AutoStartServer = false, EnableMcpServer = false};
                 Assert.True(AgentProjectSettingsStore.Save(root, settings, out error), error);
                 spaceWork.AgentsWindow.Reload();

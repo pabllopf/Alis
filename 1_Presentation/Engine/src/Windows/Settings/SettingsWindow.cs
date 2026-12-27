@@ -203,11 +203,14 @@ namespace Alis.App.Engine.Windows.Settings
                 SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Extensions);
             }
 
-            EditorUi.Section(Loc.T("Agents"));
-            ImGui.TextWrapped("Configure the embedded MCP server and OpenCode local-model integration for the active project.");
-            if (ImGui.Button(Loc.T("Manage agents...") + "##settingsManageAgents"))
+            if (SpaceWork?.IsAiAgentExtensionEnabled == true)
             {
-                SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Agents);
+                EditorUi.Section(Loc.T("Agents"));
+                ImGui.TextWrapped("Configure the embedded MCP server and OpenCode local-model integration for the active project.");
+                if (ImGui.Button(Loc.T("Manage agents...") + "##settingsManageAgents"))
+                {
+                    SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Agents);
+                }
             }
 
             EditorUi.Section(Loc.T("Diagnostics and traces"));

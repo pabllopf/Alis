@@ -27,10 +27,11 @@ small.
 - `graphics.ui` (ImGui and editor widgets) is mandatory and cannot be disabled. All other
   catalog entries are optional.
 - Default-enabled extensions preserve the previous engine behavior: GL/Vulkan/Direct3D/Metal
-  backends, file dialogs, FFmpeg media tools, the updater and the AI agents/MCP extension
-  (`ai.agent`). Dialogue, translation, priority queues, procedural dungeon, networking,
-  profiling, security, threading, Google Ads, Dropbox, Google Drive and Stripe are opt-in by
-  default.
+  backends, file dialogs, FFmpeg media tools and the updater. The AI agents/MCP extension
+  (`ai.agent`) is opt-in by default; AI menus, the Agents tool window, the embedded MCP server
+  and prompt-to-game scaffolding stay hidden or disabled until the project enables it. Dialogue,
+  translation, priority queues, procedural dungeon, networking, profiling, security, threading,
+  Google Ads, Dropbox, Google Drive and Stripe are also opt-in by default.
 
 Example `project.extensions.json`:
 
@@ -60,6 +61,10 @@ Example `project.extensions.json`:
 - Extension-specific code in the engine is guarded or has a fallback when an extension is
   disabled (for example FFmpeg video preview reports that the optional module is missing, and
   the file-picker button is disabled when the file-dialog extension is excluded).
+- For `ai.agent`, disabling the project extension hides the Agents sidebar button, tool window
+  and AI menu commands, stops the embedded MCP server and blocks agent tasks. A build can also
+  omit the extension binary entirely with `-p:AlisExtensionAiAgent=false`; the engine still
+  builds and the Extensions window reports it as not compiled.
 - `Effects` of changing the selection apply to the next export/build. The currently running
   engine process keeps the extensions it was compiled with.
 

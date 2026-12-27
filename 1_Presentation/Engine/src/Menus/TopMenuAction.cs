@@ -730,6 +730,7 @@ namespace Alis.App.Engine.Menus
 
             _spaceWork.Project = new Alis.App.Engine.Entity.Project(projectName, projectPath, "Local",
                 DateTime.Now.ToString("yyyy-MM-dd"), "0.8.6");
+            _spaceWork.RefreshExtensionStates(true);
             ShowWindow(EditorToolWindowId.Project);
             Status(Loc.T("New project created."));
         }
@@ -1515,6 +1516,24 @@ namespace Alis.App.Engine.Menus
 
         private static void ShowAgents()
         {
+            if (_spaceWork == null)
+            {
+                return;
+            }
+
+            if (!AiAgentExtension.IsCompiled)
+            {
+                Status(Loc.T("AI Agents & MCP extension is not compiled into this engine build."));
+                return;
+            }
+
+            if (!_spaceWork.IsAiAgentExtensionEnabled)
+            {
+                ShowWindow(EditorToolWindowId.Extensions);
+                Status(Loc.T("AI Agents & MCP extension is disabled for this project. Enable it in Extensions."));
+                return;
+            }
+
             ShowWindow(EditorToolWindowId.Agents);
             Status(Loc.T("Agents opened."));
         }

@@ -32,6 +32,7 @@ using System.Collections.Generic;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
+using Alis.App.Engine.Extensions;
 using Alis.App.Engine.Hub.Sections;
 using Alis.App.Engine.Localization;
 using Alis.App.Engine.Menus;
@@ -272,7 +273,7 @@ namespace Alis.App.Engine.Hub
 
         private void RenderInlineMenuBar()
         {
-            List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups();
+            List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups(AiAgentExtension.IsAvailable(SpaceWork));
             for (int g = 0; g < groups.Count; g++)
             {
                 AppMenuGroup group = groups[g];

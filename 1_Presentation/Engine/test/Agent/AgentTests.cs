@@ -47,6 +47,13 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        private static ProjectExtensionSettings CreateAiEnabledExtensions()
+        {
+            ProjectExtensionSettings settings = ProjectExtensionSettings.CreateDefault();
+            settings.SetEnabled("ai.agent", true);
+            return settings;
+        }
+
         private static int GetFreePort()
         {
             TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
@@ -533,7 +540,7 @@ namespace Alis.App.Engine.Test.Agent
             SpaceWork spaceWork = null;
             try
             {
-                Assert.True(ProjectExtensionStore.Save(root, ProjectExtensionSettings.CreateDefault(), out string extError), extError);
+                Assert.True(ProjectExtensionStore.Save(root, CreateAiEnabledExtensions(), out string extError), extError);
                 AgentSettings settings = new AgentSettings
                 {
                     EnableMcpServer = true,
@@ -591,7 +598,7 @@ namespace Alis.App.Engine.Test.Agent
                 using NativeImGuiSession session = NativeImGuiSession.Create();
                 SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
                 spaceWork.Project = new Project("Agents UI", root, "Local", "now", "1.0.0");
-                Assert.True(ProjectExtensionStore.Save(root, ProjectExtensionSettings.CreateDefault(), out string error), error);
+                Assert.True(ProjectExtensionStore.Save(root, CreateAiEnabledExtensions(), out string error), error);
                 AgentSettings settings = new AgentSettings
                 {
                     AutoStartServer = false,
