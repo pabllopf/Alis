@@ -500,19 +500,22 @@ namespace Alis.Core.Graphic.OpenGL
         /// <typeparam name="T">Delegate type of the OpenGL command.</typeparam>
         private static class CommandSlot<T> where T : class
         {
-            /// <summary>Command name associated with <see cref="Value" />.</summary>
-            internal static string Name;
-
             /// <summary>Cached marshalling delegate.</summary>
             internal static T Value;
         }
 
         private static readonly Dictionary<Type, int> CommandGenerations = new Dictionary<Type, int>();
+        private static readonly Dictionary<Type, string> CommandNames = new Dictionary<Type, string>();
 
         private static int GetCachedGeneration<T>() =>
             CommandGenerations.TryGetValue(typeof(T), out int generation) ? generation : -1;
 
         private static void SetCachedGeneration<T>(int generation) => CommandGenerations[typeof(T)] = generation;
+
+        private static string GetCachedName<T>() =>
+            CommandNames.TryGetValue(typeof(T), out string name) ? name : null;
+
+        private static void SetCachedName<T>(string name) => CommandNames[typeof(T)] = name;
 
         /// <summary>
         ///     Gets the command using the specified command
@@ -536,7 +539,7 @@ namespace Alis.Core.Graphic.OpenGL
                 _commandGeneration++;
             }
 
-            if (GetCachedGeneration<T>() == _commandGeneration && CommandSlot<T>.Name == command &&
+            if (GetCachedGeneration<T>() == _commandGeneration && GetCachedName<T>() == command &&
                 CommandSlot<T>.Value != null)
             {
                 return CommandSlot<T>.Value;
@@ -550,7 +553,7 @@ namespace Alis.Core.Graphic.OpenGL
 
             T value = Marshal.GetDelegateForFunctionPointer<T>(ptr);
             SetCachedGeneration<T>(_commandGeneration);
-            CommandSlot<T>.Name = command;
+            SetCachedName<T>(command);
             CommandSlot<T>.Value = value;
             return value;
         }
