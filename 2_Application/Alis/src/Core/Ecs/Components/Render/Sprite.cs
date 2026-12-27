@@ -497,7 +497,11 @@ namespace Alis.Core.Ecs.Components.Render
                 }
             }
 
-            string resourceName = fromFile ? imagePath : (!string.IsNullOrEmpty(imagePath) ? imagePath : NameFile);
+            string resourceName = imagePath;
+            if (!fromFile && string.IsNullOrEmpty(imagePath))
+            {
+                resourceName = NameFile;
+            }
             int width;
             int height;
             Texture = TextureUploader.GetOrCreateSpriteTexture(resourceName, () =>
