@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Vector;
 
@@ -258,6 +259,11 @@ namespace Alis.App.Engine.Engine2D
         /// </summary>
         public List<SceneComponentKind> Components { get; set; } = new List<SceneComponentKind>();
 
+        /// <summary>
+        ///     Gets or sets user-defined custom components attached to this object.
+        /// </summary>
+        public List<SceneCustomComponent> CustomComponents { get; set; } = new List<SceneCustomComponent>();
+
         /// <summary>Gets whether the object has the requested optional component attached.</summary>
         public bool HasComponent(SceneComponentKind kind) => Components != null && Components.Contains(kind);
 
@@ -280,6 +286,84 @@ namespace Alis.App.Engine.Engine2D
 
         /// <summary>Removes an optional component kind; returns true when it was attached.</summary>
         public bool RemoveComponent(SceneComponentKind kind) => Components != null && Components.Remove(kind);
+
+        /// <summary>Finds a custom component by case-insensitive name, or null.</summary>
+        public SceneCustomComponent FindCustomComponent(string name)
+        {
+            string normalized = SceneCustomComponent.NormalizeName(name);
+            if (normalized.Length == 0 || CustomComponents == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < CustomComponents.Count; i++)
+            {
+                SceneCustomComponent component = CustomComponents[i];
+                if (component != null &&
+                    string.Equals(component.Name, normalized, StringComparison.OrdinalIgnoreCase))
+                {
+                    return component;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Returns whether a custom component with the supplied name is attached.</summary>
+        public bool HasCustomComponent(string name) => FindCustomComponent(name) != null;
+
+        /// <summary>Returns whether the specific custom component instance is attached to this object.</summary>
+        public bool HasCustomComponent(SceneCustomComponent component) =>
+            component != null && CustomComponents != null && CustomComponents.Contains(component);
+
+        /// <summary>
+        ///     Creates and attaches a custom component with a unique local id. Returns null when the name
+        ///     is empty or already used by another custom component on this object.
+        /// </summary>
+        public SceneCustomComponent AddCustomComponent(string name)
+        {
+            string normalized = SceneCustomComponent.NormalizeName(name);
+            if (normalized.Length == 0 || HasCustomComponent(normalized))
+            {
+                return null;
+            }
+
+            if (CustomComponents == null)
+            {
+                CustomComponents = new List<SceneCustomComponent>();
+            }
+
+            int nextId = 1;
+            for (int i = 0; i < CustomComponents.Count; i++)
+            {
+                if (CustomComponents[i] != null && CustomComponents[i].LocalId >= nextId)
+                {
+                    nextId = CustomComponents[i].LocalId + 1;
+                }
+            }
+
+            SceneCustomComponent component = new SceneCustomComponent
+            {
+                LocalId = nextId,
+                Name = normalized,
+                Enabled = true
+            };
+            CustomComponents.Add(component);
+            return component;
+        }
+
+        /// <summary>Removes a custom component by name; returns true when it was attached.</summary>
+        public bool RemoveCustomComponent(string name)
+        {
+            SceneCustomComponent component = FindCustomComponent(name);
+            return component != null && RemoveCustomComponent(component);
+        }
+
+        /// <summary>Removes the specific custom component instance; returns true when it was attached.</summary>
+        public bool RemoveCustomComponent(SceneCustomComponent component)
+        {
+            return component != null && CustomComponents != null && CustomComponents.Remove(component);
+        }
 
         /// <summary>
         ///     Derives the component list from legacy scene-object fields when older documents did not
@@ -372,10 +456,29 @@ namespace Alis.App.Engine.Engine2D
             AudioVolume = AudioVolume,
             AudioMaxDistance = AudioMaxDistance,
             Components = Components != null ? new List<SceneComponentKind>(Components) : new List<SceneComponentKind>(),
+            CustomComponents = CloneCustomComponents(CustomComponents),
             Behaviors = CloneBehaviors(Behaviors),
             NodeGraph = NodeGraph != null ? NodeGraph.Clone() : null,
             Scripts = CloneScripts(Scripts)
         };
+
+        private static List<SceneCustomComponent> CloneCustomComponents(List<SceneCustomComponent> components)
+        {
+            List<SceneCustomComponent> clone = new List<SceneCustomComponent>(
+                components != null ? components.Count : 0);
+            if (components != null)
+            {
+                for (int i = 0; i < components.Count; i++)
+                {
+                    if (components[i] != null)
+                    {
+                        clone.Add(components[i].Clone());
+                    }
+                }
+            }
+
+            return clone;
+        }
 
         private static List<SceneScriptAttachment> CloneScripts(List<SceneScriptAttachment> scripts)
         {

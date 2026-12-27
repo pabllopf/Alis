@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Windows;
+using Alis.Extension.Graphic.Ui;
 using Xunit;
 
 namespace Alis.App.Engine.Test
@@ -71,6 +73,25 @@ namespace Alis.App.Engine.Test
             window.Start();
 
             Assert.NotNull(window);
+        }
+
+        /// <summary>Inspector renders attached built-in and custom components with their properties.</summary>
+        [NativeImGuiFact]
+        public void InspectorWindow_Render_WithCustomComponents_ShowsEditableRows()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWork();
+            SceneObject selected = spaceWork.Editor.Scene.Objects[0];
+            spaceWork.Editor.SelectObject(selected.Id);
+            SceneCustomComponent custom = spaceWork.Editor.AddCustomComponent(selected, "Health");
+            Assert.NotNull(custom);
+            Assert.True(spaceWork.Editor.AddCustomComponentProperty(selected, custom, "Max", "100"));
+            InspectorWindow window = new InspectorWindow(spaceWork);
+
+            ImDrawData drawData = session.RenderWindow(window.Render);
+
+            Assert.True(drawData.Valid != 0);
+            Assert.True(drawData.TotalVtxCount > 0);
         }
     }
 }

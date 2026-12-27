@@ -187,5 +187,122 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(selected.HasComponent(SceneComponentKind.Renderer));
             Assert.False(clone.HasComponent(SceneComponentKind.Renderer));
         }
+
+        [Fact]
+        public void CustomComponents_AddRemoveRenamePropertiesAndUndo()
+        {
+            EditorState editor = new EditorState();
+            SceneObject target = editor.CreateObject(SceneShapeKind.Empty);
+            Assert.NotNull(target);
+            Assert.Empty(target.CustomComponents);
+
+            SceneCustomComponent health = editor.AddCustomComponent(target, "  Health  ");
+            Assert.NotNull(health);
+            Assert.Equal("Health", health.Name);
+            Assert.Equal(1, health.LocalId);
+            Assert.True(health.Enabled);
+            Assert.True(target.HasCustomComponent("health"));
+            Assert.Same(health, target.FindCustomComponent("HEALTH"));
+            Assert.Null(editor.AddCustomComponent(target, "health"));
+            Assert.Contains("already exists", editor.StatusMessage, StringComparison.OrdinalIgnoreCase);
+            Assert.Null(editor.AddCustomComponent(target, "   "));
+            Assert.Contains("required", editor.StatusMessage, StringComparison.OrdinalIgnoreCase);
+
+            Assert.True(editor.AddCustomComponentProperty(target, health, " Max HP ", "100"));
+            Assert.False(editor.AddCustomComponentProperty(target, health, "max hp", "1"));
+            Assert.True(health.HasProperty("MAX HP"));
+            Assert.Equal("100", health.GetProperty("max hp"));
+            Assert.True(editor.SetCustomComponentProperty(target, health, "Max HP", "150"));
+            Assert.False(editor.SetCustomComponentProperty(target, health, "Max HP", "150"));
+            Assert.Equal("150", target.FindCustomComponent("Health").GetProperty("Max HP"));
+
+            Assert.True(editor.RenameCustomComponent(target, health, "Vitality"));
+            Assert.Equal("Vitality", target.FindCustomComponent("Vitality").Name);
+            Assert.False(editor.RenameCustomComponent(target, health, "   "));
+            Assert.True(editor.AddCustomComponent(target, "Inventory") != null);
+            Assert.False(editor.RenameCustomComponent(target, target.FindCustomComponent("Inventory"), "vitality"));
+
+            Assert.True(editor.RemoveCustomComponentProperty(target, health, "Max HP"));
+            Assert.False(health.HasProperty("Max HP"));
+            Assert.True(editor.AddCustomComponentProperty(target, health, "Current", "75"));
+
+            Assert.True(editor.RemoveCustomComponent(target, target.FindCustomComponent("Inventory")));
+            Assert.False(target.HasCustomComponent("Inventory"));
+            Assert.True(editor.Undo());
+            SceneObject restoredInventory = editor.Scene.FindObject(target.Id);
+            Assert.True(restoredInventory.HasCustomComponent("Inventory"));
+
+            SceneObject current = restoredInventory;
+            SceneCustomComponent currentHealth = current.FindCustomComponent("Vitality");
+            Assert.NotNull(currentHealth);
+            Assert.True(editor.RemoveCustomComponent(current, currentHealth));
+            SceneObject afterRemove = editor.Scene.FindObject(target.Id);
+            Assert.False(afterRemove.HasCustomComponent("Vitality"));
+            Assert.True(editor.Undo());
+            SceneObject undone = editor.Scene.FindObject(target.Id);
+            SceneCustomComponent restored = undone.FindCustomComponent("Vitality");
+            Assert.NotNull(restored);
+            Assert.Equal("75", restored.GetProperty("Current"));
+
+            editor.Play();
+            try
+            {
+                Assert.Null(editor.AddCustomComponent(undone, "Blocked"));
+                Assert.False(editor.RemoveCustomComponent(undone, restored));
+                Assert.False(editor.AddCustomComponentProperty(undone, restored, "Blocked", "x"));
+            }
+            finally
+            {
+                editor.Stop();
+            }
+        }
+
+        [Fact]
+        public void CustomComponents_RoundTripCloneAndHandleCorruptArrays()
+        {
+            SceneDocument document = new SceneDocument {Name = "Custom Components"};
+            SceneObject target = new SceneObject
+            {
+                Id = 1,
+                Name = "Hero",
+                Shape = SceneShapeKind.Rectangle
+            };
+            SceneCustomComponent health = target.AddCustomComponent("Health");
+            health.Enabled = false;
+            health.SetProperty("Max", "100");
+            health.SetProperty("Note", "line\n\"quoted\"");
+            SceneCustomComponent inventory = target.AddCustomComponent("Inventory");
+            inventory.SetProperty("Slots", "8");
+            document.Objects.Add(target);
+
+            string json = SceneDocumentCodec.Serialize(document);
+            Assert.Contains("\"CustomComponents\"", json);
+            Assert.Contains("\"Health\"", json);
+            Assert.True(SceneDocumentCodec.TryDeserialize(json, out SceneDocument restored), json);
+            SceneObject restoredTarget = restored.Objects[0];
+            Assert.Equal(2, restoredTarget.CustomComponents.Count);
+            SceneCustomComponent restoredHealth = restoredTarget.FindCustomComponent("Health");
+            Assert.NotNull(restoredHealth);
+            Assert.False(restoredHealth.Enabled);
+            Assert.Equal(1, restoredHealth.LocalId);
+            Assert.Equal("100", restoredHealth.GetProperty("Max"));
+            Assert.Equal("line\n\"quoted\"", restoredHealth.GetProperty("Note"));
+            SceneCustomComponent restoredInventory = restoredTarget.FindCustomComponent("Inventory");
+            Assert.NotNull(restoredInventory);
+            Assert.Equal("8", restoredInventory.GetProperty("Slots"));
+
+            SceneObject clone = target.Clone();
+            clone.FindCustomComponent("Health").SetProperty("Max", "999");
+            clone.RemoveCustomComponent("Inventory");
+            Assert.Equal("100", target.FindCustomComponent("Health").GetProperty("Max"));
+            Assert.True(target.HasCustomComponent("Inventory"));
+            Assert.False(clone.HasCustomComponent("Inventory"));
+
+            // Empty names and duplicate case-insensitive component names are skipped.
+            string duplicate = "{\"Objects\":[{\"CustomComponents\":[{\"Name\":\"\"},{\"Name\":\"Health\",\"LocalId\":1},{\"Name\":\"health\",\"LocalId\":1}],\"Id\":1,\"Name\":\"Corrupt\",\"Components\":\"\"}]}";
+            Assert.True(SceneDocumentCodec.TryDeserialize(duplicate, out SceneDocument sanitized));
+            Assert.Single(sanitized.Objects[0].CustomComponents);
+            Assert.Equal("Health", sanitized.Objects[0].CustomComponents[0].Name);
+        }
     }
 }

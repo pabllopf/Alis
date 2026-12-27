@@ -52,6 +52,7 @@ namespace Alis.App.Engine.Windows
         private int _syncedAudioClipId = -1;
         private string _syncedAudioClipName;
         private string _syncedAudioResource;
+        private string _newCustomComponentName = string.Empty;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="InspectorWindow" /> class.
@@ -638,7 +639,7 @@ namespace Alis.App.Engine.Windows
             }
         }
 
-        private static void RenderComponentsSection(EditorState editor, SceneObject selected)
+        private void RenderComponentsSection(EditorState editor, SceneObject selected)
         {
             EditorUi.Section(Loc.T("Components"));
             if (selected.Components == null)
@@ -706,6 +707,179 @@ namespace Alis.App.Engine.Windows
 
                 ImGui.EndPopup();
             }
+
+            RenderCustomComponentsSection(editor, selected);
+        }
+
+        private void RenderCustomComponentsSection(EditorState editor, SceneObject selected)
+        {
+            EditorUi.Section(Loc.T("Custom Components"));
+            if (selected.CustomComponents == null)
+            {
+                selected.CustomComponents = new List<SceneCustomComponent>();
+            }
+
+            if (selected.CustomComponents.Count == 0)
+            {
+                ImGui.TextDisabled(Loc.T("No custom components attached."));
+            }
+
+            SceneCustomComponent removeCustom = null;
+            for (int i = 0; i < selected.CustomComponents.Count; i++)
+            {
+                SceneCustomComponent component = selected.CustomComponents[i];
+                if (component == null)
+                {
+                    continue;
+                }
+
+                ImGui.PushId(component.LocalId > 0 ? component.LocalId : 1000 + i);
+                ImGui.BeginDisabled(editor.IsPlaying);
+                bool enabled = component.Enabled;
+                if (ImGui.Checkbox(Loc.T("Enabled") + "##customEnabled", ref enabled))
+                {
+                    editor.BeforeChange();
+                    component.Enabled = enabled;
+                }
+
+                ImGui.SameLine();
+                ImGui.SetNextItemWidth(140f);
+                string componentName = component.Name ?? string.Empty;
+                bool componentNameChanged = ImGui.InputText("##CustomComponentName", ref componentName,
+                    SceneCustomComponent.MaxNameLength);
+                if (ImGui.IsItemActivated())
+                {
+                    editor.BeforeChange();
+                }
+
+                if (componentNameChanged)
+                {
+                    string normalized = SceneCustomComponent.NormalizeName(componentName);
+                    if (normalized.Length > 0 &&
+                        (string.Equals(normalized, component.Name, StringComparison.OrdinalIgnoreCase) ||
+                         !selected.HasCustomComponent(normalized)))
+                    {
+                        component.Name = normalized;
+                    }
+                }
+
+                ImGui.SameLine();
+                if (ImGui.SmallButton(Loc.T("Remove") + "##customComponentRemove"))
+                {
+                    removeCustom = component;
+                }
+
+                SceneCustomComponentProperty removeProperty = null;
+                if (component.Properties == null)
+                {
+                    component.Properties = new List<SceneCustomComponentProperty>();
+                }
+
+                for (int propertyIndex = 0; propertyIndex < component.Properties.Count; propertyIndex++)
+                {
+                    SceneCustomComponentProperty property = component.Properties[propertyIndex];
+                    if (property == null)
+                    {
+                        continue;
+                    }
+
+                    ImGui.PushId(propertyIndex);
+                    ImGui.SetNextItemWidth(100f);
+                    string propertyName = property.Name ?? string.Empty;
+                    bool propertyNameChanged = ImGui.InputText("##CustomPropertyName", ref propertyName,
+                        SceneCustomComponent.MaxPropertyNameLength);
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    if (propertyNameChanged)
+                    {
+                        string normalizedProperty = SceneCustomComponent.NormalizePropertyName(propertyName);
+                        if (normalizedProperty.Length > 0 &&
+                            (string.Equals(normalizedProperty, property.Name, StringComparison.OrdinalIgnoreCase) ||
+                             !component.HasProperty(normalizedProperty)))
+                        {
+                            property.Name = normalizedProperty;
+                        }
+                    }
+
+                    ImGui.SameLine();
+                    ImGui.SetNextItemWidth(120f);
+                    string propertyValue = property.Value ?? string.Empty;
+                    bool propertyValueChanged = ImGui.InputText("##CustomPropertyValue", ref propertyValue, 128);
+                    if (ImGui.IsItemActivated())
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    if (propertyValueChanged)
+                    {
+                        property.Value = propertyValue;
+                    }
+
+                    ImGui.SameLine();
+                    if (ImGui.SmallButton("x##CustomPropertyRemove"))
+                    {
+                        removeProperty = property;
+                    }
+
+                    ImGui.PopId();
+                }
+
+                if (removeProperty != null)
+                {
+                    editor.RemoveCustomComponentProperty(selected, component, removeProperty.Name);
+                }
+
+                if (ImGui.SmallButton(Loc.T("Add Property") + "##CustomPropertyAdd"))
+                {
+                    string propertyName = "Property";
+                    int suffix = 2;
+                    while (component.HasProperty(propertyName))
+                    {
+                        propertyName = "Property " + suffix;
+                        suffix++;
+                    }
+
+                    editor.AddCustomComponentProperty(selected, component, propertyName, string.Empty);
+                }
+
+                ImGui.EndDisabled();
+                ImGui.PopId();
+                ImGui.Separator();
+            }
+
+            if (removeCustom != null)
+            {
+                editor.RemoveCustomComponent(selected, removeCustom);
+                return;
+            }
+
+            ImGui.BeginDisabled(editor.IsPlaying);
+            ImGui.SetNextItemWidth(-1f);
+            bool submitted = ImGui.InputTextWithHint("##NewCustomComponentName", Loc.T("Custom component name"),
+                ref _newCustomComponentName, SceneCustomComponent.MaxNameLength,
+                ImGuiInputTextFlags.EnterReturnsTrue);
+            if (submitted && !string.IsNullOrWhiteSpace(_newCustomComponentName))
+            {
+                if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
+                {
+                    _newCustomComponentName = string.Empty;
+                }
+            }
+
+            ImGui.BeginDisabled(string.IsNullOrWhiteSpace(_newCustomComponentName));
+            if (ImGui.Button(Loc.T("Add Custom Component") + "##AddCustomComponentButton"))
+            {
+                if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
+                {
+                    _newCustomComponentName = string.Empty;
+                }
+            }
+
+            ImGui.EndDisabled();
+            ImGui.EndDisabled();
         }
 
         private static string ComponentLabel(SceneComponentKind kind)

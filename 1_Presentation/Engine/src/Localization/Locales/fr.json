@@ -1093,5 +1093,17 @@
   "objects {0}  ·  active {1}  ·  ECS {2}": "objets {0}  ·  actifs {1}  ·  ECS {2}",
   "{0} draw calls  ·  {1} objects  ·  {2} culled": "{0} appels de dessin  ·  {1} objets  ·  {2} éliminés",
   "Recording starts on the next simulation frame. Press Play in the Edit menu to begin.": "L’enregistrement démarre à la prochaine image de simulation. Appuyez sur Play dans le menu Édition pour commencer.",
-  "Press Play to record FPS, frame time, CPU, memory, GC and resource usage.": "Appuyez sur Play pour enregistrer les FPS, le temps d’image, le CPU, la mémoire, le GC et l’usage des ressources."
+  "Press Play to record FPS, frame time, CPU, memory, GC and resource usage.": "Appuyez sur Play pour enregistrer les FPS, le temps d’image, le CPU, la mémoire, le GC et l’usage des ressources.",
+  "Custom Components": "Composants personnalisés",
+  "No custom components attached.": "Aucun composant personnalisé attaché.",
+  "Custom component name": "Nom du composant",
+  "Add Custom Component": "Ajouter un composant personnalisé",
+  "Add Property": "Ajouter une propriété",
+  "Component name is required.": "Le nom du composant est obligatoire.",
+  "A custom component named '{0}' already exists on this object.": "Un composant personnalisé nommé '{0}' existe déjà sur cet objet.",
+  "Added custom component {0}": "Composant personnalisé {0} ajouté",
+  "Removed custom component {0}": "Composant personnalisé {0} supprimé",
+  "Renamed custom component to {0}": "Composant personnalisé renommé en {0}",
+  "Added property {0}": "Propriété {0} ajoutée",
+  "Removed property {0}": "Propriété {0} supprimée"
 }

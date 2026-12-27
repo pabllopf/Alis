@@ -409,3 +409,14 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 - **Tests**: `TextInputTests` covers the hinted wrapper, transition-queued Backspace deletion and
   mouse-button transitions; `MacNativePlatformFinalCoverageTests` and modifier tests cover queued
   macOS transitions and Command flag mapping.
+
+## Custom GameObject components (27/12/2026)
+
+- Added `SceneCustomComponent` and `SceneCustomComponentProperty` for arbitrary user-defined
+  components with editable string properties, plus `SceneObject.CustomComponents` helpers.
+- Extended `EditorState` with validated custom component add/remove/rename and property add/update/remove
+  operations integrated with undo snapshots and Play-mode blocking.
+- Serialized `CustomComponents` in `SceneDocumentCodec` with backward compatibility and deep clone
+  support for snapshots, duplication and prefabs; added `SceneCustomComponent` docs and tests.
+- Inspector **Components** now renders a **Custom Components** section with inline add, enabled,
+  rename, remove, property editing and property add/remove controls alongside built-ins.

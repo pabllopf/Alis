@@ -359,6 +359,30 @@ namespace Alis.App.Engine.Engine2D
             }
 
             builder.Append(']');
+            AppendName(builder, ref first, "CustomComponents");
+            builder.Append('[');
+            if (sceneObject.CustomComponents != null)
+            {
+                bool firstCustom = true;
+                for (int i = 0; i < sceneObject.CustomComponents.Count; i++)
+                {
+                    SceneCustomComponent component = sceneObject.CustomComponents[i];
+                    if (component == null)
+                    {
+                        continue;
+                    }
+
+                    if (!firstCustom)
+                    {
+                        builder.Append(',');
+                    }
+
+                    firstCustom = false;
+                    SerializeCustomComponent(builder, component);
+                }
+            }
+
+            builder.Append(']');
             if (sceneObject.NodeGraph != null)
             {
                 AppendName(builder, ref first, "NodeGraph");
@@ -366,6 +390,96 @@ namespace Alis.App.Engine.Engine2D
             }
 
             builder.Append('}');
+        }
+
+        private static void SerializeCustomComponent(StringBuilder builder, SceneCustomComponent component)
+        {
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "LocalId", component.LocalId);
+            AppendString(builder, ref first, "Name", component.Name ?? string.Empty);
+            AppendBool(builder, ref first, "Enabled", component.Enabled);
+            AppendName(builder, ref first, "Properties");
+            builder.Append('[');
+            if (component.Properties != null)
+            {
+                bool firstProperty = true;
+                for (int i = 0; i < component.Properties.Count; i++)
+                {
+                    SceneCustomComponentProperty property = component.Properties[i];
+                    if (property == null)
+                    {
+                        continue;
+                    }
+
+                    if (!firstProperty)
+                    {
+                        builder.Append(',');
+                    }
+
+                    firstProperty = false;
+                    builder.Append('{');
+                    bool propertyFirst = true;
+                    AppendString(builder, ref propertyFirst, "Name", property.Name ?? string.Empty);
+                    AppendString(builder, ref propertyFirst, "Value", property.Value ?? string.Empty);
+                    builder.Append('}');
+                }
+            }
+
+            builder.Append("]}");
+        }
+
+        private static SceneCustomComponent DeserializeCustomComponent(string json, HashSet<int> usedLocalIds)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            string name = SceneCustomComponent.NormalizeName(GetString(values, "Name", string.Empty));
+            if (name.Length == 0)
+            {
+                return null;
+            }
+
+            int localId = GetInt(values, "LocalId", 0);
+            if (localId <= 0 || !usedLocalIds.Add(localId))
+            {
+                localId = 1;
+                while (usedLocalIds.Contains(localId))
+                {
+                    localId++;
+                }
+
+                usedLocalIds.Add(localId);
+            }
+
+            SceneCustomComponent component = new SceneCustomComponent
+            {
+                LocalId = localId,
+                Name = name,
+                Enabled = GetBool(values, "Enabled", true)
+            };
+
+            if (values.TryGetValue("Properties", out string propertiesRaw) &&
+                !string.IsNullOrWhiteSpace(propertiesRaw))
+            {
+                List<string> propertyJson = SplitObjectArray(propertiesRaw);
+                for (int i = 0; i < propertyJson.Count; i++)
+                {
+                    Dictionary<string, string> propertyValues = JsonNativeAot.ParseJsonToDictionary(propertyJson[i]);
+                    string propertyName = SceneCustomComponent.NormalizePropertyName(
+                        GetString(propertyValues, "Name", string.Empty));
+                    if (propertyName.Length == 0 || component.HasProperty(propertyName))
+                    {
+                        continue;
+                    }
+
+                    component.Properties.Add(new SceneCustomComponentProperty
+                    {
+                        Name = propertyName,
+                        Value = GetString(propertyValues, "Value", string.Empty)
+                    });
+                }
+            }
+
+            return component;
         }
 
         private static void SerializeScriptAttachment(StringBuilder builder, SceneScriptAttachment attachment)
@@ -492,7 +606,8 @@ namespace Alis.App.Engine.Engine2D
                 AudioMaxDistance = EngineMathF.Max(1f, GetFloat(values, "AudioMaxDistance", 600f)),
                 Behaviors = new List<SceneBehavior>(),
                 NodeGraph = null,
-                Scripts = new List<SceneScriptAttachment>()
+                Scripts = new List<SceneScriptAttachment>(),
+                CustomComponents = new List<SceneCustomComponent>()
             };
 
             if (values.TryGetValue("Behaviors", out string behaviorsRaw) && !string.IsNullOrWhiteSpace(behaviorsRaw))
@@ -513,6 +628,21 @@ namespace Alis.App.Engine.Engine2D
                     if (!string.IsNullOrWhiteSpace(attachment.TypeId))
                     {
                         sceneObject.Scripts.Add(attachment);
+                    }
+                }
+            }
+
+            if (values.TryGetValue("CustomComponents", out string customComponentsRaw) &&
+                !string.IsNullOrWhiteSpace(customComponentsRaw))
+            {
+                HashSet<int> usedLocalIds = new HashSet<int>();
+                List<string> customJson = SplitObjectArray(customComponentsRaw);
+                for (int i = 0; i < customJson.Count; i++)
+                {
+                    SceneCustomComponent component = DeserializeCustomComponent(customJson[i], usedLocalIds);
+                    if (component != null && !sceneObject.HasCustomComponent(component.Name))
+                    {
+                        sceneObject.CustomComponents.Add(component);
                     }
                 }
             }

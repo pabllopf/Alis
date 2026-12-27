@@ -1191,6 +1191,157 @@ namespace Alis.App.Engine.Editor
             return true;
         }
 
+        /// <summary>
+        ///     Attaches a user-defined custom component with any name to the selected object.
+        ///     Returns null while playing, when the name is empty or when it duplicates an attached component.
+        /// </summary>
+        public SceneCustomComponent AddCustomComponent(SceneObject owner, string name)
+        {
+            if (IsPlaying || owner == null)
+            {
+                return null;
+            }
+
+            string normalized = SceneCustomComponent.NormalizeName(name);
+            if (normalized.Length == 0)
+            {
+                SetStatus(Loc.T("Component name is required."));
+                return null;
+            }
+
+            if (owner.HasCustomComponent(normalized))
+            {
+                SetStatus(Loc.F("A custom component named '{0}' already exists on this object.", normalized));
+                return null;
+            }
+
+            BeforeChange();
+            SceneCustomComponent component = owner.AddCustomComponent(normalized);
+            if (component == null)
+            {
+                return null;
+            }
+
+            SetStatus(Loc.F("Added custom component {0}", component.Name));
+            return component;
+        }
+
+        /// <summary>
+        ///     Removes a user-defined custom component from an object, preserving undo history.
+        /// </summary>
+        public bool RemoveCustomComponent(SceneObject owner, SceneCustomComponent component)
+        {
+            if (IsPlaying || owner == null || component == null || !owner.HasCustomComponent(component))
+            {
+                return false;
+            }
+
+            string name = component.Name;
+            BeforeChange();
+            owner.RemoveCustomComponent(component);
+            SetStatus(Loc.F("Removed custom component {0}", name));
+            return true;
+        }
+
+        /// <summary>
+        ///     Renames a user-defined custom component while keeping names unique per object.
+        /// </summary>
+        public bool RenameCustomComponent(SceneObject owner, SceneCustomComponent component, string name)
+        {
+            if (IsPlaying || owner == null || component == null || !owner.HasCustomComponent(component))
+            {
+                return false;
+            }
+
+            string normalized = SceneCustomComponent.NormalizeName(name);
+            if (normalized.Length == 0 || string.Equals(component.Name, normalized, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            SceneCustomComponent existing = owner.FindCustomComponent(normalized);
+            if (existing != null && !ReferenceEquals(existing, component))
+            {
+                SetStatus(Loc.F("A custom component named '{0}' already exists on this object.", normalized));
+                return false;
+            }
+
+            BeforeChange();
+            component.Name = normalized;
+            SetStatus(Loc.F("Renamed custom component to {0}", normalized));
+            return true;
+        }
+
+        /// <summary>
+        ///     Adds a named string property to an attached custom component.
+        /// </summary>
+        public bool AddCustomComponentProperty(SceneObject owner, SceneCustomComponent component, string propertyName,
+            string value = "")
+        {
+            if (IsPlaying || owner == null || component == null || !owner.HasCustomComponent(component))
+            {
+                return false;
+            }
+
+            string normalized = SceneCustomComponent.NormalizePropertyName(propertyName);
+            if (normalized.Length == 0 || component.HasProperty(normalized))
+            {
+                return false;
+            }
+
+            BeforeChange();
+            component.SetProperty(normalized, value ?? string.Empty);
+            SetStatus(Loc.F("Added property {0}", normalized));
+            return true;
+        }
+
+        /// <summary>
+        ///     Updates the value of an existing custom component property.
+        /// </summary>
+        public bool SetCustomComponentProperty(SceneObject owner, SceneCustomComponent component, string propertyName,
+            string value)
+        {
+            if (IsPlaying || owner == null || component == null || !owner.HasCustomComponent(component) ||
+                !component.HasProperty(propertyName))
+            {
+                return false;
+            }
+
+            SceneCustomComponentProperty property = component.FindProperty(propertyName);
+            string updated = value ?? string.Empty;
+            if (property == null || string.Equals(property.Value ?? string.Empty, updated, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            BeforeChange();
+            component.SetProperty(property.Name, updated);
+            return true;
+        }
+
+        /// <summary>
+        ///     Removes a property from an attached custom component.
+        /// </summary>
+        public bool RemoveCustomComponentProperty(SceneObject owner, SceneCustomComponent component, string propertyName)
+        {
+            if (IsPlaying || owner == null || component == null || !owner.HasCustomComponent(component))
+            {
+                return false;
+            }
+
+            SceneCustomComponentProperty property = component.FindProperty(propertyName);
+            if (property == null)
+            {
+                return false;
+            }
+
+            string name = property.Name;
+            BeforeChange();
+            component.RemoveProperty(name);
+            SetStatus(Loc.F("Removed property {0}", name));
+            return true;
+        }
+
         private static string ComponentDisplayName(SceneComponentKind kind)
         {
             switch (kind)

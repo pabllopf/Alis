@@ -1093,5 +1093,17 @@
   "objects {0}  ·  active {1}  ·  ECS {2}": "objects {0}  ·  active {1}  ·  ECS {2}",
   "{0} draw calls  ·  {1} objects  ·  {2} culled": "{0} draw calls  ·  {1} objects  ·  {2} culled",
   "Recording starts on the next simulation frame. Press Play in the Edit menu to begin.": "Recording starts on the next simulation frame. Press Play in the Edit menu to begin.",
-  "Press Play to record FPS, frame time, CPU, memory, GC and resource usage.": "Press Play to record FPS, frame time, CPU, memory, GC and resource usage."
+  "Press Play to record FPS, frame time, CPU, memory, GC and resource usage.": "Press Play to record FPS, frame time, CPU, memory, GC and resource usage.",
+  "Custom Components": "Custom Components",
+  "No custom components attached.": "No custom components attached.",
+  "Custom component name": "Custom component name",
+  "Add Custom Component": "Add Custom Component",
+  "Add Property": "Add Property",
+  "Component name is required.": "Component name is required.",
+  "A custom component named '{0}' already exists on this object.": "A custom component named '{0}' already exists on this object.",
+  "Added custom component {0}": "Added custom component {0}",
+  "Removed custom component {0}": "Removed custom component {0}",
+  "Renamed custom component to {0}": "Renamed custom component to {0}",
+  "Added property {0}": "Added property {0}",
+  "Removed property {0}": "Removed property {0}"
 }
