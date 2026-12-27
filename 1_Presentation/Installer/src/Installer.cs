@@ -9,20 +9,20 @@ using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
 using System.Runtime.InteropServices;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace Alis.App.Installer
 {
     /// <summary>
-    ///     Minimal, dependency-free editor installer. It resolves a release from GitHub, downloads the
-    ///     matching platform asset and extracts it into Editor/v&lt;version&gt;.
+    ///     Minimal installer: downloads the deterministic Alis_{rid} release asset from GitHub
+    ///     and installs it atomically into Editor/v&lt;version&gt;.
     /// </summary>
     public static class Installer
     {
-        private const string DefaultReleasesApiUrl = "https://api.github.com/repos/pabllopf/Alis/releases";
+        private const string ReleasesBaseUrl = "https://github.com/pabllopf/Alis/releases";
         private const string LatestVersion = "latest";
+        private const string MissingVersionError = "Missing -versionToInstall <version>.";
 
         internal sealed class Options
         {
@@ -32,20 +32,15 @@ namespace Alis.App.Installer
             public bool Help { get; set; }
         }
 
-        /// <summary>
-        ///     Runs the installer with the supplied command-line arguments.
-        /// </summary>
-        public static int Run(string[] args) => RunAsync(args).GetAwaiter().GetResult();
+        /// <summary>Process entry point.</summary>
+        public static int Main(string[] args) => RunAsync(args).GetAwaiter().GetResult();
 
         internal static async Task<int> RunAsync(string[] args)
         {
             if (!TryParseArgs(args, out Options options, out string parseError))
             {
                 if (!string.IsNullOrEmpty(parseError))
-                {
                     Console.Error.WriteLine(parseError);
-                }
-
                 PrintUsage();
                 return 2;
             }
@@ -62,26 +57,20 @@ namespace Alis.App.Installer
                 string installRoot = string.IsNullOrWhiteSpace(options.InstallDirectory)
                     ? Path.Combine(AppContext.BaseDirectory, "Editor")
                     : Path.GetFullPath(options.InstallDirectory);
-                string normalizedVersion = NormalizeVersion(options.Version);
-                string targetDirectory = Path.Combine(installRoot, normalizedVersion);
+                string version = NormalizeVersion(options.Version);
+                string targetDirectory = Path.Combine(installRoot, version);
                 string package = options.Source;
-
                 if (string.IsNullOrWhiteSpace(package))
                 {
-                    using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10));
-                    Console.WriteLine($"Downloading {normalizedVersion}...");
-                    package = await DownloadReleaseAsync(options.Version, timeout.Token);
-                    downloadedFile = package;
+                    Console.WriteLine($"Downloading {version}...");
+                    package = downloadedFile = await DownloadPackageAsync(options.Version);
                 }
 
                 if (!File.Exists(package) && !Directory.Exists(package))
-                {
                     throw new FileNotFoundException("Package not found: " + package);
-                }
-
-                Console.WriteLine($"Installing {normalizedVersion} into {targetDirectory}");
+                Console.WriteLine($"Installing {version} into {targetDirectory}");
                 InstallPackage(package, targetDirectory);
-                Console.WriteLine($"Installed {normalizedVersion}.");
+                Console.WriteLine($"Installed {version}.");
                 return 0;
             }
             catch (Exception exception)
@@ -91,27 +80,7 @@ namespace Alis.App.Installer
             }
             finally
             {
-                deleteTemporaryFile(downloadedFile);
-            }
-        }
-
-        private static void deleteTemporaryFile(string path)
-        {
-            if (string.IsNullOrEmpty(path))
-            {
-                return;
-            }
-
-            try
-            {
-                if (File.Exists(path))
-                {
-                    File.Delete(path);
-                }
-            }
-            catch
-            {
-                // Best-effort cleanup of the temporary download.
+                DeleteTempFile(downloadedFile);
             }
         }
 
@@ -119,104 +88,64 @@ namespace Alis.App.Installer
         {
             options = new Options();
             error = null;
-            if (args == null)
-            {
-                error = "Missing -versionToInstall <version>.";
-                return false;
-            }
-
-            for (int i = 0; i < args.Length; i++)
+            for (int i = 0; args != null && i < args.Length; i++)
             {
                 string argument = args[i] ?? string.Empty;
-                string key = argument.ToLowerInvariant();
-                if (key == "-h" || key == "--help" || key == "/?")
+                switch (argument.ToLowerInvariant())
                 {
-                    options.Help = true;
-                    continue;
+                    case "-h":
+                    case "--help":
+                    case "/?":
+                        options.Help = true;
+                        break;
+                    case "-versiontoinstall":
+                    case "--version":
+                        if (!TryReadValue(args, ref i, out string version))
+                            return Fail("Missing value for " + argument + ".", out error);
+                        options.Version = version;
+                        break;
+                    case "-installdir":
+                    case "--install-dir":
+                        if (!TryReadValue(args, ref i, out string directory))
+                            return Fail("Missing value for " + argument + ".", out error);
+                        options.InstallDirectory = directory;
+                        break;
+                    case "-from":
+                    case "--from":
+                        if (!TryReadValue(args, ref i, out string source))
+                            return Fail("Missing value for " + argument + ".", out error);
+                        options.Source = source;
+                        break;
+                    default:
+                        return Fail("Unknown argument: " + argument, out error);
                 }
-
-                if (key == "-versiontoinstall" || key == "--version" || key == "-version")
-                {
-                    if (!TryReadValue(args, ref i, argument, out string version, out error))
-                    {
-                        return false;
-                    }
-
-                    options.Version = version;
-                    continue;
-                }
-
-                if (key == "-installdir" || key == "--install-dir")
-                {
-                    if (!TryReadValue(args, ref i, argument, out string directory, out error))
-                    {
-                        return false;
-                    }
-
-                    options.InstallDirectory = directory;
-                    continue;
-                }
-
-                if (key == "-from" || key == "--from")
-                {
-                    if (!TryReadValue(args, ref i, argument, out string source, out error))
-                    {
-                        return false;
-                    }
-
-                    options.Source = source;
-                    continue;
-                }
-
-                if (argument.StartsWith("-", StringComparison.Ordinal) || options.Version != null)
-                {
-                    error = "Unknown or duplicated argument: " + argument;
-                    return false;
-                }
-
-                options.Version = argument;
             }
 
-            if (options.Help)
-            {
-                return true;
-            }
-
-            if (string.IsNullOrWhiteSpace(options.Version))
-            {
-                error = "Missing -versionToInstall <version>.";
-                return false;
-            }
-
+            if (!options.Help && string.IsNullOrWhiteSpace(options.Version))
+                return Fail(MissingVersionError, out error);
             return true;
         }
 
-        private static bool TryReadValue(string[] args, ref int index, string option, out string value, out string error)
+        private static bool TryReadValue(string[] args, ref int index, out string value)
         {
-            value = null;
-            error = null;
-            if (index + 1 >= args.Length || string.IsNullOrWhiteSpace(args[index + 1]))
-            {
-                error = "Missing value for " + option + ".";
+            value = index + 1 < args.Length ? args[index + 1] : null;
+            if (string.IsNullOrWhiteSpace(value))
                 return false;
-            }
-
             index++;
-            value = args[index];
             return true;
+        }
+
+        private static bool Fail(string message, out string error)
+        {
+            error = message;
+            return false;
         }
 
         internal static string NormalizeVersion(string version)
         {
             if (string.IsNullOrWhiteSpace(version))
-            {
                 throw new ArgumentException("Version cannot be empty.", nameof(version));
-            }
-
-            string trimmed = version.Trim();
-            string normalized = trimmed.StartsWith("v", StringComparison.OrdinalIgnoreCase)
-                ? "v" + trimmed.Substring(1)
-                : "v" + trimmed;
+            string normalized = "v" + version.Trim().TrimStart('v', 'V');
             if (normalized.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
                 normalized.Contains("..", StringComparison.Ordinal) ||
                 normalized.Contains('/') ||
@@ -228,172 +157,66 @@ namespace Alis.App.Installer
             return normalized;
         }
 
-        internal static string GetPlatformToken()
+        internal static string GetRuntimeIdentifier() =>
+            GetPlatformToken() + "-" + GetArchitectureToken(RuntimeInformation.OSArchitecture);
+
+        internal static string GetDownloadUrl(string version, string runtimeIdentifier)
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                return "win";
-            }
+            string release = string.Equals(version, LatestVersion, StringComparison.OrdinalIgnoreCase)
+                ? "latest/download"
+                : "download/" + NormalizeVersion(version);
+            string extension = runtimeIdentifier.StartsWith("osx-", StringComparison.OrdinalIgnoreCase)
+                ? ".dmg"
+                : ".zip";
+            return $"{ReleasesBaseUrl}/{release}/Alis_{runtimeIdentifier}{extension}";
+        }
 
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                return "osx";
-            }
-
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                return "linux";
-            }
-
+        private static string GetPlatformToken() =>
+            OperatingSystem.IsWindows() ? "win" :
+            OperatingSystem.IsMacOS() ? "osx" :
+            OperatingSystem.IsLinux() ? "linux" :
             throw new PlatformNotSupportedException("Platform not supported.");
-        }
 
-        internal static string GetArchitectureToken(Architecture architecture)
+        private static string GetArchitectureToken(Architecture architecture) => architecture switch
         {
-            return architecture switch
-            {
-                Architecture.X64 => "x64",
-                Architecture.X86 => "x86",
-                Architecture.Arm64 => "arm64",
-                Architecture.Arm => "arm",
-                _ => architecture.ToString().ToLowerInvariant()
-            };
-        }
+            Architecture.X64 => "x64",
+            Architecture.X86 => "x86",
+            Architecture.Arm64 => "arm64",
+            Architecture.Arm => "arm",
+            _ => architecture.ToString().ToLowerInvariant()
+        };
 
-        internal static async Task<string> DownloadReleaseAsync(string requestedVersion, CancellationToken cancellationToken)
+        private static async Task<string> DownloadPackageAsync(string requestedVersion)
         {
-            string apiUrl = Environment.GetEnvironmentVariable("GITHUB_RELEASES_API_URL");
-            if (string.IsNullOrWhiteSpace(apiUrl))
-            {
-                apiUrl = DefaultReleasesApiUrl;
-            }
-
-            using HttpClient client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Alis-Installer");
-            string json = await client.GetStringAsync(apiUrl, cancellationToken);
-            using JsonDocument document = JsonDocument.Parse(json);
-            if (!TrySelectRelease(document.RootElement, requestedVersion, out JsonElement release))
-            {
-                throw new InvalidOperationException($"Release '{requestedVersion}' was not found.");
-            }
-
-            string downloadUrl = SelectAssetUrl(
-                release,
-                GetPlatformToken(),
-                GetArchitectureToken(RuntimeInformation.OSArchitecture),
-                RuntimeInformation.IsOSPlatform(OSPlatform.OSX));
-            if (string.IsNullOrWhiteSpace(downloadUrl))
-            {
-                throw new InvalidOperationException($"No compatible asset was found for {requestedVersion}.");
-            }
-
-            string fileName = Path.GetFileName(new Uri(downloadUrl).AbsolutePath);
-            if (string.IsNullOrWhiteSpace(fileName))
-            {
-                fileName = "package";
-            }
-
+            string url = GetDownloadUrl(requestedVersion, GetRuntimeIdentifier());
             string destination = Path.Combine(
                 Path.GetTempPath(),
-                "alis-installer-" + Guid.NewGuid().ToString("N") + "-" + fileName);
-            using HttpResponseMessage response = await client.GetAsync(
-                downloadUrl,
-                HttpCompletionOption.ResponseHeadersRead,
-                cancellationToken);
-            response.EnsureSuccessStatusCode();
-            await using FileStream file = File.Create(destination);
-            await using Stream stream = await response.Content.ReadAsStreamAsync(cancellationToken);
-            await stream.CopyToAsync(file, cancellationToken);
-            return destination;
-        }
-
-        internal static bool TrySelectRelease(JsonElement root, string requestedVersion, out JsonElement release)
-        {
-            release = default;
-            if (root.ValueKind != JsonValueKind.Array)
+                $"alis-installer-{Guid.NewGuid():N}{Path.GetExtension(url)}");
+            try
             {
-                return false;
-            }
+                using HttpClient client = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("Alis-Installer");
+                using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+                using HttpResponseMessage response = await client.GetAsync(
+                    url,
+                    HttpCompletionOption.ResponseHeadersRead,
+                    timeout.Token);
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new InvalidOperationException(
+                        $"Download failed ({(int)response.StatusCode}) for {requestedVersion}: {url}");
+                }
 
-            string wanted = requestedVersion.StartsWith("v", StringComparison.OrdinalIgnoreCase)
-                ? requestedVersion
-                : "v" + requestedVersion;
-            bool latest = string.Equals(requestedVersion, LatestVersion, StringComparison.OrdinalIgnoreCase);
-            bool foundFirst = false;
-            foreach (JsonElement candidate in root.EnumerateArray())
+                await using Stream stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+                await using FileStream file = File.Create(destination);
+                await stream.CopyToAsync(file, timeout.Token);
+                return destination;
+            }
+            catch
             {
-                if (candidate.ValueKind != JsonValueKind.Object)
-                {
-                    continue;
-                }
-
-                if (latest && !foundFirst)
-                {
-                    release = candidate;
-                    foundFirst = true;
-                    continue;
-                }
-
-                if (candidate.TryGetProperty("tag_name", out JsonElement tag) &&
-                    tag.ValueKind == JsonValueKind.String)
-                {
-                    string tagName = tag.GetString();
-                    if (string.Equals(tagName, requestedVersion, StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(tagName, wanted, StringComparison.OrdinalIgnoreCase))
-                    {
-                        release = candidate;
-                        return true;
-                    }
-                }
+                DeleteTempFile(destination);
+                throw;
             }
-
-            return foundFirst;
-        }
-
-        internal static string SelectAssetUrl(JsonElement release, string platform, string architecture, bool preferDmg)
-        {
-            if (release.ValueKind != JsonValueKind.Object ||
-                !release.TryGetProperty("assets", out JsonElement assets) ||
-                assets.ValueKind != JsonValueKind.Array)
-            {
-                return null;
-            }
-
-            string token = platform + "-" + architecture;
-            string fallback = null;
-            foreach (JsonElement asset in assets.EnumerateArray())
-            {
-                if (asset.ValueKind != JsonValueKind.Object ||
-                    !asset.TryGetProperty("name", out JsonElement nameElement) ||
-                    nameElement.ValueKind != JsonValueKind.String ||
-                    !asset.TryGetProperty("browser_download_url", out JsonElement urlElement) ||
-                    urlElement.ValueKind != JsonValueKind.String)
-                {
-                    continue;
-                }
-
-                string name = nameElement.GetString() ?? string.Empty;
-                string url = urlElement.GetString();
-                if (string.IsNullOrWhiteSpace(url) ||
-                    name.IndexOf(token, StringComparison.OrdinalIgnoreCase) < 0)
-                {
-                    continue;
-                }
-
-                bool isDmg = name.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase);
-                bool isZip = name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase);
-                if ((preferDmg && isDmg) || (!preferDmg && isZip))
-                {
-                    return url;
-                }
-
-                if (fallback == null && (isDmg || isZip))
-                {
-                    fallback = url;
-                }
-            }
-
-            return fallback;
         }
 
         internal static void InstallPackage(string packagePath, string targetDirectory)
@@ -401,37 +224,23 @@ namespace Alis.App.Installer
             string fullTarget = Path.GetFullPath(targetDirectory);
             string parent = Path.GetDirectoryName(fullTarget);
             if (string.IsNullOrEmpty(parent))
-            {
                 throw new InvalidOperationException("Invalid target directory: " + targetDirectory);
-            }
-
             Directory.CreateDirectory(parent);
             string staging = Path.Combine(parent, ".staging-" + Guid.NewGuid().ToString("N"));
             try
             {
                 Directory.CreateDirectory(staging);
                 if (Directory.Exists(packagePath))
-                {
                     CopyDirectory(packagePath, staging);
-                }
                 else if (packagePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
-                {
                     ZipFile.ExtractToDirectory(packagePath, staging, true);
-                }
                 else if (packagePath.EndsWith(".dmg", StringComparison.OrdinalIgnoreCase))
-                {
                     ExtractDmg(packagePath, staging);
-                }
                 else
-                {
-                    throw new NotSupportedException("Unsupported package (expected .zip, .dmg or directory): " + packagePath);
-                }
-
+                    throw new NotSupportedException(
+                        "Unsupported package (expected .zip, .dmg or directory): " + packagePath);
                 if (Directory.Exists(fullTarget))
-                {
                     Directory.Delete(fullTarget, true);
-                }
-
                 Directory.Move(staging, fullTarget);
             }
             catch
@@ -444,15 +253,19 @@ namespace Alis.App.Installer
         private static void ExtractDmg(string packagePath, string destinationDirectory)
         {
             if (!OperatingSystem.IsMacOS())
-            {
                 throw new PlatformNotSupportedException("DMG packages can only be installed on macOS.");
-            }
-
             string mountPoint = Path.Combine(Path.GetTempPath(), "alis-installer-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(mountPoint);
             try
             {
-                RunProcess("hdiutil", "attach", Path.GetFullPath(packagePath), "-nobrowse", "-readonly", "-mountpoint", mountPoint);
+                RunProcess(
+                    "hdiutil",
+                    "attach",
+                    Path.GetFullPath(packagePath),
+                    "-nobrowse",
+                    "-readonly",
+                    "-mountpoint",
+                    mountPoint);
                 CopyDirectory(mountPoint, destinationDirectory);
             }
             finally
@@ -463,7 +276,7 @@ namespace Alis.App.Installer
                 }
                 catch
                 {
-                    // Best-effort detach; the mount point cleanup below still runs.
+                    // Best-effort detach; mount-point cleanup still runs.
                 }
 
                 TryDeleteDirectory(mountPoint);
@@ -472,48 +285,37 @@ namespace Alis.App.Installer
 
         private static void RunProcess(string fileName, params string[] arguments)
         {
-            ProcessStartInfo startInfo = new ProcessStartInfo
-            {
-                FileName = fileName,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            for (int i = 0; i < arguments.Length; i++)
-            {
-                startInfo.ArgumentList.Add(arguments[i]);
-            }
-
-            using Process process = Process.Start(startInfo);
-            if (process == null)
-            {
-                throw new InvalidOperationException("Could not start " + fileName + ".");
-            }
-
-            Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
-            Task<string> errorTask = process.StandardError.ReadToEndAsync();
+            ProcessStartInfo startInfo = new ProcessStartInfo { FileName = fileName, UseShellExecute = false };
+            foreach (string argument in arguments)
+                startInfo.ArgumentList.Add(argument);
+            using Process process = Process.Start(startInfo)
+                ?? throw new InvalidOperationException("Could not start " + fileName + ".");
             process.WaitForExit();
-            errorTask.GetAwaiter().GetResult();
-            outputTask.GetAwaiter().GetResult();
             if (process.ExitCode != 0)
-            {
-                throw new InvalidOperationException($"{fileName} failed with exit code {process.ExitCode}: {errorTask.Result.Trim()}");
-            }
+                throw new InvalidOperationException($"{fileName} failed with exit code {process.ExitCode}.");
         }
 
         private static void CopyDirectory(string sourceDirectory, string destinationDirectory)
         {
             Directory.CreateDirectory(destinationDirectory);
-            foreach (string directory in Directory.EnumerateDirectories(sourceDirectory, "*", SearchOption.AllDirectories))
-            {
-                Directory.CreateDirectory(Path.Combine(destinationDirectory, Path.GetRelativePath(sourceDirectory, directory)));
-            }
-
             foreach (string file in Directory.EnumerateFiles(sourceDirectory, "*", SearchOption.AllDirectories))
             {
                 string destination = Path.Combine(destinationDirectory, Path.GetRelativePath(sourceDirectory, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(destination));
                 File.Copy(file, destination, true);
+            }
+        }
+
+        private static void DeleteTempFile(string path)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                    File.Delete(path);
+            }
+            catch
+            {
+                // Best-effort cleanup of the temporary download.
             }
         }
 
@@ -522,9 +324,7 @@ namespace Alis.App.Installer
             try
             {
                 if (Directory.Exists(path))
-                {
                     Directory.Delete(path, true);
-                }
             }
             catch
             {
@@ -535,7 +335,8 @@ namespace Alis.App.Installer
         private static void PrintUsage()
         {
             Console.WriteLine("Alis Installer");
-            Console.WriteLine("Usage: Alis.App.Installer -versionToInstall <version> [-installDir <directory>] [-from <zip|dmg|directory>]");
+            Console.WriteLine(
+                "Usage: Alis.App.Installer -versionToInstall <version|latest> [-installDir <directory>] [-from <zip|dmg|directory>]");
         }
     }
 }

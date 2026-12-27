@@ -6,7 +6,6 @@
 using System;
 using System.IO;
 using System.IO.Compression;
-using System.Text.Json;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -43,6 +42,15 @@ namespace Alis.App.Installer.Test
         }
 
         [Fact]
+        public void ParseArgs_RejectsUnknownOrIncompleteOptions()
+        {
+            Assert.False(Installer.TryParseArgs(new[] {"-wat"}, out _, out _));
+            Assert.False(Installer.TryParseArgs(new[] {"-versionToInstall"}, out _, out string error));
+            Assert.Contains("Missing value", error, StringComparison.OrdinalIgnoreCase);
+            Assert.False(Installer.TryParseArgs(new[] {"-versionToInstall", "1.0.0", "extra"}, out _, out _));
+        }
+
+        [Fact]
         public void NormalizeVersion_PrefixesVAndRejectsTraversal()
         {
             Assert.Equal("v1.5.6", Installer.NormalizeVersion("1.5.6"));
@@ -53,33 +61,21 @@ namespace Alis.App.Installer.Test
         }
 
         [Fact]
-        public void SelectReleaseAndAsset_MatchesRequestedTagAndRid()
+        public void GetDownloadUrl_UsesDeterministicReleaseAssets()
         {
-            string json = """
-                          [
-                            {
-                              "tag_name": "v1.4.0",
-                              "assets": [
-                                { "name": "Alis_osx-arm64.dmg", "browser_download_url": "https://example.test/old.dmg" }
-                              ]
-                            },
-                            {
-                              "tag_name": "v1.5.6",
-                              "assets": [
-                                { "name": "Alis_win-x64.zip", "browser_download_url": "https://example.test/win.zip" },
-                                { "name": "Alis_linux-arm64.zip", "browser_download_url": "https://example.test/linux.zip" },
-                                { "name": "Alis_osx-arm64.dmg", "browser_download_url": "https://example.test/osx.dmg" }
-                              ]
-                            }
-                          ]
-                          """;
-            using JsonDocument document = JsonDocument.Parse(json);
-            Assert.True(Installer.TrySelectRelease(document.RootElement, "1.5.6", out JsonElement release));
-            Assert.Equal("https://example.test/win.zip", Installer.SelectAssetUrl(release, "win", "x64", false));
-            Assert.Equal("https://example.test/linux.zip", Installer.SelectAssetUrl(release, "linux", "arm64", false));
-            Assert.Equal("https://example.test/osx.dmg", Installer.SelectAssetUrl(release, "osx", "arm64", true));
-            Assert.Null(Installer.SelectAssetUrl(release, "osx", "x64", true));
-            Assert.False(Installer.TrySelectRelease(document.RootElement, "9.9.9", out _));
+            Assert.Equal(
+                "https://github.com/pabllopf/Alis/releases/download/v1.5.6/Alis_win-x64.zip",
+                Installer.GetDownloadUrl("1.5.6", "win-x64"));
+            Assert.Equal(
+                "https://github.com/pabllopf/Alis/releases/download/v1.5.6/Alis_linux-arm64.zip",
+                Installer.GetDownloadUrl("v1.5.6", "linux-arm64"));
+            Assert.Equal(
+                "https://github.com/pabllopf/Alis/releases/download/v1.5.6/Alis_osx-arm64.dmg",
+                Installer.GetDownloadUrl("1.5.6", "osx-arm64"));
+            Assert.Equal(
+                "https://github.com/pabllopf/Alis/releases/latest/download/Alis_osx-arm64.dmg",
+                Installer.GetDownloadUrl("LATEST", "osx-arm64"));
+            Assert.Throws<ArgumentException>(() => Installer.GetDownloadUrl("../1.5.6", "win-x64"));
         }
 
         [Fact]
@@ -149,16 +145,18 @@ namespace Alis.App.Installer.Test
         }
 
         [Fact]
-        public void Program_MainWithoutArguments_ReturnsUsageError()
+        public void Main_WithoutArguments_ReturnsUsageError()
         {
-            Assert.Equal(2, Program.Main(Array.Empty<string>()));
+            Assert.Equal(2, Installer.Main(Array.Empty<string>()));
         }
 
         private sealed class TempFolder : IDisposable
         {
             public TempFolder()
             {
-                Path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "alis-installer-test-" + Guid.NewGuid().ToString("N"));
+                Path = System.IO.Path.Combine(
+                    System.IO.Path.GetTempPath(),
+                    "alis-installer-test-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(Path);
             }
 

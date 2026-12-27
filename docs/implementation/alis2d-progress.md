@@ -420,3 +420,15 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   support for snapshots, duplication and prefabs; added `SceneCustomComponent` docs and tests.
 - Inspector **Components** now renders a **Custom Components** section with inline add, enabled,
   rename, remove, property editing and property add/remove controls alongside built-ins.
+
+
+## Minimal installer simplification (27/12/2026)
+
+- Replaced GitHub releases API discovery and asset matching with deterministic release asset URLs
+  (`releases/download/v<version>/Alis_<rid>.<ext>` and `releases/latest/download/...`), removing the
+  `System.Text.Json` dependency and all release/asset selection code.
+- Removed the separate `Program.cs` wrapper; `Installer.Main` is now the process entry point. Streamlined
+  parsing, platform token selection, process execution, cleanup and the project file.
+- `InstallerTests` (10) now cover deterministic URL construction, parser errors, version validation,
+  folder/zip installs, unsupported packages and local end-to-end execution. Installer Debug/Release builds
+  and tests verified.
