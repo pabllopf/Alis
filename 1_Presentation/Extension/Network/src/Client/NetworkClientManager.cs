@@ -486,7 +486,7 @@ namespace Alis.Extension.Network.Client
                     break;
                 }
 
-                assembled.Write(buffer, 0, result.Count);
+                await assembled.WriteAsync(buffer, 0, result.Count, cancellationToken);
             }
 
             if (result.MessageType == WebSocketMessageType.Close)
