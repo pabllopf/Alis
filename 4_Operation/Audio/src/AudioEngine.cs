@@ -386,16 +386,7 @@ namespace Alis.Core.Audio
                 }
             }
 
-            int activeForClip = 0;
-            for (int i = 0; i < _voices.Count; i++)
-            {
-                if (!_voices[i].Finished &&
-                    string.Equals(_voices[i].Clip.Id, clip.Id, StringComparison.OrdinalIgnoreCase))
-                {
-                    activeForClip++;
-                }
-            }
-
+            int activeForClip = CountActiveInstances(clip.Id);
             if (activeForClip >= clip.MaxInstances)
             {
                 return 0;
@@ -412,16 +403,7 @@ namespace Alis.Core.Audio
                 return 0;
             }
 
-            IPlayer player;
-            try
-            {
-                player = _playerFactory();
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-
+            IPlayer player = CreatePlayer();
             if (player == null)
             {
                 return 0;
@@ -448,6 +430,33 @@ namespace Alis.Core.Audio
             Task started = loop ? player.PlayLoop(clip.Resource, true) : player.Play(clip.Resource);
             ObserveFinalizer(started, voice);
             return handle;
+        }
+
+        private int CountActiveInstances(string clipId)
+        {
+            int active = 0;
+            for (int i = 0; i < _voices.Count; i++)
+            {
+                if (!_voices[i].Finished &&
+                    string.Equals(_voices[i].Clip.Id, clipId, StringComparison.OrdinalIgnoreCase))
+                {
+                    active++;
+                }
+            }
+
+            return active;
+        }
+
+        private IPlayer CreatePlayer()
+        {
+            try
+            {
+                return _playerFactory();
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         /// <summary>Steals the lowest-priority voice when its priority is lower than the incoming clip.</summary>
