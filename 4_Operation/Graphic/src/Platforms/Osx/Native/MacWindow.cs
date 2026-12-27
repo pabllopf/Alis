@@ -122,61 +122,82 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
 
             int targetWidth = width;
             int targetHeight = height;
-            NsRect visible = default(NsRect);
-            bool hasVisible = false;
-            if (Handle != IntPtr.Zero)
+            bool hasVisible = TryGetVisibleDesktop(out NsRect visible, out int maxWidth, out int maxHeight);
+            if (hasVisible)
             {
-                // Keep the resizable window inside the current screen's visible desktop so
-                // selecting a resolution larger than the display cannot push controls off-screen.
-                IntPtr screen = ObjectiveCInterop.objc_msgSend(Handle, ObjectiveCInterop.Sel("screen"));
-                if (screen == IntPtr.Zero)
-                {
-                    screen = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSScreen"), ObjectiveCInterop.Sel("mainScreen"));
-                }
-
-                if (screen != IntPtr.Zero)
-                {
-                    visible = ObjectiveCInterop.GetScreenVisibleFrame(screen);
-                    if (visible.width >= 320.0 && visible.height >= 240.0)
-                    {
-                        double titleHeight = 0.0;
-                        NsRect oldFrame = ObjectiveCInterop.GetWindowFrame(Handle);
-                        IntPtr contentView = ObjectiveCInterop.objc_msgSend(Handle, ObjectiveCInterop.Sel("contentView"));
-                        if (contentView != IntPtr.Zero)
-                        {
-                            NsRect contentFrame = ObjectiveCInterop.NSViewGetFrame(contentView);
-                            titleHeight = Math.Max(0.0, oldFrame.height - contentFrame.height);
-                        }
-
-                        int maxWidth = Math.Max(320, (int) Math.Floor(visible.width));
-                        int maxHeight = Math.Max(240, (int) Math.Floor(visible.height - titleHeight));
-                        targetWidth = Math.Min(targetWidth, maxWidth);
-                        targetHeight = Math.Min(targetHeight, maxHeight);
-                        hasVisible = true;
-                    }
-                }
+                targetWidth = Math.Min(targetWidth, maxWidth);
+                targetHeight = Math.Min(targetHeight, maxHeight);
             }
 
             Width = targetWidth;
             Height = targetHeight;
-            if (Handle != IntPtr.Zero)
+            if (Handle == IntPtr.Zero)
             {
-                ObjectiveCInterop.objc_msgSend_void_Double_Double(Handle, ObjectiveCInterop.Sel("setContentSize:"), targetWidth, targetHeight);
-                if (hasVisible)
-                {
-                    NsRect frame = ObjectiveCInterop.GetWindowFrame(Handle);
-                    double maxX = visible.x + visible.width - frame.width;
-                    double maxY = visible.y + visible.height - frame.height;
-                    double originX = Math.Max(visible.x, Math.Min(frame.x, Math.Max(visible.x, maxX)));
-                    double originY = Math.Max(visible.y, Math.Min(frame.y, Math.Max(visible.y, maxY)));
-                    if (Math.Abs(originX - frame.x) > 0.5 || Math.Abs(originY - frame.y) > 0.5)
-                    {
-                        ObjectiveCInterop.objc_msgSend_void_Double_Double(Handle, ObjectiveCInterop.Sel("setFrameOrigin:"), originX, originY);
-                    }
-                }
+                return;
+            }
+
+            ObjectiveCInterop.objc_msgSend_void_Double_Double(Handle, ObjectiveCInterop.Sel("setContentSize:"), targetWidth, targetHeight);
+            if (hasVisible)
+            {
+                ClampWindowToVisibleFrame(visible);
             }
         }
 
+        private bool TryGetVisibleDesktop(out NsRect visible, out int maxWidth, out int maxHeight)
+        {
+            visible = default(NsRect);
+            maxWidth = 0;
+            maxHeight = 0;
+            if (Handle == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            // Keep the resizable window inside the current screen's visible desktop so
+            // selecting a resolution larger than the display cannot push controls off-screen.
+            IntPtr screen = ObjectiveCInterop.objc_msgSend(Handle, ObjectiveCInterop.Sel("screen"));
+            if (screen == IntPtr.Zero)
+            {
+                screen = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSScreen"), ObjectiveCInterop.Sel("mainScreen"));
+            }
+
+            if (screen == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            visible = ObjectiveCInterop.GetScreenVisibleFrame(screen);
+            if (visible.width < 320.0 || visible.height < 240.0)
+            {
+                return false;
+            }
+
+            double titleHeight = 0.0;
+            NsRect oldFrame = ObjectiveCInterop.GetWindowFrame(Handle);
+            IntPtr contentView = ObjectiveCInterop.objc_msgSend(Handle, ObjectiveCInterop.Sel("contentView"));
+            if (contentView != IntPtr.Zero)
+            {
+                NsRect contentFrame = ObjectiveCInterop.NSViewGetFrame(contentView);
+                titleHeight = Math.Max(0.0, oldFrame.height - contentFrame.height);
+            }
+
+            maxWidth = Math.Max(320, (int) Math.Floor(visible.width));
+            maxHeight = Math.Max(240, (int) Math.Floor(visible.height - titleHeight));
+            return true;
+        }
+
+        private void ClampWindowToVisibleFrame(NsRect visible)
+        {
+            NsRect frame = ObjectiveCInterop.GetWindowFrame(Handle);
+            double maxX = visible.x + visible.width - frame.width;
+            double maxY = visible.y + visible.height - frame.height;
+            double originX = Math.Max(visible.x, Math.Min(frame.x, Math.Max(visible.x, maxX)));
+            double originY = Math.Max(visible.y, Math.Min(frame.y, Math.Max(visible.y, maxY)));
+            if (Math.Abs(originX - frame.x) > 0.5 || Math.Abs(originY - frame.y) > 0.5)
+            {
+                ObjectiveCInterop.objc_msgSend_void_Double_Double(Handle, ObjectiveCInterop.Sel("setFrameOrigin:"), originX, originY);
+            }
+        }
         /// <summary>
         ///     Reads the current content-view size from AppKit so user window resizes are observed
         ///     by the engine. Falls back to the cached dimensions when no view is available.
