@@ -23,11 +23,13 @@ namespace Alis.Extension.Graphic.Direct3D
             return Instance;
         }
 
+#pragma warning disable CA2255 // Graphics backend modules intentionally auto-register when their assembly is loaded.
         [ModuleInitializer]
         internal static void AutoRegister()
         {
             EnsureRegistered();
         }
+#pragma warning restore CA2255
 
         /// <inheritdoc />
         public string Id => BackendId;
