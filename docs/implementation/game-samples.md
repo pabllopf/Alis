@@ -4,6 +4,11 @@ Every game sample under `2_Application/Alis/samples` is now playable, uses its e
 (or newly generated generic assets where an existing sample lacked them), includes a main menu, pause
 overlay and restart/game-over flow, and has a dedicated xUnit test project.
 
+All samples share the same layout: the game project, source files, `Assets` and optional `Docs`
+live under `2_Application/Alis/samples/<sample>/src/`, while the test project and tests live under
+`2_Application/Alis/samples/<sample>/test/`. In `alis.slnx`, each sample is grouped in its own
+solution folder with both projects underneath it.
+
 ## Samples
 
 | Sample | Test project | Mechanics and menus |

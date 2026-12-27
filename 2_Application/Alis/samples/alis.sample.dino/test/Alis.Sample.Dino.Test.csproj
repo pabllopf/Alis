@@ -25,6 +25,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="../Alis.Sample.Dino.csproj"/>
+        <ProjectReference Include="../src/Alis.Sample.Dino.csproj"/>
     </ItemGroup>
 </Project>

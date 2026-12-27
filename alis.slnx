@@ -68,8 +68,27 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
     </Folder>
-    <Folder Name="/2_Application/Alis/samples/">
-        <Project Path="2_Application/Alis/samples/alis.sample.asteroid/Alis.Sample.Asteroid.csproj">
+    <Folder Name="/2_Application/Alis/samples/" />
+    <Folder Name="/2_Application/Alis/samples/Ancient_Wars_Sparta/">
+        <Project Path="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj">
+            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Browser|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Linux|*" Project="Debug" />
+            <BuildType Solution="Osx|*" Project="Debug" />
+            <BuildType Solution="Win|*" Project="Debug" />
+        </Project>
+        <Project Path="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj">
+            <BuildType Solution="Android|*" Project="Debug" />
+            <BuildType Solution="Browser|*" Project="Debug" />
+            <BuildType Solution="Ios|*" Project="Debug" />
+            <BuildType Solution="Linux|*" Project="Debug" />
+            <BuildType Solution="Osx|*" Project="Debug" />
+            <BuildType Solution="Win|*" Project="Debug" />
+        </Project>
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Asteroid/">
+        <Project Path="2_Application/Alis/samples/alis.sample.asteroid/src/Alis.Sample.Asteroid.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -90,7 +109,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.asteroid/test/Alis.Sample.Asteroid.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.dino/Alis.Sample.Dino.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Dino/">
+        <Project Path="2_Application/Alis/samples/alis.sample.dino/src/Alis.Sample.Dino.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -111,7 +132,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.dino/test/Alis.Sample.Dino.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.egg/Alis.Sample.Egg.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Egg/">
+        <Project Path="2_Application/Alis/samples/alis.sample.egg/src/Alis.Sample.Egg.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -132,7 +155,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.egg/test/Alis.Sample.Egg.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.empty/Alis.Sample.Empty.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Empty/">
+        <Project Path="2_Application/Alis/samples/alis.sample.empty/src/Alis.Sample.Empty.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -153,7 +178,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.empty/test/Alis.Sample.Empty.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.flappy.bird/Alis.Sample.Flappy.Bird.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Flappy_Bird/">
+        <Project Path="2_Application/Alis/samples/alis.sample.flappy.bird/src/Alis.Sample.Flappy.Bird.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -174,7 +201,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.flappy.bird/test/Alis.Sample.Flappy.Bird.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.inefable/Alis.Sample.Inefable.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Inefable/">
+        <Project Path="2_Application/Alis/samples/alis.sample.inefable/src/Alis.Sample.Inefable.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -195,7 +224,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.inefable/test/Alis.Sample.Inefable.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.king.platform/Alis.Sample.King.Platform.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/King_Platform/">
+        <Project Path="2_Application/Alis/samples/alis.sample.king.platform/src/Alis.Sample.King.Platform.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -216,7 +247,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.king.platform/test/Alis.Sample.King.Platform.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.pong/Alis.Sample.Pong.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Pong/">
+        <Project Path="2_Application/Alis/samples/alis.sample.pong/src/Alis.Sample.Pong.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -237,7 +270,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.pong/test/Alis.Sample.Pong.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.rogue/Alis.Sample.Rogue.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Rogue/">
+        <Project Path="2_Application/Alis/samples/alis.sample.rogue/src/Alis.Sample.Rogue.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -258,7 +293,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.rogue/test/Alis.Sample.Rogue.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.ruinsoftartarus/Alis.Sample.RuinsOfTartarus.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/RuinsOfTartarus/">
+        <Project Path="2_Application/Alis/samples/alis.sample.ruinsoftartarus/src/Alis.Sample.RuinsOfTartarus.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -279,7 +316,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.ruinsoftartarus/test/Alis.Sample.RuinsOfTartarus.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.snake/Alis.Sample.Snake.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Snake/">
+        <Project Path="2_Application/Alis/samples/alis.sample.snake/src/Alis.Sample.Snake.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -300,7 +339,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.snake/test/Alis.Sample.Snake.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.space.simulator/Alis.Sample.Space.Simulator.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/Space_Simulator/">
+        <Project Path="2_Application/Alis/samples/alis.sample.space.simulator/src/Alis.Sample.Space.Simulator.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -321,7 +362,9 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.space.simulator/test/Alis.Sample.Space.Simulator.Test.csproj" />
-        <Project Path="2_Application/Alis/samples/alis.sample.splitcamera/Alis.Sample.SplitCamera.csproj">
+    </Folder>
+    <Folder Name="/2_Application/Alis/samples/SplitCamera/">
+        <Project Path="2_Application/Alis/samples/alis.sample.splitcamera/src/Alis.Sample.SplitCamera.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
             <Platform Solution="Android|x64" Project="x64" />
             <Platform Solution="Browser|wasm" Project="wasm" />
@@ -342,24 +385,6 @@
             <Platform Solution="Win|x86" Project="x86" />
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.splitcamera/test/Alis.Sample.SplitCamera.Test.csproj" />
-    </Folder>
-    <Folder Name="/2_Application/Alis/samples/Ancient_Wars_Sparta/">
-        <Project Path="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj">
-            <BuildType Solution="Android|*" Project="Debug" />
-            <BuildType Solution="Browser|*" Project="Debug" />
-            <BuildType Solution="Ios|*" Project="Debug" />
-            <BuildType Solution="Linux|*" Project="Debug" />
-            <BuildType Solution="Osx|*" Project="Debug" />
-            <BuildType Solution="Win|*" Project="Debug" />
-        </Project>
-        <Project Path="2_Application/Alis/samples/alis.sample.ancient.wars.sparta/test/Alis.Sample.Ancient.Wars.Sparta.Test.csproj">
-            <BuildType Solution="Android|*" Project="Debug" />
-            <BuildType Solution="Browser|*" Project="Debug" />
-            <BuildType Solution="Ios|*" Project="Debug" />
-            <BuildType Solution="Linux|*" Project="Debug" />
-            <BuildType Solution="Osx|*" Project="Debug" />
-            <BuildType Solution="Win|*" Project="Debug" />
-        </Project>
     </Folder>
 
     <!-- ===================== -->

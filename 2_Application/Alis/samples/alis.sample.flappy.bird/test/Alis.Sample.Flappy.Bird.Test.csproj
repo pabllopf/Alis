@@ -25,6 +25,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="../Alis.Sample.Flappy.Bird.csproj"/>
+        <ProjectReference Include="../src/Alis.Sample.Flappy.Bird.csproj"/>
     </ItemGroup>
 </Project>
