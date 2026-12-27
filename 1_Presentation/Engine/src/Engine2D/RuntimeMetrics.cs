@@ -22,7 +22,27 @@ namespace Alis.App.Engine.Engine2D
         VfxParticles,
         CulledObjects,
         DrawCalls,
-        NodeExecutions
+        NodeExecutions,
+        PrivateMb,
+        AllocatedBytesPerSecondKb,
+        RendererObjects,
+        RendererCulled,
+        RendererVertices,
+        CullingVisible,
+        PhysicsJoints,
+        PhysicsTriggers,
+        PhysicsFixtures,
+        EcsRenderables,
+        AudioClips,
+        AudioLoops,
+        VfxEffects,
+        NodeGraphs,
+        NodeEventFirings,
+        NodeTimersCompleted,
+        ScriptInstances,
+        ScriptsUpdated,
+        ScheduledTasks,
+        DeferredEvents
     }
 
     /// <summary>One frame of runtime performance and resource-usage telemetry.</summary>
@@ -35,6 +55,7 @@ namespace Alis.App.Engine.Engine2D
         public double SimulationMs;
         public double CpuPercent;
         public double AllocatedBytes;
+        public double AllocatedBytesPerSecond;
         public long ManagedBytes;
         public long WorkingSetBytes;
         public long PrivateBytes;
@@ -186,8 +207,217 @@ namespace Alis.App.Engine.Engine2D
                 case RuntimeMetricSeries.CulledObjects: return sample.CullingCulled;
                 case RuntimeMetricSeries.DrawCalls: return sample.DrawCalls;
                 case RuntimeMetricSeries.NodeExecutions: return sample.NodeExecuted;
+                case RuntimeMetricSeries.PrivateMb: return sample.PrivateBytes / (1024.0 * 1024.0);
+                case RuntimeMetricSeries.AllocatedBytesPerSecondKb: return sample.AllocatedBytesPerSecond / 1024.0;
+                case RuntimeMetricSeries.RendererObjects: return sample.RendererObjects;
+                case RuntimeMetricSeries.RendererCulled: return sample.RendererCulled;
+                case RuntimeMetricSeries.RendererVertices: return sample.RendererVertices;
+                case RuntimeMetricSeries.CullingVisible: return sample.CullingVisible;
+                case RuntimeMetricSeries.PhysicsJoints: return sample.PhysicsJoints;
+                case RuntimeMetricSeries.PhysicsTriggers: return sample.PhysicsTriggers;
+                case RuntimeMetricSeries.PhysicsFixtures: return sample.PhysicsFixtures;
+                case RuntimeMetricSeries.EcsRenderables: return sample.EcsRenderables;
+                case RuntimeMetricSeries.AudioClips: return sample.AudioClips;
+                case RuntimeMetricSeries.AudioLoops: return sample.AudioLoops;
+                case RuntimeMetricSeries.VfxEffects: return sample.VfxEffects;
+                case RuntimeMetricSeries.NodeGraphs: return sample.NodeGraphs;
+                case RuntimeMetricSeries.NodeEventFirings: return sample.NodeEventFirings;
+                case RuntimeMetricSeries.NodeTimersCompleted: return sample.NodeTimersCompleted;
+                case RuntimeMetricSeries.ScriptInstances: return sample.ScriptInstances;
+                case RuntimeMetricSeries.ScriptsUpdated: return sample.ScriptsUpdated;
+                case RuntimeMetricSeries.ScheduledTasks: return sample.ScheduledTasks;
+                case RuntimeMetricSeries.DeferredEvents: return sample.DeferredEvents;
                 default: return 0.0;
             }
+        }
+    }
+
+    /// <summary>
+    ///     Aggregated session statistics calculated from <see cref="RuntimeMetricsHistory" /> for the
+    ///     ImPlot dashboard summary cards. Recalculate reuses the caller-owned scratch array.
+    /// </summary>
+    public sealed class RuntimeMetricsSummary
+    {
+        /// <summary>Gets the number of samples in the summarized session.</summary>
+        public int SampleCount { get; private set; }
+
+        /// <summary>Gets the session duration in seconds.</summary>
+        public double DurationSeconds { get; private set; }
+
+        /// <summary>Gets the latest sample used for current values.</summary>
+        public RuntimeMetricSample Latest { get; private set; }
+
+        /// <summary>Gets the mean FPS over the session.</summary>
+        public double AverageFps { get; private set; }
+
+        /// <summary>Gets the lowest recorded FPS.</summary>
+        public double MinFps { get; private set; }
+
+        /// <summary>Gets the highest recorded FPS.</summary>
+        public double MaxFps { get; private set; }
+
+        /// <summary>Gets the 1% low FPS derived from the 99th percentile frame time.</summary>
+        public double OnePercentLowFps { get; private set; }
+
+        /// <summary>Gets the latest frame time in milliseconds.</summary>
+        public double LatestFrameMs { get; private set; }
+
+        /// <summary>Gets the mean frame time in milliseconds.</summary>
+        public double AverageFrameMs { get; private set; }
+
+        /// <summary>Gets the minimum frame time in milliseconds.</summary>
+        public double MinFrameMs { get; private set; }
+
+        /// <summary>Gets the maximum frame time in milliseconds.</summary>
+        public double MaxFrameMs { get; private set; }
+
+        /// <summary>Gets the 95th percentile frame time in milliseconds.</summary>
+        public double P95FrameMs { get; private set; }
+
+        /// <summary>Gets the 99th percentile frame time in milliseconds.</summary>
+        public double P99FrameMs { get; private set; }
+
+        /// <summary>Gets the mean simulation step time in milliseconds.</summary>
+        public double AverageSimulationMs { get; private set; }
+
+        /// <summary>Gets the maximum simulation step time in milliseconds.</summary>
+        public double MaxSimulationMs { get; private set; }
+
+        /// <summary>Gets the latest CPU usage percentage.</summary>
+        public double LatestCpuPercent { get; private set; }
+
+        /// <summary>Gets the mean CPU usage percentage.</summary>
+        public double AverageCpuPercent { get; private set; }
+
+        /// <summary>Gets the peak CPU usage percentage.</summary>
+        public double PeakCpuPercent { get; private set; }
+
+        /// <summary>Gets the latest managed heap size in bytes.</summary>
+        public long LatestManagedBytes { get; private set; }
+
+        /// <summary>Gets the peak managed heap size in bytes.</summary>
+        public long PeakManagedBytes { get; private set; }
+
+        /// <summary>Gets the latest working set in bytes.</summary>
+        public long LatestWorkingSetBytes { get; private set; }
+
+        /// <summary>Gets the peak working set in bytes.</summary>
+        public long PeakWorkingSetBytes { get; private set; }
+
+        /// <summary>Gets the latest private memory size in bytes.</summary>
+        public long LatestPrivateBytes { get; private set; }
+
+        /// <summary>Gets the peak private memory size in bytes.</summary>
+        public long PeakPrivateBytes { get; private set; }
+
+        /// <summary>Gets the total bytes allocated during the session.</summary>
+        public double TotalAllocatedBytes { get; private set; }
+
+        /// <summary>Gets the mean bytes allocated per recorded frame.</summary>
+        public double AverageAllocatedBytesPerFrame { get; private set; }
+
+        /// <summary>Gets the latest allocation rate in bytes per second.</summary>
+        public double LatestAllocatedBytesPerSecond { get; private set; }
+
+        /// <summary>Gets the latest total GC collection count.</summary>
+        public int TotalGcCollections => Latest.Gen0Collections + Latest.Gen1Collections + Latest.Gen2Collections;
+
+        /// <summary>
+        ///     Recomputes session statistics from the history in a single pass plus a percentile sort.
+        /// </summary>
+        public void Recalculate(RuntimeMetricsHistory history, double[] scratch)
+        {
+            SampleCount = 0;
+            DurationSeconds = 0.0;
+            Latest = default;
+            AverageFps = MinFps = MaxFps = OnePercentLowFps = 0.0;
+            LatestFrameMs = AverageFrameMs = MinFrameMs = MaxFrameMs = P95FrameMs = P99FrameMs = 0.0;
+            AverageSimulationMs = MaxSimulationMs = 0.0;
+            LatestCpuPercent = AverageCpuPercent = PeakCpuPercent = 0.0;
+            LatestManagedBytes = PeakManagedBytes = 0L;
+            LatestWorkingSetBytes = PeakWorkingSetBytes = 0L;
+            LatestPrivateBytes = PeakPrivateBytes = 0L;
+            TotalAllocatedBytes = AverageAllocatedBytesPerFrame = LatestAllocatedBytesPerSecond = 0.0;
+
+            if (history == null || history.Count <= 0)
+            {
+                return;
+            }
+
+            int count = history.Count;
+            SampleCount = count;
+            Latest = history.Latest;
+            double[] frameTimes = scratch != null && scratch.Length >= count ? scratch : new double[count];
+            double fpsSum = 0.0;
+            double frameSum = 0.0;
+            double simulationSum = 0.0;
+            double cpuSum = 0.0;
+            double minFps = double.MaxValue;
+            double maxFps = 0.0;
+            double minFrame = double.MaxValue;
+            double maxFrame = 0.0;
+            for (int i = 0; i < count; i++)
+            {
+                RuntimeMetricSample sample = history[i];
+                double frameMs = Math.Max(0.0, sample.FrameMs);
+                double fps = Math.Max(0.0, sample.Fps);
+                frameTimes[i] = frameMs;
+                frameSum += frameMs;
+                fpsSum += fps;
+                if (fps < minFps) minFps = fps;
+                if (fps > maxFps) maxFps = fps;
+                if (frameMs < minFrame) minFrame = frameMs;
+                if (frameMs > maxFrame) maxFrame = frameMs;
+                double simulationMs = Math.Max(0.0, sample.SimulationMs);
+                simulationSum += simulationMs;
+                if (simulationMs > MaxSimulationMs) MaxSimulationMs = simulationMs;
+                double cpu = Math.Clamp(sample.CpuPercent, 0.0, 100.0);
+                cpuSum += cpu;
+                if (cpu > PeakCpuPercent) PeakCpuPercent = cpu;
+                if (sample.ManagedBytes > PeakManagedBytes) PeakManagedBytes = sample.ManagedBytes;
+                if (sample.WorkingSetBytes > PeakWorkingSetBytes) PeakWorkingSetBytes = sample.WorkingSetBytes;
+                if (sample.PrivateBytes > PeakPrivateBytes) PeakPrivateBytes = sample.PrivateBytes;
+                TotalAllocatedBytes += Math.Max(0.0, sample.AllocatedBytes);
+            }
+
+            DurationSeconds = Latest.Time > 0.0
+                ? Latest.Time
+                : count > 1 ? Math.Max(0.0, (count - 1) * AverageSafeFrameSeconds(frameSum, count)) : 0.0;
+            AverageFps = fpsSum / count;
+            MinFps = minFps == double.MaxValue ? 0.0 : minFps;
+            MaxFps = maxFps;
+            AverageFrameMs = frameSum / count;
+            MinFrameMs = minFrame == double.MaxValue ? 0.0 : minFrame;
+            MaxFrameMs = maxFrame;
+            SortSamples(frameTimes, count);
+            P95FrameMs = Percentile(frameTimes, count, 0.95);
+            P99FrameMs = Percentile(frameTimes, count, 0.99);
+            OnePercentLowFps = P99FrameMs > 0.0001 ? 1000.0 / P99FrameMs : 0.0;
+            LatestFrameMs = Math.Max(0.0, Latest.FrameMs);
+            AverageSimulationMs = simulationSum / count;
+            AverageCpuPercent = cpuSum / count;
+            LatestCpuPercent = Math.Clamp(Latest.CpuPercent, 0.0, 100.0);
+            LatestManagedBytes = Math.Max(0L, Latest.ManagedBytes);
+            LatestWorkingSetBytes = Math.Max(0L, Latest.WorkingSetBytes);
+            LatestPrivateBytes = Math.Max(0L, Latest.PrivateBytes);
+            AverageAllocatedBytesPerFrame = TotalAllocatedBytes / count;
+            LatestAllocatedBytesPerSecond = Math.Max(0.0, Latest.AllocatedBytesPerSecond);
+        }
+
+        private static double AverageSafeFrameSeconds(double frameSum, int count) =>
+            count <= 0 ? 0.0 : frameSum / count / 1000.0;
+
+        private static void SortSamples(double[] values, int count) => Array.Sort(values, 0, count);
+
+        private static double Percentile(double[] sorted, int count, double percentile)
+        {
+            if (count <= 0)
+            {
+                return 0.0;
+            }
+
+            int index = (int) Math.Ceiling(count * percentile) - 1;
+            return sorted[Math.Clamp(index, 0, count - 1)];
         }
     }
 
@@ -285,6 +515,11 @@ namespace Alis.App.Engine.Engine2D
                 double wallSeconds = _lastTimestamp > 0 && nowTimestamp > _lastTimestamp
                     ? (nowTimestamp - _lastTimestamp) / (double) Stopwatch.Frequency
                     : 0.0;
+                if (wallSeconds > 0.000001)
+                {
+                    sample.AllocatedBytesPerSecond = sample.AllocatedBytes / wallSeconds;
+                }
+
                 if (hasCpu && wallSeconds > 0.000001)
                 {
                     double cpuSeconds = Math.Max(0.0, (cpuNow - _lastCpuTime).TotalSeconds);
