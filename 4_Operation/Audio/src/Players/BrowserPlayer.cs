@@ -422,7 +422,6 @@ namespace Alis.Core.Audio.Players
             int channels = ReadInt16LittleEndian(wav, fmtPos + 10);
             freq = ReadInt32LittleEndian(wav, fmtPos + 12);
             int bits = ReadInt16LittleEndian(wav, fmtPos + 22);
-            int extraSize = fmtSize > 16 ? ReadInt16LittleEndian(wav, fmtPos + 24) : 0;
             if (audioFormat != 1)
             {
                 return false;
