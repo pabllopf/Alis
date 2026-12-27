@@ -174,7 +174,7 @@ namespace Alis.App.Engine.Windows.Settings
                     GraphicsBackendSettings.SetPreferredBackendId(backend.Id);
                 }
 
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.58f, 0.62f, 0.68f, 1f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextMuted);
                 ImGui.TextWrapped((backend.IsAvailable ? Loc.T("Available: ") : Loc.T("Unavailable: ")) + backend.StatusMessage);
                 ImGui.PopStyleColor();
             }
@@ -195,7 +195,7 @@ namespace Alis.App.Engine.Windows.Settings
             EnsureDiagnosticsPreferences();
             if (EngineBuildInfo.IsDebugBuild)
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.98f, 0.45f, 0.40f, 1f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                 ImGui.TextWrapped(Loc.T("Debug build: do not distribute"));
                 ImGui.PopStyleColor();
             }
@@ -262,7 +262,7 @@ namespace Alis.App.Engine.Windows.Settings
 
             if (!string.IsNullOrEmpty(_preferenceError))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.98f, 0.45f, 0.40f, 1f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                 ImGui.TextWrapped(_preferenceError);
                 ImGui.PopStyleColor();
             }

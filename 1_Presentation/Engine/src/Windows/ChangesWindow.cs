@@ -157,8 +157,8 @@ namespace Alis.App.Engine.Windows
             ImGui.SameLine();
             ImGui.TextColored(
                 _status.Changes.Count == 0
-                    ? new Vector4F(0.42f, 0.82f, 0.54f, 1f)
-                    : new Vector4F(0.95f, 0.75f, 0.28f, 1f),
+                    ? EditorTheme.Success
+                    : EditorTheme.Warning,
                 Loc.F("{0} staged, {1} unstaged", _status.StagedCount, _status.UnstagedCount));
         }
 
@@ -352,16 +352,16 @@ namespace Alis.App.Engine.Windows
                     if (line.StartsWith("+", StringComparison.Ordinal) &&
                         !line.StartsWith("+++", StringComparison.Ordinal))
                     {
-                        ImGui.TextColored(new Vector4F(0.45f, 0.86f, 0.52f, 1f), line);
+                        ImGui.TextColored(EditorTheme.Success, line);
                     }
                     else if (line.StartsWith("-", StringComparison.Ordinal) &&
                              !line.StartsWith("---", StringComparison.Ordinal))
                     {
-                        ImGui.TextColored(new Vector4F(0.95f, 0.45f, 0.42f, 1f), line);
+                        ImGui.TextColored(EditorTheme.Error, line);
                     }
                     else if (line.StartsWith("@@", StringComparison.Ordinal))
                     {
-                        ImGui.TextColored(new Vector4F(0.45f, 0.75f, 0.95f, 1f), line);
+                        ImGui.TextColored(EditorTheme.Info, line);
                     }
                     else if (line.StartsWith("diff --git", StringComparison.Ordinal))
                     {
@@ -386,7 +386,7 @@ namespace Alis.App.Engine.Windows
 
             if (_messageIsError)
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.95f, 0.42f, 0.38f, 1f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                 ImGui.TextWrapped(_message);
                 ImGui.PopStyleColor();
             }
@@ -563,20 +563,20 @@ namespace Alis.App.Engine.Windows
         {
             if (change.State == GitFileState.Conflicted)
             {
-                return new Vector4F(0.95f, 0.36f, 0.36f, 1f);
+                return EditorTheme.Error;
             }
 
             if (change.State == GitFileState.Untracked || change.State == GitFileState.Added)
             {
-                return new Vector4F(0.48f, 0.86f, 0.54f, 1f);
+                return EditorTheme.Success;
             }
 
             if (change.IsStaged)
             {
-                return new Vector4F(0.45f, 0.78f, 0.95f, 1f);
+                return EditorTheme.Info;
             }
 
-            return new Vector4F(0.95f, 0.75f, 0.28f, 1f);
+            return EditorTheme.Warning;
         }
     }
 }

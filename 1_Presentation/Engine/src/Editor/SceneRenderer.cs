@@ -12,14 +12,14 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public static class SceneRenderer
     {
-        private static readonly Vector4F CanvasColor = new Vector4F(0.055f, 0.06f, 0.07f, 1f);
-        private static readonly Vector4F GridColor = new Vector4F(1f, 1f, 1f, 0.075f);
-        private static readonly Vector4F GridMajorColor = new Vector4F(1f, 1f, 1f, 0.14f);
-        private static readonly Vector4F AxisColor = new Vector4F(0.35f, 0.55f, 0.85f, 0.55f);
+        private static readonly Vector4F CanvasColor = EditorTheme.Canvas;
+        private static readonly Vector4F GridColor = EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.07f);
+        private static readonly Vector4F GridMajorColor = EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.13f);
+        private static readonly Vector4F AxisColor = EditorTheme.WithAlpha(EditorTheme.Accent, 0.55f);
         private static readonly Vector4F OutlineColor = new Vector4F(0f, 0f, 0f, 0.55f);
-        private static readonly Vector4F SelectionColor = new Vector4F(0.30f, 0.85f, 1f, 1f);
-        private static readonly Vector4F HandleColor = new Vector4F(0.96f, 0.96f, 0.96f, 1f);
-        private static readonly Vector4F HandleBorderColor = new Vector4F(0.05f, 0.05f, 0.05f, 0.9f);
+        private static readonly Vector4F SelectionColor = EditorTheme.AccentHover;
+        private static readonly Vector4F HandleColor = EditorTheme.TextPrimary;
+        private static readonly Vector4F HandleBorderColor = new Vector4F(0f, 0f, 0f, 0.9f);
 
         /// <summary>
         ///     Gets the number of scene objects drawn during the last scene pass.
@@ -70,7 +70,7 @@ namespace Alis.App.Engine.Editor
             Vector2F rectMin = new Vector2F(MathF.Min(worldMin.X, worldMax.X), MathF.Min(worldMin.Y, worldMax.Y));
             Vector2F rectMax = new Vector2F(MathF.Max(worldMin.X, worldMax.X), MathF.Max(worldMin.Y, worldMax.Y));
             drawList.AddRectFilled(rectMin, rectMax, ImGui.GetColorU32(scene.BackgroundColor));
-            drawList.AddRect(rectMin, rectMax, ImGui.GetColorU32(new Vector4F(0.28f, 0.31f, 0.36f, 1f)), 0f, ImDrawFlags.None, 1f);
+            drawList.AddRect(rectMin, rectMax, ImGui.GetColorU32(EditorTheme.Border), 0f, ImDrawFlags.None, 1f);
         }
 
         /// <summary>
@@ -482,7 +482,7 @@ namespace Alis.App.Engine.Editor
             Vector2F b = view.WorldToScreen(bounds.Max);
             Vector2F min = new Vector2F(MathF.Min(a.X, b.X), MathF.Min(a.Y, b.Y));
             Vector2F max = new Vector2F(MathF.Max(a.X, b.X), MathF.Max(a.Y, b.Y));
-            drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.30f, 0.85f, 1f, 0.75f)), 0f, ImDrawFlags.None, 1.5f);
+            drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.AccentHover, 0.75f)), 0f, ImDrawFlags.None, 1.5f);
         }
 
         /// <summary>

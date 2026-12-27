@@ -593,7 +593,7 @@ namespace Alis.App.Engine.Windows
         private void RenderCommandBar()
         {
             ImGui.Separator();
-            ImGui.TextColored(new Vector4F(0.35f, 0.72f, 0.95f, 1f), ">");
+            ImGui.TextColored(EditorTheme.Info, ">");
             ImGui.SameLine();
             ImGui.SetNextItemWidth(-1f);
             if (_commandBuffer.InputText("##ConsoleCommand", 256, ImGuiInputTextFlags.EnterReturnsTrue))
@@ -693,35 +693,35 @@ namespace Alis.App.Engine.Windows
         {
             if (line.Contains("Trace:"))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.5f, 0.5f, 0.5f, 1.0f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextMuted);
                 return;
             }
 
             if (line.Contains("Info:"))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.0f, 1.0f, 0.0f, 1.0f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Success);
                 return;
             }
 
             if (line.Contains("Log:") || line.Contains("Message:"))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(1.0f, 1.0f, 1.0f, 1.0f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextPrimary);
                 return;
             }
 
             if (line.Contains("Warning:", StringComparison.OrdinalIgnoreCase))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(1.0f, 1.0f, 0.0f, 1.0f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Warning);
                 return;
             }
 
             if (line.Contains("Error:", StringComparison.OrdinalIgnoreCase) || line.Contains("Exception:", StringComparison.OrdinalIgnoreCase))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(1.0f, 0.0f, 0.0f, 1.0f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                 return;
             }
 
-            ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.82f, 0.85f, 0.90f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextSecondary);
         }
 
         private static bool IsErrorLine(string line) =>

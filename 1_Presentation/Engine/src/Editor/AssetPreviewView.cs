@@ -93,10 +93,10 @@ namespace Alis.App.Engine.Editor
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
             Vector2F iconMin = new Vector2F(cursor.X + ((width - 56f) * 0.5f), cursor.Y + 12f);
             Vector2F iconMax = new Vector2F(iconMin.X + 56f, iconMin.Y + 56f);
-            EditorIcons.Draw(drawList, icon, iconMin, iconMax, ImGui.GetColorU32(new Vector4F(0.42f, 0.47f, 0.55f, 0.8f)));
+            EditorIcons.Draw(drawList, icon, iconMin, iconMax, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextMuted, 0.8f)));
             ImGui.Dummy(new Vector2F(2f, 92f));
             EditorUi.DrawTextCentered(drawList, title, new Vector2F(cursor.X, cursor.Y + 62f),
-                new Vector2F(cursor.X + width, cursor.Y + 84f), ImGui.GetColorU32(new Vector4F(0.82f, 0.86f, 0.92f, 1f)));
+                new Vector2F(cursor.X + width, cursor.Y + 84f), ImGui.GetColorU32(EditorTheme.TextSecondary));
             ImGui.TextWrapped(message);
         }
 
@@ -107,7 +107,7 @@ namespace Alis.App.Engine.Editor
                 return;
             }
 
-            ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.95f, 0.48f, 0.42f, 1f));
+            ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
             ImGui.TextWrapped(preview.Error);
             ImGui.PopStyleColor();
         }
@@ -126,11 +126,11 @@ namespace Alis.App.Engine.Editor
             float headerWidth = MathF.Max(40f, ImGui.GetContentRegionAvail().X - 4f);
             string name = Path.GetFileName(preview.RelativePath);
             EditorUi.DrawTextEllipsized(drawList, name, new Vector2F(cursor.X + 30f, cursor.Y + 1f), headerWidth,
-                ImGui.GetColorU32(new Vector4F(0.94f, 0.96f, 1f, 1f)));
+                ImGui.GetColorU32(EditorTheme.TextPrimary));
             string typeLine = preview.Kind == AssetPreviewKind.Audio ? Loc.T("Audio") : preview.Kind == AssetPreviewKind.Video ? Loc.T("Video") : Loc.T("Image");
             EditorUi.DrawTextEllipsized(drawList, typeLine + "  ·  " + preview.RelativePath.Replace('\\', '/'),
                 new Vector2F(cursor.X + 30f, cursor.Y + 15f), headerWidth,
-                ImGui.GetColorU32(new Vector4F(0.56f, 0.61f, 0.68f, 1f)));
+                ImGui.GetColorU32(EditorTheme.TextMuted));
             if (!string.IsNullOrEmpty(preview.Format))
             {
                 string formatLine = preview.Format;
@@ -156,7 +156,7 @@ namespace Alis.App.Engine.Editor
             viewportMin = ImGui.GetItemRectMin();
             viewportMax = ImGui.GetItemRectMax();
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
-            drawList.AddRectFilled(viewportMin, viewportMax, ImGui.GetColorU32(new Vector4F(0.075f, 0.08f, 0.09f, 1f)), 4f);
+            drawList.AddRectFilled(viewportMin, viewportMax, ImGui.GetColorU32(EditorTheme.Canvas), 4f);
             if (_showChecker)
             {
                 DrawCheckerboard(drawList, viewportMin, viewportMax, 10f, true);
@@ -183,7 +183,7 @@ namespace Alis.App.Engine.Editor
                         preview.SpriteFrame = 0;
                     }
 
-                    uint gridColor = ImGui.GetColorU32(new Vector4F(0.95f, 0.97f, 1f, 0.62f));
+                    uint gridColor = ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.62f));
                     for (int c = 1; c < preview.SpriteColumns; c++)
                     {
                         float x = imageMin.X + (drawW * c / preview.SpriteColumns);
@@ -203,10 +203,10 @@ namespace Alis.App.Engine.Editor
                     float cellH = drawH / preview.SpriteRows;
                     Vector2F cellMin = new Vector2F(imageMin.X + (frameCol * cellW), imageMin.Y + (frameRow * cellH));
                     Vector2F cellMax = new Vector2F(cellMin.X + cellW, cellMin.Y + cellH);
-                    drawList.AddRect(cellMin, cellMax, ImGui.GetColorU32(new Vector4F(0.98f, 0.78f, 0.30f, 1f)), 0f, ImDrawFlags.None, 2f);
+                    drawList.AddRect(cellMin, cellMax, ImGui.GetColorU32(EditorTheme.Warning), 0f, ImDrawFlags.None, 2f);
                 }
 
-                drawList.AddRect(imageMin, imageMax, ImGui.GetColorU32(new Vector4F(0.42f, 0.46f, 0.52f, 0.9f)));
+                drawList.AddRect(imageMin, imageMax, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.BorderStrong, 0.9f)));
                 drawList.PopClipRect();
             }
 
@@ -309,8 +309,8 @@ namespace Alis.App.Engine.Editor
             min = ImGui.GetItemRectMin();
             max = ImGui.GetItemRectMax();
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
-            drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.07f, 0.085f, 0.10f, 1f)), 5f);
-            drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.22f, 0.26f, 0.31f, 0.9f)), 5f);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Canvas), 5f);
+            drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.BorderStrong, 0.9f)), 5f);
 
             double duration = preview.DurationSeconds;
             double position = duration > 0.0 ? Math.Clamp(preview.PositionSeconds / duration, 0.0, 1.0) : 0.0;
@@ -334,17 +334,17 @@ namespace Alis.App.Engine.Editor
                 float x = min.X + padding + (i * barStep);
                 float y0 = min.Y + height - 12f;
                 uint barColor = ImGui.GetColorU32(normalized <= position
-                    ? new Vector4F(0.38f, 0.82f, 0.62f, 0.95f)
-                    : new Vector4F(0.32f, 0.37f, 0.43f, 0.85f));
+                    ? EditorTheme.WithAlpha(EditorTheme.Success, 0.95f)
+                    : EditorTheme.WithAlpha(EditorTheme.SurfacePressed, 0.85f));
                 drawList.AddRectFilled(new Vector2F(x, y0 - barHeight), new Vector2F(x + MathF.Max(2f, barStep - 2f), y0), barColor, 1f);
             }
 
             Vector2F playIconMin = new Vector2F((min.X + max.X) * 0.5f - 20f, min.Y + (height * 0.5f) - 26f);
             Vector2F playIconMax = new Vector2F(playIconMin.X + 40f, playIconMin.Y + 40f);
             drawList.AddCircleFilled(new Vector2F((playIconMin.X + playIconMax.X) * 0.5f, (playIconMin.Y + playIconMax.Y) * 0.5f), 23f,
-                ImGui.GetColorU32(new Vector4F(0.06f, 0.07f, 0.08f, 0.78f)));
+                ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Background, 0.78f)));
             EditorIcons.Draw(drawList, preview.IsPlaying ? EditorIconKind.Pause : EditorIconKind.Audio, playIconMin, playIconMax,
-                ImGui.GetColorU32(new Vector4F(0.94f, 0.97f, 1f, 0.95f)));
+                ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.95f)));
 
             RenderTransport(preview, false);
             ImGui.Separator();
@@ -367,7 +367,7 @@ namespace Alis.App.Engine.Editor
             min = ImGui.GetItemRectMin();
             max = ImGui.GetItemRectMax();
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
-            drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.045f, 0.05f, 0.06f, 1f)), 5f);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Background), 5f);
 
             if (preview.VideoTexture != IntPtr.Zero && preview.VideoWidth > 0 && preview.VideoHeight > 0)
             {
@@ -382,13 +382,13 @@ namespace Alis.App.Engine.Editor
                 Vector2F iconMin = new Vector2F((min.X + max.X) * 0.5f - 28f, (min.Y + max.Y) * 0.5f - 34f);
                 Vector2F iconMax = new Vector2F(iconMin.X + 56f, iconMin.Y + 56f);
                 EditorIcons.Draw(drawList, EditorIconKind.Video, iconMin, iconMax,
-                    ImGui.GetColorU32(new Vector4F(0.62f, 0.66f, 0.72f, 0.85f)));
+                    ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextMuted, 0.85f)));
                 EditorUi.DrawTextCentered(drawList, string.IsNullOrEmpty(preview.Error) ? Loc.T("Loading video...") : Loc.T("Preview unavailable"),
                     new Vector2F(min.X + 8f, max.Y - 34f), new Vector2F(max.X - 8f, max.Y - 10f),
-                    ImGui.GetColorU32(new Vector4F(0.62f, 0.66f, 0.72f, 0.9f)));
+                    ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextMuted, 0.9f)));
             }
 
-            drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.26f, 0.30f, 0.35f, 0.9f)), 5f);
+            drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.BorderStrong, 0.9f)), 5f);
             if (toggle)
             {
                 preview.TogglePlayPause();
@@ -551,8 +551,8 @@ namespace Alis.App.Engine.Editor
 
         private static void DrawCheckerboard(ImDrawListPtr drawList, Vector2F min, Vector2F max, float cellSize, bool dark = false)
         {
-            uint colorA = ImGui.GetColorU32(dark ? new Vector4F(0.10f, 0.11f, 0.12f, 1f) : new Vector4F(0.16f, 0.17f, 0.19f, 1f));
-            uint colorB = ImGui.GetColorU32(dark ? new Vector4F(0.14f, 0.15f, 0.17f, 1f) : new Vector4F(0.23f, 0.25f, 0.28f, 1f));
+            uint colorA = ImGui.GetColorU32(dark ? EditorTheme.Background : EditorTheme.PanelAlt);
+            uint colorB = ImGui.GetColorU32(dark ? EditorTheme.Panel : EditorTheme.SurfaceHover);
             float width = max.X - min.X;
             float height = max.Y - min.Y;
             int cols = Math.Max(1, (int) MathF.Ceiling(width / cellSize));

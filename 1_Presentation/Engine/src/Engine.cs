@@ -73,11 +73,6 @@ namespace Alis.App.Engine
         internal readonly Vector2F[] _lastClickPos = new Vector2F[5];
 
         /// <summary>
-        /// The hub jet brains mono bold ttf
-        /// </summary>
-        private const string HubJetBrainsMonoBoldTtf = "Engine_JetBrainsMono-Bold.ttf";
-
-        /// <summary>
         ///     The last click time
         /// </summary>
         internal readonly double[] _lastClickTime = new double[5];
@@ -1143,10 +1138,10 @@ namespace Alis.App.Engine
         {
             ImFontAtlasPtr fonts = ImGui.GetIo().Fonts;
 
-            int fontSize = 14;
-            int fontSizeIcon = 13;
+            int fontSize = EditorTheme.FontBodySize;
+            int fontSizeIcon = EditorTheme.FontIconSize;
 
-            MemoryStream fontFileSolid = AssetRegistry.GetResourceMemoryStreamByName(HubJetBrainsMonoBoldTtf);
+            MemoryStream fontFileSolid = AssetRegistry.GetResourceMemoryStreamByName(EditorTheme.FontRegularResource);
             IntPtr fontData = Marshal.AllocHGlobal((int) fontFileSolid.Length);
             byte[] fontDataBytes = new byte[fontFileSolid.Length];
             fontFileSolid.ReadExactly(fontDataBytes, 0, (int) fontFileSolid.Length);
@@ -1158,7 +1153,7 @@ namespace Alis.App.Engine
                 ImFontConfigPtr iconsConfig = ImGui.ImFontConfig();
                 iconsConfig.MergeMode = true;
                 iconsConfig.SnapH = true;
-                iconsConfig.GlyphMinAdvanceX = 18;
+                iconsConfig.GlyphMinAdvanceX = EditorTheme.FontIconAdvance;
 
                 ushort[] iconRanges = new ushort[3];
                 iconRanges[0] = FontAwesome5.IconMin;
@@ -1183,19 +1178,19 @@ namespace Alis.App.Engine
                 return;
             }
 
-            MemoryStream fontFileSolid12 = AssetRegistry.GetResourceMemoryStreamByName(HubJetBrainsMonoBoldTtf);
+            MemoryStream fontFileSolid12 = AssetRegistry.GetResourceMemoryStreamByName(EditorTheme.FontRegularResource);
             IntPtr fontData12 = Marshal.AllocHGlobal((int) fontFileSolid12.Length);
             byte[] fontDataBytes12 = new byte[fontFileSolid12.Length];
             fontFileSolid12.ReadExactly(fontDataBytes12, 0, (int) fontFileSolid12.Length);
             Marshal.Copy(fontDataBytes12, 0, fontData12, (int) fontFileSolid12.Length);
-            _spaceWork.FontLoaded10Solid = fonts.AddFontFromMemoryTtf(fontData12, 12, 12);
+            _spaceWork.FontLoaded10Solid = fonts.AddFontFromMemoryTtf(fontData12, EditorTheme.FontCaptionSize, EditorTheme.FontCaptionSize);
 
             try
             {
                 ImFontConfigPtr iconsConfig = ImGui.ImFontConfig();
                 iconsConfig.MergeMode = true;
                 iconsConfig.SnapH = true;
-                iconsConfig.GlyphMinAdvanceX = 18;
+                iconsConfig.GlyphMinAdvanceX = EditorTheme.FontIconAdvance;
 
                 ushort[] iconRanges = new ushort[3];
                 iconRanges[0] = FontAwesome5.IconMin;
@@ -1211,7 +1206,7 @@ namespace Alis.App.Engine
                 byte[] fontAwesomeDataBytes12 = new byte[fontAwesome12.Length];
                 fontAwesome12.ReadExactly(fontAwesomeDataBytes12, 0, (int) fontAwesome12.Length);
                 Marshal.Copy(fontAwesomeDataBytes12, 0, fontAwesomeData12, (int) fontAwesome12.Length);
-                fonts.AddFontFromMemoryTtf(fontAwesomeData12, 12, 12, iconsConfig, rangePtr);
+                fonts.AddFontFromMemoryTtf(fontAwesomeData12, EditorTheme.FontCaptionSize, EditorTheme.FontCaptionSize, iconsConfig, rangePtr);
             }
             catch (Exception e)
             {
@@ -1219,19 +1214,19 @@ namespace Alis.App.Engine
                 return;
             }
 
-            MemoryStream fontFileSolid40 = AssetRegistry.GetResourceMemoryStreamByName(HubJetBrainsMonoBoldTtf);
+            MemoryStream fontFileSolid40 = AssetRegistry.GetResourceMemoryStreamByName(EditorTheme.FontBoldResource);
             IntPtr fontData40 = Marshal.AllocHGlobal((int) fontFileSolid40.Length);
             byte[] fontDataBytes40 = new byte[fontFileSolid40.Length];
             fontFileSolid40.ReadExactly(fontDataBytes40, 0, (int) fontFileSolid40.Length);
             Marshal.Copy(fontDataBytes40, 0, fontData40, (int) fontFileSolid40.Length);
-            _spaceWork.FontLoaded45Bold = fonts.AddFontFromMemoryTtf(fontData40, 40, 40);
+            _spaceWork.FontLoaded45Bold = fonts.AddFontFromMemoryTtf(fontData40, EditorTheme.FontDisplaySize, EditorTheme.FontDisplaySize);
 
             try
             {
                 ImFontConfigPtr iconsConfig = ImGui.ImFontConfig();
                 iconsConfig.MergeMode = true;
                 iconsConfig.SnapH = true;
-                iconsConfig.GlyphMinAdvanceX = 18;
+                iconsConfig.GlyphMinAdvanceX = EditorTheme.FontIconAdvance;
 
                 ushort[] iconRanges = new ushort[3];
                 iconRanges[0] = FontAwesome5.IconMin;
@@ -1247,7 +1242,7 @@ namespace Alis.App.Engine
                 byte[] fontAwesomeDataBytes40 = new byte[fontAwesome40.Length];
                 fontAwesome40.ReadExactly(fontAwesomeDataBytes40, 0, (int) fontAwesome40.Length);
                 Marshal.Copy(fontAwesomeDataBytes40, 0, fontAwesomeData40, (int) fontAwesome40.Length);
-                fonts.AddFontFromMemoryTtf(fontAwesomeData40, 40, 40, iconsConfig, rangePtr);
+                fonts.AddFontFromMemoryTtf(fontAwesomeData40, EditorTheme.FontDisplaySize, EditorTheme.FontDisplaySize, iconsConfig, rangePtr);
             }
             catch (Exception e)
             {
@@ -1255,18 +1250,18 @@ namespace Alis.App.Engine
                 return;
             }
 
-            MemoryStream fontFileSolid28 = AssetRegistry.GetResourceMemoryStreamByName(HubJetBrainsMonoBoldTtf);
+            MemoryStream fontFileSolid28 = AssetRegistry.GetResourceMemoryStreamByName(EditorTheme.FontBoldResource);
             IntPtr fontData28 = Marshal.AllocHGlobal((int) fontFileSolid28.Length);
             byte[] fontDataBytes28 = new byte[fontFileSolid28.Length];
             fontFileSolid28.ReadExactly(fontDataBytes28, 0, (int) fontFileSolid28.Length);
             Marshal.Copy(fontDataBytes28, 0, fontData28, (int) fontFileSolid28.Length);
-            _spaceWork.FontLoaded30Bold = fonts.AddFontFromMemoryTtf(fontData28, 28, 28);
+            _spaceWork.FontLoaded30Bold = fonts.AddFontFromMemoryTtf(fontData28, EditorTheme.FontHeadingSize, EditorTheme.FontHeadingSize);
             try
             {
                 ImFontConfigPtr iconsConfig = ImGui.ImFontConfig();
                 iconsConfig.MergeMode = true;
                 iconsConfig.SnapH = true;
-                iconsConfig.GlyphMinAdvanceX = 18;
+                iconsConfig.GlyphMinAdvanceX = EditorTheme.FontIconAdvance;
 
                 ushort[] iconRanges = new ushort[3];
                 iconRanges[0] = FontAwesome5.IconMin;
@@ -1282,7 +1277,7 @@ namespace Alis.App.Engine
                 byte[] fontAwesomeDataBytes28 = new byte[fontAwesome28.Length];
                 fontAwesome28.ReadExactly(fontAwesomeDataBytes28, 0, (int) fontAwesome28.Length);
                 Marshal.Copy(fontAwesomeDataBytes28, 0, fontAwesomeData28, (int) fontAwesome28.Length);
-                fonts.AddFontFromMemoryTtf(fontAwesomeData28, 28, 28, iconsConfig, rangePtr);
+                fonts.AddFontFromMemoryTtf(fontAwesomeData28, EditorTheme.FontHeadingSize, EditorTheme.FontHeadingSize, iconsConfig, rangePtr);
             }
             catch (Exception e)
             {
@@ -1290,7 +1285,7 @@ namespace Alis.App.Engine
                 return;
             }
 
-            MemoryStream fontFileSolidLight = AssetRegistry.GetResourceMemoryStreamByName(HubJetBrainsMonoBoldTtf);
+            MemoryStream fontFileSolidLight = AssetRegistry.GetResourceMemoryStreamByName(EditorTheme.FontRegularResource);
             IntPtr fontDataLight = Marshal.AllocHGlobal((int) fontFileSolidLight.Length);
             byte[] fontDataBytesLight = new byte[fontFileSolidLight.Length];
             fontFileSolidLight.ReadExactly(fontDataBytesLight, 0, (int) fontFileSolidLight.Length);
@@ -1302,7 +1297,7 @@ namespace Alis.App.Engine
                 ImFontConfigPtr iconsConfig = ImGui.ImFontConfig();
                 iconsConfig.MergeMode = true;
                 iconsConfig.SnapH = true;
-                iconsConfig.GlyphMinAdvanceX = 20;
+                iconsConfig.GlyphMinAdvanceX = 20f;
 
                 ushort[] iconRanges = new ushort[3];
                 iconRanges[0] = FontAwesome5.IconMin;
@@ -1340,171 +1335,7 @@ namespace Alis.App.Engine
         internal void SetStyle()
         {
             ref ImGuiStyle style = ref ImGui.GetStyle();
-
-            style[(int) ImGuiCol.Text] = new Vector4F(1.0f, 1.0f, 1.0f, 1.0f);
-
-            style[(int) ImGuiCol.TextDisabled] = new Vector4F(0.5f, 0.5f, 0.5f, 1.0f);
-
-            style[(int) ImGuiCol.WindowBg] = new Vector4F(0.13f, 0.14f, 0.15f, 1.0f);
-
-            style[(int) ImGuiCol.ChildBg] = new Vector4F(0.13f, 0.14f, 0.15f, 1.0f);
-
-            style[(int) ImGuiCol.PopupBg] = new Vector4F(0.13f, 0.14f, 0.15f, 1.0f);
-
-            style[(int) ImGuiCol.Border] = new Vector4F(0.25f, 0.25f, 0.25f, 1.0f);
-
-            style[(int) ImGuiCol.BorderShadow] = new Vector4F(0.0f, 0.0f, 0.0f, 0.0f);
-
-            style[(int) ImGuiCol.FrameBg] = new Vector4F(0.2f, 0.2f, 0.2f, 1.0f);
-
-            style[(int) ImGuiCol.FrameBgHovered] = new Vector4F(0.3f, 0.3f, 0.3f, 1.0f);
-
-            style[(int) ImGuiCol.FrameBgActive] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.TitleBg] = new Vector4F(0.1f, 0.1f, 0.1f, 1.0f);
-
-            style[(int) ImGuiCol.TitleBgActive] = new Vector4F(0.1f, 0.1f, 0.1f, 1.0f);
-
-            style[(int) ImGuiCol.TitleBgCollapsed] = new Vector4F(0.1f, 0.1f, 0.1f, 1.0f);
-
-            style[(int) ImGuiCol.MenuBarBg] = new Vector4F(0.15f, 0.15f, 0.15f, 1.0f);
-
-            style[(int) ImGuiCol.ScrollbarBg] = new Vector4F(0.1f, 0.1f, 0.1f, 1.0f);
-
-            style[(int) ImGuiCol.ScrollbarGrab] = new Vector4F(0.3f, 0.3f, 0.3f, 1.0f);
-
-            style[(int) ImGuiCol.ScrollbarGrabHovered] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.ScrollbarGrabActive] = new Vector4F(0.5f, 0.5f, 0.5f, 1.0f);
-
-            style[(int) ImGuiCol.CheckMark] = new Vector4F(0.26f, 0.59f, 0.98f, 1.0f);
-
-            style[(int) ImGuiCol.SliderGrab] = new Vector4F(0.26f, 0.59f, 0.98f, 1.0f);
-
-            style[(int) ImGuiCol.SliderGrabActive] = new Vector4F(0.26f, 0.59f, 0.98f, 1.0f);
-
-            style[(int) ImGuiCol.Button] = new Vector4F(0.2f, 0.2f, 0.2f, 1.0f);
-
-            style[(int) ImGuiCol.ButtonHovered] = new Vector4F(0.3f, 0.3f, 0.3f, 1.0f);
-
-            style[(int) ImGuiCol.ButtonActive] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.Header] = new Vector4F(0.2f, 0.2f, 0.2f, 1.0f);
-
-            style[(int) ImGuiCol.HeaderHovered] = new Vector4F(0.3f, 0.3f, 0.3f, 1.0f);
-
-            style[(int) ImGuiCol.HeaderActive] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.Separator] = new Vector4F(0.25f, 0.25f, 0.25f, 1.0f);
-
-            style[(int) ImGuiCol.SeparatorHovered] = new Vector4F(0.3f, 0.3f, 0.3f, 1.0f);
-
-            style[(int) ImGuiCol.SeparatorActive] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.ResizeGrip] = new Vector4F(0.2f, 0.2f, 0.2f, 1.0f);
-
-            style[(int) ImGuiCol.ResizeGripHovered] = new Vector4F(0.3f, 0.3f, 0.3f, 1.0f);
-
-            style[(int) ImGuiCol.ResizeGripActive] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.Tab] = new Vector4F(0.1f, 0.1f, 0.1f, 1.0f);
-
-            style[(int) ImGuiCol.TabHovered] = new Vector4F(0.3f, 0.3f, 0.3f, 1.0f);
-
-            style[(int) ImGuiCol.TabActive] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.TabUnfocused] = new Vector4F(0.1f, 0.1f, 0.1f, 1.0f);
-
-            style[(int) ImGuiCol.TabUnfocusedActive] = new Vector4F(0.4f, 0.4f, 0.4f, 1.0f);
-
-            style[(int) ImGuiCol.PlotLines] = new Vector4F(0.61f, 0.61f, 0.61f, 1.0f);
-
-            style[(int) ImGuiCol.PlotLinesHovered] = new Vector4F(0.7f, 0.7f, 0.7f, 1.0f);
-
-            style[(int) ImGuiCol.PlotHistogram] = new Vector4F(0.61f, 0.61f, 0.61f, 1.0f);
-
-            style[(int) ImGuiCol.PlotHistogramHovered] = new Vector4F(0.7f, 0.7f, 0.7f, 1.0f);
-
-            style[(int) ImGuiCol.TextSelectedBg] = new Vector4F(0.26f, 0.59f, 0.98f, 1.0f);
-
-            style[(int) ImGuiCol.DragDropTarget] = new Vector4F(0.26f, 0.59f, 0.98f, 1.0f);
-
-            style[(int) ImGuiCol.NavHighlight] = new Vector4F(0.26f, 0.59f, 0.98f, 1.0f);
-
-            style[(int) ImGuiCol.NavWindowingHighlight] = new Vector4F(0.26f, 0.59f, 0.98f, 1.0f);
-
-            style[(int) ImGuiCol.NavWindowingDimBg] = new Vector4F(0.2f, 0.2f, 0.2f, 0.6f);
-
-            style[(int) ImGuiCol.ModalWindowDimBg] = new Vector4F(0.2f, 0.2f, 0.2f, 0.6f);
-
-            style.WindowRounding = 0.0f;
-
-            style.ChildRounding = 3.0f;
-
-            style.FrameRounding = 3.0f;
-
-            style.PopupRounding = 1.0f;
-
-            style.ScrollbarRounding = 2.0f;
-
-            style.GrabRounding = 1.0f;
-
-            style.LogSliderDeadzone = 4.0f;
-
-            style.TabRounding = 3.0f;
-
-            style.WindowBorderSize = 1.0f;
-
-            style.ChildBorderSize = 1.0f;
-
-            style.PopupBorderSize = 1.0f;
-
-            style.FrameBorderSize = 0.0f;
-
-            style.TabBorderSize = 0.0f;
-
-            style.WindowPadding = new Vector2F(4, 4);
-
-            style.FramePadding = new Vector2F(7, 7);
-
-            style.ItemSpacing = new Vector2F(6, 6);
-
-            style.ItemInnerSpacing = new Vector2F(6, 6);
-
-            style.CellPadding = new Vector2F(10, 10);
-
-            style.TouchExtraPadding = new Vector2F(0, 0);
-
-            style.IndentSpacing = 21;
-
-            style.ScrollbarSize = 13;
-
-            style.GrabMinSize = 13;
-
-            style.WindowTitleAlign = new Vector2F(0.5f, 0.5f);
-
-            style.WindowMenuButtonPosition = ImGuiDir.None;
-
-            style.ColorButtonPosition = 0;
-
-            style.ButtonTextAlign = new Vector2F(0.5f, 0.5f);
-
-            style.DisplayWindowPadding = new Vector2F(19, 19);
-
-            style.DisplaySafeAreaPadding = new Vector2F(3, 3);
-
-            style.AntiAliasedLines = 1;
-
-            style.AntiAliasedFill = 1;
-
-            style.CurveTessellationTol = 1.25f;
-
-            style.CircleTessellationMaxError = 0.2f;
-
-            style.Alpha = 1.0f;
-
-            style.DisabledAlpha = 0.6f;
-
+            EditorTheme.Apply(ref style);
             _spaceWork.Style = style;
         }
 
@@ -1641,8 +1472,8 @@ namespace Alis.App.Engine
             DrawSidebarItems(EditorToolWindowSidebar.Right);
             DrawSidebarSeparator();
 
-            PushSidebarButtonStyle(new Vector4F(0.72f, 0.76f, 0.82f, 1f));
-            if (ImGui.Button($"{FontAwesome5.Sync}##toolResetLayout", new Vector2F(32f, 32f)))
+            PushSidebarButtonStyle(EditorTheme.TextSecondary);
+            if (ImGui.Button($"{FontAwesome5.Sync}##toolResetLayout", new Vector2F(EditorTheme.ToolButtonSize, EditorTheme.ToolButtonSize)))
             {
                 _spaceWork.ToolWindows.RequestResetLayout();
             }
@@ -1752,8 +1583,8 @@ namespace Alis.App.Engine
                 Vector2F viewportSize = _spaceWork.Viewport.Size;
                 Vector2F min = new Vector2F(viewportPos.X + viewportSize.X - textSize.X - 28f, viewportPos.Y + 32f);
                 Vector2F max = new Vector2F(min.X + textSize.X + 16f, min.Y + textSize.Y + 10f);
-                foreground.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.62f, 0.08f, 0.08f, 0.90f)), 4f);
-                foreground.AddText(new Vector2F(min.X + 8f, min.Y + 5f), ImGui.GetColorU32(new Vector4F(1f, 1f, 1f, 1f)), label);
+                foreground.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Error, 0.90f)), 4f);
+                foreground.AddText(new Vector2F(min.X + 8f, min.Y + 5f), ImGui.GetColorU32(EditorTheme.TextPrimary), label);
             }
             catch (Exception exception)
             {
@@ -1764,7 +1595,7 @@ namespace Alis.App.Engine
         private void DrawSidebarFrame(string name, bool right)
         {
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
 
             Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 85);
             if (SpaceWork.IsMacOs)
@@ -1781,7 +1612,7 @@ namespace Alis.App.Engine
             float x = right ? dockSize.X - 35 : 0f;
             float y = SpaceWork.IsMacOs ? 30f : 56f;
             ImGui.SetWindowPos(new Vector2F(x, y));
-            ImGui.SetWindowSize(new Vector2F(40f, dockSize.Y));
+            ImGui.SetWindowSize(new Vector2F(EditorTheme.ToolStripWidth, dockSize.Y));
             ImGui.SetCursorPosY(6f);
         }
 
@@ -1789,11 +1620,9 @@ namespace Alis.App.Engine
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
             bool visible = manager.IsVisible(id);
-            Vector4F textColor = visible
-                ? new Vector4F(0.88f, 0.91f, 0.95f, 1f)
-                : new Vector4F(0.42f, 0.45f, 0.50f, 1f);
+            Vector4F textColor = visible ? EditorTheme.TextPrimary : EditorTheme.TextMuted;
             PushSidebarButtonStyle(textColor);
-            bool clicked = ImGui.Button($"{icon}##sidebar{id}", new Vector2F(32f, 32f));
+            bool clicked = ImGui.Button($"{icon}##sidebar{id}", new Vector2F(EditorTheme.ToolButtonSize, EditorTheme.ToolButtonSize));
             bool hovered = ImGui.IsItemHovered();
             Vector2F min = ImGui.GetItemRectMin();
             Vector2F max = ImGui.GetItemRectMax();
@@ -1804,7 +1633,7 @@ namespace Alis.App.Engine
                 ImGui.GetWindowDrawList().AddRectFilled(
                     new Vector2F(min.X + 1f, min.Y + 5f),
                     new Vector2F(min.X + 3f, max.Y - 5f),
-                    ImGui.GetColorU32(new Vector4F(0.24f, 0.58f, 0.90f, 1f)),
+                    ImGui.GetColorU32(EditorTheme.Accent),
                     1f);
             }
 
@@ -1852,7 +1681,7 @@ namespace Alis.App.Engine
                 Vector2F min = ImGui.GetItemRectMin();
                 Vector2F max = ImGui.GetItemRectMax();
                 ImGui.GetWindowDrawList().AddRectFilled(min, max,
-                    ImGui.GetColorU32(new Vector4F(0.24f, 0.58f, 0.90f, 0.18f)), 3f);
+                    ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Accent, 0.18f)), 3f);
                 if (delivery)
                 {
                     manager.MoveToolWindow(draggedId, side, manager.GetSidebarItems(side).Count);
@@ -1866,15 +1695,15 @@ namespace Alis.App.Engine
             ImGui.GetWindowDrawList().AddLine(
                 new Vector2F(min.X - 2f, y),
                 new Vector2F(max.X + 2f, y),
-                ImGui.GetColorU32(new Vector4F(0.26f, 0.59f, 0.98f, 1f)),
+                ImGui.GetColorU32(EditorTheme.AccentHover),
                 2.5f);
         }
 
         private static void PushSidebarButtonStyle(Vector4F textColor)
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.098f, 0.102f, 0.114f, 0.0f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4F(0.16f, 0.18f, 0.21f, 1f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4F(0.18f, 0.38f, 0.58f, 1f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.WithAlpha(EditorTheme.Background, 0f));
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.SurfaceHover);
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.Selection);
             ImGui.PushStyleColor(ImGuiCol.Text, textColor);
         }
 

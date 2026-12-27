@@ -179,7 +179,7 @@ namespace Alis.App.Engine.Windows
             if (editor.IsPlaying)
             {
                 ImGui.SameLine();
-                ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), Loc.T("PLAY MODE"));
+                ImGui.TextColored(EditorTheme.Warning, Loc.T("PLAY MODE"));
             }
 
             ImGui.TextDisabled(Loc.T("Add:"));
@@ -786,15 +786,15 @@ namespace Alis.App.Engine.Windows
             Vector2F textSize = ImGui.CalcTextSize(text);
             Vector2F min = new Vector2F(view.Origin.X + 8f, view.Origin.Y + view.Size.Y - textSize.Y - 12f);
             Vector2F max = new Vector2F(min.X + textSize.X + 12f, min.Y + textSize.Y + 6f);
-            drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.02f, 0.025f, 0.03f, 0.78f)), 3f);
-            drawList.AddText(new Vector2F(min.X + 6f, min.Y + 3f), ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 1f)), text);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Background, 0.78f)), 3f);
+            drawList.AddText(new Vector2F(min.X + 6f, min.Y + 3f), ImGui.GetColorU32(EditorTheme.TextPrimary), text);
 
             string status = editor.StatusMessage ?? string.Empty;
             if (!string.IsNullOrEmpty(status))
             {
                 drawList.AddText(
                     new Vector2F(view.Origin.X + 8f, view.Origin.Y + 6f),
-                    ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.75f)),
+                    ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.75f)),
                     status);
             }
         }

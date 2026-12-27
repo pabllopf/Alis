@@ -288,7 +288,7 @@ namespace Alis.App.Engine.Windows
             {
                 if (_feedbackIsError)
                 {
-                    ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.96f, 0.52f, 0.42f, 1f));
+                    ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                     ImGui.TextWrapped(_feedback);
                     ImGui.PopStyleColor();
                 }
@@ -368,17 +368,17 @@ namespace Alis.App.Engine.Windows
                 ImGui.Separator();
             }
 
-            ImNodes.PushStyleVar(ImNodesStyleVar.NodeCornerRounding, 6f);
-            ImNodes.PushStyleVar(ImNodesStyleVar.LinkThickness, 2.5f);
+            ImNodes.PushStyleVar(ImNodesStyleVar.NodeCornerRounding, 4f);
+            ImNodes.PushStyleVar(ImNodesStyleVar.LinkThickness, 2f);
             ImNodes.PushStyleVar(ImNodesStyleVar.PinCircleRadius, 4f);
-            ImNodes.PushColorStyle(ImNodesCol.GridBackground, ImGui.GetColorU32(new Vector4F(0.075f, 0.085f, 0.105f, 1f)));
-            ImNodes.PushColorStyle(ImNodesCol.GridLine, ImGui.GetColorU32(new Vector4F(0.14f, 0.16f, 0.20f, 0.75f)));
-            ImNodes.PushColorStyle(ImNodesCol.GridLinePrimary, ImGui.GetColorU32(new Vector4F(0.20f, 0.24f, 0.31f, 0.85f)));
-            ImNodes.PushColorStyle(ImNodesCol.Link, ImGui.GetColorU32(new Vector4F(0.74f, 0.78f, 0.86f, 1f)));
-            ImNodes.PushColorStyle(ImNodesCol.LinkHovered, ImGui.GetColorU32(new Vector4F(0.98f, 0.76f, 0.32f, 1f)));
-            ImNodes.PushColorStyle(ImNodesCol.LinkSelected, ImGui.GetColorU32(new Vector4F(0.32f, 0.72f, 1f, 1f)));
-            ImNodes.PushColorStyle(ImNodesCol.Pin, ImGui.GetColorU32(new Vector4F(0.76f, 0.80f, 0.88f, 1f)));
-            ImNodes.PushColorStyle(ImNodesCol.PinHovered, ImGui.GetColorU32(new Vector4F(1f, 0.82f, 0.36f, 1f)));
+            ImNodes.PushColorStyle(ImNodesCol.GridBackground, ImGui.GetColorU32(EditorTheme.Canvas));
+            ImNodes.PushColorStyle(ImNodesCol.GridLine, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.08f)));
+            ImNodes.PushColorStyle(ImNodesCol.GridLinePrimary, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.14f)));
+            ImNodes.PushColorStyle(ImNodesCol.Link, ImGui.GetColorU32(EditorTheme.TextSecondary));
+            ImNodes.PushColorStyle(ImNodesCol.LinkHovered, ImGui.GetColorU32(EditorTheme.Warning));
+            ImNodes.PushColorStyle(ImNodesCol.LinkSelected, ImGui.GetColorU32(EditorTheme.AccentHover));
+            ImNodes.PushColorStyle(ImNodesCol.Pin, ImGui.GetColorU32(EditorTheme.TextSecondary));
+            ImNodes.PushColorStyle(ImNodesCol.PinHovered, ImGui.GetColorU32(EditorTheme.Warning));
 
             ImNodes.BeginNodeEditor();
 
@@ -564,7 +564,7 @@ namespace Alis.App.Engine.Windows
 
             if (!string.IsNullOrEmpty(summary))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.80f, 0.84f, 0.90f, enabled ? 1f : 0.55f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.WithAlpha(enabled ? EditorTheme.TextSecondary : EditorTheme.TextDisabled, enabled ? 1f : 0.55f));
                 ImGui.TextUnformatted(summary);
                 ImGui.PopStyleColor();
             }
@@ -1256,25 +1256,25 @@ namespace Alis.App.Engine.Windows
                 case SceneNodeKind.EventTick:
                 case SceneNodeKind.EventInput:
                 case SceneNodeKind.EventTrigger:
-                    background = new Vector4F(0.27f, 0.12f, 0.16f, 1f);
-                    title = new Vector4F(0.58f, 0.19f, 0.25f, 1f);
-                    outline = new Vector4F(0.86f, 0.36f, 0.42f, 1f);
+                    background = EditorTheme.WithAlpha(EditorTheme.Error, 0.18f);
+                    title = EditorTheme.WithAlpha(EditorTheme.Error, 0.35f);
+                    outline = EditorTheme.Error;
                     break;
                 case SceneNodeKind.Action:
-                    background = new Vector4F(0.10f, 0.18f, 0.30f, 1f);
-                    title = new Vector4F(0.14f, 0.36f, 0.61f, 1f);
-                    outline = new Vector4F(0.32f, 0.62f, 0.96f, 1f);
+                    background = EditorTheme.WithAlpha(EditorTheme.Accent, 0.16f);
+                    title = EditorTheme.WithAlpha(EditorTheme.Accent, 0.38f);
+                    outline = EditorTheme.AccentHover;
                     break;
                 case SceneNodeKind.Branch:
                 case SceneNodeKind.Delay:
-                    background = new Vector4F(0.10f, 0.21f, 0.18f, 1f);
-                    title = new Vector4F(0.15f, 0.43f, 0.33f, 1f);
-                    outline = new Vector4F(0.36f, 0.82f, 0.61f, 1f);
+                    background = EditorTheme.WithAlpha(EditorTheme.Success, 0.16f);
+                    title = EditorTheme.WithAlpha(EditorTheme.Success, 0.38f);
+                    outline = EditorTheme.Success;
                     break;
                 default:
-                    background = new Vector4F(0.16f, 0.17f, 0.22f, 1f);
-                    title = new Vector4F(0.28f, 0.31f, 0.40f, 1f);
-                    outline = new Vector4F(0.55f, 0.60f, 0.72f, 1f);
+                    background = EditorTheme.Panel;
+                    title = EditorTheme.PanelAlt;
+                    outline = EditorTheme.BorderStrong;
                     break;
             }
         }

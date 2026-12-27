@@ -65,16 +65,16 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public static class EditorIcons
     {
-        private static readonly Vector4F Neutral = new Vector4F(0.80f, 0.83f, 0.88f, 1f);
-        private static readonly Vector4F Muted = new Vector4F(0.58f, 0.62f, 0.68f, 1f);
-        private static readonly Vector4F Blue = new Vector4F(0.38f, 0.69f, 0.98f, 1f);
-        private static readonly Vector4F Cyan = new Vector4F(0.32f, 0.84f, 0.88f, 1f);
-        private static readonly Vector4F Green = new Vector4F(0.42f, 0.82f, 0.56f, 1f);
-        private static readonly Vector4F Amber = new Vector4F(0.96f, 0.73f, 0.32f, 1f);
-        private static readonly Vector4F Orange = new Vector4F(0.96f, 0.55f, 0.30f, 1f);
-        private static readonly Vector4F Purple = new Vector4F(0.71f, 0.52f, 0.97f, 1f);
-        private static readonly Vector4F Pink = new Vector4F(0.94f, 0.48f, 0.68f, 1f);
-        private static readonly Vector4F Red = new Vector4F(0.93f, 0.38f, 0.39f, 1f);
+        private static readonly Vector4F Neutral = EditorTheme.TextPrimary;
+        private static readonly Vector4F Muted = EditorTheme.TextMuted;
+        private static readonly Vector4F Blue = EditorTheme.Accent;
+        private static readonly Vector4F Cyan = EditorTheme.Cyan;
+        private static readonly Vector4F Green = EditorTheme.Success;
+        private static readonly Vector4F Amber = EditorTheme.Warning;
+        private static readonly Vector4F Orange = EditorTheme.Orange;
+        private static readonly Vector4F Purple = EditorTheme.Purple;
+        private static readonly Vector4F Pink = EditorTheme.Pink;
+        private static readonly Vector4F Red = EditorTheme.Error;
 
         /// <summary>
         ///     Maps a file name or extension to the most useful semantic icon.
@@ -223,7 +223,7 @@ namespace Alis.App.Engine.Editor
             {
                 case EditorIconKind.Folder:
                 case EditorIconKind.FolderOpen:
-                    return Amber;
+                    return EditorTheme.FolderIcon;
                 case EditorIconKind.Image:
                 case EditorIconKind.Photo:
                     return Cyan;
@@ -243,7 +243,7 @@ namespace Alis.App.Engine.Editor
                 case EditorIconKind.Shader:
                     return Blue;
                 case EditorIconKind.Font:
-                    return new Vector4F(0.90f, 0.86f, 0.56f, 1f);
+                    return EditorTheme.Gold;
                 case EditorIconKind.Archive:
                     return Orange;
                 case EditorIconKind.Scene:
@@ -458,16 +458,15 @@ namespace Alis.App.Engine.Editor
             bool held = ImGui.IsItemActive();
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
 
-            if (active || hovered || held)
+            if (active)
             {
-                Vector4F background = active
-                    ? new Vector4F(0.18f, 0.42f, 0.68f, 0.95f)
-                    : new Vector4F(0.21f, 0.23f, 0.27f, held ? 0.98f : 0.9f);
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(background), 5f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Selection), 4f);
+                drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.Accent), 4f, ImDrawFlags.None, 1f);
             }
-            else
+            else if (hovered || held)
             {
-                drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.30f, 0.32f, 0.36f, 0.55f)), 5f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.SurfaceHover), 4f);
+                drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.BorderStrong), 4f, ImDrawFlags.None, 1f);
             }
 
             float inset = MathF.Max(4f, size * 0.19f);
@@ -475,15 +474,15 @@ namespace Alis.App.Engine.Editor
             Vector2F iconMax = new Vector2F(max.X - inset, max.Y - inset);
             if (active)
             {
-                Draw(drawList, kind, iconMin, iconMax, ImGui.GetColorU32(new Vector4F(0.96f, 0.98f, 1f, 1f)));
+                Draw(drawList, kind, iconMin, iconMax, ImGui.GetColorU32(EditorTheme.TextPrimary));
             }
             else if (enabled)
             {
-                Draw(drawList, kind, iconMin, iconMax);
+                Draw(drawList, kind, iconMin, iconMax, ImGui.GetColorU32(hovered || held ? EditorTheme.TextPrimary : ColorFor(kind)));
             }
             else
             {
-                Draw(drawList, kind, iconMin, iconMax, ImGui.GetColorU32(new Vector4F(0.45f, 0.48f, 0.53f, 0.8f)));
+                Draw(drawList, kind, iconMin, iconMax, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextDisabled, 0.8f)));
             }
 
             if (hovered && !string.IsNullOrEmpty(tooltip))

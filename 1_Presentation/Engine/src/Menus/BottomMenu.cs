@@ -40,19 +40,19 @@ using Alis.Core.Aspect.Data.Localization;
 namespace Alis.App.Engine.Menus
 {
     /// <summary>
-    ///     Rider-style bottom tool window strip and editor status bar.
+    ///     Compact bottom tool window strip and editor status bar.
     /// </summary>
     public class BottomMenu : IMenu
     {
         /// <summary>
         ///     The bottom menu height
         /// </summary>
-        internal readonly float bottomMenuHeight = 26.0f;
+        internal readonly float bottomMenuHeight = EditorTheme.StatusBarHeight;
 
-        private static readonly Vector4F BarBackground = new Vector4F(0.098f, 0.102f, 0.114f, 1f);
-        private static readonly Vector4F BarBorder = new Vector4F(0.20f, 0.22f, 0.25f, 1f);
-        private static readonly Vector4F TextBright = new Vector4F(0.86f, 0.89f, 0.93f, 1f);
-        private static readonly Vector4F TextDim = new Vector4F(0.52f, 0.56f, 0.62f, 1f);
+        private static readonly Vector4F BarBackground = EditorTheme.Background;
+        private static readonly Vector4F BarBorder = EditorTheme.Border;
+        private static readonly Vector4F TextBright = EditorTheme.TextPrimary;
+        private static readonly Vector4F TextDim = EditorTheme.TextMuted;
 
         private string _cachedGitPath = string.Empty;
         private string _cachedGitBranch = "No Git";
@@ -109,7 +109,7 @@ namespace Alis.App.Engine.Menus
 
         /// <summary>
         ///     Draws the status bar as a foreground overlay inside the main engine frame.
-        ///     This avoids dock clipping and keeps the strip above everyone else like a Rider status bar.
+        ///     This avoids dock clipping and keeps the strip above the docked windows.
         /// </summary>
         public void RenderInline()
         {
@@ -161,7 +161,7 @@ namespace Alis.App.Engine.Menus
             Vector2F branchMin = new Vector2F(branchPos.X - 3f, branchPos.Y - 2f);
             Vector2F branchMax = new Vector2F(branchPos.X + branchSize.X + 3f, branchPos.Y + branchSize.Y + 2f);
             bool branchHovered = ImGui.IsMouseHoveringRect(branchMin, branchMax);
-            drawList.AddText(branchPos, ImGui.GetColorU32(branchHovered ? new Vector4F(0.82f, 0.90f, 1f, 1f) : new Vector4F(0.62f, 0.78f, 0.95f, 1f)), branchText);
+            drawList.AddText(branchPos, ImGui.GetColorU32(branchHovered ? EditorTheme.AccentHover : EditorTheme.Info), branchText);
             if (branchHovered)
             {
                 DrawOverlayTooltip(drawList, branchMin, branchMax, Loc.T("Open Git history and branches"), y);
@@ -184,11 +184,11 @@ namespace Alis.App.Engine.Menus
             DrawOverlaySeparatorRight(drawList, ref rightCursor, y);
 
             DrawOverlayStatusButton(drawList, ref rightCursor, y, x, width, $"{FontAwesome5.Terminal} {metrics.Total}",
-                new Vector4F(0.72f, 0.78f, 0.86f, 1f), Loc.T("Open console (all output)"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.All);
+                EditorTheme.TextSecondary, Loc.T("Open console (all output)"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.All);
             DrawOverlayStatusButton(drawList, ref rightCursor, y, x, width, $"{FontAwesome5.ExclamationTriangle} {metrics.Warnings}",
-                new Vector4F(0.95f, 0.75f, 0.28f, 1f), Loc.T("Open console filtered to warnings"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Warnings);
+                EditorTheme.Warning, Loc.T("Open console filtered to warnings"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Warnings);
             DrawOverlayStatusButton(drawList, ref rightCursor, y, x, width, $"{FontAwesome5.TimesCircle} {metrics.Errors}",
-                new Vector4F(0.95f, 0.38f, 0.38f, 1f), Loc.T("Open console filtered to errors"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Errors);
+                EditorTheme.Error, Loc.T("Open console filtered to errors"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Errors);
         }
 
 
@@ -224,12 +224,12 @@ namespace Alis.App.Engine.Menus
             Vector2F max = new Vector2F(cursor + 28f, y + 23f);
             bool hovered = ImGui.IsMouseHoveringRect(min, max);
             Vector4F background = hovered
-                ? new Vector4F(0.18f, 0.28f, 0.38f, 1f)
-                : visible ? new Vector4F(0.16f, 0.22f, 0.29f, 1f) : new Vector4F(0.11f, 0.12f, 0.14f, 1f);
+                ? EditorTheme.SurfaceHover
+                : visible ? EditorTheme.Surface : EditorTheme.Background;
             drawList.AddRectFilled(min, max, ImGui.GetColorU32(background), 3f);
             Vector2F iconSize = MeasureOverlayText(icon);
             Vector2F iconPos = new Vector2F(min.X + (28f - iconSize.X) * 0.5f, min.Y + (20f - iconSize.Y) * 0.5f);
-            drawList.AddText(iconPos, ImGui.GetColorU32(visible ? TextBright : new Vector4F(0.45f, 0.48f, 0.53f, 1f)), icon);
+            drawList.AddText(iconPos, ImGui.GetColorU32(visible ? TextBright : EditorTheme.TextDisabled), icon);
 
             if (hovered)
             {
@@ -258,7 +258,7 @@ namespace Alis.App.Engine.Menus
             Vector2F min = new Vector2F(rightCursor - width, y + 3f);
             Vector2F max = new Vector2F(rightCursor, y + 23f);
             bool hovered = ImGui.IsMouseHoveringRect(min, max);
-            drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(color.X, color.Y, color.Z, hovered ? 0.30f : 0.12f)), 3f);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(color, hovered ? 0.30f : 0.12f)), 3f);
             drawList.AddText(new Vector2F(min.X + 6f, min.Y + (20f - size.Y) * 0.5f), ImGui.GetColorU32(color), text);
 
             if (hovered)
@@ -287,17 +287,17 @@ namespace Alis.App.Engine.Menus
             if (!editor.IsPlaying)
             {
                 mode = Loc.T("EDIT");
-                color = new Vector4F(0.62f, 0.68f, 0.76f, 1f);
+                color = EditorTheme.TextSecondary;
             }
             else if (editor.IsPaused)
             {
                 mode = Loc.T("PAUSED");
-                color = new Vector4F(0.98f, 0.72f, 0.28f, 1f);
+                color = EditorTheme.Warning;
             }
             else
             {
                 mode = Loc.T("PLAYING");
-                color = new Vector4F(0.34f, 0.86f, 0.52f, 1f);
+                color = EditorTheme.Success;
             }
 
             string text = $"{FontAwesome5.Circle} {mode}";
@@ -305,7 +305,7 @@ namespace Alis.App.Engine.Menus
             float width = size.X + 12f;
             Vector2F min = new Vector2F(cursor, y + 3f);
             Vector2F max = new Vector2F(cursor + width, y + 23f);
-            drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(color.X, color.Y, color.Z, 0.18f)), 3f);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(color, 0.18f)), 3f);
             drawList.AddText(new Vector2F(min.X + 6f, min.Y + (20f - size.Y) * 0.5f), ImGui.GetColorU32(color), text);
             cursor += width + 6f;
         }
@@ -340,7 +340,7 @@ namespace Alis.App.Engine.Menus
             float tipY = MathF.Max(4f, barY - boxHeight - 4f);
             Vector2F boxMin = new Vector2F(tipX, tipY);
             Vector2F boxMax = new Vector2F(tipX + boxWidth, tipY + boxHeight);
-            drawList.AddRectFilled(boxMin, boxMax, ImGui.GetColorU32(new Vector4F(0.04f, 0.05f, 0.06f, 0.96f)), 3f);
+            drawList.AddRectFilled(boxMin, boxMax, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Background, 0.96f)), 3f);
             drawList.AddRect(boxMin, boxMax, ImGui.GetColorU32(BarBorder), 3f, ImDrawFlags.None, 1f);
             drawList.AddText(new Vector2F(boxMin.X + 6f, boxMin.Y + 4f), ImGui.GetColorU32(TextBright), text);
             _ = max;
@@ -353,22 +353,22 @@ namespace Alis.App.Engine.Menus
             if (!editor.IsPlaying)
             {
                 mode = Loc.T("EDIT");
-                color = new Vector4F(0.62f, 0.68f, 0.76f, 1f);
+                color = EditorTheme.TextSecondary;
             }
             else if (editor.IsPaused)
             {
                 mode = Loc.T("PAUSED");
-                color = new Vector4F(0.98f, 0.72f, 0.28f, 1f);
+                color = EditorTheme.Warning;
             }
             else
             {
                 mode = Loc.T("PLAYING");
-                color = new Vector4F(0.34f, 0.86f, 0.52f, 1f);
+                color = EditorTheme.Success;
             }
 
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(color.X, color.Y, color.Z, 0.20f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4F(color.X, color.Y, color.Z, 0.30f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4F(color.X, color.Y, color.Z, 0.40f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.WithAlpha(color, 0.20f));
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.WithAlpha(color, 0.30f));
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.WithAlpha(color, 0.40f));
             ImGui.PushStyleColor(ImGuiCol.Text, color);
             ImGui.Button($"{FontAwesome5.Circle} {mode}##bottomMode", new Vector2F(72f, 20f));
             ImGui.PopStyleColor(4);
@@ -376,9 +376,9 @@ namespace Alis.App.Engine.Menus
 
         private static void PushStatusButtonStyle(Vector4F color)
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(color.X, color.Y, color.Z, 0.10f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4F(color.X, color.Y, color.Z, 0.22f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4F(color.X, color.Y, color.Z, 0.30f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.WithAlpha(color, 0.10f));
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.WithAlpha(color, 0.22f));
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.WithAlpha(color, 0.30f));
         }
 
         private void RenderMenuContent()
@@ -416,7 +416,7 @@ namespace Alis.App.Engine.Menus
             float rightStart = ImGui.GetWindowWidth() - 330f;
             ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX() + 8f, rightStart));
 
-            PushStatusButtonStyle(new Vector4F(0.95f, 0.38f, 0.38f, 1f));
+            PushStatusButtonStyle(EditorTheme.Error);
             if (ImGui.SmallButton($"{FontAwesome5.TimesCircle} {metrics.Errors}##bottomErrors"))
             {
                 OpenConsoleFilter(tools, consoleWindow, ConsoleFilter.Errors);
@@ -424,7 +424,7 @@ namespace Alis.App.Engine.Menus
 
             ImGui.PopStyleColor(3);
             ImGui.SameLine();
-            PushStatusButtonStyle(new Vector4F(0.95f, 0.75f, 0.28f, 1f));
+            PushStatusButtonStyle(EditorTheme.Warning);
             if (ImGui.SmallButton($"{FontAwesome5.ExclamationTriangle} {metrics.Warnings}##bottomWarnings"))
             {
                 OpenConsoleFilter(tools, consoleWindow, ConsoleFilter.Warnings);
@@ -432,7 +432,7 @@ namespace Alis.App.Engine.Menus
 
             ImGui.PopStyleColor(3);
             ImGui.SameLine();
-            PushStatusButtonStyle(new Vector4F(0.72f, 0.78f, 0.86f, 1f));
+            PushStatusButtonStyle(EditorTheme.TextSecondary);
             if (ImGui.SmallButton($"{FontAwesome5.Terminal} {metrics.Total}##bottomLogCount"))
             {
                 OpenConsoleFilter(tools, consoleWindow, ConsoleFilter.All);
@@ -446,19 +446,17 @@ namespace Alis.App.Engine.Menus
             ImGui.SameLine();
             ImGui.TextDisabled("|");
             ImGui.SameLine();
-            ImGui.TextColored(new Vector4F(0.62f, 0.78f, 0.95f, 1f), $"{FontAwesome5.CodeBranch} {ResolveBranch()}");
+            ImGui.TextColored(EditorTheme.Info, $"{FontAwesome5.CodeBranch} {ResolveBranch()}");
         }
 
         private void DrawToolButton(EditorToolWindowId id, string icon, string label)
         {
             EditorToolWindowManager tools = SpaceWork?.ToolWindows;
             bool visible = tools == null || tools.IsVisible(id);
-            ImGui.PushStyleColor(ImGuiCol.Button, visible
-                ? new Vector4F(0.16f, 0.22f, 0.29f, 1f)
-                : new Vector4F(0.11f, 0.12f, 0.14f, 1f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4F(0.18f, 0.28f, 0.38f, 1f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4F(0.18f, 0.38f, 0.58f, 1f));
-            ImGui.PushStyleColor(ImGuiCol.Text, visible ? TextBright : new Vector4F(0.45f, 0.48f, 0.53f, 1f));
+            ImGui.PushStyleColor(ImGuiCol.Button, visible ? EditorTheme.Surface : EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.SurfaceHover);
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.Selection);
+            ImGui.PushStyleColor(ImGuiCol.Text, visible ? TextBright : EditorTheme.TextDisabled);
             bool clicked = ImGui.Button($"{icon}##bottomTool{id}", new Vector2F(28f, 20f));
             bool hovered = ImGui.IsItemHovered();
             ImGui.PopStyleColor(4);
@@ -514,9 +512,9 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void ApplyBottomMenuStyling()
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.13f, 0.14f, 0.16f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Panel);
+            ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0.0f);
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(4, 3));
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0.0f);

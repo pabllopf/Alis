@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
@@ -93,9 +94,9 @@ namespace Alis.App.Engine.Menus
 
         private static void ApplyTopMenuStyling()
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
         }

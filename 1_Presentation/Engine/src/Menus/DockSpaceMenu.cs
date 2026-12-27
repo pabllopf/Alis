@@ -73,9 +73,9 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         public void Update()
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4F(0.098f, 0.102f, 0.114f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
             
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
@@ -104,8 +104,8 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private void RenderMenuBarContent()
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.15f, 0.15f, 0.15f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.15f, 0.15f, 0.15f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Surface);
 
             if (ImGui.Button($"{FontAwesome5.Bars}"))
             {

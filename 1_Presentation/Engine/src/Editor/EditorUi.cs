@@ -28,12 +28,12 @@ namespace Alis.App.Engine.Editor
 
             if (active)
             {
-                ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.18f, 0.48f, 0.72f, 1f));
-                ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4F(0.22f, 0.56f, 0.82f, 1f));
-                ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4F(0.16f, 0.42f, 0.64f, 1f));
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Selection);
+                ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.WithAlpha(EditorTheme.Accent, 0.55f));
+                ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.AccentPressed);
             }
 
-            bool clicked = ImGui.Button(icon, new Vector2F(30f, 26f));
+            bool clicked = ImGui.Button(icon, new Vector2F(EditorTheme.ToolbarButtonWidth, EditorTheme.ToolbarButtonHeight));
 
             if (active)
             {
@@ -81,7 +81,7 @@ namespace Alis.App.Engine.Editor
         public static void Section(string title)
         {
             ImGui.Spacing();
-            ImGui.TextDisabled(title);
+            ImGui.TextColored(EditorTheme.TextSecondary, title);
             ImGui.Separator();
         }
 

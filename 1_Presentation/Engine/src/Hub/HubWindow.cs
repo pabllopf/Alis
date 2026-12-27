@@ -30,6 +30,7 @@
 using System;
 using System.Collections.Generic;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Hub.Sections;
 using Alis.App.Engine.Localization;
 using Alis.App.Engine.Menus;
@@ -374,13 +375,26 @@ namespace Alis.App.Engine.Hub
         {
             for (int i = 0; i < menuItems.Length; i++)
             {
-                ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 5.0f * scale);
-                ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2F(10 * scale, 10 * scale));
+                ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4.0f * scale);
+                ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2F(8 * scale, 8 * scale));
                 ImGui.PushStyleVar(ImGuiStyleVar.ButtonTextAlign, new Vector2F(0, 0.5f));
+                bool selected = selectedMenuItem == i;
+                if (selected)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Selection);
+                    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.WithAlpha(EditorTheme.Accent, 0.55f));
+                    ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.AccentPressed);
+                    ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextPrimary);
+                }
 
                 if (ImGui.Button(menuItems[i], new Vector2F(200 * scale, 40 * scale)))
                 {
                     selectedMenuItem = i;
+                }
+
+                if (selected)
+                {
+                    ImGui.PopStyleColor(4);
                 }
 
                 ImGui.PopStyleVar(3);
@@ -392,7 +406,7 @@ namespace Alis.App.Engine.Hub
         /// </summary>
         internal void RenderMainContent(float scale)
         {
-            ImGui.PushStyleColor(ImGuiCol.ChildBg, new Vector4F(0.15f, 0.15f, 0.15f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.ChildBg, EditorTheme.Panel);
             switch (selectedMenuItem)
             {
                 case 0:

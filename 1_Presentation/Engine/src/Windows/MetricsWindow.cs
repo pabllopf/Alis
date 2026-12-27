@@ -90,7 +90,7 @@ namespace Alis.App.Engine.Windows
         {
             if (editor.IsPlaying)
             {
-                ImGui.TextColored(new Vector4F(0.38f, 0.86f, 0.58f, 1f), Loc.T("Recording"));
+                ImGui.TextColored(EditorTheme.Success, Loc.T("Recording"));
             }
             else
             {

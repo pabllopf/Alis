@@ -107,7 +107,7 @@ namespace Alis.App.Engine.Windows
             ImGui.TextUnformatted(Loc.T("Export / Build"));
             if (!string.IsNullOrEmpty(_projectError))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.95f, 0.42f, 0.38f, 1f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                 ImGui.TextWrapped(_projectError);
                 ImGui.PopStyleColor();
             }
@@ -193,7 +193,7 @@ namespace Alis.App.Engine.Windows
         {
             if (!string.IsNullOrEmpty(_activeTargetId))
             {
-                ImGui.TextColored(new Vector4F(0.95f, 0.75f, 0.28f, 1f),
+                ImGui.TextColored(EditorTheme.Warning,
                     Loc.F("Exporting {0}...", _activeTargetId));
                 ImGui.SameLine();
                 ImGui.TextDisabled(_queue.Count > 0 ? Loc.F("{0} queued", _queue.Count) : string.Empty);
@@ -212,7 +212,7 @@ namespace Alis.App.Engine.Windows
             {
                 if (_messageIsError)
                 {
-                    ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.95f, 0.42f, 0.38f, 1f));
+                    ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                     ImGui.TextWrapped(_message);
                     ImGui.PopStyleColor();
                 }
@@ -264,11 +264,11 @@ namespace Alis.App.Engine.Windows
                     if (line.StartsWith("error", StringComparison.OrdinalIgnoreCase) ||
                         line.IndexOf(": error ", StringComparison.OrdinalIgnoreCase) >= 0)
                     {
-                        ImGui.TextColored(new Vector4F(0.95f, 0.42f, 0.38f, 1f), line);
+                        ImGui.TextColored(EditorTheme.Error, line);
                     }
                     else if (line.StartsWith("[export]", StringComparison.OrdinalIgnoreCase))
                     {
-                        ImGui.TextColored(new Vector4F(0.48f, 0.80f, 0.95f, 1f), line);
+                        ImGui.TextColored(EditorTheme.Info, line);
                     }
                     else
                     {

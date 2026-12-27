@@ -72,7 +72,7 @@ namespace Alis.App.Engine.Windows
             string state = editor.IsPlaying ? (editor.IsPaused ? Loc.T("Paused") : Loc.T("Playing")) : Loc.T("Edit Mode");
             if (editor.IsPlaying)
             {
-                ImGui.TextColored(new Vector4F(1f, 0.72f, 0.28f, 1f), state);
+                ImGui.TextColored(EditorTheme.Warning, state);
             }
             else
             {
@@ -221,14 +221,14 @@ namespace Alis.App.Engine.Windows
 
             Vector2F size = ImGui.CalcTextSize(message);
             Vector2F min = new Vector2F(canvasMin.X + 8f, canvasMin.Y + canvasSize.Y - size.Y - 12f);
-            drawList.AddRectFilled(min, new Vector2F(min.X + size.X + 12f, min.Y + size.Y + 6f), ImGui.GetColorU32(new Vector4F(0.02f, 0.025f, 0.03f, 0.78f)), 3f);
-            drawList.AddText(new Vector2F(min.X + 6f, min.Y + 3f), ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.9f)), message);
+            drawList.AddRectFilled(min, new Vector2F(min.X + size.X + 12f, min.Y + size.Y + 6f), ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Background, 0.78f)), 3f);
+            drawList.AddText(new Vector2F(min.X + 6f, min.Y + 3f), ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.9f)), message);
 
             if (editor.IsPlaying)
             {
                 drawList.AddText(
                     new Vector2F(canvasMin.X + 8f, canvasMin.Y + 8f),
-                    ImGui.GetColorU32(new Vector4F(0.85f, 0.88f, 0.92f, 0.7f)),
+                    ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.7f)),
                     Loc.T("WASD/Arrows Move  |  Space Jump  |  E Action  |  F Fire"));
             }
         }

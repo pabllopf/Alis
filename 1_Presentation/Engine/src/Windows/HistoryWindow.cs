@@ -190,7 +190,7 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SameLine();
-            ImGui.TextColored(new Vector4F(0.95f, 0.75f, 0.28f, 1f),
+            ImGui.TextColored(EditorTheme.Warning,
                 Loc.F("{0} staged, {1} unstaged", _status.StagedCount, _status.UnstagedCount));
         }
 
@@ -487,7 +487,7 @@ namespace Alis.App.Engine.Windows
 
             if (_messageIsError)
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4F(0.95f, 0.42f, 0.38f, 1f));
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                 ImGui.TextWrapped(_message);
                 ImGui.PopStyleColor();
             }

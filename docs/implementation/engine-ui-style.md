@@ -1,0 +1,87 @@
+# Engine UI visual style
+
+The editor uses a compact dark workstation style designed for long sessions: low-contrast
+surfaces keep scene and asset content prominent, a single blue interaction accent marks focus
+and selection, and status colours are reserved for runtime and source-control state. The visual
+system lives in `EditorTheme` and is shared by every editor window, toolbar, status bar and
+vector icon.
+
+## Design principles
+
+1. **Compact and quiet chrome** — tool strips, toolbars and status bars use dense spacing and
+   square window corners; secondary panels never compete with the scene viewport or assets.
+2. **One interaction accent** — blue marks selection, focus, active tabs, sliders and drag/drop
+   targets. Everything else is neutral grey.
+3. **Semantic colour only** — green, amber and red mean success, warning and error; asset families
+   use a small, repeatable icon palette instead of arbitrary per-window colours.
+4. **Game-engine first** — surfaces support both code-like panels (hierarchy, inspector, console,
+   node graph) and visual content (scene viewport, asset tiles, media previews). Viewports and
+   media backdrops use the darkest canvas tone.
+5. **Crisp vector iconography** — asset and action icons are drawn from ImDrawList primitives at a
+   24-unit grid, so they stay sharp on desktop and WebGL2 without an external atlas.
+
+## Palette
+
+| Token | Hex | Use |
+|---|---|---|
+| `Background` | `#1E1F22` | App chrome, sidebars, status bar, inputs |
+| `Panel` | `#2B2D30` | Tool windows and standard panels |
+| `PanelAlt` | `#313338` | Raised panels, active tabs, table headers |
+| `Surface` | `#313338` | Buttons and resting controls |
+| `SurfaceHover` | `#393B40` | Hovered rows, buttons and tiles |
+| `SurfacePressed` | `#43454A` | Pressed controls |
+| `Border` | `#393B40` | Subtle separators and card borders |
+| `BorderStrong` | `#4E5157` | Inputs and emphasized borders |
+| `TextPrimary` | `#DFE1E5` | Primary labels and values |
+| `TextSecondary` | `#B4B8BF` | Secondary labels and inactive icons |
+| `TextMuted` | `#868A91` | Metadata and hints |
+| `TextDisabled` | `#6F737A` | Disabled controls |
+| `Accent` | `#3574F0` | Focus, selection, sliders, drag targets |
+| `AccentHover` | `#4A85FF` | Hovered accent and links |
+| `Selection` | `#2E436E` | Selected rows, tiles and sidebar buttons |
+| `SelectionBorder` | `#5A8DF5` | Selected card outline |
+| `Success` | `#57965C` | Playing, connected, info and run status |
+| `Warning` | `#E5A13A` | Paused, warnings and pending changes |
+| `Error` | `#F75464` | Errors, conflicts and destructive actions |
+| `Info` | `#6BA6FF` | Informational highlights and branches |
+| `Canvas` | `#191A1C` | Scene viewport, node graph and media backdrops |
+
+Asset icon accents: folders use cool grey `#A7B1C2`; images use cyan `#4CB8C4`; sprites use pink
+`#D5759B`; audio uses green `#57965C`; video/archive use orange `#D9824C`; code uses purple
+`#9876CF`; fonts use gold `#D6B45C`; shaders and config use blue `#3574F0`.
+
+## Typography
+
+- **Family:** JetBrains Mono (regular for body text and controls, bold for headings and display
+  titles), with Font Awesome 5 solid/light glyphs merged for tool icons.
+- **Body:** 14 px regular — panel labels, hierarchy rows, inspector fields, console output.
+- **Caption:** 12 px regular — metadata, breadcrumbs, dense toolbar labels.
+- **Heading:** 28 px bold — hub section headings and large panel titles.
+- **Display:** 40 px bold — welcome/launcher hero titles.
+- **Icon glyphs:** 13 px with 18 px advance (20 px advance for the light icon set).
+
+## Metrics and geometry
+
+- Sidebar tool strip width: `40 px`; tool button: `32 × 32 px`.
+- Compact toolbar icon button: `30 × 26 px`.
+- Bottom tool window/status bar height: `26 px`.
+- Window rounding: `0`; child/frame/tab rounding: `4 px`; popup rounding: `6 px`.
+- `FramePadding (8, 4)`, `ItemSpacing (8, 5)`, `WindowPadding (8, 6)`.
+- Borders: `1 px` for windows, children, popups and frames; no tab border.
+- Disabled opacity: `0.5`.
+
+## Components
+
+- **Tool strips:** transparent buttons on `Background`, hover `SurfaceHover`, active `Selection`,
+  a 2 px blue marker for open tool windows and a neutral icon tone when hidden.
+- **Tool windows:** `Panel` background, `PanelAlt` active title, `Background` inactive title and
+  menu bar; tabs use `Background` for the strip and `PanelAlt` for the active tab.
+- **Asset browser:** selected tiles use `Selection` with `SelectionBorder`; hovered tiles use
+  `SurfaceHover`; resting tiles use `PanelAlt` with a `Border` outline. Folder rows and list rows
+  follow the same selected/hover colours.
+- **Console:** trace muted, info green, standard output primary, warnings amber, errors red;
+  command prompt uses the informational blue.
+- **Scene and node graph:** canvas `#191A1C`, subtle grid based on `TextPrimary` at 7–14% alpha,
+  selection and gizmos use `AccentHover`; node cards are tinted with status/semantic accents.
+- **Media previews:** canvas `#191A1C`, checkerboard built from `PanelAlt`/`SurfaceHover`, amber
+  selection frame and blue zoom/transport actions.

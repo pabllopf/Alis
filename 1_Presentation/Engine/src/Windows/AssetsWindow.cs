@@ -19,7 +19,7 @@ using Alis.Core.Aspect.Data.Localization;
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     Rider-style assets browser with a vector icon suite, image/sprite previews and an
+    ///     Assets browser with a vector icon suite, image/sprite previews and an
     ///     integrated audio/video player.
     /// </summary>
     /// <seealso cref="IWindow" />
@@ -167,8 +167,8 @@ namespace Alis.App.Engine.Windows
 
         private void RenderToolbar()
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4F(0.15f, 0.16f, 0.18f, 1.0f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4F(0.13f, 0.14f, 0.16f, 1.0f));
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
 
             if (EditorIcons.Button("assetsPlus", EditorIconKind.FolderPlus, Loc.T("Create folder, scene or clips")))
@@ -296,7 +296,7 @@ namespace Alis.App.Engine.Windows
                 EditorIcons.Draw(ImGui.GetWindowDrawList(), EditorIconKind.Search,
                     new Vector2F(ImGui.GetCursorScreenPos().X + 4f, ImGui.GetCursorScreenPos().Y + 3f),
                     new Vector2F(ImGui.GetCursorScreenPos().X + 21f, ImGui.GetCursorScreenPos().Y + 20f),
-                    ImGui.GetColorU32(new Vector4F(0.52f, 0.56f, 0.62f, 1f)));
+                    ImGui.GetColorU32(EditorTheme.TextMuted));
             }
         }
 
@@ -351,14 +351,14 @@ namespace Alis.App.Engine.Windows
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
             if (selected)
             {
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.17f, 0.34f, 0.54f, 0.95f)), 3f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Selection), 3f);
             }
             else if (hovered)
             {
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.20f, 0.22f, 0.25f, 0.85f)), 3f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.SurfaceHover), 3f);
             }
 
-            uint iconColor = ImGui.GetColorU32(selected ? new Vector4F(0.96f, 0.98f, 1f, 1f) : new Vector4F(0.82f, 0.85f, 0.90f, 1f));
+            uint iconColor = ImGui.GetColorU32(selected ? EditorTheme.TextPrimary : EditorTheme.TextSecondary);
             EditorIcons.Draw(drawList, selected ? EditorIconKind.FolderOpen : EditorIconKind.Folder,
                 new Vector2F(min.X + 3f, min.Y + 2f), new Vector2F(min.X + 19f, min.Y + 20f), iconColor);
             EditorUi.DrawTextEllipsized(drawList, name, new Vector2F(min.X + 24f, min.Y + 3f), MathF.Max(10f, width - 28f), iconColor);
@@ -531,18 +531,18 @@ namespace Alis.App.Engine.Windows
 
             if (selected)
             {
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.16f, 0.33f, 0.53f, 0.95f)), 5f);
-                drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.34f, 0.66f, 0.96f, 0.95f)), 5f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Selection), 5f);
+                drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.SelectionBorder), 5f);
             }
             else if (hovered)
             {
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.19f, 0.21f, 0.24f, 0.95f)), 5f);
-                drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.34f, 0.37f, 0.42f, 0.8f)), 5f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.SurfaceHover), 5f);
+                drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.BorderStrong), 5f);
             }
             else
             {
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.115f, 0.12f, 0.135f, 0.9f)), 5f);
-                drawList.AddRect(min, max, ImGui.GetColorU32(new Vector4F(0.23f, 0.25f, 0.28f, 0.65f)), 5f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.PanelAlt), 5f);
+                drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.Border), 5f);
             }
 
             EditorIconKind icon = item.IsDirectory ? EditorIconKind.Folder : EditorIcons.ForPath(item.Name);
@@ -574,14 +574,14 @@ namespace Alis.App.Engine.Windows
                     Vector2F badgeMin = new Vector2F(max.X - 24f, max.Y - 22f);
                     Vector2F badgeMax = new Vector2F(max.X - 7f, max.Y - 7f);
                     drawList.AddCircleFilled(new Vector2F((badgeMin.X + badgeMax.X) * 0.5f, (badgeMin.Y + badgeMax.Y) * 0.5f), 8f,
-                        ImGui.GetColorU32(new Vector4F(0.08f, 0.09f, 0.10f, 0.92f)));
+                        ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Background, 0.92f)));
                     EditorIcons.Draw(drawList, EditorIconKind.Play, badgeMin, badgeMax,
-                        ImGui.GetColorU32(new Vector4F(0.95f, 0.97f, 1f, 1f)));
+                        ImGui.GetColorU32(EditorTheme.TextPrimary));
                 }
                 else if (icon == EditorIconKind.Audio)
                 {
                     EditorIcons.Draw(drawList, EditorIconKind.Volume, new Vector2F(max.X - 24f, max.Y - 23f),
-                        new Vector2F(max.X - 7f, max.Y - 6f), ImGui.GetColorU32(new Vector4F(0.95f, 0.97f, 1f, 0.9f)));
+                        new Vector2F(max.X - 7f, max.Y - 6f), ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.9f)));
                 }
             }
 
@@ -589,9 +589,8 @@ namespace Alis.App.Engine.Windows
             float labelMax = tileSize.X;
             float labelWidth = MathF.Min(labelMax, EditorUi.MeasureText(displayName).X);
             Vector2F labelPos = new Vector2F(min.X + MathF.Max(0f, (tileSize.X - labelWidth) * 0.5f), max.Y + 4f);
-            uint labelColor = ImGui.GetColorU32(selected
-                ? new Vector4F(0.96f, 0.98f, 1f, 1f)
-                : hovered ? new Vector4F(0.90f, 0.93f, 0.97f, 1f) : new Vector4F(0.72f, 0.76f, 0.82f, 1f));
+            uint labelColor = ImGui.GetColorU32(selected ? EditorTheme.TextPrimary
+                : hovered ? EditorTheme.TextPrimary : EditorTheme.TextSecondary);
             EditorUi.DrawTextEllipsized(drawList, displayName, labelPos, labelMax, labelColor);
             ImGui.Dummy(new Vector2F(tileSize.X, 18f));
 
@@ -648,11 +647,11 @@ namespace Alis.App.Engine.Windows
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
             if (selected)
             {
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.16f, 0.33f, 0.53f, 0.95f)), 3f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Selection), 3f);
             }
             else if (hovered)
             {
-                drawList.AddRectFilled(min, max, ImGui.GetColorU32(new Vector4F(0.19f, 0.21f, 0.24f, 0.9f)), 3f);
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.SurfaceHover), 3f);
             }
 
             EditorIconKind icon = item.IsDirectory ? EditorIconKind.Folder : EditorIcons.ForPath(item.Name);
@@ -660,9 +659,9 @@ namespace Alis.App.Engine.Windows
             string name = item.IsDirectory ? item.Name + "/" : item.Name;
             string sizeText = item.IsDirectory ? Loc.T("folder") : DescribeType(item.Name);
             float sizeWidth = EditorUi.MeasureText(sizeText).X;
-            uint textColor = ImGui.GetColorU32(selected ? new Vector4F(0.96f, 0.98f, 1f, 1f) : new Vector4F(0.80f, 0.84f, 0.89f, 1f));
+            uint textColor = ImGui.GetColorU32(selected ? EditorTheme.TextPrimary : EditorTheme.TextSecondary);
             EditorUi.DrawTextEllipsized(drawList, name, new Vector2F(min.X + 28f, min.Y + 4f), MathF.Max(20f, width - sizeWidth - 40f), textColor);
-            drawList.AddText(new Vector2F(max.X - sizeWidth - 6f, min.Y + 4f), ImGui.GetColorU32(new Vector4F(0.55f, 0.60f, 0.67f, 1f)), sizeText);
+            drawList.AddText(new Vector2F(max.X - sizeWidth - 6f, min.Y + 4f), ImGui.GetColorU32(EditorTheme.TextMuted), sizeText);
             if (clicked && !dragging)
             {
                 SelectItem(item);
@@ -1177,8 +1176,8 @@ namespace Alis.App.Engine.Windows
 
         private static void DrawCheckerboard(ImDrawListPtr drawList, Vector2F min, Vector2F max, float cellSize, bool dark = false)
         {
-            uint colorA = ImGui.GetColorU32(dark ? new Vector4F(0.10f, 0.11f, 0.12f, 1f) : new Vector4F(0.16f, 0.17f, 0.19f, 1f));
-            uint colorB = ImGui.GetColorU32(dark ? new Vector4F(0.14f, 0.15f, 0.17f, 1f) : new Vector4F(0.23f, 0.25f, 0.28f, 1f));
+            uint colorA = ImGui.GetColorU32(dark ? EditorTheme.Background : EditorTheme.PanelAlt);
+            uint colorB = ImGui.GetColorU32(dark ? EditorTheme.Panel : EditorTheme.SurfaceHover);
             float width = max.X - min.X;
             float height = max.Y - min.Y;
             int cols = Math.Max(1, (int) MathF.Ceiling(width / cellSize));

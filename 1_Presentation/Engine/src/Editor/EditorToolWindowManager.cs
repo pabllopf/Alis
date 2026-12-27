@@ -37,7 +37,7 @@ namespace Alis.App.Engine.Editor
     }
 
     /// <summary>
-    ///     Rider-style tool window visibility, focus, sidebar ordering and dock restoration state for the editor.
+    ///     Tool window visibility, focus, sidebar ordering and dock restoration state for the editor.
     /// </summary>
     public sealed class EditorToolWindowManager
     {
