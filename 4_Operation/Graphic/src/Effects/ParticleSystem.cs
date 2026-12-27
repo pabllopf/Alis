@@ -414,7 +414,7 @@ namespace Alis.Core.Graphic.Effects
             }
         }
 
-        private bool IsFinite(float dt)
+        private static bool IsFinite(float dt)
         {
             return !float.IsNaN(dt) && !float.IsInfinity(dt);
         }
