@@ -20,9 +20,6 @@ namespace Alis.Extension.Language.Translator.Providers
     /// </summary>
     public class JsonTranslationProvider : ITranslationProvider
     {
-        /// <summary>Comparison used for language codes.</summary>
-        private static readonly StringComparison CodeComparison = StringComparison.OrdinalIgnoreCase;
-
         /// <summary>Stored translations by language code and key.</summary>
         internal readonly Dictionary<string, Dictionary<string, string>> translations =
             new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
