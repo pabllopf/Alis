@@ -1127,16 +1127,11 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
                 return;
             }
 
-            if (browserDetector())
+            bool browser = browserDetector();
+            string icon = browser ? Path.GetFileName(iconPath) : AssetRegistry.GetResourcePathByName(iconPath);
+            if (browser || icon != null)
             {
-                platform.SetWindowIcon(Path.GetFileName(iconPath));
-                return;
-            }
-
-            string resource = AssetRegistry.GetResourcePathByName(iconPath);
-            if (resource != null)
-            {
-                platform.SetWindowIcon(resource);
+                platform.SetWindowIcon(icon);
             }
         }
 
