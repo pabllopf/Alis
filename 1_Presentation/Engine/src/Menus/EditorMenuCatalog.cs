@@ -190,6 +190,7 @@ namespace Alis.App.Engine.Menus
             Add(tools, "Open Script Editor", "Open Script Editor");
             Add(tools, "Extensions...", "Extensions...");
             Add(tools, "Agents...", "Agents...");
+            Add(tools, "AI Assistant...", "AI Assistant...");
             Add(tools, "Open Console", "Open Console");
             Add(tools, "Open Asset Browser", "Open Asset Browser");
             Add(tools, "Open Settings", "Open Settings");
@@ -208,6 +209,7 @@ namespace Alis.App.Engine.Menus
             Add(window, "Script Editor", "Script Editor");
             Add(window, "Extensions", "Extensions");
             Add(window, "Agents", "Agents");
+            Add(window, "AI Assistant", "AI Assistant");
             Add(window, "Assets", "Assets");
             Add(window, "Project", "Project");
             Add(window, "Audio Player", "Audio Player");

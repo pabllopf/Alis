@@ -42,6 +42,8 @@ namespace Alis.App.Engine.Windows
         private float _nodeMoveSpeed = 0.35f;
         private bool _nodeDragHistoryRecorded;
         private int _draggingNodeId;
+        private Vector2F _nodeDragPanning;
+        private bool _nodeDragPanningLocked;
         private string _syncedGraphName;
         private string _syncedNodeTitle;
         private string _syncedNodeMessage;
@@ -170,6 +172,8 @@ namespace Alis.App.Engine.Windows
             _nodeRawPositions.Clear();
             _nodeDragHistoryRecorded = false;
             _draggingNodeId = 0;
+            _nodeDragPanningLocked = false;
+            _nodeDragPanning = default;
             _selectedNodeId = 0;
             _selectedLinkId = 0;
             _pendingSelectNodeId = 0;
@@ -352,6 +356,8 @@ namespace Alis.App.Engine.Windows
             _nodeRawPositions.Clear();
             _nodeDragHistoryRecorded = false;
             _draggingNodeId = 0;
+            _nodeDragPanningLocked = false;
+            _nodeDragPanning = default;
             _feedback = Loc.T("Arranged nodes.");
             _feedbackIsError = false;
         }
@@ -387,6 +393,7 @@ namespace Alis.App.Engine.Windows
             {
                 _draggingNodeId = 0;
                 _nodeDragHistoryRecorded = false;
+                _nodeDragPanningLocked = false;
             }
 
             Vector2F dragStep = default;
@@ -402,6 +409,11 @@ namespace Alis.App.Engine.Windows
                 {
                     dragStep = default;
                 }
+            }
+
+            if (_nodeDragPanningLocked)
+            {
+                ImNodes.EditorContextResetPanning(_nodeDragPanning);
             }
 
             ImNodes.BeginNodeEditor();
@@ -454,6 +466,12 @@ namespace Alis.App.Engine.Windows
 
             bool canvasHovered = ImNodes.IsEditorHovered();
             ImNodes.EndNodeEditor();
+            if (_nodeDragPanningLocked)
+            {
+                // ImNodes auto-pans the canvas when a node interaction pointer leaves the canvas.
+                // Node dragging is handled manually, so keep the canvas anchored while dragging.
+                ImNodes.EditorContextResetPanning(_nodeDragPanning);
+            }
 
             ProcessCanvasEvents(editor, owner, graph, editingEnabled, canvasHovered);
 
@@ -712,6 +730,7 @@ namespace Alis.App.Engine.Windows
             {
                 _draggingNodeId = 0;
                 _nodeDragHistoryRecorded = false;
+                _nodeDragPanningLocked = false;
             }
 
             if (!editingEnabled || !canvasHovered || _draggingNodeId != 0 ||
@@ -738,6 +757,8 @@ namespace Alis.App.Engine.Windows
             _pendingSelectNodeId = 0;
             _draggingNodeId = hoveredNodeId;
             _nodeDragHistoryRecorded = false;
+            _nodeDragPanning = ImNodes.EditorContextGetPanning();
+            _nodeDragPanningLocked = true;
         }
 
         private void ConnectFromAttributes(EditorState editor, SceneObject owner, SceneNodeGraph graph, int attributeA,

@@ -9,7 +9,8 @@ the `ai.agent` extension (`1_Presentation/Extension/Ai/Agent`). It provides:
 - OpenCode configuration generation with local model provider presets (Ollama, LM Studio,
   vLLM and custom OpenAI-compatible endpoints).
 - An **Agents** tool window with extension state, server controls, edit permissions and
-  OpenCode generation.
+  OpenCode generation, now extended with a Rider-style AI assistant panel, transcript,
+  Ask/Plan/Build modes and an agent manager. See `docs/implementation/engine-ai-assistant.md`.
 
 ## Enabling and configuring the extension
 
@@ -118,6 +119,11 @@ encoding.
 | `validate_scene` | Parse and validate scene JSON by value or scene name. |
 | `scene_summary` | Summarize objects, camera, joints and clip collections. |
 | `list_extensions` / `get_project_extensions` / `set_extension` | Inspect or change the project extension selection. |
+| `list_windows` / `get_editor_state` | Inspect tool-window visibility/layout and live editor state. |
+| `show_window` / `hide_window` / `toggle_window` / `focus_window` / `set_window_visibility` | Control editor tool-window visibility and focus. |
+| `move_window` / `show_all_windows` / `reset_layout` / `apply_layout_preset` | Move windows, restore visibility or apply `game-dev`/`coding`/`play` layouts. |
+| `execute_menu_action` / `set_play_state` / `open_scene` / `save_scene` | Run editor menu actions, control play mode and load/save scenes. |
+| `create_game_from_prompt` | Generate a validated playable scene and starter script from a prompt and open it in the editor. |
 
 After successful edit tools, the runtime refreshes the script list and asset browser in the
 active editor when available.

@@ -16,8 +16,9 @@ using Alis.Extension.Ai.Agent;
 namespace Alis.App.Engine.Windows
 {
     /// <summary>
-    ///     Agent tool window: configures the optional ai.agent extension, starts/stops the
-    ///     in-engine MCP server and generates OpenCode configuration for local models.
+    ///     Rider-style AI assistant and agent manager window. It hosts the task prompt box,
+    ///     conversation transcript, managed agent profiles, Ask/Plan/Build modes, MCP server
+    ///     controls and local model configuration.
     /// </summary>
     public class AgentsWindow : IWindow, IDisposable
     {
@@ -29,6 +30,7 @@ namespace Alis.App.Engine.Windows
         private readonly UiTextBuffer _tokenBuffer = new UiTextBuffer(256);
         private readonly UiTextBuffer _baseUrlBuffer = new UiTextBuffer(256);
         private readonly UiTextBuffer _modelBuffer = new UiTextBuffer(128);
+        private readonly UiTextBuffer _apiKeyBuffer = new UiTextBuffer(256);
         private AgentSettings _draft = new AgentSettings();
         private string _loadedRoot = "\0";
         private string _feedback = string.Empty;
@@ -36,6 +38,15 @@ namespace Alis.App.Engine.Windows
         private bool _feedbackIsError;
         private bool _useRemoteConfig;
         private bool _disposed;
+        private string _promptText = string.Empty;
+        private string _agentFeedback = string.Empty;
+        private bool _agentFeedbackIsError;
+        private string _newAgentId = string.Empty;
+        private string _newAgentName = string.Empty;
+        private string _newAgentDescription = string.Empty;
+        private string _newAgentPrompt = string.Empty;
+        private string _newAgentMode = AgentModes.Build;
+        private int _activeTab;
 #endif
 
         /// <summary>Initializes the agents window for a host space work.</summary>
@@ -70,6 +81,32 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>Gets the last assistant prompt or agent manager feedback.</summary>
+        public string AgentFeedback
+        {
+            get
+            {
+#if ALIS_EXTENSION_AI_AGENT
+                return _agentFeedback;
+#else
+                return string.Empty;
+#endif
+            }
+        }
+
+        /// <summary>Gets whether the last assistant prompt or agent manager operation failed.</summary>
+        public bool AgentHasError
+        {
+            get
+            {
+#if ALIS_EXTENSION_AI_AGENT
+                return _agentFeedbackIsError;
+#else
+                return false;
+#endif
+            }
+        }
+
         /// <inheritdoc />
         public void Initialize()
         {
@@ -80,19 +117,26 @@ namespace Alis.App.Engine.Windows
         {
         }
 
-        /// <summary>Reloads agent settings for the active project.</summary>
+        /// <summary>Reloads agent settings and session state for the active project.</summary>
         public void Reload()
         {
 #if ALIS_EXTENSION_AI_AGENT
             string root = SpaceWork?.Project.Path ?? string.Empty;
             _loadedRoot = root;
-            _draft = AgentProjectSettingsStore.Load(root);
+            AgentRuntime runtime = SpaceWork?.AgentRuntime;
+            runtime?.Reload();
+            _draft = runtime != null
+                ? runtime.Settings.Clone()
+                : AgentProjectSettingsStore.Load(root);
             _draft.Normalize();
-            _hostBuffer.Write(_draft.Host);
-            _tokenBuffer.Write(_draft.AuthToken);
-            _baseUrlBuffer.Write(_draft.BaseUrl);
-            _modelBuffer.Write(_draft.Model);
+            if (runtime != null)
+            {
+                runtime.Session.Configure(_draft.Agents, _draft.SelectedAgent, _draft.Mode);
+            }
+
+            WriteBuffers();
             _lastConfigPath = string.Empty;
+            _newAgentMode = _draft.Mode;
 #endif
         }
 
@@ -101,13 +145,21 @@ namespace Alis.App.Engine.Windows
         {
 #if ALIS_EXTENSION_AI_AGENT
             EnsureLoaded();
+            AgentRuntime runtime = SpaceWork?.AgentRuntime;
             _draft.Host = _hostBuffer.Text;
             _draft.AuthToken = _tokenBuffer.Text;
             _draft.BaseUrl = _baseUrlBuffer.Text;
             _draft.Model = _modelBuffer.Text;
+            _draft.ApiKey = _apiKeyBuffer.Text;
+            if (runtime != null)
+            {
+                _draft.SelectedAgent = runtime.Session.ActiveAgentId;
+                _draft.Mode = runtime.Session.Mode;
+                _draft.Agents = runtime.Session.GetCustomAgents();
+            }
+
             _draft.Normalize();
             string error = string.Empty;
-            AgentRuntime runtime = SpaceWork?.AgentRuntime;
             if (runtime != null)
             {
                 if (runtime.SaveSettings(_draft, out error))
@@ -216,6 +268,109 @@ namespace Alis.App.Engine.Windows
             return true;
         }
 
+        /// <summary>Sends the current prompt text to the active agent.</summary>
+        public bool SubmitPrompt()
+        {
+#if ALIS_EXTENSION_AI_AGENT
+            EnsureLoaded();
+            AgentRuntime runtime = SpaceWork?.AgentRuntime;
+            if (runtime == null)
+            {
+                SetAgentFeedback("Agent runtime is unavailable.", true);
+                return false;
+            }
+
+            if (runtime.RunTask(_promptText, out string error))
+            {
+                _promptText = string.Empty;
+                SetAgentFeedback("Task started.", false);
+                return true;
+            }
+
+            SetAgentFeedback(error, true);
+            return false;
+#else
+            return false;
+#endif
+        }
+
+        /// <summary>Cancels the running assistant task.</summary>
+        public bool CancelPrompt()
+        {
+#if ALIS_EXTENSION_AI_AGENT
+            bool cancelled = SpaceWork?.AgentRuntime?.CancelTask() == true;
+            SetAgentFeedback(cancelled ? "Cancelling task..." : "No task is running.", !cancelled);
+            return cancelled;
+#else
+            return false;
+#endif
+        }
+
+        /// <summary>Creates a playable game scaffold directly from the current prompt without a model.</summary>
+        public bool CreateGameFromPrompt()
+        {
+#if ALIS_EXTENSION_AI_AGENT
+            EnsureLoaded();
+            AgentRuntime runtime = SpaceWork?.AgentRuntime;
+            if (runtime == null)
+            {
+                SetAgentFeedback("Agent runtime is unavailable.", true);
+                return false;
+            }
+
+            if (runtime.ScaffoldGameFromPrompt(_promptText, out string error))
+            {
+                _promptText = string.Empty;
+                SetAgentFeedback("Playable game scaffold created from the prompt.", false);
+                return true;
+            }
+
+            SetAgentFeedback(error, true);
+            return false;
+#else
+            return false;
+#endif
+        }
+
+        /// <summary>Creates a custom agent from the form fields and persists it.</summary>
+        public bool CreateCustomAgent()
+        {
+#if ALIS_EXTENSION_AI_AGENT
+            EnsureLoaded();
+            AgentRuntime runtime = SpaceWork?.AgentRuntime;
+            if (runtime == null)
+            {
+                SetAgentFeedback("Agent runtime is unavailable.", true);
+                return false;
+            }
+
+            string name = (_newAgentName ?? string.Empty).Trim();
+            string id = string.IsNullOrWhiteSpace(_newAgentId) ? name : _newAgentId;
+            AgentProfile profile = new AgentProfile
+            {
+                Id = id,
+                Name = name,
+                Description = _newAgentDescription,
+                SystemPrompt = _newAgentPrompt,
+                Mode = _newAgentMode
+            };
+            if (runtime.SaveCustomAgent(profile, out string error))
+            {
+                _newAgentId = string.Empty;
+                _newAgentName = string.Empty;
+                _newAgentDescription = string.Empty;
+                _newAgentPrompt = string.Empty;
+                SetAgentFeedback("Custom agent saved.", false);
+                return true;
+            }
+
+            SetAgentFeedback(error, true);
+            return false;
+#else
+            return false;
+#endif
+        }
+
         /// <inheritdoc />
         public void Render()
         {
@@ -237,11 +392,23 @@ namespace Alis.App.Engine.Windows
 
             RenderHeader();
             ImGui.Separator();
-            RenderServerSettings();
-            ImGui.Separator();
-            RenderModelSettings();
-            ImGui.Separator();
-            RenderOpenCodeSettings();
+            RenderAssistantTabSelector();
+            if (_activeTab == 1)
+            {
+                RenderAgentManagerTab();
+            }
+            else if (_activeTab == 2)
+            {
+                RenderServerSettings();
+                ImGui.Separator();
+                RenderModelSettings();
+                ImGui.Separator();
+                RenderOpenCodeSettings();
+            }
+            else
+            {
+                RenderAssistantTab();
+            }
 #else
             ImGui.TextWrapped("The optional AI Agent extension (Alis.Extension.Ai.Agent) is not compiled into this engine build.");
 #endif
@@ -262,6 +429,7 @@ namespace Alis.App.Engine.Windows
             _tokenBuffer.Dispose();
             _baseUrlBuffer.Dispose();
             _modelBuffer.Dispose();
+            _apiKeyBuffer.Dispose();
 #endif
         }
 
@@ -348,6 +516,342 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        private void RenderAssistantTabSelector()
+        {
+            string[] labels = {"AI Assistant##agentsTabAssistant", "Agents##agentsTabAgents", "MCP & Model##agentsTabSettings"};
+            float width = MathF.Max(110f, MathF.Min(180f, ImGui.GetContentRegionAvail().X / 3f - 4f));
+            for (int i = 0; i < labels.Length; i++)
+            {
+                if (i > 0)
+                {
+                    ImGui.SameLine();
+                }
+
+                if (i == _activeTab)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Selection);
+                    ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.Selection);
+                }
+
+                if (ImGui.Button(labels[i], new Vector2F(width, 26f)))
+                {
+                    _activeTab = i;
+                }
+
+                if (i == _activeTab)
+                {
+                    ImGui.PopStyleColor(2);
+                }
+            }
+        }
+
+        private void RenderAssistantTab()
+        {
+            AgentRuntime runtime = SpaceWork?.AgentRuntime;
+            if (runtime == null)
+            {
+                ImGui.TextWrapped("Agent runtime is unavailable.");
+                return;
+            }
+
+            AgentSession session = runtime.Session;
+            string projectName = SpaceWork?.Project.Name ?? "Project";
+            ImGui.TextDisabled("Local  |  " + projectName);
+            RenderAgentAndModeSelectors(runtime, session);
+            ImGui.TextDisabled("Model: " + _draft.Provider + " / " +
+                               (string.IsNullOrWhiteSpace(_draft.Model) ? "qwen3:8b" : _draft.Model));
+            RenderTaskStatus(session);
+
+            float reservedHeight = 156f;
+            float transcriptHeight = MathF.Max(80f, ImGui.GetContentRegionAvail().Y - reservedHeight);
+            RenderTranscript(session, transcriptHeight);
+
+            ImGui.TextDisabled("Describe the task for the agent");
+            ImGui.InputTextMultiline("##AssistantPrompt", ref _promptText, 4096, new Vector2F(0f, 52f));
+            bool running = session.IsRunning;
+            ImGui.BeginDisabled(running || string.IsNullOrWhiteSpace(_promptText));
+            if (ImGui.Button(FontAwesome5.PaperPlane + " Send##assistantSend"))
+            {
+                SubmitPrompt();
+            }
+
+            ImGui.EndDisabled();
+            ImGui.SameLine();
+            ImGui.BeginDisabled(running || string.IsNullOrWhiteSpace(_promptText));
+            if (ImGui.Button("Create game##assistantScaffold"))
+            {
+                CreateGameFromPrompt();
+            }
+
+            ImGui.EndDisabled();
+            ImGui.SameLine();
+            ImGui.BeginDisabled(!running);
+            if (ImGui.Button(FontAwesome5.Stop + " Stop##assistantStop"))
+            {
+                CancelPrompt();
+            }
+
+            ImGui.EndDisabled();
+            ImGui.SameLine();
+            ImGui.BeginDisabled(running || session.GetMessages().Count == 0);
+            if (ImGui.Button("Clear##assistantClear"))
+            {
+                session.ClearMessages();
+            }
+
+            ImGui.EndDisabled();
+            ImGui.SameLine();
+            List<AgentQuickPrompt> quickPrompts = AgentPromptLibrary.CreateQuickPrompts();
+            if (ImGui.BeginCombo("Quick prompt##assistantQuickPrompt", "Game templates"))
+            {
+                for (int i = 0; i < quickPrompts.Count; i++)
+                {
+                    if (ImGui.Selectable(quickPrompts[i].Title + "##quickPrompt" + i))
+                    {
+                        _promptText = quickPrompts[i].Prompt;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            if (!string.IsNullOrEmpty(_agentFeedback))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, _agentFeedbackIsError ? EditorTheme.Error : EditorTheme.Success);
+                ImGui.TextWrapped(_agentFeedback);
+                ImGui.PopStyleColor();
+            }
+        }
+
+        private void RenderAgentAndModeSelectors(AgentRuntime runtime, AgentSession session)
+        {
+            List<AgentProfile> agents = session.GetAgents();
+            string activeId = session.ActiveAgentId;
+            AgentProfile active = session.GetActiveAgent();
+            ImGui.SetNextItemWidth(180f);
+            if (ImGui.BeginCombo("Agent##assistantAgent", active.Name))
+            {
+                for (int i = 0; i < agents.Count; i++)
+                {
+                    if (ImGui.Selectable(agents[i].Name + "##assistantAgent" + agents[i].Id,
+                            string.Equals(agents[i].Id, activeId, StringComparison.Ordinal)))
+                    {
+                        if (runtime.SelectAgent(agents[i].Id, out string error))
+                        {
+                            _draft.SelectedAgent = agents[i].Id;
+                            SetAgentFeedback("Active agent: " + agents[i].Name, false);
+                        }
+                        else
+                        {
+                            SetAgentFeedback(error, true);
+                        }
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            ImGui.SameLine();
+            string currentMode = session.Mode;
+            ImGui.SetNextItemWidth(110f);
+            if (ImGui.BeginCombo("Mode##assistantMode", AgentModes.GetLabel(currentMode)))
+            {
+                for (int i = 0; i < AgentModes.All.Length; i++)
+                {
+                    string mode = AgentModes.All[i];
+                    if (ImGui.Selectable(AgentModes.GetLabel(mode) + "##assistantMode" + mode,
+                            string.Equals(mode, currentMode, StringComparison.Ordinal)))
+                    {
+                        if (runtime.SetMode(mode, out string error))
+                        {
+                            _draft.Mode = mode;
+                            SetAgentFeedback("Mode: " + AgentModes.GetLabel(mode), false);
+                        }
+                        else
+                        {
+                            SetAgentFeedback(error, true);
+                        }
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            if (active != null && !string.IsNullOrEmpty(active.Description))
+            {
+                ImGui.TextWrapped(active.Description);
+            }
+        }
+
+        private static void RenderTaskStatus(AgentSession session)
+        {
+            AgentTaskState state = session.State;
+            Vector4F color = EditorTheme.TextSecondary;
+            if (state == AgentTaskState.Running)
+            {
+                color = EditorTheme.Warning;
+            }
+            else if (state == AgentTaskState.Completed)
+            {
+                color = EditorTheme.Success;
+            }
+            else if (state == AgentTaskState.Failed)
+            {
+                color = EditorTheme.Error;
+            }
+
+            ImGui.PushStyleColor(ImGuiCol.Text, color);
+            ImGui.TextWrapped(session.StatusMessage);
+            ImGui.PopStyleColor();
+        }
+
+        private static void RenderTranscript(AgentSession session, float height)
+        {
+            ImGui.BeginChild("##AssistantTranscript", new Vector2F(0f, height), true);
+            List<AgentChatMessage> messages = session.GetMessages();
+            if (messages.Count == 0)
+            {
+                ImGui.TextWrapped("Ask the assistant to design, build or test a game. Try a quick prompt, or write a task such as \"Create a complete platformer with coins, enemies and a goal\".");
+            }
+
+            for (int i = 0; i < messages.Count; i++)
+            {
+                AgentChatMessage message = messages[i];
+                string label;
+                Vector4F color;
+                switch (message.Kind)
+                {
+                    case AgentMessageKind.User:
+                        label = "You";
+                        color = EditorTheme.Info;
+                        break;
+                    case AgentMessageKind.Assistant:
+                        label = "Assistant";
+                        color = EditorTheme.Success;
+                        break;
+                    case AgentMessageKind.Tool:
+                        label = "Tool: " + message.ToolName;
+                        color = EditorTheme.Cyan;
+                        break;
+                    case AgentMessageKind.Error:
+                        label = "Error";
+                        color = EditorTheme.Error;
+                        break;
+                    default:
+                        label = "System";
+                        color = EditorTheme.TextMuted;
+                        break;
+                }
+
+                ImGui.PushStyleColor(ImGuiCol.Text, color);
+                ImGui.TextUnformatted(label);
+                ImGui.PopStyleColor();
+                ImGui.TextWrapped(message.Content);
+                ImGui.Spacing();
+            }
+
+            ImGui.EndChild();
+        }
+
+        private void RenderAgentManagerTab()
+        {
+            AgentRuntime runtime = SpaceWork?.AgentRuntime;
+            if (runtime == null)
+            {
+                ImGui.TextWrapped("Agent runtime is unavailable.");
+                return;
+            }
+
+            AgentSession session = runtime.Session;
+            EditorUi.Section("Managed agents");
+            List<AgentProfile> agents = session.GetAgents();
+            string activeId = session.ActiveAgentId;
+            AgentProfile active = session.GetActiveAgent();
+            for (int i = 0; i < agents.Count; i++)
+            {
+                AgentProfile profile = agents[i];
+                string suffix = profile.BuiltIn ? "built-in" : "custom";
+                if (ImGui.Selectable(profile.Name + " (" + profile.Id + ") [" + AgentModes.GetLabel(profile.Mode) + ", " +
+                                     suffix + "]##agentProfile" + profile.Id,
+                        string.Equals(profile.Id, activeId, StringComparison.Ordinal)))
+                {
+                    if (runtime.SelectAgent(profile.Id, out string error))
+                    {
+                        _draft.SelectedAgent = profile.Id;
+                        _newAgentMode = profile.Mode;
+                        SetAgentFeedback("Active agent: " + profile.Name, false);
+                    }
+                    else
+                    {
+                        SetAgentFeedback(error, true);
+                    }
+                }
+            }
+
+            if (active != null)
+            {
+                ImGui.Separator();
+                ImGui.TextUnformatted(active.Name + " (" + active.Id + ")");
+                ImGui.TextWrapped(active.Description);
+                ImGui.TextDisabled("Mode: " + AgentModes.GetLabel(active.Mode) + "   Built-in: " + (active.BuiltIn ? "yes" : "no"));
+                if (!string.IsNullOrEmpty(active.SystemPrompt))
+                {
+                    ImGui.TextWrapped(active.SystemPrompt);
+                }
+
+                if (!active.BuiltIn)
+                {
+                    if (ImGui.Button(FontAwesome5.Trash + " Remove custom agent##removeCustomAgent"))
+                    {
+                        if (runtime.RemoveCustomAgent(active.Id, out string error))
+                        {
+                            SetAgentFeedback("Removed agent: " + active.Name, false);
+                        }
+                        else
+                        {
+                            SetAgentFeedback(error, true);
+                        }
+                    }
+                }
+            }
+
+            EditorUi.Section("Add custom agent");
+            ImGui.SetNextItemWidth(220f);
+            ImGui.InputText("Id (optional)##newAgentId", ref _newAgentId, 64);
+            ImGui.SetNextItemWidth(220f);
+            ImGui.InputText("Name##newAgentName", ref _newAgentName, 128);
+            ImGui.SetNextItemWidth(320f);
+            ImGui.InputText("Description##newAgentDescription", ref _newAgentDescription, 256);
+            string[] modes = AgentModes.All;
+            ImGui.SetNextItemWidth(140f);
+            if (ImGui.BeginCombo("Default mode##newAgentMode", AgentModes.GetLabel(_newAgentMode)))
+            {
+                for (int i = 0; i < modes.Length; i++)
+                {
+                    if (ImGui.Selectable(AgentModes.GetLabel(modes[i]) + "##newAgentMode" + modes[i],
+                            string.Equals(modes[i], _newAgentMode, StringComparison.Ordinal)))
+                    {
+                        _newAgentMode = modes[i];
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            ImGui.InputTextMultiline("System prompt##newAgentPrompt", ref _newAgentPrompt, 4096, new Vector2F(0f, 90f));
+            if (ImGui.Button(FontAwesome5.Plus + " Add agent##addCustomAgent"))
+            {
+                CreateCustomAgent();
+            }
+
+            if (!string.IsNullOrEmpty(_agentFeedback))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, _agentFeedbackIsError ? EditorTheme.Error : EditorTheme.Success);
+                ImGui.TextWrapped(_agentFeedback);
+                ImGui.PopStyleColor();
+            }
+        }
+
         private void RenderServerSettings()
         {
             EditorUi.Section("MCP server");
@@ -400,7 +904,7 @@ namespace Alis.App.Engine.Windows
 
         private void RenderModelSettings()
         {
-            EditorUi.Section("OpenCode local model");
+            EditorUi.Section("Local AI model");
             string[] providers = {"ollama", "lmstudio", "vllm", "openai-compatible"};
             string[] labels = {"Ollama", "LM Studio", "vLLM", "Custom OpenAI-compatible"};
             int current = 0;
@@ -433,6 +937,8 @@ namespace Alis.App.Engine.Windows
             _baseUrlBuffer.InputText("Base URL##agentsBaseUrl", 256);
             ImGui.SetNextItemWidth(240f);
             _modelBuffer.InputText("Model##agentsModel", 128);
+            ImGui.SetNextItemWidth(360f);
+            _apiKeyBuffer.InputText("API key (optional)##agentsApiKey", 256);
             ImGui.TextDisabled("Model reference: " + _draft.GetModelReference());
         }
 
@@ -479,12 +985,19 @@ namespace Alis.App.Engine.Windows
             _tokenBuffer.Write(_draft.AuthToken);
             _baseUrlBuffer.Write(_draft.BaseUrl);
             _modelBuffer.Write(_draft.Model);
+            _apiKeyBuffer.Write(_draft.ApiKey);
         }
 
         private void SetFeedback(string message, bool isError)
         {
             _feedback = message ?? string.Empty;
             _feedbackIsError = isError;
+        }
+
+        private void SetAgentFeedback(string message, bool isError)
+        {
+            _agentFeedback = message ?? string.Empty;
+            _agentFeedbackIsError = isError;
         }
 #endif
     }

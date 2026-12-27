@@ -84,6 +84,7 @@ namespace Alis.App.Engine.Test
                 session.RenderWindow(window.Render);
                 session.RenderWindow(window.Render);
                 Vector2F nodeScreen = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.GetNodeScreenSpacePos(node.Id);
+                Vector2F panningBefore = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.EditorContextGetPanning();
                 Vector2F before = node.Position;
                 float x = nodeScreen.X + 15f;
                 float y = nodeScreen.Y + 12f;
@@ -97,6 +98,9 @@ namespace Alis.App.Engine.Test
                 session.RenderWindow(window.Render);
                 Assert.Equal(before.X + 3.5f, node.Position.X, 2);
                 Assert.Equal(before.Y + 1.75f, node.Position.Y, 2);
+                Vector2F panningDuring = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.EditorContextGetPanning();
+                Assert.Equal(panningBefore.X, panningDuring.X, 2);
+                Assert.Equal(panningBefore.Y, panningDuring.Y, 2);
 
                 ImGui.GetIo().AddMouseButtonEvent(0, false);
                 session.RenderWindow(window.Render);
@@ -109,6 +113,54 @@ namespace Alis.App.Engine.Test
                 Assert.NotNull(restored);
                 Assert.Equal(before.X, restored.Position.X, 2);
                 Assert.Equal(before.Y, restored.Position.Y, 2);
+            }
+            finally
+            {
+                window.Dispose();
+            }
+        }
+
+        [NativeImGuiFact]
+        public void NodeGraphWindow_DraggingNodeOutsideCanvasKeepsCanvasAnchored()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            spaceWork.Editor.SelectObject(15);
+            SceneObject owner = spaceWork.Editor.GetSelectedObject();
+            SceneGraphNode node = owner.NodeGraph.Nodes[0];
+            NodeGraphWindow window = new NodeGraphWindow(spaceWork);
+            try
+            {
+                session.RenderWindow(window.Render);
+                session.RenderWindow(window.Render);
+                Vector2F nodeScreen = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.GetNodeScreenSpacePos(node.Id);
+                Vector2F nodeSize = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.GetNodeDimensions(node.Id);
+                Vector2F panningBefore = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.EditorContextGetPanning();
+                Vector2F nodeBefore = node.Position;
+                float x = nodeScreen.X + nodeSize.X * 0.5f;
+                float y = nodeScreen.Y + 34f;
+                ImGui.GetIo().AddMousePosEvent(x, y);
+                session.RenderWindow(window.Render);
+                ImGui.GetIo().AddMouseButtonEvent(0, true);
+                session.RenderWindow(window.Render);
+                ImGui.GetIo().AddMousePosEvent(x + 25f, y + 15f);
+                session.RenderWindow(window.Render);
+                session.RenderWindow(window.Render);
+                ImGui.GetIo().AddMousePosEvent(x + 60f, y + 40f);
+                session.RenderWindow(window.Render);
+                // Dragging past the canvas/window edge used to trigger ImNodes auto-panning.
+                ImGui.GetIo().AddMousePosEvent(1500f, 650f);
+                session.RenderWindow(window.Render);
+                session.RenderWindow(window.Render);
+                session.RenderWindow(window.Render);
+                ImGui.GetIo().AddMouseButtonEvent(0, false);
+                session.RenderWindow(window.Render);
+
+                Vector2F panningAfter = Alis.Extension.Graphic.Ui.Extras.Node.ImNodes.EditorContextGetPanning();
+                Assert.Equal(panningBefore.X, panningAfter.X, 2);
+                Assert.Equal(panningBefore.Y, panningAfter.Y, 2);
+                Assert.True(node.Position.X > nodeBefore.X + 10f);
+                Assert.True(node.Position.Y > nodeBefore.Y + 5f);
             }
             finally
             {

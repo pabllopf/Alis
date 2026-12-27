@@ -1108,5 +1108,7 @@
   "Removed property {0}": "Propiedad {0} eliminada",
   "Placed text: {0}": "Texto colocado: {0}",
   "Drop to place {0}: {1}": "Soltar para colocar {0}: {1}",
-  "Drag to the Scene to place": "Arrastra a la Escena para colocar"
+  "Drag to the Scene to place": "Arrastra a la Escena para colocar",
+  "AI Assistant": "Asistente IA",
+  "AI Assistant...": "Asistente IA..."
 }

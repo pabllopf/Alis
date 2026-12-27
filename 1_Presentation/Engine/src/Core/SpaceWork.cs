@@ -572,6 +572,9 @@ namespace Alis.App.Engine.Core
                 return;
             }
 
+#if ALIS_EXTENSION_AI_AGENT
+            AgentRuntime?.ProcessEditorCommands();
+#endif
             Editor?.SetGameplayInput(ReadGameplayInput());
             Editor?.Tick((float) ImGui.GetIo().DeltaTime);
             if (Editor != null)

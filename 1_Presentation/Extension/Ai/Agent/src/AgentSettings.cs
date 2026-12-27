@@ -49,6 +49,18 @@ namespace Alis.Extension.Ai.Agent
         /// <summary>Gets or sets the default local model id.</summary>
         public string Model { get; set; } = "qwen3:8b";
 
+        /// <summary>Gets or sets the optional bearer key used by OpenAI-compatible model providers.</summary>
+        public string ApiKey { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the identifier of the agent selected in the assistant panel.</summary>
+        public string SelectedAgent { get; set; } = AgentProfileCatalog.AssistantId;
+
+        /// <summary>Gets or sets the default assistant execution mode (ask, plan or build).</summary>
+        public string Mode { get; set; } = AgentModes.Build;
+
+        /// <summary>Gets or sets the user-defined custom agents persisted for this project.</summary>
+        public List<AgentProfile> Agents { get; set; } = new List<AgentProfile>();
+
         /// <summary>Normalizes fields to supported values and deterministic defaults.</summary>
         public void Normalize()
         {
@@ -64,6 +76,7 @@ namespace Alis.Extension.Ai.Agent
             }
 
             AuthToken = (AuthToken ?? string.Empty).Trim();
+            ApiKey = (ApiKey ?? string.Empty).Trim();
             Provider = NormalizeProvider(Provider);
             if (string.IsNullOrWhiteSpace(BaseUrl))
             {
@@ -75,6 +88,17 @@ namespace Alis.Extension.Ai.Agent
             }
 
             Model = (Model ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(SelectedAgent))
+            {
+                SelectedAgent = AgentProfileCatalog.AssistantId;
+            }
+            else
+            {
+                SelectedAgent = AgentProfile.NormalizeId(SelectedAgent);
+            }
+
+            Mode = AgentModes.Normalize(Mode);
+            Agents = AgentProfileCatalog.SanitizeCustom(Agents);
             if (MaxFileBytes < 1024)
             {
                 MaxFileBytes = 1024;
@@ -101,8 +125,23 @@ namespace Alis.Extension.Ai.Agent
                 MaxFileBytes = MaxFileBytes,
                 Provider = Provider,
                 BaseUrl = BaseUrl,
-                Model = Model
+                Model = Model,
+                ApiKey = ApiKey,
+                SelectedAgent = SelectedAgent,
+                Mode = Mode,
+                Agents = new List<AgentProfile>()
             };
+            if (Agents != null)
+            {
+                for (int i = 0; i < Agents.Count; i++)
+                {
+                    if (Agents[i] != null)
+                    {
+                        copy.Agents.Add(Agents[i].Clone());
+                    }
+                }
+            }
+
             copy.Normalize();
             return copy;
         }
@@ -164,6 +203,12 @@ namespace Alis.Extension.Ai.Agent
         public static string Serialize(AgentSettings settings)
         {
             AgentSettings normalized = (settings ?? new AgentSettings()).Clone();
+            List<object> agents = new List<object>();
+            for (int i = 0; i < normalized.Agents.Count; i++)
+            {
+                agents.Add(normalized.Agents[i].ToJson());
+            }
+
             Dictionary<string, object> root = new Dictionary<string, object>(StringComparer.Ordinal)
             {
                 ["schemaVersion"] = normalized.SchemaVersion,
@@ -177,7 +222,11 @@ namespace Alis.Extension.Ai.Agent
                 ["maxFileBytes"] = normalized.MaxFileBytes,
                 ["provider"] = normalized.Provider,
                 ["baseUrl"] = normalized.BaseUrl,
-                ["model"] = normalized.Model
+                ["model"] = normalized.Model,
+                ["apiKey"] = normalized.ApiKey,
+                ["selectedAgent"] = normalized.SelectedAgent,
+                ["mode"] = normalized.Mode,
+                ["agents"] = agents
             };
             return AgentJson.Serialize(root, true) + "\n";
         }
@@ -220,8 +269,24 @@ namespace Alis.Extension.Ai.Agent
                 MaxFileBytes = AgentJson.GetInt(root, "maxFileBytes", 4 * 1024 * 1024),
                 Provider = AgentJson.GetString(root, "provider", "ollama"),
                 BaseUrl = AgentJson.GetString(root, "baseUrl", string.Empty),
-                Model = AgentJson.GetString(root, "model", string.Empty)
+                Model = AgentJson.GetString(root, "model", string.Empty),
+                ApiKey = AgentJson.GetString(root, "apiKey", string.Empty),
+                SelectedAgent = AgentJson.GetString(root, "selectedAgent", AgentProfileCatalog.AssistantId),
+                Mode = AgentJson.GetString(root, "mode", AgentModes.Build)
             };
+            List<object> customAgents = AgentJson.GetArray(root, "agents");
+            if (customAgents != null)
+            {
+                for (int i = 0; i < customAgents.Count; i++)
+                {
+                    Dictionary<string, object> item = AgentJson.AsObject(customAgents[i]);
+                    if (item != null)
+                    {
+                        result.Agents.Add(AgentProfile.FromJson(item));
+                    }
+                }
+            }
+
             result.Normalize();
             settings = result;
             return true;

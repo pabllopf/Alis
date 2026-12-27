@@ -175,6 +175,9 @@ namespace Alis.App.Engine.Menus
             MenuActions["Plugins..."] = ShowExtensions;
             MenuActions["Agents..."] = ShowAgents;
             MenuActions["Open Agents"] = ShowAgents;
+            MenuActions["AI Assistant..."] = ShowAgents;
+            MenuActions["Open AI Assistant"] = ShowAgents;
+            MenuActions["AI Assistant"] = ShowAgents;
             MenuActions["Open Console"] = ShowConsole;
             MenuActions["Open Asset Browser"] = ShowAssets;
             MenuActions["Open Settings"] = ShowSettings;

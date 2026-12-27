@@ -60,7 +60,10 @@ namespace Alis.App.Engine.Windows
         public void RefreshFromDisk()
         {
             RefreshScripts();
-            _lastListRefreshFrame = ImGui.GetFrameCount();
+            if (ImGui.GetCurrentContext() != IntPtr.Zero)
+            {
+                _lastListRefreshFrame = ImGui.GetFrameCount();
+            }
         }
 
         /// <summary>Gets the reusable editor view.</summary>

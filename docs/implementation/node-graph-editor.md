@@ -17,6 +17,10 @@ ImNodes and lets nodes be placed on the canvas before wiring execution pins.
 - Clicking a node selects it immediately (even though the ImNodes built-in draggable flag is
   disabled for manual placement). Pin/attribute interactions are detected before starting a
   node drag, so wiring links from output to input pins is not mistaken for a node drag.
+- While a node drag is active the canvas panning offset is captured and restored before and
+  after `EndNodeEditor`. ImNodes auto-pans when a node interaction pointer leaves the canvas;
+  anchoring the panning offset prevents that from moving the grid background while a node is
+  being dragged, even at the edges of a small docked window.
 - Dragging records a single undo snapshot on the first movement frame; **Undo** restores the
   node to its pre-drag position. Arrange still resets all nodes to the tidy grid.
 - Play mode keeps nodes read-only and non-draggable.
@@ -24,6 +28,7 @@ ImNodes and lets nodes be placed on the canvas before wiring execution pins.
 ## Tests
 
 `test/NodeGraphWindowTest.cs` verifies rendering, node selection and dragging at the default
-speed, that a stationary frame after a drag does not snap or drift, and that undo restores the
-initial position. The drag expectation is 10 px of mouse movement producing 3.5 px of node
-movement at the 0.35x default speed.
+speed, that a stationary frame after a drag does not snap or drift, that undo restores the
+initial position and that dragging a node past the canvas edge keeps the canvas panning
+anchored. The drag expectation is 10 px of mouse movement producing 3.5 px of node movement at
+the 0.35x default speed.

@@ -19,15 +19,18 @@ namespace Alis.App.Engine.Agent
         private readonly string _projectRoot;
         private readonly AgentSettings _settings;
         private readonly Action _onProjectChanged;
+        private readonly EditorAutomationController _editorAutomation;
 
         /// <summary>Initializes a tool provider for a project root and agent settings.</summary>
-        public AlisMcpToolProvider(string projectRoot, AgentSettings settings, Action onProjectChanged = null)
+        public AlisMcpToolProvider(string projectRoot, AgentSettings settings, Action onProjectChanged = null,
+            EditorAutomationController editorAutomation = null)
         {
             _projectRoot = Path.GetFullPath(string.IsNullOrWhiteSpace(projectRoot)
                 ? Environment.CurrentDirectory
                 : projectRoot);
             _settings = (settings ?? new AgentSettings()).Clone();
             _onProjectChanged = onProjectChanged;
+            _editorAutomation = editorAutomation;
         }
 
         /// <summary>Gets the resolved absolute project root.</summary>
@@ -42,6 +45,8 @@ namespace Alis.App.Engine.Agent
             RegisterScriptTools(registry);
             RegisterSceneTools(registry);
             RegisterExtensionTools(registry);
+            RegisterEditorTools(registry);
+            RegisterGameTools(registry);
             return registry;
         }
 
@@ -60,7 +65,14 @@ namespace Alis.App.Engine.Agent
                    "project files, assets, C# scripts (Assets/Scripts), scene JSON documents " +
                    "(Assets/Scenes), and project extension selections. All paths are relative to " +
                    "the active project root. Prefer dedicated script/scene tools for those files so " +
-                   "the engine keeps validation and storage rules consistent.";
+                   "the engine keeps validation and storage rules consistent. " +
+                   "You can also drive the live editor with list_windows, get_editor_state, " +
+                   "show_window, hide_window, toggle_window, set_window_visibility, move_window, " +
+                   "show_all_windows, reset_layout, apply_layout_preset, execute_menu_action, set_play_state, open_scene " +
+                   "and save_scene. Use apply_layout_preset with game-dev, coding, play or default to " +
+                   "rearrange the whole workspace. To create complete games from a prompt, call " +
+                   "create_game_from_prompt first, then refine the generated scene and script with " +
+                   "write_scene/write_script, verify with validate_scene and play with set_play_state.";
         }
 
         private void RegisterProjectTools(McpToolRegistry registry)
@@ -180,6 +192,92 @@ namespace Alis.App.Engine.Agent
                 "Enable or disable one optional extension for this project. Requires write permission.",
                 """{"type":"object","properties":{"id":{"type":"string","description":"Extension id, e.g. media.ffmpeg or ai.agent."},"enabled":{"type":"boolean","description":"True to enable, false to disable."}},"required":["id","enabled"],"additionalProperties":false}""",
                 arguments => SetExtension(arguments));
+        }
+
+        private void RegisterEditorTools(McpToolRegistry registry)
+        {
+            registry.Register("list_windows",
+                "List every editor tool window with visibility, sidebar side (Left/Right), top/bottom section and sidebar index.",
+                """{"type":"object","properties":{}}""",
+                _ => ListWindows());
+
+            registry.Register("get_editor_state",
+                "Return active project, scene, object counts, selection, play state and status message from the live editor.",
+                """{"type":"object","properties":{}}""",
+                _ => GetEditorState());
+
+            registry.Register("show_window",
+                "Show and focus an editor tool window (console, scene, game, agents, inspector, project, assets, hierarchy, etc.).",
+                """{"type":"object","properties":{"id":{"type":"string","description":"Window id or alias, e.g. scene, game, console, agents, inspector."}},"required":["id"],"additionalProperties":false}""",
+                arguments => ShowWindowTool(arguments));
+
+            registry.Register("hide_window",
+                "Hide an editor tool window.",
+                """{"type":"object","properties":{"id":{"type":"string","description":"Window id or alias."}},"required":["id"],"additionalProperties":false}""",
+                arguments => HideWindowTool(arguments));
+
+            registry.Register("toggle_window",
+                "Toggle visibility of an editor tool window.",
+                """{"type":"object","properties":{"id":{"type":"string","description":"Window id or alias."}},"required":["id"],"additionalProperties":false}""",
+                arguments => ToggleWindowTool(arguments));
+
+            registry.Register("focus_window",
+                "Alias of show_window: show and focus an editor tool window.",
+                """{"type":"object","properties":{"id":{"type":"string","description":"Window id or alias."}},"required":["id"],"additionalProperties":false}""",
+                arguments => ShowWindowTool(arguments));
+
+            registry.Register("set_window_visibility",
+                "Set explicit visibility for an editor tool window and optionally focus it.",
+                """{"type":"object","properties":{"id":{"type":"string","description":"Window id or alias."},"visible":{"type":"boolean","description":"True to show, false to hide."},"focus":{"type":"boolean","description":"Focus the window when showing (default true)."}},"required":["id","visible"],"additionalProperties":false}""",
+                arguments => SetWindowVisibilityTool(arguments));
+
+            registry.Register("move_window",
+                "Move an editor tool window button to a left/right sidebar, top/bottom section, index or relative position.",
+                """{"type":"object","properties":{"id":{"type":"string","description":"Window id or alias to move."},"side":{"type":"string","enum":["left","right"],"description":"Target sidebar."},"section":{"type":"string","enum":["top","bottom"],"description":"Optional target top/bottom section."},"index":{"type":"integer","description":"Optional zero-based position in the sidebar."},"relative_to":{"type":"string","description":"Optional window id to move next to."},"after":{"type":"boolean","description":"Place after relative_to when true."},"prepend":{"type":"boolean","description":"Place at the start of the target section."}},"required":["id","side"],"additionalProperties":false}""",
+                arguments => MoveWindowTool(arguments));
+
+            registry.Register("show_all_windows",
+                "Make every editor tool window visible without resetting dock positions.",
+                """{"type":"object","properties":{}}""",
+                _ => ShowAllWindowsTool());
+
+            registry.Register("reset_layout",
+                "Reset the editor tool window layout and sidebar order to defaults.",
+                """{"type":"object","properties":{}}""",
+                _ => ResetLayoutTool());
+
+            registry.Register("apply_layout_preset",
+                "Rearrange every editor tool window into a workspace preset: game-dev (scene/game/inspector/agents on the right, project/assets/console on the left), coding or play.",
+                """{"type":"object","properties":{"preset":{"type":"string","enum":["default","game-dev","coding","play"],"description":"Layout preset to apply."}},"required":["preset"],"additionalProperties":false}""",
+                arguments => ApplyLayoutPresetTool(arguments));
+
+            registry.Register("execute_menu_action",
+                "Execute a registered editor menu action by name, such as Play, Save, Scene View, Console or Create Empty.",
+                """{"type":"object","properties":{"action":{"type":"string","description":"Registered menu action identifier."}},"required":["action"],"additionalProperties":false}""",
+                arguments => ExecuteMenuActionTool(arguments));
+
+            registry.Register("set_play_state",
+                "Control play mode (play, pause, stop, step or reset) and focus the Game window when starting.",
+                """{"type":"object","properties":{"state":{"type":"string","enum":["play","pause","stop","step","reset"],"description":"Play mode command."}},"required":["state"],"additionalProperties":false}""",
+                arguments => SetPlayStateTool(arguments));
+
+            registry.Register("open_scene",
+                "Load a saved scene document into the live editor and focus the Scene window.",
+                """{"type":"object","properties":{"name":{"type":"string","description":"Saved scene name without .scene.json."}},"required":["name"],"additionalProperties":false}""",
+                arguments => OpenSceneTool(arguments));
+
+            registry.Register("save_scene",
+                "Save the current editor scene document to the project.",
+                """{"type":"object","properties":{}}""",
+                _ => SaveSceneTool());
+        }
+
+        private void RegisterGameTools(McpToolRegistry registry)
+        {
+            registry.Register("create_game_from_prompt",
+                "Create a complete playable game scaffold from a prompt: infers the genre, writes a validated scene with player/behaviors/collectibles/enemies/goal and a starter C# script, then optionally opens it in the editor.",
+                """{"type":"object","properties":{"prompt":{"type":"string","description":"Natural-language description of the game to create."},"name":{"type":"string","description":"Optional scene and game name."},"open_in_editor":{"type":"boolean","description":"Load the generated scene in the live editor (default true)."},"focus_windows":{"type":"boolean","description":"Arrange Scene, Game, Assets and Console windows (default true)."}},"required":["prompt"],"additionalProperties":false}""",
+                arguments => CreateGameFromPromptTool(arguments));
         }
 
         private McpToolResult GetProjectInfo()
@@ -803,6 +901,409 @@ namespace Alis.App.Engine.Agent
                 ["cameraEnabled"] = scene.Camera != null && scene.Camera.Enabled,
                 ["objects"] = objects
             };
+            return McpToolResult.Json(result);
+        }
+
+        private McpToolResult ListWindows()
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return McpToolResult.Json(automation.ListWindows());
+        }
+
+        private McpToolResult GetEditorState()
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return McpToolResult.Json(automation.GetEditorState());
+        }
+
+        private McpToolResult ShowWindowTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string id = RequireString(arguments, "id", out error);
+            if (id == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.ShowWindow(id, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return BuildWindowActionResult(automation, id, "shown");
+        }
+
+        private McpToolResult HideWindowTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string id = RequireString(arguments, "id", out error);
+            if (id == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.HideWindow(id, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return BuildWindowActionResult(automation, id, "hidden");
+        }
+
+        private McpToolResult ToggleWindowTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string id = RequireString(arguments, "id", out error);
+            if (id == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.ToggleWindow(id, out string state))
+            {
+                return McpToolResult.Error(state);
+            }
+
+            return BuildWindowActionResult(automation, id, "toggled-" + state);
+        }
+
+        private McpToolResult SetWindowVisibilityTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string id = RequireString(arguments, "id", out error);
+            if (id == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!arguments.ContainsKey("visible"))
+            {
+                return McpToolResult.Error("Argument 'visible' is required.");
+            }
+
+            bool visible = AgentJson.GetBool(arguments, "visible", true);
+            bool focus = AgentJson.GetBool(arguments, "focus", true);
+            if (!automation.SetWindowVisibility(id, visible, focus, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return BuildWindowActionResult(automation, id, visible ? "shown" : "hidden");
+        }
+
+        private McpToolResult MoveWindowTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string id = RequireString(arguments, "id", out error);
+            if (id == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string side = RequireString(arguments, "side", out error);
+            if (side == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string section = AgentJson.GetString(arguments, "section", string.Empty);
+            string relativeTo = AgentJson.GetString(arguments, "relative_to", string.Empty);
+            int index = AgentJson.GetInt(arguments, "index", -1);
+            bool after = AgentJson.GetBool(arguments, "after", false);
+            bool prepend = AgentJson.GetBool(arguments, "prepend", false);
+            if (!automation.MoveWindow(id, side, section, index, relativeTo, after, prepend, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return BuildWindowActionResult(automation, id, "moved");
+        }
+
+        private McpToolResult ShowAllWindowsTool()
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            automation.ShowAllWindows();
+            return McpToolResult.Json(automation.ListWindows());
+        }
+
+        private McpToolResult ResetLayoutTool()
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            automation.ResetLayout();
+            Dictionary<string, object> result = automation.ListWindows();
+            result["layoutResetRequested"] = true;
+            return McpToolResult.Json(result);
+        }
+
+        private McpToolResult ApplyLayoutPresetTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string preset = RequireString(arguments, "preset", out error);
+            if (preset == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.ApplyLayoutPreset(preset, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            Dictionary<string, object> result = automation.ListWindows();
+            result["preset"] = preset.Trim().ToLowerInvariant();
+            return McpToolResult.Json(result);
+        }
+
+        private McpToolResult ExecuteMenuActionTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string action = RequireString(arguments, "action", out error);
+            if (action == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.ExecuteMenuAction(action, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return McpToolResult.Json(new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["executed"] = action,
+                ["editor"] = automation.GetEditorState()
+            });
+        }
+
+        private McpToolResult SetPlayStateTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string state = RequireString(arguments, "state", out error);
+            if (state == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.SetPlayState(state, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return McpToolResult.Json(new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["state"] = state.Trim().ToLowerInvariant(),
+                ["editor"] = automation.GetEditorState()
+            });
+        }
+
+        private McpToolResult OpenSceneTool(Dictionary<string, object> arguments)
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string name = RequireString(arguments, "name", out error);
+            if (name == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.OpenScene(name, out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return McpToolResult.Json(new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["opened"] = name,
+                ["editor"] = automation.GetEditorState()
+            });
+        }
+
+        private McpToolResult SaveSceneTool()
+        {
+            if (!TryGetAutomation(out EditorAutomationController automation, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            if (!automation.SaveScene(out error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            return McpToolResult.Json(new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["saved"] = true,
+                ["editor"] = automation.GetEditorState()
+            });
+        }
+
+        private McpToolResult CreateGameFromPromptTool(Dictionary<string, object> arguments)
+        {
+            if (!_settings.AllowFileWrites)
+            {
+                return McpToolResult.Error("File writes are disabled in project.agent.json (allowFileWrites=false).");
+            }
+
+            string prompt = RequireString(arguments, "prompt", out string error);
+            if (prompt == null)
+            {
+                return McpToolResult.Error(error);
+            }
+
+            string requestedName = AgentJson.GetString(arguments, "name", string.Empty);
+            bool openInEditor = AgentJson.GetBool(arguments, "open_in_editor", true);
+            bool focusWindows = AgentJson.GetBool(arguments, "focus_windows", true);
+            GameScaffoldResult scaffold = GamePromptScaffolder.Create(_projectRoot, prompt, requestedName);
+            if (!scaffold.Success)
+            {
+                return McpToolResult.Error(scaffold.Error);
+            }
+
+            NotifyChanged();
+            bool opened = false;
+            string openError = string.Empty;
+            List<object> focused = new List<object>();
+            EditorAutomationController automation = _editorAutomation;
+            if (automation != null)
+            {
+                if (openInEditor)
+                {
+                    opened = automation.OpenScene(scaffold.SceneName, out openError);
+                }
+
+                if (focusWindows)
+                {
+                    string[] windows = {"Assets", "Console", "Scene", "Game"};
+                    for (int i = 0; i < windows.Length; i++)
+                    {
+                        bool focus = string.Equals(windows[i], "Scene", StringComparison.Ordinal);
+                        if (automation.SetWindowVisibility(windows[i], true, focus, out _))
+                        {
+                            focused.Add(windows[i]);
+                        }
+                    }
+                }
+            }
+
+            Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["success"] = true,
+                ["sceneName"] = scaffold.SceneName,
+                ["genre"] = scaffold.Genre,
+                ["scenePath"] = scaffold.ScenePath,
+                ["scriptPath"] = scaffold.ScriptPath,
+                ["objectCount"] = scaffold.ObjectCount,
+                ["summary"] = scaffold.Summary,
+                ["openedInEditor"] = opened,
+                ["openError"] = openError,
+                ["focusedWindows"] = focused
+            };
+            return McpToolResult.Json(result);
+        }
+
+        private bool TryGetAutomation(out EditorAutomationController automation, out string error)
+        {
+            automation = _editorAutomation;
+            error = string.Empty;
+            if (automation == null)
+            {
+                error = "Editor automation is unavailable in headless mode. Run the engine editor to control windows and play mode.";
+                return false;
+            }
+
+            return true;
+        }
+
+        private static McpToolResult BuildWindowActionResult(EditorAutomationController automation, string requestedId,
+            string action)
+        {
+            if (!EditorAutomationController.TryResolveWindow(requestedId, out EditorToolWindowId windowId, out string error))
+            {
+                return McpToolResult.Error(error);
+            }
+
+            Dictionary<string, object> list = automation.ListWindows();
+            List<object> windows = AgentJson.GetArray(list, "windows");
+            Dictionary<string, object> window = null;
+            if (windows != null)
+            {
+                string canonical = windowId.ToString();
+                for (int i = 0; i < windows.Count; i++)
+                {
+                    Dictionary<string, object> candidate = AgentJson.AsObject(windows[i]);
+                    if (candidate != null &&
+                        string.Equals(AgentJson.GetString(candidate, "id", string.Empty), canonical, StringComparison.Ordinal))
+                    {
+                        window = candidate;
+                        break;
+                    }
+                }
+            }
+
+            Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["action"] = action,
+                ["window"] = windowId.ToString()
+            };
+            if (window != null)
+            {
+                result["visible"] = AgentJson.GetBool(window, "visible", false);
+                result["sidebar"] = AgentJson.GetString(window, "sidebar", string.Empty);
+                result["section"] = AgentJson.GetString(window, "section", string.Empty);
+                result["index"] = AgentJson.GetInt(window, "index", -1);
+            }
+
             return McpToolResult.Json(result);
         }
 
