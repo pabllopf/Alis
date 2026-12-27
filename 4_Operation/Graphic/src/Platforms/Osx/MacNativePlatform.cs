@@ -1136,16 +1136,6 @@ namespace Alis.Core.Graphic.Platforms.Osx
                 Logger.Error($"❌ Error to set window icon: {ex.Message}");
             }
         }
-
-        // Structure for the position
-
-        private static CGPoint GetMouseLocation()
-        {
-            IntPtr eventRef = ObjectiveCInterop.CGEventCreate(IntPtr.Zero);
-            CGPoint point = ObjectiveCInterop.CGEventGetLocation(eventRef);
-            ObjectiveCInterop.CFRelease(eventRef);
-            return point;
-        }
     }
 }
 #endif
