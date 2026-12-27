@@ -116,7 +116,7 @@ namespace Alis.App.Engine
         ///     Initializes a new instance of the <see cref="Engine" /> class in the requested workspace mode.
         /// </summary>
         /// <param name="initialMode">The workspace shown first.</param>
-        public Engine(HostMode initialMode = HostMode.Editor)
+        public Engine(HostMode initialMode = HostMode.Hub)
         {
             _spaceWork.SetMode(initialMode);
             lastHostMode = initialMode;

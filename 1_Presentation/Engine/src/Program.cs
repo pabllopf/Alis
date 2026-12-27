@@ -97,7 +97,7 @@ namespace Alis.App.Engine
         /// </summary>
         public static bool TryResolveHostMode(string[] args, out Alis.App.Engine.Core.HostMode mode, out bool hostModeOnly)
         {
-            mode = Alis.App.Engine.Core.HostMode.Editor;
+            mode = Alis.App.Engine.Core.HostMode.Hub;
             hostModeOnly = false;
             if (args == null || args.Length == 0)
             {

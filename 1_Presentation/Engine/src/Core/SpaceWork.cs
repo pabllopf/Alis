@@ -31,6 +31,7 @@ using Alis.Core.Graphic.Backends;
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using Alis.App.Engine.Browser;
 using Alis.App.Engine.Demos;
 #if ALIS_EXTENSION_AI_AGENT
 using Alis.App.Engine.Agent;
@@ -155,6 +156,7 @@ namespace Alis.App.Engine.Core
         public SpaceWork()
         {
             Aspect = new EngineAspectRuntime();
+            Alis.Core.Graphic.TextureLibrary.BrowserFileReader = BrowserLocalFileSystem.ReadTextureBytes;
             GraphicsBackendSettings.RegisterBackends();
             ToolWindows = new EditorToolWindowManager();
             Editor = new EditorState();
@@ -213,7 +215,14 @@ namespace Alis.App.Engine.Core
 
             if (OperatingSystem.IsBrowser())
             {
-                if (string.IsNullOrEmpty(browserProjectConfig))
+                BrowserLocalFileSystemStatus localStatus = BrowserLocalFileSystem.RefreshStatus();
+                if (localStatus.HasProject && localStatus.Ready)
+                {
+                    Project = new Project(localStatus.Name, BrowserLocalFileSystem.GetProjectPath(localStatus.Id),
+                        "Local folder", "now", "0.8.6");
+                    browserProjectConfig = JsonNativeAot.Serialize(Project);
+                }
+                else if (string.IsNullOrEmpty(browserProjectConfig))
                 {
                     Project = new Project("Browser Project (latest)", "/alis/Engine/sample/alis.app.engine.sample", "NOT CONNECTED", "now", "v0.8.6");
                     browserProjectConfig = JsonNativeAot.Serialize(Project);
@@ -317,6 +326,12 @@ namespace Alis.App.Engine.Core
         public void OpenProjectInEditor(Project project)
         {
             Project = project;
+            if (OperatingSystem.IsBrowser() && BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId) &&
+                BrowserLocalFileSystem.Current.CanUseFiles &&
+                !string.Equals(BrowserLocalFileSystem.Current.Id, localId, StringComparison.OrdinalIgnoreCase))
+            {
+                BrowserLocalFileSystem.OpenProject(localId);
+            }
 #if ALIS_EXTENSION_AI_AGENT
             AgentRuntime?.SyncWithProject();
 #endif

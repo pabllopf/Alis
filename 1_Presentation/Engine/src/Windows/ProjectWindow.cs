@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Alis.App.Engine.Browser;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
@@ -77,7 +78,17 @@ namespace Alis.App.Engine.Windows
             ImGui.Text(Loc.F("World: {0:0} x {1:0}", editor.Scene.WorldSize.X, editor.Scene.WorldSize.Y));
             if (OperatingSystem.IsBrowser())
             {
-                ImGui.TextDisabled(Loc.T("Storage: browser localStorage"));
+                BrowserLocalFileSystemStatus localStatus = BrowserLocalFileSystem.RefreshStatus();
+                if (localStatus.HasProject)
+                {
+                    ImGui.TextDisabled(localStatus.CanUseFiles
+                        ? "Storage: local folder '" + localStatus.Name + "' (read/write)"
+                        : "Storage: local folder '" + localStatus.Name + "' (permission: " + localStatus.Permission + ")");
+                }
+                else
+                {
+                    ImGui.TextDisabled(Loc.T("Storage: browser localStorage"));
+                }
             }
             else
             {

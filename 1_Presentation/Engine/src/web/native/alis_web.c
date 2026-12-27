@@ -224,7 +224,19 @@ EM_JS(int, alis_locale, (), {
 
 EM_JS(const char*, alis_storage_get, (const char* key), {
     try {
-        const value = localStorage.getItem('alis:' + UTF8ToString(key));
+        const name = UTF8ToString(key);
+        const fs = window.alisLocalFs;
+        if (fs) {
+            const mapped = fs.storageGet(name);
+            if (mapped !== undefined) {
+                if (mapped === null) return 0;
+                const mappedLength = lengthBytesUTF8(mapped) + 1;
+                const mappedPtr = _malloc(mappedLength);
+                stringToUTF8(mapped, mappedPtr, mappedLength);
+                return mappedPtr;
+            }
+        }
+        const value = localStorage.getItem('alis:' + name);
         if (value === null) return 0;
         const length = lengthBytesUTF8(value) + 1;
         const ptr = _malloc(length);
@@ -237,7 +249,14 @@ EM_JS(const char*, alis_storage_get, (const char* key), {
 
 EM_JS(int, alis_storage_set, (const char* key, const char* value), {
     try {
-        localStorage.setItem('alis:' + UTF8ToString(key), UTF8ToString(value));
+        const name = UTF8ToString(key);
+        const text = UTF8ToString(value);
+        const fs = window.alisLocalFs;
+        if (fs) {
+            const mapped = fs.storageSet(name, text);
+            if (mapped !== undefined) return mapped ? 1 : 0;
+        }
+        localStorage.setItem('alis:' + name, text);
         return 1;
     } catch (e) {
         return 0;
@@ -246,14 +265,32 @@ EM_JS(int, alis_storage_set, (const char* key, const char* value), {
 
 EM_JS(void, alis_storage_remove, (const char* key), {
     try {
-        localStorage.removeItem('alis:' + UTF8ToString(key));
+        const name = UTF8ToString(key);
+        const fs = window.alisLocalFs;
+        if (fs) {
+            const mapped = fs.storageRemove(name);
+            if (mapped !== undefined) return;
+        }
+        localStorage.removeItem('alis:' + name);
     } catch (e) {
     }
 });
 
 EM_JS(const char*, alis_storage_keys, (const char* prefix), {
     try {
-        const fullPrefix = 'alis:' + UTF8ToString(prefix);
+        const prefixText = UTF8ToString(prefix);
+        const fs = window.alisLocalFs;
+        if (fs) {
+            const mapped = fs.storageKeys(prefixText);
+            if (mapped !== undefined) {
+                const mappedText = mapped.join('\n');
+                const mappedLength = lengthBytesUTF8(mappedText) + 1;
+                const mappedPtr = _malloc(mappedLength);
+                stringToUTF8(mappedText, mappedPtr, mappedLength);
+                return mappedPtr;
+            }
+        }
+        const fullPrefix = 'alis:' + prefixText;
         const keys = [];
         for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
@@ -263,6 +300,128 @@ EM_JS(const char*, alis_storage_keys, (const char* prefix), {
         }
         keys.sort();
         const text = keys.join('\n');
+        const length = lengthBytesUTF8(text) + 1;
+        const ptr = _malloc(length);
+        stringToUTF8(text, ptr, length);
+        return ptr;
+    } catch (e) {
+        return 0;
+    }
+});
+
+// ---------------------------------------------------------------------------
+// Local computer project folders for browser builds (File System Access API)
+// ---------------------------------------------------------------------------
+EM_JS(int, alis_fs_supported_js, (), {
+    return (window.alisLocalFs && window.alisLocalFs.isSupported()) ? 1 : 0;
+});
+
+EM_JS(const char*, alis_fs_status_text_js, (), {
+    try {
+        const fs = window.alisLocalFs;
+        const text = fs ? fs.statusText() : 'supported=0';
+        const length = lengthBytesUTF8(text) + 1;
+        const ptr = _malloc(length);
+        stringToUTF8(text, ptr, length);
+        return ptr;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_fs_pick_project_js, (), {
+    try {
+        return (window.alisLocalFs && window.alisLocalFs.pickProject()) ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_fs_request_permission_js, (), {
+    try {
+        return (window.alisLocalFs && window.alisLocalFs.requestPermission()) ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_fs_open_project_js, (const char* id), {
+    try {
+        return (window.alisLocalFs && window.alisLocalFs.openProject(UTF8ToString(id))) ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_fs_forget_project_js, (const char* id), {
+    try {
+        return (window.alisLocalFs && window.alisLocalFs.forgetProject(UTF8ToString(id))) ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(const char*, alis_fs_read_text_js, (const char* path), {
+    try {
+        const fs = window.alisLocalFs;
+        if (!fs) return 0;
+        const value = fs.readText(UTF8ToString(path));
+        if (value === null || value === undefined) return 0;
+        const length = lengthBytesUTF8(value) + 1;
+        const ptr = _malloc(length);
+        stringToUTF8(value, ptr, length);
+        return ptr;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(const char*, alis_fs_read_base64_js, (const char* path), {
+    try {
+        const fs = window.alisLocalFs;
+        if (!fs) return 0;
+        const value = fs.readBase64(UTF8ToString(path));
+        if (value === null || value === undefined) return 0;
+        const length = lengthBytesUTF8(value) + 1;
+        const ptr = _malloc(length);
+        stringToUTF8(value, ptr, length);
+        return ptr;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_fs_write_text_js, (const char* path, const char* content), {
+    try {
+        const fs = window.alisLocalFs;
+        return (fs && fs.writeText(UTF8ToString(path), UTF8ToString(content))) ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_fs_delete_js, (const char* path), {
+    try {
+        const fs = window.alisLocalFs;
+        return (fs && fs.deleteFile(UTF8ToString(path))) ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_fs_create_directory_js, (const char* path), {
+    try {
+        const fs = window.alisLocalFs;
+        return (fs && fs.createDirectory(UTF8ToString(path))) ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(const char*, alis_fs_file_list_js, (), {
+    try {
+        const fs = window.alisLocalFs;
+        const text = fs ? fs.fileListText() : String();
         const length = lengthBytesUTF8(text) + 1;
         const ptr = _malloc(length);
         stringToUTF8(text, ptr, length);
@@ -819,6 +978,71 @@ const char* alisStorageKeys(const char* prefix)
 void alisStorageFree(const char* pointer)
 {
     free((void*) pointer);
+}
+
+int alisFsSupported(void)
+{
+    return alis_fs_supported_js();
+}
+
+const char* alisFsStatusText(void)
+{
+    return alis_fs_status_text_js();
+}
+
+int alisFsPickProject(void)
+{
+    return alis_fs_pick_project_js();
+}
+
+int alisFsRequestPermission(void)
+{
+    return alis_fs_request_permission_js();
+}
+
+int alisFsOpenProject(const char* id)
+{
+    return alis_fs_open_project_js(id);
+}
+
+int alisFsForgetProject(const char* id)
+{
+    return alis_fs_forget_project_js(id);
+}
+
+const char* alisFsReadText(const char* relativePath)
+{
+    return alis_fs_read_text_js(relativePath);
+}
+
+const char* alisFsReadBase64(const char* relativePath)
+{
+    return alis_fs_read_base64_js(relativePath);
+}
+
+int alisFsWriteText(const char* relativePath, const char* content)
+{
+    return alis_fs_write_text_js(relativePath, content);
+}
+
+int alisFsDelete(const char* relativePath)
+{
+    return alis_fs_delete_js(relativePath);
+}
+
+int alisFsCreateDirectory(const char* relativePath)
+{
+    return alis_fs_create_directory_js(relativePath);
+}
+
+const char* alisFsFileList(void)
+{
+    return alis_fs_file_list_js();
+}
+
+void alisFsFree(void* pointer)
+{
+    free(pointer);
 }
 
 // ---------------------------------------------------------------------------

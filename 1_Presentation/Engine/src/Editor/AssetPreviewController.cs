@@ -1262,6 +1262,13 @@ namespace Alis.App.Engine.Editor
                 return stream.ToArray();
             }
 
+#if browserwasm
+            if (OperatingSystem.IsBrowser() &&
+                Alis.App.Engine.Browser.BrowserLocalFileSystem.TryReadBytes(locator, out byte[] localBytes))
+            {
+                return localBytes;
+            }
+#endif
             return File.ReadAllBytes(locator);
         }
 

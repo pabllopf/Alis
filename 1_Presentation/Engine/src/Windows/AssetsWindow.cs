@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Alis.App.Engine.Browser;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
@@ -142,6 +143,7 @@ namespace Alis.App.Engine.Windows
             bool open = ImGui.Begin(WindowName);
             if (open)
             {
+                BrowserLocalFileSystem.RefreshStatus();
                 string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
                 bool embeddedMode = IsEmbeddedMode(projectRoot);
                 if (!string.Equals(_lastProjectRoot, projectRoot, StringComparison.Ordinal) || _lastEmbeddedMode != embeddedMode)
@@ -405,6 +407,10 @@ namespace Alis.App.Engine.Windows
                     }
                 }
             }
+            else if (BrowserLocalFileSystem.Current.CanUseFiles)
+            {
+                AppendBrowserLocalFolders(nodes);
+            }
             else
             {
                 string root = Path.Combine(projectRoot ?? string.Empty, "Assets");
@@ -413,6 +419,108 @@ namespace Alis.App.Engine.Windows
 
             nodes.Sort((left, right) => string.Compare(left.RelativePath, right.RelativePath, StringComparison.OrdinalIgnoreCase));
             return nodes;
+        }
+
+        private static void AppendBrowserLocalFolders(List<FolderNode> nodes)
+        {
+            HashSet<string> directories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            IReadOnlyList<BrowserLocalFileInfo> files = BrowserLocalFileSystem.ListFiles();
+            const string assetsPrefix = "Assets/";
+            for (int i = 0; i < files.Count; i++)
+            {
+                string path = files[i].RelativePath;
+                if (!path.StartsWith(assetsPrefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                string relative = path.Substring(assetsPrefix.Length);
+                int slash = relative.LastIndexOf('/');
+                while (slash > 0)
+                {
+                    string directory = relative.Substring(0, slash);
+                    if (directories.Add(directory))
+                    {
+                        int depth = 1;
+                        for (int c = 0; c < directory.Length; c++)
+                        {
+                            if (directory[c] == '/')
+                            {
+                                depth++;
+                            }
+                        }
+
+                        nodes.Add(new FolderNode(directory, Path.GetFileName(directory), depth));
+                    }
+
+                    slash = directory.LastIndexOf('/');
+                }
+            }
+        }
+
+        private List<AssetItem> GetBrowserLocalItems(string relativeFolder, bool directories)
+        {
+            List<AssetItem> items = new List<AssetItem>();
+            string prefix = relativeFolder.Length == 0 ? "Assets/" : "Assets/" + relativeFolder + "/";
+            IReadOnlyList<BrowserLocalFileInfo> files = BrowserLocalFileSystem.ListFiles();
+            HashSet<string> seenFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < files.Count; i++)
+            {
+                BrowserLocalFileInfo file = files[i];
+                if (!file.RelativePath.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                string remainder = file.RelativePath.Substring(prefix.Length);
+                if (remainder.Length == 0)
+                {
+                    continue;
+                }
+
+                int slash = remainder.IndexOf('/');
+                if (directories)
+                {
+                    if (slash > 0)
+                    {
+                        string folderName = remainder.Substring(0, slash);
+                        if (seenFolders.Add(folderName))
+                        {
+                            string relative = relativeFolder.Length == 0 ? folderName : relativeFolder + "/" + folderName;
+                            items.Add(new AssetItem
+                            {
+                                Key = "local-dir:" + relative,
+                                Name = folderName,
+                                RelativePath = relative,
+                                IsDirectory = true,
+                                Embedded = false
+                            });
+                        }
+                    }
+                }
+                else if (slash < 0)
+                {
+                    string name = remainder;
+                    if (ignorePatterns.Any(pattern => name.Equals(pattern, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        continue;
+                    }
+
+                    string relative = relativeFolder.Length == 0 ? name : relativeFolder + "/" + name;
+                    items.Add(new AssetItem
+                    {
+                        Key = "Assets/" + relative,
+                        Name = name,
+                        RelativePath = relative,
+                        IsDirectory = false,
+                        Size = file.Size,
+                        Embedded = false
+                    });
+                }
+            }
+
+            items.Sort((left, right) => string.Compare(left.Name, right.Name, StringComparison.OrdinalIgnoreCase));
+            return items;
         }
 
         private static void AppendRealFolders(string absoluteDirectory, string relativePrefix, int depth, List<FolderNode> nodes, int recursion)
@@ -841,9 +949,46 @@ namespace Alis.App.Engine.Windows
 
         private void CreateNewFolder()
         {
+            if (BrowserLocalFileSystem.Current.CanUseFiles)
+            {
+
+                string relativeFolder = GetRelativeFolder();
+                string basePath = relativeFolder.Length == 0 ? "Assets" : "Assets/" + relativeFolder;
+                HashSet<string> used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                IReadOnlyList<BrowserLocalFileInfo> files = BrowserLocalFileSystem.ListFiles();
+                for (int i = 0; i < files.Count; i++)
+                {
+                    string path = files[i].RelativePath;
+                    int slash = path.LastIndexOf('/');
+                    if (slash > 0)
+                    {
+                        used.Add(path.Substring(0, slash));
+                    }
+                }
+
+                string candidate = basePath + "/NewFolder";
+                int suffix = 1;
+                while (used.Contains(candidate))
+                {
+                    candidate = basePath + "/NewFolder (" + suffix.ToString(CultureInfo.InvariantCulture) + ")";
+                    suffix++;
+                }
+
+                if (BrowserLocalFileSystem.CreateDirectory(candidate))
+                {
+                    SpaceWork?.Editor?.SetStatus(Loc.F("Created folder: {0}", Path.GetFileName(candidate)));
+                }
+                else
+                {
+                    SpaceWork?.Editor?.SetStatus(Loc.T("Create folder failed."));
+                }
+
+                return;
+            }
+
             if (OperatingSystem.IsBrowser() || _lastEmbeddedMode)
             {
-                SpaceWork?.Editor?.SetStatus(Loc.T("New folders are unavailable in the embedded browser pack"));
+                SpaceWork?.Editor?.SetStatus(Loc.T("Open and grant permission to a local project folder first."));
                 return;
             }
 
@@ -920,7 +1065,7 @@ namespace Alis.App.Engine.Windows
         {
             if (OperatingSystem.IsBrowser())
             {
-                return true;
+                return !BrowserLocalFileSystem.Current.CanUseFiles;
             }
 
             try
@@ -962,6 +1107,11 @@ namespace Alis.App.Engine.Windows
         private List<AssetItem> GetItems(string relativeFolder, string projectRoot, bool embeddedMode, bool directories)
         {
             List<AssetItem> items = new List<AssetItem>();
+            if (!embeddedMode && BrowserLocalFileSystem.Current.CanUseFiles)
+            {
+                return GetBrowserLocalItems(relativeFolder, directories);
+            }
+
             if (embeddedMode)
             {
                 EnsureEmbeddedEntries();
@@ -1096,6 +1246,14 @@ namespace Alis.App.Engine.Windows
 
         private string GetRelativeAssetPath(string file, bool embeddedMode)
         {
+            if (BrowserLocalFileSystem.Current.CanUseFiles)
+            {
+                string localPath = (file ?? string.Empty).Replace('\\', '/').TrimStart('/');
+                return localPath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)
+                    ? localPath.Substring("Assets/".Length)
+                    : localPath;
+            }
+
             if (embeddedMode || _lastEmbeddedMode)
             {
                 return (file ?? string.Empty).Replace('\\', '/').TrimStart('/');
@@ -1121,6 +1279,11 @@ namespace Alis.App.Engine.Windows
 
             try
             {
+                if (!embeddedMode && BrowserLocalFileSystem.Current.CanUseFiles)
+                {
+                    return BrowserLocalFileSystem.GetFileSize(_selectedFile);
+                }
+
                 if (embeddedMode)
                 {
                     return AssetRegistry.GetResourceLength(_selectedFile);

@@ -25,6 +25,12 @@ namespace Alis.Core.Graphic
         private static readonly object Gate = new object();
         private static GraphicsTextureFilter _filter = GraphicsTextureFilter.Linear;
 
+        /// <summary>
+        ///     Optional host callback that resolves a texture path to file bytes before the
+        ///     embedded asset pack fallback. Browser hosts use this for opened local folders.
+        /// </summary>
+        public static Func<string, string, byte[]> BrowserFileReader { get; set; }
+
         /// <summary>Gets the texture filter applied to newly uploaded cached textures.</summary>
         public static GraphicsTextureFilter FilterMode
         {
@@ -216,6 +222,22 @@ namespace Alis.Core.Graphic
 
         private static Image LoadImage(string texturePath, string projectRoot)
         {
+            if (BrowserFileReader != null)
+            {
+                try
+                {
+                    byte[] bytes = BrowserFileReader(texturePath, projectRoot);
+                    if (bytes != null && bytes.Length > 0)
+                    {
+                        return TextureImageLoader.LoadBytes(bytes);
+                    }
+                }
+                catch
+                {
+                    // Fall back to the embedded asset pack.
+                }
+            }
+
             if (!IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
                 !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
             {

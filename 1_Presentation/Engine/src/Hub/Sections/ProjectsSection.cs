@@ -33,8 +33,10 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security;
+using Alis.App.Engine.Browser;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
@@ -144,6 +146,12 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         private readonly UiTextBuffer _editorVersionBuffer = new UiTextBuffer(50);
 
+        private string _pendingLocalOpenId = string.Empty;
+        private bool _autoOpenLocalAfterPick;
+        private string _lastLocalSignature = "\0";
+        private string _browserMessage = string.Empty;
+        private bool _browserMessageIsError;
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="ProjectsSection" /> class
         /// </summary>
@@ -159,6 +167,23 @@ namespace Alis.App.Engine.Hub.Sections
         internal void OpenProject(Project project)
         {
             Logger.Info($"Opening project: {project.Name}");
+            if (BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId))
+            {
+                BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.RefreshStatus();
+                if (status.HasProject && string.Equals(status.Id, localId, StringComparison.OrdinalIgnoreCase) &&
+                    status.Ready && !status.Busy)
+                {
+                    SpaceWork?.OpenProjectInEditor(project);
+                    return;
+                }
+
+                _pendingLocalOpenId = localId;
+                _browserMessage = "Waiting for read/write permission for local folder '" + project.Name + "'...";
+                _browserMessageIsError = false;
+                BrowserLocalFileSystem.OpenProject(localId);
+                return;
+            }
+
             SpaceWork?.OpenProjectInEditor(project);
         }
 
@@ -225,6 +250,7 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnStart()
         {
+            RefreshBrowserLocalProjects();
         }
 
         /// <summary>
@@ -253,6 +279,8 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.PopStyleVar(2);
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (elementHeight - ImGui.GetTextLineHeight()) / 2);
             ImGui.Separator();
+            RefreshBrowserLocalProjects();
+            RenderBrowserLocalControls();
 
             ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new Vector2F(10, 15));
 
@@ -511,25 +539,222 @@ namespace Alis.App.Engine.Hub.Sections
         }
 
         /// <summary>
+        ///     Synchronizes the Hub project list with local folders remembered by the browser.
+        /// </summary>
+        internal void RefreshBrowserLocalProjects()
+        {
+            BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.RefreshStatus();
+            if (!OperatingSystem.IsBrowser() && !status.Supported && !status.HasProject && status.Projects.Count == 0)
+            {
+                return;
+            }
+
+            string signature = status.Revision.ToString() + "|" + status.HasProject + "|" + status.Id + "|" +
+                               status.Name + "|" + status.Permission + "|" + status.Busy + "|" + status.Projects.Count;
+            for (int i = 0; i < status.Projects.Count; i++)
+            {
+                BrowserLocalProjectEntry entry = status.Projects[i];
+                signature += "|" + entry.Id + ":" + entry.Permission + ":" + entry.IsActive;
+            }
+
+            if (!string.Equals(signature, _lastLocalSignature, StringComparison.Ordinal))
+            {
+                _lastLocalSignature = signature;
+                projects.Clear();
+                for (int i = 0; i < status.Projects.Count; i++)
+                {
+                    BrowserLocalProjectEntry entry = status.Projects[i];
+                    if (entry.IsActive && IsProjectInList(entry.Id))
+                    {
+                        continue;
+                    }
+
+                    projects.Add(new Project(entry.Name, BrowserLocalFileSystem.GetProjectPath(entry.Id),
+                        entry.IsActive ? "Local folder (active)" : "Local folder", "now", EngineCli.Version));
+                }
+
+                if (status.HasProject && !string.IsNullOrEmpty(status.Id) && !IsProjectInList(status.Id))
+                {
+                    projects.Add(new Project(status.Name, BrowserLocalFileSystem.GetProjectPath(status.Id),
+                        "Local folder (active)", "now", EngineCli.Version));
+                }
+
+                projects.Add(new Project("Embedded sample project", GetSamplePath(), "Embedded", "now", EngineCli.Version));
+                selectedProjectIndex = -1;
+            }
+
+            if (_autoOpenLocalAfterPick)
+            {
+                if (status.HasProject && status.Ready && !status.Busy && !string.IsNullOrEmpty(status.Id))
+                {
+                    _autoOpenLocalAfterPick = false;
+                    _pendingLocalOpenId = status.Id;
+                }
+                else if (!status.Busy && !string.IsNullOrEmpty(status.Error))
+                {
+                    _autoOpenLocalAfterPick = false;
+                }
+            }
+
+            if (!string.IsNullOrEmpty(_pendingLocalOpenId) && status.HasProject &&
+                string.Equals(status.Id, _pendingLocalOpenId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (status.Ready && !status.Busy)
+                {
+                    string id = _pendingLocalOpenId;
+                    _pendingLocalOpenId = string.Empty;
+                    _browserMessage = string.Empty;
+                    _browserMessageIsError = false;
+                    bool found = false;
+                    Project target = default;
+                    for (int i = 0; i < projects.Count; i++)
+                    {
+                        if (BrowserLocalFileSystem.TryGetProjectId(projects[i].Path, out string projectId) &&
+                            string.Equals(projectId, id, StringComparison.OrdinalIgnoreCase))
+                        {
+                            target = projects[i];
+                            found = true;
+                            break;
+                        }
+                    }
+
+                    if (!found)
+                    {
+                        target = new Project(status.Name, BrowserLocalFileSystem.GetProjectPath(id),
+                            "Local folder", "now", EngineCli.Version);
+                    }
+
+                    SpaceWork?.OpenProjectInEditor(target);
+                }
+                else if (!status.Busy && !string.IsNullOrEmpty(status.Error))
+                {
+                    _browserMessage = status.Error;
+                    _browserMessageIsError = true;
+                    _pendingLocalOpenId = string.Empty;
+                }
+            }
+        }
+
+        private bool IsProjectInList(string localId)
+        {
+            for (int i = 0; i < projects.Count; i++)
+            {
+                if (BrowserLocalFileSystem.TryGetProjectId(projects[i].Path, out string id) &&
+                    string.Equals(id, localId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Renders local folder permission and project management controls in the Hub.</summary>
+        internal void RenderBrowserLocalControls()
+        {
+            BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.Current;
+            if (!OperatingSystem.IsBrowser() && !status.Supported && !status.HasProject && status.Projects.Count == 0)
+            {
+                return;
+            }
+
+            ImGui.Spacing();
+            ImGui.TextDisabled("LOCAL COMPUTER PROJECTS");
+            ImGui.TextWrapped("Open a folder from your computer, grant read/write permission and edit its scripts, scenes, assets and project settings directly from the browser engine.");
+            if (ImGui.Button("Open local folder...##hubOpenLocalFolder"))
+            {
+                _browserMessage = "Choose a project folder in the browser dialog and grant read/write permission.";
+                _browserMessageIsError = false;
+                _autoOpenLocalAfterPick = true;
+                BrowserLocalFileSystem.PickProject();
+                _lastLocalSignature = "\0";
+            }
+
+            if (status.HasProject)
+            {
+                ImGui.SameLine();
+                if (ImGui.Button("Grant folder access##hubGrantFolderAccess"))
+                {
+                    _browserMessage = "Requesting read/write permission for '" + status.Name + "'...";
+                    _browserMessageIsError = false;
+                    BrowserLocalFileSystem.RequestPermission();
+                    _lastLocalSignature = "\0";
+                }
+
+                ImGui.SameLine();
+                if (status.Ready && ImGui.Button("Open '" + status.Name + "'##hubOpenActiveLocal"))
+                {
+                    _pendingLocalOpenId = status.Id;
+                    BrowserLocalFileSystem.OpenProject(status.Id);
+                }
+            }
+
+            if (!status.Supported)
+            {
+                ImGui.TextDisabled("File System Access API is unavailable in this browser. Use a Chromium-based browser over HTTPS or localhost.");
+            }
+            else if (!status.HasProject)
+            {
+                ImGui.TextDisabled("No local project folder is active. The embedded sample remains available.");
+            }
+            else
+            {
+                ImGui.TextDisabled("Active folder: " + status.Name + "  |  Permission: " + status.Permission +
+                                   (status.Ready ? "  |  Read/write ready" : string.Empty));
+            }
+
+            if (status.Busy)
+            {
+                ImGui.TextDisabled("Waiting for browser folder selection or file permission...");
+            }
+
+            string error = !string.IsNullOrEmpty(status.Error) ? status.Error : (_browserMessageIsError ? _browserMessage : string.Empty);
+            if (!string.IsNullOrEmpty(error))
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
+                ImGui.TextWrapped(error);
+                ImGui.PopStyleColor();
+            }
+            else if (!string.IsNullOrEmpty(_browserMessage))
+            {
+                ImGui.TextDisabled(_browserMessage);
+            }
+
+            ImGui.Separator();
+        }
+
+        /// <summary>
         ///     Renders the context menu using the specified project
         /// </summary>
         /// <param name="project">The project</param>
         /// <param name="index">The index</param>
         internal void RenderContextMenu(Project project, int index)
         {
-            if (ImGui.MenuItem(Loc.T("Reveal in Finder")))
+            if (BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId))
             {
-                RevealInFinder(project.Path);
+                if (ImGui.MenuItem("Forget local folder"))
+                {
+                    BrowserLocalFileSystem.ForgetProject(localId);
+                    _lastLocalSignature = "\0";
+                    RefreshBrowserLocalProjects();
+                }
             }
-
-            if (ImGui.MenuItem(Loc.T("Open in Terminal")))
+            else
             {
-                OpenInTerminal(project.Path);
-            }
+                if (ImGui.MenuItem(Loc.T("Reveal in Finder")))
+                {
+                    RevealInFinder(project.Path);
+                }
 
-            if (ImGui.MenuItem(Loc.T("Remove from List")))
-            {
-                projects.RemoveAt(index);
+                if (ImGui.MenuItem(Loc.T("Open in Terminal")))
+                {
+                    OpenInTerminal(project.Path);
+                }
+
+                if (ImGui.MenuItem(Loc.T("Remove from List")))
+                {
+                    projects.RemoveAt(index);
+                }
             }
 
             ImGui.EndPopup();
