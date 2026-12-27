@@ -79,6 +79,23 @@ namespace Alis.Core.Aspect.Memory
         private static readonly ConcurrentDictionary<string, string> _extractedPathCache = new();
 
         /// <summary>
+        ///     Caches reusable <see cref="FileInfo" /> probes keyed by the same composite key as
+        ///     <see cref="_extractedPathCache" /> so repeated cached-path hits do not allocate a new
+        ///     file-info object for every lookup.
+        /// </summary>
+        private static readonly ConcurrentDictionary<string, CachedFileInfo> _extractedFileInfos = new();
+
+        /// <summary>
+        ///     Caches the lower-case active assembly key prefix used for extracted path keys.
+        /// </summary>
+        private static string _cachedActiveAssemblyName;
+
+        /// <summary>
+        ///     Cached lower-case active assembly key prefix, including the trailing separator.
+        /// </summary>
+        private static string _cachedActiveAssemblyKeyPrefix;
+
+        /// <summary>
         ///     Gets or sets the assembly name that is currently considered active.
         ///     All resource resolution calls use this assembly unless otherwise specified.
         /// </summary>
@@ -113,11 +130,23 @@ namespace Alis.Core.Aspect.Memory
                     if (key.StartsWith(prefix, StringComparison.Ordinal))
                     {
                         _extractedPathCache.TryRemove(key, out _);
+                        _extractedFileInfos.TryRemove(key, out _);
                     }
                 }
+
+                foreach (string key in _extractedFileInfos.Keys)
+                {
+                    if (key.StartsWith(prefix, StringComparison.Ordinal))
+                    {
+                        _extractedFileInfos.TryRemove(key, out _);
+                    }
+                }
+
                 if (ActiveAssemblyName == null)
                 {
                     ActiveAssemblyName = assemblyName;
+                    _cachedActiveAssemblyName = assemblyName;
+                    _cachedActiveAssemblyKeyPrefix = prefix;
                 }
             }
         }
@@ -287,16 +316,19 @@ namespace Alis.Core.Aspect.Memory
             ZipEntryInfo entryInfo;
             ZipCacheEntry cacheEntry;
 
-            lock (GetAssemblyLock(ActiveAssemblyName))
+            string activeAssembly = ActiveAssemblyName;
+            lock (GetAssemblyLock(activeAssembly))
             {
-                EnsureZipCachedForActiveAssembly();
-
-                if (!_zipCache.TryGetValue(ActiveAssemblyName, out cacheEntry))
+                if (!_zipCache.TryGetValue(activeAssembly, out cacheEntry))
                 {
-                    throw new FileNotFoundException("assets.pack cache is not available.");
+                    EnsureZipCachedForActiveAssembly();
+                    if (!_zipCache.TryGetValue(activeAssembly, out cacheEntry))
+                    {
+                        throw new FileNotFoundException("assets.pack cache is not available.");
+                    }
                 }
 
-                compositeKey = ActiveAssemblyName.ToLowerInvariant() + "|" + normalizedKey;
+                compositeKey = string.Concat(GetActiveAssemblyKeyPrefix(activeAssembly), normalizedKey);
                 entryInfo = FindZipEntryInfo(cacheEntry, resourceName, normalizedKey);
                 if (entryInfo == null)
                 {
@@ -330,20 +362,62 @@ namespace Alis.Core.Aspect.Memory
         /// </summary>
         private static bool TryGetCachedPath(string compositeKey, ZipEntryInfo entryCandidate, out string cachedPath)
         {
-            if (_extractedPathCache.TryGetValue(compositeKey, out string path) && File.Exists(path))
+            if (_extractedPathCache.TryGetValue(compositeKey, out string path))
             {
-                FileInfo fi = new FileInfo(path);
-                if ((fi.Length == entryCandidate.Length) && (fi.LastWriteTimeUtc == entryCandidate.LastWriteTimeUtc.UtcDateTime))
+                CachedFileInfo cached = GetCachedFileInfo(compositeKey, path);
+                if (cached.Info.Exists &&
+                    (cached.Info.Length == entryCandidate.Length) &&
+                    (cached.Info.LastWriteTimeUtc == entryCandidate.LastWriteTimeUtc.UtcDateTime))
                 {
                     cachedPath = path;
                     return true;
                 }
 
                 _extractedPathCache.TryRemove(compositeKey, out _);
+                _extractedFileInfos.TryRemove(compositeKey, out _);
             }
 
             cachedPath = string.Empty;
             return false;
+        }
+
+        private static string GetActiveAssemblyKeyPrefix(string activeAssembly)
+        {
+            if (ReferenceEquals(_cachedActiveAssemblyName, activeAssembly) && _cachedActiveAssemblyKeyPrefix != null)
+            {
+                return _cachedActiveAssemblyKeyPrefix;
+            }
+
+            string prefix = activeAssembly.ToLowerInvariant() + "|";
+            _cachedActiveAssemblyName = activeAssembly;
+            _cachedActiveAssemblyKeyPrefix = prefix;
+            return prefix;
+        }
+
+        private static CachedFileInfo GetCachedFileInfo(string compositeKey, string path)
+        {
+            if (!_extractedFileInfos.TryGetValue(compositeKey, out CachedFileInfo cached) ||
+                !string.Equals(cached.Path, path, StringComparison.Ordinal))
+            {
+                cached = new CachedFileInfo(path);
+                _extractedFileInfos[compositeKey] = cached;
+            }
+
+            cached.Info.Refresh();
+            return cached;
+        }
+
+        private sealed class CachedFileInfo
+        {
+            public CachedFileInfo(string path)
+            {
+                Path = path;
+                Info = new FileInfo(path);
+            }
+
+            public string Path { get; }
+
+            public FileInfo Info { get; }
         }
 
         /// <summary>
@@ -359,6 +433,7 @@ namespace Alis.Core.Aspect.Memory
                 if ((fi.Length == entryInfo.Length) && (fi.LastWriteTimeUtc == entryInfo.LastWriteTimeUtc.UtcDateTime))
                 {
                     _extractedPathCache[compositeKey] = tempFilePath;
+                    _extractedFileInfos[compositeKey] = new CachedFileInfo(tempFilePath);
                     validatedPath = tempFilePath;
                     return true;
                 }

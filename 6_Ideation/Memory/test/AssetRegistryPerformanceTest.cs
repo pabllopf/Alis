@@ -28,7 +28,10 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.IO;
+using System.IO.Compression;
 using System.Reflection;
+using System.Text;
 using Xunit;
 
 namespace Alis.Core.Aspect.Memory.Test
@@ -36,6 +39,7 @@ namespace Alis.Core.Aspect.Memory.Test
     /// <summary>
     ///     Performance regression guards for <see cref="AssetRegistry" /> hot helpers.
     /// </summary>
+    [Collection("AssetRegistryCollection")]
     public class AssetRegistryPerformanceTest
     {
         /// <summary>
@@ -47,6 +51,32 @@ namespace Alis.Core.Aspect.Memory.Test
         ///     Resolves and binds the internal span-based hex formatter once for the class.
         /// </summary>
         private static readonly ToLowerHexSpanDelegate ToLowerHex = CreateToLowerHexDelegate();
+
+        /// <summary>
+        ///     Delegate matching the internal resource key normalizer.
+        /// </summary>
+        private delegate string NormalizeResourceKeyDelegate(string resourceName);
+
+        /// <summary>
+        ///     Resolves and binds the internal resource key normalizer once for the class.
+        /// </summary>
+        private static readonly NormalizeResourceKeyDelegate NormalizeResourceKey = CreateNormalizeDelegate();
+
+        /// <summary>
+        ///     Creates the delegate for the internal resource key normalizer.
+        /// </summary>
+        /// <returns>The bound normalizer delegate.</returns>
+        private static NormalizeResourceKeyDelegate CreateNormalizeDelegate()
+        {
+            MethodInfo method = typeof(AssetRegistry).GetMethod("NormalizeResourceKey",
+                BindingFlags.NonPublic | BindingFlags.Static,
+                null,
+                new[] {typeof(string)},
+                null);
+
+            Assert.NotNull(method);
+            return (NormalizeResourceKeyDelegate) method.CreateDelegate(typeof(NormalizeResourceKeyDelegate));
+        }
 
         /// <summary>
         ///     Creates the delegate for the internal hex formatter.
@@ -62,6 +92,65 @@ namespace Alis.Core.Aspect.Memory.Test
 
             Assert.NotNull(method);
             return (ToLowerHexSpanDelegate) method.CreateDelegate(typeof(ToLowerHexSpanDelegate));
+        }
+
+        /// <summary>
+        ///     Guards the cached extracted-path lookup against per-call cache-key and temporary
+        ///     path allocations. The cache hit must stay below a tight allocation budget.
+        /// </summary>
+        [Fact]
+        public void GetResourcePath_CachedHit_AllocationBudget()
+        {
+            string assemblyName = "PerfCached_" + Guid.NewGuid().ToString("N");
+            string tempFile = null;
+            PropertyInfo activeAssembly = typeof(AssetRegistry).GetProperty("ActiveAssemblyName",
+                BindingFlags.NonPublic | BindingFlags.Static);
+            Assert.NotNull(activeAssembly);
+            string previousAssembly = (string) activeAssembly.GetValue(null);
+            try
+            {
+                activeAssembly.SetValue(null, null);
+                using (MemoryStream zipStream = new MemoryStream())
+                {
+                    using (ZipArchive archive = new ZipArchive(zipStream, ZipArchiveMode.Create, true))
+                    {
+                        ZipArchiveEntry entry = archive.CreateEntry("assets/group_3/item_03.bin");
+                        using Stream entryStream = entry.Open();
+                        byte[] payload = Encoding.UTF8.GetBytes("performance-payload");
+                        entryStream.Write(payload, 0, payload.Length);
+                    }
+
+                    byte[] zipBytes = zipStream.ToArray();
+                    AssetRegistry.RegisterAssembly(assemblyName, () => new MemoryStream(zipBytes, false));
+                }
+
+                tempFile = AssetRegistry.GetResourcePathByName("assets/group_3/item_03.bin");
+                for (int i = 0; i < 64; i++)
+                {
+                    Assert.Equal(tempFile, AssetRegistry.GetResourcePathByName("assets/group_3/item_03.bin"));
+                }
+
+                const int iterations = 500;
+                long lengthSum = 0;
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < iterations; i++)
+                {
+                    lengthSum += AssetRegistry.GetResourcePathByName("assets/group_3/item_03.bin").Length;
+                }
+
+                long allocatedPerCall = (GC.GetAllocatedBytesForCurrentThread() - before) / iterations;
+                Assert.Equal(iterations * (long) tempFile.Length, lengthSum);
+                Assert.True(allocatedPerCall <= 300,
+                    $"Expected at most 300 bytes allocated per cached-path hit, but measured {allocatedPerCall} bytes.");
+            }
+            finally
+            {
+                activeAssembly.SetValue(null, previousAssembly);
+                if (!string.IsNullOrEmpty(tempFile) && File.Exists(tempFile))
+                {
+                    File.Delete(tempFile);
+                }
+            }
         }
 
         /// <summary>
@@ -92,6 +181,44 @@ namespace Alis.Core.Aspect.Memory.Test
             Assert.Equal(input.Length * 2, result.Length);
             Assert.StartsWith("000102", result);
             Assert.EndsWith("939495", result);
+        }
+
+        /// <summary>
+        ///     Verifies normalized keys preserve separator, leading-slash and casing semantics.
+        /// </summary>
+        [Fact]
+        public void NormalizeResourceKey_PreservesNormalizationSemantics()
+        {
+            Assert.Equal("dir/file.txt", NormalizeResourceKey("dir\\file.txt"));
+            Assert.Equal("dir/file.txt", NormalizeResourceKey("/dir/file.TXT"));
+            Assert.Equal("dir/file.txt", NormalizeResourceKey("///Dir\\File.TXT"));
+            Assert.Equal("assets/group_3/item_03.bin", NormalizeResourceKey("assets/group_3/item_03.bin"));
+        }
+
+        /// <summary>
+        ///     Guards the common already-normalized lookup path: it must reuse the input string and
+        ///     avoid allocating replacement/lowercase copies for every embedded resource lookup.
+        /// </summary>
+        [Fact]
+        public void NormalizeResourceKey_AlreadyNormalized_AllocatesNothing()
+        {
+            string input = "assets/group_3/item_03.bin";
+            for (int i = 0; i < 512; i++)
+            {
+                Assert.Same(input, NormalizeResourceKey(input));
+            }
+
+            const int iterations = 1000;
+            long lengthSum = 0;
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < iterations; i++)
+            {
+                lengthSum += NormalizeResourceKey(input).Length;
+            }
+
+            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            Assert.Equal(iterations * (long) input.Length, lengthSum);
+            Assert.Equal(0, allocated);
         }
 
         /// <summary>
