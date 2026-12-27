@@ -58,6 +58,58 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Sidebar buttons can move between the top and bottom Rider-style sidebar sections.
+        /// </summary>
+        [Fact]
+        public void EditorToolWindowManager_MovesSidebarButtonsBetweenTopAndBottomSections()
+        {
+            EditorToolWindowManager manager = new EditorToolWindowManager();
+
+            Assert.Equal(EditorToolWindowSection.Top, manager.GetSidebarSection(EditorToolWindowId.Hierarchy));
+            Assert.Equal(EditorToolWindowSection.Top, manager.GetSidebarSection(EditorToolWindowId.Settings));
+            Assert.Equal(EditorToolWindowSection.Bottom, manager.GetSidebarSection(EditorToolWindowId.Console));
+            Assert.Equal(EditorToolWindowSection.Bottom, manager.GetSidebarSection(EditorToolWindowId.Game));
+            Assert.Equal(8, manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Top).Count);
+            Assert.Equal(4, manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Bottom).Count);
+            Assert.Equal(4, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Top).Count);
+            Assert.Equal(3, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Bottom).Count);
+
+            manager.MoveToolWindowToSection(EditorToolWindowId.Hierarchy, EditorToolWindowSidebar.Left,
+                EditorToolWindowSection.Bottom);
+            Assert.Equal(EditorToolWindowSection.Bottom,
+                manager.GetSidebarSection(EditorToolWindowId.Hierarchy));
+            IReadOnlyList<EditorToolWindowId> left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
+            Assert.Equal(EditorToolWindowId.Hierarchy, left[left.Count - 1]);
+            Assert.DoesNotContain(EditorToolWindowId.Hierarchy,
+                manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Top));
+
+            manager.MoveToolWindowRelative(EditorToolWindowId.Settings, EditorToolWindowSidebar.Right,
+                EditorToolWindowId.Game, true);
+            Assert.Equal(EditorToolWindowSection.Bottom,
+                manager.GetSidebarSection(EditorToolWindowId.Settings));
+            IReadOnlyList<EditorToolWindowId> rightBottom =
+                manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Bottom);
+            Assert.Equal(EditorToolWindowId.Settings, rightBottom[1]);
+
+            manager.MoveToolWindowToSection(EditorToolWindowId.Extensions, EditorToolWindowSidebar.Right,
+                EditorToolWindowSection.Bottom, true);
+            rightBottom = manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Bottom);
+            Assert.Equal(EditorToolWindowId.Extensions, rightBottom[0]);
+
+            manager.MoveToolWindow(EditorToolWindowId.Inspector, EditorToolWindowSidebar.Right, 0);
+            Assert.Equal(EditorToolWindowSection.Top,
+                manager.GetSidebarSection(EditorToolWindowId.Inspector));
+            Assert.Equal(EditorToolWindowId.Inspector,
+                manager.GetSidebarItems(EditorToolWindowSidebar.Right)[0]);
+
+            manager.ResetSidebarOrder();
+            Assert.Equal(EditorToolWindowSection.Top, manager.GetSidebarSection(EditorToolWindowId.Hierarchy));
+            Assert.Equal(EditorToolWindowSection.Top, manager.GetSidebarSection(EditorToolWindowId.Settings));
+            Assert.Equal(EditorToolWindowSection.Bottom, manager.GetSidebarSection(EditorToolWindowId.Console));
+            Assert.Equal(EditorToolWindowSection.Bottom, manager.GetSidebarSection(EditorToolWindowId.Game));
+        }
+
+        /// <summary>
         ///     Relative sidebar moves place buttons before or after a target in the same or opposite sidebar.
         /// </summary>
         [Fact]

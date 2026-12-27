@@ -40,6 +40,16 @@ namespace Alis.App.Engine.Editor
     }
 
     /// <summary>
+    ///     Identifies the top or bottom section of a vertical tool window sidebar, matching
+    ///     Rider's draggable tool window groups.
+    /// </summary>
+    public enum EditorToolWindowSection
+    {
+        Top,
+        Bottom
+    }
+
+    /// <summary>
     ///     Tool window visibility, focus, sidebar ordering and dock restoration state for the editor.
     /// </summary>
     public sealed class EditorToolWindowManager
@@ -78,6 +88,8 @@ namespace Alis.App.Engine.Editor
         private readonly HashSet<EditorToolWindowId> _focusPending = new HashSet<EditorToolWindowId>();
         private readonly List<EditorToolWindowId> _leftSidebar = new List<EditorToolWindowId>();
         private readonly List<EditorToolWindowId> _rightSidebar = new List<EditorToolWindowId>();
+        private readonly Dictionary<EditorToolWindowId, EditorToolWindowSection> _sections =
+            new Dictionary<EditorToolWindowId, EditorToolWindowSection>();
         private bool _resetLayoutRequested;
 
         /// <summary>
@@ -107,7 +119,8 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Gets the ordered tool window buttons hosted by the given sidebar.
+        ///     Gets the ordered tool window buttons hosted by the given sidebar (top section first,
+        ///     then bottom section).
         /// </summary>
         public IReadOnlyList<EditorToolWindowId> GetSidebarItems(EditorToolWindowSidebar side)
         {
@@ -115,31 +128,68 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Moves a tool window button to a sidebar and final zero-based position.
+        ///     Gets the ordered tool window buttons hosted by one top/bottom section of a sidebar.
         /// </summary>
-        public void MoveToolWindow(EditorToolWindowId id, EditorToolWindowSidebar targetSide, int targetIndex)
+        public IReadOnlyList<EditorToolWindowId> GetSidebarItems(EditorToolWindowSidebar side,
+            EditorToolWindowSection section)
         {
-            _leftSidebar.Remove(id);
-            _rightSidebar.Remove(id);
+            List<EditorToolWindowId> source = GetSidebarList(side);
+            List<EditorToolWindowId> result = new List<EditorToolWindowId>();
+            for (int i = 0; i < source.Count; i++)
+            {
+                EditorToolWindowId id = source[i];
+                if (GetSidebarSection(id) == section)
+                {
+                    result.Add(id);
+                }
+            }
 
-            List<EditorToolWindowId> target = GetSidebarList(targetSide);
-            int index = Math.Clamp(targetIndex, 0, target.Count);
-            target.Insert(index, id);
+            return result;
+        }
+
+        /// <summary>Gets the top or bottom section that currently hosts a tool window button.</summary>
+        public EditorToolWindowSection GetSidebarSection(EditorToolWindowId id)
+        {
+            return _sections.TryGetValue(id, out EditorToolWindowSection section)
+                ? section
+                : GetDefaultSection(id);
         }
 
         /// <summary>
-        ///     Moves a tool window button relative to another button in the target sidebar.
+        ///     Moves a tool window button to a sidebar and final zero-based position. When the position
+        ///     falls in the top half of the sidebar the button joins the top section; otherwise it joins
+        ///     the bottom section.
         /// </summary>
-        public void MoveToolWindowRelative(EditorToolWindowId id, EditorToolWindowSidebar targetSide, EditorToolWindowId targetId, bool after)
+        public void MoveToolWindow(EditorToolWindowId id, EditorToolWindowSidebar targetSide, int targetIndex)
+        {
+            List<EditorToolWindowId> target = GetSidebarList(targetSide);
+            _leftSidebar.Remove(id);
+            _rightSidebar.Remove(id);
+
+            int index = Math.Clamp(targetIndex, 0, target.Count);
+            int topCount = CountSection(target, EditorToolWindowSection.Top);
+            EditorToolWindowSection section = index <= topCount
+                ? EditorToolWindowSection.Top
+                : EditorToolWindowSection.Bottom;
+            InsertIntoSidebar(id, target, section, index);
+        }
+
+        /// <summary>
+        ///     Moves a tool window button relative to another button in the target sidebar. The moved
+        ///     button joins the target button's top/bottom section.
+        /// </summary>
+        public void MoveToolWindowRelative(EditorToolWindowId id, EditorToolWindowSidebar targetSide,
+            EditorToolWindowId targetId, bool after)
         {
             List<EditorToolWindowId> target = GetSidebarList(targetSide);
             int targetIndex = target.IndexOf(targetId);
             if (targetIndex < 0)
             {
-                MoveToolWindow(id, targetSide, target.Count);
+                MoveToolWindowToSection(id, targetSide, EditorToolWindowSection.Bottom);
                 return;
             }
 
+            EditorToolWindowSection section = GetSidebarSection(targetId);
             int insertionIndex = targetIndex + (after ? 1 : 0);
             if (GetSidebar(id) == targetSide)
             {
@@ -150,18 +200,93 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
-            MoveToolWindow(id, targetSide, insertionIndex);
+            MoveToolWindowInternal(id, targetSide, section, insertionIndex);
         }
 
         /// <summary>
-        ///     Restores every sidebar to its default button order and side.
+        ///     Moves a tool window button to the end of a specific top/bottom sidebar section.
+        /// </summary>
+        public void MoveToolWindowToSection(EditorToolWindowId id, EditorToolWindowSidebar targetSide,
+            EditorToolWindowSection section)
+        {
+            MoveToolWindowToSection(id, targetSide, section, false);
+        }
+
+        /// <summary>
+        ///     Moves a tool window button to the start or end of a specific top/bottom sidebar section.
+        /// </summary>
+        public void MoveToolWindowToSection(EditorToolWindowId id, EditorToolWindowSidebar targetSide,
+            EditorToolWindowSection section, bool prepend)
+        {
+            List<EditorToolWindowId> target = GetSidebarList(targetSide);
+            _leftSidebar.Remove(id);
+            _rightSidebar.Remove(id);
+            int topCount = CountSection(target, EditorToolWindowSection.Top);
+            int index = prepend ? (section == EditorToolWindowSection.Top ? 0 : topCount) : target.Count;
+            InsertIntoSidebar(id, target, section, index);
+        }
+
+        /// <summary>
+        ///     Restores every sidebar to its default button order, side and top/bottom section.
         /// </summary>
         public void ResetSidebarOrder()
         {
             _leftSidebar.Clear();
             _rightSidebar.Clear();
+            _sections.Clear();
             _leftSidebar.AddRange(DefaultLeftSidebar);
             _rightSidebar.AddRange(DefaultRightSidebar);
+            foreach (EditorToolWindowId id in Enum.GetValues(typeof(EditorToolWindowId)))
+            {
+                _sections[id] = GetDefaultSection(id);
+            }
+        }
+
+        private static EditorToolWindowSection GetDefaultSection(EditorToolWindowId id)
+        {
+            return id switch
+            {
+                EditorToolWindowId.Hierarchy or EditorToolWindowId.Project or EditorToolWindowId.Inspector or
+                    EditorToolWindowId.NodeGraph or EditorToolWindowId.ScriptEditor or EditorToolWindowId.Assets or
+                    EditorToolWindowId.Preview or EditorToolWindowId.VideoPlayer or EditorToolWindowId.Settings or
+                    EditorToolWindowId.Extensions or EditorToolWindowId.Agents or EditorToolWindowId.AudioPlayer
+                    => EditorToolWindowSection.Top,
+                _ => EditorToolWindowSection.Bottom
+            };
+        }
+
+        private void MoveToolWindowInternal(EditorToolWindowId id, EditorToolWindowSidebar targetSide,
+            EditorToolWindowSection section, int targetIndex)
+        {
+            List<EditorToolWindowId> target = GetSidebarList(targetSide);
+            _leftSidebar.Remove(id);
+            _rightSidebar.Remove(id);
+            InsertIntoSidebar(id, target, section, targetIndex);
+        }
+
+        private void InsertIntoSidebar(EditorToolWindowId id, List<EditorToolWindowId> target,
+            EditorToolWindowSection section, int index)
+        {
+            int topCount = CountSection(target, EditorToolWindowSection.Top);
+            int minimum = section == EditorToolWindowSection.Top ? 0 : topCount;
+            int maximum = section == EditorToolWindowSection.Top ? topCount : target.Count;
+            int clamped = Math.Clamp(index, minimum, maximum);
+            target.Insert(clamped, id);
+            _sections[id] = section;
+        }
+
+        private int CountSection(List<EditorToolWindowId> sidebar, EditorToolWindowSection section)
+        {
+            int count = 0;
+            for (int i = 0; i < sidebar.Count; i++)
+            {
+                if (GetSidebarSection(sidebar[i]) == section)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private List<EditorToolWindowId> GetSidebarList(EditorToolWindowSidebar side)

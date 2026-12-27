@@ -1497,8 +1497,7 @@ namespace Alis.App.Engine
             DrawSidebarFrame("Sidebar1", false);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
-            DrawSidebarItems(EditorToolWindowSidebar.Left);
-            DrawSidebarDropZone(EditorToolWindowSidebar.Left);
+            DrawSidebarSections(EditorToolWindowSidebar.Left, false);
             ImGui.PopFont();
 
             ImGui.End();
@@ -1519,25 +1518,7 @@ namespace Alis.App.Engine
             DrawSidebarFrame("Sidebar2", true);
 
             ImGui.PushFont(_spaceWork.FontLoaded16Solid);
-            DrawSidebarItems(EditorToolWindowSidebar.Right);
-            DrawSidebarSeparator();
-
-            PushSidebarButtonStyle(EditorTheme.TextSecondary);
-            if (ImGui.Button($"{FontAwesome5.Sync}##toolResetLayout", new Vector2F(EditorTheme.ToolButtonSize, EditorTheme.ToolButtonSize)))
-            {
-                _spaceWork.ToolWindows.RequestResetLayout();
-            }
-
-            bool resetHovered = ImGui.IsItemHovered();
-            ImGui.PopStyleColor(4);
-            if (resetHovered)
-            {
-                ImGui.BeginTooltip();
-                ImGui.TextUnformatted(Loc.T("Reset tool window layout"));
-                ImGui.EndTooltip();
-            }
-
-            DrawSidebarDropZone(EditorToolWindowSidebar.Right);
+            DrawSidebarSections(EditorToolWindowSidebar.Right, true);
             ImGui.PopFont();
 
             ImGui.End();
@@ -1545,18 +1526,92 @@ namespace Alis.App.Engine
             ImGui.PopStyleColor();
         }
 
-        private void DrawSidebarItems(EditorToolWindowSidebar side)
+        private void DrawSidebarSections(EditorToolWindowSidebar side, bool includeResetButton)
         {
-            IReadOnlyList<EditorToolWindowId> items = _spaceWork.ToolWindows.GetSidebarItems(side);
+            EditorToolWindowManager manager = _spaceWork.ToolWindows;
+            float startY = ImGui.GetCursorPosY();
+            float availableHeight = MathF.Max(0f, ImGui.GetContentRegionAvail().Y);
+            float spacing = ImGui.GetStyle().ItemSpacing.Y;
+            float buttonSize = EditorTheme.ToolButtonSize;
+            int bottomCount = manager.GetSidebarItems(side, EditorToolWindowSection.Bottom).Count;
+
+            DrawSidebarSectionItems(side, EditorToolWindowSection.Top);
+
+            int bottomSlots = bottomCount + (includeResetButton ? 1 : 0);
+            float bottomHeight = bottomSlots <= 0
+                ? 0f
+                : (bottomSlots * buttonSize) + (Math.Max(0, bottomSlots - 1) * spacing);
+            float bottomStartY = startY + availableHeight - bottomHeight - 4f;
+            float afterTopY = ImGui.GetCursorPosY();
+            if (bottomStartY > afterTopY + 1f)
+            {
+                DrawSidebarSectionGap(side, bottomStartY - afterTopY);
+            }
+
+            ImGui.SetCursorPosY(MathF.Max(bottomStartY, afterTopY));
+            DrawSidebarSectionItems(side, EditorToolWindowSection.Bottom);
+            if (includeResetButton)
+            {
+                DrawSidebarResetButton();
+            }
+        }
+
+        private void DrawSidebarSectionItems(EditorToolWindowSidebar side, EditorToolWindowSection section)
+        {
+            IReadOnlyList<EditorToolWindowId> items = _spaceWork.ToolWindows.GetSidebarItems(side, section);
             for (int i = 0; i < items.Count; i++)
             {
                 EditorToolWindowId id = items[i];
-                if (i > 0 && GetSidebarGroup(items[i - 1]) != GetSidebarGroup(id))
-                {
-                    DrawSidebarSeparator();
-                }
-
                 DrawSidebarToolButton(id, side, GetSidebarIcon(id), Loc.T(GetSidebarTooltipKey(id)));
+            }
+        }
+
+        private void DrawSidebarResetButton()
+        {
+            PushSidebarButtonStyle(EditorTheme.TextSecondary);
+            bool clicked = ImGui.Button($"{FontAwesome5.Sync}##toolResetLayout",
+                new Vector2F(EditorTheme.ToolButtonSize, EditorTheme.ToolButtonSize));
+            bool hovered = ImGui.IsItemHovered();
+            ImGui.PopStyleColor(4);
+            if (clicked)
+            {
+                _spaceWork.ToolWindows.RequestResetLayout();
+            }
+
+            if (hovered)
+            {
+                ImGui.BeginTooltip();
+                ImGui.TextUnformatted(Loc.T("Reset tool window layout"));
+                ImGui.EndTooltip();
+            }
+        }
+
+        private void DrawSidebarSectionGap(EditorToolWindowSidebar side, float height)
+        {
+            if (height <= 0f)
+            {
+                return;
+            }
+
+            EditorToolWindowManager manager = _spaceWork.ToolWindows;
+            Vector2F size = new Vector2F(MathF.Max(1f, ImGui.GetContentRegionAvail().X), height);
+            ImGui.InvisibleButton($"##sidebarSectionGap{(int) side}", size);
+            Vector2F min = ImGui.GetItemRectMin();
+            Vector2F max = ImGui.GetItemRectMax();
+            if (ToolWindowDragDrop.TryAcceptTarget(out EditorToolWindowId draggedId, out bool delivery))
+            {
+                Vector2F mouse = ImGui.GetMousePos();
+                bool top = mouse.Y <= (min.Y + max.Y) * 0.5f;
+                EditorToolWindowSection section = top ? EditorToolWindowSection.Top : EditorToolWindowSection.Bottom;
+                ImGui.GetWindowDrawList().AddRectFilled(min, max,
+                    ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Accent, 0.10f)), 3f);
+                float lineY = top ? min.Y + 1.5f : max.Y - 1.5f;
+                DrawSidebarDropIndicator(new Vector2F(min.X + 4f, lineY), new Vector2F(max.X - 4f, lineY));
+                if (delivery)
+                {
+                    manager.MoveToolWindowToSection(draggedId, side, section,
+                        section == EditorToolWindowSection.Bottom);
+                }
             }
         }
 
@@ -1611,21 +1666,6 @@ namespace Alis.App.Engine
                 EditorToolWindowId.Metrics => "Runtime Metrics",
                 EditorToolWindowId.Scene => "Scene View (Shift+click to hide)",
                 _ => "Inspector (Shift+click to hide)"
-            };
-        }
-
-        private static int GetSidebarGroup(EditorToolWindowId id)
-        {
-            return id switch
-            {
-                EditorToolWindowId.Hierarchy or EditorToolWindowId.Project or EditorToolWindowId.Inspector or
-                    EditorToolWindowId.NodeGraph or EditorToolWindowId.ScriptEditor or EditorToolWindowId.Assets or
-                    EditorToolWindowId.Preview or EditorToolWindowId.VideoPlayer => 0,
-                EditorToolWindowId.Console or EditorToolWindowId.Changes or EditorToolWindowId.History or
-                    EditorToolWindowId.Export => 1,
-                EditorToolWindowId.Settings or EditorToolWindowId.Extensions or EditorToolWindowId.Agents or
-                    EditorToolWindowId.AudioPlayer => 2,
-                _ => 3
             };
         }
 
@@ -1741,7 +1781,7 @@ namespace Alis.App.Engine
                     ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Accent, 0.18f)), 3f);
                 if (delivery)
                 {
-                    manager.MoveToolWindow(draggedId, side, manager.GetSidebarItems(side).Count);
+                    manager.MoveToolWindowToSection(draggedId, side, EditorToolWindowSection.Bottom);
                 }
             }
         }
@@ -1749,9 +1789,14 @@ namespace Alis.App.Engine
         private static void DrawSidebarDropIndicator(Vector2F min, Vector2F max, bool after)
         {
             float y = after ? max.Y + 2f : min.Y - 2f;
+            DrawSidebarDropIndicator(new Vector2F(min.X - 2f, y), new Vector2F(max.X + 2f, y));
+        }
+
+        private static void DrawSidebarDropIndicator(Vector2F start, Vector2F end)
+        {
             ImGui.GetWindowDrawList().AddLine(
-                new Vector2F(min.X - 2f, y),
-                new Vector2F(max.X + 2f, y),
+                start,
+                end,
                 ImGui.GetColorU32(EditorTheme.AccentHover),
                 2.5f);
         }

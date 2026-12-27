@@ -20,6 +20,7 @@ namespace Alis.App.Engine.Test
             public Vector2F SourceCenter;
             public Vector2F LeftTargetCenter;
             public Vector2F RightTargetCenter;
+            public Vector2F RightBottomTargetCenter;
             public Vector2F DropZonePoint;
         }
 
@@ -52,7 +53,11 @@ namespace Alis.App.Engine.Test
             Vector2F rightTarget = ImGui.GetCursorScreenPos();
             engine.DrawSidebarToolButton(EditorToolWindowId.Settings, EditorToolWindowSidebar.Right, FontAwesome5.Wrench, "Settings");
 
-            ImGui.SetCursorPos(new Vector2F(10f, 230f));
+            ImGui.SetCursorPos(new Vector2F(10f, 220f));
+            Vector2F rightBottomTarget = ImGui.GetCursorScreenPos();
+            engine.DrawSidebarToolButton(EditorToolWindowId.Game, EditorToolWindowSidebar.Right, FontAwesome5.Gamepad, "Game");
+
+            ImGui.SetCursorPos(new Vector2F(10f, 300f));
             Vector2F zone = ImGui.GetCursorScreenPos();
             engine.DrawSidebarDropZone(EditorToolWindowSidebar.Left);
             ImGui.End();
@@ -60,6 +65,7 @@ namespace Alis.App.Engine.Test
             positions.SourceCenter = new Vector2F(source.X + 16f, source.Y + 16f);
             positions.LeftTargetCenter = new Vector2F(leftTarget.X + 16f, leftTarget.Y + 16f);
             positions.RightTargetCenter = new Vector2F(rightTarget.X + 16f, rightTarget.Y + 16f);
+            positions.RightBottomTargetCenter = new Vector2F(rightBottomTarget.X + 16f, rightBottomTarget.Y + 16f);
             positions.DropZonePoint = new Vector2F(zone.X + 16f, zone.Y + 12f);
         }
 
@@ -168,6 +174,37 @@ namespace Alis.App.Engine.Test
         }
 
         [NativeImGuiFact]
+        public void Engine_DragSidebarButton_MovesBetweenTopAndBottomSections()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            ImGuiIoPtr io = ImGui.GetIo();
+            Engine engine = new Engine();
+            PrepareEngine(session, engine);
+            EditorToolWindowManager manager = engine._spaceWork.ToolWindows;
+            SidebarProbePositions positions = new SidebarProbePositions();
+            Action draw = () => RenderSidebarProbe(engine, positions);
+
+            session.RenderWindow(draw);
+            Vector2F bottomAfter = new Vector2F(positions.RightBottomTargetCenter.X,
+                positions.RightBottomTargetCenter.Y + 8f);
+            DragWithMouse(session, io, draw, positions.SourceCenter, bottomAfter);
+
+            Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Hierarchy));
+            Assert.Equal(EditorToolWindowSection.Bottom,
+                manager.GetSidebarSection(EditorToolWindowId.Hierarchy));
+            IReadOnlyList<EditorToolWindowId> rightBottom =
+                manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Bottom);
+            Assert.Equal(EditorToolWindowId.Hierarchy, rightBottom[1]);
+
+            Vector2F topBefore = new Vector2F(positions.LeftTargetCenter.X,
+                positions.LeftTargetCenter.Y - 10f);
+            DragWithMouse(session, io, draw, positions.RightBottomTargetCenter, topBefore);
+            Assert.Equal(EditorToolWindowSidebar.Left, manager.GetSidebar(EditorToolWindowId.Game));
+            Assert.Equal(EditorToolWindowSection.Top,
+                manager.GetSidebarSection(EditorToolWindowId.Game));
+        }
+
+        [NativeImGuiFact]
         public void Engine_DropSidebarButtonOnEmptyZone_AppendsItToSidebar()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
@@ -182,6 +219,8 @@ namespace Alis.App.Engine.Test
             DragWithMouse(session, io, draw, positions.SourceCenter, positions.DropZonePoint);
 
             Assert.Equal(EditorToolWindowSidebar.Left, manager.GetSidebar(EditorToolWindowId.Hierarchy));
+            Assert.Equal(EditorToolWindowSection.Bottom,
+                manager.GetSidebarSection(EditorToolWindowId.Hierarchy));
             IReadOnlyList<EditorToolWindowId> left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
             Assert.Equal(EditorToolWindowId.Hierarchy, left[left.Count - 1]);
         }
