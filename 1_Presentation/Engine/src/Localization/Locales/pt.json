@@ -1063,5 +1063,6 @@
   "Verbosity": "Detalhamento",
   "Reset build options": "Restaurar opções de compilação",
   "Select Export Folder": "Selecionar pasta de exportação",
-  "Duration: {0:0.0}s": "Duração: {0:0.0}s"
+  "Duration: {0:0.0}s": "Duração: {0:0.0}s",
+  "Export requires the desktop dotnet SDK and cannot run inside the browser.": "A exportação requer o SDK .NET da área de trabalho e não pode ser executada no navegador."
 }

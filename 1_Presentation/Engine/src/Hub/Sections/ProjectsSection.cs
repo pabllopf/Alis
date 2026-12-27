@@ -409,31 +409,59 @@ namespace Alis.App.Engine.Hub.Sections
 
                 ImGui.SameLine();
 
-#if ALIS_EXTENSION_IO_FILEDIALOG
-                if (ImGui.Button($"{FontAwesome5.Folder}## Browse"))
+                if (OperatingSystem.IsBrowser())
                 {
-                    IFilePicker filePicker = FilePickerFactory.CreateFilePicker();
-
-                    FilePickerOptions options = new FilePickerOptions
+                    if (ImGui.Button($"{FontAwesome5.Folder}## Browse"))
                     {
-                        Title = Loc.T("Select Project Folder"),
-                        DefaultPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                        AllowMultiple = false
-                    };
-                    FilePickerResult selectedFile = filePicker.PickFile(options);
+                        _autoOpenLocalAfterPick = false;
+                        BrowserLocalFileSystem.PickProject();
+                    }
 
-                    if (selectedFile.IsSuccess)
+                    BrowserLocalFileSystemStatus localStatus = BrowserLocalFileSystem.Current;
+                    if (localStatus.CanUseFiles)
                     {
-                        projectPath = selectedFile.SelectedPath;
-                        _projectPathBuffer.Write(projectPath);
-                        Logger.Info("Selected project path: " + projectPath);
+                        string localPath = BrowserLocalFileSystem.GetProjectPath(localStatus.Id);
+                        if (!string.Equals(projectPath, localPath, StringComparison.Ordinal))
+                        {
+                            projectPath = localPath;
+                            _projectPathBuffer.Write(projectPath);
+                        }
+                    }
+
+                    if (!string.IsNullOrEmpty(localStatus.Notice))
+                    {
+                        ImGui.SameLine();
+                        ImGui.TextDisabled(localStatus.Notice);
                     }
                 }
+                else
+                {
+#if ALIS_EXTENSION_IO_FILEDIALOG
+                    if (ImGui.Button($"{FontAwesome5.Folder}## Browse"))
+                    {
+                        IFilePicker filePicker = FilePickerFactory.CreateFilePicker();
+
+                        FilePickerOptions options = new FilePickerOptions
+                        {
+                            Title = Loc.T("Select Project Folder"),
+                            DefaultPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                            AllowMultiple = false
+                        };
+                        FilePickerResult selectedFile = filePicker.PickFile(options);
+
+                        if (selectedFile.IsSuccess)
+                        {
+                            projectPath = selectedFile.SelectedPath;
+                            _projectPathBuffer.Write(projectPath);
+                            Logger.Info("Selected project path: " + projectPath);
+                        }
+                    }
 #else
-                ImGui.BeginDisabled();
-                ImGui.Button($"{FontAwesome5.Folder}## Browse");
-                ImGui.EndDisabled();
+                    ImGui.BeginDisabled();
+                    ImGui.Button($"{FontAwesome5.Folder}## Browse");
+                    ImGui.EndDisabled();
 #endif
+                }
 
                 if (!string.Equals(_editorVersionBuffer.Text, editorVersion, StringComparison.Ordinal))
                 {
@@ -550,7 +578,8 @@ namespace Alis.App.Engine.Hub.Sections
             }
 
             string signature = status.Revision.ToString() + "|" + status.HasProject + "|" + status.Id + "|" +
-                               status.Name + "|" + status.Permission + "|" + status.Busy + "|" + status.Projects.Count;
+                               status.Name + "|" + status.Permission + "|" + status.Busy + "|" + status.Error + "|" +
+                               status.Notice + "|" + status.PickCancelled + "|" + status.Projects.Count;
             for (int i = 0; i < status.Projects.Count; i++)
             {
                 BrowserLocalProjectEntry entry = status.Projects[i];
@@ -585,14 +614,18 @@ namespace Alis.App.Engine.Hub.Sections
 
             if (_autoOpenLocalAfterPick)
             {
-                if (status.HasProject && status.Ready && !status.Busy && !string.IsNullOrEmpty(status.Id))
+                if (status.HasProject && status.Ready && !status.Busy && !string.IsNullOrEmpty(status.Id) &&
+                    !status.PickCancelled)
                 {
                     _autoOpenLocalAfterPick = false;
                     _pendingLocalOpenId = status.Id;
                 }
-                else if (!status.Busy && !string.IsNullOrEmpty(status.Error))
+                else if (!status.Busy && (status.PickCancelled || !string.IsNullOrEmpty(status.Error) ||
+                                          !status.HasProject))
                 {
                     _autoOpenLocalAfterPick = false;
+                    _browserMessage = string.Empty;
+                    _browserMessageIsError = false;
                 }
             }
 
@@ -706,6 +739,11 @@ namespace Alis.App.Engine.Hub.Sections
             if (status.Busy)
             {
                 ImGui.TextDisabled("Waiting for browser folder selection or file permission...");
+            }
+
+            if (!string.IsNullOrEmpty(status.Notice) && string.IsNullOrEmpty(status.Error))
+            {
+                ImGui.TextDisabled(status.Notice);
             }
 
             string error = !string.IsNullOrEmpty(status.Error) ? status.Error : (_browserMessageIsError ? _browserMessage : string.Empty);

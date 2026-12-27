@@ -28,6 +28,8 @@ const AlisLocalFs = (() => {
         supported,
         busy: false,
         error: '',
+        notice: '',
+        pickCancelled: false,
         hasProject: false,
         id: '',
         name: '',
@@ -40,7 +42,18 @@ const AlisLocalFs = (() => {
         projects: []
     };
 
-    let pendingWrites = 0;
+    let activeOperations = 0;
+    let diskQueue = Promise.resolve();
+
+    function beginOperation() {
+        activeOperations++;
+        state.busy = true;
+    }
+
+    function endOperation() {
+        activeOperations = Math.max(0, activeOperations - 1);
+        state.busy = activeOperations > 0;
+    }
 
     function openDatabase() {
         if (!('indexedDB' in window)) {
@@ -110,6 +123,11 @@ const AlisLocalFs = (() => {
         return String(value == null ? '' : value).replace(/[\t\r\n]+/g, ' ').trim();
     }
 
+    function summarize(value, maxLength) {
+        const text = sanitize(value);
+        return text.length > maxLength ? text.substring(0, maxLength - 3) + '...' : text;
+    }
+
     function normalizePath(path) {
         return String(path == null ? '' : path).replace(/\\/g, '/').replace(/^\/+/, '');
     }
@@ -132,130 +150,158 @@ const AlisLocalFs = (() => {
         return bytes;
     }
 
+    function splitRelativePath(path) {
+        const parts = normalizePath(path).split('/').filter(Boolean);
+        for (const part of parts) {
+            if (part === '.' || part === '..') {
+                return null;
+            }
+        }
+        return parts;
+    }
+
     async function preloadDirectory(handle) {
         const files = new Map();
         const sizes = new Map();
+        const maxFiles = 20000;
+        const maxFileBytes = 64 * 1024 * 1024;
+        const maxTotalBytes = 256 * 1024 * 1024;
+        const errors = [];
+        let totalBytes = 0;
+
         async function walk(directory, prefix) {
-            for await (const entry of directory.values()) {
-                if (files.size >= 20000) {
-                    break;
-                }
-                if (entry.kind === 'directory') {
-                    if (ignoredDirectories.has(entry.name)) {
-                        continue;
+            try {
+                for await (const entry of directory.values()) {
+                    if (files.size >= maxFiles || totalBytes >= maxTotalBytes) {
+                        break;
                     }
-                    await walk(entry, prefix + entry.name + '/');
-                } else if (entry.kind === 'file') {
-                    try {
-                        const file = await entry.getFile();
-                        if (file.size > 64 * 1024 * 1024) {
+                    if (entry.kind === 'directory') {
+                        if (ignoredDirectories.has(entry.name)) {
                             continue;
                         }
-                        const buffer = await file.arrayBuffer();
-                        const relative = prefix + entry.name;
-                        files.set(relative, new Uint8Array(buffer));
-                        sizes.set(relative, file.size);
-                    } catch {
-                        // Skip unreadable entries without blocking project access.
+                        await walk(entry, prefix + entry.name + '/');
+                    } else if (entry.kind === 'file') {
+                        try {
+                            const file = await entry.getFile();
+                            if (file.size > maxFileBytes || totalBytes + file.size > maxTotalBytes) {
+                                continue;
+                            }
+                            const buffer = await file.arrayBuffer();
+                            const relative = prefix + entry.name;
+                            files.set(relative, new Uint8Array(buffer));
+                            sizes.set(relative, file.size);
+                            totalBytes += file.size;
+                        } catch {
+                            // Skip unreadable entries without blocking project access.
+                        }
                     }
+                }
+            } catch (error) {
+                if (errors.length < 8) {
+                    errors.push((error && error.message ? error.message : String(error)) || 'Unreadable folder');
                 }
             }
         }
+
         await walk(handle, '');
         state.files = files;
         state.sizes = sizes;
         state.revision++;
+        if (errors.length > 0) {
+            state.error = 'Some project files could not be read: ' + errors[0];
+        }
     }
 
-    async function writeFileToDisk(path, bytes) {
-        if (!state.handle) {
+    async function writeFileToDisk(handle, path, bytes) {
+        if (!handle) {
             throw new Error('No local project folder is open.');
         }
-        const parts = normalizePath(path).split('/').filter(Boolean);
-        if (parts.length === 0) {
-            return;
+        const parts = splitRelativePath(path);
+        if (!parts || parts.length === 0) {
+            throw new Error('Invalid project file path: ' + path);
         }
-        let directory = state.handle;
+        let directory = handle;
         for (let i = 0; i < parts.length - 1; i++) {
             directory = await directory.getDirectoryHandle(parts[i], { create: true });
         }
         const fileHandle = await directory.getFileHandle(parts[parts.length - 1], { create: true });
         const writable = await fileHandle.createWritable();
-        await writable.write(bytes);
-        await writable.close();
+        try {
+            await writable.write(bytes);
+            await writable.close();
+        } catch (error) {
+            try {
+                await writable.abort();
+            } catch {
+                // The writable stream may already be closed or aborted.
+            }
+            throw error;
+        }
     }
 
-    async function deleteFileFromDisk(path) {
-        if (!state.handle) {
+    async function deleteFileFromDisk(handle, path) {
+        if (!handle) {
             throw new Error('No local project folder is open.');
         }
-        const parts = normalizePath(path).split('/').filter(Boolean);
-        if (parts.length === 0) {
+        const parts = splitRelativePath(path);
+        if (!parts || parts.length === 0) {
             return;
         }
-        let directory = state.handle;
+        let directory = handle;
         for (let i = 0; i < parts.length - 1; i++) {
             directory = await directory.getDirectoryHandle(parts[i]);
         }
         await directory.removeEntry(parts[parts.length - 1]);
     }
 
-    async function createDirectoryOnDisk(path) {
-        if (!state.handle) {
+    async function createDirectoryOnDisk(handle, path) {
+        if (!handle) {
             throw new Error('No local project folder is open.');
         }
-        const parts = normalizePath(path).split('/').filter(Boolean);
-        let directory = state.handle;
+        const parts = splitRelativePath(path);
+        if (!parts || parts.length === 0) {
+            throw new Error('Invalid project folder path: ' + path);
+        }
+        let directory = handle;
         for (let i = 0; i < parts.length; i++) {
             directory = await directory.getDirectoryHandle(parts[i], { create: true });
         }
     }
 
-    function queueWrite(path, bytes) {
-        pendingWrites++;
-        state.busy = true;
-        writeFileToDisk(path, bytes)
+    function enqueueDiskOperation(label, path, handle, operation, ignoreNotFound) {
+        if (!handle) {
+            state.error = 'No local project folder is open.';
+            return false;
+        }
+        beginOperation();
+        diskQueue = diskQueue
+            .then(operation)
             .catch(error => {
-                state.error = 'Could not write ' + path + ': ' + (error && error.message ? error.message : String(error));
+                if (ignoreNotFound && error && error.name === 'NotFoundError') {
+                    return;
+                }
+                state.error = 'Could not ' + label + ' ' + path + ': ' +
+                    (error && error.message ? error.message : String(error));
             })
             .finally(() => {
-                pendingWrites = Math.max(0, pendingWrites - 1);
-                if (pendingWrites === 0) {
-                    state.busy = false;
-                }
+                endOperation();
             });
+        return true;
+    }
+
+    function queueWrite(path, bytes) {
+        const handle = state.handle;
+        enqueueDiskOperation('write', path, handle, () => writeFileToDisk(handle, path, bytes), false);
     }
 
     function queueDelete(path) {
-        pendingWrites++;
-        state.busy = true;
-        deleteFileFromDisk(path)
-            .catch(error => {
-                if (!error || error.name !== 'NotFoundError') {
-                    state.error = 'Could not delete ' + path + ': ' + (error && error.message ? error.message : String(error));
-                }
-            })
-            .finally(() => {
-                pendingWrites = Math.max(0, pendingWrites - 1);
-                if (pendingWrites === 0) {
-                    state.busy = false;
-                }
-            });
+        const handle = state.handle;
+        enqueueDiskOperation('delete', path, handle, () => deleteFileFromDisk(handle, path), true);
     }
 
     function queueCreateDirectory(path) {
-        pendingWrites++;
-        state.busy = true;
-        createDirectoryOnDisk(path)
-            .catch(error => {
-                state.error = 'Could not create folder ' + path + ': ' + (error && error.message ? error.message : String(error));
-            })
-            .finally(() => {
-                pendingWrites = Math.max(0, pendingWrites - 1);
-                if (pendingWrites === 0) {
-                    state.busy = false;
-                }
-            });
+        const handle = state.handle;
+        enqueueDiskOperation('create folder', path, handle, () => createDirectoryOnDisk(handle, path), false);
     }
 
     async function refreshProjects() {
@@ -321,33 +367,48 @@ const AlisLocalFs = (() => {
             if (permission !== 'granted') {
                 throw new Error('Folder read/write permission was not granted.');
             }
-            const id = handle.name;
-            const db = await openDatabase();
-            await idbSet(db, projectsStore, id, handle);
-            await idbSet(db, metaStore, 'active', id);
+            const id = handle.name || 'local-project';
             await activateHandle(handle, id, permission);
-            state.error = '';
+            try {
+                const db = await openDatabase();
+                await idbSet(db, projectsStore, id, handle);
+                await idbSet(db, metaStore, 'active', id);
+            } catch (persistError) {
+                // The folder still works for this session even when IndexedDB persistence is unavailable.
+                state.notice = 'Folder opened for this session, but it could not be remembered: ' +
+                    (persistError && persistError.message ? persistError.message : String(persistError));
+            }
+            await refreshProjects();
+            state.pickCancelled = false;
         } catch (error) {
             if (error && error.name === 'AbortError') {
-                state.error = 'Folder selection cancelled.';
+                // The user closed the browser folder dialog: not an error condition.
+                state.error = '';
+                state.notice = 'Folder selection cancelled.';
+                state.pickCancelled = true;
             } else {
                 state.error = error && error.message ? error.message : String(error);
+                state.notice = '';
+                state.pickCancelled = false;
                 if (error && error.name === 'SecurityError') {
                     showPickerOverlay();
                 }
             }
         } finally {
-            state.busy = false;
+            endOperation();
         }
     }
 
     function pickProject() {
         if (!supported) {
             state.error = 'This browser does not support File System Access API directory pickers.';
+            state.notice = '';
             return 0;
         }
-        state.busy = true;
+        beginOperation();
         state.error = '';
+        state.notice = '';
+        state.pickCancelled = false;
         pickProjectAsync();
         return 1;
     }
@@ -373,8 +434,10 @@ const AlisLocalFs = (() => {
         button.style.cursor = 'pointer';
         button.addEventListener('click', () => {
             button.remove();
-            state.busy = true;
+            beginOperation();
             state.error = '';
+            state.notice = '';
+            state.pickCancelled = false;
             pickProjectAsync();
         });
         document.body.appendChild(button);
@@ -385,8 +448,10 @@ const AlisLocalFs = (() => {
             state.error = 'No local project folder is selected.';
             return 0;
         }
-        state.busy = true;
+        beginOperation();
         state.error = '';
+        state.notice = '';
+        state.pickCancelled = false;
         (async () => {
             try {
                 const permission = await state.handle.requestPermission({ mode: 'readwrite' });
@@ -394,14 +459,16 @@ const AlisLocalFs = (() => {
                 if (state.permission === 'granted') {
                     await preloadDirectory(state.handle);
                     state.ready = true;
+                    state.notice = '';
                 } else {
                     state.ready = false;
+                    state.error = 'Permission to read/write this folder is required.';
                 }
                 await refreshProjects();
             } catch (error) {
                 state.error = error && error.message ? error.message : String(error);
             } finally {
-                state.busy = false;
+                endOperation();
             }
         })();
         return 1;
@@ -412,8 +479,10 @@ const AlisLocalFs = (() => {
             state.error = 'Project id is required.';
             return 0;
         }
-        state.busy = true;
+        beginOperation();
         state.error = '';
+        state.notice = '';
+        state.pickCancelled = false;
         (async () => {
             try {
                 const db = await openDatabase();
@@ -431,11 +500,14 @@ const AlisLocalFs = (() => {
                 }
                 await idbSet(db, metaStore, 'active', id);
                 await activateHandle(handle, id, permission);
-                state.error = permission === 'granted' ? '' : 'Permission to read/write this folder is required.';
+                if (permission !== 'granted') {
+                    state.error = 'Permission to read/write this folder is required.';
+                }
+                state.notice = '';
             } catch (error) {
                 state.error = error && error.message ? error.message : String(error);
             } finally {
-                state.busy = false;
+                endOperation();
             }
         })();
         return 1;
@@ -445,7 +517,10 @@ const AlisLocalFs = (() => {
         if (!id) {
             return 0;
         }
-        state.busy = true;
+        beginOperation();
+        state.error = '';
+        state.notice = '';
+        state.pickCancelled = false;
         (async () => {
             try {
                 const db = await openDatabase();
@@ -463,31 +538,30 @@ const AlisLocalFs = (() => {
                     state.revision++;
                 }
                 await refreshProjects();
+                state.error = '';
+                state.notice = '';
             } catch (error) {
                 state.error = error && error.message ? error.message : String(error);
             } finally {
-                state.busy = false;
+                endOperation();
             }
         })();
         return 1;
     }
 
     async function restore() {
-        state.busy = true;
+        beginOperation();
+        state.error = '';
+        state.notice = '';
+        state.pickCancelled = false;
         try {
             const db = await openDatabase();
             const activeId = await idbGet(db, metaStore, 'active');
             if (activeId) {
                 const handle = await idbGet(db, projectsStore, activeId);
                 if (handle) {
-                    let permission = await handle.queryPermission({ mode: 'readwrite' });
-                    if (permission !== 'granted') {
-                        permission = await handle.queryPermission({ mode: 'readwrite' });
-                    }
+                    const permission = await handle.queryPermission({ mode: 'readwrite' });
                     await activateHandle(handle, activeId, permission);
-                    if (permission !== 'granted') {
-                        state.error = 'Permission to read/write the local project folder is required.';
-                    }
                 }
             }
             await refreshProjects();
@@ -497,7 +571,7 @@ const AlisLocalFs = (() => {
         } catch (error) {
             state.error = error && error.message ? error.message : String(error);
         } finally {
-            state.busy = false;
+            endOperation();
         }
         return statusText();
     }
@@ -511,7 +585,9 @@ const AlisLocalFs = (() => {
             'id=' + sanitize(state.id),
             'name=' + sanitize(state.name),
             'permission=' + sanitize(state.permission),
-            'error=' + sanitize(state.error),
+            'error=' + summarize(state.error, 300),
+            'notice=' + summarize(state.notice, 300),
+            'pickCancelled=' + (state.pickCancelled ? '1' : '0'),
             'revision=' + state.revision
         ];
         for (const project of state.projects) {

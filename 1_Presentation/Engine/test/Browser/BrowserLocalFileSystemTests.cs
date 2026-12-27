@@ -25,6 +25,9 @@ namespace Alis.App.Engine.Test.Browser
             public string Name = string.Empty;
             public string Permission = "none";
             public string Error = string.Empty;
+            public string Notice = string.Empty;
+            public bool PickCancelled;
+            public bool ThrowOnProjectActions;
             public int Revision = 1;
             public readonly Dictionary<string, string> Projects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             public readonly Dictionary<string, byte[]> Files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
@@ -41,6 +44,8 @@ namespace Alis.App.Engine.Test.Browser
                 builder.AppendLine("name=" + Name);
                 builder.AppendLine("permission=" + Permission);
                 builder.AppendLine("error=" + Error);
+                builder.AppendLine("notice=" + Notice);
+                builder.AppendLine("pickCancelled=" + (PickCancelled ? "1" : "0"));
                 builder.AppendLine("revision=" + Revision);
                 foreach (KeyValuePair<string, string> project in Projects)
                 {
@@ -54,6 +59,7 @@ namespace Alis.App.Engine.Test.Browser
 
             public bool PickProject()
             {
+                if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
                 Calls.Add("pick");
                 HasProject = true;
                 Id = "PickedProject";
@@ -67,6 +73,7 @@ namespace Alis.App.Engine.Test.Browser
 
             public bool RequestPermission()
             {
+                if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
                 Calls.Add("request");
                 Permission = "granted";
                 Ready = true;
@@ -76,6 +83,7 @@ namespace Alis.App.Engine.Test.Browser
 
             public bool OpenProject(string id)
             {
+                if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
                 Calls.Add("open:" + id);
                 if (!Projects.ContainsKey(id))
                 {
@@ -93,6 +101,7 @@ namespace Alis.App.Engine.Test.Browser
 
             public bool ForgetProject(string id)
             {
+                if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
                 Calls.Add("forget:" + id);
                 return Projects.Remove(id);
             }
@@ -193,6 +202,31 @@ namespace Alis.App.Engine.Test.Browser
                 BrowserLocalFileSystemStatus denied = BrowserLocalFileSystem.RefreshStatus();
                 Assert.Equal("denied", denied.Permission);
                 Assert.Equal("Permission denied", denied.Error);
+            }
+            finally
+            {
+                BrowserLocalFileSystem.ResetForTests();
+            }
+        }
+
+        [Fact]
+        public void BrowserBridge_ParsesNoticeAndContainsBridgeFailures()
+        {
+            FakeBridge bridge = new FakeBridge();
+            BrowserLocalFileSystem.SetBridgeForTests(bridge);
+            try
+            {
+                bridge.Notice = "Folder selection cancelled.";
+                bridge.PickCancelled = true;
+                BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.RefreshStatus();
+                Assert.Equal("Folder selection cancelled.", status.Notice);
+                Assert.True(status.PickCancelled);
+
+                bridge.ThrowOnProjectActions = true;
+                Assert.False(BrowserLocalFileSystem.PickProject());
+                Assert.False(BrowserLocalFileSystem.RequestPermission());
+                Assert.False(BrowserLocalFileSystem.OpenProject("Missing"));
+                Assert.False(BrowserLocalFileSystem.ForgetProject("Missing"));
             }
             finally
             {

@@ -27,7 +27,9 @@ and folder permissions are managed before entering the editor.
   access** in the Hub, which calls `DirectoryHandle.requestPermission({ mode: 'readwrite' })`
   from a user gesture.
 - The engine polls a synchronous status payload (`supported`, active project, permission,
-  ready, busy, error, revision and remembered projects) through the native C/EM_JS bridge.
+  ready, busy, error, notice, pickCancelled, revision and remembered projects) through the
+  native C/EM_JS bridge. Cancelling the browser dialog is reported as a non-red notice instead
+  of an error, and a cancelled pick never auto-opens a previously selected folder.
 - If `showDirectoryPicker` needs a direct DOM gesture, a floating **Select local project
   folder** button is shown; clicking it opens the picker and resumes the same operation.
 
@@ -61,10 +63,14 @@ preferences, language and non-project save slots. This means the existing script
 scene storage, extension manager, agent configuration and project windows use the user's real
 files without separate implementations.
 
-Project-relative writes update the in-memory cache synchronously and queue an asynchronous
-`FileSystemWritableFileStream` write. New directories are created on demand. Build/output
-folders (`bin`, `obj`, `.git`, `node_modules`) are skipped while preloading, and files above
-64 MiB are left uncached.
+Project-relative writes update the in-memory cache synchronously and queue an ordered
+asynchronous `FileSystemWritableFileStream` write against the handle that was active at queue
+time, so switching or forgetting a project cannot redirect pending writes. New directories are
+created on demand, write failures abort the stream cleanly, and relative paths containing `.`
+or `..` are rejected. Build/output folders (`bin`, `obj`, `.git`, `node_modules`) are skipped
+while preloading; preloading is capped at 20,000 files, 64 MiB per file and 256 MiB total.
+If IndexedDB cannot store the handle (for example in a restricted session), the folder still
+opens for the current session and the persistence warning is reported as a status notice.
 
 ### Assets and previews
 
@@ -84,7 +90,9 @@ folders (`bin`, `obj`, `.git`, `node_modules`) are skipped while preloading, and
   embedded sample/localStorage fallback.
 - Permissions can be revoked or reset by the browser; the Hub always exposes the current
   state and a button to request access again.
-- Async writes finish in the background; status `busy`/errors are surfaced in the Hub panel.
+- Async writes finish in the background; status `busy`, errors and notices are surfaced in the
+  Hub panel. Errors and notices are truncated in the status payload so long browser exceptions
+  cannot stretch the interface.
 
 ## Architecture
 

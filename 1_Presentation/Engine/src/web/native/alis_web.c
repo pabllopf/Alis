@@ -146,18 +146,31 @@ EM_JS(int, alis_get_window_y, (), {
 EM_JS(int, alis_request_fullscreen, (), {
     const el = document.getElementById('canvas') || document.documentElement;
     try {
-        if (el.requestFullscreen) { el.requestFullscreen(); return 1; }
-        if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); return 1; }
-    } catch (e) {}
-    return 0;
+        if (!el) return 0;
+        if (document.fullscreenElement || document.webkitFullscreenElement) return 1;
+        const request = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (!request) return 0;
+        const result = request.call(el);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_exit_fullscreen, (), {
     try {
-        if (document.exitFullscreen) { document.exitFullscreen(); return 1; }
-        if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); return 1; }
-    } catch (e) {}
-    return 0;
+        // Exiting when no element is fullscreen is a successful no-op; calling
+        // document.exitFullscreen() anyway rejects with "Document not active" in Chrome.
+        if (!(document.fullscreenElement || document.webkitFullscreenElement)) return 1;
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (!exit) return 0;
+        const result = exit.call(document);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_is_fullscreen, (), {
@@ -168,16 +181,28 @@ EM_JS(int, alis_lock_pointer, (), {
     const el = document.getElementById('canvas');
     if (!el) return 0;
     try {
-        if (el.requestPointerLock) { el.requestPointerLock(); return 1; }
-    } catch (e) {}
-    return 0;
+        if (document.pointerLockElement || document.webkitPointerLockElement) return 1;
+        const lock = el.requestPointerLock || el.webkitRequestPointerLock;
+        if (!lock) return 0;
+        const result = lock.call(el);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_unlock_pointer, (), {
     try {
-        if (document.exitPointerLock) { document.exitPointerLock(); return 1; }
-    } catch (e) {}
-    return 0;
+        if (!(document.pointerLockElement || document.webkitPointerLockElement)) return 1;
+        const unlock = document.exitPointerLock || document.webkitExitPointerLock;
+        if (!unlock) return 0;
+        const result = unlock.call(document);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_is_pointer_locked, (), {
@@ -869,10 +894,33 @@ int saveFile(const char* filename, const unsigned char* data, int dataLength)
     return 0;
 }
 
+EM_JS(int, alis_copy_to_clipboard, (const char* text), {
+    const value = UTF8ToString(text);
+    try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            const result = navigator.clipboard.writeText(value);
+            if (result && typeof result.catch === 'function') result.catch(function() {});
+            return 1;
+        }
+        const area = document.createElement('textarea');
+        area.value = value;
+        area.setAttribute("readonly", "");
+        area.style.position = 'fixed';
+        area.style.left = '-10000px';
+        area.style.top = '-10000px';
+        document.body.appendChild(area);
+        area.select();
+        const copied = document.execCommand && document.execCommand('copy');
+        document.body.removeChild(area);
+        return copied ? 1 : 0;
+    } catch (e) {
+        return 0;
+    }
+});
+
 int copyToClipboard(const char* text)
 {
-    (void) text;
-    return 0;
+    return alis_copy_to_clipboard(text);
 }
 
 void* pasteFromClipboard(void)

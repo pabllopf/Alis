@@ -146,18 +146,29 @@ EM_JS(int, alis_get_window_y, (), {
 EM_JS(int, alis_request_fullscreen, (), {
     const el = document.getElementById('canvas') || document.documentElement;
     try {
-        if (el.requestFullscreen) { el.requestFullscreen(); return 1; }
-        if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); return 1; }
-    } catch (e) {}
-    return 0;
+        if (!el) return 0;
+        if (document.fullscreenElement || document.webkitFullscreenElement) return 1;
+        const request = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (!request) return 0;
+        const result = request.call(el);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_exit_fullscreen, (), {
     try {
-        if (document.exitFullscreen) { document.exitFullscreen(); return 1; }
-        if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); return 1; }
-    } catch (e) {}
-    return 0;
+        if (!(document.fullscreenElement || document.webkitFullscreenElement)) return 1;
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (!exit) return 0;
+        const result = exit.call(document);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_is_fullscreen, (), {
@@ -168,16 +179,28 @@ EM_JS(int, alis_lock_pointer, (), {
     const el = document.getElementById('canvas');
     if (!el) return 0;
     try {
-        if (el.requestPointerLock) { el.requestPointerLock(); return 1; }
-    } catch (e) {}
-    return 0;
+        if (document.pointerLockElement || document.webkitPointerLockElement) return 1;
+        const lock = el.requestPointerLock || el.webkitRequestPointerLock;
+        if (!lock) return 0;
+        const result = lock.call(el);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_unlock_pointer, (), {
     try {
-        if (document.exitPointerLock) { document.exitPointerLock(); return 1; }
-    } catch (e) {}
-    return 0;
+        if (!(document.pointerLockElement || document.webkitPointerLockElement)) return 1;
+        const unlock = document.exitPointerLock || document.webkitExitPointerLock;
+        if (!unlock) return 0;
+        const result = unlock.call(document);
+        if (result && typeof result.catch === 'function') result.catch(function() {});
+        return 1;
+    } catch (e) {
+        return 0;
+    }
 });
 
 EM_JS(int, alis_is_pointer_locked, (), {

@@ -244,6 +244,11 @@ namespace Alis.App.Engine
         ///     True once at least one browser frame has run.
         /// </summary>
         private bool _webFrameHasRun;
+
+        /// <summary>
+        ///     Consecutive unhandled exceptions raised while running browser frames.
+        /// </summary>
+        private int _webFrameExceptionCount;
 #endif
 
         /// <summary>
@@ -690,7 +695,49 @@ namespace Alis.App.Engine
             GCHandle handle = GCHandle.FromIntPtr(state);
             if (handle.IsAllocated && handle.Target is Engine engine)
             {
-                engine.RunBrowserFrame();
+                try
+                {
+                    engine.RunBrowserFrame();
+                    engine._webFrameExceptionCount = 0;
+                }
+                catch (Exception exception)
+                {
+                    engine.HandleBrowserFrameException(exception);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Logs a browser frame failure and stops the loop cleanly after repeated errors instead
+        ///     of aborting the WebAssembly runtime with a fatal unhandled exception.
+        /// </summary>
+        /// <param name="exception">The exception raised by the frame callback.</param>
+        private void HandleBrowserFrameException(Exception exception)
+        {
+            _webFrameExceptionCount++;
+            string message = exception != null ? exception.GetType().Name + ": " + exception.Message : "Unknown frame error";
+            Logger.Error("Browser frame failed (" + _webFrameExceptionCount + "): " + message);
+            EngineDiagnostics.Error("Engine", "BROWSER_FRAME_FAILED", message, exception);
+            try
+            {
+                _spaceWork?.Editor?.SetStatus("Engine error: " + (exception != null ? exception.Message : message));
+            }
+            catch
+            {
+                // Keep the frame error path itself safe.
+            }
+
+            if (_webFrameExceptionCount >= 3)
+            {
+                Logger.Error("Stopping browser frame loop after repeated frame errors.");
+                try
+                {
+                    StopBrowserLoop();
+                }
+                catch
+                {
+                    _webLoopStopped = true;
+                }
             }
         }
 

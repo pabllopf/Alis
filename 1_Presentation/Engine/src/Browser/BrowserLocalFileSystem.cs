@@ -58,6 +58,12 @@ namespace Alis.App.Engine.Browser
         /// <summary>Gets or sets the last browser error message.</summary>
         public string Error { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets a non-fatal browser status notice (for example a cancelled picker).</summary>
+        public string Notice { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets whether the last folder picker was cancelled by the user.</summary>
+        public bool PickCancelled { get; set; }
+
         /// <summary>Gets or sets the monotonic cached file revision.</summary>
         public int Revision { get; set; }
 
@@ -209,7 +215,16 @@ namespace Alis.App.Engine.Browser
         /// <summary>Opens the browser directory picker and requests read/write access.</summary>
         public static bool PickProject()
         {
-            bool accepted = _bridge != null && _bridge.PickProject();
+            bool accepted;
+            try
+            {
+                accepted = _bridge != null && _bridge.PickProject();
+            }
+            catch
+            {
+                accepted = false;
+            }
+
             RefreshStatus();
             return accepted;
         }
@@ -217,7 +232,16 @@ namespace Alis.App.Engine.Browser
         /// <summary>Requests read/write permission for the active folder handle.</summary>
         public static bool RequestPermission()
         {
-            bool requested = _bridge != null && _bridge.RequestPermission();
+            bool requested;
+            try
+            {
+                requested = _bridge != null && _bridge.RequestPermission();
+            }
+            catch
+            {
+                requested = false;
+            }
+
             RefreshStatus();
             return requested;
         }
@@ -225,7 +249,16 @@ namespace Alis.App.Engine.Browser
         /// <summary>Activates a remembered local project folder.</summary>
         public static bool OpenProject(string projectId)
         {
-            bool opened = _bridge != null && _bridge.OpenProject(projectId ?? string.Empty);
+            bool opened;
+            try
+            {
+                opened = _bridge != null && _bridge.OpenProject(projectId ?? string.Empty);
+            }
+            catch
+            {
+                opened = false;
+            }
+
             RefreshStatus();
             return opened;
         }
@@ -233,7 +266,16 @@ namespace Alis.App.Engine.Browser
         /// <summary>Forgets a remembered local project folder.</summary>
         public static bool ForgetProject(string projectId)
         {
-            bool removed = _bridge != null && _bridge.ForgetProject(projectId ?? string.Empty);
+            bool removed;
+            try
+            {
+                removed = _bridge != null && _bridge.ForgetProject(projectId ?? string.Empty);
+            }
+            catch
+            {
+                removed = false;
+            }
+
             RefreshStatus();
             return removed;
         }
@@ -506,6 +548,12 @@ namespace Alis.App.Engine.Browser
                         break;
                     case "error":
                         status.Error = value;
+                        break;
+                    case "notice":
+                        status.Notice = value;
+                        break;
+                    case "pickCancelled":
+                        status.PickCancelled = value == "1";
                         break;
                     case "revision":
                         int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int revision);

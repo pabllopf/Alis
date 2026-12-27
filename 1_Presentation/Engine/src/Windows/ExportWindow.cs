@@ -185,6 +185,12 @@ namespace Alis.App.Engine.Windows
         /// <summary>Opens a native folder picker to choose the export output directory.</summary>
         public bool BrowseOutputDirectory()
         {
+            if (OperatingSystem.IsBrowser())
+            {
+                SetMessage(Loc.T("Export requires the desktop dotnet SDK and cannot run inside the browser."), false);
+                return false;
+            }
+
 #if ALIS_EXTENSION_IO_FILEDIALOG
             try
             {
@@ -285,7 +291,7 @@ namespace Alis.App.Engine.Windows
 
         private void EnsureProject()
         {
-            if (!string.IsNullOrEmpty(_projectFile) || !string.IsNullOrEmpty(_projectError))
+            if (OperatingSystem.IsBrowser() || !string.IsNullOrEmpty(_projectFile) || !string.IsNullOrEmpty(_projectError))
             {
                 return;
             }
@@ -307,7 +313,13 @@ namespace Alis.App.Engine.Windows
         private void RenderHeader()
         {
             ImGui.TextUnformatted(Loc.T("Export / Build"));
-            if (!string.IsNullOrEmpty(_projectError))
+            if (OperatingSystem.IsBrowser())
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Warning);
+                ImGui.TextWrapped(Loc.T("Export requires the desktop dotnet SDK and cannot run inside the browser."));
+                ImGui.PopStyleColor();
+            }
+            else if (!string.IsNullOrEmpty(_projectError))
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
                 ImGui.TextWrapped(_projectError);
@@ -349,16 +361,25 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SameLine();
-#if ALIS_EXTENSION_IO_FILEDIALOG
-            if (ImGui.Button(FontAwesome5.Folder + " " + Loc.T("Browse...") + "##exportBrowseOutput"))
+            if (OperatingSystem.IsBrowser())
             {
-                BrowseOutputDirectory();
+                ImGui.BeginDisabled();
+                ImGui.Button(FontAwesome5.Folder + " " + Loc.T("Browse...") + "##exportBrowseOutput");
+                ImGui.EndDisabled();
             }
+            else
+            {
+#if ALIS_EXTENSION_IO_FILEDIALOG
+                if (ImGui.Button(FontAwesome5.Folder + " " + Loc.T("Browse...") + "##exportBrowseOutput"))
+                {
+                    BrowseOutputDirectory();
+                }
 #else
-            ImGui.BeginDisabled();
-            ImGui.Button(FontAwesome5.Folder + " " + Loc.T("Browse...") + "##exportBrowseOutput");
-            ImGui.EndDisabled();
+                ImGui.BeginDisabled();
+                ImGui.Button(FontAwesome5.Folder + " " + Loc.T("Browse...") + "##exportBrowseOutput");
+                ImGui.EndDisabled();
 #endif
+            }
 
             ImGui.SameLine();
             if (ImGui.SmallButton(Loc.T("Reset default") + "##exportResetOutput"))
@@ -503,7 +524,8 @@ namespace Alis.App.Engine.Windows
             float height = MathF.Min(230f, MathF.Max(120f, targets.Count * 25f + 38f));
             ImGui.BeginChild("##ExportTargets", new Vector2F(0f, height), true, ImGuiWindowFlags.HorizontalScrollbar);
             ImGui.TextDisabled(Loc.F("{0} export targets available", targets.Count));
-            ImGui.BeginDisabled(string.IsNullOrEmpty(_projectFile));
+            bool exportDisabled = OperatingSystem.IsBrowser() || string.IsNullOrEmpty(_projectFile);
+            ImGui.BeginDisabled(exportDisabled);
             if (ImGui.SmallButton(FontAwesome5.Rocket + Loc.T("Export All") + "##exportAllTargets"))
             {
                 for (int i = 0; i < targets.Count; i++)
@@ -520,7 +542,7 @@ namespace Alis.App.Engine.Windows
             for (int i = 0; i < targets.Count; i++)
             {
                 EngineExportTarget target = targets[i];
-                ImGui.BeginDisabled(string.IsNullOrEmpty(_projectFile));
+                ImGui.BeginDisabled(exportDisabled);
                 bool clicked = ImGui.Button(FontAwesome5.FileExport + Loc.T("Export") + "##exportTarget" + target.Id);
                 ImGui.EndDisabled();
                 if (clicked)
@@ -650,7 +672,7 @@ namespace Alis.App.Engine.Windows
 
         private void QueueExport(string targetId)
         {
-            if (string.IsNullOrWhiteSpace(targetId))
+            if (OperatingSystem.IsBrowser() || string.IsNullOrWhiteSpace(targetId))
             {
                 return;
             }
@@ -661,7 +683,7 @@ namespace Alis.App.Engine.Windows
 
         private void PumpQueue()
         {
-            if (_activeTask != null || _queue.Count == 0 || string.IsNullOrEmpty(_projectFile))
+            if (OperatingSystem.IsBrowser() || _activeTask != null || _queue.Count == 0 || string.IsNullOrEmpty(_projectFile))
             {
                 return;
             }

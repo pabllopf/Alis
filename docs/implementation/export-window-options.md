@@ -33,6 +33,13 @@ All selected options are also recorded in the `[export] options:` line of the ex
 `ExportWindow.CreateExportRequest(targetId)` builds the exact request used by the queue and is
 covered by unit tests.
 
+## Browser builds
+
+Publishing requires the desktop `dotnet` SDK. In browser builds the window shows an explanatory
+warning, disables **Browse...**, **Export All** and per-target export buttons, and
+`EngineExportService.ExportAsync` keeps its browser guard as a final safety net instead of
+attempting a desktop process. The **Open folder** action is also disabled in the browser.
+
 ## CLI flags
 
 The `--export` command supports the same switches:

@@ -65,7 +65,9 @@
             left: 12px;
             right: 12px;
             bottom: 12px;
-            padding: 10px 14px;
+            max-height: 42vh;
+            overflow: auto;
+            padding: 10px 38px 10px 14px;
             background: rgba(120, 20, 20, 0.92);
             border: 1px solid #e6a15c;
             color: #fff3dd;
@@ -73,6 +75,21 @@
             white-space: pre-wrap;
             display: none;
             z-index: 20;
+        }
+        #error-close {
+            position: absolute;
+            top: 4px;
+            right: 8px;
+            border: 0;
+            background: transparent;
+            color: #fff3dd;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 4px;
+        }
+        #error-close:hover {
+            color: #ffffff;
         }
     </style>
 </head>
@@ -84,21 +101,64 @@
         <h1>Alis Engine</h1>
         <p>Loading the editor...</p>
     </div>
-    <div id="error"></div>
+    <div id="error" role="alert">
+        <button id="error-close" type="button" title="Dismiss error" aria-label="Dismiss error">&#215;</button>
+        <div id="error-text"></div>
+    </div>
     <script>
-        window.alisShowError = function (message) {
+        (function () {
             const box = document.getElementById('error');
-            if (!box) return;
-            box.style.display = 'block';
-            box.textContent = String(message);
-        };
-        window.addEventListener('error', function (event) {
-            const detail = (event && event.error && event.error.stack) || (event && event.message) || 'Unknown browser error';
-            window.alisShowError(detail);
-        });
-        window.addEventListener('unhandledrejection', function (event) {
-            window.alisShowError((event && event.reason && (event.reason.stack || event.reason.message)) || 'Unhandled promise rejection');
-        });
+            const text = document.getElementById('error-text');
+            const close = document.getElementById('error-close');
+            if (close) {
+                close.addEventListener('click', function () {
+                    if (box) box.style.display = 'none';
+                });
+            }
+
+            window.alisClearError = function () {
+                if (box) box.style.display = 'none';
+                if (text) text.textContent = '';
+            };
+
+            window.alisShowError = function (message) {
+                const detail = String(message || 'Unknown browser error');
+                console.error('[Alis]', detail);
+                if (!box || !text) return;
+                text.textContent = detail;
+                box.style.display = 'block';
+            };
+
+            function describe(error) {
+                if (!error) return 'Unknown browser error';
+                if (typeof error === 'string') return error;
+                return error.stack || error.message || String(error);
+            }
+
+            function isBenign(error, fallback) {
+                const name = error && error.name ? String(error.name) : '';
+                const message = String((error && (error.message || error)) || fallback || '');
+                if (name === 'AbortError') return true;
+                return /Document not active|exitFullscreen|requestFullscreen/i.test(message);
+            }
+
+            window.addEventListener('error', function (event) {
+                const error = event && (event.error || event.message);
+                if (isBenign(event && event.error, event && event.message)) {
+                    console.warn('[Alis] Ignored browser error:', describe(error));
+                    return;
+                }
+                window.alisShowError(describe(error));
+            });
+            window.addEventListener('unhandledrejection', function (event) {
+                const reason = event && event.reason;
+                if (isBenign(reason, 'Unhandled promise rejection')) {
+                    console.warn('[Alis] Ignored promise rejection:', describe(reason));
+                    return;
+                }
+                window.alisShowError(describe(reason) || 'Unhandled promise rejection');
+            });
+        })();
     </script>
     <script type="module" src="main.js"></script>
 </body>

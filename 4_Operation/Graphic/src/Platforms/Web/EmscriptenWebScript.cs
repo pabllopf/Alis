@@ -341,22 +341,29 @@ function getDevicePixelRatio() {
 function requestFullscreen() {
     const canvas = document.querySelector('canvas') || document.documentElement;
     try {
-        if (canvas.requestFullscreen) { canvas.requestFullscreen(); return true; }
-        else if (canvas.webkitRequestFullscreen) { canvas.webkitRequestFullscreen(); return true; }
-        else if (canvas.mozRequestFullScreen) { canvas.mozRequestFullScreen(); return true; }
-        else if (canvas.msRequestFullscreen) { canvas.msRequestFullscreen(); return true; }
-    } catch (e) {}
-    return false;
+        if (!canvas) return false;
+        if (document.fullscreenElement || document.webkitFullscreenElement ||
+            document.mozFullScreenElement || document.msFullscreenElement) return true;
+        const request = canvas.requestFullscreen || canvas.webkitRequestFullscreen ||
+            canvas.mozRequestFullScreen || canvas.msRequestFullscreen;
+        if (!request) return false;
+        const result = request.call(canvas);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+        return true;
+    } catch (e) { return false; }
 }
 
 function exitFullscreen() {
     try {
-        if (document.exitFullscreen) { document.exitFullscreen(); return true; }
-        else if (document.webkitExitFullscreen) { document.webkitExitFullscreen(); return true; }
-        else if (document.mozCancelFullScreen) { document.mozCancelFullScreen(); return true; }
-        else if (document.msExitFullscreen) { document.msExitFullscreen(); return true; }
-    } catch (e) {}
-    return false;
+        if (!(document.fullscreenElement || document.webkitFullscreenElement ||
+              document.mozFullScreenElement || document.msFullscreenElement)) return true;
+        const exit = document.exitFullscreen || document.webkitExitFullscreen ||
+            document.mozCancelFullScreen || document.msExitFullscreen;
+        if (!exit) return false;
+        const result = exit.call(document);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+        return true;
+    } catch (e) { return false; }
 }
 
 function isFullscreenEnabled() {
@@ -367,20 +374,27 @@ function isFullscreenEnabled() {
 function lockPointer() {
     const canvas = document.querySelector('canvas') || document.body;
     try {
-        if (canvas.requestPointerLock) { canvas.requestPointerLock(); return true; }
-        else if (canvas.mozRequestPointerLock) { canvas.mozRequestPointerLock(); return true; }
-        else if (canvas.webkitRequestPointerLock) { canvas.webkitRequestPointerLock(); return true; }
-    } catch (e) {}
-    return false;
+        if (!canvas) return false;
+        if (document.pointerLockElement || document.mozPointerLockElement ||
+            document.webkitPointerLockElement) return true;
+        const lock = canvas.requestPointerLock || canvas.mozRequestPointerLock || canvas.webkitRequestPointerLock;
+        if (!lock) return false;
+        const result = lock.call(canvas);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+        return true;
+    } catch (e) { return false; }
 }
 
 function unlockPointer() {
     try {
-        if (document.exitPointerLock) { document.exitPointerLock(); return true; }
-        else if (document.mozExitPointerLock) { document.mozExitPointerLock(); return true; }
-        else if (document.webkitExitPointerLock) { document.webkitExitPointerLock(); return true; }
-    } catch (e) {}
-    return false;
+        if (!(document.pointerLockElement || document.mozPointerLockElement ||
+              document.webkitPointerLockElement)) return true;
+        const unlock = document.exitPointerLock || document.mozExitPointerLock || document.webkitExitPointerLock;
+        if (!unlock) return false;
+        const result = unlock.call(document);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+        return true;
+    } catch (e) { return false; }
 }
 
 function isPointerLocked() {
@@ -439,7 +453,9 @@ function saveFile(filename, data, dataLength) {
 
 function copyToClipboard(text) {
     try {
-        navigator.clipboard.writeText(text);
+        if (!navigator.clipboard || !navigator.clipboard.writeText) return false;
+        const result = navigator.clipboard.writeText(text);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
         return true;
     } catch (e) {
         return false;
@@ -447,7 +463,12 @@ function copyToClipboard(text) {
 }
 
 function pasteFromClipboard() {
-    return navigator.clipboard.readText().catch(() => null);
+    try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) return Promise.resolve(null);
+        return navigator.clipboard.readText().catch(() => null);
+    } catch (e) {
+        return Promise.resolve(null);
+    }
 }
 
 function showAlert(message) {
@@ -485,15 +506,21 @@ function getOrientation() {
 }
 
 function requestCameraPermission() {
-    return navigator.mediaDevices.getUserMedia({ video: true })
-        .then((stream) => { stream.getTracks().forEach(track => track.stop()); return true; })
-        .catch(() => false);
+    try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
+        return navigator.mediaDevices.getUserMedia({ video: true })
+            .then((stream) => { stream.getTracks().forEach(track => track.stop()); return true; })
+            .catch(() => false);
+    } catch (e) { return Promise.resolve(false); }
 }
 
 function requestMicrophonePermission() {
-    return navigator.mediaDevices.getUserMedia({ audio: true })
-        .then((stream) => { stream.getTracks().forEach(track => track.stop()); return true; })
-        .catch(() => false);
+    try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.resolve(false);
+        return navigator.mediaDevices.getUserMedia({ audio: true })
+            .then((stream) => { stream.getTracks().forEach(track => track.stop()); return true; })
+            .catch(() => false);
+    } catch (e) { return Promise.resolve(false); }
 }
 
 function consoleLog(message) {
