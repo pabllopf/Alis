@@ -377,13 +377,10 @@ namespace Alis.Core.Audio
             }
 
             float clampedGain = clamp01(gain);
-            if (!loop)
+            if (!loop && clip.CooldownSeconds > 0f && _lastStarted.TryGetValue(clip.Id, out float last) &&
+                _clock - last < clip.CooldownSeconds)
             {
-                if (clip.CooldownSeconds > 0f && _lastStarted.TryGetValue(clip.Id, out float last) &&
-                    _clock - last < clip.CooldownSeconds)
-                {
-                    return 0;
-                }
+                return 0;
             }
 
             int activeForClip = CountActiveInstances(clip.Id);
