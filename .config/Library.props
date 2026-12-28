@@ -1,0 +1,725 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+
+    <PropertyGroup>
+        <!--
+            In local Debug builds we only compile the modern TFMs so as not to multiply each build
+            by 6. Release keeps the full publication matrix. If the historical
+            matrix is needed in Debug, use -p:AlisFullTargetFrameworks=true.
+        -->
+        <TargetFrameworks Condition="'$(Configuration)' == 'Debug' AND '$(AlisFullTargetFrameworks)' != 'true'">
+            net8.0;net10.0;
+        </TargetFrameworks>
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Debug' AND '$(AlisFullTargetFrameworks)' == 'true'">
+            netcoreapp2.0;
+            net5.0;net8.0;net10.0;
+            netstandard2.0;
+            net461;
+        </TargetFrameworks>
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Release'">
+            netcoreapp2.0;netcoreapp2.1;netcoreapp2.2;netcoreapp3.0;netcoreapp3.1;
+            net5.0;net6.0;net7.0;net8.0;net9.0;net10.0;
+            netstandard2.0;netstandard2.1;
+            net461;net471;net472;net48;net481;
+        </TargetFrameworks>
+
+        <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' == ''">
+            browser-wasm;
+            win-x64;win-x86;
+            linux-x64;linux-arm64;linux-arm;
+            osx-x64;osx-arm64;
+            android-arm64;android-x64;
+            ios-arm64;iossimulator-arm64;iossimulator-x64
+        </RuntimeIdentifiers>
+
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Win'">netcoreapp2.0;net5.0;net8.0;net10.0;netstandard2.0;net461;</TargetFrameworks>
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Osx'">net5.0;net8.0;net10.0;netstandard2.0;</TargetFrameworks>
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Linux'">net5.0;net8.0;net10.0;netstandard2.0;</TargetFrameworks>
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Browser'">net8.0;net10.0;netstandard2.0;</TargetFrameworks>
+
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Ios'">net8.0;net10.0;netstandard2.0;</TargetFrameworks>
+
+        <TargetFrameworks Condition="'$(Configuration)' == 'Android'">net8.0;net10.0;netstandard2.0;</TargetFrameworks>
+    </PropertyGroup>
+
+
+
+    <PropertyGroup>
+        <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+        <LangVersion>13</LangVersion>
+        <Nullable>disable</Nullable>
+        <OutputType>Library</OutputType>
+        <NeutralLanguage>en</NeutralLanguage>
+        <WarningsAsErrors>true</WarningsAsErrors>
+        <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <EnableNETAnalyzers>true</EnableNETAnalyzers>
+        <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+        <AnalysisMode>AllEnabledByDefault</AnalysisMode>
+        <AnalysisLevel>latest</AnalysisLevel>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+        <IncludeBuildOutput>false</IncludeBuildOutput>
+        <IncludeSymbols>false</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <DebugType>portable</DebugType>
+        <DebugSymbols>true</DebugSymbols>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+        <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <Deterministic>true</Deterministic>
+        <SourceLinkCreate>true</SourceLinkCreate>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="All"/>
+    </ItemGroup>
+
+    <PropertyGroup>
+        <NoWarn>$(NoWarn);CS1685;CS0219;S5766</NoWarn> <!-- Error CS1685 : Warning As Error: Define on differente assemblys of alias gloabal -->
+        <NoWarn>$(NoWarn);CS0436</NoWarn> <!-- Error CS0436 : Warning As Error: Overriding dependency version -->
+        <NoWarn>$(NoWarn);NU1903</NoWarn> <!-- Error NU1903 : Warning As Error: Package has high severity vulnerability -->
+        <NoWarn>$(NoWarn);NU1902</NoWarn> <!-- Error NU1902 : Warning As Error: Package has moderate severity vulnerabilities -->
+        <NoWarn>$(NoWarn);CS0162</NoWarn>
+        <NoWarn>$(NoWarn);NU5128</NoWarn> <!-- Error NU5128 : Warning As Error: The package contains a project reference -->
+        <NoWarn>$(NoWarn);CS0067;CA1054;NU1904;MSB3245;CS1685;CA1815;CA2225;CA1051;CA2000;CA1062;CA1065;CA5392;CA1838;CA5392;A1834;CA2208;CA1725;CA1825;CA1044;CA2201;CA1024;CA1000;CA1813;CA1018;CA1032;CA1716;CA1040;CA1308;CA1721;CA1066;CA1866;CA1305;CA1310;CA1031;CA1034;CA1711;CA2249;CA1863;CA2007;CA1309;CA1822;CA1823;CA1824;CA1825;CA1826;CA1827;CA1828;CA1829;CA1830;CA1831;CA1832;CA1833;CA1834;CA1835;CA1836;CA1837;CA1838;CA1839;CA1840;CA1841;CA1842;CA1843;CA1844;CA1845;CA1846;CA1847;CA1848;CA1849;CA1850;CA1851;CA1852;CA1853;CA1854;CA1855;CA1856;CA1857;CA1858;CA1859;CA1860;CA1861;CA1862;CA1863;CA1864;CA1865;CA1866;CA1867;CA1868;CA1869;CA1870;CA1871;CA1872;CA1873;CA1874;CA1875;CA1876;CA1877;CA1878;CA1879;CA1880;CA1881;CA1882;CA1883;CA1884;CA1885;CA1886;CA1311;CA1304;CA1303;CA1307;CA2101;CA1806;CA1819;CA1008;CA1720;CA1805;CA1069;CA1028;CA1707;CA2227;CA1002;CA1003;CA2211;CA1012;CA1814;CA1063;CA1802;CA1507;CA1510;CA1030;CA1508;CA1033;CA1019;CA1052;CA2231;CA1810;CA1401;CA1512;CA1820;CA1708;CA2019;CA1710;CA2263;CA1724;CA2213;CA5398;CA2016;CA2213;CA5398;CA1712;CA1027;CA1700;CA2217;CA2237;CS1591;CA2020;ALIS009;ALIS010;ALIS001;NU1904;SYSLIB1054</NoWarn>
+        <NoWarn>$(NoWarn);S4136</NoWarn> <!-- Warning S4136 : Method overloads should be grouped together -->
+        <NoWarn>$(NoWarn);S4200</NoWarn> <!-- Warning S4200 : Native methods should be wrapped -->
+        <NoWarn>$(NoWarn);S3925</NoWarn>  <!-- "ISerializable" should be implemented correctly -->
+        <NoWarn>$(NoWarn);S3267</NoWarn> <!-- Warning S3267 : Loops should be simplified with "LINQ" expressions -->
+        <NoWarn>$(NoWarn);CA1816;CA1816;CS0419;CS1572;CS1573;CS1574;CS1734;CS1572;CS1573;CS1574;CS0419;CS1734;S1244; SYSLIB0050; CS1718; S2486; S108; S2583; CS8632; CS8974; CS0414; CS0168; CS0114; CS0649; CS8794;</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="$(AssemblyName).Test"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="
+    $(TargetFramework.Equals('net461')) OR
+    $(TargetFramework.Equals('net462')) OR
+    $(TargetFramework.Equals('net463')) OR
+    $(TargetFramework.Equals('net47'))  OR
+    $(TargetFramework.Equals('net471')) OR
+    $(TargetFramework.Equals('net472')) OR
+    $(TargetFramework.Equals('net48'))  OR
+    $(TargetFramework.Equals('net481'))
+    ">
+        <PackageReference Include="System.IO.Compression" Version="4.3.0"/>
+        <PackageReference Include="System.Net.Http" Version="4.3.0"/>
+        <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.1"/>
+        <PackageReference Include="System.Memory" Version="4.6.2"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="
+    $(TargetFramework.Equals('netcoreapp2.0')) OR
+    $(TargetFramework.Equals('netcoreapp2.1')) OR
+    $(TargetFramework.Equals('netcoreapp2.2')) OR
+    $(TargetFramework.Equals('netcoreapp3.0')) OR
+    $(TargetFramework.Equals('netcoreapp3.1'))
+    ">
+        <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.1"/>
+        <PackageReference Include="System.Memory" Version="4.6.2"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="
+    $(TargetFramework.Equals('netstandard2.0')) OR
+    $(TargetFramework.Equals('netstandard2.1'))
+    ">
+        <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.1.1"/>
+        <PackageReference Include="System.Memory" Version="4.6.2"/>
+    </ItemGroup>
+
+    <PropertyGroup>
+        <FileVersion>$(AssemblyVersion)</FileVersion>
+        <Company>Pablo Perdomo Falcón</Company>
+        <Product>Alis</Product>
+        <Authors>$(Company)</Authors>
+        <Copyright>GNU General Public License v3.0</Copyright>
+        <Description>Videogame cross-platform framework for Windows, MacOS, Linux, WEB, Android(soon), IOS(soon).</Description>
+        <FileVersion>$(AssemblyVersion)</FileVersion>
+        <InformationalVersion>$(AssemblyInformationalVersion)</InformationalVersion>
+        <IsPackable>true</IsPackable>
+        <PackageIcon>logo.png</PackageIcon>
+        <PackageLicenseFile>license.md</PackageLicenseFile>
+        <PackageProjectUrl>www.alisengine.com</PackageProjectUrl>
+        <PackageReadmeFile>readme.md</PackageReadmeFile>
+        <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
+        <PackageTags>game framework windows macos linux ios android web</PackageTags>
+        <PackageVersion>$(AssemblyVersion)</PackageVersion>
+        <RepositoryType>public</RepositoryType>
+        <RepositoryUrl>https://github.com/pabllopf/Alis</RepositoryUrl>
+        <Title>$(AssemblyName)</Title>
+        <Version>$(AssemblyVersion)</Version>
+    </PropertyGroup>
+
+
+    <ItemGroup>
+        <None Include="$(SolutionDir).config/target/alis.targets" Visible="false" Pack="true" Link="build/$(AssemblyName).targets" PackagePath="build/$(AssemblyName).targets"/>
+        <None Include="$(SolutionDir).config/target/alis.targets" Visible="false" Pack="true" Link="buildTransitive/$(AssemblyName).targets" PackagePath="buildTransitive/$(AssemblyName).targets"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Remove="$(ProjectDir)runtimes/**"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="runtimes/**" Pack="true" PackagePath="runtimes/" Visible="false" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(RuntimeIdentifier)' != '' AND Exists('$(ProjectDir)runtimes/$(RuntimeIdentifier)/native/')">
+        <None Include="runtimes/$(RuntimeIdentifier)/native/**" Link="%(Filename)%(Extension)" Pack="false" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="$(NETCoreSdkRuntimeIdentifier) != '' AND '$(RuntimeIdentifier)' == '' AND Exists('$(ProjectDir)runtimes/$(NETCoreSdkRuntimeIdentifier)/native/')">
+        <None Include="runtimes/$(NETCoreSdkRuntimeIdentifier)/native/**" Link="%(Filename)%(Extension)" Visible="false" Pack="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="$(SolutionDir)license.md" LinkBase=".docs/" Pack="true" Visible="true" PackagePath="."/>
+        <None Include="$(SolutionDir)/readme.md" LinkBase=".docs/" Pack="true" Visible="true" PackagePath="."/>
+        <None Include="$(SolutionDir)docs/logo/logo.png" LinkBase=".docs/" Pack="true" Visible="true" PackagePath="."/>
+        <None Condition="Exists('$(ProjectDir).docs/')" Include="$(ProjectDir).docs/**/*.md" Pack="false" Visible="true"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="Exists('$(ProjectDir)Config/')">
+        <None Include="Config/*" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" LinkBase="Config" Visible="true"/>
+    </ItemGroup>
+
+
+    <ItemGroup Condition="Exists('$(ProjectDir)Data/') == True">
+        <None
+            Update="$(ProjectDir)Data/**"
+            LinkBase="Data"
+            CopyToOutputDirectory="Always"
+            CopyToPublishDirectory="Always"/>
+    </ItemGroup>
+
+
+    <!--
+        Explicit references between layers for Debug and Release.
+        No ** globs in ProjectReference: avoids traversing the tree on each evaluation
+        and recursive GetTargetFrameworks evaluations between multi-target projects.
+    -->
+    <ItemGroup>
+        <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation'))"
+                          Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('2_Application'))"
+                          Include="$(SolutionDir)3_Structuration/Core/src/Alis.Core.csproj"/>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('3_Structuration'))"
+                          Include="
+          $(SolutionDir)4_Operation/Audio/src/Alis.Core.Audio.csproj;
+          $(SolutionDir)4_Operation/Ecs/src/Alis.Core.Ecs.csproj;
+          $(SolutionDir)4_Operation/Graphic/src/Alis.Core.Graphic.csproj;
+          $(SolutionDir)4_Operation/Physic/src/Alis.Core.Physic.csproj;"/>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('4_Operation'))"
+                          Include="$(SolutionDir)5_Declaration/Aspect/src/Alis.Core.Aspect.csproj"/>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('5_Declaration'))"
+                          Include="
+          $(SolutionDir)6_Ideation/Data/src/Alis.Core.Aspect.Data.csproj;
+          $(SolutionDir)6_Ideation/Fluent/src/Alis.Core.Aspect.Fluent.csproj;
+          $(SolutionDir)6_Ideation/Logging/src/Alis.Core.Aspect.Logging.csproj;
+          $(SolutionDir)6_Ideation/Math/src/Alis.Core.Aspect.Math.csproj;
+          $(SolutionDir)6_Ideation/Memory/src/Alis.Core.Aspect.Memory.csproj;
+          $(SolutionDir)6_Ideation/Time/src/Alis.Core.Aspect.Time.csproj;"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Condition="$(ProjectDir.Contains('1_Presentation'))"
+                          Include="
+          $(SolutionDir)3_Structuration/Core/generator/Alis.Core.Generator.csproj;
+          $(SolutionDir)2_Application/Alis/generator/Alis.Generator.csproj;
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('2_Application'))"
+                          Include="
+          $(SolutionDir)3_Structuration/Core/generator/Alis.Core.Generator.csproj;
+          $(SolutionDir)2_Application/Alis/generator/Alis.Generator.csproj;
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('3_Structuration'))"
+                          Include="
+          $(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj;
+          $(SolutionDir)4_Operation/Ecs/generator/Alis.Core.Ecs.Generator.csproj;
+          $(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj;
+          $(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj;
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('4_Operation'))"
+                          Include="
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+
+        <ProjectReference Condition="$(ProjectDir.Contains('5_Declaration'))"
+                          Include="
+          $(SolutionDir)6_Ideation/Data/generator/Alis.Core.Aspect.Data.Generator.csproj;
+          $(SolutionDir)6_Ideation/Fluent/generator/Alis.Core.Aspect.Fluent.Generator.csproj;
+          $(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj;
+          $(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj;
+          $(SolutionDir)6_Ideation/Memory/generator/Alis.Core.Aspect.Memory.Generator.csproj;
+          $(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj;"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Condition="$(MSBuildProjectName) == 'Alis.Core'"
+                          Include="$(SolutionDir)3_Structuration/Core/generator/Alis.Core.Generator.csproj"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+        <ProjectReference Condition="$(MSBuildProjectName) == 'Alis.Core.Audio'"
+                          Include="$(SolutionDir)4_Operation/Audio/generator/Alis.Core.Audio.Generator.csproj"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+        <ProjectReference Condition="$(MSBuildProjectName) == 'Alis.Core.Graphic'"
+                          Include="$(SolutionDir)4_Operation/Graphic/generator/Alis.Core.Graphic.Generator.csproj"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+        <ProjectReference Condition="$(MSBuildProjectName) == 'Alis.Core.Physic'"
+                          Include="$(SolutionDir)4_Operation/Physic/generator/Alis.Core.Physic.Generator.csproj"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+        <ProjectReference Condition="$(MSBuildProjectName) == 'Alis.Core.Aspect.Logging'"
+                          Include="$(SolutionDir)6_Ideation/Logging/generator/Alis.Core.Aspect.Logging.Generator.csproj"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+        <ProjectReference Condition="$(MSBuildProjectName) == 'Alis.Core.Aspect.Math'"
+                          Include="$(SolutionDir)6_Ideation/Math/generator/Alis.Core.Aspect.Math.Generator.csproj"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+        <ProjectReference Condition="$(MSBuildProjectName) == 'Alis.Core.Aspect.Time'"
+                          Include="$(SolutionDir)6_Ideation/Time/generator/Alis.Core.Aspect.Time.Generator.csproj"
+                          OutputItemType="Analyzer"
+                          PrivateAssets="all"
+                          ReferenceOutputAssembly="false">
+            <Properties>
+                TargetFramework=netstandard2.0
+            </Properties>
+        </ProjectReference>
+    </ItemGroup>
+
+    <ItemGroup Condition="$(AssemblyName.Equals('Alis.Extension.Payment.Stripe'))">
+        <PackageReference Include="Stripe.net" Version="49.2.0"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="$(AssemblyName.Equals('Alis.Extension.Ads.GoogleAds'))">
+        <PackageReference Include="Google.Ads.Common" Version="9.5.3"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="$(AssemblyName.Equals('Alis.Extension.Cloud.GoogleDrive'))">
+        <PackageReference Include="Google.Apis.Drive.v3" Version="1.68.0.3601"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="$(AssemblyName.Equals('Alis.Extension.Cloud.DropBox'))">
+        <PackageReference Include="Dropbox.Api" Version="7.0.0"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(Configuration)' == 'Release'">
+        <None
+            Condition="$(AssemblyName.Contains('Generator')) == false AND $(AssemblyName.Contains('Extension')) == false"
+            Include="$(SolutionDir)**/**/generator/bin/Release/netstandard2.0/*Generator.dll"
+            Pack="false"
+            TargetPath="../../analyzers/dotnet/cs/%(Filename)%(Extension)"
+            Link="analyzers/dotnet/cs/%(Filename)%(Extension)"
+            CopyToPublishDirectory="PreserveNewest"
+            CopyToOutputDirectory="PreserveNewest"
+            Visible="false"/>
+
+        <None
+            Condition="$(AssemblyName.Contains('Generator')) == false AND $(AssemblyName.Contains('Extension')) == false"
+            Include="$(SolutionDir)**/**/generator/bin/Release/netstandard2.0/*Generator.pdb"
+            Pack="false"
+            TargetPath="../../analyzers/dotnet/cs/%(Filename)%(Extension)"
+            Link="analyzers/dotnet/cs/%(Filename)%(Extension)"
+            CopyToPublishDirectory="PreserveNewest"
+            CopyToOutputDirectory="PreserveNewest"
+            Visible="false"/>
+
+        <None
+            Condition="$(AssemblyName.Contains('Generator')) == false AND $(AssemblyName.Contains('Extension')) == false"
+            Include="$(SolutionDir)**/**/generator/bin/Release/netstandard2.0/*Generator.deps.json"
+            Pack="false"
+            TargetPath="../../analyzers/dotnet/cs/%(Filename)%(Extension)"
+            Link="analyzers/dotnet/cs/%(Filename)%(Extension)"
+            CopyToPublishDirectory="PreserveNewest"
+            CopyToOutputDirectory="PreserveNewest"
+            Visible="false"/>
+
+        <Content
+            Condition="$(AssemblyName.Contains('Generator')) == false AND $(AssemblyName.Contains('Extension')) == false"
+            Include="$(ProjectDir)bin/Release/analyzers/dotnet/cs/*.dll" Visible="false" PackagePath="analyzers/dotnet/cs/"/>
+
+        <Content
+            Condition="$(AssemblyName.Contains('Generator')) == false AND $(AssemblyName.Contains('Extension')) == false"
+            Include="$(ProjectDir)bin/Release/analyzers/dotnet/cs/*.pdb" Visible="false" PackagePath="analyzers/dotnet/cs/"/>
+
+        <Content
+            Condition="$(AssemblyName.Contains('Generator')) == false AND $(AssemblyName.Contains('Extension')) == false"
+            Include="$(ProjectDir)bin/Release/analyzers/dotnet/cs/*.deps.json" Visible="false" PackagePath="analyzers/dotnet/cs/"/>
+
+        <!-- Include all the .dll runtimes of /lib/linux-arm64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-arm64/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/linux-arm/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-arm/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-arm/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/linux-x64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-x64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-x64/lib/netstandard2.1/"/>
+
+
+        <!-- Include all the .dll runtimes of /lib/linux-musl-x64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-x64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-x64/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/linux-musl-arm/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/linux-musl-arm64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/linux-musl-arm64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/linux-musl-arm64/lib/netstandard2.1/"/>
+
+
+        <!-- Include all the .dll runtimes of /lib/osx-arm64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-arm64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/osx-arm64/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/osx-x64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/osx-x64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/osx-x64/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/win-arm64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-arm64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/win-arm64/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/win-x64/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x64/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/win-x64/lib/netstandard2.1/"/>
+
+        <!-- Include all the .dll runtimes of /lib/win-x86/lib/runtime -->
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net5.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net5.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net6.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net6.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net7.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net7.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net8.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net8.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net9.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net9.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net10.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net10.0/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/netcoreapp2.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/netcoreapp2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/netcoreapp2.1/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/netcoreapp2.1/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/netcoreapp2.2/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/netcoreapp2.2/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/netcoreapp3.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/netcoreapp3.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/netcoreapp3.1/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/netcoreapp3.1/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net461/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net461/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net471/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net471/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net472/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net472/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net48/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net48/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/net481/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/net481/"/>
+
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/netstandard2.0/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/netstandard2.0/"/>
+        <Content Include="$(ProjectDir)bin/Release/win-x86/lib/netstandard2.1/Alis.*" Visible="false" PackagePath="runtimes/win-x86/lib/netstandard2.1/"/>
+    </ItemGroup>
+
+
+    <ItemGroup>
+        <None Remove="._*;**/._*;**/._*.*;**/*.vb;**/*.fs;**/bin/*;**/obj/*;" />
+        <Compile Remove="._*;**/._*;**/._*.*;**/*.vb;**/*.fs;**/bin/*;**/obj/*;" />
+    </ItemGroup>
+
+</Project>

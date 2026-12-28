@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="$(SolutionDir).config/Config.props" />
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
         <OutputType>Exe</OutputType>
@@ -446,4 +447,5 @@
     <Target Name="RejectDebugPublish" BeforeTargets="Publish;Pack" Condition="'$(Configuration)' == 'Debug' AND '$(AllowDebugPublish)' != 'true'">
         <Error Code="ALIS001" Text="Debug builds cannot be published or distributed. Use -c Release. To allow a local diagnostic publish, pass -p:AllowDebugPublish=true." />
     </Target>
+    <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>

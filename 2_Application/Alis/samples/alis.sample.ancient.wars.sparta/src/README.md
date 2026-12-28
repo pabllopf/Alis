@@ -134,6 +134,19 @@ Engine changes have their own tests in `2_Application/Alis/test`,
 `4_Operation/Graphic/test` (`GlWebGLModeTests`), `4_Operation/Physic/test` (**4681/4681**),
 `4_Operation/Audio/test` (`BrowserPlayerLoopSemanticsTests`) and the sample itself (`PersistentStorageTests`).
 
+### Quick browser run (`Debug|wasm`)
+
+With the shared configuration matrix, selecting `Debug` and `wasm` for the
+sample builds the browser-wasm target with a single runnable framework and
+launches it through `WasmAppHost`:
+
+```bash
+dotnet run --project 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj -c Debug -p:Platform=wasm
+```
+
+The command prints the local `App url` (served over HTTP using
+`Properties/launchSettings.json`), so no developer certificate setup is needed.
+
 ### Web export (`browser-wasm`)
 
 The sample is published as a WebAssembly application with Mono (`browser-wasm`) and the

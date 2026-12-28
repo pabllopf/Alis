@@ -106,6 +106,13 @@ Debug/
 !2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/web/
 !2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/web/**
 
+# Shared browser host used by samples without a custom web folder.
+!.config/web/
+!.config/web/**
+!.config/web/native/
+!.config/web/native/**
+!.config/web/runtimeconfig.template.json
+
 # Browser host sources for the editor and hub (not generated output).
 !1_Presentation/Engine/src/web/
 !1_Presentation/Engine/src/web/**

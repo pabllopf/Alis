@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="$(SolutionDir).config/Config.props" />
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
         <OutputType>Exe</OutputType>
@@ -23,4 +24,5 @@
         <ProjectReference Include="../src/Alis.App.Installer.csproj"/>
         <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute"/>
     </ItemGroup>
+    <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>

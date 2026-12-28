@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="$(SolutionDir).config/Config.props" />
     <PropertyGroup>
         <TargetFramework>net8.0</TargetFramework>
         <OutputType>Exe</OutputType>
@@ -104,4 +105,5 @@
     <ItemGroup>
         <ProjectReference Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"/>
     </ItemGroup>
+    <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>

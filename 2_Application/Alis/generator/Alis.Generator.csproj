@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="$(SolutionDir).config/Config.props" />
     <PropertyGroup>
         <TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
@@ -22,4 +23,5 @@
     <ItemGroup Condition="$(TargetFramework.StartsWith('net5.0')) Or $(TargetFramework.StartsWith('net6.0')) Or $(TargetFramework.StartsWith('net7.0')) Or $(TargetFramework.StartsWith('net8.0')) Or $(TargetFramework.StartsWith('net9.0')) Or $(TargetFramework.StartsWith('net10.0'))">
         <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverageAttribute" />
     </ItemGroup>
+    <Import Project="$(SolutionDir).config/Config.targets" />
 </Project>

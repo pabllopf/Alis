@@ -68,3 +68,9 @@ dotnet publish 1_Presentation/Engine/src/Alis.App.Engine.csproj \
 dotnet publish 2_Application/Alis/samples/alis.sample.ancient.wars.sparta/src/Alis.Sample.Ancient.Wars.Sparta.csproj \
   -c Release -r browser-wasm -f net8.0 --self-contained true -v minimal --nologo
 ```
+
+For a quick local run, select `Debug` and the `wasm` platform or run
+`dotnet run --project <sample.csproj> -c Debug -p:Platform=wasm`; the shared
+configuration matrix in `.config/Config.props` and `.config/Config.targets`
+handles the browser RID, single runnable target and shared web host. See
+[build-configurations.md](build-configurations.md).

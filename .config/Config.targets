@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project>
+    <!--
+        Late configuration pass imported at the end of every project body.
+        Multi-target projects are collapsed to the framework required by the
+        selected platform so dotnet run/IDE launch uses one runnable target
+        (net10.0 when available, otherwise net8.0 or the existing single TFM).
+        An explicit -f/TargetFramework always wins.
+    -->
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(_AlisSelectsRid)' == 'true' AND '$(TargetFramework)' == '' AND '$(TargetFrameworks)' != ''">
+        <_AlisHasNet10>false</_AlisHasNet10>
+        <_AlisHasNet10 Condition="$(TargetFrameworks.Contains('net10.0'))">true</_AlisHasNet10>
+        <_AlisHasNet8>false</_AlisHasNet8>
+        <_AlisHasNet8 Condition="$(TargetFrameworks.Contains('net8.0'))">true</_AlisHasNet8>
+    </PropertyGroup>
+
+    <!--
+        Shared libraries stay multi-targeted for platform-selected builds so net8.0 and net10.0
+        consumers can reference them; when the active platform is selected, trim the Release
+        publication matrix to its modern TFMs instead of building the full legacy matrix.
+    -->
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' == 'true' AND '$(RuntimeIdentifier)' != '' AND '$(TargetFramework)' == '' AND '$(TargetFrameworks)' != ''">
+        <TargetFrameworks Condition="'$(_AlisHasNet8)' == 'true' AND '$(_AlisHasNet10)' == 'true'">net8.0;net10.0</TargetFrameworks>
+    </PropertyGroup>
+
+    <!-- Executables and samples collapse to one runnable framework for the selected platform. -->
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisSelectsRid)' == 'true' AND '$(TargetFramework)' == '' AND '$(TargetFrameworks)' != ''">
+        <TargetFramework Condition="'$(_AlisHasNet10)' == 'true'">net10.0</TargetFramework>
+        <TargetFramework Condition="'$(TargetFramework)' == '' AND '$(_AlisHasNet8)' == 'true'">net8.0</TargetFramework>
+        <TargetFrameworks Condition="'$(TargetFramework)' != ''"></TargetFrameworks>
+    </PropertyGroup>
+
+    <!-- Final browser profile pass: overrides Debug/Release AOT settings from the project body. -->
+    <PropertyGroup Condition="'$(AlisTestMode)' != 'true' AND '$(RuntimeIdentifier)' == 'browser-wasm'">
+        <PublishAot>false</PublishAot>
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <WasmBuildNative>true</WasmBuildNative>
+        <SelfContained>true</SelfContained>
+        <PublishTrimmed>true</PublishTrimmed>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+        <EmccFlags Condition="'$(EmccFlags)' == ''">-sFULL_ES3=1 -sMAX_WEBGL_VERSION=2 -sMIN_WEBGL_VERSION=2</EmccFlags>
+        <EmccFlags Condition="'$(EmccFlags)' != '' AND $(EmccFlags.Contains('GL_ENABLE_GET_PROC_ADDRESS')) != true AND '$(TargetFramework)' != 'net8.0'">$(EmccFlags) -sGL_ENABLE_GET_PROC_ADDRESS=1</EmccFlags>
+        <EmccExtraLDFlags Condition="'$(EmccExtraLDFlags)' == ''">-lGL -lopenal</EmccExtraLDFlags>
+    </PropertyGroup>
+
+    <!-- Browser host metadata for dotnet run / IDE launch through WasmAppHost. -->
+    <PropertyGroup Condition="'$(AlisTestMode)' != 'true' AND '$(RuntimeIdentifier)' == 'browser-wasm' AND '$(UserRuntimeConfig)' == '' AND !Exists('$(MSBuildProjectDirectory)/runtimeconfig.template.json')">
+        <UserRuntimeConfig>$(SolutionDir).config/web/runtimeconfig.template.json</UserRuntimeConfig>
+    </PropertyGroup>
+
+    <!-- Projects without their own web folder use the shared Alis browser host. -->
+    <PropertyGroup Condition="'$(AlisTestMode)' != 'true' AND '$(RuntimeIdentifier)' == 'browser-wasm' AND '$(WasmMainJSPath)' == ''">
+        <WasmMainJSPath>$(SolutionDir).config/web/main.js</WasmMainJSPath>
+        <WasmMainHTMLPath>$(SolutionDir).config/web/index.html</WasmMainHTMLPath>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(AlisTestMode)' != 'true' AND '$(RuntimeIdentifier)' == 'browser-wasm' AND '$(WasmMainJSPath)' == '$(SolutionDir).config/web/main.js'">
+        <NativeFileReference Include="$(SolutionDir).config/web/native/alis_web.c" />
+        <NativeFileReference Include="$(SolutionDir).config/web/native/emscripten.c" ScanForPInvokes="true" />
+        <NativeFileReference Include="$(SolutionDir).config/web/native/libEGL.c" ScanForPInvokes="true" />
+        <NativeFileReference Include="$(SolutionDir).config/web/native/openal32.c" ScanForPInvokes="true" />
+        <WasmExtraFilesToDeploy Include="$(SolutionDir).config/web/main.js" TargetPath="main.js" />
+        <WasmExtraFilesToDeploy Include="$(SolutionDir).config/web/index.html" TargetPath="index.html" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/**" TargetPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" Condition="Exists('$(ProjectDir)Assets')" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/Icon/app.ico" TargetPath="app.ico" Condition="Exists('$(ProjectDir)Assets/Icon/app.ico')" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/Icon/app.bmp" TargetPath="app.bmp" Condition="Exists('$(ProjectDir)Assets/Icon/app.bmp')" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/app.ico" TargetPath="app.ico" Condition="Exists('$(ProjectDir)Assets/app.ico')" />
+        <WasmExtraFilesToDeploy Include="$(ProjectDir)Assets/app.bmp" TargetPath="app.bmp" Condition="Exists('$(ProjectDir)Assets/app.bmp')" />
+    </ItemGroup>
+</Project>

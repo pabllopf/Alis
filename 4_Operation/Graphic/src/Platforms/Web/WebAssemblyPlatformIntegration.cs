@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------
 // 
 //                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
 //                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
@@ -225,15 +225,15 @@ namespace Alis.Core.Graphic.Platforms.Web
 #endif
         }
 
-#if NET5_0_OR_GREATER
-        [RequiresDynamicCode("Custom platform types require Activator.CreateInstance on non-AOT hosts.")]
-        [RequiresUnreferencedCode("Custom platform types require constructor metadata on non-AOT hosts.")]
-#endif
         /// <summary>
         /// Creates the reflection factory using the specified platform type
         /// </summary>
         /// <param name="platformType">The platform type</param>
         /// <returns>A func of i native platform</returns>
+#if NET5_0_OR_GREATER
+        [RequiresDynamicCode("Custom platform types require Activator.CreateInstance on non-AOT hosts.")]
+        [RequiresUnreferencedCode("Custom platform types require constructor metadata on non-AOT hosts.")]
+#endif
         private static Func<INativePlatform> CreateReflectionFactory(Type platformType)
         {
 #pragma warning disable ALIS004 // Guarded by RuntimeFeature.IsDynamicCodeSupported and requires a public parameterless constructor on JIT hosts.
