@@ -16,7 +16,7 @@ solution folder with both projects underneath it.
 | `alis.sample.ancient.wars.sparta` | `Alis.Sample.Ancient.Wars.Sparta.Test` | Existing complete RTS sample; verified and included in the solution. |
 | `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses high-resolution `ship_fighter.bmp`, `asteroid_rock_*.bmp`, `bullet_plasma.bmp`, animated `fx_thrust_*`/`fx_explosion_*`/`fx_shield.bmp`/`fx_spark.bmp`, `star_*.bmp`, `bg_nebula.bmp`, `bg_planet.bmp`, music and SFX. |
 | `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses animated `dino_run_*`/`dino_jump`/`dino_hit`/`dino_duck_*` sprites, `cactus_*`, animated `bird_*`, `cloud_*`, `sun.bmp`, `ground_tile.bmp`, `bg_desert.bmp`, `fx_dust.bmp`, `app.bmp` and soundtrack. |
-| `alis.sample.egg` | `Alis.Sample.Egg.Test` | Catch eggs, yolks and whites with the frying pan while avoiding glass; lives, score, pause and menus. Uses `sarten.bmp`, `egg.bmp`, `yema.bmp`, `clara.bmp`, `vitro.bmp` and audio. |
+| `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose between Classic, Double Yolk, Duck and Quail eggs, align the pan to crack the egg, move the pan on/off the burner to hit each type's perfect doneness window, score by quality, meet increasing round goals and beat the session record with three lives. Uses new `Sprites/` kitchen, egg, pan, flame, plate, heart and FX art with legacy `Assets/Player` fallbacks and audio. |
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal playable starter: dodge hazards and collect stars with lives and menus. Uses `app.bmp` and generated `soundtrack.wav`. |
 | `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio. |
 | `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aiming, projectiles, three enemy types, coins, hearts, five-wave victory and menus. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
@@ -52,6 +52,29 @@ solution folder with both projects underneath it.
   sprite-driven menu hero scene.
 - The new sprite assets replace the previous stretched `app.bmp` dinosaur and rectangle-only
   obstacles in gameplay rendering while keeping the deterministic `DinoGame` simulation intact.
+
+## Egg sample cooking design
+
+- `EggGame` now models a full cooking loop: `Menu -> ChoosingEgg -> Cracking -> Cooking ->
+  RoundResult -> ChoosingEgg/GameOver`. Each round starts with egg type selection and shows the
+  current points goal.
+- `EggTypeInfo` defines four cookable eggs with distinct base points, heat multipliers, perfect
+  doneness windows and burn thresholds: Classic (`100`), Double Yolk (`150`), Duck (`130`) and
+  Quail (`170`).
+- The cracking stage requires the pan to be aligned beneath the hovering whole egg. Once cracked,
+  the pan follows the mouse (or WASD/arrows) and only gains heat near the central burner; moving
+  the pan off the heat stops doneness so the player can stop inside the perfect window.
+- Serving evaluates `Raw`, `Undercooked`, `Perfect`, `Overcooked` or `Burnt`. Perfect eggs earn
+  their base points plus a closeness bonus, partial doneness earns reduced points, and burnt eggs
+  auto-fail. Reaching the round goal advances to the next round; failing costs one of three lives
+  and retries the round until game over.
+- `EggDirector` renders the new `Assets/Sprites/` set: tiled kitchen backdrop, cast-iron burner,
+  animated gas flames, top-down pan, four raw shell types, five cooking stages for every egg type
+  (raw, undercooked, perfect, overcooked, burnt), plate, hearts, stars, steam, smoke, sparkle and
+  shell particles, plus an animated doneness meter and HUD.
+- Existing `Assets/Player/*.bmp` and `Assets/Logo/app.bmp` artwork was reviewed and retained as
+  fallback/reference art while the new 32-bit alpha sprites replace the previous stretched and
+  placeholder rendering.
 
 ## Generic engine additions
 

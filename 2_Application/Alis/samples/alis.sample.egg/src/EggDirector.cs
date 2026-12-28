@@ -28,6 +28,8 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs.Components.Audio;
@@ -39,33 +41,115 @@ using Alis.Core.Graphic.Ui;
 namespace Alis.Sample.Egg
 {
     /// <summary>
-    ///     Immediate-mode presentation and input director for the Egg catcher sample.
+    ///     Immediate-mode presentation and input director for the Egg cooking sample.
     /// </summary>
     public sealed class EggDirector : ImmediateModeGame
     {
+        private const float CardWidth = 240f;
+        private const float CardHeight = 320f;
+        private const float CardGap = 24f;
+        private const float CardTop = 176f;
+        private const float MainMenuTop = 470f;
+        private const float PauseMenuTop = 320f;
+        private const float GameOverMenuTop = 430f;
+        private const float DonenessMeterLeft = 370f;
+        private const float DonenessMeterWidth = 540f;
+        private const float DonenessMeterMax = 2f;
+
         private readonly EggGame _game = new EggGame();
+        private readonly Image[] _rawEggs = new Image[4];
+        private readonly Image[][] _cookedEggs = new Image[4][];
+        private readonly Image[] _flames = new Image[3];
+        private readonly List<KitchenEffect> _effects = new List<KitchenEffect>();
         private AudioSource _music;
-        private Image _logo;
+        private Image _background;
+        private Image _burner;
         private Image _pan;
-        private Image _egg;
-        private Image _yolk;
-        private Image _white;
-        private Image _glass;
+        private Image _plate;
+        private Image _heart;
+        private Image _heartEmpty;
+        private Image _star;
+        private Image _steam;
+        private Image _smoke;
+        private Image _sparkle;
+        private Image _shellLeft;
+        private Image _shellRight;
+        private Image _whiteOverlay;
+        private Image _logo;
         private bool _left;
         private bool _right;
+        private bool _up;
+        private bool _down;
+        private float _visualTime;
+        private float _steamTimer;
+        private int _eggChoiceIndex;
+        private int _hoveredEggCard = -1;
+        private EggScreen _lastKnownScreen = EggScreen.Menu;
+        private EggScreen _lastNonPausedScreen = EggScreen.Cooking;
+        private uint _visualRandom = 0xE660C0DEu;
+
+        private enum KitchenEffectKind
+        {
+            Steam,
+            Smoke,
+            Sparkle,
+            ShellLeft,
+            ShellRight
+        }
+
+        private sealed class KitchenEffect
+        {
+            public KitchenEffectKind Kind { get; set; }
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public float Rotation { get; set; }
+            public float RotationSpeed { get; set; }
+        }
+
+        private static Color WithAlpha(int r, int g, int b, byte alpha) => new Color(r, g, b, (int) alpha);
 
         /// <summary>Gets the pure game simulation.</summary>
         public EggGame Game => _game;
 
-        /// <summary>Loads sample assets and starts the soundtrack.</summary>
+        /// <summary>Loads kitchen sprites, eggs and the soundtrack.</summary>
         protected override void OnGameStart()
         {
+            _background = TryLoadImage("bg_kitchen.bmp");
+            _burner = TryLoadImage("burner_base.bmp");
+            _pan = TryLoadImage("pan_top.bmp") ?? TryLoadImage("sarten.bmp");
+            _plate = TryLoadImage("plate.bmp") ?? TryLoadImage("vitro.bmp");
+            Image legacyEgg = TryLoadImage("egg.bmp");
+            _heart = TryLoadImage("ui_heart.bmp");
+            _heartEmpty = TryLoadImage("ui_heart_empty.bmp");
+            _star = TryLoadImage("ui_star.bmp");
+            _steam = TryLoadImage("fx_steam.bmp");
+            _smoke = TryLoadImage("fx_smoke.bmp");
+            _sparkle = TryLoadImage("fx_sparkle.bmp");
+            _shellLeft = TryLoadImage("fx_shell_left.bmp");
+            _shellRight = TryLoadImage("fx_shell_right.bmp");
+            _whiteOverlay = TryLoadImage("ui_white.bmp");
             _logo = TryLoadImage("app.bmp");
-            _pan = TryLoadImage("sarten.bmp");
-            _egg = TryLoadImage("egg.bmp");
-            _yolk = TryLoadImage("yema.bmp");
-            _white = TryLoadImage("clara.bmp");
-            _glass = TryLoadImage("vitro.bmp");
+            for (int i = 0; i < _flames.Length; i++)
+            {
+                _flames[i] = TryLoadImage("flame_" + i + ".bmp");
+            }
+
+            for (int i = 0; i < EggGame.EggTypes.Count; i++)
+            {
+                string key = EggKey(EggGame.EggTypes[i].Type);
+                _rawEggs[i] = TryLoadImage("egg_" + key + "_raw.bmp") ?? legacyEgg;
+                _cookedEggs[i] = new Image[5];
+                for (int stage = 0; stage < 5; stage++)
+                {
+                    _cookedEggs[i][stage] = TryLoadImage("egg_" + key + "_" + stage + ".bmp");
+                }
+            }
+
             _music = CreateAudioSource("soundtrack.wav", true, 48f);
             try
             {
@@ -76,41 +160,54 @@ namespace Alis.Sample.Egg
             }
         }
 
-        /// <summary>Updates simulation and menu pointer input.</summary>
+        /// <summary>Updates cooking, pointer input, visual effects and transitions.</summary>
         /// <param name="deltaTime">Frame delta time.</param>
         protected override void UpdateGame(float deltaTime)
         {
-            HandlePointer();
-            int beforeScore = _game.Score;
-            int beforeLives = _game.Lives;
-            EggItemKind? beforeLast = _game.LastCatch;
-            _game.Update(deltaTime, _left, _right);
-            if (beforeLast != _game.LastCatch)
+            _visualTime += deltaTime;
+            EggScreen beforeScreen = _lastKnownScreen;
+            Vector2F pointer = GetPointerLogical(out bool hasPointer);
+            UpdateEggCardHover(pointer, hasPointer);
+            bool pointerPressed = Context != null && Context.Pointer.WasPressed(PointerButton.Left);
+            HandlePointer(pointer, hasPointer, pointerPressed);
+
+            float targetX = _game.PanX;
+            float targetY = _game.PanY;
+            if (_game.Screen == EggScreen.Cracking || _game.Screen == EggScreen.Cooking)
             {
-                if (_game.LastCatch == EggItemKind.Glass)
+                if (_left || _right || _up || _down)
                 {
-                    PlaySound("bangLarge.wav", 80f);
+                    float moveX = (_right ? 1f : 0f) - (_left ? 1f : 0f);
+                    float moveY = (_down ? 1f : 0f) - (_up ? 1f : 0f);
+                    float step = EggGame.PanSpeed * Math.Max(deltaTime, 0.016f);
+                    targetX += moveX * step;
+                    targetY += moveY * step;
                 }
-                else if (_game.LastCatch == EggItemKind.Yolk)
+                else if (hasPointer)
                 {
-                    PlaySound("extraShip.wav", 70f);
-                }
-                else if (_game.LastCatch.HasValue)
-                {
-                    PlaySound("fire.wav", 65f);
+                    targetX = pointer.X;
+                    targetY = pointer.Y;
                 }
             }
 
-            if (beforeScore != _game.Score || beforeLives != _game.Lives)
+            _game.Update(deltaTime, targetX, targetY);
+            EggScreen afterScreen = _game.Screen;
+            HandleScreenTransition(beforeScreen, afterScreen);
+            if (afterScreen == EggScreen.Cooking || afterScreen == EggScreen.Cracking)
             {
-                LastCatchSound = _game.LastCatch;
+                _lastNonPausedScreen = afterScreen;
             }
+
+            if (afterScreen == EggScreen.Cooking)
+            {
+                UpdateSteam(deltaTime);
+            }
+
+            UpdateEffects(deltaTime);
+            _lastKnownScreen = afterScreen;
         }
 
-        /// <summary>Gets the last catch kind mirrored for presentation effects.</summary>
-        public EggItemKind? LastCatchSound { get; private set; }
-
-        /// <summary>Handles keyboard input for menus and pan movement.</summary>
+        /// <summary>Handles keyboard controls for menus, egg selection, pan and serving.</summary>
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
@@ -125,10 +222,67 @@ namespace Alis.Sample.Egg
                     }
 
                     break;
-                case EggScreen.Playing:
-                    if (key == ConsoleKey.Escape)
+                case EggScreen.ChoosingEgg:
+                    if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
+                    {
+                        _eggChoiceIndex = (_eggChoiceIndex + 3) % EggGame.EggTypes.Count;
+                    }
+                    else if (key == ConsoleKey.RightArrow || key == ConsoleKey.D)
+                    {
+                        _eggChoiceIndex = (_eggChoiceIndex + 1) % EggGame.EggTypes.Count;
+                    }
+                    else if (key == ConsoleKey.D1 || key == ConsoleKey.NumPad1)
+                    {
+                        _eggChoiceIndex = 0;
+                    }
+                    else if (key == ConsoleKey.D2 || key == ConsoleKey.NumPad2)
+                    {
+                        _eggChoiceIndex = 1;
+                    }
+                    else if (key == ConsoleKey.D3 || key == ConsoleKey.NumPad3)
+                    {
+                        _eggChoiceIndex = 2;
+                    }
+                    else if (key == ConsoleKey.D4 || key == ConsoleKey.NumPad4)
+                    {
+                        _eggChoiceIndex = 3;
+                    }
+                    else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
+                    {
+                        _game.SelectEgg((EggType) _eggChoiceIndex);
+                    }
+                    else if (key == ConsoleKey.Escape)
+                    {
+                        ReturnToMenu();
+                    }
+
+                    break;
+                case EggScreen.Cracking:
+                    if (key == ConsoleKey.Spacebar || key == ConsoleKey.Enter)
+                    {
+                        _game.CrackEgg();
+                    }
+                    else if (key == ConsoleKey.Escape)
                     {
                         _game.Pause();
+                    }
+
+                    break;
+                case EggScreen.Cooking:
+                    if (key == ConsoleKey.Spacebar || key == ConsoleKey.Enter)
+                    {
+                        _game.ServeEgg();
+                    }
+                    else if (key == ConsoleKey.Escape)
+                    {
+                        _game.Pause();
+                    }
+
+                    break;
+                case EggScreen.RoundResult:
+                    if (key == ConsoleKey.Spacebar || key == ConsoleKey.Enter || key == ConsoleKey.Escape)
+                    {
+                        _game.ContinueAfterRound();
                     }
 
                     break;
@@ -144,7 +298,7 @@ namespace Alis.Sample.Egg
                     NavigateOrActivate(key, _game.GameOverMenu, ActivateGameOverMenu);
                     if (key == ConsoleKey.Escape)
                     {
-                        _game.ReturnToMenu();
+                        ReturnToMenu();
                     }
 
                     break;
@@ -187,6 +341,14 @@ namespace Alis.Sample.Egg
             {
                 _right = down;
             }
+            else if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
+            {
+                _up = down;
+            }
+            else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
+            {
+                _down = down;
+            }
         }
 
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
@@ -210,7 +372,7 @@ namespace Alis.Sample.Egg
             string item = _game.MainMenu.SelectedItem;
             if (item == "Play")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Quit")
             {
@@ -227,11 +389,11 @@ namespace Alis.Sample.Egg
             }
             else if (item == "Restart")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Main Menu")
             {
-                _game.ReturnToMenu();
+                ReturnToMenu();
             }
         }
 
@@ -240,33 +402,90 @@ namespace Alis.Sample.Egg
             string item = _game.GameOverMenu.SelectedItem;
             if (item == "Play Again")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Main Menu")
             {
-                _game.ReturnToMenu();
+                ReturnToMenu();
             }
         }
 
-        private void HandlePointer()
+        private void StartRun()
         {
-            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
+            _game.StartGame();
+            _eggChoiceIndex = 0;
+            _hoveredEggCard = -1;
+            _effects.Clear();
+            _steamTimer = 0f;
+            _lastNonPausedScreen = EggScreen.ChoosingEgg;
+        }
+
+        private void ReturnToMenu()
+        {
+            _game.ReturnToMenu();
+            _effects.Clear();
+            _steamTimer = 0f;
+            _hoveredEggCard = -1;
+        }
+
+        private Vector2F GetPointerLogical(out bool hasPointer)
+        {
+            hasPointer = false;
+            if (Context?.Pointer == null || !Context.Pointer.HasData)
+            {
+                return Vector2F.Zero;
+            }
+
+            hasPointer = true;
+            return Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+        }
+
+        private void UpdateEggCardHover(Vector2F point, bool hasPointer)
+        {
+            if (_game.Screen != EggScreen.ChoosingEgg || !hasPointer || !TryGetEggCard(point, out int index))
+            {
+                _hoveredEggCard = -1;
+                return;
+            }
+
+            _hoveredEggCard = index;
+        }
+
+        private void HandlePointer(Vector2F point, bool hasPointer, bool pressed)
+        {
+            if (!pressed)
             {
                 return;
             }
 
-            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
-            if (_game.Screen == EggScreen.Menu)
+            switch (_game.Screen)
             {
-                TryPointer(_game.MainMenu, point, 470f, ActivateMainMenu);
-            }
-            else if (_game.Screen == EggScreen.Paused)
-            {
-                TryPointer(_game.PauseMenu, point, 320f, ActivatePauseMenu);
-            }
-            else if (_game.Screen == EggScreen.GameOver)
-            {
-                TryPointer(_game.GameOverMenu, point, 360f, ActivateGameOverMenu);
+                case EggScreen.Menu:
+                    TryPointer(_game.MainMenu, point, MainMenuTop, ActivateMainMenu);
+                    break;
+                case EggScreen.ChoosingEgg:
+                    if (hasPointer && TryGetEggCard(point, out int index))
+                    {
+                        _eggChoiceIndex = index;
+                        _game.SelectEgg((EggType) index);
+                    }
+
+                    break;
+                case EggScreen.Cracking:
+                    _game.CrackEgg();
+                    break;
+                case EggScreen.Cooking:
+                    _game.ServeEgg();
+                    break;
+                case EggScreen.RoundResult:
+                    _game.ContinueAfterRound();
+                    break;
+                case EggScreen.Paused:
+                    TryPointer(_game.PauseMenu, point, PauseMenuTop, ActivatePauseMenu);
+                    break;
+                case EggScreen.GameOver:
+                    TryPointer(_game.GameOverMenu, point, GameOverMenuTop, ActivateGameOverMenu);
+                    break;
             }
         }
 
@@ -280,95 +499,793 @@ namespace Alis.Sample.Egg
             }
         }
 
-        /// <summary>Draws the catcher scene and menus in logical coordinates.</summary>
+        private static bool TryGetEggCard(Vector2F point, out int index)
+        {
+            index = -1;
+            if (point.Y < CardTop || point.Y > CardTop + CardHeight)
+            {
+                return false;
+            }
+
+            float totalWidth = EggGame.EggTypes.Count * CardWidth + (EggGame.EggTypes.Count - 1) * CardGap;
+            float startX = (EggGame.DesignWidth - totalWidth) * 0.5f;
+            for (int i = 0; i < EggGame.EggTypes.Count; i++)
+            {
+                float x = startX + i * (CardWidth + CardGap);
+                if (point.X >= x && point.X <= x + CardWidth)
+                {
+                    index = i;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void HandleScreenTransition(EggScreen before, EggScreen after)
+        {
+            if (before == EggScreen.ChoosingEgg && after == EggScreen.Cracking)
+            {
+                PlaySound("thrust.wav", 42f);
+            }
+            else if (before == EggScreen.Cracking && after == EggScreen.Cooking)
+            {
+                SpawnShellBurst();
+                PlaySound("fire.wav", 68f);
+            }
+            else if (before == EggScreen.Cooking && (after == EggScreen.RoundResult || after == EggScreen.GameOver))
+            {
+                SpawnServeEffects();
+                PlayResultSound(_game.LastDoneness);
+            }
+            else if (before == EggScreen.RoundResult && after == EggScreen.ChoosingEgg)
+            {
+                PlaySound("thrust.wav", 40f);
+            }
+
+            if (after == EggScreen.ChoosingEgg && before != EggScreen.ChoosingEgg)
+            {
+                _eggChoiceIndex = 0;
+                _hoveredEggCard = -1;
+            }
+        }
+
+        private void PlayResultSound(EggDoneness doneness)
+        {
+            if (doneness == EggDoneness.Perfect)
+            {
+                PlaySound("extraShip.wav", 74f);
+            }
+            else if (doneness == EggDoneness.Burnt)
+            {
+                PlaySound("bangLarge.wav", 78f);
+            }
+            else
+            {
+                PlaySound("saucerBig.wav", 58f);
+            }
+        }
+
+        private void SpawnShellBurst()
+        {
+            _effects.Add(new KitchenEffect
+            {
+                Kind = KitchenEffectKind.ShellLeft,
+                X = _game.PanX - 24f,
+                Y = _game.PanY - 34f,
+                Vx = -125f,
+                Vy = -210f,
+                Size = 38f,
+                Duration = 0.72f,
+                Rotation = -25f,
+                RotationSpeed = -220f
+            });
+            _effects.Add(new KitchenEffect
+            {
+                Kind = KitchenEffectKind.ShellRight,
+                X = _game.PanX + 24f,
+                Y = _game.PanY - 34f,
+                Vx = 125f,
+                Vy = -210f,
+                Size = 38f,
+                Duration = 0.72f,
+                Rotation = 25f,
+                RotationSpeed = 220f
+            });
+            for (int i = 0; i < 5; i++)
+            {
+                _effects.Add(new KitchenEffect
+                {
+                    Kind = KitchenEffectKind.Steam,
+                    X = _game.PanX + (NextVisual() - 0.5f) * 80f,
+                    Y = _game.PanY - 30f,
+                    Vx = (NextVisual() - 0.5f) * 40f,
+                    Vy = -35f - NextVisual() * 35f,
+                    Size = 18f + NextVisual() * 12f,
+                    Duration = 0.48f + NextVisual() * 0.18f,
+                    Rotation = NextVisual() * 180f,
+                    RotationSpeed = -45f + NextVisual() * 90f
+                });
+            }
+        }
+
+        private void SpawnServeEffects()
+        {
+            EggDoneness doneness = _game.LastDoneness;
+            if (doneness == EggDoneness.Perfect)
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    float angle = NextVisual() * (float) Math.PI * 2f;
+                    float speed = 70f + NextVisual() * 150f;
+                    _effects.Add(new KitchenEffect
+                    {
+                        Kind = KitchenEffectKind.Sparkle,
+                        X = _game.PanX + (NextVisual() - 0.5f) * 110f,
+                        Y = _game.PanY - 25f + (NextVisual() - 0.5f) * 50f,
+                        Vx = (float) Math.Cos(angle) * speed,
+                        Vy = (float) Math.Sin(angle) * speed - 30f,
+                        Size = 18f + NextVisual() * 16f,
+                        Duration = 0.62f + NextVisual() * 0.35f,
+                        Rotation = NextVisual() * 180f,
+                        RotationSpeed = -120f + NextVisual() * 240f
+                    });
+                }
+
+                for (int i = 0; i < 3; i++)
+                {
+                    _effects.Add(new KitchenEffect
+                    {
+                        Kind = KitchenEffectKind.Steam,
+                        X = _game.PanX + (NextVisual() - 0.5f) * 100f,
+                        Y = _game.PanY - 36f,
+                        Vx = (NextVisual() - 0.5f) * 30f,
+                        Vy = -36f - NextVisual() * 30f,
+                        Size = 24f + NextVisual() * 12f,
+                        Duration = 0.7f + NextVisual() * 0.25f,
+                        Rotation = NextVisual() * 180f,
+                        RotationSpeed = -35f + NextVisual() * 70f
+                    });
+                }
+            }
+            else if (doneness == EggDoneness.Burnt)
+            {
+                for (int i = 0; i < 9; i++)
+                {
+                    _effects.Add(new KitchenEffect
+                    {
+                        Kind = KitchenEffectKind.Smoke,
+                        X = _game.PanX + (NextVisual() - 0.5f) * 110f,
+                        Y = _game.PanY - 30f - NextVisual() * 20f,
+                        Vx = (NextVisual() - 0.5f) * 55f,
+                        Vy = -44f - NextVisual() * 46f,
+                        Size = 28f + NextVisual() * 18f,
+                        Duration = 0.75f + NextVisual() * 0.35f,
+                        Rotation = NextVisual() * 180f,
+                        RotationSpeed = -60f + NextVisual() * 120f
+                    });
+                }
+            }
+            else
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    _effects.Add(new KitchenEffect
+                    {
+                        Kind = KitchenEffectKind.Steam,
+                        X = _game.PanX + (NextVisual() - 0.5f) * 100f,
+                        Y = _game.PanY - 32f,
+                        Vx = (NextVisual() - 0.5f) * 32f,
+                        Vy = -36f - NextVisual() * 34f,
+                        Size = 22f + NextVisual() * 12f,
+                        Duration = 0.64f + NextVisual() * 0.22f,
+                        Rotation = NextVisual() * 180f,
+                        RotationSpeed = -40f + NextVisual() * 80f
+                    });
+                }
+            }
+        }
+
+        private void UpdateSteam(float deltaTime)
+        {
+            if (_game.CrackGrace > 0f || _game.Heat <= 0.04f || _game.Doneness <= 0.22f)
+            {
+                _steamTimer = Math.Min(_steamTimer, 0.08f);
+                return;
+            }
+
+            _steamTimer -= deltaTime;
+            if (_steamTimer > 0f)
+            {
+                return;
+            }
+
+            EggTypeInfo egg = _game.SelectedEgg;
+            bool smoking = _game.Doneness >= egg.BurnAt - 0.22f || _game.CurrentDoneness == EggDoneness.Overcooked;
+            _steamTimer = smoking ? 0.12f : 0.21f;
+            _effects.Add(new KitchenEffect
+            {
+                Kind = smoking ? KitchenEffectKind.Smoke : KitchenEffectKind.Steam,
+                X = _game.PanX + (NextVisual() - 0.5f) * 102f,
+                Y = _game.PanY - 32f - NextVisual() * 12f,
+                Vx = (NextVisual() - 0.5f) * 24f,
+                Vy = -34f - NextVisual() * 30f,
+                Size = (smoking ? 26f : 20f) + NextVisual() * 12f,
+                Duration = 0.62f + NextVisual() * 0.24f,
+                Rotation = NextVisual() * 180f,
+                RotationSpeed = -45f + NextVisual() * 90f
+            });
+        }
+
+        private void UpdateEffects(float deltaTime)
+        {
+            for (int i = _effects.Count - 1; i >= 0; i--)
+            {
+                KitchenEffect effect = _effects[i];
+                effect.Age += deltaTime;
+                effect.X += effect.Vx * deltaTime;
+                effect.Y += effect.Vy * deltaTime;
+                effect.Rotation += effect.RotationSpeed * deltaTime;
+                if (effect.Kind == KitchenEffectKind.ShellLeft || effect.Kind == KitchenEffectKind.ShellRight)
+                {
+                    effect.Vy += 520f * deltaTime;
+                }
+
+                if (effect.Age >= effect.Duration)
+                {
+                    _effects.RemoveAt(i);
+                }
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
+        }
+
+        /// <summary>Draws the kitchen, eggs, pan, effects and menus in logical coordinates.</summary>
         /// <param name="ui">UI batch.</param>
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
-            ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight, new Color(46, 26, 24, 255));
-            ui.Rect(0f, 0f, EggGame.DesignWidth, 78f, new Color(82, 46, 38, 255));
-            ui.Rect(0f, 660f, EggGame.DesignWidth, 60f, new Color(28, 16, 16, 255));
-            DrawItems(ui);
-            DrawPan(ui);
-            ui.Text("SCORE " + _game.Score, 24f, 22f, new Color(255, 242, 214, 255), 1.4f);
-            ui.Text("LIVES " + _game.Lives, 1256f, 22f, new Color(255, 170, 150, 255), 1.4f, UiTextAlign.Right);
-            ui.Text("A / D or LEFT / RIGHT to catch  •  ESC pause", 640f, 670f, new Color(238, 206, 176, 255), 1.2f, UiTextAlign.Center);
-
-            if (_game.Screen == EggScreen.Menu)
+            DrawBackground(ui);
+            switch (_game.Screen)
             {
-                ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight, new Color(0, 0, 0, 160));
-                if (_logo != null)
+                case EggScreen.Menu:
+                    DrawMenu(ui);
+                    break;
+                case EggScreen.ChoosingEgg:
+                    DrawEggChoice(ui);
+                    break;
+                case EggScreen.Cracking:
+                    DrawCracking(ui);
+                    break;
+                case EggScreen.Cooking:
+                    DrawCooking(ui);
+                    break;
+                case EggScreen.RoundResult:
+                    DrawRoundResult(ui);
+                    break;
+                case EggScreen.Paused:
+                    DrawPaused(ui);
+                    break;
+                case EggScreen.GameOver:
+                    DrawGameOver(ui);
+                    break;
+            }
+        }
+
+        private void DrawBackground(UiBatch ui)
+        {
+            if (_background != null)
+            {
+                ui.BackgroundImage(_background, 0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight);
+            }
+            else
+            {
+                ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight, new Color(246, 233, 210, 255));
+            }
+        }
+
+        private void DrawMenu(UiBatch ui)
+        {
+            if (_plate != null)
+            {
+                ui.Image(_plate, 510f, 205f, 260f, 190f);
+            }
+
+            Image classic = CookedEgg(EggType.Classic, 2);
+            if (classic != null)
+            {
+                ui.Image(classic, 550f, 241f, 180f, 130f);
+            }
+            else if (_logo != null)
+            {
+                ui.Image(_logo, 566f, 224f, 148f, 148f);
+            }
+
+            if (_rawEggs[0] != null)
+            {
+                ui.Image(_rawEggs[0], 198f, 258f, 88f, 112f, null, -12f);
+            }
+
+            if (_rawEggs[2] != null)
+            {
+                ui.Image(_rawEggs[2], 972f, 252f, 88f, 112f, null, 13f);
+            }
+
+            float sparkle = 0.5f + 0.5f * (float) Math.Sin(_visualTime * 3f);
+            if (_sparkle != null)
+            {
+                byte sparkleAlpha = (byte) (120 + 110 * sparkle);
+                ui.Image(_sparkle, 520f, 258f, 26f, 26f, WithAlpha(255, 255, 255, sparkleAlpha), _visualTime * 25f);
+                ui.Image(_sparkle, 766f, 288f, 20f, 20f, WithAlpha(255, 255, 255, sparkleAlpha), -_visualTime * 18f);
+            }
+
+            ui.Text("THE EGG", 640f, 40f, new Color(78, 45, 32, 255), 4f, UiTextAlign.Center);
+            ui.Text("Choose it  •  Crack it  •  Cook it to perfection", 640f, 112f,
+                new Color(118, 75, 52, 255), 1.25f, UiTextAlign.Center);
+            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(110, 72, 48, 255), 1.35f, UiTextAlign.Right);
+            _game.MainMenu.Draw(ui, 640f, MainMenuTop, "MAIN MENU");
+        }
+
+        private void DrawEggChoice(UiBatch ui)
+        {
+            DrawHud(ui);
+            ui.Text("ROUND " + _game.Round + "  •  CHOOSE YOUR EGG", 640f, 88f,
+                new Color(78, 45, 32, 255), 1.85f, UiTextAlign.Center);
+            ui.Text("Reach " + _game.RoundGoal + " points with one egg to advance", 640f, 126f,
+                new Color(118, 75, 52, 255), 1.05f, UiTextAlign.Center);
+
+            int selectedIndex = _hoveredEggCard >= 0 ? _hoveredEggCard : _eggChoiceIndex;
+            float totalWidth = EggGame.EggTypes.Count * CardWidth + (EggGame.EggTypes.Count - 1) * CardGap;
+            float startX = (EggGame.DesignWidth - totalWidth) * 0.5f;
+            for (int i = 0; i < EggGame.EggTypes.Count; i++)
+            {
+                EggTypeInfo info = EggGame.EggTypes[i];
+                bool selected = i == selectedIndex;
+                float x = startX + i * (CardWidth + CardGap);
+                Color fill = selected ? new Color(255, 250, 232, 250) : new Color(255, 242, 216, 230);
+                Color border = selected ? new Color(235, 132, 49, 255) : new Color(164, 116, 76, 210);
+                ui.Panel(x, CardTop, CardWidth, CardHeight, fill, border, selected ? 4f : 2f);
+                Image raw = _rawEggs[i];
+                if (raw != null)
                 {
-                    ui.Image(_logo, 548f, 70f, 184f, 184f);
+                    ui.Image(raw, x + (CardWidth - 101f) * 0.5f, CardTop + 18f, 101f, 129f);
                 }
 
-                ui.Text("THE EGG", 640f, 44f, new Color(255, 226, 148, 255), 4f, UiTextAlign.Center);
-                ui.Text("Catch eggs, yolks and whites. Avoid glass.", 640f, 430f, new Color(238, 214, 184, 255), 1.4f, UiTextAlign.Center);
-                _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
+                ui.Text(info.Name, x + CardWidth * 0.5f, CardTop + 158f,
+                    selected ? new Color(154, 72, 26, 255) : new Color(78, 45, 32, 255), 1.35f, UiTextAlign.Center);
+                ui.Text(info.Description, x + CardWidth * 0.5f, CardTop + 188f,
+                    new Color(118, 84, 62, 255), 0.82f, UiTextAlign.Center);
+                ui.Text(info.BasePoints + " PTS", x + CardWidth * 0.5f, CardTop + 220f,
+                    new Color(196, 114, 28, 255), 1.35f, UiTextAlign.Center);
+                ui.Text("PERFECT " + Format(info.PerfectMin) + " - " + Format(info.PerfectMax),
+                    x + CardWidth * 0.5f, CardTop + 254f, new Color(92, 94, 82, 255), 0.92f, UiTextAlign.Center);
+                ui.Text("HEAT x" + Format(info.HeatRate), x + CardWidth * 0.5f, CardTop + 280f,
+                    new Color(92, 94, 82, 255), 0.88f, UiTextAlign.Center);
+                if (selected)
+                {
+                    ui.Text("SELECTED", x + CardWidth * 0.5f, CardTop + 302f,
+                        new Color(219, 103, 35, 255), 0.82f, UiTextAlign.Center);
+                }
             }
-            else if (_game.Screen == EggScreen.Paused)
+
+            DrawBottomHint(ui, "CLICK A CARD OR USE LEFT / RIGHT + ENTER  •  ESC MENU");
+        }
+
+        private void DrawCracking(UiBatch ui)
+        {
+            DrawBurnerAndFlames(ui);
+            DrawPan(ui);
+            float bob = (float) Math.Sin(_visualTime * 3.2f) * 7f;
+            Image raw = _rawEggs[(int) _game.SelectedType];
+            if (raw != null)
             {
-                ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight, new Color(0, 0, 0, 160));
-                _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
+                ui.Image(raw, EggGame.ThrowX - 44f, 178f + bob, 88f, 112f);
             }
-            else if (_game.Screen == EggScreen.GameOver)
+
+            if (_game.IsPanUnderEgg)
             {
-                ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight, new Color(0, 0, 0, 175));
-                _game.GameOverMenu.Draw(ui, 640f, 360f, "KITCHEN CLOSED");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(255, 232, 190, 255), 1.4f, UiTextAlign.Center);
+                ui.Line(EggGame.ThrowX, 306f, _game.PanX, _game.PanY - 64f, 2f, new Color(228, 139, 56, 170));
+            }
+
+            DrawHud(ui);
+            ui.Text("CRACK THE " + _game.SelectedEgg.Name, 640f, 88f,
+                new Color(78, 45, 32, 255), 1.55f, UiTextAlign.Center);
+            string instruction = _game.IsPanUnderEgg
+                ? "ALIGNED!  CLICK OR PRESS SPACE TO CRACK THE EGG INTO THE PAN"
+                : "MOVE THE PAN UNDER THE EGG TO ALIGN IT";
+            Color instructionColor = _game.IsPanUnderEgg
+                ? new Color(55, 132, 74, 255)
+                : new Color(179, 77, 56, 255);
+            ui.Text(instruction, 640f, 126f, instructionColor, 1.05f, UiTextAlign.Center);
+            DrawBottomHint(ui, "MOVE MOUSE / WASD TO POSITION THE PAN  •  CLICK OR SPACE TO CRACK  •  ESC PAUSE");
+        }
+
+        private void DrawCooking(UiBatch ui)
+        {
+            DrawBurnerAndFlames(ui);
+            DrawPanWithEgg(ui);
+            DrawEffects(ui);
+            DrawHud(ui);
+            DrawDonenessMeter(ui);
+            DrawBottomHint(ui, "MOVE PAN ONTO THE BURNER TO COOK, OFF TO STOP  •  CLICK OR SPACE TO SERVE  •  ESC PAUSE");
+        }
+
+        private void DrawPaused(UiBatch ui)
+        {
+            if (_lastNonPausedScreen == EggScreen.Cracking)
+            {
+                DrawBurnerAndFlames(ui);
+                DrawPan(ui);
+                Image raw = _rawEggs[(int) _game.SelectedType];
+                if (raw != null)
+                {
+                    ui.Image(raw, EggGame.ThrowX - 44f, 184f, 88f, 112f);
+                }
+            }
+            else
+            {
+                DrawBurnerAndFlames(ui);
+                DrawPanWithEgg(ui);
+                DrawDonenessMeter(ui);
+            }
+
+            DrawEffects(ui);
+            DrawOverlay(ui, 150, 30, 22, 20);
+            _game.PauseMenu.Draw(ui, 640f, PauseMenuTop, "PAUSED");
+        }
+
+        private void DrawRoundResult(UiBatch ui)
+        {
+            DrawOverlay(ui, 132, 42, 27, 23);
+            if (_plate != null)
+            {
+                ui.Image(_plate, 510f, 208f, 260f, 190f);
+            }
+
+            Image egg = CookedEgg(_game.SelectedType, StageFor(_game.LastDoneness));
+            if (egg != null)
+            {
+                ui.Image(egg, 550f, 244f, 180f, 130f);
+            }
+
+            DrawEffects(ui);
+            string title = QualityLabel(_game.LastDoneness);
+            Color titleColor = QualityColor(_game.LastDoneness);
+            ui.Text(title, 640f, 70f, titleColor, 2.8f, UiTextAlign.Center);
+            ui.Text("+" + _game.LastPoints + " POINTS", 640f, 430f, new Color(255, 240, 203, 255), 2.0f, UiTextAlign.Center);
+            ui.Text("ROUND " + _game.Round + " GOAL: " + _game.RoundGoal, 640f, 482f,
+                new Color(241, 218, 184, 255), 1.25f, UiTextAlign.Center);
+            string status = _game.LastRoundSuccess
+                ? "ROUND CLEARED! NEXT ROUND IS WAITING."
+                : "ROUND FAILED  •  LIVES LEFT: " + _game.Lives;
+            Color statusColor = _game.LastRoundSuccess
+                ? new Color(158, 230, 146, 255)
+                : new Color(255, 165, 142, 255);
+            ui.Text(status, 640f, 524f, statusColor, 1.25f, UiTextAlign.Center);
+            ui.Text("CLICK OR PRESS SPACE TO CONTINUE", 640f, 610f, new Color(255, 229, 186, 255), 1.15f, UiTextAlign.Center);
+            ui.Text("TOTAL SCORE " + _game.Score + "  •  BEST " + _game.BestScore, 640f, 646f,
+                new Color(218, 190, 155, 255), 1.0f, UiTextAlign.Center);
+        }
+
+        private void DrawGameOver(UiBatch ui)
+        {
+            DrawOverlay(ui, 176, 31, 21, 19);
+            ui.Text("GAME OVER", 640f, 68f, new Color(255, 177, 132, 255), 3.2f, UiTextAlign.Center);
+            ui.Text("THE KITCHEN IS CLOSED", 640f, 138f, new Color(236, 202, 170, 255), 1.25f, UiTextAlign.Center);
+            if (_plate != null)
+            {
+                ui.Image(_plate, 520f, 176f, 240f, 176f);
+            }
+
+            Image egg = CookedEgg(_game.SelectedType, StageFor(_game.LastDoneness));
+            if (egg != null)
+            {
+                ui.Image(egg, 560f, 207f, 160f, 116f);
+            }
+
+            ui.Text("ROUND " + _game.Round + "  •  SCORE " + _game.Score + "  •  BEST " + _game.BestScore,
+                640f, 382f, new Color(255, 235, 204, 255), 1.35f, UiTextAlign.Center);
+            if (_game.BeatRecordThisRun)
+            {
+                ui.Text("NEW RECORD!", 640f, 356f, new Color(255, 211, 108, 255), 1.1f, UiTextAlign.Center);
+            }
+
+            _game.GameOverMenu.Draw(ui, 640f, GameOverMenuTop, "KITCHEN CLOSED");
+            ui.Text("CLICK OR USE ARROWS + ENTER  •  ESC MAIN MENU", 640f, 672f,
+                new Color(219, 190, 158, 255), 1.0f, UiTextAlign.Center);
+        }
+
+        private void DrawBurnerAndFlames(UiBatch ui)
+        {
+            if (_burner != null)
+            {
+                ui.Image(_burner, EggGame.BurnerX - 130f, EggGame.BurnerY - 90f, 260f, 180f);
+            }
+
+            if (_game.Heat > 0.02f)
+            {
+                Image flame = _flames[((int) (_visualTime * 12f)) % _flames.Length];
+                if (flame != null)
+                {
+                    byte alpha = (byte) (60 + 185 * _game.Heat);
+                    ui.Image(flame, EggGame.BurnerX - 110f, EggGame.BurnerY - 70f, 220f, 140f,
+                        WithAlpha(255, 255, 255, alpha));
+                }
             }
         }
 
         private void DrawPan(UiBatch ui)
         {
             float x = _game.PanX - EggGame.PanWidth * 0.5f;
-            float y = EggGame.PanY - EggGame.PanHeight * 0.5f;
+            float y = _game.PanY - EggGame.PanHeight * 0.5f;
             if (_pan != null)
             {
                 ui.Image(_pan, x, y, EggGame.PanWidth, EggGame.PanHeight);
             }
             else
             {
-                ui.Rect(x, y, EggGame.PanWidth, EggGame.PanHeight, new Color(120, 130, 145, 255));
+                ui.Rect(x + 40f, y + 30f, EggGame.PanWidth - 90f, EggGame.PanHeight - 60f,
+                    new Color(60, 63, 72, 255));
             }
         }
 
-        private void DrawItems(UiBatch ui)
+        private void DrawPanWithEgg(UiBatch ui)
         {
-            for (int i = 0; i < _game.Items.Count; i++)
+            DrawPan(ui);
+            Image egg = CookedEgg(_game.SelectedType, StageFor(_game.CurrentDoneness));
+            if (egg == null)
             {
-                EggItem item = _game.Items[i];
-                Image texture = TextureFor(item.Kind);
-                float x = item.X - item.Size * 0.5f;
-                float y = item.Y - item.Size * 0.5f;
-                Color? tint = item.Kind == EggItemKind.Glass ? new Color(255, 150, 150, 255) : (Color?) null;
-                if (texture != null)
+                return;
+            }
+
+            float scale = 1f;
+            if (_game.CrackGrace > 0f)
+            {
+                float progress = 1f - _game.CrackGrace / EggGame.CrackGraceDuration;
+                scale = 0.78f + 0.22f * Clamp(progress, 0f, 1f);
+            }
+
+            float width = 180f * scale;
+            float height = 130f * scale;
+            ui.Image(egg, _game.PanX - width * 0.5f, _game.PanY - height * 0.5f - 2f, width, height);
+        }
+
+        private void DrawEffects(UiBatch ui)
+        {
+            for (int i = 0; i < _effects.Count; i++)
+            {
+                KitchenEffect effect = _effects[i];
+                float t = Clamp(effect.Age / Math.Max(0.001f, effect.Duration), 0f, 1f);
+                byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (220f * (1f - t) * (1f - t))));
+                if (alpha == 0)
                 {
-                    ui.Image(texture, x, y, item.Size, item.Size, tint);
+                    continue;
+                }
+
+                if (effect.Kind == KitchenEffectKind.Steam)
+                {
+                    float size = effect.Size * (0.8f + t * 0.75f);
+                    if (_steam != null)
+                    {
+                        ui.Image(_steam, effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size,
+                            WithAlpha(245, 252, 255, alpha), effect.Rotation);
+                    }
+                }
+                else if (effect.Kind == KitchenEffectKind.Smoke)
+                {
+                    float size = effect.Size * (0.78f + t * 0.9f);
+                    if (_smoke != null)
+                    {
+                        ui.Image(_smoke, effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size,
+                            WithAlpha(210, 202, 196, alpha), effect.Rotation);
+                    }
+                }
+                else if (effect.Kind == KitchenEffectKind.Sparkle)
+                {
+                    float size = effect.Size * (0.75f + 0.5f * (float) Math.Sin(t * Math.PI));
+                    if (_sparkle != null)
+                    {
+                        ui.Image(_sparkle, effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size,
+                            WithAlpha(255, 255, 255, alpha), effect.Rotation);
+                    }
                 }
                 else
                 {
-                    Color fallback = item.Kind == EggItemKind.Glass ? new Color(255, 110, 110, 255) :
-                        item.Kind == EggItemKind.Yolk ? new Color(255, 205, 60, 255) : new Color(255, 240, 215, 255);
-                    ui.Rect(x, y, item.Size, item.Size, fallback);
+                    Image shell = effect.Kind == KitchenEffectKind.ShellLeft ? _shellLeft : _shellRight;
+                    if (shell != null)
+                    {
+                        float width = effect.Size * (0.9f + 0.1f * (1f - t));
+                        float height = width * 1.21f;
+                        ui.Image(shell, effect.X - width * 0.5f, effect.Y - height * 0.5f, width, height,
+                            WithAlpha(255, 255, 255, alpha), effect.Rotation);
+                    }
                 }
             }
         }
 
-        private Image TextureFor(EggItemKind kind)
+        private void DrawHud(UiBatch ui)
         {
-            switch (kind)
+            ui.Rect(0f, 0f, EggGame.DesignWidth, 68f, new Color(255, 244, 222, 228));
+            ui.Rect(0f, 676f, EggGame.DesignWidth, 44f, new Color(255, 244, 222, 215));
+            if (_star != null)
             {
-                case EggItemKind.Egg:
-                    return _egg;
-                case EggItemKind.Yolk:
-                    return _yolk;
-                case EggItemKind.White:
-                    return _white;
-                default:
-                    return _glass;
+                ui.Image(_star, 22f, 17f, 28f, 28f);
             }
+
+            ui.Text("SCORE " + _game.Score, 58f, 22f, new Color(74, 43, 31, 255), 1.45f);
+            DrawHearts(ui, 236f, 18f, 28f);
+            ui.Text("ROUND " + _game.Round + "  •  GOAL " + _game.RoundGoal, 640f, 22f,
+                new Color(74, 43, 31, 255), 1.45f, UiTextAlign.Center);
+            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(105, 68, 46, 255), 1.35f, UiTextAlign.Right);
+        }
+
+        private void DrawHearts(UiBatch ui, float x, float y, float size)
+        {
+            for (int i = 0; i < EggGame.InitialLives; i++)
+            {
+                Image heart = i < _game.Lives ? _heart : _heartEmpty;
+                if (heart != null)
+                {
+                    ui.Image(heart, x + i * (size + 4f), y, size, size);
+                }
+                else
+                {
+                    ui.Rect(x + i * (size + 4f), y + 4f, size, size - 4f,
+                        i < _game.Lives ? new Color(224, 68, 90, 255) : new Color(130, 120, 120, 200));
+                }
+            }
+        }
+
+        private void DrawDonenessMeter(UiBatch ui)
+        {
+            EggTypeInfo egg = _game.SelectedEgg;
+            float x = DonenessMeterLeft;
+            float y = 82f;
+            float width = DonenessMeterWidth;
+            ui.Rect(x - 8f, y - 8f, width + 16f, 54f, new Color(255, 244, 222, 220));
+            ui.Rect(x, y, width, 22f, new Color(96, 70, 56, 200));
+
+            float rawEnd = Clamp(EggGame.RawThreshold / DonenessMeterMax, 0f, 1f);
+            float underEnd = Clamp(egg.PerfectMin / DonenessMeterMax, 0f, 1f);
+            float perfectEnd = Clamp(egg.PerfectMax / DonenessMeterMax, 0f, 1f);
+            float burnEnd = Clamp(egg.BurnAt / DonenessMeterMax, 0f, 1f);
+            DrawMeterSegment(ui, x, y + 2f, width, 18f, 0f, rawEnd, new Color(210, 205, 196, 230));
+            DrawMeterSegment(ui, x, y + 2f, width, 18f, rawEnd, underEnd, new Color(245, 206, 126, 240));
+            DrawMeterSegment(ui, x, y + 2f, width, 18f, underEnd, perfectEnd, new Color(94, 190, 102, 250));
+            DrawMeterSegment(ui, x, y + 2f, width, 18f, perfectEnd, burnEnd, new Color(231, 145, 73, 245));
+            DrawMeterSegment(ui, x, y + 2f, width, 18f, burnEnd, 1f, new Color(74, 48, 43, 245));
+
+            float pos = Clamp(_game.Doneness / DonenessMeterMax, 0f, 1f);
+            float markerX = x + pos * width;
+            ui.Rect(markerX - 3f, y - 6f, 6f, 34f, new Color(255, 255, 255, 240));
+            ui.Rect(markerX - 1f, y - 6f, 2f, 34f, new Color(45, 30, 26, 255));
+            ui.Text(egg.Name + "  •  " + QualityLabel(_game.CurrentDoneness), x, y + 26f,
+                QualityColor(_game.CurrentDoneness), 0.92f);
+            string heatText = "HEAT " + (int) Math.Round(_game.Heat * 100f) + "%";
+            ui.Text(heatText, x + width, y + 26f, new Color(113, 73, 50, 255), 0.92f, UiTextAlign.Right);
+        }
+
+        private static void DrawMeterSegment(UiBatch ui, float x, float y, float width, float height,
+            float from, float to, Color color)
+        {
+            if (to <= from)
+            {
+                return;
+            }
+
+            float left = x + from * width;
+            float segmentWidth = (to - from) * width;
+            ui.Rect(left, y, segmentWidth, height, color);
+        }
+
+        private void DrawBottomHint(UiBatch ui, string text)
+        {
+            ui.Rect(0f, 676f, EggGame.DesignWidth, 44f, new Color(255, 244, 222, 215));
+            ui.Text(text, 640f, 689f, new Color(104, 66, 45, 255), 1.02f, UiTextAlign.Center);
+        }
+
+        private void DrawOverlay(UiBatch ui, int alpha, int r, int g, int b)
+        {
+            if (_whiteOverlay != null)
+            {
+                ui.Image(_whiteOverlay, 0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight,
+                    WithAlpha(r, g, b, (byte) alpha));
+            }
+            else
+            {
+                ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight, new Color(r, g, b, alpha));
+            }
+        }
+
+        private Image CookedEgg(EggType type, int stage)
+        {
+            Image[] stages = _cookedEggs[(int) type];
+            if (stages == null)
+            {
+                return null;
+            }
+
+            return stages[Math.Max(0, Math.Min(stages.Length - 1, stage))];
+        }
+
+        private static int StageFor(EggDoneness doneness)
+        {
+            switch (doneness)
+            {
+                case EggDoneness.Raw:
+                    return 0;
+                case EggDoneness.Undercooked:
+                    return 1;
+                case EggDoneness.Perfect:
+                    return 2;
+                case EggDoneness.Overcooked:
+                    return 3;
+                default:
+                    return 4;
+            }
+        }
+
+        private static string EggKey(EggType type)
+        {
+            switch (type)
+            {
+                case EggType.DoubleYolk:
+                    return "double";
+                case EggType.Duck:
+                    return "duck";
+                case EggType.Quail:
+                    return "quail";
+                default:
+                    return "classic";
+            }
+        }
+
+        private static string QualityLabel(EggDoneness doneness)
+        {
+            switch (doneness)
+            {
+                case EggDoneness.Raw:
+                    return "RAW";
+                case EggDoneness.Undercooked:
+                    return "UNDERCOOKED";
+                case EggDoneness.Perfect:
+                    return "PERFECT!";
+                case EggDoneness.Overcooked:
+                    return "OVERCOOKED";
+                default:
+                    return "BURNT!";
+            }
+        }
+
+        private static Color QualityColor(EggDoneness doneness)
+        {
+            switch (doneness)
+            {
+                case EggDoneness.Raw:
+                    return new Color(116, 113, 106, 255);
+                case EggDoneness.Undercooked:
+                    return new Color(172, 116, 36, 255);
+                case EggDoneness.Perfect:
+                    return new Color(48, 137, 68, 255);
+                case EggDoneness.Overcooked:
+                    return new Color(178, 88, 35, 255);
+                default:
+                    return new Color(93, 48, 42, 255);
+            }
+        }
+
+        private static string Format(float value)
+        {
+            return value.ToString("0.00", CultureInfo.InvariantCulture);
+        }
+
+        private static float Clamp(float value, float min, float max)
+        {
+            return value < min ? min : value > max ? max : value;
         }
     }
 }

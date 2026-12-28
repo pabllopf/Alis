@@ -34,15 +34,24 @@ using Alis.Core.Graphic.Ui;
 namespace Alis.Sample.Egg
 {
     /// <summary>
-    ///     Identifies which screen the Egg sample is showing.
+    ///     Identifies which screen the Egg cooking sample is showing.
     /// </summary>
     public enum EggScreen
     {
         /// <summary>Main menu.</summary>
         Menu,
 
-        /// <summary>Active run.</summary>
-        Playing,
+        /// <summary>Egg type selection before cracking the egg into the pan.</summary>
+        ChoosingEgg,
+
+        /// <summary>Whole egg waiting to be cracked into the frying pan.</summary>
+        Cracking,
+
+        /// <summary>Egg is cooking in the pan while the player controls heat by moving the pan.</summary>
+        Cooking,
+
+        /// <summary>Result summary after serving or burning an egg.</summary>
+        RoundResult,
 
         /// <summary>Paused run.</summary>
         Paused,
@@ -52,47 +61,94 @@ namespace Alis.Sample.Egg
     }
 
     /// <summary>
-    ///     Identifies the kind of falling object in the Egg catcher game.
+    ///     Identifies the available egg types the player can cook.
     /// </summary>
-    public enum EggItemKind
+    public enum EggType
     {
-        /// <summary>Standard egg worth points.</summary>
-        Egg,
+        /// <summary>Classic chicken egg with a golden yolk.</summary>
+        Classic,
 
-        /// <summary>Golden yolk worth more points.</summary>
-        Yolk,
+        /// <summary>Chicken egg with two yolks and a bigger reward.</summary>
+        DoubleYolk,
 
-        /// <summary>Egg white worth a small bonus.</summary>
-        White,
+        /// <summary>Large duck egg with a rich orange yolk.</summary>
+        Duck,
 
-        /// <summary>Glass shard that costs one life.</summary>
-        Glass
+        /// <summary>Small speckled quail egg with a delicate perfect window.</summary>
+        Quail
     }
 
     /// <summary>
-    ///     One falling object in the Egg catcher game.
+    ///     Identifies how well the egg was cooked when served.
     /// </summary>
-    public sealed class EggItem
+    public enum EggDoneness
     {
-        /// <summary>Gets or sets the center X coordinate.</summary>
-        public float X { get; set; }
+        /// <summary>Still raw and runny.</summary>
+        Raw,
 
-        /// <summary>Gets or sets the center Y coordinate.</summary>
-        public float Y { get; set; }
+        /// <summary>Set white but undercooked yolk.</summary>
+        Undercooked,
 
-        /// <summary>Gets or sets the item size.</summary>
-        public float Size { get; set; }
+        /// <summary>Cooked in the ideal doneness window.</summary>
+        Perfect,
 
-        /// <summary>Gets or sets the fall speed.</summary>
-        public float Speed { get; set; }
+        /// <summary>Cooked past the ideal window but not fully burnt.</summary>
+        Overcooked,
 
-        /// <summary>Gets or sets the item kind.</summary>
-        public EggItemKind Kind { get; set; }
+        /// <summary>Left on the heat too long.</summary>
+        Burnt
     }
 
     /// <summary>
-    ///     Deterministic Egg catcher simulation: move a frying pan to catch eggs and golden
-    ///     yolks while avoiding glass shards, with lives, score and menu states.
+    ///     Static definition for one egg type available in the cooking game.
+    /// </summary>
+    public sealed class EggTypeInfo
+    {
+        internal EggTypeInfo(EggType type, string name, string description, int basePoints,
+            float perfectMin, float perfectMax, float burnAt, float heatRate)
+        {
+            Type = type;
+            Name = name;
+            Description = description;
+            BasePoints = basePoints;
+            PerfectMin = perfectMin;
+            PerfectMax = perfectMax;
+            BurnAt = burnAt;
+            HeatRate = heatRate;
+        }
+
+        /// <summary>Gets the egg type identifier.</summary>
+        public EggType Type { get; }
+
+        /// <summary>Gets the display name.</summary>
+        public string Name { get; }
+
+        /// <summary>Gets the short cooking description.</summary>
+        public string Description { get; }
+
+        /// <summary>Gets the base points awarded for a perfect egg.</summary>
+        public int BasePoints { get; }
+
+        /// <summary>Gets the minimum doneness for the perfect window.</summary>
+        public float PerfectMin { get; }
+
+        /// <summary>Gets the maximum doneness for the perfect window.</summary>
+        public float PerfectMax { get; }
+
+        /// <summary>Gets the doneness where the egg burns.</summary>
+        public float BurnAt { get; }
+
+        /// <summary>Gets how quickly this egg type cooks at the same heat.</summary>
+        public float HeatRate { get; }
+
+        /// <summary>Gets the midpoint of the perfect doneness window.</summary>
+        public float PerfectCenter => (PerfectMin + PerfectMax) * 0.5f;
+    }
+
+    /// <summary>
+    ///     Deterministic fried-egg cooking simulation: choose an egg type, crack it into the pan,
+    ///     move the pan over the heat to reach the perfect doneness window, serve it for points
+    ///     and advance through increasingly demanding rounds until lives run out.
     /// </summary>
     public sealed class EggGame
     {
@@ -102,25 +158,66 @@ namespace Alis.Sample.Egg
         /// <summary>Logical design height.</summary>
         public const float DesignHeight = 720f;
 
-        /// <summary>Pan width in logical pixels.</summary>
-        public const float PanWidth = 230f;
+        /// <summary>Pan visual width in logical pixels.</summary>
+        public const float PanWidth = 280f;
 
-        /// <summary>Pan height in logical pixels.</summary>
-        public const float PanHeight = 92f;
+        /// <summary>Pan visual height in logical pixels.</summary>
+        public const float PanHeight = 180f;
 
-        /// <summary>Pan center Y coordinate.</summary>
-        public const float PanY = 602f;
+        /// <summary>Minimum pan center X.</summary>
+        public const float PanMinX = 176f;
 
-        /// <summary>Pan movement speed in logical pixels per second.</summary>
-        public const float PanSpeed = 620f;
+        /// <summary>Maximum pan center X.</summary>
+        public const float PanMaxX = DesignWidth - 176f;
+
+        /// <summary>Minimum pan center Y.</summary>
+        public const float PanMinY = 384f;
+
+        /// <summary>Maximum pan center Y.</summary>
+        public const float PanMaxY = 580f;
+
+        /// <summary>Pan movement speed used by keyboard control.</summary>
+        public const float PanSpeed = 560f;
+
+        /// <summary>Burner center X.</summary>
+        public const float BurnerX = 640f;
+
+        /// <summary>Burner center Y.</summary>
+        public const float BurnerY = 492f;
+
+        /// <summary>Horizontal position where the whole egg waits to be cracked.</summary>
+        public const float ThrowX = DesignWidth * 0.5f;
+
+        /// <summary>Maximum horizontal distance between the pan and the waiting egg.</summary>
+        public const float ThrowAlignment = 92f;
+
+        /// <summary>Distance from the burner where heat falls to zero.</summary>
+        public const float HeatFalloff = 270f;
+
+        /// <summary>Doneness gained per second at full heat with heat rate 1.</summary>
+        public const float BaseCookRate = 0.25f;
+
+        /// <summary>Time the egg spends dropping into the pan before it starts cooking.</summary>
+        public const float CrackGraceDuration = 0.45f;
 
         /// <summary>Initial lives.</summary>
         public const int InitialLives = 3;
 
-        private readonly List<EggItem> _items = new List<EggItem>();
-        private float _spawnTimer;
+        /// <summary>Doneness below this value is still raw.</summary>
+        public const float RawThreshold = 0.30f;
+
+        private static readonly EggTypeInfo[] Definitions =
+        {
+            new EggTypeInfo(EggType.Classic, "CLASSIC", "Golden yolk, balanced heat", 100, 0.90f, 1.16f, 1.78f, 1.00f),
+            new EggTypeInfo(EggType.DoubleYolk, "DOUBLE YOLK", "Two yolks, fast set, big reward", 150, 0.96f, 1.18f, 1.72f, 1.12f),
+            new EggTypeInfo(EggType.Duck, "DUCK EGG", "Large rich yolk, steady heat", 130, 0.88f, 1.20f, 1.86f, 0.88f),
+            new EggTypeInfo(EggType.Quail, "QUAIL EGG", "Small, delicate, narrow window", 170, 0.78f, 0.98f, 1.58f, 1.28f)
+        };
+
         private float _elapsed;
-        private uint _randomState = 0xE6612345u;
+        private EggScreen _screenBeforePause = EggScreen.Cooking;
+        private float _targetPanX;
+        private float _targetPanY;
 
         /// <summary>Initializes the game in the main menu.</summary>
         public EggGame()
@@ -129,8 +226,14 @@ namespace Alis.Sample.Egg
             PauseMenu = new UiMenu(new[] { "Resume", "Restart", "Main Menu" });
             GameOverMenu = new UiMenu(new[] { "Play Again", "Main Menu" });
             Screen = EggScreen.Menu;
-            PanX = DesignWidth * 0.5f;
+            PanX = BurnerX;
+            PanY = BurnerY;
+            _targetPanX = PanX;
+            _targetPanY = PanY;
         }
+
+        /// <summary>Gets all available egg type definitions in selection order.</summary>
+        public static IReadOnlyList<EggTypeInfo> EggTypes => Definitions;
 
         /// <summary>Gets the current screen.</summary>
         public EggScreen Screen { get; private set; }
@@ -144,38 +247,101 @@ namespace Alis.Sample.Egg
         /// <summary>Gets the game-over menu.</summary>
         public UiMenu GameOverMenu { get; }
 
+        /// <summary>Gets the currently selected egg type.</summary>
+        public EggType SelectedType { get; private set; }
+
+        /// <summary>Gets the selected egg type definition.</summary>
+        public EggTypeInfo SelectedEgg => Definitions[(int) SelectedType];
+
         /// <summary>Gets the pan center X coordinate.</summary>
         public float PanX { get; private set; }
 
-        /// <summary>Gets the current score.</summary>
+        /// <summary>Gets the pan center Y coordinate.</summary>
+        public float PanY { get; private set; }
+
+        /// <summary>Gets the current target pan X coordinate.</summary>
+        public float PanTargetX => _targetPanX;
+
+        /// <summary>Gets the current target pan Y coordinate.</summary>
+        public float PanTargetY => _targetPanY;
+
+        /// <summary>Gets whether the pan is positioned under the waiting whole egg.</summary>
+        public bool IsPanUnderEgg => Math.Abs(PanX - ThrowX) <= ThrowAlignment;
+
+        /// <summary>Gets the current heat level (0..1) under the pan.</summary>
+        public float Heat
+        {
+            get
+            {
+                float dx = PanX - BurnerX;
+                float dy = PanY - BurnerY;
+                float distance = (float) Math.Sqrt(dx * dx + dy * dy);
+                return Clamp(1f - distance / HeatFalloff, 0f, 1f);
+            }
+        }
+
+        /// <summary>Gets the current egg doneness (0 raw, around 1 perfect, burns per type).</summary>
+        public float Doneness { get; private set; }
+
+        /// <summary>Gets the remaining crack drop animation time in seconds.</summary>
+        public float CrackGrace { get; private set; }
+
+        /// <summary>Gets the doneness band for the current Doneness value.</summary>
+        public EggDoneness CurrentDoneness => EvaluateDoneness(Doneness);
+
+        /// <summary>Gets the total score across all rounds.</summary>
         public int Score { get; private set; }
 
-        /// <summary>Gets the best score this session.</summary>
+        /// <summary>Gets the best score achieved this session.</summary>
         public int BestScore { get; private set; }
 
-        /// <summary>Gets remaining lives.</summary>
+        /// <summary>Gets whether the current run has beaten the previous session record.</summary>
+        public bool BeatRecordThisRun { get; private set; }
+
+        /// <summary>Gets the remaining lives.</summary>
         public int Lives { get; private set; } = InitialLives;
 
-        /// <summary>Gets elapsed seconds in the current run.</summary>
+        /// <summary>Gets the current round starting at 1.</summary>
+        public int Round { get; private set; } = 1;
+
+        /// <summary>Gets the points required to clear the current round.</summary>
+        public int RoundGoal => GetRoundGoal(Round);
+
+        /// <summary>Gets the doneness quality of the last cooked egg.</summary>
+        public EggDoneness LastDoneness { get; private set; } = EggDoneness.Raw;
+
+        /// <summary>Gets the points earned by the last cooked egg.</summary>
+        public int LastPoints { get; private set; }
+
+        /// <summary>Gets whether the last cooked egg cleared the round.</summary>
+        public bool LastRoundSuccess { get; private set; }
+
+        /// <summary>Gets elapsed cooking/run seconds.</summary>
         public float Elapsed => _elapsed;
 
-        /// <summary>Gets active falling items.</summary>
-        public IReadOnlyList<EggItem> Items => _items;
+        /// <summary>Gets the points required for a given round.</summary>
+        /// <param name="round">1-based round number.</param>
+        /// <returns>Points needed to pass the round.</returns>
+        public static int GetRoundGoal(int round)
+        {
+            return 60 + Math.Max(0, round - 1) * 18;
+        }
 
-        /// <summary>Gets the last collected item kind, or null when nothing was caught yet.</summary>
-        public EggItemKind? LastCatch { get; private set; }
-
-        /// <summary>Starts a new run.</summary>
+        /// <summary>Starts a new run at the egg selection screen.</summary>
         public void StartGame()
         {
-            _items.Clear();
-            _elapsed = 0f;
-            _spawnTimer = 0.35f;
             Score = 0;
+            BeatRecordThisRun = false;
             Lives = InitialLives;
-            PanX = DesignWidth * 0.5f;
-            LastCatch = null;
-            Screen = EggScreen.Playing;
+            Round = 1;
+            SelectedType = EggType.Classic;
+            _elapsed = 0f;
+            PanX = BurnerX;
+            PanY = BurnerY;
+            _targetPanX = PanX;
+            _targetPanY = PanY;
+            ResetRoundState();
+            Screen = EggScreen.ChoosingEgg;
         }
 
         /// <summary>Returns to the main menu.</summary>
@@ -185,11 +351,12 @@ namespace Alis.Sample.Egg
             MainMenu.Select(0);
         }
 
-        /// <summary>Pauses the active run.</summary>
+        /// <summary>Pauses the active cooking run.</summary>
         public void Pause()
         {
-            if (Screen == EggScreen.Playing)
+            if (Screen == EggScreen.Cracking || Screen == EggScreen.Cooking)
             {
+                _screenBeforePause = Screen;
                 Screen = EggScreen.Paused;
                 PauseMenu.Select(0);
             }
@@ -200,84 +367,227 @@ namespace Alis.Sample.Egg
         {
             if (Screen == EggScreen.Paused)
             {
-                Screen = EggScreen.Playing;
+                Screen = _screenBeforePause == EggScreen.Cracking ? EggScreen.Cracking : EggScreen.Cooking;
             }
         }
 
-        /// <summary>Advances the game by one frame.</summary>
-        /// <param name="deltaTime">Frame seconds.</param>
-        /// <param name="moveLeft">Left input state.</param>
-        /// <param name="moveRight">Right input state.</param>
-        public void Update(float deltaTime, bool moveLeft, bool moveRight)
+        /// <summary>Selects an egg type and moves to the cracking stage.</summary>
+        /// <param name="type">Egg type to cook.</param>
+        /// <returns>True when the selection was accepted.</returns>
+        public bool SelectEgg(EggType type)
         {
-            if (Screen != EggScreen.Playing || deltaTime <= 0f)
+            if (Screen != EggScreen.ChoosingEgg)
+            {
+                return false;
+            }
+
+            SelectedType = type;
+            ResetRoundState();
+            Screen = EggScreen.Cracking;
+            return true;
+        }
+
+        /// <summary>Cracks the selected whole egg into the frying pan.</summary>
+        /// <returns>True when the egg started cooking.</returns>
+        public bool CrackEgg()
+        {
+            if (Screen != EggScreen.Cracking || !IsPanUnderEgg)
+            {
+                return false;
+            }
+
+            ResetRoundState();
+            CrackGrace = CrackGraceDuration;
+            Screen = EggScreen.Cooking;
+            return true;
+        }
+
+        /// <summary>Serves the egg currently in the pan and evaluates its doneness.</summary>
+        /// <returns>True when the egg was served.</returns>
+        public bool ServeEgg()
+        {
+            if (Screen != EggScreen.Cooking || CrackGrace > 0f)
+            {
+                return false;
+            }
+
+            CompleteCooking(EvaluateDoneness(Doneness));
+            return true;
+        }
+
+        /// <summary>Continues from the round result to the next round or retry.</summary>
+        /// <returns>True when the result was acknowledged.</returns>
+        public bool ContinueAfterRound()
+        {
+            if (Screen != EggScreen.RoundResult)
+            {
+                return false;
+            }
+
+            if (LastRoundSuccess)
+            {
+                Round++;
+            }
+
+            PanX = BurnerX;
+            PanY = BurnerY;
+            _targetPanX = PanX;
+            _targetPanY = PanY;
+            ResetRoundState();
+            Screen = EggScreen.ChoosingEgg;
+            return true;
+        }
+
+        /// <summary>Advances the cooking simulation by one frame.</summary>
+        /// <param name="deltaTime">Frame seconds.</param>
+        /// <param name="targetPanX">Target pan center X (mouse position).</param>
+        /// <param name="targetPanY">Target pan center Y (mouse position).</param>
+        public void Update(float deltaTime, float targetPanX, float targetPanY)
+        {
+            if (deltaTime <= 0f)
+            {
+                return;
+            }
+
+            if (Screen == EggScreen.Menu || Screen == EggScreen.Paused || Screen == EggScreen.GameOver ||
+                Screen == EggScreen.RoundResult)
             {
                 return;
             }
 
             _elapsed += deltaTime;
-            float direction = (moveRight ? 1f : 0f) - (moveLeft ? 1f : 0f);
-            PanX += direction * PanSpeed * deltaTime;
-            float half = PanWidth * 0.5f;
-            if (PanX < half)
+            if (Screen == EggScreen.Cracking || Screen == EggScreen.Cooking)
             {
-                PanX = half;
-            }
-            else if (PanX > DesignWidth - half)
-            {
-                PanX = DesignWidth - half;
-            }
-
-            _spawnTimer -= deltaTime;
-            while (_spawnTimer <= 0f)
-            {
-                SpawnRandomItem();
-                _spawnTimer += Math.Max(0.3f, 0.82f - _elapsed * 0.018f);
+                _targetPanX = Clamp(targetPanX, PanMinX, PanMaxX);
+                _targetPanY = Clamp(targetPanY, PanMinY, PanMaxY);
+                float follow = 1f - (float) Math.Exp(-18f * deltaTime);
+                PanX += (_targetPanX - PanX) * follow;
+                PanY += (_targetPanY - PanY) * follow;
+                PanX = Clamp(PanX, PanMinX, PanMaxX);
+                PanY = Clamp(PanY, PanMinY, PanMaxY);
             }
 
-            for (int i = _items.Count - 1; i >= 0; i--)
+            if (Screen != EggScreen.Cooking)
             {
-                EggItem item = _items[i];
-                item.Y += item.Speed * deltaTime;
-                if (item.Y - item.Size * 0.5f > DesignHeight)
-                {
-                    _items.RemoveAt(i);
-                    continue;
-                }
+                return;
+            }
 
-                if (OverlapsPan(item))
-                {
-                    _items.RemoveAt(i);
-                    ApplyCatch(item.Kind);
-                    if (Screen == EggScreen.GameOver)
-                    {
-                        return;
-                    }
-                }
+            if (CrackGrace > 0f)
+            {
+                CrackGrace = Math.Max(0f, CrackGrace - deltaTime);
+                return;
+            }
+
+            float heat = Heat;
+            if (heat > 0.001f)
+            {
+                Doneness += deltaTime * BaseCookRate * SelectedEgg.HeatRate * heat;
+            }
+
+            if (Doneness >= SelectedEgg.BurnAt)
+            {
+                Doneness = SelectedEgg.BurnAt;
+                CompleteCooking(EggDoneness.Burnt);
             }
         }
 
-        /// <summary>Adds a deterministic falling item for tests or scripted spawns.</summary>
-        /// <param name="x">Center X.</param>
-        /// <param name="y">Center Y.</param>
-        /// <param name="speed">Fall speed.</param>
-        /// <param name="kind">Item kind.</param>
-        internal void SpawnItem(float x, float y, float speed, EggItemKind kind)
+        /// <summary>Evaluates a doneness value against the selected egg's windows.</summary>
+        /// <param name="doneness">Doneness value.</param>
+        /// <returns>The resulting doneness band.</returns>
+        public EggDoneness EvaluateDoneness(float doneness)
         {
-            float size = kind == EggItemKind.White ? 38f : kind == EggItemKind.Glass ? 42f : 52f;
-            _items.Add(new EggItem { X = x, Y = y, Speed = speed, Size = size, Kind = kind });
+            if (doneness < RawThreshold)
+            {
+                return EggDoneness.Raw;
+            }
+
+            EggTypeInfo egg = SelectedEgg;
+            if (doneness < egg.PerfectMin)
+            {
+                return EggDoneness.Undercooked;
+            }
+
+            if (doneness <= egg.PerfectMax)
+            {
+                return EggDoneness.Perfect;
+            }
+
+            if (doneness < egg.BurnAt)
+            {
+                return EggDoneness.Overcooked;
+            }
+
+            return EggDoneness.Burnt;
         }
 
-        /// <summary>Removes all falling items for deterministic tests.</summary>
-        internal void ClearItemsForTest()
+        /// <summary>Calculates points for a doneness quality and value.</summary>
+        /// <param name="egg">Egg definition.</param>
+        /// <param name="quality">Doneness quality band.</param>
+        /// <param name="doneness">Raw doneness value.</param>
+        /// <returns>Points awarded.</returns>
+        public static int CalculatePoints(EggTypeInfo egg, EggDoneness quality, float doneness)
         {
-            _items.Clear();
+            if (egg == null)
+            {
+                return 0;
+            }
+
+            switch (quality)
+            {
+                case EggDoneness.Perfect:
+                    float half = (egg.PerfectMax - egg.PerfectMin) * 0.5f;
+                    float closeness = half <= 0.0001f
+                        ? 1f
+                        : 1f - Math.Min(1f, Math.Abs(doneness - egg.PerfectCenter) / half);
+                    int bonus = (int) Math.Round(egg.BasePoints * 0.15f * closeness, MidpointRounding.AwayFromZero);
+                    return egg.BasePoints + bonus;
+                case EggDoneness.Undercooked:
+                    return (int) Math.Round(egg.BasePoints * 0.35f, MidpointRounding.AwayFromZero);
+                case EggDoneness.Overcooked:
+                    return (int) Math.Round(egg.BasePoints * 0.30f, MidpointRounding.AwayFromZero);
+                default:
+                    return 0;
+            }
         }
 
-        private void ApplyCatch(EggItemKind kind)
+        /// <summary>Places the pan for deterministic tests.</summary>
+        internal void SetPanForTest(float x, float y)
         {
-            LastCatch = kind;
-            if (kind == EggItemKind.Glass)
+            PanX = Clamp(x, PanMinX, PanMaxX);
+            PanY = Clamp(y, PanMinY, PanMaxY);
+            _targetPanX = PanX;
+            _targetPanY = PanY;
+        }
+
+        /// <summary>Sets doneness for deterministic tests.</summary>
+        internal void SetDonenessForTest(float doneness)
+        {
+            Doneness = Math.Max(0f, doneness);
+        }
+
+        private void ResetRoundState()
+        {
+            Doneness = 0f;
+            CrackGrace = 0f;
+            LastDoneness = EggDoneness.Raw;
+            LastPoints = 0;
+            LastRoundSuccess = false;
+        }
+
+        private void CompleteCooking(EggDoneness doneness)
+        {
+            LastDoneness = doneness;
+            LastPoints = CalculatePoints(SelectedEgg, doneness, Doneness);
+            Score += LastPoints;
+            if (Score > BestScore)
+            {
+                BestScore = Score;
+                BeatRecordThisRun = true;
+            }
+
+            LastRoundSuccess = LastPoints >= RoundGoal;
+            CrackGrace = 0f;
+            if (!LastRoundSuccess)
             {
                 Lives--;
                 if (Lives <= 0)
@@ -285,69 +595,16 @@ namespace Alis.Sample.Egg
                     Lives = 0;
                     Screen = EggScreen.GameOver;
                     GameOverMenu.Select(0);
+                    return;
                 }
-
-                return;
             }
 
-            if (kind == EggItemKind.Egg)
-            {
-                Score += 10;
-            }
-            else if (kind == EggItemKind.Yolk)
-            {
-                Score += 25;
-            }
-            else
-            {
-                Score += 5;
-            }
-
-            if (Score > BestScore)
-            {
-                BestScore = Score;
-            }
+            Screen = EggScreen.RoundResult;
         }
 
-        private bool OverlapsPan(EggItem item)
+        private static float Clamp(float value, float min, float max)
         {
-            float dx = Math.Abs(item.X - PanX);
-            float dy = Math.Abs(item.Y - PanY);
-            return dx <= (PanWidth * 0.5f + item.Size * 0.35f) &&
-                   dy <= (PanHeight * 0.5f + item.Size * 0.4f);
-        }
-
-        private void SpawnRandomItem()
-        {
-            _randomState = _randomState * 1664525u + 1013904223u;
-            float x = 80f + (float) (_randomState % 10000) / 10000f * (DesignWidth - 160f);
-            int roll = (int) (NextRandom() % 100);
-            EggItemKind kind;
-            if (roll < 44)
-            {
-                kind = EggItemKind.Egg;
-            }
-            else if (roll < 70)
-            {
-                kind = EggItemKind.White;
-            }
-            else if (roll < 88)
-            {
-                kind = EggItemKind.Yolk;
-            }
-            else
-            {
-                kind = EggItemKind.Glass;
-            }
-
-            float speed = ((kind == EggItemKind.Glass ? 220f : 150f) + _elapsed * 3.2f);
-            SpawnItem(x, -40f, speed, kind);
-        }
-
-        private uint NextRandom()
-        {
-            _randomState = _randomState * 1664525u + 1013904223u;
-            return _randomState;
+            return value < min ? min : value > max ? max : value;
         }
     }
 }

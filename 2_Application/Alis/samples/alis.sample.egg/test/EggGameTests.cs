@@ -27,99 +27,228 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
+using Alis.Core.Graphic;
 using Xunit;
 
 namespace Alis.Sample.Egg.Test
 {
     /// <summary>
-    ///     Verifies Egg catcher movement, item values, hazards and menu behavior.
+    ///     Verifies Egg cooking flow, pan heat, doneness scoring, rounds and records.
     /// </summary>
     public class EggGameTests
     {
         /// <summary>Verifies menu and run startup defaults.</summary>
         [Fact]
-        public void StartGame_ShouldInitializeRun()
+        public void StartGame_ShouldOpenEggSelection()
         {
             EggGame game = new EggGame();
             Assert.Equal(EggScreen.Menu, game.Screen);
             Assert.Equal(new[] { "Play", "Quit" }, game.MainMenu.Items);
             game.StartGame();
-            Assert.Equal(EggScreen.Playing, game.Screen);
+            Assert.Equal(EggScreen.ChoosingEgg, game.Screen);
             Assert.Equal(EggGame.InitialLives, game.Lives);
             Assert.Equal(0, game.Score);
+            Assert.Equal(0, game.BestScore);
+            Assert.Equal(1, game.Round);
+            Assert.Equal(60, game.RoundGoal);
+            Assert.Equal(EggType.Classic, game.SelectedType);
+            Assert.Equal(4, EggGame.EggTypes.Count);
         }
 
-        /// <summary>Verifies pan movement clamps to the playfield bounds.</summary>
+        /// <summary>Verifies egg selection and alignment before cracking.</summary>
         [Fact]
-        public void Update_Movement_ShouldClampPan()
+        public void SelectAndCrack_ShouldRequireAlignedPan()
         {
             EggGame game = new EggGame();
             game.StartGame();
-            for (int i = 0; i < 60; i++)
-            {
-                game.Update(0.1f, true, false);
-            }
+            Assert.True(game.SelectEgg(EggType.Duck));
+            Assert.Equal(EggScreen.Cracking, game.Screen);
+            Assert.Equal(EggType.Duck, game.SelectedType);
 
-            Assert.Equal(EggGame.PanWidth * 0.5f, game.PanX, 3);
-            for (int i = 0; i < 60; i++)
-            {
-                game.Update(0.1f, false, true);
-            }
+            game.SetPanForTest(300f, EggGame.BurnerY);
+            Assert.False(game.IsPanUnderEgg);
+            Assert.False(game.CrackEgg());
+            Assert.Equal(EggScreen.Cracking, game.Screen);
 
-            Assert.Equal(EggGame.DesignWidth - EggGame.PanWidth * 0.5f, game.PanX, 3);
+            game.SetPanForTest(EggGame.ThrowX, EggGame.BurnerY);
+            Assert.True(game.IsPanUnderEgg);
+            Assert.True(game.CrackEgg());
+            Assert.Equal(EggScreen.Cooking, game.Screen);
+            Assert.True(game.CrackGrace > 0f);
         }
 
-        /// <summary>Verifies each good item grants its configured score.</summary>
+        /// <summary>Verifies pan movement, heat falloff and cooking only over the burner.</summary>
         [Fact]
-        public void Update_CatchingGoodItems_ShouldScore()
+        public void Update_PanHeat_ShouldCookOnlyOverBurner()
         {
             EggGame game = new EggGame();
             game.StartGame();
-            game.ClearItemsForTest();
-            game.SpawnItem(game.PanX, EggGame.PanY, 0f, EggItemKind.Egg);
-            game.Update(0.016f, false, false);
-            Assert.Equal(10, game.Score);
-            Assert.Equal(EggItemKind.Egg, game.LastCatch);
+            game.SelectEgg(EggType.Classic);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            game.CrackEgg();
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            game.Update(0.5f, EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(game.Doneness > 0f);
+            Assert.True(game.Heat > 0.99f);
 
-            game.SpawnItem(game.PanX, EggGame.PanY, 0f, EggItemKind.Yolk);
-            game.Update(0.016f, false, false);
-            Assert.Equal(35, game.Score);
+            float doneness = game.Doneness;
+            game.SetPanForTest(220f, 580f);
+            game.Update(0.5f, 220f, 580f);
+            Assert.Equal(0f, game.Heat, 3);
+            Assert.Equal(doneness, game.Doneness, 4);
 
-            game.SpawnItem(game.PanX, EggGame.PanY, 0f, EggItemKind.White);
-            game.Update(0.016f, false, false);
-            Assert.Equal(40, game.Score);
+            game.Update(0.2f, EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(game.PanX > 220f);
+            Assert.True(game.Heat > 0f);
         }
 
-        /// <summary>Verifies catching glass costs lives and ends the run at zero.</summary>
+        /// <summary>Verifies serving a perfect egg awards points and advances to the next round.</summary>
         [Fact]
-        public void Update_CatchingGlass_ShouldDamageAndGameOver()
+        public void ServePerfectEgg_ShouldScoreAndAdvanceRound()
         {
             EggGame game = new EggGame();
             game.StartGame();
-            game.ClearItemsForTest();
-            for (int i = 0; i < EggGame.InitialLives; i++)
+            game.SelectEgg(EggType.Classic);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            game.CrackEgg();
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            game.SetDonenessForTest(game.SelectedEgg.PerfectCenter);
+            Assert.Equal(EggDoneness.Perfect, game.CurrentDoneness);
+            Assert.True(game.ServeEgg());
+            Assert.Equal(EggScreen.RoundResult, game.Screen);
+            Assert.Equal(EggDoneness.Perfect, game.LastDoneness);
+            Assert.Equal(115, game.LastPoints);
+            Assert.True(game.LastRoundSuccess);
+            Assert.Equal(115, game.Score);
+            Assert.Equal(115, game.BestScore);
+            Assert.True(game.BeatRecordThisRun);
+
+            Assert.True(game.ContinueAfterRound());
+            Assert.Equal(EggScreen.ChoosingEgg, game.Screen);
+            Assert.Equal(2, game.Round);
+            Assert.Equal(78, game.RoundGoal);
+            Assert.Equal(115, game.Score);
+            Assert.Equal(EggGame.InitialLives, game.Lives);
+        }
+
+        /// <summary>Verifies poor cooking fails the round, costs lives and eventually ends the run.</summary>
+        [Fact]
+        public void ServeBadEggs_ShouldLoseLivesAndEndRun()
+        {
+            EggGame game = new EggGame();
+            game.StartGame();
+            game.SelectEgg(EggType.Classic);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            game.CrackEgg();
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            game.SetDonenessForTest(0.5f);
+            Assert.Equal(EggDoneness.Undercooked, game.CurrentDoneness);
+            Assert.True(game.ServeEgg());
+            Assert.Equal(35, game.LastPoints);
+            Assert.False(game.LastRoundSuccess);
+            Assert.Equal(2, game.Lives);
+            Assert.Equal(EggScreen.RoundResult, game.Screen);
+            Assert.True(game.ContinueAfterRound());
+            Assert.Equal(1, game.Round);
+            Assert.Equal(EggScreen.ChoosingEgg, game.Screen);
+
+            for (int attempt = 0; attempt < 2; attempt++)
             {
-                game.SpawnItem(game.PanX, EggGame.PanY, 0f, EggItemKind.Glass);
-                game.Update(0.016f, false, false);
+                game.SelectEgg(EggType.Classic);
+                game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+                game.CrackEgg();
+                game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+                game.SetDonenessForTest(0f);
+                Assert.True(game.ServeEgg());
+                if (game.Screen == EggScreen.RoundResult)
+                {
+                    game.ContinueAfterRound();
+                }
             }
 
-            Assert.Equal(0, game.Lives);
             Assert.Equal(EggScreen.GameOver, game.Screen);
-            Assert.Equal(EggItemKind.Glass, game.LastCatch);
+            Assert.Equal(0, game.Lives);
+            Assert.Equal(35, game.Score);
+            Assert.Equal(35, game.BestScore);
         }
 
-        /// <summary>Verifies pause and resume behavior.</summary>
+        /// <summary>Verifies leaving a delicate egg on the burner burns it automatically.</summary>
+        [Fact]
+        public void Update_Overcooking_ShouldBurnAndFailRound()
+        {
+            EggGame game = new EggGame();
+            game.StartGame();
+            game.SelectEgg(EggType.Quail);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            game.CrackEgg();
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            for (int i = 0; i < 200 && game.Screen == EggScreen.Cooking; i++)
+            {
+                game.Update(0.1f, EggGame.BurnerX, EggGame.BurnerY);
+            }
+
+            Assert.Equal(EggScreen.RoundResult, game.Screen);
+            Assert.Equal(EggDoneness.Burnt, game.LastDoneness);
+            Assert.Equal(0, game.LastPoints);
+            Assert.False(game.LastRoundSuccess);
+            Assert.Equal(2, game.Lives);
+        }
+
+        /// <summary>Verifies each egg type exposes distinct scoring and doneness windows.</summary>
+        [Fact]
+        public void EggTypes_ShouldHaveDistinctDefinitions()
+        {
+            Assert.Equal(EggType.Classic, EggGame.EggTypes[0].Type);
+            Assert.Equal(EggType.DoubleYolk, EggGame.EggTypes[1].Type);
+            Assert.Equal(EggType.Duck, EggGame.EggTypes[2].Type);
+            Assert.Equal(EggType.Quail, EggGame.EggTypes[3].Type);
+            Assert.Equal(150, EggGame.EggTypes[1].BasePoints);
+            Assert.True(EggGame.EggTypes[3].PerfectMax < EggGame.EggTypes[0].PerfectMax);
+            Assert.True(EggGame.EggTypes[3].HeatRate > EggGame.EggTypes[2].HeatRate);
+            Assert.Equal(0, EggGame.CalculatePoints(EggGame.EggTypes[0], EggDoneness.Burnt, 2f));
+            Assert.Equal(100, EggGame.CalculatePoints(EggGame.EggTypes[0], EggDoneness.Perfect, 0.8f));
+        }
+
+        /// <summary>Verifies pause, resume and menu transitions.</summary>
         [Fact]
         public void PauseResumeAndMenu_ShouldWork()
         {
             EggGame game = new EggGame();
             game.StartGame();
+            game.SelectEgg(EggType.Classic);
             game.Pause();
             Assert.Equal(EggScreen.Paused, game.Screen);
             game.Resume();
-            Assert.Equal(EggScreen.Playing, game.Screen);
+            Assert.Equal(EggScreen.Cracking, game.Screen);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            game.CrackEgg();
+            game.Pause();
+            Assert.Equal(EggScreen.Paused, game.Screen);
+            game.Resume();
+            Assert.Equal(EggScreen.Cooking, game.Screen);
             game.ReturnToMenu();
             Assert.Equal(EggScreen.Menu, game.Screen);
+        }
+
+        /// <summary>Verifies the new egg cooking sprites are embedded and decode with expected dimensions.</summary>
+        [Fact]
+        public void Sprites_ShouldDecodeFromAssetPack()
+        {
+            Image raw = Image.LoadImageFromResources("egg_classic_raw.bmp");
+            Assert.Equal(88, raw.Width);
+            Assert.Equal(112, raw.Height);
+            Assert.True(Array.IndexOf(raw.Data, (byte) 0) >= 0);
+            Image fried = Image.LoadImageFromResources("egg_classic_2.bmp");
+            Assert.Equal(180, fried.Width);
+            Assert.Equal(130, fried.Height);
+            Assert.Equal(130, Image.LoadImageFromResources("egg_double_0.bmp").Height);
+            Assert.Equal(280, Image.LoadImageFromResources("pan_top.bmp").Width);
+            Assert.Equal(180, Image.LoadImageFromResources("pan_top.bmp").Height);
+            Assert.Equal(480, Image.LoadImageFromResources("bg_kitchen.bmp").Width);
+            Assert.Equal(220, Image.LoadImageFromResources("flame_0.bmp").Width);
+            Assert.Equal(260, Image.LoadImageFromResources("plate.bmp").Width);
+            Assert.Equal(32, Image.LoadImageFromResources("ui_heart.bmp").Width);
         }
     }
 }
