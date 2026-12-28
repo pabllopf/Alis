@@ -1,0 +1,694 @@
+// --------------------------------------------------------------------------
+//  File:RopeDirector.cs
+//  Alis: ROPEBOUND - Physics Adventure - input, audio and frame orchestration
+//  Copyright (c) 2021 GNU General Public License v3.0
+// --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using Alis.Core.Aspect.Fluent;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Ecs.Components.Ui;
+using Alis.Core.Ecs.Systems.Input;
+using Alis.Core.Graphic;
+using Alis.Core.Graphic.Ui;
+
+namespace Alis.Sample.RopePhysics
+{
+    /// <summary>ALIS ImmediateModeGame director for RopeBound.</summary>
+    public sealed partial class RopeDirector : ImmediateModeGame
+    {
+        private readonly RopeGame _game = new RopeGame();
+        private readonly Dictionary<string, Image> _images =
+            new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        private RopeAudio _audio;
+        private float _time;
+        private float _lastDelta;
+        private float _smoothedFps = 60f;
+        private float _mouseX;
+        private float _mouseY;
+        private bool _mouseValid;
+        private bool _up;
+        private bool _down;
+        private bool _left;
+        private bool _right;
+        private float _lastMaster = -1f;
+        private float _lastMusic = -1f;
+        private float _lastSfx = -1f;
+        private bool _lastShake = true;
+        private int _labParamRow;
+
+        /// <summary>Gets simulation driven by this director.</summary>
+        public RopeGame Game => _game;
+
+        /// <summary>Gets logical design width.</summary>
+        protected override float DesignWidth => RopeConfig.DesignWidth;
+
+        /// <summary>Gets logical design height.</summary>
+        protected override float DesignHeight => RopeConfig.DesignHeight;
+
+        /// <summary>Gets selected lab parameter row (keyboard lab navigation).</summary>
+        public int LabParamRow => _labParamRow;
+
+        /// <summary>Sets selected lab parameter row.</summary>
+        public void SetLabParamRow(int row)
+        {
+            _labParamRow = Vec.ClampInt(row, 0, 7);
+        }
+
+        /// <summary>Initializes audio and loads progress.</summary>
+        protected override void OnGameStart()
+        {
+            _audio = new RopeAudio();
+            _audio.ApplySettings(_game.Settings);
+            CacheVolumes();
+            _game.LoadProgress();
+            UpdateMusic();
+        }
+
+        /// <summary>Disposes audio.</summary>
+        protected override void OnGameExit()
+        {
+            if (_audio != null)
+            {
+                _audio.Dispose();
+                _audio = null;
+            }
+        }
+
+        /// <summary>Updates input, simulation, sounds and presentation each frame.</summary>
+        protected override void UpdateGame(float deltaTime)
+        {
+            _time += deltaTime;
+            _lastDelta = deltaTime;
+            if (deltaTime > 0.0001f)
+            {
+                float instant = 1f / deltaTime;
+                _smoothedFps += (instant - _smoothedFps) * 0.08f;
+            }
+
+            if (Context?.Pointer != null && Context.Pointer.HasData)
+            {
+                Vector2F logical = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+                _mouseX = logical.X;
+                _mouseY = logical.Y;
+                _mouseValid = true;
+            }
+            else
+            {
+                _mouseValid = false;
+            }
+
+            HandlePointer();
+
+            if (_game.Screen == RopeScreen.Playing && !_game.IsLabMode)
+            {
+                _game.SetMoveInput((_right ? 1f : 0f) - (_left ? 1f : 0f),
+                    (_down ? 1f : 0f) - (_up ? 1f : 0f));
+                _game.SetRunHeld(Context?.Modifiers.HasFlag(KeyModifiers.Shift) == true);
+            }
+            else
+            {
+                _game.SetMoveInput(0f, 0f);
+                _game.SetRunHeld(false);
+            }
+
+            _game.Update(deltaTime);
+
+            List<string> cues = _game.DrainSoundCues();
+            for (int i = 0; i < cues.Count; i++)
+            {
+                _audio?.PlaySfx(cues[i]);
+            }
+
+            SyncAudioSettings();
+            UpdateMusic();
+            if (_audio != null)
+            {
+                _audio.Update(deltaTime);
+            }
+
+            if (_game.ExitRequested)
+            {
+                Context?.Exit();
+            }
+        }
+
+        /// <summary>Routes key presses for menus, lab and gameplay.</summary>
+        protected override void OnGameKeyPressed(ConsoleKey key)
+        {
+            if (key == ConsoleKey.F11)
+            {
+                ToggleFullscreen();
+                return;
+            }
+
+            if (key == ConsoleKey.F3)
+            {
+                _game.ToggleDebug();
+                _audio?.PlaySfx("ui_click", 0.5f);
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.Options)
+            {
+                HandleOptionsKey(key);
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.MainMenu || _game.Screen == RopeScreen.Paused ||
+                _game.Screen == RopeScreen.Victory)
+            {
+                HandleMenuKey(key);
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.LevelSelect)
+            {
+                HandleLevelSelectKey(key);
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.PhysicsLab)
+            {
+                HandleLabKey(key);
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.Playing)
+            {
+                UpdateMovementKey(key, true);
+                HandlePlayingKey(key);
+            }
+        }
+
+        /// <summary>Updates held movement keys.</summary>
+        protected override void OnGameKeyHeld(ConsoleKey key)
+        {
+            if (_game.Screen == RopeScreen.Playing && !_game.IsLabMode)
+            {
+                UpdateMovementKey(key, true);
+            }
+        }
+
+        /// <summary>Releases held movement keys.</summary>
+        protected override void OnGameKeyReleased(ConsoleKey key)
+        {
+            UpdateMovementKey(key, false);
+        }
+
+        private void UpdateMovementKey(ConsoleKey key, bool down)
+        {
+            if (key == ConsoleKey.W || key == ConsoleKey.UpArrow)
+            {
+                _up = down;
+            }
+            else if (key == ConsoleKey.S || key == ConsoleKey.DownArrow)
+            {
+                _down = down;
+            }
+            else if (key == ConsoleKey.A || key == ConsoleKey.LeftArrow)
+            {
+                _left = down;
+            }
+            else if (key == ConsoleKey.D || key == ConsoleKey.RightArrow)
+            {
+                _right = down;
+            }
+        }
+
+        private void HandleMenuKey(ConsoleKey key)
+        {
+            if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
+            {
+                _game.NavigateMenu(-1);
+            }
+            else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
+            {
+                _game.NavigateMenu(1);
+            }
+            else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
+            {
+                _audio?.PlaySfx("ui_click", 0.7f);
+                _game.MenuActivate();
+            }
+            else if (key == ConsoleKey.Escape)
+            {
+                if (_game.Screen == RopeScreen.MainMenu)
+                {
+                    _game.RequestExit();
+                }
+                else
+                {
+                    _game.MenuBack();
+                    _audio?.PlaySfx("ui_click", 0.6f);
+                }
+            }
+        }
+
+        private void HandleOptionsKey(ConsoleKey key)
+        {
+            int row = _game.OptionsRowIndex;
+            if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
+            {
+                _game.MoveOptionsRow(-1);
+            }
+            else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
+            {
+                _game.MoveOptionsRow(1);
+            }
+            else if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
+            {
+                _game.AdjustOption(row, row == 3 ? -1f : -0.1f);
+            }
+            else if (key == ConsoleKey.RightArrow || key == ConsoleKey.D)
+            {
+                _game.AdjustOption(row, row == 3 ? 1f : 0.1f);
+            }
+            else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
+            {
+                _game.ActivateOptionsRow();
+            }
+            else if (key == ConsoleKey.Escape || key == ConsoleKey.Backspace)
+            {
+                _game.CloseOptions();
+                _audio?.PlaySfx("ui_click", 0.65f);
+            }
+        }
+
+        private void HandleLevelSelectKey(ConsoleKey key)
+        {
+            if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
+            {
+                _game.MoveLevelSelect(-1);
+            }
+            else if (key == ConsoleKey.RightArrow || key == ConsoleKey.D)
+            {
+                _game.MoveLevelSelect(1);
+            }
+            else if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
+            {
+                _game.MoveLevelSelect(-4);
+            }
+            else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
+            {
+                _game.MoveLevelSelect(4);
+            }
+            else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
+            {
+                _audio?.PlaySfx("ui_click", 0.7f);
+                _game.ConfirmLevelSelect();
+            }
+            else if (key == ConsoleKey.Escape || key == ConsoleKey.Backspace)
+            {
+                _game.CloseLevelSelect();
+                _audio?.PlaySfx("ui_click", 0.6f);
+            }
+        }
+
+        private void HandlePlayingKey(ConsoleKey key)
+        {
+            if (key == ConsoleKey.Escape)
+            {
+                _game.Pause();
+                _audio?.PlaySfx("ui_click", 0.6f);
+            }
+            else if (key == ConsoleKey.Spacebar)
+            {
+                _game.RequestJump();
+            }
+            else if (key == ConsoleKey.E)
+            {
+                _game.TryInteract();
+            }
+        }
+
+        private void HandleLabKey(ConsoleKey key)
+        {
+            if (key == ConsoleKey.Escape)
+            {
+                _game.Pause();
+                _audio?.PlaySfx("ui_click", 0.6f);
+                return;
+            }
+
+            if (key >= ConsoleKey.D1 && key <= ConsoleKey.D7)
+            {
+                int tool = (int) (key - ConsoleKey.D1);
+                if (tool >= 0 && tool <= 6)
+                {
+                    _game.SelectLabTool((LabTool) tool);
+                }
+
+                return;
+            }
+
+            if (key == ConsoleKey.Spacebar)
+            {
+                _game.ToggleLabPause();
+                return;
+            }
+
+            if (key == ConsoleKey.N)
+            {
+                _game.LabSingleStep();
+                return;
+            }
+
+            if (key == ConsoleKey.R)
+            {
+                _game.RestartLab();
+                return;
+            }
+
+            if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
+            {
+                _labParamRow = (_labParamRow + 7) % 8;
+                _audio?.PlaySfx("ui_click", 0.5f);
+            }
+            else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
+            {
+                _labParamRow = (_labParamRow + 1) % 8;
+                _audio?.PlaySfx("ui_click", 0.5f);
+            }
+            else if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
+            {
+                _game.AdjustLabParameter(_labParamRow, -1f);
+            }
+            else if (key == ConsoleKey.RightArrow || key == ConsoleKey.D)
+            {
+                _game.AdjustLabParameter(_labParamRow, 1f);
+            }
+            else if (key == ConsoleKey.Q)
+            {
+                _game.AdjustLabParameter(0, -1f);
+            }
+            else if (key == ConsoleKey.Z)
+            {
+                _game.AdjustLabParameter(0, 1f);
+            }
+        }
+
+        private void HandlePointer()
+        {
+            if (Context?.Pointer == null || !Context.Pointer.HasData || !_mouseValid)
+            {
+                return;
+            }
+
+            bool left = Context.Pointer.WasPressed(PointerButton.Left);
+            bool right = Context.Pointer.WasPressed(PointerButton.Right);
+            if (!left && !right)
+            {
+                return;
+            }
+
+            HandlePointerAction(left, right);
+        }
+
+        private void HandlePointerAction(bool left, bool right)
+        {
+            if (_game.Screen == RopeScreen.Options)
+            {
+                if (left)
+                {
+                    HandleOptionsClick();
+                }
+
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.MainMenu || _game.Screen == RopeScreen.Paused ||
+                _game.Screen == RopeScreen.Victory)
+            {
+                if (left)
+                {
+                    UiMenu menu = _game.ActiveMenu();
+                    int hit = RopeUiLayout.HitTestMenu(menu, _mouseX, _mouseY, _game.Screen);
+                    if (hit >= 0)
+                    {
+                        menu.Select(hit);
+                        _audio?.PlaySfx("ui_click", 0.7f);
+                        _game.MenuActivate();
+                    }
+                }
+
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.LevelSelect)
+            {
+                if (left)
+                {
+                    for (int i = 0; i < RopeConfig.LevelCount; i++)
+                    {
+                        if (RopeUiLayout.LevelCard(i).Contains(_mouseX, _mouseY))
+                        {
+                            _game.SelectLevelCard(i);
+                            _game.ConfirmLevelSelect();
+                            return;
+                        }
+                    }
+                }
+
+                return;
+            }
+
+            // Debug toggle panel is clickable in gameplay and lab.
+            if (_game.DebugEnabled && (left || right) && HandleDebugToggleClick())
+            {
+                return;
+            }
+
+            if (_game.Screen == RopeScreen.PhysicsLab)
+            {
+                if (left)
+                {
+                    if (HandleLabToolbarClick())
+                    {
+                        return;
+                    }
+
+                    if (HandleLabParamClick())
+                    {
+                        return;
+                    }
+
+                    if (RopeUiLayout.LabPauseButton.Contains(_mouseX, _mouseY))
+                    {
+                        _game.ToggleLabPause();
+                        return;
+                    }
+
+                    if (RopeUiLayout.LabStepButton.Contains(_mouseX, _mouseY))
+                    {
+                        _game.LabSingleStep();
+                        return;
+                    }
+
+                    if (RopeUiLayout.LabResetButton.Contains(_mouseX, _mouseY))
+                    {
+                        _game.RestartLab();
+                        return;
+                    }
+                }
+
+                if (_mouseX < RopeConfig.LabWidth - 176f || _mouseY > 290f)
+                {
+                    _game.LabClick(_mouseX, _mouseY, right);
+                }
+            }
+        }
+
+        private bool HandleDebugToggleClick()
+        {
+            for (int row = 0; row < PhysicsDebug.AllFlags.Length; row++)
+            {
+                if (RopeUiLayout.DebugToggleRow(row).Contains(_mouseX, _mouseY))
+                {
+                    _game.ToggleDebugFlag(PhysicsDebug.AllFlags[row]);
+                    _audio?.PlaySfx("ui_click", 0.45f);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool HandleLabToolbarClick()
+        {
+            for (int i = 0; i < 7; i++)
+            {
+                if (RopeUiLayout.LabToolButton(i).Contains(_mouseX, _mouseY))
+                {
+                    _game.SelectLabTool((LabTool) i);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool HandleLabParamClick()
+        {
+            for (int row = 0; row < _game.Lab.ParameterCount; row++)
+            {
+                if (RopeUiLayout.LabParamMinus(row).Contains(_mouseX, _mouseY))
+                {
+                    _labParamRow = row;
+                    _game.AdjustLabParameter(row, -1f);
+                    return true;
+                }
+
+                if (RopeUiLayout.LabParamPlus(row).Contains(_mouseX, _mouseY))
+                {
+                    _labParamRow = row;
+                    _game.AdjustLabParameter(row, 1f);
+                    return true;
+                }
+
+                if (RopeUiLayout.LabParamRow(row).Contains(_mouseX, _mouseY))
+                {
+                    _labParamRow = row;
+                    _audio?.PlaySfx("ui_click", 0.4f);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void HandleOptionsClick()
+        {
+            for (int row = 0; row < 4; row++)
+            {
+                if (RopeUiLayout.OptionMinus(row).Contains(_mouseX, _mouseY))
+                {
+                    _game.SelectOptionsRow(row);
+                    _game.AdjustOption(row, row == 3 ? -1f : -0.1f);
+                    return;
+                }
+
+                if (RopeUiLayout.OptionPlus(row).Contains(_mouseX, _mouseY))
+                {
+                    _game.SelectOptionsRow(row);
+                    _game.AdjustOption(row, row == 3 ? 1f : 0.1f);
+                    return;
+                }
+
+                if (RopeUiLayout.OptionRow(row).Contains(_mouseX, _mouseY))
+                {
+                    _game.SelectOptionsRow(row);
+                    _audio?.PlaySfx("ui_click", 0.4f);
+                    return;
+                }
+            }
+
+            if (RopeUiLayout.OptionsBackButton.Contains(_mouseX, _mouseY) ||
+                RopeUiLayout.OptionRow(4).Contains(_mouseX, _mouseY))
+            {
+                _game.SelectOptionsRow(4);
+                _game.CloseOptions();
+                _audio?.PlaySfx("ui_click", 0.65f);
+            }
+        }
+
+        private void UpdateMusic()
+        {
+            if (_audio == null)
+            {
+                return;
+            }
+
+            string music;
+            if (_game.Screen == RopeScreen.MainMenu || _game.Screen == RopeScreen.LevelSelect)
+            {
+                music = "music_menu";
+            }
+            else if (_game.IsLabMode)
+            {
+                music = "music_lab";
+            }
+            else
+            {
+                music = "music_adventure";
+            }
+
+            _audio.SetMusic(music);
+        }
+
+        private void CacheVolumes()
+        {
+            _lastMaster = _game.Settings.MasterVolume;
+            _lastMusic = _game.Settings.MusicVolume;
+            _lastSfx = _game.Settings.SfxVolume;
+            _lastShake = _game.Settings.ScreenShake;
+        }
+
+        private void SyncAudioSettings()
+        {
+            if (_audio == null)
+            {
+                return;
+            }
+
+            RopeSettings s = _game.Settings;
+            if (Math.Abs(s.MasterVolume - _lastMaster) > 0.0001f ||
+                Math.Abs(s.MusicVolume - _lastMusic) > 0.0001f ||
+                Math.Abs(s.SfxVolume - _lastSfx) > 0.0001f ||
+                s.ScreenShake != _lastShake)
+            {
+                CacheVolumes();
+                _audio.ApplySettings(s);
+            }
+        }
+
+        private void ToggleFullscreen()
+        {
+            if (Context?.GraphicManager == null)
+            {
+                return;
+            }
+
+            Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
+        }
+
+        /// <summary>Renders into a batch for headless tests.</summary>
+        internal void RenderForTest(UiBatch ui)
+        {
+            DrawGame(ui, UiViewport.Fit(1280, 720, RopeConfig.DesignWidth, RopeConfig.DesignHeight));
+        }
+
+        /// <summary>Checks whether an embedded image decodes (tests).</summary>
+        internal bool HasImageForTest(string resource)
+        {
+            return GetImage(resource) != null;
+        }
+
+        /// <summary>Simulates clicking a logical coordinate for headless tests.</summary>
+        internal void ClickForTest(float x, float y, bool left = true, bool right = false)
+        {
+            _mouseX = x;
+            _mouseY = y;
+            _mouseValid = true;
+            HandlePointerAction(left, right);
+        }
+
+        private Image GetImage(string resource)
+        {
+            if (string.IsNullOrEmpty(resource))
+            {
+                return null;
+            }
+
+            if (_images.TryGetValue(resource, out Image cached))
+            {
+                return cached;
+            }
+
+            Image loaded = TryLoadImage(resource);
+            _images[resource] = loaded;
+            return loaded;
+        }
+    }
+}

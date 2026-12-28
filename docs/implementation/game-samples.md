@@ -24,6 +24,7 @@ solution folder with both projects underneath it.
 | `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Three-level side-scrolling platformer (`Green Meadows`, `Sunset Ruins`, `Castle Rooftops`) with moving platforms, animated collectible coins, Walker/Flyer/Spiker enemies, stomping, lives, level-complete flow, final victory, HUD coin/level counters and `F11`/`F` fullscreen. Uses original king/slime art plus new coins, bats, spikers, goal flag, themed tiles and backgrounds. |
 | `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.rogue` | `Alis.Sample.Rogue.Test` | Complete roguelike: procedural rooms and corridors across four themed floors, relic blooms, supply chests, loot drops, five enemy archetypes with a final boss, melee attacks, three active abilities, healing potions, level-up upgrades, equipment slots with rarity tiers, backpack inventory, and English/Spanish/French menus. Uses every original player/tilemap sprite plus `app.bmp` and soundtrack. |
+| `alis.sample.rope.physics` | `Alis.Sample.RopePhysics.Test` | **ROPEBOUND - PHYSICS ADVENTURE** - complete 2D physics puzzle platformer: custom fixed-step Verlet/PBD physics engine with dynamic ropes (fixed, hanging, free, elastic, rigid, moving-anchor, attached-object, multi-anchor), distance/pin/spring/angular/rigid/grip/pulley constraints, rope/world/body/rope-rope collisions, grab/swing/climb/release inertia, pendulums, pulleys, suspended bridges, pressure plates/gates/breakable barriers, eight puzzle campaign levels, Physics Lab sandbox with seven tools and live parameters, twelve toggleable debug layers, camera, progress saves, ALIS particles/audio/UI and 47 tests. |
 | `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Dungeon-crawler action game: five themed dungeons, room-locked enemy rounds, a discoverable exit portal, melee combo/ranged bolt/dash/whirlwind abilities, five enemy archetypes including a three-phase boss, destructible props, pickups, ALIS particle effects, an F3 debug overlay and 33 tests. Reuses existing ruin tiles, characters, pets, weapons, bullets, items, decorations, backgrounds and sounds plus generated dungeon music/SFX. |
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | Zero-gravity flight with rotation/thrust/fuel, crystal collection, station docking, deliveries, asteroid damage, victory and menus. Uses `app.bmp`, soundtrack and generated ship/asteroid/crystal/station sprites. |
@@ -454,6 +455,106 @@ solution folder with both projects underneath it.
   dawn burn, line of sight/A* detours, clock/weather/campfire extinguish, save/load/autosave/corruption/
   codec round-trip, menus/options/panels/death flow, UI layout hitboxes, audio buses/catalog, particle
   limits, full screen/panel/weather/debug rendering and embedded asset-pack completeness.
+
+## Rope physics sample: ROPEBOUND - PHYSICS ADVENTURE
+
+- `alis.sample.rope.physics` (logical solution folder `Rope_Physics`, projects
+  `Alis.Sample.RopePhysics` and `Alis.Sample.RopePhysics.Test`) is a complete 2D physics
+  puzzle platformer built on ALIS `ImmediateModeGame`/`UiBatch`, `UiMenu`, `ParticleSystem`,
+  `AudioEngine`/`AudioLibrary`/`AudioMixer` and `Alis.Core.Aspect.Math.Vector.Vector2F`.
+  It uses the 640x360 logical pixel-art canvas scaled into a 1280x720 host window, standard
+  `src/` + `test/` + `src/Assets/` sample layout and no external physics dependencies or
+  alternate renderer.
+- ALIS analysis and engine architecture: the repository's `Alis.Core.Physic` package was
+  reviewed (`WorldPhysic`, `Body`, `DistanceJoint`, `PulleyJoint`, `RopeJoint`, etc.); because
+  the sample requires tuned two-dimensional rope grips, particle-level collisions, swinging
+  controllers, breakable anchors and arcade-scale PBD controls, it uses a self-contained
+  sample-local physics engine (`Core/`, `Physics/`, `Constraints/`, `Rope/`, `Objects/`,
+  `Gameplay/`, `Levels/`, `Director/`, `UI/`, `Debug/`, `Effects/`, `Audio/`). `PhysicsWorld`
+  runs a fixed 120 Hz step independent from rendering with an accumulator, max-substep clamp,
+  render interpolation alpha, NaN/infinity sanitization and speed/displacement limits.
+  `PhysicsParticle` implements Verlet integration with forces, damping and impulse APIs;
+  `PhysicsBody` adds mass/inertia, rotation, friction, restitution, kinematic moving platforms
+  and passenger carry; `CollisionSystem` uses a spatial grid broadphase for body/static,
+  body/body, rope-particle/static, rope-particle/body, sub-sampled rope/static and optional
+  rope/rope collisions with one-sided bridge planks and directed escape that prevents solid
+  platforms from pushing rope particles through the opposite face. Gravity zones override
+  gravity direction/magnitude and solver work is bounded and fast enough for a 60 FPS
+  reference (all eight levels are benchmarked inside the 60 FPS budget in tests).
+- Constraints and ropes: `ConstraintSolver` supports create, activate, deactivate, enable,
+  update, remove, remove-invalid and clears, skipping invalid endpoints. Constraint families
+  include `DistanceConstraint` (equality or max-only rope segment), `PinConstraint` (static and
+  inverse-mass dynamic pins), `SpringConstraint`, `RopeConstraint`, `AngularConstraint`,
+  `RigidConstraint`, `GripConstraint` and `PulleyConstraint`, each with `Kind`, `Enabled`,
+  `LastError` and debug endpoints. `RopeManager`/`Rope` support all eight rope types
+  (`Fixed`, `Hanging`, `FreeEnds`, `Elastic`, `Rigid`, `MovingAnchor`, `AttachedObject`,
+  `MultiAnchor`), configurable length/mass/stiffness/elasticity/damping/segments/thickness,
+  dynamic creation and destruction, breaking and re-anchoring, collision flags, tension and
+  segment-error diagnostics, rope-to-body socket filtering, initial collider projection for
+  ropes spawned across terrain and geometry-driven rendering through `RopeRenderer` (shadow,
+  core, highlight, knots/links and tension tinting).
+- Player and interaction: `PlayerController` is a 14-state machine (Idle, Walk, Run, Jump,
+  Fall, Grab, Swing, Climb, Release, Land, Push, Pull, Hurt, Dead) applied to a force-driven
+  body with ground/air acceleration, Shift run, buffered jump and coyote time. `GrabSystem`
+  and `GripConstraint` attach the hand point to an arbitrary rope segment, distribute
+  corrections by inverse mass across player and rope, pump swings with A/D, climb/clamp to the
+  rope ends, release while preserving exact inertia, and jump off with a release boost.
+  E prioritizes releasing the held rope, toggling an interactive anchor link, grabbing the
+  nearest rope or pushing a physical object; pushing and grounded rope dragging use real
+  impulses/constraints. Damage with invulnerability/knockback, hazards, fatal falls,
+  checkpoints, attempt counts and fixed-step death/respawn are included.
+- Physical objects and puzzles: `AnchorPoint` supports static, moving, rotating, interactive
+  and destructible anchors with health/tension limits. `Pendulum` builds real single, double
+  and loaded bob pendulums from ropes and rigid bodies with pushing, damping, angle/amplitude
+  diagnostics and obstacle smashing. `Pulley`/`PulleyConstraint` conserve arbitrary multi-
+  sheave path length with fixed or movable wheels and inverse-mass motion. `Bridge` builds a
+  dynamic plank chain with distance/angular limits that sags, oscillates, deforms under load
+  and is walkable (one-sided plank support prevents step-edge blockage). `Mechanisms` provides
+  mass-threshold pressure plates, collider-backed sliding gates, breakable barriers driven by
+  real impact speed/mass, checkpoints, goals and hazards. All eight campaign levels have
+  distinct themes and puzzle predicates: 1 THE FIRST ROPE (Forest, swing across a chasm),
+  2 THE HEAVY BOX (Ruins, drag a crate onto a plate to open a gate), 3 THE PENDULUM (Cave,
+  shatter a barrier), 4 THE BRIDGE (Cliff, cross a deforming bridge), 5 THE PULLEY (Temple,
+  release a lock so a counterweight lifts a platform), 6 THE COUNTERWEIGHT (Machine, raise a
+  gate), 7 THE BROKEN ROPE (Factory, create/remove an interactive rope route), 8 THE FINAL
+  SWING (Final, combine swinging, pendulum, moving platform, moving-anchor rope and climb exit).
+- Level flow, menus and saves: title menu (PLAY, LEVEL SELECT, PHYSICS LAB, OPTIONS, EXIT),
+  options with master/music/SFX sliders and screen-shake toggle, unlocked level-select cards
+  with lock/check icons and best times/attempts, pause menu (resume, restart, options, main
+  menu), victory menu (next level, replay, level select, main menu), banners/notices and HUD
+  with level/time/attempts/deaths/health/state/rope grabs/pushes/puzzle status. Progress uses
+  versioned text saves (`ALIS_ROPEBOUND_PROGRESS_V1`) with completed flags, best times and
+  best attempts under local application data or a configurable path; corrupt/missing saves
+  fail safely and loading replaces prior progress cleanly.
+- Physics Lab: `PhysicsLab` provides seven tools (rope, pendulum, box, weight, static anchor,
+  pulley and delete/right-click delete) and eight live parameters (gravity, mass, stiffness,
+  elasticity, damping, length, segments, solver iterations) with clamping and immediate
+  application to existing ropes/world. It supports pause/single-step (`Space`/`N`), reset (`R`),
+  keyboard parameter navigation, clickable toolbar/parameter/pause/step/reset panels, tracked
+  anchors/bodies/pulleys, deletion cleanup of attached ropes/pendulums/pulleys and stability
+  under busy scenes.
+- Debug and tests: F3 toggles the debug overlay; twelve independently toggleable layers
+  (particles, segments, constraints, anchors, hitboxes, normals, velocities, forces, masses,
+  tension, distances and solver info) render through `PhysicsDebug`/`ConstraintDebug` and are
+  clickable in the overlay panel. Controls: A/D or arrows move, Shift runs, W/S or arrows
+  climb/adjust lab parameters, Space jumps (playing) or pauses (lab), E interacts/grabs,
+  Esc pauses/backs, F3 toggles debug, F11 fullscreen; lab keys 1-7 select tools, N single-steps
+  and R resets. `Alis.Sample.RopePhysics.Test` contains 47 deterministic tests on both
+  `net8.0` and `net10.0` covering vector safety, Verlet/impulses/damping/sanitization,
+  every constraint family and solver lifecycle, gravity zones, friction/restitution,
+  kinematic carry, frame-rate-independent stepping, all rope types/params/collisions/breaks,
+  grab/climb/swing/release, pendulums/pulleys/bridges/anchors/mechanisms, player states,
+  all eight level structures and puzzles, level select/progress/save corruption, every lab
+  tool/parameter/delete/stability path, camera, audio buses/clips, particle limits, all debug
+  layers, rope rendering, UI hitboxes, full director rendering of every screen/level/panel,
+  click routing, 60 FPS performance and completeness/headers of the 78-file embedded asset
+  pack.
+- Presentation assets: 56 original 32-bit BMP images (eight 640x360 backdrops, six platform
+  tiles, environment objects, ten object sprites, four rope/anchor assets, fourteen 96x64
+  four-column/two-row character animation sheets for the ROPE explorer, UI icons/title/app
+  and effects) and 22 mono 22 kHz 16-bit WAV clips (three looping music tracks and nineteen
+  rope/mechanic/gameplay/UI SFX), generated as original sample assets and embedded in
+  `Alis.Assets.assets.zip`.
 
 ## Generic engine additions
 

@@ -317,6 +317,29 @@
         </Project>
         <Project Path="2_Application/Alis/samples/alis.sample.rogue/test/Alis.Sample.Rogue.Test.csproj" />
     </Folder>
+    <Folder Name="/2_Application/Alis/samples/Rope_Physics/">
+        <Project Path="2_Application/Alis/samples/alis.sample.rope.physics/src/Alis.Sample.RopePhysics.csproj">
+            <Platform Solution="Android|arm64" Project="arm64" />
+            <Platform Solution="Android|x64" Project="x64" />
+            <Platform Solution="Browser|wasm" Project="wasm" />
+            <Platform Solution="Debug|x64" Project="x64" />
+            <Platform Solution="Ios|arm64" Project="arm64" />
+            <Platform Solution="Ios|simulator_arm64" Project="simulator_arm64" />
+            <Platform Solution="Ios|simulator_x64" Project="simulator_x64" />
+            <Platform Solution="Ios|x64" Project="x64" />
+            <Platform Solution="Linux|arm" Project="arm" />
+            <Platform Solution="Linux|arm64" Project="arm64" />
+            <Platform Solution="Linux|x64" Project="x64" />
+            <Platform Solution="Linux|x86" Project="x86" />
+            <Platform Solution="Osx|arm64" Project="arm64" />
+            <Platform Solution="Osx|x64" Project="x64" />
+            <Platform Solution="Win|arm" Project="arm" />
+            <Platform Solution="Win|arm64" Project="arm64" />
+            <Platform Solution="Win|x64" Project="x64" />
+            <Platform Solution="Win|x86" Project="x86" />
+        </Project>
+        <Project Path="2_Application/Alis/samples/alis.sample.rope.physics/test/Alis.Sample.RopePhysics.Test.csproj" />
+    </Folder>
     <Folder Name="/2_Application/Alis/samples/RuinsOfTartarus/">
         <Project Path="2_Application/Alis/samples/alis.sample.ruinsoftartarus/src/Alis.Sample.RuinsOfTartarus.csproj">
             <Platform Solution="Android|arm64" Project="arm64" />
