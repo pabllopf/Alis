@@ -128,6 +128,12 @@ namespace Alis.Sample.Flappy.Bird
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+            if (key == ConsoleKey.F11 || key == ConsoleKey.F)
+            {
+                ToggleFullscreen();
+                return;
+            }
+
             switch (_game.Screen)
             {
                 case FlappyScreen.Menu:
@@ -211,6 +217,16 @@ namespace Alis.Sample.Flappy.Bird
             catch (Exception)
             {
             }
+        }
+
+        private void ToggleFullscreen()
+        {
+            if (Context?.GraphicManager == null)
+            {
+                return;
+            }
+
+            Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
         private void Flap()
@@ -326,7 +342,8 @@ namespace Alis.Sample.Flappy.Bird
             ui.Text(_game.Score.ToString(), FlappyGame.DesignWidth * 0.5f, 72f, Color.White, 3f, UiTextAlign.Center);
             if (_game.Screen == FlappyScreen.Playing)
             {
-                ui.Text("SPACE FLAP  •  ESC PAUSE", FlappyGame.DesignWidth * 0.5f, 24f, new Color(255, 255, 255, 220), 1.1f, UiTextAlign.Center);
+                ui.Text("SPACE FLAP  •  ESC PAUSE  •  F11 FULLSCREEN", FlappyGame.DesignWidth * 0.5f, 24f,
+                    new Color(255, 255, 255, 220), 1.1f, UiTextAlign.Center);
             }
             else if (_game.Screen == FlappyScreen.Menu)
             {
@@ -356,6 +373,10 @@ namespace Alis.Sample.Flappy.Bird
                     new Color(255, 245, 200, 255), 1.5f, UiTextAlign.Center);
                 _game.GameOverMenu.Draw(ui, FlappyGame.DesignWidth * 0.5f, 500f, "GAME OVER", null, 360f, 54f, 12f, 62f);
             }
+
+            bool fullscreen = Context?.GraphicManager != null && Context.GraphicManager.IsFullscreen;
+            ui.Text(fullscreen ? "F11 / F  EXIT FULLSCREEN" : "F11 / F  FULLSCREEN",
+                FlappyGame.DesignWidth * 0.5f, 962f, new Color(74, 50, 24, 235), 1.05f, UiTextAlign.Center);
         }
 
         private void DrawPipes(UiBatch ui)

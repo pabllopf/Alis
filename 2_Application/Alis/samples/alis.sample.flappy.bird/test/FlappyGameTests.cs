@@ -27,6 +27,8 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
+using Alis.Core.Graphic;
 using Xunit;
 
 namespace Alis.Sample.Flappy.Bird.Test
@@ -111,6 +113,26 @@ namespace Alis.Sample.Flappy.Bird.Test
             Assert.True(game.Flap());
             game.ReturnToMenu();
             Assert.Equal(FlappyScreen.Menu, game.Screen);
+        }
+
+        /// <summary>Verifies the original Flappy Bird sprite set decodes from the asset pack.</summary>
+        [Fact]
+        public void Sprites_ShouldDecodeFromAssetPack()
+        {
+            Image background = Image.LoadImageFromResources("background-day.bmp");
+            Assert.Equal(288, background.Width);
+            Assert.Equal(144, background.Height);
+            Image pipe = Image.LoadImageFromResources("pipe-green.bmp");
+            Assert.Equal(52, pipe.Width);
+            Assert.Equal(320, pipe.Height);
+            Image bird = Image.LoadImageFromResources("bluebird-up_flap.bmp");
+            Assert.Equal(34, bird.Width);
+            Assert.Equal(24, bird.Height);
+            Assert.True(Array.IndexOf(bird.Data, (byte) 0) >= 0);
+            Assert.Equal(184, Image.LoadImageFromResources("message.bmp").Width);
+            Assert.Equal(267, Image.LoadImageFromResources("message.bmp").Height);
+            Assert.Equal(192, Image.LoadImageFromResources("gameover.bmp").Width);
+            Assert.Equal(336, Image.LoadImageFromResources("base.bmp").Width);
         }
     }
 }

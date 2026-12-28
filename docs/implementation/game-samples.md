@@ -18,7 +18,7 @@ solution folder with both projects underneath it.
 | `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses animated `dino_run_*`/`dino_jump`/`dino_hit`/`dino_duck_*` sprites, `cactus_*`, animated `bird_*`, `cloud_*`, `sun.bmp`, `ground_tile.bmp`, `bg_desert.bmp`, `fx_dust.bmp`, `app.bmp` and soundtrack. |
 | `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose between Classic, Double Yolk, Duck and Quail eggs, align the pan to crack the egg, move the pan on/off the burner to hit each type's perfect doneness window, score by quality, meet increasing round goals and beat the session record with three lives. Uses new `Sprites/` kitchen, egg, pan, flame, plate, heart and FX art with legacy `Assets/Player` fallbacks and audio. |
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal base sample with only a `Start` / `Exit` menu. `Start` opens a read-only system health check (ECS/Scene, Graphics, Immediate UI, Input, Audio, Physics, Time, Network, Assets) and does nothing else; `Exit` closes the sample. Uses `app.bmp` for the asset check. |
-| `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio. |
+| `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio; `F11` / `F` toggles native fullscreen. |
 | `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aiming, projectiles, three enemy types, coins, hearts, five-wave victory and menus. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
 | `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Side-scrolling platformer with platforms, coins, patrolling enemies, stomping, damage, goal/victory and menus. Uses tilemap/player/enemy sprites and audio. |
 | `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
@@ -86,6 +86,15 @@ solution folder with both projects underneath it.
 - **Exit** (or Escape) requests application shutdown. The only asset used is `app.bmp` to
   verify the embedded asset pack; the legacy soundtrack and font assets remain in the folder
   unreferenced for the health check.
+
+## Sprite orientation and fullscreen notes
+
+- `UiRenderer` now maps top-down decoded image rows to OpenGL texture coordinates correctly
+  (`vTop = sourceY / height`, `vBottom = (sourceY + sourceHeight) / height`). This fixes the
+  vertically mirrored sprites observed in Flappy Bird and keeps all immediate-mode sprite art
+  upright across BMP/PNG assets.
+- `FlappyDirector` handles `F11` and `F` to toggle fullscreen through
+  `Context.GraphicManager.SetFullscreen(...)` and displays the current shortcut hint on screen.
 
 ## Generic engine additions
 

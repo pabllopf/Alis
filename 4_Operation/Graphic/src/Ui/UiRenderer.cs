@@ -531,8 +531,10 @@ namespace Alis.Core.Graphic.Ui
             float textureHeight = command.Image != null && command.Image.Height > 0 ? command.Image.Height : 1f;
             float u0 = command.SourceX / textureWidth;
             float u1 = (command.SourceX + command.SourceWidth) / textureWidth;
-            float vTop = 1f - command.SourceY / textureHeight;
-            float vBottom = 1f - (command.SourceY + command.SourceHeight) / textureHeight;
+            // Decoded image rows are normalized to top-down order. OpenGL uploads the first row
+            // at texture coordinate 0, so the top edge of the source rectangle maps to v=0.
+            float vTop = command.SourceY / textureHeight;
+            float vBottom = (command.SourceY + command.SourceHeight) / textureHeight;
 
             float halfWidth = command.Width * 0.5f;
             float halfHeight = command.Height * 0.5f;
