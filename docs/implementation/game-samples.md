@@ -15,7 +15,7 @@ solution folder with both projects underneath it.
 |---|---|---|
 | `alis.sample.ancient.wars.sparta` | `Alis.Sample.Ancient.Wars.Sparta.Test` | Existing complete RTS sample; verified and included in the solution. |
 | `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses high-resolution `ship_fighter.bmp`, `asteroid_rock_*.bmp`, `bullet_plasma.bmp`, animated `fx_thrust_*`/`fx_explosion_*`/`fx_shield.bmp`/`fx_spark.bmp`, `star_*.bmp`, `bg_nebula.bmp`, `bg_planet.bmp`, music and SFX. |
-| `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses `app.bmp`, `dino_assets.bmp` and soundtrack. |
+| `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses animated `dino_run_*`/`dino_jump`/`dino_hit`/`dino_duck_*` sprites, `cactus_*`, animated `bird_*`, `cloud_*`, `sun.bmp`, `ground_tile.bmp`, `bg_desert.bmp`, `fx_dust.bmp`, `app.bmp` and soundtrack. |
 | `alis.sample.egg` | `Alis.Sample.Egg.Test` | Catch eggs, yolks and whites with the frying pan while avoiding glass; lives, score, pause and menus. Uses `sarten.bmp`, `egg.bmp`, `yema.bmp`, `clara.bmp`, `vitro.bmp` and audio. |
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal playable starter: dodge hazards and collect stars with lives and menus. Uses `app.bmp` and generated `soundtrack.wav`. |
 | `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio. |
@@ -39,6 +39,19 @@ solution folder with both projects underneath it.
   explosion bursts driven by deterministic gameplay events.
 - `AsteroidGame` exposes `LastEventX`, `LastEventY` and `LastEventSize` so the visual director can
   place impact effects without coupling game logic to rendering.
+
+## Dino sample visual presentation
+
+- `Assets/Sprites/` contains 20 new 32-bit alpha BMP sprites: a four-frame running dinosaur,
+  jump and game-over poses, a two-frame duck animation, three cactus clusters, two wing-flap
+  bird frames, clouds, sun, a seamless ground tile, a desert backdrop, a dust particle and a
+  white overlay pixel sprite for pause/game-over dimming.
+- `DinoDirector` aligns the dinosaur, cacti and birds to the ground line at `GroundY`, uses
+  sprite animation timing for running, jumping, ducking and birds, adds drifting parallax clouds,
+  a rotating sun, scrolling detailed ground tiles, dust bursts on jumps/landings/steps and a
+  sprite-driven menu hero scene.
+- The new sprite assets replace the previous stretched `app.bmp` dinosaur and rectangle-only
+  obstacles in gameplay rendering while keeping the deterministic `DinoGame` simulation intact.
 
 ## Generic engine additions
 

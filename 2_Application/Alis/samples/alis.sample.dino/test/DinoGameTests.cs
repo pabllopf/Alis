@@ -27,6 +27,8 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
+using Alis.Core.Graphic;
 using Xunit;
 
 namespace Alis.Sample.Dino.Test
@@ -107,6 +109,27 @@ namespace Alis.Sample.Dino.Test
             Assert.Equal(DinoScreen.Playing, game.Screen);
             game.ReturnToMenu();
             Assert.Equal(DinoScreen.Menu, game.Screen);
+        }
+
+        /// <summary>Verifies the new animation sprites are embedded and decode with the expected dimensions.</summary>
+        [Fact]
+        public void Sprites_ShouldDecodeFromAssetPack()
+        {
+            Image run = Image.LoadImageFromResources("dino_run_0.bmp");
+            Assert.Equal(62, run.Width);
+            Assert.Equal(66, run.Height);
+            Assert.True(Array.IndexOf(run.Data, (byte) 0) >= 0);
+            Assert.Equal(66, Image.LoadImageFromResources("dino_jump.bmp").Height);
+            Assert.Equal(66, Image.LoadImageFromResources("dino_hit.bmp").Height);
+            Assert.Equal(38, Image.LoadImageFromResources("dino_duck_0.bmp").Height);
+            Assert.Equal(34, Image.LoadImageFromResources("cactus_single.bmp").Width);
+            Assert.Equal(58, Image.LoadImageFromResources("cactus_cluster.bmp").Height);
+            Assert.Equal(60, Image.LoadImageFromResources("bird_0.bmp").Width);
+            Assert.Equal(120, Image.LoadImageFromResources("cloud_0.bmp").Width);
+            Assert.Equal(100, Image.LoadImageFromResources("sun.bmp").Width);
+            Assert.Equal(480, Image.LoadImageFromResources("bg_desert.bmp").Width);
+            Assert.Equal(80, Image.LoadImageFromResources("ground_tile.bmp").Width);
+            Assert.Equal(20, Image.LoadImageFromResources("fx_dust.bmp").Width);
         }
     }
 }

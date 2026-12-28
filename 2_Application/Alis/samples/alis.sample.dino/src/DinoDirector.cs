@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs.Components.Audio;
@@ -44,19 +45,77 @@ namespace Alis.Sample.Dino
     public sealed class DinoDirector : ImmediateModeGame
     {
         private readonly DinoGame _game = new DinoGame();
+        private readonly Image[] _dinoRun = new Image[4];
+        private readonly Image[] _dinoDuck = new Image[2];
+        private readonly Image[] _birdFrames = new Image[2];
+        private readonly List<DustPuff> _dust = new List<DustPuff>();
         private AudioSource _music;
+        private Image _dinoJump;
+        private Image _dinoHit;
+        private Image _cactusSingle;
+        private Image _cactusDouble;
+        private Image _cactusCluster;
+        private Image _cloudLarge;
+        private Image _cloudSmall;
+        private Image _sun;
+        private Image _groundTile;
+        private Image _desertBackground;
+        private Image _dustSprite;
+        private Image _whiteOverlay;
         private Image _icon;
-        private Image _sheet;
         private float _groundScroll;
+        private float _visualTime;
+        private float _dustTimer;
+        private bool _wasGrounded = true;
+        private uint _visualRandom = 0xD1A0F00Du;
+
+        private sealed class DustPuff
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+        }
+
+        private static Color WithAlpha(int r, int g, int b, byte alpha) => new Color(r, g, b, (int) alpha);
 
         /// <summary>Gets the pure game simulation.</summary>
         public DinoGame Game => _game;
 
-        /// <summary>Loads the Dino assets and starts the soundtrack.</summary>
+        /// <summary>Loads the Dino sprites, backdrop and soundtrack.</summary>
         protected override void OnGameStart()
         {
+            for (int i = 0; i < _dinoRun.Length; i++)
+            {
+                _dinoRun[i] = TryLoadImage("dino_run_" + i + ".bmp");
+            }
+
+            for (int i = 0; i < _dinoDuck.Length; i++)
+            {
+                _dinoDuck[i] = TryLoadImage("dino_duck_" + i + ".bmp");
+            }
+
+            for (int i = 0; i < _birdFrames.Length; i++)
+            {
+                _birdFrames[i] = TryLoadImage("bird_" + i + ".bmp");
+            }
+
+            _dinoJump = TryLoadImage("dino_jump.bmp");
+            _dinoHit = TryLoadImage("dino_hit.bmp");
+            _cactusSingle = TryLoadImage("cactus_single.bmp");
+            _cactusDouble = TryLoadImage("cactus_double.bmp");
+            _cactusCluster = TryLoadImage("cactus_cluster.bmp");
+            _cloudLarge = TryLoadImage("cloud_0.bmp");
+            _cloudSmall = TryLoadImage("cloud_1.bmp");
+            _sun = TryLoadImage("sun.bmp");
+            _groundTile = TryLoadImage("ground_tile.bmp");
+            _desertBackground = TryLoadImage("bg_desert.bmp");
+            _dustSprite = TryLoadImage("fx_dust.bmp");
+            _whiteOverlay = TryLoadImage("ui_white.bmp");
             _icon = TryLoadImage("app.bmp");
-            _sheet = TryLoadImage("dino_assets.bmp");
             _music = CreateAudioSource("soundtrack.wav", true, 45f);
             try
             {
@@ -67,13 +126,50 @@ namespace Alis.Sample.Dino
             }
         }
 
-        /// <summary>Updates the simulation and menu pointer input.</summary>
+        /// <summary>Updates the simulation, animation timing, dust and menu pointer input.</summary>
         /// <param name="deltaTime">Frame delta time.</param>
         protected override void UpdateGame(float deltaTime)
         {
-            _groundScroll += (float) (_game.Speed * deltaTime);
+            _visualTime += deltaTime;
+            float scrollSpeed = _game.Screen == DinoScreen.Playing ? _game.Speed : 72f;
+            _groundScroll += scrollSpeed * deltaTime;
             HandlePointer();
+            bool beforeGrounded = _wasGrounded;
+            DinoScreen beforeScreen = _game.Screen;
             _game.Update(deltaTime);
+            if (_game.Screen == DinoScreen.Playing)
+            {
+                if (beforeGrounded && !_game.IsGrounded)
+                {
+                    SpawnDustBurst(DinoGame.DinoX + 34f, _game.DinoY - 2f, 4, 0.8f);
+                    _dustTimer = 0.16f;
+                }
+                else if (!beforeGrounded && _game.IsGrounded)
+                {
+                    SpawnDustBurst(DinoGame.DinoX + 10f, _game.DinoY - 2f, 6, 1.15f);
+                }
+
+                if (_game.IsGrounded && !_game.IsDucking)
+                {
+                    _dustTimer -= deltaTime;
+                    if (_dustTimer <= 0f)
+                    {
+                        _dustTimer += 0.19f;
+                        SpawnDustBurst(DinoGame.DinoX - 2f, _game.DinoY - 3f, 1, 0.55f);
+                    }
+                }
+                else
+                {
+                    _dustTimer = 0f;
+                }
+            }
+            else if (beforeScreen == DinoScreen.Playing && _game.Screen == DinoScreen.GameOver)
+            {
+                SpawnDustBurst(DinoGame.DinoX + 22f, _game.DinoY - 4f, 8, 1.25f);
+            }
+
+            _wasGrounded = _game.IsGrounded;
+            UpdateDust(deltaTime);
         }
 
         /// <summary>Handles keyboard controls for jumping, ducking and menus.</summary>
@@ -178,7 +274,7 @@ namespace Alis.Sample.Dino
             string item = _game.MainMenu.SelectedItem;
             if (item == "Play")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Quit")
             {
@@ -195,11 +291,11 @@ namespace Alis.Sample.Dino
             }
             else if (item == "Restart")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Main Menu")
             {
-                _game.ReturnToMenu();
+                ReturnToMenu();
             }
         }
 
@@ -208,12 +304,28 @@ namespace Alis.Sample.Dino
             string item = _game.GameOverMenu.SelectedItem;
             if (item == "Try Again")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Main Menu")
             {
-                _game.ReturnToMenu();
+                ReturnToMenu();
             }
+        }
+
+        private void StartRun()
+        {
+            _game.StartGame();
+            _dust.Clear();
+            _dustTimer = 0f;
+            _wasGrounded = true;
+        }
+
+        private void ReturnToMenu()
+        {
+            _game.ReturnToMenu();
+            _dust.Clear();
+            _dustTimer = 0f;
+            _wasGrounded = true;
         }
 
         private void HandlePointer()
@@ -248,89 +360,310 @@ namespace Alis.Sample.Dino
             }
         }
 
-        /// <summary>Draws the runner scene and menus in logical coordinates.</summary>
+        private void SpawnDustBurst(float x, float y, int count, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                _dust.Add(new DustPuff
+                {
+                    X = x + (NextVisual() - 0.5f) * 24f,
+                    Y = y - NextVisual() * 8f,
+                    Vx = -24f - NextVisual() * 72f * scale,
+                    Vy = -18f - NextVisual() * 46f * scale,
+                    Size = (10f + NextVisual() * 10f) * scale,
+                    Duration = 0.34f + NextVisual() * 0.26f
+                });
+            }
+        }
+
+        private void UpdateDust(float deltaTime)
+        {
+            for (int i = _dust.Count - 1; i >= 0; i--)
+            {
+                DustPuff puff = _dust[i];
+                puff.Age += deltaTime;
+                puff.X += puff.Vx * deltaTime;
+                puff.Y += puff.Vy * deltaTime;
+                puff.Vy += 24f * deltaTime;
+                if (puff.Age >= puff.Duration)
+                {
+                    _dust.RemoveAt(i);
+                }
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
+        }
+
+        private static float Mod(float value, float span)
+        {
+            float result = value % span;
+            return result < 0f ? result + span : result;
+        }
+
+        /// <summary>Draws the desert runner scene and menus in logical coordinates.</summary>
         /// <param name="ui">UI batch.</param>
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
-            ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight, new Color(244, 244, 236, 255));
-            ui.Rect(0f, 580f, DinoGame.DesignWidth, 6f, new Color(70, 76, 82, 255));
-            float scroll = _groundScroll % 80f;
-            for (float x = -scroll; x < DinoGame.DesignWidth; x += 80f)
-            {
-                ui.Line(x, 612f, x + 28f, 612f, 3f, new Color(160, 164, 170, 255));
-                ui.Line(x + 38f, 642f, x + 52f, 642f, 2f, new Color(190, 194, 198, 255));
-            }
-
-            if (_sheet != null && _game.Screen == DinoScreen.Menu)
-            {
-                ui.ImageRegion(_sheet, 280f, 270f, 720f, 130f, 0f, 0f, 900f, 162f);
-            }
-
-            DrawObstacles(ui);
-            DrawDino(ui);
-            ui.Text("SCORE " + _game.Score, 24f, 22f, new Color(42, 48, 58, 255), 1.5f);
-            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(72, 86, 104, 255), 1.5f, UiTextAlign.Right);
-            ui.Text("SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE", 640f, 676f,
-                new Color(86, 94, 102, 255), 1.2f, UiTextAlign.Center);
-
+            DrawBackground(ui);
+            DrawSky(ui);
+            DrawGround(ui);
             if (_game.Screen == DinoScreen.Menu)
             {
-                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight, new Color(244, 244, 236, 220));
-                if (_icon != null)
-                {
-                    ui.Image(_icon, 552f, 54f, 176f, 176f);
-                }
-
-                ui.Text("DINO RUN", 640f, 240f, new Color(54, 64, 76, 255), 4f, UiTextAlign.Center);
-                ui.Text("Jump the cacti, duck the birds", 640f, 430f, new Color(86, 96, 108, 255), 1.4f, UiTextAlign.Center);
-                _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
+                DrawMenu(ui);
+                return;
             }
-            else if (_game.Screen == DinoScreen.Paused)
+
+            DrawDust(ui);
+            DrawObstacles(ui);
+            DrawDino(ui);
+            DrawHud(ui);
+            if (_game.Screen == DinoScreen.Paused)
             {
-                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight, new Color(255, 255, 255, 150));
+                DrawOverlay(ui, 190);
                 _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
             }
             else if (_game.Screen == DinoScreen.GameOver)
             {
-                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight, new Color(255, 255, 255, 160));
+                DrawOverlay(ui, 185);
                 _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
                 ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
                     new Color(58, 68, 82, 255), 1.4f, UiTextAlign.Center);
             }
         }
 
+        private void DrawBackground(UiBatch ui)
+        {
+            if (_desertBackground != null)
+            {
+                ui.BackgroundImage(_desertBackground, 0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight);
+            }
+            else
+            {
+                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight, new Color(250, 242, 222, 255));
+            }
+        }
+
+        private void DrawSky(UiBatch ui)
+        {
+            if (_sun != null)
+            {
+                float pulse = 0.5f + 0.5f * (float) Math.Sin(_visualTime * 1.5f);
+                byte alpha = (byte) (205 + 35 * pulse);
+                ui.Image(_sun, 1078f, 46f, 116f, 116f, WithAlpha(255, 255, 255, alpha), _visualTime * 5f);
+            }
+
+            float drift = _groundScroll * 0.08f;
+            float span = DinoGame.DesignWidth + 360f;
+            if (_cloudLarge != null)
+            {
+                float x = Mod(110f - drift, span) - 180f;
+                ui.Image(_cloudLarge, x, 104f, 200f, 80f, new Color(255, 255, 255, 245));
+            }
+
+            if (_cloudSmall != null)
+            {
+                float x = Mod(760f - drift * 0.72f, span) - 180f;
+                ui.Image(_cloudSmall, x, 164f, 158f, 66f, new Color(255, 255, 255, 230));
+                float x2 = Mod(430f - drift * 1.18f, span) - 150f;
+                ui.Image(_cloudSmall, x2, 54f, 118f, 49f, new Color(255, 255, 255, 210));
+            }
+        }
+
+        private void DrawGround(UiBatch ui)
+        {
+            ui.Rect(0f, DinoGame.GroundY, DinoGame.DesignWidth, DinoGame.DesignHeight - DinoGame.GroundY,
+                new Color(222, 193, 151, 255));
+            if (_groundTile != null)
+            {
+                const float tileWidth = 80f;
+                float scroll = _groundScroll % tileWidth;
+                for (float x = -scroll; x < DinoGame.DesignWidth; x += tileWidth)
+                {
+                    ui.Image(_groundTile, x, DinoGame.GroundY, tileWidth, 40f);
+                }
+            }
+            else
+            {
+                ui.Rect(0f, DinoGame.GroundY, DinoGame.DesignWidth, 6f, new Color(157, 119, 81, 255));
+                float scroll = _groundScroll % 80f;
+                for (float x = -scroll; x < DinoGame.DesignWidth; x += 80f)
+                {
+                    ui.Line(x, DinoGame.GroundY + 28f, x + 28f, DinoGame.GroundY + 28f, 3f,
+                        new Color(180, 145, 105, 255));
+                }
+            }
+        }
+
+        private void DrawMenu(UiBatch ui)
+        {
+            if (_cactusDouble != null)
+            {
+                ui.Image(_cactusDouble, 246f, DinoGame.GroundY - 58f, 54f, 58f);
+            }
+
+            if (_cactusCluster != null)
+            {
+                ui.Image(_cactusCluster, 976f, DinoGame.GroundY - 58f, 76f, 58f);
+            }
+
+            Image bird = _birdFrames[((int) (_visualTime * 7f)) & 1];
+            if (bird != null)
+            {
+                float bob = (float) Math.Sin(_visualTime * 2.4f) * 6f;
+                ui.Image(bird, 892f, 286f + bob, 90f, 51f);
+            }
+
+            Image hero = _dinoRun[((int) (_visualTime * 9f)) & 3];
+            if (hero != null)
+            {
+                ui.Image(hero, 578f, 58f, 124f, 132f);
+            }
+            else if (_icon != null)
+            {
+                ui.Image(_icon, 578f, 68f, 124f, 124f);
+            }
+            else if (_dinoJump != null)
+            {
+                ui.Image(_dinoJump, 578f, 58f, 124f, 132f);
+            }
+
+            ui.Text("DINO RUN", 640f, 226f, new Color(54, 64, 76, 255), 4f, UiTextAlign.Center);
+            ui.Text("Jump the cacti, duck the birds", 640f, 420f, new Color(86, 96, 108, 255), 1.4f, UiTextAlign.Center);
+            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(72, 86, 104, 255), 1.5f, UiTextAlign.Right);
+            _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
+        }
+
+        private void DrawDust(UiBatch ui)
+        {
+            for (int i = 0; i < _dust.Count; i++)
+            {
+                DustPuff puff = _dust[i];
+                float t = Math.Max(0f, Math.Min(1f, puff.Age / Math.Max(0.001f, puff.Duration)));
+                byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (210f * (1f - t) * (1f - t))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                float size = puff.Size * (0.72f + t * 0.65f);
+                if (_dustSprite != null)
+                {
+                    ui.Image(_dustSprite, puff.X - size * 0.5f, puff.Y - size * 0.5f, size, size,
+                        WithAlpha(255, 247, 228, alpha));
+                }
+                else
+                {
+                    ui.Rect(puff.X - size * 0.5f, puff.Y - size * 0.5f, size, size,
+                        WithAlpha(240, 221, 188, alpha));
+                }
+            }
+        }
+
         private void DrawDino(UiBatch ui)
         {
-            float height = _game.IsDucking && _game.IsGrounded ? DinoGame.DinoDuckHeight : DinoGame.DinoHeight;
+            Image sprite;
+            float height;
+            if (_game.Screen == DinoScreen.GameOver)
+            {
+                height = DinoGame.DinoHeight;
+                sprite = _dinoHit ?? _dinoRun[0];
+            }
+            else if (_game.IsDucking && _game.IsGrounded)
+            {
+                height = DinoGame.DinoDuckHeight;
+                sprite = _dinoDuck[((int) (_visualTime * 9f)) & 1];
+            }
+            else if (!_game.IsGrounded)
+            {
+                height = DinoGame.DinoHeight;
+                sprite = _dinoJump ?? _dinoRun[1];
+            }
+            else
+            {
+                height = DinoGame.DinoHeight;
+                int frameRate = (int) (8f + _game.Speed / 80f);
+                sprite = _dinoRun[((int) (_visualTime * frameRate)) & 3];
+            }
+
             float x = DinoGame.DinoX;
             float y = _game.DinoY - height;
-            if (_icon != null)
+            if (sprite != null)
+            {
+                ui.Image(sprite, x, y, DinoGame.DinoWidth, height);
+            }
+            else if (_icon != null)
             {
                 ui.Image(_icon, x, y, DinoGame.DinoWidth, height);
             }
             else
             {
-                ui.Rect(x, y, DinoGame.DinoWidth, height, new Color(58, 76, 68, 255));
+                ui.Rect(x, y, DinoGame.DinoWidth, height, new Color(58, 124, 88, 255));
                 ui.Rect(x + DinoGame.DinoWidth - 16f, y + 10f, 7f, 7f, new Color(245, 245, 236, 255));
             }
         }
 
         private void DrawObstacles(UiBatch ui)
         {
+            int birdFrame = ((int) (_visualTime * 10f)) & 1;
             for (int i = 0; i < _game.Obstacles.Count; i++)
             {
                 DinoObstacle obstacle = _game.Obstacles[i];
                 if (obstacle.IsBird)
                 {
-                    ui.Rect(obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height, new Color(92, 76, 64, 255));
-                    ui.Rect(obstacle.X - 12f, obstacle.Y + 8f, 16f, 8f, new Color(120, 86, 62, 255));
+                    Image bird = _birdFrames[birdFrame];
+                    if (bird != null)
+                    {
+                        ui.Image(bird, obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height);
+                    }
+                    else
+                    {
+                        ui.Rect(obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height, new Color(92, 76, 64, 255));
+                        ui.Rect(obstacle.X - 10f, obstacle.Y + 8f, 14f, 7f, new Color(120, 86, 62, 255));
+                    }
                 }
                 else
                 {
-                    ui.Rect(obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height, new Color(52, 104, 64, 255));
-                    ui.Rect(obstacle.X + 6f, obstacle.Y + 8f, 6f, obstacle.Height - 16f, new Color(76, 142, 86, 255));
+                    Image cactus = obstacle.Width <= 40f
+                        ? _cactusSingle
+                        : obstacle.Width <= 64f ? _cactusDouble : _cactusCluster;
+                    if (cactus != null)
+                    {
+                        ui.Image(cactus, obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height);
+                    }
+                    else
+                    {
+                        ui.Rect(obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height, new Color(52, 104, 64, 255));
+                        ui.Rect(obstacle.X + 6f, obstacle.Y + 8f, 6f, obstacle.Height - 16f,
+                            new Color(76, 142, 86, 255));
+                    }
                 }
+            }
+        }
+
+        private void DrawHud(UiBatch ui)
+        {
+            ui.Text("SCORE " + _game.Score, 24f, 22f, new Color(42, 48, 58, 255), 1.5f);
+            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(72, 86, 104, 255), 1.5f, UiTextAlign.Right);
+            ui.Text("SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE", 640f, 676f,
+                new Color(86, 94, 102, 255), 1.2f, UiTextAlign.Center);
+        }
+
+        private void DrawOverlay(UiBatch ui, int alpha)
+        {
+            if (_whiteOverlay != null)
+            {
+                ui.Image(_whiteOverlay, 0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight,
+                    WithAlpha(244, 244, 236, (byte) alpha));
+            }
+            else
+            {
+                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight,
+                    new Color(244, 244, 236, alpha));
             }
         }
     }
