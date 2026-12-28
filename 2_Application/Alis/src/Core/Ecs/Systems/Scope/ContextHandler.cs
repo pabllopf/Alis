@@ -83,6 +83,14 @@ namespace Alis.Core.Ecs.Systems.Scope
         /// </summary>
         internal float smoothDeltaTimeSum;
 
+#if ANDROID || IOS
+        /// <summary>Handler stepped by the native mobile GL view callback.</summary>
+        private static ContextHandler _mobileHandler;
+
+        /// <summary>True once the mobile loop has run its shutdown callbacks.</summary>
+        private bool _mobileStopped;
+#endif
+
         /// <summary>
         ///     The total time
         /// </summary>
@@ -140,6 +148,15 @@ namespace Alis.Core.Ecs.Systems.Scope
             }
 #endif
 
+#if ANDROID || IOS
+            if (OperatingSystem.IsAndroid() || OperatingSystem.IsIOS())
+            {
+                _mobileHandler = this;
+                _mobileStopped = false;
+                return;
+            }
+#endif
+
             while (_context.IsRunning)
             {
                 RunFrame(internalRuntime, timeManager);
@@ -148,6 +165,43 @@ namespace Alis.Core.Ecs.Systems.Scope
             internalRuntime.OnStop();
             internalRuntime.OnExit();
         }
+
+#if ANDROID || IOS
+        /// <summary>
+        ///     Advances the active mobile game by one frame from the GL view callback.
+        /// </summary>
+        public static void StepMobileFrame()
+        {
+            ContextHandler handler = _mobileHandler;
+            if (handler == null)
+            {
+                return;
+            }
+
+            if (!handler._mobileStopped)
+            {
+                if (handler._context.IsRunning)
+                {
+                    handler.RunFrame(handler._context.InternalRuntime, handler._context.TimeManager);
+                }
+
+                if (!handler._context.IsRunning)
+                {
+                    handler._mobileStopped = true;
+                    handler._context.InternalRuntime.OnStop();
+                    handler._context.InternalRuntime.OnExit();
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Registers the active mobile context handler regardless of the target framework constants.
+        /// </summary>
+        public static void EnsureMobileHandler(ContextHandler handler)
+        {
+            _mobileHandler = handler;
+        }
+#endif
 
 #if browserwasm
         /// <summary>
@@ -310,7 +364,7 @@ namespace Alis.Core.Ecs.Systems.Scope
                 timeManager.SmoothDeltaTime = smoothDeltaTimeSum / smoothDeltaTimeCount;
                 lastDeltaTime = timeManager.DeltaTime;
 
-#if !browserwasm
+#if !browserwasm && !ANDROID && !IOS
                 double desiredFrameDuration = ResolveTargetFrameDuration(_context.Setting.Graphic.TargetFrames);
                 WaitForFrameDeadline(frameStartTimestamp, desiredFrameDuration);
 #endif
@@ -338,7 +392,7 @@ namespace Alis.Core.Ecs.Systems.Scope
             return 1.0 / targetFrames;
         }
 
-#if !browserwasm
+#if !browserwasm && !ANDROID && !IOS
         /// <summary>
         ///     Holds the current frame until its target deadline using a short OS sleep followed by
         ///     a fine spin. This avoids the coarse millisecond truncation of a single Thread.Sleep,

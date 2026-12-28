@@ -50,6 +50,30 @@ namespace Alis.Core.Graphic.Platforms
                 return;
             }
 #endif
+#if ANDROID
+            try
+            {
+                global::Android.Content.Intent intent = new global::Android.Content.Intent(global::Android.Content.Intent.ActionView);
+                intent.SetData(global::Android.Net.Uri.Parse(url));
+                global::Android.App.Application.Context.StartActivity(intent);
+                return;
+            }
+            catch
+            {
+                return;
+            }
+#endif
+#if IOS
+            try
+            {
+                UIKit.UIApplication.SharedApplication.OpenUrl(new Foundation.NSUrl(url));
+                return;
+            }
+            catch
+            {
+                return;
+            }
+#endif
             Process.Start(new ProcessStartInfo(url) {UseShellExecute = true});
         }
     }

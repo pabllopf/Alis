@@ -6,8 +6,9 @@ using System.Threading.Tasks;
 namespace Alis.App.Engine.Export
 {
     /// <summary>
-    ///     Command-line surface for exporting the engine without opening the editor UI:
-    ///     <c>--list-export-targets</c> and <c>--export &lt;id[,id...]|all&gt;</c>.
+    ///     Command-line surface for exporting the engine or a game project without opening the
+    ///     editor UI: <c>--list-export-targets</c> and
+    ///     <c>--export &lt;id[,id...]|all&gt;</c> (desktop, web, Android and iOS targets).
     /// </summary>
     public static class EngineExportCli
     {

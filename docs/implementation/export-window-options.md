@@ -13,6 +13,11 @@ compilation options before queuing any target.
   selected folder does not exist yet.
 - Each target still writes to `<outputRoot>/<targetId>/publish`, with the log at
   `<outputRoot>/<targetId>/export.log` and an optional zip archive in the root.
+- Mobile targets are included in the catalog: `android-arm64`, `android-x64`,
+  `ios-arm64`, `ios-simulator-arm64` and `ios-simulator-x64`. Android emits APKs;
+  iOS device builds publish an app bundle, while simulator targets run a build
+  and copy the `.app` bundle into the publish folder. See
+  [mobile-platforms.md](mobile-platforms.md).
 
 ## Build options
 

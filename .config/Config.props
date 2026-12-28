@@ -56,12 +56,23 @@
         <_AlisTargetOs Condition="'$(_AlisTargetOs)' == '' AND '$(_AlisPlatform)' != 'AnyCPU'">$(_AlisHostOs)</_AlisTargetOs>
         <_AlisTargetOs Condition="'$(_AlisTargetOs)' == ''">$(_AlisHostOs)</_AlisTargetOs>
 
+        <!-- An explicit mobile RuntimeIdentifier (-r android-arm64 / -r iossimulator-arm64) selects the mobile OS. -->
+        <_AlisTargetOs Condition="'$(RuntimeIdentifier)' != '' AND $(RuntimeIdentifier.StartsWith('android'))">Android</_AlisTargetOs>
+        <_AlisTargetOs Condition="'$(RuntimeIdentifier)' != '' AND $(RuntimeIdentifier.StartsWith('ios'))">Ios</_AlisTargetOs>
+        <!-- Explicit OS override (global property) keeps mobile selection stable across project-reference evaluation. -->
+        <_AlisTargetOs Condition="'$(AlisTargetOs)' != ''">$(AlisTargetOs)</_AlisTargetOs>
+        <_AlisIsAndroid>false</_AlisIsAndroid>
+        <_AlisIsAndroid Condition="'$(_AlisTargetOs)' == 'Android'">true</_AlisIsAndroid>
+        <_AlisIsIos>false</_AlisIsIos>
+        <_AlisIsIos Condition="'$(_AlisTargetOs)' == 'Ios'">true</_AlisIsIos>
+
         <_AlisIsWeb>false</_AlisIsWeb>
         <_AlisIsWeb Condition="'$(_AlisTargetOs)' == 'Browser'">true</_AlisIsWeb>
 
         <_AlisSelectsRid>false</_AlisSelectsRid>
         <_AlisSelectsRid Condition="'$(Configuration)' == 'Android' OR '$(Configuration)' == 'Browser' OR '$(Configuration)' == 'Ios' OR '$(Configuration)' == 'Linux' OR '$(Configuration)' == 'Osx' OR '$(Configuration)' == 'Win'">true</_AlisSelectsRid>
         <_AlisSelectsRid Condition="'$(_AlisPlatform)' != 'AnyCPU'">true</_AlisSelectsRid>
+        <_AlisSelectsRid Condition="'$(AlisTargetOs)' != ''">true</_AlisSelectsRid>
 
         <_AlisTargetRid></_AlisTargetRid>
         <_AlisTargetRid Condition="'$(_AlisTargetOs)' == 'Browser'">browser-wasm</_AlisTargetRid>
@@ -115,6 +126,8 @@
     </PropertyGroup>
 
     <PropertyGroup>
+        <DefineConstants Condition="'$(_AlisIsAndroid)' == 'true'">$(DefineConstants);ANDROID;</DefineConstants>
+        <DefineConstants Condition="'$(_AlisIsIos)' == 'true'">$(DefineConstants);IOS;</DefineConstants>
         <DefineConstants Condition="'$(RuntimeIdentifier)' != ''">$(DefineConstants);$([System.String]::Copy('$(RuntimeIdentifier)').Replace('-',''));</DefineConstants>
 
         <DefineConstants Condition="

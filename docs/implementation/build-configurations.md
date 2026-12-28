@@ -44,7 +44,12 @@ When a platform is selected, runnable projects target one framework so
 `dotnet run` and IDE launch do not require `-f`. An explicit `-f` /
 `TargetFramework` still wins. Shared libraries remain multi-targeted
 (`net8.0;net10.0` for platform-selected Release builds) so both modern
-consumers can reference them.
+consumers can reference them. When the target OS is `Android` or `Ios`, shared
+libraries target `net10.0-android` or `net10.0-ios` respectively, and
+executables become native mobile app heads through the shared entry files in
+`.config/mobile/`. The `AlisTargetOs=Android|Ios` global property can be passed
+explicitly by tooling (the engine exporter uses it) to keep mobile OS selection
+stable across project-reference evaluation.
 
 ## Quick web run
 
@@ -71,3 +76,11 @@ Unit-test projects run on the host SDK rather than inside WebAssembly. In
 `alis.slnx` and `alis.sln` they map to `Any CPU` and are excluded from solution
 builds for non-`Any CPU` platforms; they can still be built and run individually
 with the normal `dotnet test` workflow.
+
+## Mobile targets
+
+Android and iOS builds are selected with the `Android` and `Ios` configurations
+plus `arm64`, `x64`, `simulator_arm64` or `simulator_x64` platforms, or with an
+`android-*` / `ios-*` runtime identifier. See
+[mobile-platforms.md](mobile-platforms.md) for host architecture, touch controls,
+APK/app bundle output, signing notes and export targets.

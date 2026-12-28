@@ -1,0 +1,90 @@
+using System;
+using System.IO;
+using Xunit;
+
+namespace Alis.App.Engine.Test
+{
+    /// <summary>Contract tests for the shared Android/iOS build profile, hosts, audio and documentation.</summary>
+    public class MobilePlatformTests
+    {
+        private static string FindRoot()
+        {
+            string directory = AppContext.BaseDirectory;
+            while (!string.IsNullOrEmpty(directory) && !File.Exists(Path.Combine(directory, "alis.slnx")))
+            {
+                directory = Directory.GetParent(directory)?.FullName;
+            }
+
+            return directory;
+        }
+
+        /// <summary>
+        /// Tests that solution configuration and RID selection resolve Android and iOS mobile profiles
+        /// </summary>
+        [Fact]
+        public void BuildConfig_DefinesAndroidAndIosProfiles()
+        {
+            string root = FindRoot();
+            Assert.False(string.IsNullOrEmpty(root));
+            string props = File.ReadAllText(Path.Combine(root, ".config", "Config.props"));
+            Assert.Contains("_AlisIsAndroid", props);
+            Assert.Contains("_AlisIsIos", props);
+            Assert.Contains("android-arm64", props);
+            Assert.Contains("iossimulator-arm64", props);
+            Assert.Contains("ANDROID", props);
+            Assert.Contains("IOS", props);
+            Assert.Contains("AlisTargetOs", props);
+
+            string targets = File.ReadAllText(Path.Combine(root, ".config", "Config.targets"));
+            Assert.Contains("net10.0-android", targets);
+            Assert.Contains("net10.0-ios", targets);
+            Assert.Contains("<UseInterpreter>true</UseInterpreter>", targets);
+            Assert.Contains(".config/mobile/android/AlisMainActivity.cs", targets);
+            Assert.Contains(".config/mobile/ios/AlisMobileMain.cs", targets);
+            Assert.Contains(".config/mobile/ios/Info.plist", targets);
+
+            string library = File.ReadAllText(Path.Combine(root, ".config", "Library.props"));
+            Assert.Contains("net10.0-ios", library);
+            Assert.Contains("net10.0-android", library);
+
+            Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "android", "AlisMainActivity.cs")));
+            Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "android", "Resources", "values", "strings.xml")));
+            Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "ios", "AlisMobileMain.cs")));
+            Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "ios", "Info.plist")));
+        }
+
+        /// <summary>
+        /// Tests that native platform, app host and audio implementations exist for both mobile OSes
+        /// </summary>
+        [Fact]
+        public void MobileImplementations_CoverPlatformHostAndAudio()
+        {
+            string root = FindRoot();
+            foreach (string relative in new[]
+                     {
+                         Path.Combine("4_Operation", "Graphic", "src", "Platforms", "Mobile", "MobileNativePlatformBase.cs"),
+                         Path.Combine("4_Operation", "Graphic", "src", "Platforms", "Android", "AndroidNativePlatform.cs"),
+                         Path.Combine("4_Operation", "Graphic", "src", "Platforms", "Ios", "IosNativePlatform.cs"),
+                         Path.Combine("2_Application", "Alis", "src", "Core", "Ecs", "Platforms", "Android", "AlisAndroidActivity.cs"),
+                         Path.Combine("2_Application", "Alis", "src", "Core", "Ecs", "Platforms", "Ios", "AlisIosAppDelegate.cs"),
+                         Path.Combine("4_Operation", "Audio", "src", "Players", "Mobile", "AndroidPlayer.cs"),
+                         Path.Combine("4_Operation", "Audio", "src", "Players", "Mobile", "IosPlayer.cs"),
+                         Path.Combine("docs", "implementation", "mobile-platforms.md")
+                     })
+            {
+                Assert.True(File.Exists(Path.Combine(root, relative)), "Missing mobile file: " + relative);
+            }
+
+            string player = File.ReadAllText(Path.Combine(root, "4_Operation", "Audio", "src", "Player.cs"));
+            Assert.Contains("#elif ANDROID", player);
+            Assert.Contains("new AndroidPlayer()", player);
+            Assert.Contains("#elif IOS", player);
+            Assert.Contains("new IosPlayer()", player);
+
+            string androidPlayer = File.ReadAllText(Path.Combine(root, "4_Operation", "Audio", "src", "Players", "Mobile", "AndroidPlayer.cs"));
+            Assert.Contains("MediaPlayer", androidPlayer);
+            string iosPlayer = File.ReadAllText(Path.Combine(root, "4_Operation", "Audio", "src", "Players", "Mobile", "IosPlayer.cs"));
+            Assert.Contains("AVAudioPlayer", iosPlayer);
+        }
+    }
+}

@@ -30,6 +30,59 @@
         <TargetFrameworks Condition="'$(TargetFramework)' != ''"></TargetFrameworks>
     </PropertyGroup>
 
+    <!-- Mobile application profile: samples/games become Android or iOS app heads. -->
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsAndroid)' == 'true'">
+        <TargetFramework>net10.0-android</TargetFramework>
+        <TargetFrameworks></TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <SupportedOSPlatformVersion Condition="'$(SupportedOSPlatformVersion)' == ''">21.0</SupportedOSPlatformVersion>
+        <ApplicationId Condition="'$(ApplicationId)' == ''">com.alis.$(AssemblyName.ToLowerInvariant())</ApplicationId>
+        <ApplicationTitle Condition="'$(AssemblyTitle)' != ''">$(AssemblyTitle)</ApplicationTitle>
+        <ApplicationTitle Condition="'$(ApplicationTitle)' == ''">$(AssemblyName)</ApplicationTitle>
+        <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
+        <ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">1.0</ApplicationDisplayVersion>
+        <AndroidPackageFormat Condition="'$(AndroidPackageFormat)' == ''">apk</AndroidPackageFormat>
+        <PublishAot>false</PublishAot>
+        <RunAOTCompilation>false</RunAOTCompilation>
+        <PublishTrimmed>false</PublishTrimmed>
+        <TrimMode>partial</TrimMode>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <OutDir></OutDir>
+        <AlisMobilePlatform>Android</AlisMobilePlatform>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsIos)' == 'true'">
+        <TargetFramework>net10.0-ios</TargetFramework>
+        <TargetFrameworks></TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <SupportedOSPlatformVersion Condition="'$(SupportedOSPlatformVersion)' == ''">13.0</SupportedOSPlatformVersion>
+        <ApplicationId Condition="'$(ApplicationId)' == ''">com.alis.$(AssemblyName.ToLowerInvariant())</ApplicationId>
+        <ApplicationTitle Condition="'$(AssemblyTitle)' != ''">$(AssemblyTitle)</ApplicationTitle>
+        <ApplicationTitle Condition="'$(ApplicationTitle)' == ''">$(AssemblyName)</ApplicationTitle>
+        <ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
+        <ApplicationDisplayVersion Condition="'$(ApplicationDisplayVersion)' == ''">1.0</ApplicationDisplayVersion>
+        <PublishAot>false</PublishAot>
+        <PublishTrimmed>true</PublishTrimmed>
+        <MtouchLink>None</MtouchLink>
+        <UseInterpreter>true</UseInterpreter>
+        <TrimMode>copy</TrimMode>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <ValidateXcodeVersion Condition="'$(ValidateXcodeVersion)' == ''">false</ValidateXcodeVersion>
+        <OutDir></OutDir>
+        <StartupObject>Alis.Mobile.Host.AlisMobileProgram</StartupObject>
+        <AlisMobilePlatform>Ios</AlisMobilePlatform>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Android'">
+        <Compile Include="$(SolutionDir).config/mobile/android/AlisMainActivity.cs" Link="AlisMobile/AlisMainActivity.cs" />
+        <AndroidResource Include="$(SolutionDir).config/mobile/android/Resources/values/strings.xml" Link="Resources/values/strings.xml" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Ios'">
+        <Compile Include="$(SolutionDir).config/mobile/ios/AlisMobileMain.cs" Link="AlisMobile/AlisMobileMain.cs" />
+        <None Include="$(SolutionDir).config/mobile/ios/Info.plist" Link="Info.plist" LogicalName="Info.plist" Condition="!Exists('$(ProjectDir)Info.plist')" />
+    </ItemGroup>
+
     <!-- Final browser profile pass: overrides Debug/Release AOT settings from the project body. -->
     <PropertyGroup Condition="'$(AlisTestMode)' != 'true' AND '$(RuntimeIdentifier)' == 'browser-wasm'">
         <PublishAot>false</PublishAot>

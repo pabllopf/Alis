@@ -30,7 +30,15 @@ namespace Alis.App.Engine.Export
         /// <summary>
         /// The web engine export platform
         /// </summary>
-        Web
+        Web,
+        /// <summary>
+        /// The Android engine export platform
+        /// </summary>
+        Android,
+        /// <summary>
+        /// The iOS engine export platform
+        /// </summary>
+        Ios
     }
 
     /// <summary>Describes one publishable platform/architecture profile.</summary>
@@ -142,8 +150,8 @@ namespace Alis.App.Engine.Export
     }
 
     /// <summary>
-    ///     Exports the Alis engine (or a custom game project) to Windows, macOS, Linux and Web
-    ///     targets by invoking the installed .NET SDK. Commands use argument lists, write logs,
+    ///     Exports the Alis engine (or a custom game project) to Windows, macOS, Linux, Web,
+    ///     Android and iOS targets by invoking the installed .NET SDK. Commands use argument lists, write logs,
     ///     can be cancelled and return structured results without throwing.
     /// </summary>
     public static class EngineExportService
@@ -210,6 +218,36 @@ namespace Alis.App.Engine.Export
                 Id = "web", DisplayName = "Web (WebAssembly)", Platform = EngineExportPlatform.Web,
                 Architecture = "WebAssembly", Rid = "browser-wasm",
                 Description = "Browser/WebGL2 bundle ready to serve over HTTP."
+            },
+            new EngineExportTarget
+            {
+                Id = "android-arm64", DisplayName = "Android ARM64", Platform = EngineExportPlatform.Android,
+                Architecture = "ARM64", Rid = "android-arm64",
+                Description = "Android OpenGL ES 3 APK for ARM64 devices."
+            },
+            new EngineExportTarget
+            {
+                Id = "android-x64", DisplayName = "Android x64", Platform = EngineExportPlatform.Android,
+                Architecture = "x64", Rid = "android-x64",
+                Description = "Android OpenGL ES 3 APK for x64 emulators."
+            },
+            new EngineExportTarget
+            {
+                Id = "ios-arm64", DisplayName = "iOS ARM64", Platform = EngineExportPlatform.Ios,
+                Architecture = "ARM64", Rid = "ios-arm64",
+                Description = "iOS device app bundle (requires an Apple code-signing identity)."
+            },
+            new EngineExportTarget
+            {
+                Id = "ios-simulator-arm64", DisplayName = "iOS Simulator ARM64", Platform = EngineExportPlatform.Ios,
+                Architecture = "ARM64", Rid = "iossimulator-arm64",
+                Description = "iOS Simulator app bundle for Apple Silicon Macs."
+            },
+            new EngineExportTarget
+            {
+                Id = "ios-simulator-x64", DisplayName = "iOS Simulator x64", Platform = EngineExportPlatform.Ios,
+                Architecture = "x64", Rid = "iossimulator-x64",
+                Description = "iOS Simulator app bundle for Intel Macs."
             }
         };
 
@@ -391,23 +429,44 @@ namespace Alis.App.Engine.Export
             bool selfContained = true, bool singleFile = false, bool publishTrimmed = false, string verbosity = "quiet")
         {
             string effectiveConfiguration = NormalizeConfiguration(configuration);
+            bool isMobile = target.Platform == EngineExportPlatform.Android || target.Platform == EngineExportPlatform.Ios;
+            bool isIosSimulator = target.Platform == EngineExportPlatform.Ios &&
+                                  target.Rid != null &&
+                                  target.Rid.StartsWith("iossimulator", StringComparison.OrdinalIgnoreCase);
+            string framework = "net8.0";
+            if (target.Platform == EngineExportPlatform.Android)
+            {
+                framework = "net10.0-android";
+            }
+            else if (target.Platform == EngineExportPlatform.Ios)
+            {
+                framework = "net10.0-ios";
+            }
+
             List<string> args = new List<string>
             {
-                "publish",
+                isIosSimulator ? "build" : "publish",
                 projectFile,
                 "-c",
                 effectiveConfiguration,
                 "-f",
-                "net8.0",
+                framework,
                 "-r",
                 target.Rid,
                 "--self-contained",
-                selfContained ? "true" : "false",
-                "-o",
-                publishDirectory,
-                "--nologo",
-                "-v:" + NormalizeVerbosity(verbosity)
+                selfContained ? "true" : "false"
             };
+            // The iOS SDK combines an absolute -o path with its own publish folder on Unix,
+            // producing nested output directories. Let iOS build in its project bin folder
+            // and copy the resulting .app bundle into the export directory afterwards.
+            if (target.Platform != EngineExportPlatform.Ios)
+            {
+                args.Add("-o");
+                args.Add(publishDirectory);
+            }
+
+            args.Add("--nologo");
+            args.Add("-v:" + NormalizeVerbosity(verbosity));
             if (enabledExtensions != null)
             {
                 args.InsertRange(args.Count - 2, EngineExtensionCatalog.BuildMsBuildArguments(enabledExtensions));
@@ -421,7 +480,7 @@ namespace Alis.App.Engine.Export
                 args.Insert(args.Count - 2, "-p:PublishAot=false");
             }
 
-            if (singleFile)
+            if (singleFile && !isMobile)
             {
                 args.Insert(args.Count - 2, "-p:PublishSingleFile=true");
             }
@@ -431,9 +490,15 @@ namespace Alis.App.Engine.Export
                 args.Insert(args.Count - 2, "-p:PublishTrimmed=true");
             }
 
-            if (string.Equals(effectiveConfiguration, "Debug", StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(effectiveConfiguration, "Debug", StringComparison.OrdinalIgnoreCase) && !isIosSimulator)
             {
                 args.Insert(args.Count - 2, "-p:AllowDebugPublish=true");
+            }
+
+            if (isMobile)
+            {
+                string targetOs = target.Platform == EngineExportPlatform.Android ? "Android" : "Ios";
+                args.Insert(args.Count - 2, "-p:AlisTargetOs=" + targetOs);
             }
 
             return args;
@@ -522,6 +587,9 @@ namespace Alis.App.Engine.Export
             string targetRoot = Path.Combine(outputRoot, target.Id);
             string publishDirectory = Path.Combine(targetRoot, "publish");
             bool isWeb = string.Equals(target.Rid, "browser-wasm", StringComparison.OrdinalIgnoreCase);
+            bool isIosSimulator = target.Platform == EngineExportPlatform.Ios &&
+                                  target.Rid.StartsWith("iossimulator", StringComparison.OrdinalIgnoreCase);
+            bool isIos = target.Platform == EngineExportPlatform.Ios;
             string dotnetOutputDirectory = isWeb ? Path.Combine(targetRoot, "dotnet-output") : publishDirectory;
             string logPath = Path.Combine(targetRoot, "export.log");
             string archivePath = Path.Combine(outputRoot, "Alis-" + target.Id + "-" + EngineCli.Version + ".zip");
@@ -540,6 +608,11 @@ namespace Alis.App.Engine.Export
             List<string> arguments = BuildPublishArguments(projectFile, target, dotnetOutputDirectory, useNativeAot,
                 configuration, enabledExtensions, request.SelfContained, request.SingleFile, request.PublishTrimmed,
                 verbosity);
+            if (target.Platform == EngineExportPlatform.Android)
+            {
+                AppendAndroidToolchainArguments(arguments);
+            }
+
             string executable = ResolveDotnetExecutable();
             string commandLine = FormatCommand(executable, arguments);
             result.CommandLine = commandLine;
@@ -696,6 +769,29 @@ namespace Alis.App.Engine.Export
 
                     AppendLine("[export] Web AppBundle ready at " + publishDirectory);
                 }
+                else if (isIos)
+                {
+                    string projectDirectory = Path.GetDirectoryName(projectFile) ?? string.Empty;
+                    string appBundle = FindNewestAppBundle(Path.Combine(projectDirectory, "bin"), target.Rid);
+                    if (string.IsNullOrEmpty(appBundle))
+                    {
+                        result.Message = (isIosSimulator ? "dotnet build" : "dotnet publish") +
+                                         " succeeded but the iOS .app bundle was not found.";
+                        result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
+                        return result;
+                    }
+
+                    if (Directory.Exists(publishDirectory))
+                    {
+                        Directory.Delete(publishDirectory, true);
+                    }
+
+                    Directory.CreateDirectory(publishDirectory);
+                    string appTarget = Path.Combine(publishDirectory, Path.GetFileName(appBundle));
+                    CopyDirectory(appBundle, appTarget);
+                    result.Artifacts.Add(appTarget);
+                    AppendLine("[export] iOS app bundle ready at " + appTarget);
+                }
 
                 if (!Directory.Exists(publishDirectory))
                 {
@@ -705,6 +801,10 @@ namespace Alis.App.Engine.Export
                 }
 
                 result.Artifacts.Add(publishDirectory);
+                if (target.Platform == EngineExportPlatform.Android)
+                {
+                    AddMobilePackageArtifacts(result, publishDirectory, "*.apk");
+                }
                 if (request.CreateArchive)
                 {
                     try
@@ -779,6 +879,100 @@ namespace Alis.App.Engine.Export
             }
 
             return EngineExtensionCatalog.GetEnabledIdList(null);
+        }
+
+        /// <summary>Adds SDK/Java directories discovered from the environment or standard host locations.</summary>
+        private static void AppendAndroidToolchainArguments(List<string> arguments)
+        {
+            string androidSdk = ResolveFirstDirectory(
+                Environment.GetEnvironmentVariable("ANDROID_HOME"),
+                Environment.GetEnvironmentVariable("ANDROID_SDK_ROOT"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Android", "sdk"));
+            if (!string.IsNullOrEmpty(androidSdk))
+            {
+                arguments.Insert(arguments.Count - 2, "-p:AndroidSdkDirectory=" + androidSdk);
+            }
+
+            string javaSdk = ResolveFirstDirectory(
+                Environment.GetEnvironmentVariable("JAVA_HOME"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Android", "jdk"));
+            if (!string.IsNullOrEmpty(javaSdk))
+            {
+                arguments.Insert(arguments.Count - 2, "-p:JavaSdkDirectory=" + javaSdk);
+            }
+        }
+
+        /// <summary>Returns the first existing directory from the supplied candidates.</summary>
+        private static string ResolveFirstDirectory(params string[] candidates)
+        {
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                string candidate = candidates[i];
+                if (!string.IsNullOrWhiteSpace(candidate) && Directory.Exists(candidate))
+                {
+                    return Path.GetFullPath(candidate);
+                }
+            }
+
+            return string.Empty;
+        }
+
+        /// <summary>Finds the newest .app bundle below a directory, optionally matching a RID segment.</summary>
+        private static string FindNewestAppBundle(string directory, string runtimeIdentifier = null)
+        {
+            if (string.IsNullOrEmpty(directory) || !Directory.Exists(directory))
+            {
+                return string.Empty;
+            }
+
+            try
+            {
+                string[] candidates = Directory.GetDirectories(directory, "*.app", SearchOption.AllDirectories);
+                string best = string.Empty;
+                DateTime bestTime = DateTime.MinValue;
+                for (int i = 0; i < candidates.Length; i++)
+                {
+                    if (!string.IsNullOrEmpty(runtimeIdentifier) &&
+                        candidates[i].IndexOf(runtimeIdentifier, StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        continue;
+                    }
+
+                    DateTime timestamp = Directory.GetLastWriteTimeUtc(candidates[i]);
+                    if (timestamp > bestTime)
+                    {
+                        bestTime = timestamp;
+                        best = candidates[i];
+                    }
+                }
+
+                return best;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+
+        /// <summary>Records generated mobile packages or app bundles in the result artifacts.</summary>
+        private static void AddMobilePackageArtifacts(EngineExportResult result, string directory, string pattern)
+        {
+            try
+            {
+                string[] entries = Directory.GetFileSystemEntries(directory, pattern, SearchOption.AllDirectories);
+                Array.Sort(entries, StringComparer.Ordinal);
+                for (int i = 0; i < entries.Length; i++)
+                {
+                    if (!result.Artifacts.Contains(entries[i]))
+                    {
+                        result.Artifacts.Add(entries[i]);
+                    }
+                }
+            }
+            catch
+            {
+                // Artifact discovery is best-effort.
+            }
         }
 
         /// <summary>

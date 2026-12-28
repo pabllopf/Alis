@@ -21,7 +21,7 @@ namespace Alis.App.Engine.Windows
 {
     /// <summary>
     ///     Engine export/build window: chooses the output directory and compilation options,
-    ///     lists desktop and web targets, runs asynchronous <c>dotnet publish</c> jobs,
+    ///     lists desktop, web and mobile targets, runs asynchronous <c>dotnet publish</c> jobs,
     ///     packages archives and streams the build log.
     /// </summary>
     public class ExportWindow : IWindow, IDisposable

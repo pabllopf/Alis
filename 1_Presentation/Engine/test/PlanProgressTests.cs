@@ -318,7 +318,7 @@ namespace Alis.App.Engine.Test
             }
 
             string service = File.ReadAllText(Path.Combine(root, files[0]));
-            foreach (string rid in new[] { "win-x64", "win-x86", "win-arm64", "osx-arm64", "osx-x64", "linux-x64", "linux-arm64", "linux-arm", "browser-wasm" })
+            foreach (string rid in new[] { "win-x64", "win-x86", "win-arm64", "osx-arm64", "osx-x64", "linux-x64", "linux-arm64", "linux-arm", "browser-wasm", "android-arm64", "ios-arm64", "iossimulator-arm64" })
             {
                 Assert.Contains(rid, service);
             }

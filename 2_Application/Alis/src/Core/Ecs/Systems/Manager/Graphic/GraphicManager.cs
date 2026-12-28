@@ -50,6 +50,13 @@ using Alis.Core.Graphic.OpenGL.Enums;
 using Alis.Core.Graphic.Platforms;
 using Alis.Core.Graphic.Platforms.Osx;
 using Alis.Core.Graphic.Platforms.Web;
+using Alis.Core.Graphic.Platforms.Mobile;
+#if ANDROID
+using Alis.Core.Graphic.Platforms.Android;
+#endif
+#if IOS
+using Alis.Core.Graphic.Platforms.Ios;
+#endif
 using Alis.Core.Graphic.Ui;
 using Color = Alis.Core.Aspect.Math.Definition.Color;
 
@@ -378,6 +385,10 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             return new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
 #elif browserwasm || webassembly || browser
             return new WebAssemblyPlatform();
+#elif ANDROID
+            return new Alis.Core.Graphic.Platforms.Android.AndroidNativePlatform();
+#elif IOS
+            return new Alis.Core.Graphic.Platforms.Ios.IosNativePlatform();
 #else
             return null;
 #endif
@@ -560,13 +571,32 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         private void RenderUiOverlay()
         {
+            int width = _viewportMetricsValid ? _windowWidth : FallbackWindowWidth();
+            int height = _viewportMetricsValid ? _windowHeight : FallbackWindowHeight();
+
+            if (platform is ITouchControlsPlatform touchPlatform)
+            {
+                IReadOnlyList<MobileTouchButton> touchButtons = touchPlatform.GetTouchButtons();
+                Color fill = new Color(20, 30, 44, 110);
+                Color activeFill = new Color(230, 190, 110, 150);
+                Color border = new Color(235, 220, 180, 180);
+                Color label = new Color(255, 248, 230, 230);
+                for (int i = 0; i < touchButtons.Count; i++)
+                {
+                    MobileTouchButton button = touchButtons[i];
+                    Context.Ui.Rect(button.X, button.Y, button.Width, button.Height, button.Active ? activeFill : fill);
+                    Context.Ui.Outline(button.X, button.Y, button.Width, button.Height, 2f, border);
+                    float scale = Math.Max(1f, Math.Min(button.Width, button.Height) / 24f);
+                    Context.Ui.Text(button.Label, button.X + button.Width * 0.5f,
+                        button.Y + button.Height * 0.5f - scale * 7f, label, scale, UiTextAlign.Center, false);
+                }
+            }
+
             if (Context.Ui.Count == 0)
             {
                 return;
             }
 
-            int width = _viewportMetricsValid ? _windowWidth : FallbackWindowWidth();
-            int height = _viewportMetricsValid ? _windowHeight : FallbackWindowHeight();
             UiRenderer.Render(Context.Ui, width, height);
         }
 

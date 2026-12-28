@@ -117,6 +117,10 @@ namespace Alis.Extension.Graphic.OpenGL
             return new Alis.Core.Graphic.Platforms.Win.WinNativePlatform();
 #elif linuxx64 || linuxx86 || linuxarm64 || linuxarm || linux
             return new Alis.Core.Graphic.Platforms.Linux.LinuxNativePlatform();
+#elif ANDROID
+            return new Alis.Core.Graphic.Platforms.Android.AndroidNativePlatform();
+#elif IOS
+            return new Alis.Core.Graphic.Platforms.Ios.IosNativePlatform();
 #else
             return null;
 #endif

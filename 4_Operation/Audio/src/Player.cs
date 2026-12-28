@@ -143,6 +143,10 @@ namespace Alis.Core.Audio
             return new LinuxPlayer();
 #elif browserwasm || webassembly || browser
             return new BrowserPlayer();
+#elif ANDROID
+            return new AndroidPlayer();
+#elif IOS
+            return new IosPlayer();
 #else
             return null;
 #endif

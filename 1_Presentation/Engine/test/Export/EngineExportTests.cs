@@ -80,6 +80,57 @@ namespace Alis.App.Engine.Test.Export
         }
 
         /// <summary>
+        /// Tests that mobile targets select the Android and iOS profiles and commands
+        /// </summary>
+        [Fact]
+        public void Targets_CoverAndroidAndIosWithExpectedArguments()
+        {
+            string[] requiredIds =
+            {
+                "android-arm64", "android-x64", "ios-arm64", "ios-simulator-arm64", "ios-simulator-x64"
+            };
+            for (int i = 0; i < requiredIds.Length; i++)
+            {
+                EngineExportTarget target = EngineExportService.FindTarget(requiredIds[i]);
+                Assert.NotNull(target);
+                Assert.Equal(requiredIds[i], target.Id);
+                Assert.False(target.DefaultNativeAot);
+                Assert.Equal(target.Rid.StartsWith("android", StringComparison.OrdinalIgnoreCase)
+                    ? EngineExportPlatform.Android
+                    : EngineExportPlatform.Ios, target.Platform);
+            }
+
+            Assert.Equal(EngineExportPlatform.Android, EngineExportService.FindTarget("android-arm64").Platform);
+            Assert.Equal(EngineExportPlatform.Ios, EngineExportService.FindTarget("ios-arm64").Platform);
+
+            string project = Path.Combine(Path.GetTempPath(), "Alis.Sample.Egg.csproj");
+            List<string> androidArgs = EngineExportService.BuildPublishArguments(project,
+                EngineExportService.FindTarget("android-arm64"), "/tmp/out/android/publish", false, "Release");
+            Assert.Equal("publish", androidArgs[0]);
+            Assert.Equal("net10.0-android", androidArgs[androidArgs.IndexOf("-f") + 1]);
+            Assert.Equal("android-arm64", androidArgs[androidArgs.IndexOf("-r") + 1]);
+            Assert.Contains("-p:AlisTargetOs=Android", androidArgs);
+            Assert.Contains("-p:PublishAot=false", androidArgs);
+
+            EngineExportTarget iosDevice = EngineExportService.FindTarget("ios-arm64");
+            List<string> iosArgs = EngineExportService.BuildPublishArguments(project, iosDevice,
+                "/tmp/out/ios/publish", false, "Release");
+            Assert.Equal("publish", iosArgs[0]);
+            Assert.Equal("net10.0-ios", iosArgs[iosArgs.IndexOf("-f") + 1]);
+            Assert.Equal("ios-arm64", iosArgs[iosArgs.IndexOf("-r") + 1]);
+            Assert.Contains("-p:AlisTargetOs=Ios", iosArgs);
+
+            EngineExportTarget iosSimulator = EngineExportService.FindTarget("ios-simulator-arm64");
+            List<string> simulatorArgs = EngineExportService.BuildPublishArguments(project, iosSimulator,
+                "/tmp/out/ios-sim/publish", false, "Debug");
+            Assert.Equal("build", simulatorArgs[0]);
+            Assert.Equal("net10.0-ios", simulatorArgs[simulatorArgs.IndexOf("-f") + 1]);
+            Assert.Equal("iossimulator-arm64", simulatorArgs[simulatorArgs.IndexOf("-r") + 1]);
+            Assert.Contains("-p:AlisTargetOs=Ios", simulatorArgs);
+            Assert.DoesNotContain("-p:AllowDebugPublish=true", simulatorArgs);
+        }
+
+        /// <summary>
         /// Tests that build publish arguments applies compilation options
         /// </summary>
         [Fact]
@@ -148,6 +199,8 @@ namespace Alis.App.Engine.Test.Export
             Assert.Contains("macos-arm64", list);
             Assert.Contains("linux-x64", list);
             Assert.Contains("browser-wasm", list);
+            Assert.Contains("android-arm64", list);
+            Assert.Contains("ios-arm64", list);
 
             output = new StringWriter();
             errorWriter = new StringWriter();

@@ -113,6 +113,10 @@ Debug/
 !.config/web/native/**
 !.config/web/runtimeconfig.template.json
 
+# Shared mobile host entry files and metadata.
+!.config/mobile/
+!.config/mobile/**
+
 # Browser host sources for the editor and hub (not generated output).
 !1_Presentation/Engine/src/web/
 !1_Presentation/Engine/src/web/**

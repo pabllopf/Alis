@@ -44,9 +44,9 @@
         <TargetFrameworks Condition="'$(Configuration)' == 'Browser'">net8.0;net10.0;netstandard2.0;</TargetFrameworks>
 
 
-        <TargetFrameworks Condition="'$(Configuration)' == 'Ios'">net8.0;net10.0;netstandard2.0;</TargetFrameworks>
+        <TargetFrameworks Condition="'$(_AlisTargetOs)' == 'Ios'">net10.0-ios;</TargetFrameworks>
 
-        <TargetFrameworks Condition="'$(Configuration)' == 'Android'">net8.0;net10.0;netstandard2.0;</TargetFrameworks>
+        <TargetFrameworks Condition="'$(_AlisTargetOs)' == 'Android'">net10.0-android;</TargetFrameworks>
     </PropertyGroup>
 
 
