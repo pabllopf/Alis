@@ -19,6 +19,8 @@ namespace Alis.Sample.CityBuilder
         private readonly ParticleEmitter _dust = new ParticleEmitter();
         private readonly ParticleEmitter _rain = new ParticleEmitter();
         private readonly ParticleEmitter _confetti = new ParticleEmitter();
+        private readonly ParticleEmitter _sparkle = new ParticleEmitter();
+        private readonly ParticleEmitter _debris = new ParticleEmitter();
 
         public CityEffects(int capacity = CityConfig.ParticleCapacity)
         {
@@ -134,6 +136,60 @@ namespace Alis.Sample.CityBuilder
             Particles.Emit(_rain);
         }
 
+        /// <summary>Emits construction sparks and a soft pulse for building, road, zone and upgrade feedback.</summary>
+        public void BuildSparkle(float x, float y, Color color)
+        {
+            _sparkle.Count = 12;
+            _sparkle.Position = new Vector2F(x, y);
+            _sparkle.SpawnRadius = 8f;
+            _sparkle.DirectionDegrees = -90f;
+            _sparkle.SpreadDegrees = 150f;
+            _sparkle.SpeedMin = 18f;
+            _sparkle.SpeedMax = 68f;
+            _sparkle.Acceleration = new Vector2F(0f, 70f);
+            _sparkle.Drag = 1.8f;
+            _sparkle.SizeStartMin = 1.6f;
+            _sparkle.SizeStartMax = 3.4f;
+            _sparkle.SizeEndMin = 0.6f;
+            _sparkle.SizeEndMax = 1.4f;
+            _sparkle.LifeMin = 0.3f;
+            _sparkle.LifeMax = 0.7f;
+            _sparkle.StartColor = new Color((int) color.R, (int) color.G, (int) color.B, 235);
+            _sparkle.EndColor = new Color(255, 244, 190, 0);
+            _sparkle.Shape = ParticleShape.Spark;
+            Particles.Emit(_sparkle);
+            ConstructionDust(x, y, 0.8f);
+        }
+
+        /// <summary>Emits demolition chunks and dust when a building or road is removed.</summary>
+        public void DemolitionDebris(float x, float y, float intensity = 1f)
+        {
+            _debris.Count = Math.Max(6, (int) (14 * intensity));
+            _debris.Position = new Vector2F(x, y);
+            _debris.SpawnRadius = 12f;
+            _debris.SpreadDegrees = 360f;
+            _debris.DirectionDegrees = 0f;
+            _debris.SpeedMin = 24f;
+            _debris.SpeedMax = 86f * Math.Max(0.7f, intensity);
+            _debris.Acceleration = new Vector2F(0f, 130f);
+            _debris.Drag = 1.1f;
+            _debris.SizeStartMin = 2f;
+            _debris.SizeStartMax = 5f;
+            _debris.SizeEndMin = 1f;
+            _debris.SizeEndMax = 2.4f;
+            _debris.LifeMin = 0.35f;
+            _debris.LifeMax = 0.8f;
+            _debris.RotationMin = 0f;
+            _debris.RotationMax = 360f;
+            _debris.AngularVelocityMin = -260f;
+            _debris.AngularVelocityMax = 260f;
+            _debris.StartColor = new Color(184, 164, 132, 235);
+            _debris.EndColor = new Color(94, 82, 68, 0);
+            _debris.Shape = ParticleShape.Debris;
+            Particles.Emit(_debris);
+            ConstructionDust(x, y, 1.6f * Math.Max(0.6f, intensity));
+        }
+
         /// <summary>Emits celebration confetti for festivals and goals.</summary>
         public void Celebration(Vector2F position)
         {
@@ -159,6 +215,30 @@ namespace Alis.Sample.CityBuilder
             _confetti.EndColor = new Color(238, 116, 120, 0);
             _confetti.Shape = ParticleShape.Debris;
             Particles.Emit(_confetti);
+            _confetti.Count = 10;
+            _confetti.SpeedMin = 44f;
+            _confetti.SpeedMax = 126f;
+            _confetti.StartColor = new Color(132, 220, 255, 255);
+            _confetti.EndColor = new Color(168, 140, 255, 0);
+            Particles.Emit(_confetti);
+            _sparkle.Count = 8;
+            _sparkle.Position = position;
+            _sparkle.SpawnRadius = 10f;
+            _sparkle.SpreadDegrees = 360f;
+            _sparkle.SpeedMin = 10f;
+            _sparkle.SpeedMax = 40f;
+            _sparkle.Acceleration = new Vector2F(0f, -12f);
+            _sparkle.Drag = 1.4f;
+            _sparkle.SizeStartMin = 1.2f;
+            _sparkle.SizeStartMax = 2.6f;
+            _sparkle.SizeEndMin = 0.4f;
+            _sparkle.SizeEndMax = 1f;
+            _sparkle.LifeMin = 0.5f;
+            _sparkle.LifeMax = 1.2f;
+            _sparkle.StartColor = new Color(255, 246, 190, 255);
+            _sparkle.EndColor = new Color(255, 236, 164, 0);
+            _sparkle.Shape = ParticleShape.Spark;
+            Particles.Emit(_sparkle);
         }
 
         /// <summary>Emits one ambient floating dust/firefly mote.</summary>

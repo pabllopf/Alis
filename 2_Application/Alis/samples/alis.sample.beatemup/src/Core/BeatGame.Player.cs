@@ -233,6 +233,8 @@ namespace Alis.Sample.BeatEmUp
             if (Player.State == FighterState.Falling && Player.Z <= 0f)
             {
                 Player.EnterReaction(FighterState.Recovering, 0.35f, AnimationId.GetUp);
+                EnqueueSound("sfx_getup", 0.55f);
+                Effects.EmitDust(Player.X, Player.Y, 1.1f);
             }
         }
 

@@ -121,6 +121,27 @@ namespace Alis.Sample.TowerDefense
             _sparkEmitter.EndColor = WithAlpha(color, 0);
             _sparkEmitter.Shape = ParticleShape.Spark;
             Particles.Emit(_sparkEmitter);
+            if (power >= 1.1f)
+            {
+                ParticleEmitter ring = new ParticleEmitter
+                {
+                    Count = 1,
+                    Position = new Vector2F(x, y),
+                    SpawnRadius = 0f,
+                    SpeedMin = 0f,
+                    SpeedMax = 0f,
+                    SizeStartMin = 7f,
+                    SizeStartMax = 7f,
+                    SizeEndMin = 26f + 14f * power,
+                    SizeEndMax = 26f + 14f * power,
+                    LifeMin = 0.22f,
+                    LifeMax = 0.22f,
+                    StartColor = new Color(255, 244, 210, 220),
+                    EndColor = WithAlpha(color, 0),
+                    Shape = ParticleShape.Ring
+                };
+                Particles.Emit(ring);
+            }
         }
 
         /// <summary>Emits a muzzle flash at a tower's firing point.</summary>
@@ -419,6 +440,24 @@ namespace Alis.Sample.TowerDefense
                 Shape = ParticleShape.Spark
             };
             Particles.Emit(sparkle);
+            ParticleEmitter ring = new ParticleEmitter
+            {
+                Count = 1,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 0f,
+                SpeedMin = 0f,
+                SpeedMax = 0f,
+                SizeStartMin = 6f,
+                SizeStartMax = 6f,
+                SizeEndMin = 30f,
+                SizeEndMax = 30f,
+                LifeMin = 0.26f,
+                LifeMax = 0.26f,
+                StartColor = new Color(255, 240, 170, 220),
+                EndColor = new Color(255, 196, 72, 0),
+                Shape = ParticleShape.Ring
+            };
+            Particles.Emit(ring);
         }
 
         /// <summary>Emits golden upgrade rings and spiral sparks.</summary>
@@ -495,6 +534,24 @@ namespace Alis.Sample.TowerDefense
                 Shape = ParticleShape.Soft
             };
             Particles.Emit(coins);
+            ParticleEmitter ring = new ParticleEmitter
+            {
+                Count = 1,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 0f,
+                SpeedMin = 0f,
+                SpeedMax = 0f,
+                SizeStartMin = 6f,
+                SizeStartMax = 6f,
+                SizeEndMin = 26f,
+                SizeEndMax = 26f,
+                LifeMin = 0.22f,
+                LifeMax = 0.22f,
+                StartColor = new Color(255, 232, 150, 210),
+                EndColor = new Color(204, 140, 44, 0),
+                Shape = ParticleShape.Ring
+            };
+            Particles.Emit(ring);
         }
 
         /// <summary>Emits red sparks and smoke when the fortress is hit.</summary>
@@ -524,6 +581,24 @@ namespace Alis.Sample.TowerDefense
                 Shape = ParticleShape.Spark
             };
             Particles.Emit(sparks);
+            ParticleEmitter ring = new ParticleEmitter
+            {
+                Count = 1,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 0f,
+                SpeedMin = 0f,
+                SpeedMax = 0f,
+                SizeStartMin = heavy ? 14f : 8f,
+                SizeStartMax = heavy ? 14f : 8f,
+                SizeEndMin = heavy ? 84f : 44f,
+                SizeEndMax = heavy ? 84f : 44f,
+                LifeMin = heavy ? 0.34f : 0.24f,
+                LifeMax = heavy ? 0.34f : 0.24f,
+                StartColor = new Color(255, 190, 150, 225),
+                EndColor = new Color(214, 52, 62, 0),
+                Shape = ParticleShape.Ring
+            };
+            Particles.Emit(ring);
             EmitSmoke(x - 6f, y - 8f, heavy ? 4 : 2, new Color(76, 68, 72, 180));
         }
 
@@ -553,6 +628,24 @@ namespace Alis.Sample.TowerDefense
                 Shape = ParticleShape.Soft
             };
             Particles.Emit(curse);
+            ParticleEmitter ring = new ParticleEmitter
+            {
+                Count = 1,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 0f,
+                SpeedMin = 0f,
+                SpeedMax = 0f,
+                SizeStartMin = 14f,
+                SizeStartMax = 14f,
+                SizeEndMin = 72f,
+                SizeEndMax = 72f,
+                LifeMin = 0.34f,
+                LifeMax = 0.34f,
+                StartColor = new Color(206, 126, 255, 210),
+                EndColor = new Color(84, 34, 128, 0),
+                Shape = ParticleShape.Ring
+            };
+            Particles.Emit(ring);
         }
 
         /// <summary>Emits a boss roar shockwave and dust.</summary>
@@ -621,7 +714,24 @@ namespace Alis.Sample.TowerDefense
             _moteEmitter.StartColor = color;
             _moteEmitter.EndColor = WithAlpha(color, 0);
             _moteEmitter.Shape = kind == ProjectileKind.Cannonball ? ParticleShape.Smoke : ParticleShape.Soft;
-            Particles.Emit(_moteEmitter);
+            ParticleEmitter flash = new ParticleEmitter
+            {
+                Count = 1,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 0f,
+                SpeedMin = 0f,
+                SpeedMax = 0f,
+                SizeStartMin = 2f,
+                SizeStartMax = 2f,
+                SizeEndMin = 10f,
+                SizeEndMax = 10f,
+                LifeMin = 0.14f,
+                LifeMax = 0.14f,
+                StartColor = new Color(255, 250, 214, 235),
+                EndColor = new Color(246, 198, 76, 0),
+                Shape = ParticleShape.Ring
+            };
+            Particles.Emit(flash);
         }
 
         /// <summary>Emits an ambient water sparkle.</summary>

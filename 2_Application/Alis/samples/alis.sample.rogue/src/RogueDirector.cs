@@ -50,6 +50,29 @@ namespace Alis.Sample.Rogue
         private bool _left;
         private bool _right;
         private float _animationTime;
+        private int _lastEventSerial;
+        private readonly List<RogueParticle> _particles = new List<RogueParticle>();
+        private float _hitFlash;
+        private float _hurtFlash;
+        private float _goldFlash;
+        private float _levelFlash;
+        private float _shakeTime;
+        private uint _visualRandom = 0x20C0E026u;
+
+        private sealed class RogueParticle
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public float Rotation { get; set; }
+            public float RotationSpeed { get; set; }
+            public Color Color { get; set; }
+            public bool Ring { get; set; }
+        }
 
         /// <summary>Gets the pure game simulation.</summary>
         public RogueGame Game => _game;
@@ -97,6 +120,7 @@ namespace Alis.Sample.Rogue
         {
             _animationTime += deltaTime;
             HandlePointer();
+            RogueScreen beforeScreen = _game.Screen;
             if (_game.Screen == RogueScreen.Playing)
             {
                 float moveX = (_right ? 1f : 0f) - (_left ? 1f : 0f);
@@ -107,6 +131,24 @@ namespace Alis.Sample.Rogue
             {
                 _game.Update(0f, 0f, 0f);
             }
+
+            ProcessGameEvents();
+            if (beforeScreen != RogueScreen.Playing && _game.Screen == RogueScreen.Playing)
+            {
+                _particles.Clear();
+                _hitFlash = 0f;
+                _hurtFlash = 0f;
+                _goldFlash = 0f;
+                _levelFlash = 0f;
+                _shakeTime = 0f;
+            }
+
+            UpdateParticles(deltaTime);
+            if (_hitFlash > 0f) _hitFlash = Math.Max(0f, _hitFlash - deltaTime);
+            if (_hurtFlash > 0f) _hurtFlash = Math.Max(0f, _hurtFlash - deltaTime);
+            if (_goldFlash > 0f) _goldFlash = Math.Max(0f, _goldFlash - deltaTime);
+            if (_levelFlash > 0f) _levelFlash = Math.Max(0f, _levelFlash - deltaTime);
+            if (_shakeTime > 0f) _shakeTime = Math.Max(0f, _shakeTime - deltaTime);
         }
 
         /// <summary>Handles keys for menus, movement, attacks, abilities and screens.</summary>
@@ -177,6 +219,8 @@ namespace Alis.Sample.Rogue
 
                     break;
             }
+
+            ProcessGameEvents();
         }
 
         /// <summary>Keeps movement flags synchronized while keys are held.</summary>
@@ -211,6 +255,7 @@ namespace Alis.Sample.Rogue
             {
                 case ConsoleKey.Escape:
                     _game.Pause();
+                    PlaySound("sfx_select.wav", 34f);
                     break;
                 case ConsoleKey.Spacebar:
                     _game.Attack();
@@ -219,13 +264,25 @@ namespace Alis.Sample.Rogue
                     _game.Interact();
                     break;
                 case ConsoleKey.Q:
-                    _game.UseWhirlwind();
+                    if (_game.UseWhirlwind())
+                    {
+                        PlaySound("sfx_ability.wav", 48f);
+                    }
+
                     break;
                 case ConsoleKey.R:
-                    _game.UseShadowBolt();
+                    if (_game.UseShadowBolt())
+                    {
+                        PlaySound("sfx_ability.wav", 44f);
+                    }
+
                     break;
                 case ConsoleKey.F:
-                    _game.UseBlink();
+                    if (_game.UseBlink())
+                    {
+                        PlaySound("sfx_ability.wav", 40f);
+                    }
+
                     break;
                 case ConsoleKey.H:
                     _game.UsePotion();
@@ -233,6 +290,7 @@ namespace Alis.Sample.Rogue
                 case ConsoleKey.I:
                 case ConsoleKey.Tab:
                     _game.OpenInventory();
+                    PlaySound("sfx_select.wav", 34f);
                     ClearMovement();
                     break;
             }
@@ -243,6 +301,7 @@ namespace Alis.Sample.Rogue
             if (key == ConsoleKey.I || key == ConsoleKey.Escape)
             {
                 _game.CloseInventory();
+                PlaySound("sfx_select.wav", 30f);
                 ClearMovement();
                 return;
             }
@@ -250,13 +309,16 @@ namespace Alis.Sample.Rogue
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
             {
                 _game.InventoryMenu.MoveSelection(-1);
+                PlaySound("sfx_select.wav", 24f);
             }
             else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
             {
                 _game.InventoryMenu.MoveSelection(1);
+                PlaySound("sfx_select.wav", 24f);
             }
             else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
             {
+                PlaySound("sfx_select.wav", 42f);
                 _game.ActivateInventoryEntry(_game.InventoryMenu.SelectedIndex);
             }
         }
@@ -266,10 +328,12 @@ namespace Alis.Sample.Rogue
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W || key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
             {
                 _game.MoveLevelUpSelection(-1);
+                PlaySound("sfx_select.wav", 24f);
             }
             else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S || key == ConsoleKey.RightArrow || key == ConsoleKey.D)
             {
                 _game.MoveLevelUpSelection(1);
+                PlaySound("sfx_select.wav", 24f);
             }
             else if (key == ConsoleKey.D1)
             {
@@ -291,7 +355,11 @@ namespace Alis.Sample.Rogue
 
         private void ChooseUpgrade(int index)
         {
-            _game.ChooseUpgrade(index);
+            if (_game.ChooseUpgrade(index))
+            {
+                PlaySound("sfx_levelup.wav", 48f);
+            }
+
             ClearMovement();
         }
 
@@ -333,18 +401,21 @@ namespace Alis.Sample.Rogue
             _right = false;
         }
 
-        private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
+        private void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
             {
                 menu.MoveSelection(-1);
+                PlaySound("sfx_select.wav", 24f);
             }
             else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
             {
                 menu.MoveSelection(1);
+                PlaySound("sfx_select.wav", 24f);
             }
             else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
             {
+                PlaySound("sfx_select.wav", 40f);
                 activate();
             }
         }
@@ -416,6 +487,12 @@ namespace Alis.Sample.Rogue
         {
             _game.StartGame();
             ClearMovement();
+            _particles.Clear();
+            _hitFlash = 0f;
+            _hurtFlash = 0f;
+            _goldFlash = 0f;
+            _levelFlash = 0f;
+            _shakeTime = 0f;
         }
 
         private void ResumeFromPause()
@@ -483,7 +560,7 @@ namespace Alis.Sample.Rogue
             }
         }
 
-        private static bool TryPointer(UiMenu menu, Vector2F point, float centerX, float topY, float width,
+        private bool TryPointer(UiMenu menu, Vector2F point, float centerX, float topY, float width,
             float itemHeight, float spacing, float titleHeight, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, centerX, topY, width, itemHeight, spacing, titleHeight);
@@ -493,8 +570,230 @@ namespace Alis.Sample.Rogue
             }
 
             menu.Select(hit);
+            PlaySound("sfx_select.wav", 38f);
             activate?.Invoke();
             return true;
+        }
+
+        private void ProcessGameEvents()
+        {
+            if (_lastEventSerial == _game.EventSerial)
+            {
+                return;
+            }
+
+            _lastEventSerial = _game.EventSerial;
+            if (_game.LastEvent != RogueEvent.None)
+            {
+                HandleGameEvent(_game.LastEvent);
+            }
+        }
+
+        private void HandleGameEvent(RogueEvent gameEvent)
+        {
+            float x = _game.LastEventX;
+            float y = _game.LastEventY;
+            switch (gameEvent)
+            {
+                case RogueEvent.Attack:
+                    PlaySound("sfx_attack.wav", 34f);
+                    SpawnBurst(x + _game.FacingX * 24f, y + _game.FacingY * 24f, 5,
+                        new Color(255, 244, 214, 220), 0.7f);
+                    break;
+                case RogueEvent.Hit:
+                    _hitFlash = 0.18f;
+                    _shakeTime = Math.Max(_shakeTime, 0.09f);
+                    PlaySound("sfx_hit.wav", 44f);
+                    SpawnBurst(x, y, 8, new Color(255, 226, 152, 255), 0.95f);
+                    SpawnRing(x, y, 34f, 0.22f, new Color(255, 236, 176, 255));
+                    break;
+                case RogueEvent.EnemyDied:
+                    _hitFlash = 0.3f;
+                    _shakeTime = Math.Max(_shakeTime, 0.16f);
+                    PlaySound("sfx_enemy_die.wav", 48f);
+                    SpawnBurst(x, y, 16, new Color(255, 142, 112, 255), 1.25f);
+                    SpawnRing(x, y, 58f, 0.32f, new Color(255, 196, 132, 255));
+                    break;
+                case RogueEvent.BossDied:
+                    _hitFlash = 0.5f;
+                    _levelFlash = 0.45f;
+                    _shakeTime = 0.45f;
+                    PlaySound("sfx_boss.wav", 68f);
+                    PlaySound("sfx_enemy_die.wav", 52f);
+                    SpawnBurst(x, y, 34, new Color(255, 108, 104, 255), 1.8f);
+                    SpawnRing(x, y, 150f, 0.65f, new Color(255, 220, 148, 255));
+                    SpawnRing(x, y, 90f, 0.45f, new Color(255, 120, 108, 255));
+                    break;
+                case RogueEvent.Hurt:
+                    _hurtFlash = 0.3f;
+                    _shakeTime = 0.24f;
+                    PlaySound("sfx_hurt.wav", 60f);
+                    SpawnBurst(x, y, 12, new Color(255, 88, 96, 255), 1.15f);
+                    break;
+                case RogueEvent.Potion:
+                    _levelFlash = 0.18f;
+                    PlaySound("sfx_potion.wav", 52f);
+                    SpawnBurst(x, y, 14, new Color(140, 255, 176, 255), 1.1f);
+                    SpawnRing(x, y, 68f, 0.38f, new Color(150, 255, 184, 255));
+                    break;
+                case RogueEvent.Treasure:
+                    _goldFlash = 0.26f;
+                    PlaySound("sfx_pickup.wav", 58f);
+                    SpawnBurst(x, y, 16, new Color(255, 228, 126, 255), 1.15f);
+                    SpawnRing(x, y, 68f, 0.36f, new Color(255, 236, 160, 255));
+                    break;
+                case RogueEvent.PickupGold:
+                    _goldFlash = 0.12f;
+                    PlaySound("sfx_pickup.wav", 42f);
+                    SpawnBurst(x, y, 6, new Color(255, 220, 110, 255), 0.7f);
+                    break;
+                case RogueEvent.PickupPotion:
+                    PlaySound("sfx_pickup.wav", 46f);
+                    SpawnBurst(x, y, 7, new Color(255, 156, 180, 255), 0.75f);
+                    break;
+                case RogueEvent.PickupItem:
+                    PlaySound("sfx_chest.wav", 42f);
+                    SpawnBurst(x, y, 8, new Color(190, 224, 255, 255), 0.8f);
+                    break;
+                case RogueEvent.Chest:
+                    _goldFlash = 0.28f;
+                    PlaySound("sfx_chest.wav", 58f);
+                    SpawnBurst(x, y, 16, new Color(255, 220, 122, 255), 1.15f);
+                    SpawnRing(x, y, 62f, 0.35f, new Color(255, 236, 164, 255));
+                    break;
+                case RogueEvent.LevelUp:
+                    _levelFlash = 0.4f;
+                    PlaySound("sfx_levelup.wav", 64f);
+                    SpawnBurst(x, y, 24, new Color(255, 230, 136, 255), 1.45f);
+                    SpawnRing(x, y, 120f, 0.55f, new Color(255, 236, 160, 255));
+                    break;
+                case RogueEvent.Stairs:
+                    _goldFlash = 0.28f;
+                    PlaySound("sfx_stairs.wav", 58f);
+                    SpawnBurst(x, y, 18, new Color(160, 230, 255, 255), 1.25f);
+                    SpawnRing(x, y, 96f, 0.5f, new Color(190, 238, 255, 255));
+                    break;
+                case RogueEvent.GameOver:
+                    _hurtFlash = 0.5f;
+                    _shakeTime = 0.45f;
+                    PlaySound("sfx_hurt.wav", 68f);
+                    SpawnBurst(x, y, 24, new Color(255, 84, 96, 255), 1.5f);
+                    break;
+                case RogueEvent.Victory:
+                    _levelFlash = 0.55f;
+                    PlaySound("sfx_levelup.wav", 68f);
+                    PlaySound("sfx_stairs.wav", 44f);
+                    SpawnBurst(x, y, 34, new Color(255, 230, 138, 255), 1.7f);
+                    SpawnRing(x, y, 160f, 0.7f, new Color(255, 238, 168, 255));
+                    break;
+                case RogueEvent.EnemyShot:
+                    PlaySound("sfx_ability.wav", 20f);
+                    SpawnBurst(x, y, 4, new Color(208, 136, 255, 255), 0.55f);
+                    break;
+            }
+        }
+
+        private void SpawnBurst(float x, float y, int count, Color color, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = (45f + NextVisual() * 140f) * scale;
+                _particles.Add(new RogueParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 12f,
+                    Y = y + (NextVisual() - 0.5f) * 12f,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed - 14f,
+                    Size = 5f + NextVisual() * 6f,
+                    Duration = 0.26f + NextVisual() * 0.3f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -260f + NextVisual() * 520f,
+                    Color = color
+                });
+            }
+        }
+
+        private void SpawnRing(float x, float y, float size, float duration, Color color)
+        {
+            _particles.Add(new RogueParticle
+            {
+                X = x,
+                Y = y,
+                Size = size,
+                Duration = duration,
+                Color = color,
+                Ring = true
+            });
+        }
+
+        private void UpdateParticles(float deltaTime)
+        {
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                RogueParticle particle = _particles[i];
+                particle.Age += deltaTime;
+                particle.X += particle.Vx * deltaTime;
+                particle.Y += particle.Vy * deltaTime;
+                particle.Vx *= Math.Max(0f, 1f - deltaTime * 2f);
+                particle.Vy *= Math.Max(0f, 1f - deltaTime * 2f);
+                particle.Rotation += particle.RotationSpeed * deltaTime;
+                if (particle.Age >= particle.Duration)
+                {
+                    _particles.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawParticles(UiBatch ui)
+        {
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                RogueParticle particle = _particles[i];
+                float t = Math.Max(0f, Math.Min(1f, particle.Age / Math.Max(0.001f, particle.Duration)));
+                int alpha = Math.Max(0, Math.Min(255, (int) (particle.Color.A * (1f - t) * (1f - t))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                if (particle.Ring)
+                {
+                    DrawRing(ui, particle.X, particle.Y, particle.Size * (0.2f + 0.8f * t),
+                        new Color(particle.Color.R, particle.Color.G, particle.Color.B, alpha));
+                    continue;
+                }
+
+                float size = particle.Size * (1f - t * 0.35f);
+                float radians = particle.Rotation * (float) Math.PI / 180f;
+                float dx = (float) Math.Cos(radians) * size;
+                float dy = (float) Math.Sin(radians) * size;
+                ui.Line(particle.X - dx * 0.5f, particle.Y - dy * 0.5f,
+                    particle.X + dx * 0.5f, particle.Y + dy * 0.5f, 2.5f,
+                    new Color(particle.Color.R, particle.Color.G, particle.Color.B, alpha));
+            }
+        }
+
+        private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color)
+        {
+            const int segments = 26;
+            float previousX = centerX + radius;
+            float previousY = centerY;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = i * (float) Math.PI * 2f / segments;
+                float x = centerX + (float) Math.Cos(angle) * radius;
+                float y = centerY + (float) Math.Sin(angle) * radius;
+                ui.Line(previousX, previousY, x, y, 2.5f, color);
+                previousX = x;
+                previousY = y;
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
         }
 
         /// <summary>Draws the dungeon, HUD, overlays and menus.</summary>
@@ -510,11 +809,46 @@ namespace Alis.Sample.Rogue
             DrawTreasures(ui);
             DrawDrops(ui);
             DrawEffects(ui);
+            DrawParticles(ui);
             DrawEnemies(ui);
             DrawProjectiles(ui);
             DrawPlayer(ui);
             DrawFloatingTexts(ui);
             DrawHud(ui, theme);
+            if (_game.Screen == RogueScreen.Playing && _game.Health > 0 && _game.Health <= 3)
+            {
+                float pulse = 0.5f + 0.5f * (float) Math.Sin(_animationTime * 6.5f);
+                int alpha = _game.Health == 1 ? (int) (55 + 45 * pulse) : (int) (22 + 26 * pulse);
+                ui.Rect(0f, 0f, RogueGame.DesignWidth, 10f, new Color(220, 30, 44, alpha));
+                ui.Rect(0f, RogueGame.DesignHeight - 10f, RogueGame.DesignWidth, 10f, new Color(220, 30, 44, alpha));
+                ui.Rect(0f, 0f, 10f, RogueGame.DesignHeight, new Color(220, 30, 44, alpha));
+                ui.Rect(RogueGame.DesignWidth - 10f, 0f, 10f, RogueGame.DesignHeight, new Color(220, 30, 44, alpha));
+            }
+
+            if (_hitFlash > 0f)
+            {
+                ui.Rect(0f, 0f, RogueGame.DesignWidth, RogueGame.DesignHeight,
+                    new Color(255, 236, 184, (int) Math.Min(46f, _hitFlash * 150f)));
+            }
+
+            if (_goldFlash > 0f)
+            {
+                ui.Rect(0f, 0f, RogueGame.DesignWidth, RogueGame.DesignHeight,
+                    new Color(255, 218, 116, (int) Math.Min(44f, _goldFlash * 160f)));
+            }
+
+            if (_levelFlash > 0f)
+            {
+                ui.Rect(0f, 0f, RogueGame.DesignWidth, RogueGame.DesignHeight,
+                    new Color(255, 234, 150, (int) Math.Min(58f, _levelFlash * 150f)));
+            }
+
+            if (_hurtFlash > 0f)
+            {
+                ui.Rect(0f, 0f, RogueGame.DesignWidth, RogueGame.DesignHeight,
+                    new Color(220, 42, 54, (int) Math.Min(110f, _hurtFlash * 310f)));
+            }
+
             DrawNotification(ui);
             DrawOverlay(ui);
         }

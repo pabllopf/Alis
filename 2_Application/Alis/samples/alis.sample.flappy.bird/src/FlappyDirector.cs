@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs.Components.Audio;
@@ -91,6 +92,40 @@ namespace Alis.Sample.Flappy.Bird
         /// The death sound played
         /// </summary>
         private bool _deathSoundPlayed;
+        /// <summary>Feathers, sparkles and crash debris.</summary>
+        private readonly List<FlappyParticle> _particles = new List<FlappyParticle>();
+        /// <summary>Remaining golden milestone flash.</summary>
+        private float _milestoneFlash;
+        /// <summary>Remaining crash flash.</summary>
+        private float _hitFlash;
+        /// <summary>Score popup timer.</summary>
+        private float _popupTime;
+        /// <summary>Score popup text.</summary>
+        private string _popupText = string.Empty;
+        /// <summary>Feather trail emission timer while flying.</summary>
+        private float _trailTimer;
+        /// <summary>Deterministic visual random state.</summary>
+        private uint _visualRandom = 0xF1A99EEDu;
+        /// <summary>Remaining crash shake time.</summary>
+        private float _shakeTime;
+        /// <summary>Current score flash pulse.</summary>
+        private float _scorePulse;
+
+        private sealed class FlappyParticle
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public float Rotation { get; set; }
+            public float RotationSpeed { get; set; }
+            public Color Color { get; set; }
+            public bool Feather { get; set; }
+            public bool Ring { get; set; }
+        }
 
         /// <summary>Gets the pure game simulation.</summary>
         public FlappyGame Game => _game;
@@ -127,6 +162,7 @@ namespace Alis.Sample.Flappy.Bird
         protected override void UpdateGame(float deltaTime)
         {
             _animationTime += deltaTime;
+            _scorePulse = Math.Max(0f, _scorePulse - deltaTime);
             if (Context != null && Context.Pointer.WasPressed(PointerButton.Left))
             {
                 Vector2F logical = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
@@ -144,6 +180,7 @@ namespace Alis.Sample.Flappy.Bird
             {
                 int before = _game.Score;
                 _game.Update(deltaTime);
+                HandleGameEvent(_game.LastEvent);
                 if (_game.Score > before)
                 {
                     PlaySound("point.wav", 80f);
@@ -157,6 +194,28 @@ namespace Alis.Sample.Flappy.Bird
             else if (_game.Screen == FlappyScreen.GameOver)
             {
                 TriggerDeathSound();
+            }
+
+            UpdateTrail(deltaTime);
+            UpdateParticles(deltaTime);
+            if (_milestoneFlash > 0f)
+            {
+                _milestoneFlash = Math.Max(0f, _milestoneFlash - deltaTime);
+            }
+
+            if (_hitFlash > 0f)
+            {
+                _hitFlash = Math.Max(0f, _hitFlash - deltaTime);
+            }
+
+            if (_popupTime > 0f)
+            {
+                _popupTime = Math.Max(0f, _popupTime - deltaTime);
+            }
+
+            if (_shakeTime > 0f)
+            {
+                _shakeTime = Math.Max(0f, _shakeTime - deltaTime);
             }
         }
 
@@ -175,15 +234,18 @@ namespace Alis.Sample.Flappy.Bird
                 case FlappyScreen.Menu:
                     if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
                     {
+                        PlaySound("menu.wav", 42f);
                         ActivateMenuItem(_game.MainMenu.SelectedItem);
                     }
                     else if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
                     {
                         _game.MainMenu.MoveSelection(-1);
+                        PlaySound("menu.wav", 28f);
                     }
                     else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
                     {
                         _game.MainMenu.MoveSelection(1);
+                        PlaySound("menu.wav", 28f);
                     }
                     else if (key == ConsoleKey.Escape)
                     {
@@ -275,8 +337,203 @@ namespace Alis.Sample.Flappy.Bird
         {
             if (_game.Flap())
             {
-                PlaySound("wing.wav", 75f);
+                PlaySound("wing.wav", 72f);
+                PlaySound("swoosh.wav", 34f);
+                SpawnFeatherBurst(FlappyGame.BirdX - 10f, _game.BirdY + 6f, 3, 0.65f);
             }
+        }
+
+        private void ResetVisualFeedback()
+        {
+            _particles.Clear();
+            _milestoneFlash = 0f;
+            _hitFlash = 0f;
+            _popupTime = 0f;
+            _scorePulse = 0f;
+            _shakeTime = 0f;
+            _trailTimer = 0f;
+        }
+
+        private void HandleGameEvent(FlappyEvent gameEvent)
+        {
+            if (gameEvent == FlappyEvent.Score)
+            {
+                _scorePulse = 0.35f;
+                _popupText = "+1";
+                _popupTime = 0.75f;
+                SpawnSparkBurst(FlappyGame.BirdX + 54f, _game.BirdY, 7, new Color(255, 232, 140, 255), 0.9f);
+            }
+            else if (gameEvent == FlappyEvent.Milestone)
+            {
+                _scorePulse = 0.55f;
+                _milestoneFlash = 0.42f;
+                _popupText = _game.Score + "!";
+                _popupTime = 0.95f;
+                PlaySound("milestone.wav", 68f);
+                SpawnSparkBurst(_game.LastEventX, _game.LastEventY, 14, new Color(255, 214, 96, 255), 1.25f);
+                SpawnRing(_game.LastEventX, _game.LastEventY, 84f, 0.42f, new Color(255, 230, 140, 255));
+            }
+            else if (gameEvent == FlappyEvent.Hit)
+            {
+                _hitFlash = 0.35f;
+                _shakeTime = 0.38f;
+                PlaySound("hit.wav", 78f);
+                SpawnFeatherBurst(_game.LastEventX, _game.LastEventY, 12, 1.25f);
+                SpawnSparkBurst(_game.LastEventX, _game.LastEventY, 8, new Color(255, 204, 124, 255), 1.2f);
+            }
+        }
+
+        private void UpdateTrail(float deltaTime)
+        {
+            if (_game.Screen != FlappyScreen.Playing)
+            {
+                return;
+            }
+
+            _trailTimer -= deltaTime;
+            if (_trailTimer > 0f)
+            {
+                return;
+            }
+
+            _trailTimer = 0.055f;
+            _particles.Add(new FlappyParticle
+            {
+                X = FlappyGame.BirdX - FlappyGame.BirdWidth * 0.38f,
+                Y = _game.BirdY + (NextVisual() - 0.5f) * 12f,
+                Vx = -50f - NextVisual() * 35f,
+                Vy = 12f + NextVisual() * 24f,
+                Size = 6f + NextVisual() * 4f,
+                Duration = 0.35f + NextVisual() * 0.15f,
+                Color = new Color(255, 244, 220, 200)
+            });
+        }
+
+        private void SpawnFeatherBurst(float x, float y, int count, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                _particles.Add(new FlappyParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 24f,
+                    Y = y + (NextVisual() - 0.5f) * 20f,
+                    Vx = -35f + NextVisual() * 90f,
+                    Vy = -70f - NextVisual() * 90f * scale,
+                    Size = 8f + NextVisual() * 8f,
+                    Duration = 0.55f + NextVisual() * 0.4f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -340f + NextVisual() * 680f,
+                    Color = new Color(255, 246, 220, 245),
+                    Feather = true
+                });
+            }
+        }
+
+        private void SpawnSparkBurst(float x, float y, int count, Color color, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = (45f + NextVisual() * 110f) * scale;
+                _particles.Add(new FlappyParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 24f,
+                    Y = y + (NextVisual() - 0.5f) * 24f,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed - 18f,
+                    Size = 7f + NextVisual() * 6f,
+                    Duration = 0.32f + NextVisual() * 0.28f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -220f + NextVisual() * 440f,
+                    Color = color
+                });
+            }
+        }
+
+        private void SpawnRing(float x, float y, float size, float duration, Color color)
+        {
+            _particles.Add(new FlappyParticle
+            {
+                X = x,
+                Y = y,
+                Size = size,
+                Duration = duration,
+                Color = color,
+                Ring = true
+            });
+        }
+
+        private void UpdateParticles(float deltaTime)
+        {
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                FlappyParticle particle = _particles[i];
+                particle.Age += deltaTime;
+                particle.X += particle.Vx * deltaTime;
+                particle.Y += particle.Vy * deltaTime;
+                particle.Vy += (particle.Feather ? 135f : 190f) * deltaTime;
+                particle.Rotation += particle.RotationSpeed * deltaTime;
+                if (particle.Age >= particle.Duration)
+                {
+                    _particles.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawParticles(UiBatch ui)
+        {
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                FlappyParticle particle = _particles[i];
+                float t = Math.Max(0f, Math.Min(1f, particle.Age / Math.Max(0.001f, particle.Duration)));
+                byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (particle.Color.A * (1f - t) * (1f - t))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                Color color = new Color(particle.Color.R, particle.Color.G, particle.Color.B, (int) alpha);
+                if (particle.Ring)
+                {
+                    DrawRing(ui, particle.X, particle.Y, particle.Size * (0.25f + 0.75f * t), color);
+                    continue;
+                }
+
+                float size = particle.Size * (1f - t * 0.4f);
+                if (particle.Feather)
+                {
+                    float radians = particle.Rotation * (float) Math.PI / 180f;
+                    float dx = (float) Math.Cos(radians) * size;
+                    float dy = (float) Math.Sin(radians) * size * 0.55f;
+                    ui.Line(particle.X - dx, particle.Y - dy, particle.X + dx, particle.Y + dy, 3f, color);
+                }
+                else
+                {
+                    ui.Rect(particle.X - size * 0.5f, particle.Y - size * 0.5f, size, size, color);
+                }
+            }
+        }
+
+        private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color)
+        {
+            const int segments = 24;
+            float previousX = centerX + radius;
+            float previousY = centerY;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = i * (float) Math.PI * 2f / segments;
+                float x = centerX + (float) Math.Cos(angle) * radius;
+                float y = centerY + (float) Math.Sin(angle) * radius;
+                ui.Line(previousX, previousY, x, y, 2.5f, color);
+                previousX = x;
+                previousY = y;
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
         }
 
         /// <summary>
@@ -302,6 +559,7 @@ namespace Alis.Sample.Flappy.Bird
             if (item == "Play")
             {
                 _deathSoundPlayed = false;
+                ResetVisualFeedback();
                 _game.StartGame();
             }
             else if (item == "Quit")
@@ -323,6 +581,7 @@ namespace Alis.Sample.Flappy.Bird
             else if (item == "Restart")
             {
                 _deathSoundPlayed = false;
+                ResetVisualFeedback();
                 _game.StartGame();
             }
             else if (item == "Main Menu")
@@ -340,6 +599,7 @@ namespace Alis.Sample.Flappy.Bird
             if (item == "Try Again")
             {
                 _deathSoundPlayed = false;
+                ResetVisualFeedback();
                 _game.StartGame();
             }
             else if (item == "Main Menu")
@@ -400,7 +660,29 @@ namespace Alis.Sample.Flappy.Bird
             DrawPipes(ui);
             DrawGround(ui);
             DrawBird(ui);
-            ui.Text(_game.Score.ToString(), FlappyGame.DesignWidth * 0.5f, 72f, Color.White, 3f, UiTextAlign.Center);
+            DrawParticles(ui);
+            Color scoreColor = _scorePulse > 0f ? new Color(255, 236, 150, 255) : Color.White;
+            float scoreScale = 3f + _scorePulse * 0.8f;
+            ui.Text(_game.Score.ToString(), FlappyGame.DesignWidth * 0.5f, 72f - _scorePulse * 10f, scoreColor,
+                scoreScale, UiTextAlign.Center);
+            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            {
+                float alpha = Math.Min(1f, _popupTime * 2.4f);
+                ui.Text(_popupText, FlappyGame.BirdX + 42f, _game.BirdY - 56f - (0.95f - _popupTime) * 36f,
+                    new Color(255, 238, 154, (int) (255 * alpha)), 1.25f, UiTextAlign.Center);
+            }
+
+            if (_milestoneFlash > 0f)
+            {
+                ui.Rect(0f, 0f, FlappyGame.DesignWidth, FlappyGame.DesignHeight,
+                    new Color(255, 228, 130, (int) Math.Min(65f, _milestoneFlash * 155f)));
+            }
+
+            if (_hitFlash > 0f)
+            {
+                ui.Rect(0f, 0f, FlappyGame.DesignWidth, FlappyGame.DesignHeight,
+                    new Color(255, 92, 76, (int) Math.Min(120f, _hitFlash * 340f)));
+            }
             if (_game.Screen == FlappyScreen.Playing)
             {
                 ui.Text("SPACE FLAP  •  ESC PAUSE  •  F11 FULLSCREEN", FlappyGame.DesignWidth * 0.5f, 24f,

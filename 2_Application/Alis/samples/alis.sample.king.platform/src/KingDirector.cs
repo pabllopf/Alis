@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs.Components.Audio;
@@ -115,6 +116,41 @@ namespace Alis.Sample.King.Platform
         /// The animation time
         /// </summary>
         private float _animationTime;
+        /// <summary>Gameplay particles for coins, landings, stomps and hurts.</summary>
+        private readonly List<KingParticle> _particles = new List<KingParticle>();
+        /// <summary>Remaining golden pickup flash.</summary>
+        private float _pickupFlash;
+        /// <summary>Remaining red hurt flash.</summary>
+        private float _hurtFlash;
+        /// <summary>Remaining horizontal camera shake time.</summary>
+        private float _shakeTime;
+        /// <summary>Floating score popup timer.</summary>
+        private float _popupTime;
+        /// <summary>Floating score popup text.</summary>
+        private string _popupText = string.Empty;
+        /// <summary>Floating score popup world coordinates.</summary>
+        private float _popupX;
+        /// <summary>Floating score popup world Y.</summary>
+        private float _popupY;
+        /// <summary>Deterministic visual random state.</summary>
+        private uint _visualRandom = 0x51A7E2E1u;
+        /// <summary>Previous screen for one-shot transition feedback.</summary>
+        private KingScreen _lastScreen = KingScreen.Menu;
+
+        private sealed class KingParticle
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public float Rotation { get; set; }
+            public float RotationSpeed { get; set; }
+            public Color Color { get; set; }
+            public bool Ring { get; set; }
+        }
 
         /// <summary>Gets the pure game simulation.</summary>
         public KingGame Game => _game;
@@ -176,19 +212,17 @@ namespace Alis.Sample.King.Platform
         {
             _animationTime += deltaTime;
             HandlePointer();
-            int beforeLives = _game.Lives;
-            int beforeScore = _game.Score;
-            int beforeCoins = _game.CoinsCollected;
+            KingScreen beforeScreen = _game.Screen;
             _game.Update(deltaTime, _left, _right, _jumpQueued);
             _jumpQueued = false;
-            if (_game.Lives < beforeLives)
-            {
-                PlaySound("soundtrack.wav", 40f);
-            }
-            else if (_game.Score > beforeScore && (_game.CoinsCollected > beforeCoins || _game.Screen == KingScreen.Playing))
-            {
-                PlaySound("soundtrack.wav", 35f);
-            }
+            HandleGameEvent(_game.LastEvent);
+            HandleScreenTransition(beforeScreen, _game.Screen);
+            UpdateParticles(deltaTime);
+            if (_pickupFlash > 0f) _pickupFlash = Math.Max(0f, _pickupFlash - deltaTime);
+            if (_hurtFlash > 0f) _hurtFlash = Math.Max(0f, _hurtFlash - deltaTime);
+            if (_shakeTime > 0f) _shakeTime = Math.Max(0f, _shakeTime - deltaTime);
+            if (_popupTime > 0f) _popupTime = Math.Max(0f, _popupTime - deltaTime);
+            _lastScreen = _game.Screen;
         }
 
         /// <summary>Handles keys for menus, movement and fullscreen.</summary>
@@ -321,18 +355,21 @@ namespace Alis.Sample.King.Platform
         /// <param name="key">The key</param>
         /// <param name="menu">The menu</param>
         /// <param name="activate">The activate</param>
-        private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
+        private void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
             {
                 menu.MoveSelection(-1);
+                PlaySound("sfx_menu_move.wav", 30f);
             }
             else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
             {
                 menu.MoveSelection(1);
+                PlaySound("sfx_menu_move.wav", 30f);
             }
             else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
             {
+                PlaySound("sfx_menu_select.wav", 42f);
                 activate();
             }
         }
@@ -429,6 +466,11 @@ namespace Alis.Sample.King.Platform
         {
             _game.StartGame();
             _jumpQueued = false;
+            _particles.Clear();
+            _pickupFlash = 0f;
+            _hurtFlash = 0f;
+            _shakeTime = 0f;
+            _popupTime = 0f;
         }
 
         /// <summary>
@@ -480,14 +522,251 @@ namespace Alis.Sample.King.Platform
         /// <param name="point">The point</param>
         /// <param name="topY">The top</param>
         /// <param name="activate">The activate</param>
-        private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
+        private void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
             if (hit >= 0)
             {
                 menu.Select(hit);
+                PlaySound("sfx_menu_select.wav", 42f);
                 activate();
             }
+        }
+
+        private void HandleScreenTransition(KingScreen before, KingScreen after)
+        {
+            if (before == after)
+            {
+                return;
+            }
+
+            if (after == KingScreen.Playing && before != KingScreen.Playing)
+            {
+                _particles.Clear();
+                _pickupFlash = 0f;
+                _hurtFlash = 0f;
+                _popupTime = 0f;
+                _shakeTime = 0f;
+            }
+            else if (after == KingScreen.LevelComplete)
+            {
+                PlaySound("sfx_level_complete.wav", 62f);
+                SpawnConfetti(_game.PlayerX + 24f, _game.PlayerY + 32f, 22);
+            }
+            else if (after == KingScreen.Victory)
+            {
+                PlaySound("sfx_victory.wav", 68f);
+                SpawnConfetti(_game.PlayerX + 24f, _game.PlayerY + 32f, 34);
+            }
+            else if (after == KingScreen.GameOver)
+            {
+                PlaySound("sfx_game_over.wav", 62f);
+            }
+        }
+
+        private void HandleGameEvent(KingEvent gameEvent)
+        {
+            if (gameEvent == KingEvent.Jump)
+            {
+                PlaySound("sfx_jump.wav", 54f);
+                SpawnDust(_game.LastEventX, _game.LastEventY, 5, 0.7f);
+            }
+            else if (gameEvent == KingEvent.Land)
+            {
+                PlaySound("sfx_land.wav", 42f);
+                SpawnDust(_game.LastEventX, _game.LastEventY, 6, 0.9f);
+            }
+            else if (gameEvent == KingEvent.Coin)
+            {
+                _pickupFlash = 0.22f;
+                _popupText = "+" + _game.LastEventValue;
+                _popupTime = 0.65f;
+                _popupX = _game.LastEventX;
+                _popupY = _game.LastEventY;
+                PlaySound("sfx_coin.wav", 54f);
+                SpawnCoinBurst(_game.LastEventX, _game.LastEventY, 8);
+            }
+            else if (gameEvent == KingEvent.Stomp)
+            {
+                _shakeTime = 0.22f;
+                _popupText = "+" + _game.LastEventValue;
+                _popupTime = 0.7f;
+                _popupX = _game.LastEventX;
+                _popupY = _game.LastEventY;
+                PlaySound("sfx_stomp.wav", 66f);
+                SpawnDust(_game.LastEventX, _game.LastEventY, 9, 1.1f);
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 10, new Color(255, 214, 128, 255), 1.1f);
+            }
+            else if (gameEvent == KingEvent.Hurt)
+            {
+                _hurtFlash = 0.3f;
+                _shakeTime = 0.32f;
+                PlaySound("sfx_hurt.wav", 72f);
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 10, new Color(255, 92, 96, 255), 1.1f);
+            }
+            else if (gameEvent == KingEvent.GameOver)
+            {
+                _hurtFlash = 0.42f;
+                _shakeTime = 0.4f;
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 14, new Color(255, 92, 96, 255), 1.3f);
+            }
+        }
+
+        private void SpawnDust(float x, float y, int count, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                _particles.Add(new KingParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 26f,
+                    Y = y - NextVisual() * 5f,
+                    Vx = (NextVisual() - 0.5f) * 70f * scale,
+                    Vy = -18f - NextVisual() * 48f * scale,
+                    Size = 8f + NextVisual() * 8f,
+                    Duration = 0.35f + NextVisual() * 0.25f,
+                    Color = new Color(236, 222, 198, 220)
+                });
+            }
+        }
+
+        private void SpawnCoinBurst(float x, float y, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = 45f + NextVisual() * 95f;
+                _particles.Add(new KingParticle
+                {
+                    X = x,
+                    Y = y,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed - 22f,
+                    Size = 7f + NextVisual() * 6f,
+                    Duration = 0.32f + NextVisual() * 0.26f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -240f + NextVisual() * 480f,
+                    Color = new Color(255, 226, 118, 255)
+                });
+            }
+            SpawnRing(x, y, 42f, 0.26f, new Color(255, 226, 118, 255));
+        }
+
+        private void SpawnBurst(float x, float y, int count, Color color, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = (55f + NextVisual() * 130f) * scale;
+                _particles.Add(new KingParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 18f,
+                    Y = y + (NextVisual() - 0.5f) * 18f,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed,
+                    Size = 6f + NextVisual() * 6f,
+                    Duration = 0.28f + NextVisual() * 0.28f,
+                    Color = color
+                });
+            }
+        }
+
+        private void SpawnRing(float x, float y, float size, float duration, Color color)
+        {
+            _particles.Add(new KingParticle
+            {
+                X = x,
+                Y = y,
+                Size = size,
+                Duration = duration,
+                Color = color,
+                Ring = true
+            });
+        }
+
+        private void SpawnConfetti(float x, float y, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = -MathF.PI * 0.5f + (NextVisual() - 0.5f) * 2.4f;
+                float speed = 90f + NextVisual() * 190f;
+                _particles.Add(new KingParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 40f,
+                    Y = y,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed,
+                    Size = 6f + NextVisual() * 7f,
+                    Duration = 0.8f + NextVisual() * 0.5f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -320f + NextVisual() * 640f,
+                    Color = NextVisual() < 0.5f ? new Color(255, 214, 118, 255) : new Color(150, 226, 255, 255)
+                });
+            }
+        }
+
+        private void UpdateParticles(float deltaTime)
+        {
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                KingParticle particle = _particles[i];
+                particle.Age += deltaTime;
+                particle.X += particle.Vx * deltaTime;
+                particle.Y += particle.Vy * deltaTime;
+                particle.Vy += 190f * deltaTime;
+                particle.Rotation += particle.RotationSpeed * deltaTime;
+                if (particle.Age >= particle.Duration)
+                {
+                    _particles.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawParticles(UiBatch ui, float cameraX)
+        {
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                KingParticle particle = _particles[i];
+                float t = Math.Max(0f, Math.Min(1f, particle.Age / Math.Max(0.001f, particle.Duration)));
+                byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (particle.Color.A * (1f - t) * (1f - t))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                float x = particle.X - cameraX;
+                if (particle.Ring)
+                {
+                    DrawRing(ui, x, particle.Y, particle.Size * (0.25f + 0.75f * t),
+                        new Color(particle.Color.R, particle.Color.G, particle.Color.B, (int) alpha));
+                    continue;
+                }
+
+                float size = particle.Size * (1f - t * 0.35f);
+                Color color = new Color(particle.Color.R, particle.Color.G, particle.Color.B, (int) alpha);
+                ui.Rect(x - size * 0.5f, particle.Y - size * 0.5f, size, size, color);
+            }
+        }
+
+        private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color)
+        {
+            const int segments = 24;
+            float previousX = centerX + radius;
+            float previousY = centerY;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = i * (float) Math.PI * 2f / segments;
+                float x = centerX + (float) Math.Cos(angle) * radius;
+                float y = centerY + (float) Math.Sin(angle) * radius;
+                ui.Line(previousX, previousY, x, y, 2.5f, color);
+                previousX = x;
+                previousY = y;
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
         }
 
         /// <summary>Draws the platformer world and overlay menus.</summary>
@@ -507,12 +786,33 @@ namespace Alis.Sample.King.Platform
             }
 
             float cameraX = _game.CameraX;
+            float shakeX = _shakeTime > 0f ? MathF.Sin(_animationTime * 92f) * 7f * (_shakeTime / 0.4f) : 0f;
+            cameraX += shakeX;
             DrawPlatforms(ui, cameraX);
             DrawCoins(ui, cameraX);
             DrawGoal(ui, cameraX);
             DrawEnemies(ui, cameraX);
             DrawPlayer(ui, cameraX);
+            DrawParticles(ui, cameraX);
             DrawHud(ui);
+            if (_pickupFlash > 0f)
+            {
+                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight,
+                    new Color(255, 226, 130, (int) Math.Min(42f, _pickupFlash * 190f)));
+            }
+
+            if (_hurtFlash > 0f)
+            {
+                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight,
+                    new Color(255, 72, 72, (int) Math.Min(110f, _hurtFlash * 340f)));
+            }
+
+            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            {
+                float alpha = Math.Min(1f, _popupTime * 2.4f);
+                ui.Text(_popupText, _popupX - cameraX, _popupY - 24f - (0.7f - _popupTime) * 34f,
+                    new Color(255, 236, 146, (int) (255 * alpha)), 1.15f, UiTextAlign.Center);
+            }
 
             if (_game.Screen == KingScreen.Menu)
             {

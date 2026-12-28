@@ -115,7 +115,25 @@ namespace Alis.Sample.BeatEmUp
                 Effects.AddFloatingText(enemy.X, enemy.Y, enemy.Z + 150f, "K.O.", new Color(255, 214, 110, 255), 1.35f, 0.8f);
             }
 
-            EnqueueSound(attack.HitSound, attack.IsHeavy ? 0.95f : 0.72f);
+            if (outcome.Blocked)
+            {
+                EnqueueSound("sfx_block", 0.72f);
+            }
+            else
+            {
+                EnqueueSound(attack.HitSound, attack.IsHeavy ? 0.95f : 0.72f);
+                EnqueueSound("sfx_hit_enemy", attack.IsHeavy ? 0.58f : 0.42f);
+            }
+
+            if (!outcome.Blocked && Combo.Hits > 0 && Combo.Hits % 5 == 0)
+            {
+                Effects.AddFloatingText(Player.X, Player.Y, 188f, "COMBO x" + Combo.Hits,
+                    new Color(255, 218, 112, 255), 1.22f, 0.9f);
+                Effects.EmitShockwave(enemy.X, enemy.Y, 64f + Math.Min(90f, Combo.Hits * 4f),
+                    new Color(255, 204, 96, 255));
+                EnqueueSound("sfx_ui_confirm", 0.5f);
+            }
+
             Hitstop.Trigger(attack.Hitstop);
             Camera.Shake(attack.Shake, 0.18f);
             if (outcome.Killed && wasAlive)

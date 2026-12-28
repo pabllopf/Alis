@@ -613,6 +613,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     _system.Emit(_spark);
                 }
 
+                EmitRing(sim, new Color(206, 188, 156, 190), new Color(176, 160, 136, 0),
+                    heavy ? 0.35f : 0.22f, heavy ? 1.45f : 0.85f, heavy ? 0.42f : 0.28f);
                 return;
             }
 
@@ -636,6 +638,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 _blood.Count = damageType == "slash" ? 4 : 3;
                 _system.Emit(_blood);
             }
+
+            EmitRing(sim, new Color(255, 238, 206, 200), new Color(230, 140, 104, 0),
+                heavy ? 0.3f : 0.18f, heavy ? 1.25f : 0.72f, heavy ? 0.36f : 0.22f);
         }
 
         /// <summary>Arrow trail or impact sparks and dust.</summary>
@@ -661,6 +666,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _dust.Position = engine;
             _dust.Count = 2;
             _system.Emit(_dust);
+            EmitRing(sim, new Color(255, 238, 206, 170), new Color(220, 190, 152, 0), 0.14f, 0.55f, 0.2f);
         }
 
         /// <summary>Fire torch trail with embers and a thin smoke wisp while in flight.</summary>
@@ -794,6 +800,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _dust.Position = ToEngine(sim, 0.16f);
             _dust.Count = heavy ? 6 : 3;
             _system.Emit(_dust);
+            EmitRing(sim, new Color(216, 190, 160, 170), new Color(176, 150, 130, 0),
+                heavy ? 0.3f : 0.18f, heavy ? 1.3f : 0.75f, heavy ? 0.42f : 0.28f);
             if (!hero)
             {
                 return;
@@ -816,6 +824,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     _poison.Position = ToEngine(sim, 0.22f);
                     _poison.Count = 5;
                     _system.Emit(_poison);
+                    EmitRing(sim, new Color(154, 214, 112, 190), new Color(88, 150, 72, 0), 0.18f, 0.9f, 0.3f);
                     break;
                 case StatusKind.Burn:
                     _ember.Position = ToEngine(sim, 0.24f);
@@ -824,6 +833,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     _smoke.Position = ToEngine(sim, 0.3f);
                     _smoke.Count = 2;
                     _system.Emit(_smoke);
+                    EmitRing(sim, new Color(255, 184, 96, 190), new Color(224, 80, 30, 0), 0.2f, 1.0f, 0.32f);
                     break;
                 case StatusKind.Blindness:
                     _stun.Position = ToEngine(sim, 0.46f);

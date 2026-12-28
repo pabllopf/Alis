@@ -37,6 +37,29 @@ namespace Alis.Sample.King.Platform
     ///     Pure multi-level platformer simulation with running, jumping, moving platforms,
     ///     collectible coins, multiple enemy types, lives, checkpoints, goals and menu states.
     /// </summary>
+    /// <summary>Gameplay events emitted for audio and particle presentation.</summary>
+    public enum KingEvent
+    {
+        /// <summary>No event.</summary>
+        None,
+        /// <summary>The player jumped.</summary>
+        Jump,
+        /// <summary>The player landed on a platform.</summary>
+        Land,
+        /// <summary>A coin was collected.</summary>
+        Coin,
+        /// <summary>An enemy was stomped.</summary>
+        Stomp,
+        /// <summary>The player was hurt.</summary>
+        Hurt,
+        /// <summary>The current level was completed.</summary>
+        LevelComplete,
+        /// <summary>The final level was completed.</summary>
+        Victory,
+        /// <summary>The run ended.</summary>
+        GameOver
+    }
+
     public sealed class KingGame
     {
         /// <summary>Logical viewport width.</summary>
@@ -202,11 +225,27 @@ namespace Alis.Sample.King.Platform
         /// <summary>Gets or sets the goal rectangle left X.</summary>
         public float GoalX { get; private set; } = 2360f;
 
+        /// <summary>Gets the most recent gameplay event.</summary>
+        public KingEvent LastEvent { get; private set; }
+
+        /// <summary>Gets the world X coordinate of the last event.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the world Y coordinate of the last event.</summary>
+        public float LastEventY { get; private set; }
+
+        /// <summary>Gets the point value associated with the last event.</summary>
+        public int LastEventValue { get; private set; }
+
         /// <summary>Starts a fresh run at the first level.</summary>
         public void StartGame()
         {
             Score = 0;
             Lives = InitialLives;
+            LastEvent = KingEvent.None;
+            LastEventX = 0f;
+            LastEventY = 0f;
+            LastEventValue = 0;
             LoadLevel(0);
             ResetPlayer();
             Screen = KingScreen.Playing;
@@ -266,11 +305,14 @@ namespace Alis.Sample.King.Platform
             }
 
             _elapsed += deltaTime;
+            LastEvent = KingEvent.None;
+            LastEventValue = 0;
             if (_invulnerable > 0f)
             {
                 _invulnerable -= deltaTime;
             }
 
+            bool wasGrounded = IsGrounded;
             float direction = (moveRight ? 1f : 0f) - (moveLeft ? 1f : 0f);
             PlayerVx = direction * PlayerSpeed;
             if (jumpPressed && IsGrounded)
@@ -278,6 +320,9 @@ namespace Alis.Sample.King.Platform
                 PlayerVy = JumpVelocity;
                 IsGrounded = false;
                 _standingPlatform = null;
+                LastEvent = KingEvent.Jump;
+                LastEventX = PlayerX + PlayerWidth * 0.5f;
+                LastEventY = PlayerY + PlayerHeight;
             }
 
             bool carriedByPlatform = _standingPlatform != null && _standingPlatform.Motion != KingPlatformMotion.Static;
@@ -316,9 +361,16 @@ namespace Alis.Sample.King.Platform
                 if (PlayerVy >= 0f && previousBottom <= platform.Y + 12f && newBottom >= platform.Y && PlayerY < platform.Y)
                 {
                     PlayerY = platform.Y - PlayerHeight;
+                    float impactVelocity = PlayerVy;
                     PlayerVy = 0f;
                     IsGrounded = true;
                     _standingPlatform = platform;
+                    if (!wasGrounded && impactVelocity > 180f && LastEvent == KingEvent.None)
+                    {
+                        LastEvent = KingEvent.Land;
+                        LastEventX = PlayerX + PlayerWidth * 0.5f;
+                        LastEventY = platform.Y;
+                    }
                     if (platform.Motion == KingPlatformMotion.Static)
                     {
                         _spawnX = PlayerX;
@@ -353,15 +405,19 @@ namespace Alis.Sample.King.Platform
                     BestScore = Score;
                 }
 
+                LastEventX = PlayerX + PlayerWidth * 0.5f;
+                LastEventY = PlayerY + PlayerHeight * 0.5f;
                 if (LevelIndex + 1 >= LevelCount)
                 {
                     Screen = KingScreen.Victory;
                     VictoryMenu.Select(0);
+                    LastEvent = KingEvent.Victory;
                 }
                 else
                 {
                     Screen = KingScreen.LevelComplete;
                     LevelCompleteMenu.Select(0);
+                    LastEvent = KingEvent.LevelComplete;
                 }
 
                 return;
@@ -506,6 +562,10 @@ namespace Alis.Sample.King.Platform
                     coin.Collected = true;
                     CoinsCollected++;
                     Score += CoinPoints;
+                    LastEvent = KingEvent.Coin;
+                    LastEventX = coin.X;
+                    LastEventY = coin.Y;
+                    LastEventValue = CoinPoints;
                     if (Score > BestScore)
                     {
                         BestScore = Score;
@@ -547,6 +607,10 @@ namespace Alis.Sample.King.Platform
                     enemy.Alive = false;
                     PlayerVy = JumpVelocity * (enemy.Kind == KingEnemyKind.Spiker ? 0.45f : 0.62f);
                     Score += enemy.Points;
+                    LastEvent = KingEvent.Stomp;
+                    LastEventX = enemy.X + EnemySize * 0.5f;
+                    LastEventY = enemy.Y + EnemySize * 0.5f;
+                    LastEventValue = enemy.Points;
                     if (Score > BestScore)
                     {
                         BestScore = Score;
@@ -567,11 +631,18 @@ namespace Alis.Sample.King.Platform
         {
             Lives--;
             _invulnerable = 1.6f;
+            LastEventX = PlayerX + PlayerWidth * 0.5f;
+            LastEventY = PlayerY + PlayerHeight * 0.5f;
             if (Lives <= 0)
             {
                 Lives = 0;
                 Screen = KingScreen.GameOver;
                 GameOverMenu.Select(0);
+                LastEvent = KingEvent.GameOver;
+            }
+            else
+            {
+                LastEvent = KingEvent.Hurt;
             }
         }
 

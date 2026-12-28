@@ -86,6 +86,17 @@ namespace Alis.Sample.Snake
         GameOver
     }
 
+    /// <summary>Gameplay events emitted for audio and particle feedback.</summary>
+    public enum SnakeEvent
+    {
+        /// <summary>No event.</summary>
+        None,
+        /// <summary>Food was eaten and the snake grew.</summary>
+        Eat,
+        /// <summary>The run ended.</summary>
+        Die
+    }
+
     /// <summary>
     ///     Pure deterministic Snake simulation with wall and self collisions, food spawning,
     ///     score progression and screen state.
@@ -175,10 +186,20 @@ namespace Alis.Sample.Snake
         /// <summary>Gets the current tick interval in seconds.</summary>
         public float TickSeconds => Math.Max(MinimumTickSeconds, InitialTickSeconds - Score * 0.004f);
 
+        /// <summary>Gets the most recent gameplay event.</summary>
+        public SnakeEvent LastEvent { get; private set; }
+
+        /// <summary>Gets the world X coordinate of the last event.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the world Y coordinate of the last event.</summary>
+        public float LastEventY { get; private set; }
+
         /// <summary>Starts a fresh run using the latest session best score.</summary>
         public void StartGame()
         {
             ResetState(20261227u + (uint) BestScore);
+            LastEvent = SnakeEvent.None;
             Screen = SnakeScreen.Playing;
         }
 
@@ -252,6 +273,7 @@ namespace Alis.Sample.Snake
                 return;
             }
 
+            LastEvent = SnakeEvent.None;
             _tickTimer += deltaTime;
             while (_tickTimer >= TickSeconds && Screen == SnakeScreen.Playing)
             {
@@ -299,6 +321,9 @@ namespace Alis.Sample.Snake
             if (growing)
             {
                 Score += 10;
+                LastEvent = SnakeEvent.Eat;
+                LastEventX = next.X * CellSize + CellSize * 0.5f;
+                LastEventY = next.Y * CellSize + CellSize * 0.5f;
                 if (Score > BestScore)
                 {
                     BestScore = Score;
@@ -324,6 +349,10 @@ namespace Alis.Sample.Snake
         /// </summary>
         private void EndRun()
         {
+            LastEvent = SnakeEvent.Die;
+            SnakePoint head = _snake.Count > 0 ? _snake[0] : new SnakePoint(0, 0);
+            LastEventX = head.X * CellSize + CellSize * 0.5f;
+            LastEventY = head.Y * CellSize + CellSize * 0.5f;
             Screen = SnakeScreen.GameOver;
             GameOverMenu.Select(0);
         }

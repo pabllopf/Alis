@@ -54,6 +54,21 @@ namespace Alis.Sample.Pong
     ///     Pure deterministic Pong simulation including paddle movement, ball physics,
     ///     scoring and win detection. Rendering and input collection live in the director.
     /// </summary>
+    /// <summary>Gameplay events emitted for audio and particle feedback.</summary>
+    public enum PongEvent
+    {
+        /// <summary>No event.</summary>
+        None,
+        /// <summary>A paddle deflected the ball.</summary>
+        PaddleHit,
+        /// <summary>The ball bounced off a wall.</summary>
+        WallBounce,
+        /// <summary>A point was scored.</summary>
+        Score,
+        /// <summary>A player won the match.</summary>
+        Win
+    }
+
     public sealed class PongGame
     {
         /// <summary>Logical playfield width.</summary>
@@ -161,6 +176,15 @@ namespace Alis.Sample.Pong
         /// <summary>Gets the current ball speed magnitude.</summary>
         public float BallSpeed => _ballSpeed;
 
+        /// <summary>Gets the most recent gameplay event.</summary>
+        public PongEvent LastEvent { get; private set; }
+
+        /// <summary>Gets the world X coordinate of the last event.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the world Y coordinate of the last event.</summary>
+        public float LastEventY { get; private set; }
+
         /// <summary>Starts a fresh match.</summary>
         /// <param name="twoPlayers">True for two human players; false for CPU opponent.</param>
         public void StartMatch(bool twoPlayers)
@@ -169,6 +193,9 @@ namespace Alis.Sample.Pong
             LeftScore = 0;
             RightScore = 0;
             WinnerText = string.Empty;
+            LastEvent = PongEvent.None;
+            LastEventX = BallX;
+            LastEventY = BallY;
             LeftPaddleY = (FieldTop + FieldBottom) * 0.5f;
             RightPaddleY = (FieldTop + FieldBottom) * 0.5f;
             _ballSpeed = InitialBallSpeed;
@@ -229,6 +256,7 @@ namespace Alis.Sample.Pong
                 return;
             }
 
+            LastEvent = PongEvent.None;
             float leftDelta = (leftDown ? 1f : 0f) - (leftUp ? 1f : 0f);
             LeftPaddleY = ClampPaddle(LeftPaddleY + leftDelta * PaddleSpeed * deltaTime);
 
@@ -265,11 +293,17 @@ namespace Alis.Sample.Pong
             {
                 BallY = FieldTop + BallSize * 0.5f;
                 _ballVy = Math.Abs(_ballVy);
+                LastEvent = PongEvent.WallBounce;
+                LastEventX = BallX;
+                LastEventY = FieldTop;
             }
             else if (BallY + BallSize * 0.5f >= FieldBottom)
             {
                 BallY = FieldBottom - BallSize * 0.5f;
                 _ballVy = -Math.Abs(_ballVy);
+                LastEvent = PongEvent.WallBounce;
+                LastEventX = BallX;
+                LastEventY = FieldBottom;
             }
 
             float leftPaddleX = FieldLeft + 30f;
@@ -280,6 +314,9 @@ namespace Alis.Sample.Pong
             {
                 BallX = leftPaddleX + PaddleWidth * 0.5f + BallSize * 0.5f;
                 BounceFromPaddle(LeftPaddleY, 1f);
+                LastEvent = PongEvent.PaddleHit;
+                LastEventX = BallX;
+                LastEventY = BallY;
             }
             else if (_ballVx > 0f && BallX + BallSize * 0.5f >= rightPaddleX - PaddleWidth * 0.5f &&
                      BallX - BallSize * 0.5f <= rightPaddleX + PaddleWidth * 0.5f &&
@@ -287,16 +324,23 @@ namespace Alis.Sample.Pong
             {
                 BallX = rightPaddleX - PaddleWidth * 0.5f - BallSize * 0.5f;
                 BounceFromPaddle(RightPaddleY, -1f);
+                LastEvent = PongEvent.PaddleHit;
+                LastEventX = BallX;
+                LastEventY = BallY;
             }
 
             if (BallX < FieldLeft - 50f)
             {
                 RightScore++;
+                LastEventX = FieldLeft;
+                LastEventY = BallY;
                 HandlePoint(false);
             }
             else if (BallX > FieldRight + 50f)
             {
                 LeftScore++;
+                LastEventX = FieldRight;
+                LastEventY = BallY;
                 HandlePoint(true);
             }
         }
@@ -314,9 +358,11 @@ namespace Alis.Sample.Pong
                     : (TwoPlayers ? "Player 2 wins!" : "CPU wins!");
                 Screen = PongScreen.GameOver;
                 GameOverMenu.Select(0);
+                LastEvent = PongEvent.Win;
                 return;
             }
 
+            LastEvent = PongEvent.Score;
             _ballSpeed = Math.Min(MaxBallSpeed, _ballSpeed + 28f);
             ResetBall(leftScored);
         }

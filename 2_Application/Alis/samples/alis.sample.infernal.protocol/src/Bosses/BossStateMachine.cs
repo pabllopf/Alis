@@ -146,7 +146,7 @@ namespace Alis.Sample.InfernalProtocol
                 }
 
                 game.Effects.MuzzleFlash(e.Position, z, false);
-                game.QueueSound("fire_start");
+                game.QueueSound("rocket");
                 e.AttackCooldown = stats.AttackCooldown * (e.Phase == 3 ? 0.8f : 1.05f);
                 game.CombatDirector.ReleaseAttackToken(e);
                 return;

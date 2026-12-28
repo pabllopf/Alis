@@ -103,6 +103,7 @@ namespace Alis.Sample.Rogue
         private string _notificationKey = string.Empty;
         private object[] _notificationArgs = Array.Empty<object>();
         private float _notificationTimer;
+        private int _eventSerial;
 
         /// <summary>Initializes the game in the main menu.</summary>
         public RogueGame()
@@ -231,6 +232,24 @@ namespace Alis.Sample.Rogue
 
         /// <summary>Gets elapsed seconds on the current floor.</summary>
         public float Elapsed => _elapsed;
+
+        /// <summary>Gets the latest gameplay event.</summary>
+        public RogueEvent LastEvent { get; private set; }
+
+        /// <summary>Gets the world X coordinate of the last event.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the world Y coordinate of the last event.</summary>
+        public float LastEventY { get; private set; }
+
+        /// <summary>Gets whether the last event killed its target or ended the run.</summary>
+        public bool LastEventKill { get; private set; }
+
+        /// <summary>Gets whether the last event involved the floor boss.</summary>
+        public bool LastEventBoss { get; private set; }
+
+        /// <summary>Gets an incrementing serial used to consume each emitted event once.</summary>
+        public int EventSerial => _eventSerial;
 
         /// <summary>Gets remaining attack swing seconds.</summary>
         public float AttackSwing => _attackTimer;
@@ -550,6 +569,7 @@ namespace Alis.Sample.Rogue
                 return false;
             }
 
+            EmitEvent(RogueEvent.Attack, PlayerX, PlayerY, false, false);
             _attackTimer = 0.2f;
             _attackCooldown = 0.38f;
             int damage = AttackPower;
@@ -629,6 +649,7 @@ namespace Alis.Sample.Rogue
 
             Potions--;
             HealHero(PotionPower, true);
+            EmitEvent(RogueEvent.Potion, PlayerX, PlayerY, false, false);
             return true;
         }
 
@@ -804,10 +825,13 @@ namespace Alis.Sample.Rogue
                     }
 
                     int nextLevel = Level + 1;
+                    float stairsX = _exitX;
+                    float stairsY = _exitY;
                     BuildFloor(nextLevel);
                     Health = Math.Min(MaxHealth, Health + 3);
                     Energy = Math.Min(MaxEnergy, Energy + 25);
                     Notify("notify.floor_clear");
+                    EmitEvent(RogueEvent.Stairs, stairsX, stairsY, false, false);
                 }
             }
         }
@@ -959,6 +983,7 @@ namespace Alis.Sample.Rogue
                 Notify("item.found", item.DisplayName);
             }
 
+            EmitEvent(RogueEvent.PickupItem, PlayerX, PlayerY, false, false);
             return true;
         }
 
@@ -1238,6 +1263,7 @@ namespace Alis.Sample.Rogue
                 RollUpgradeChoices();
                 Notify("notify.level_up");
                 AddEffect(PlayerX, PlayerY, 80f, 0.5f, RogueEffectKind.LevelUp);
+                EmitEvent(RogueEvent.LevelUp, PlayerX, PlayerY, false, false);
             }
         }
 
@@ -1401,6 +1427,7 @@ namespace Alis.Sample.Rogue
                     Score += 50;
                     int gold = GainGold(5 + Level * 2);
                     AddFloatingText(treasure.X, treasure.Y - 12f, "notify.gold", new Color(255, 224, 120, 255), false, gold);
+                    EmitEvent(RogueEvent.Treasure, treasure.X, treasure.Y, false, false);
                     if (Score > BestScore)
                     {
                         BestScore = Score;
@@ -1440,15 +1467,20 @@ namespace Alis.Sample.Rogue
                 {
                     int gold = GainGold(drop.Amount);
                     AddFloatingText(drop.X, drop.Y - 10f, "notify.gold", new Color(255, 224, 120, 255), false, gold);
+                    EmitEvent(RogueEvent.PickupGold, drop.X, drop.Y, false, false);
                 }
                 else if (drop.Kind == RogueDropKind.Potion)
                 {
                     Potions += Math.Max(1, drop.Amount);
                     AddFloatingText(drop.X, drop.Y - 10f, "notify.potion", new Color(255, 150, 170, 255), false, Math.Max(1, drop.Amount));
+                    EmitEvent(RogueEvent.PickupPotion, drop.X, drop.Y, false, false);
                 }
                 else if (drop.Kind == RogueDropKind.Equipment && drop.Item != null)
                 {
-                    PickUpItem(drop.Item, true);
+                    if (!PickUpItem(drop.Item, true))
+                    {
+                        EmitEvent(RogueEvent.PickupGold, drop.X, drop.Y, false, false);
+                    }
                 }
             }
         }
@@ -1626,6 +1658,8 @@ namespace Alis.Sample.Rogue
             {
                 SpawnProjectile(enemy.X, enemy.Y, nx, ny, 185f, enemy.AttackDamage, false, 6f);
             }
+
+            EmitEvent(RogueEvent.EnemyShot, enemy.X + nx * 16f, enemy.Y + ny * 16f);
         }
 
         private void SpawnProjectile(float x, float y, float nx, float ny, float speed, int damage, bool friendly, float radius)
@@ -1690,6 +1724,7 @@ namespace Alis.Sample.Rogue
                 new Color(255, 236, 170, 255), true);
             if (enemy.Health > 0)
             {
+                EmitEvent(RogueEvent.Hit, enemy.X, enemy.Y, false, false);
                 return;
             }
 
@@ -1709,6 +1744,8 @@ namespace Alis.Sample.Rogue
                 Notify("notify.boss_defeated");
             }
 
+            EmitEvent(enemy.IsBoss ? RogueEvent.BossDied : RogueEvent.EnemyDied, enemy.X, enemy.Y,
+                true, enemy.IsBoss);
             GainExperience(enemy.Experience);
         }
 
@@ -1756,6 +1793,7 @@ namespace Alis.Sample.Rogue
                 new Color(255, 120, 120, 255), true);
             if (Health > 0)
             {
+                EmitEvent(RogueEvent.Hurt, PlayerX, PlayerY, false, false);
                 return;
             }
 
@@ -1768,6 +1806,7 @@ namespace Alis.Sample.Rogue
             Screen = RogueScreen.GameOver;
             GameOverMenu.Select(0);
             Notify("notify.game_over", Level);
+            EmitEvent(RogueEvent.GameOver, PlayerX, PlayerY, true, false);
         }
 
         private void HealHero(int amount, bool emitEffect)
@@ -1801,6 +1840,7 @@ namespace Alis.Sample.Rogue
             Screen = RogueScreen.Victory;
             VictoryMenu.Select(0);
             Notify("notify.victory");
+            EmitEvent(RogueEvent.Victory, PlayerX, PlayerY, true, false);
         }
 
         private void OpenChest(RogueChest chest)
@@ -1834,6 +1874,8 @@ namespace Alis.Sample.Rogue
             {
                 Notify("notify.chest_empty");
             }
+
+            EmitEvent(RogueEvent.Chest, chest.X, chest.Y, false, false);
         }
 
         private bool ExecuteWhirlwind()
@@ -2426,6 +2468,16 @@ namespace Alis.Sample.Rogue
             int amount = (int) Math.Ceiling(baseAmount * (1f + GoldBonusPercent / 100f));
             Gold += amount;
             return amount;
+        }
+
+        private void EmitEvent(RogueEvent gameEvent, float x, float y, bool kill = false, bool boss = false)
+        {
+            LastEvent = gameEvent;
+            LastEventX = x;
+            LastEventY = y;
+            LastEventKill = kill;
+            LastEventBoss = boss;
+            _eventSerial++;
         }
 
         private void AddEffect(float x, float y, float radius, float duration, RogueEffectKind kind)

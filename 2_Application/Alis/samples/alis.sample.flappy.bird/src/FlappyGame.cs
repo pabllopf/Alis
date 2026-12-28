@@ -51,6 +51,21 @@ namespace Alis.Sample.Flappy.Bird
         GameOver
     }
 
+    /// <summary>Gameplay events emitted for audio and visual feedback.</summary>
+    public enum FlappyEvent
+    {
+        /// <summary>No event.</summary>
+        None,
+        /// <summary>The bird flapped.</summary>
+        Flap,
+        /// <summary>A pipe was cleared.</summary>
+        Score,
+        /// <summary>A five-point milestone was reached.</summary>
+        Milestone,
+        /// <summary>The bird crashed or hit the ground.</summary>
+        Hit
+    }
+
     /// <summary>
     ///     One pair of obstacles in the Flappy Bird simulation.
     /// </summary>
@@ -163,6 +178,15 @@ namespace Alis.Sample.Flappy.Bird
         /// <summary>Gets active pipes.</summary>
         public IReadOnlyList<FlappyPipe> Pipes => _pipes;
 
+        /// <summary>Gets the most recent event for presentation/audio.</summary>
+        public FlappyEvent LastEvent { get; private set; }
+
+        /// <summary>Gets the event world X coordinate.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the event world Y coordinate.</summary>
+        public float LastEventY { get; private set; }
+
         /// <summary>Gets current horizontal scroll speed.</summary>
         public float Speed => BaseSpeed + Math.Min(160f, _elapsed * 7f);
 
@@ -191,6 +215,9 @@ namespace Alis.Sample.Flappy.Bird
             Score = 0;
             BirdY = DesignHeight * 0.42f;
             BirdVelocity = 0f;
+            LastEvent = FlappyEvent.None;
+            LastEventX = BirdX;
+            LastEventY = BirdY;
             Screen = FlappyScreen.Playing;
         }
 
@@ -230,6 +257,9 @@ namespace Alis.Sample.Flappy.Bird
             }
 
             BirdVelocity = FlapVelocity;
+            LastEvent = FlappyEvent.Flap;
+            LastEventX = BirdX;
+            LastEventY = BirdY;
             return true;
         }
 
@@ -242,6 +272,7 @@ namespace Alis.Sample.Flappy.Bird
                 return;
             }
 
+            LastEvent = FlappyEvent.None;
             _elapsed += deltaTime;
             BirdVelocity = Math.Min(820f, BirdVelocity + Gravity * deltaTime);
             BirdY += BirdVelocity * deltaTime;
@@ -271,6 +302,10 @@ namespace Alis.Sample.Flappy.Bird
                     {
                         BestScore = Score;
                     }
+
+                    LastEvent = Score % 5 == 0 ? FlappyEvent.Milestone : FlappyEvent.Score;
+                    LastEventX = pipe.X;
+                    LastEventY = pipe.GapCenter;
                 }
 
                 if (pipe.X < -120f)
@@ -359,6 +394,9 @@ namespace Alis.Sample.Flappy.Bird
         /// </summary>
         private void EndRun()
         {
+            LastEvent = FlappyEvent.Hit;
+            LastEventX = BirdX;
+            LastEventY = BirdY;
             Screen = FlappyScreen.GameOver;
             GameOverMenu.Select(0);
         }

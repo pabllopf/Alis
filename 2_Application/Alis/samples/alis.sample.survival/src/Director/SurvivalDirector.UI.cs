@@ -60,6 +60,24 @@ namespace Alis.Sample.Survival
             {
                 DrawDeathOverlay(ui);
             }
+
+            if (_stormFlash > 0f)
+            {
+                ui.Rect(0f, 0f, SurvivalConfig.DesignWidth, SurvivalConfig.DesignHeight,
+                    new Color(206, 226, 255, (int) Math.Min(110f, _stormFlash * 260f)));
+            }
+
+            if (_pickupFlash > 0f)
+            {
+                ui.Rect(0f, 0f, SurvivalConfig.DesignWidth, SurvivalConfig.DesignHeight,
+                    new Color(255, 228, 148, (int) Math.Min(46f, _pickupFlash * 200f)));
+            }
+
+            if (_hurtFlash > 0f)
+            {
+                ui.Rect(0f, 0f, SurvivalConfig.DesignWidth, SurvivalConfig.DesignHeight,
+                    new Color(220, 42, 54, (int) Math.Min(96f, _hurtFlash * 330f)));
+            }
         }
 
         private void DrawBackdropImage(UiBatch ui, float alphaOverride = 255)

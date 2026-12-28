@@ -438,6 +438,15 @@ namespace Alis.Sample.Inefable
         /// <summary>Gets the latest gameplay event.</summary>
         public InefableEvent LastEvent { get; private set; }
 
+        /// <summary>Gets the world X coordinate associated with the last event.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the world Y coordinate associated with the last event.</summary>
+        public float LastEventY { get; private set; }
+
+        /// <summary>Gets whether the last Hit event killed its target.</summary>
+        public bool LastEventKill { get; private set; }
+
         /// <summary>Starts a fresh dungeon run.</summary>
         public void StartGame()
         {
@@ -463,6 +472,9 @@ namespace Alis.Sample.Inefable
             _facingX = 1f;
             _facingY = 0f;
             LastEvent = InefableEvent.None;
+            LastEventX = PlayerX;
+            LastEventY = PlayerY;
+            LastEventKill = false;
             Screen = InefableScreen.Playing;
             SpawnWave(1);
         }
@@ -512,6 +524,9 @@ namespace Alis.Sample.Inefable
 
             _shotCooldown = powered ? 0.12f : 0.24f;
             LastEvent = InefableEvent.Shoot;
+            LastEventX = PlayerX + _facingX * 34f;
+            LastEventY = PlayerY + _facingY * 34f;
+            LastEventKill = false;
             return true;
         }
 
@@ -555,6 +570,9 @@ namespace Alis.Sample.Inefable
             _dashCooldown = DashCooldownSeconds;
             _invulnerable = Math.Max(_invulnerable, 0.3f);
             LastEvent = InefableEvent.Dash;
+            LastEventX = PlayerX;
+            LastEventY = PlayerY;
+            LastEventKill = false;
             return true;
         }
 
@@ -571,6 +589,7 @@ namespace Alis.Sample.Inefable
 
             Elapsed += deltaTime;
             LastEvent = InefableEvent.None;
+            LastEventKill = false;
             if (_shotCooldown > 0f)
             {
                 _shotCooldown -= deltaTime;
@@ -647,6 +666,8 @@ namespace Alis.Sample.Inefable
                             Screen = InefableScreen.Victory;
                             VictoryMenu.Select(0);
                             LastEvent = InefableEvent.Victory;
+                            LastEventX = DesignWidth * 0.5f;
+                            LastEventY = DesignHeight * 0.5f;
                             return;
                         }
 
@@ -655,6 +676,8 @@ namespace Alis.Sample.Inefable
                         _enemyShots.Clear();
                         SpawnWave(Wave);
                         LastEvent = Wave == TotalWaves ? InefableEvent.Boss : InefableEvent.Wave;
+                        LastEventX = DesignWidth * 0.5f;
+                        LastEventY = DesignHeight * 0.32f;
                     }
                 }
             }
@@ -930,6 +953,9 @@ namespace Alis.Sample.Inefable
 
                     _shots.RemoveAt(i);
                     LastEvent = InefableEvent.Hit;
+                    LastEventX = enemy.X;
+                    LastEventY = enemy.Y;
+                    LastEventKill = enemy.Health <= 1;
                     DamageEnemy(enemy, 1);
                     break;
                 }
@@ -1038,6 +1064,8 @@ namespace Alis.Sample.Inefable
                     enemy.ShotCooldown = Math.Max(1.3f, 2.4f - Wave * 0.1f);
                     FireEnemyShotAt(enemy, PlayerX, PlayerY, 245f);
                     LastEvent = InefableEvent.EnemyShot;
+                    LastEventX = enemy.X;
+                    LastEventY = enemy.Y;
                 }
                 else if (enemy.Kind == InefableEnemy.WardenKind && enemy.ShotCooldown <= 0f)
                 {
@@ -1051,6 +1079,8 @@ namespace Alis.Sample.Inefable
                     }
 
                     LastEvent = InefableEvent.EnemyShot;
+                    LastEventX = enemy.X;
+                    LastEventY = enemy.Y;
                 }
 
                 float contactX = PlayerX - enemy.X;
@@ -1123,6 +1153,9 @@ namespace Alis.Sample.Inefable
             _combo = 1;
             _comboTimer = 0f;
             LastEvent = InefableEvent.Damage;
+            LastEventX = PlayerX;
+            LastEventY = PlayerY;
+            LastEventKill = false;
             if (Health <= 0)
             {
                 Health = 0;
@@ -1179,6 +1212,9 @@ namespace Alis.Sample.Inefable
 
                 _pickups.RemoveAt(i);
                 LastEvent = pickup.IsPower ? InefableEvent.Powerup : InefableEvent.Pickup;
+                LastEventX = pickup.X;
+                LastEventY = pickup.Y;
+                LastEventKill = false;
             }
         }
 

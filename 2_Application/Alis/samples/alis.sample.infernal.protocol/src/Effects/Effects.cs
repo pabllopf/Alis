@@ -194,6 +194,7 @@ namespace Alis.Sample.InfernalProtocol
         private readonly ParticleEmitter _spark = new ParticleEmitter();
         private readonly ParticleEmitter _flame = new ParticleEmitter();
         private readonly ParticleEmitter _portal = new ParticleEmitter();
+        private readonly ParticleEmitter _smoke = new ParticleEmitter();
 
         public ParticleSystem Particles { get; }
         public LightingEffects Lighting { get; } = new LightingEffects();
@@ -318,7 +319,10 @@ namespace Alis.Sample.InfernalProtocol
             Color start = new Color((int)color.R, (int)color.G, (int)color.B, 235);
             Color end = new Color(80, 30, 20, 0);
             Emit(_explosion, 640f, 380f, start, end, (int)(18 + radius * 6f), 360f, 240f, 8f, 2f, 0.62f, 0f, 160f);
-            Emit(_ember, 640f, 380f, new Color(255, 210, 120, 240), new Color(180, 40, 20, 0), 16, 360f, 320f, 3f, 1f, 0.8f, 0f, 180f);
+            Emit(_ember, 640f, 380f, new Color(255, 210, 120, 240), new Color(180, 40, 20, 0),
+                (int)(16 + radius * 4f), 360f, 320f, 3f, 1f, 0.8f, 0f, 180f);
+            Emit(_smoke, 640f, 380f, new Color(92, 78, 72, 190), new Color(28, 24, 26, 0),
+                (int)(10 + radius * 4f), 360f, 130f + radius * 20f, 7f + radius, 2f, 0.9f + radius * 0.08f, 0f, -70f);
         }
 
         public void SpawnPortal(Vec2 position, float height)
@@ -358,8 +362,10 @@ namespace Alis.Sample.InfernalProtocol
         public void MeleeImpact(Vec2 playerPosition, Vec2 enemyPosition)
         {
             AddWorld(WorldEffectKind.Slash, enemyPosition, 1.0f, 0.22f, 1.2f, new Color32(255, 90, 50));
+            AddWorld(WorldEffectKind.Spark, enemyPosition, 1.0f, 0.18f, 0.6f, new Color32(255, 196, 120));
             Screen.TriggerDamageFlash(0.35f);
             Emit(_blood, 640f, 360f, new Color(220, 40, 30, 230), new Color(80, 8, 10, 0), 10, 360f, 150f, 5f, 1f, 0.4f, 0f, 120f);
+            Emit(_spark, 640f, 360f, new Color(255, 220, 150, 240), new Color(255, 80, 30, 0), 8, 360f, 190f, 3f, 0.8f, 0.3f, 0f, 120f);
         }
 
         public void StaggerBurst(Vec2 position, float z)
@@ -373,6 +379,7 @@ namespace Alis.Sample.InfernalProtocol
             AddWorld(WorldEffectKind.Slash, position, z, 0.42f, 1.7f, new Color32(255, 190, 80), variation);
             AddWorld(WorldEffectKind.Blood, position, z - 0.25f, 0.4f, 1.05f, new Color32(180, 22, 28));
             Emit(_spark, 640f, 370f, new Color(255, 220, 130, 240), new Color(255, 70, 30, 0), 20, 360f, 280f, 5f, 1f, 0.44f, 0f, 180f);
+            Emit(_ember, 640f, 370f, new Color(255, 170, 90, 230), new Color(140, 30, 16, 0), 10, 360f, 220f, 4f, 1f, 0.6f, 0f, -40f);
         }
 
         public void GloryImpact(Vec2 position, float z, int variation)
@@ -384,6 +391,7 @@ namespace Alis.Sample.InfernalProtocol
             Screen.TriggerHitMarker(true);
             Emit(_blood, 640f, 380f, new Color(210, 24, 28, 245), new Color(80, 4, 10, 0), 24, 360f, 260f, 7f, 1.5f, 0.65f, 0f, 220f);
             Emit(_spark, 640f, 380f, new Color(255, 225, 140, 240), new Color(255, 80, 40, 0), 16, 360f, 240f, 4f, 1f, 0.5f, 0f, 120f);
+            Emit(_smoke, 640f, 380f, new Color(88, 70, 68, 180), new Color(22, 18, 20, 0), 10, 360f, 170f, 8f, 2f, 0.85f, 0f, -60f);
         }
 
         public void ChainsawSpray(Vec2 position, float z)
@@ -416,7 +424,9 @@ namespace Alis.Sample.InfernalProtocol
         public void LevelEmbers(float dt, bool lowHealth)
         {
             if (Particles.Count > GameConfig.MaxParticleCapacity - 40 && !lowHealth) return;
-            Emit(_ember, 640f, 700f, new Color(255, 130, 50, 140), new Color(120, 20, 10, 0), 1, 360f, 45f, 3f, 0.6f, 1.8f, 0f, -30f);
+            int count = lowHealth ? 2 : 1;
+            Color start = lowHealth ? new Color(255, 162, 70, 185) : new Color(255, 130, 50, 140);
+            Emit(_ember, 640f, 700f, start, new Color(120, 20, 10, 0), count, 360f, 45f, 3f, 0.6f, 1.8f, 0f, -30f);
         }
 
         public void CastLight(Vec2 position, float z, float radius, Color32 color, float intensity, float duration)

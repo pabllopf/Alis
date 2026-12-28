@@ -143,6 +143,27 @@ namespace Alis.Sample.RuinsOfTartarus
                 Shape = ParticleShape.Soft
             };
             Particles.Emit(flash);
+            if (power >= 1.6f)
+            {
+                ParticleEmitter ring = new ParticleEmitter
+                {
+                    Count = 1,
+                    Position = new Vector2F(x, y),
+                    SpawnRadius = 0f,
+                    SpeedMin = 0f,
+                    SpeedMax = 0f,
+                    SizeStartMin = 14f,
+                    SizeStartMax = 14f,
+                    SizeEndMin = 62f * power,
+                    SizeEndMax = 62f * power,
+                    LifeMin = 0.24f,
+                    LifeMax = 0.24f,
+                    StartColor = new Color(255, 246, 210, 220),
+                    EndColor = new Color((int) accent.R, (int) accent.G, (int) accent.B, 0),
+                    Shape = ParticleShape.Ring
+                };
+                Particles.Emit(ring);
+            }
         }
 
         /// <summary>Emits a horizontal slash arc made of sparks.</summary>
@@ -180,6 +201,27 @@ namespace Alis.Sample.RuinsOfTartarus
                 };
                 Particles.Emit(spark);
             }
+
+            ParticleEmitter core = new ParticleEmitter
+            {
+                Count = 3,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 8f,
+                SpreadDegrees = 360f,
+                SpeedMin = 20f,
+                SpeedMax = 70f,
+                Drag = 3f,
+                SizeStartMin = 6f,
+                SizeStartMax = 12f,
+                SizeEndMin = 1f,
+                SizeEndMax = 3f,
+                LifeMin = 0.1f,
+                LifeMax = 0.18f,
+                StartColor = new Color((int) color.R, (int) color.G, (int) color.B, 210),
+                EndColor = new Color(255, 255, 255, 0),
+                Shape = ParticleShape.Soft
+            };
+            Particles.Emit(core);
         }
 
         /// <summary>Emits dust puffs.</summary>
@@ -294,6 +336,27 @@ namespace Alis.Sample.RuinsOfTartarus
                 Shape = ParticleShape.Ring
             };
             Particles.Emit(ring);
+            ParticleEmitter sparks = new ParticleEmitter
+            {
+                Count = Math.Max(4, (int) (8f * power)),
+                Position = new Vector2F(x, y),
+                SpawnRadius = 8f,
+                SpreadDegrees = 360f,
+                SpeedMin = 40f * power,
+                SpeedMax = 180f * power,
+                Acceleration = new Vector2F(0f, 260f),
+                Drag = 2f,
+                SizeStartMin = 2f,
+                SizeStartMax = 5f,
+                SizeEndMin = 1f,
+                SizeEndMax = 2f,
+                LifeMin = 0.2f,
+                LifeMax = 0.45f,
+                StartColor = new Color(255, 240, 200, 230),
+                EndColor = new Color((int) color.R, (int) color.G, (int) color.B, 0),
+                Shape = ParticleShape.Spark
+            };
+            Particles.Emit(sparks);
         }
 
         /// <summary>Emits a radial shockwave ring plus dust.</summary>
@@ -321,6 +384,28 @@ namespace Alis.Sample.RuinsOfTartarus
                 Shape = ParticleShape.Ring
             };
             Particles.Emit(ring);
+            ParticleEmitter sparks = new ParticleEmitter
+            {
+                Count = 12,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 10f,
+                SpreadDegrees = 360f,
+                SpeedMin = 70f,
+                SpeedMax = 260f,
+                Acceleration = new Vector2F(0f, 220f),
+                Drag = 2.2f,
+                SizeStartMin = 3f,
+                SizeStartMax = 7f,
+                SizeEndMin = 1f,
+                SizeEndMax = 2f,
+                Stretch = 2f,
+                LifeMin = 0.2f,
+                LifeMax = 0.45f,
+                StartColor = new Color(255, 240, 204, 235),
+                EndColor = new Color((int) color.R, (int) color.G, (int) color.B, 0),
+                Shape = ParticleShape.Spark
+            };
+            Particles.Emit(sparks);
             Dust(x, y + 10f, 2.5f);
         }
 
@@ -351,6 +436,24 @@ namespace Alis.Sample.RuinsOfTartarus
                 Shape = ParticleShape.Soft
             };
             Particles.Emit(spark);
+            ParticleEmitter ring = new ParticleEmitter
+            {
+                Count = 1,
+                Position = new Vector2F(x, y),
+                SpawnRadius = 0f,
+                SpeedMin = 0f,
+                SpeedMax = 0f,
+                SizeStartMin = 12f,
+                SizeStartMax = 12f,
+                SizeEndMin = 50f * power,
+                SizeEndMax = 50f * power,
+                LifeMin = 0.32f,
+                LifeMax = 0.32f,
+                StartColor = new Color((int) color.R, (int) color.G, (int) color.B, 190),
+                EndColor = new Color((int) color.R, (int) color.G, (int) color.B, 0),
+                Shape = ParticleShape.Ring
+            };
+            Particles.Emit(ring);
         }
 
         /// <summary>Emits ambient motes drifting through the dungeon.</summary>

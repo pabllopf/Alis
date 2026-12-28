@@ -37,7 +37,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
         private int _ackCounter;
 
         /// <summary>Minimum seconds between two per-unit selection vocalisations.</summary>
-        public const float UnitSelectVoiceGap = 2.4f;
+        public const float UnitSelectVoiceGap = 1.8f;
 
         /// <summary>Elapsed real time feeding unit selection voice throttling.</summary>
         private float _audioTime;
@@ -322,13 +322,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
             }
 
             string clipId = AudioCatalog.UnitVoiceId(unitDefId);
+            _lastUnitSelectTime = _audioTime;
             if (!Library.TryGet(clipId, out _))
             {
                 PlaySelectVoice(factionIndex, x, y, listenerX, listenerY);
                 return;
             }
 
-            _lastUnitSelectTime = _audioTime;
             _engine.PlayAt(clipId, x, y, listenerX, listenerY, 20f, 0.9f);
         }
 

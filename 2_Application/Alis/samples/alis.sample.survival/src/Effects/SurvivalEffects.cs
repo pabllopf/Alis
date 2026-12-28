@@ -45,6 +45,7 @@ namespace Alis.Sample.Survival
         private ParticleEmitter _dust;
         private ParticleEmitter _smoke;
         private ParticleEmitter _mote;
+        private ParticleEmitter _ring;
 
         /// <summary>Initializes the particle system.</summary>
         /// <param name="capacity">Maximum particles.</param>
@@ -55,6 +56,7 @@ namespace Alis.Sample.Survival
             _dust = new ParticleEmitter { SpreadDegrees = 360f, Acceleration = new Vector2F(0f, -9f) };
             _smoke = new ParticleEmitter { SpreadDegrees = 360f, Acceleration = new Vector2F(0f, -18f) };
             _mote = new ParticleEmitter { SpreadDegrees = 360f };
+            _ring = new ParticleEmitter { SpreadDegrees = 360f, SpeedMin = 0f, SpeedMax = 0f };
         }
 
         /// <summary>Gets the underlying ALIS particle system.</summary>
@@ -229,12 +231,31 @@ namespace Alis.Sample.Survival
             Particles.Emit(_mote);
         }
 
+        /// <summary>Emits a thin expanding ring pulse.</summary>
+        public void RingPulse(float x, float y, Color color, float startSize, float endSize, float life)
+        {
+            _ring.Count = 1;
+            _ring.Position = new Vector2F(x, y);
+            _ring.SpawnRadius = 0f;
+            _ring.SizeStartMin = startSize;
+            _ring.SizeStartMax = startSize;
+            _ring.SizeEndMin = endSize;
+            _ring.SizeEndMax = endSize;
+            _ring.LifeMin = life;
+            _ring.LifeMax = life;
+            _ring.StartColor = color;
+            _ring.EndColor = new Color((int) color.R, (int) color.G, (int) color.B, 0);
+            _ring.Shape = ParticleShape.Ring;
+            Particles.Emit(_ring);
+        }
+
         /// <summary>Emits a pickup sparkle burst.</summary>
         /// <param name="x">World X.</param>
         /// <param name="y">World Y.</param>
         public void PickupSparkle(float x, float y)
         {
-            Sparks(x, y, new Color(255, 230, 140, 255), 4);
+            Sparks(x, y, new Color(255, 230, 140, 255), 6);
+            RingPulse(x, y, new Color(255, 236, 160, 230), 8f, 38f, 0.26f);
         }
 
         /// <summary>Emits fire smoke and an ember for campfires or torches.</summary>
@@ -326,6 +347,8 @@ namespace Alis.Sample.Survival
             _chips.EndColor = new Color(60, 40, 56, 0);
             _chips.Shape = ParticleShape.Debris;
             Particles.Emit(_chips);
+            Sparks(x, y, new Color(255, 214, 170, 255), 7);
+            RingPulse(x, y, new Color(255, 214, 170, 230), 12f, 52f, 0.3f);
         }
 
         /// <summary>Emits a building dust burst.</summary>
@@ -334,6 +357,8 @@ namespace Alis.Sample.Survival
         public void BuildDust(float x, float y)
         {
             GroundDust(x, y, new Color(206, 184, 142, 200), 8);
+            Sparks(x, y - 4f, new Color(255, 226, 150, 255), 6);
+            RingPulse(x, y - 4f, new Color(255, 226, 150, 210), 10f, 42f, 0.25f);
         }
 
         /// <summary>Emits a fire extinguish smoke puff.</summary>

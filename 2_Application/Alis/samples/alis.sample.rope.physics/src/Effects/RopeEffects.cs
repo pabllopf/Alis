@@ -46,6 +46,7 @@ namespace Alis.Sample.RopePhysics
         private readonly ParticleEmitter _sparks;
         private readonly ParticleEmitter _motes;
         private readonly ParticleEmitter _confetti;
+        private readonly ParticleEmitter _ring;
 
         /// <summary>Initializes effects system.</summary>
         public RopeEffects(int capacity = RopeConfig.ParticleCapacity)
@@ -56,6 +57,7 @@ namespace Alis.Sample.RopePhysics
             _sparks = new ParticleEmitter { SpreadDegrees = 360f, Acceleration = new Vector2F(0f, 160f) };
             _motes = new ParticleEmitter { SpreadDegrees = 360f, Acceleration = new Vector2F(0f, -12f) };
             _confetti = new ParticleEmitter { SpreadDegrees = 360f, Acceleration = new Vector2F(0f, 120f) };
+            _ring = new ParticleEmitter { SpreadDegrees = 360f, SpeedMin = 0f, SpeedMax = 0f };
         }
 
         /// <summary>Gets underlying ALIS particle system.</summary>
@@ -141,7 +143,26 @@ namespace Alis.Sample.RopePhysics
             _debris.EndColor = metal ? new Color(84, 92, 112, 0) : new Color(98, 66, 42, 0);
             _debris.Shape = ParticleShape.Debris;
             Particles.Emit(_debris);
-            SparkBurst(x, y, metal ? new Color(190, 224, 255, 255) : new Color(255, 224, 156, 255), 8);
+            SparkBurst(x, y, metal ? new Color(190, 224, 255, 255) : new Color(255, 224, 156, 255), 10);
+            RingPulse(x, y, metal ? new Color(190, 224, 255, 255) : new Color(255, 224, 156, 255), 10f, 44f, 0.28f);
+        }
+
+        /// <summary>Emits a thin expanding ring pulse for impacts, snaps and goals.</summary>
+        public void RingPulse(float x, float y, Color color, float startSize, float endSize, float life)
+        {
+            _ring.Count = 1;
+            _ring.Position = new Vector2F(x, y);
+            _ring.SpawnRadius = 0f;
+            _ring.SizeStartMin = startSize;
+            _ring.SizeStartMax = startSize;
+            _ring.SizeEndMin = endSize;
+            _ring.SizeEndMax = endSize;
+            _ring.LifeMin = life;
+            _ring.LifeMax = life;
+            _ring.StartColor = color;
+            _ring.EndColor = new Color((int) color.R, (int) color.G, (int) color.B, 0);
+            _ring.Shape = ParticleShape.Ring;
+            Particles.Emit(_ring);
         }
 
         /// <summary>Emits mechanical spark burst.</summary>
@@ -211,13 +232,16 @@ namespace Alis.Sample.RopePhysics
             _debris.EndColor = new Color(110, 88, 62, 0);
             _debris.Shape = ParticleShape.Debris;
             Particles.Emit(_debris);
+            SparkBurst(x, y, new Color(244, 226, 172, 255), 5);
+            RingPulse(x, y, new Color(244, 226, 172, 255), 8f, 38f, 0.24f);
         }
 
         /// <summary>Emits impact dust/sparks.</summary>
         public void ImpactBurst(float x, float y, Color color)
         {
-            LandingDust(x, y, 1.1f);
-            SparkBurst(x, y, color, 6);
+            LandingDust(x, y, 1.2f);
+            SparkBurst(x, y, color, 8);
+            RingPulse(x, y, color, 12f, 52f, 0.3f);
         }
 
         /// <summary>Emits victory confetti burst.</summary>
@@ -245,6 +269,14 @@ namespace Alis.Sample.RopePhysics
             _confetti.EndColor = new Color(246, 136, 104, 0);
             _confetti.Shape = ParticleShape.Debris;
             Particles.Emit(_confetti);
+            _confetti.Count = 14;
+            _confetti.SpeedMin = 70f;
+            _confetti.SpeedMax = 230f;
+            _confetti.StartColor = new Color(144, 224, 255, 255);
+            _confetti.EndColor = new Color(170, 142, 255, 0);
+            Particles.Emit(_confetti);
+            RingPulse(x, y, new Color(255, 230, 140, 255), 24f, 150f, 0.55f);
+            SparkBurst(x, y, new Color(255, 238, 170, 255), 12);
         }
 
         /// <summary>Emits ambient floating dust motes.</summary>

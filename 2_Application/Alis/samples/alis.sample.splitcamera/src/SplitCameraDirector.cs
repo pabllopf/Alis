@@ -61,6 +61,12 @@ namespace Alis.Sample.SplitCamera
         private int _autoShotFrame;
         private int _frameCounter;
         private float _time;
+        private float _hurtFlash;
+        private float _pickupFlash;
+        private float _reviveFlash;
+        private float _waveFlash;
+        private float _comboPopupTime;
+        private string _comboPopupText = string.Empty;
         private bool _p1Up;
         private bool _p1Down;
         private bool _p1Left;
@@ -174,6 +180,11 @@ namespace Alis.Sample.SplitCamera
         {
             _time += deltaTime;
             _frameCounter++;
+            if (_hurtFlash > 0f) _hurtFlash = Math.Max(0f, _hurtFlash - deltaTime);
+            if (_pickupFlash > 0f) _pickupFlash = Math.Max(0f, _pickupFlash - deltaTime);
+            if (_reviveFlash > 0f) _reviveFlash = Math.Max(0f, _reviveFlash - deltaTime);
+            if (_waveFlash > 0f) _waveFlash = Math.Max(0f, _waveFlash - deltaTime);
+            if (_comboPopupTime > 0f) _comboPopupTime = Math.Max(0f, _comboPopupTime - deltaTime);
             if (!string.IsNullOrEmpty(_autoShotPath) && _frameCounter == _autoShotFrame &&
                 Context != null && Context.GraphicManager != null)
             {
@@ -394,18 +405,21 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
-        private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
+        private void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
             {
                 menu.MoveSelection(-1);
+                PlaySound("audio/sfx/select.wav", 26f);
             }
             else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
             {
                 menu.MoveSelection(1);
+                PlaySound("audio/sfx/select.wav", 26f);
             }
             else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
             {
+                PlaySound("audio/sfx/select.wav", 40f);
                 activate();
             }
         }
@@ -475,12 +489,13 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
-        private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
+        private void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
             if (hit >= 0)
             {
                 menu.Select(hit);
+                PlaySound("audio/sfx/select.wav", 38f);
                 activate();
             }
         }
@@ -491,37 +506,66 @@ namespace Alis.Sample.SplitCamera
             {
                 case SplitEvent.Attack:
                     PlaySound("audio/sfx/attack.wav", 28f);
+                    if (_game.PlayerOne.AttackCombo >= 3 || _game.PlayerTwo.AttackCombo >= 3)
+                    {
+                        _comboPopupTime = 0.65f;
+                        _comboPopupText = "HEAVY COMBO!";
+                        _pickupFlash = 0.14f;
+                        PlaySound("audio/sfx/combo.wav", 38f);
+                    }
+
                     break;
                 case SplitEvent.Hit:
                     PlaySound("audio/sfx/hit.wav", 22f);
                     break;
                 case SplitEvent.EnemyDefeat:
                     PlaySound("audio/sfx/hit.wav", 30f);
+                    PlaySound("audio/sfx/combo.wav", 18f);
                     break;
                 case SplitEvent.Hurt:
+                    _hurtFlash = 0.28f;
                     PlaySound("audio/sfx/hurt.wav", 34f);
                     break;
                 case SplitEvent.Dash:
-                    PlaySound("audio/sfx/attack.wav", 16f);
+                    PlaySound("audio/sfx/dash.wav", 26f);
                     break;
                 case SplitEvent.Shoot:
                     PlaySound("audio/sfx/pickup.wav", 16f);
                     break;
                 case SplitEvent.PickupStar:
-                case SplitEvent.PickupHeart:
-                case SplitEvent.Revive:
+                    _pickupFlash = 0.14f;
                     PlaySound("audio/sfx/pickup.wav", 26f);
                     break;
+                case SplitEvent.PickupHeart:
+                    _pickupFlash = 0.18f;
+                    PlaySound("audio/sfx/pickup.wav", 28f);
+                    break;
+                case SplitEvent.Revive:
+                    _reviveFlash = 0.38f;
+                    PlaySound("audio/sfx/revive.wav", 36f);
+                    break;
                 case SplitEvent.WaveStart:
-                case SplitEvent.WaveClear:
-                case SplitEvent.Victory:
+                    _waveFlash = 0.22f;
                     PlaySound("audio/sfx/wave.wav", 30f);
                     break;
+                case SplitEvent.WaveClear:
+                    _waveFlash = 0.18f;
+                    PlaySound("audio/sfx/wave.wav", 34f);
+                    break;
+                case SplitEvent.Victory:
+                    _reviveFlash = 0.5f;
+                    PlaySound("audio/sfx/wave.wav", 38f);
+                    PlaySound("audio/sfx/revive.wav", 28f);
+                    break;
                 case SplitEvent.BossSpawn:
+                    _waveFlash = 0.36f;
+                    PlaySound("audio/sfx/boss.wav", 36f);
+                    break;
                 case SplitEvent.BossAttack:
                     PlaySound("audio/sfx/boss.wav", 36f);
                     break;
                 case SplitEvent.Defeat:
+                    _hurtFlash = 0.4f;
                     PlaySound("audio/sfx/hurt.wav", 36f);
                     break;
             }
@@ -643,8 +687,56 @@ namespace Alis.Sample.SplitCamera
 
             DrawView(ui, 0f, _game.PlayerOne, true);
             DrawView(ui, 640f, _game.PlayerTwo, false);
+            DrawLowHealthFrame(ui, 0f, _game.PlayerOne);
+            DrawLowHealthFrame(ui, 640f, _game.PlayerTwo);
             DrawSolid(ui, 636f, 0f, 8f, 720f, new Color(6, 10, 16, 255));
             DrawSolid(ui, 638.5f, 0f, 3f, 720f, new Color(228, 236, 248, 255));
+            if (_hurtFlash > 0f)
+            {
+                DrawSolid(ui, 0f, 0f, 1280f, 720f,
+                    new Color(255, 72, 80, (int) Math.Min(90f, _hurtFlash * 310f)));
+            }
+
+            if (_pickupFlash > 0f)
+            {
+                DrawSolid(ui, 0f, 0f, 1280f, 720f,
+                    new Color(255, 226, 140, (int) Math.Min(48f, _pickupFlash * 280f)));
+            }
+
+            if (_reviveFlash > 0f)
+            {
+                DrawSolid(ui, 0f, 0f, 1280f, 720f,
+                    new Color(150, 246, 190, (int) Math.Min(64f, _reviveFlash * 170f)));
+            }
+
+            if (_waveFlash > 0f)
+            {
+                DrawSolid(ui, 0f, 0f, 1280f, 720f,
+                    new Color(152, 220, 255, (int) Math.Min(40f, _waveFlash * 150f)));
+            }
+
+            if (_comboPopupTime > 0f && !string.IsNullOrEmpty(_comboPopupText))
+            {
+                float alpha = Math.Min(1f, _comboPopupTime * 2.5f);
+                ui.Text(_comboPopupText, 640f, 112f - (0.65f - _comboPopupTime) * 24f,
+                    new Color(255, 236, 156, (int) (255 * alpha)), 1.45f, UiTextAlign.Center);
+            }
+        }
+
+        private void DrawLowHealthFrame(UiBatch ui, float x, SplitPlayer player)
+        {
+            if (_game.Screen != SplitCameraScreen.Playing || player.IsDowned || player.Health > 1)
+            {
+                return;
+            }
+
+            float pulse = 0.5f + 0.5f * (float) Math.Sin(_time * 7f);
+            int alpha = 50 + (int) (46f * pulse);
+            Color red = new Color(230, 34, 46, alpha);
+            DrawSolid(ui, x, 0f, 640f, 10f, red);
+            DrawSolid(ui, x, 710f, 640f, 10f, red);
+            DrawSolid(ui, x, 0f, 10f, 720f, red);
+            DrawSolid(ui, x + 630f, 0f, 10f, 720f, red);
         }
 
         private void DrawBackdrop(UiBatch ui, Color leftTint, Color rightTint)

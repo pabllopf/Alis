@@ -76,6 +76,30 @@ namespace Alis.Sample.TowerDefense
                     DrawResultOverlay(ui, true);
                     break;
             }
+
+            if (_curseFlash > 0f)
+            {
+                ui.Rect(0f, 0f, TowerConfig.DesignWidth, TowerConfig.DesignHeight,
+                    new Color(160, 72, 232, (int) Math.Min(72f, _curseFlash * 180f)));
+            }
+
+            if (_waveFlash > 0f)
+            {
+                ui.Rect(0f, 0f, TowerConfig.DesignWidth, TowerConfig.DesignHeight,
+                    new Color(152, 220, 255, (int) Math.Min(44f, _waveFlash * 170f)));
+            }
+
+            if (_buffFlash > 0f)
+            {
+                ui.Rect(0f, 0f, TowerConfig.DesignWidth, TowerConfig.DesignHeight,
+                    new Color(255, 224, 138, (int) Math.Min(42f, _buffFlash * 190f)));
+            }
+
+            if (_hurtFlash > 0f)
+            {
+                ui.Rect(0f, 0f, TowerConfig.DesignWidth, TowerConfig.DesignHeight,
+                    new Color(255, 72, 76, (int) Math.Min(92f, _hurtFlash * 290f)));
+            }
         }
 
         // ------------------------------------------------------------------

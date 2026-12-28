@@ -626,7 +626,8 @@ namespace Alis.Sample.Space.Simulator.Test
 
             string[] sounds =
             {
-                "soundtrack.wav", "sfx_select.wav", "sfx_adjust.wav", "sfx_confirm.wav", "sfx_reset.wav"
+                "soundtrack.wav", "ambient_space.wav", "sfx_select.wav", "sfx_adjust.wav", "sfx_confirm.wav",
+                "sfx_reset.wav", "sfx_toggle.wav", "sfx_add.wav", "sfx_remove.wav", "sfx_run.wav"
             };
             using Stream archiveStream = typeof(SpaceGame).Assembly.GetManifestResourceStream("Alis.Assets.assets.zip");
             Assert.NotNull(archiveStream);

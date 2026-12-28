@@ -288,6 +288,7 @@ namespace Alis.Sample.CityBuilder
             _vehicles.Add(vehicle);
             SpawnedVehicles++;
             RecalculateCongestion(game.Map);
+            game.QueueSound("vehicle");
             return vehicle;
         }
 

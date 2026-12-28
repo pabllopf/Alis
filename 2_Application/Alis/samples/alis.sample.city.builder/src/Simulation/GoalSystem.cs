@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Vector;
 
 namespace Alis.Sample.CityBuilder
 {
@@ -114,6 +115,10 @@ namespace Alis.Sample.CityBuilder
                     game.ShowNotification("GOAL COMPLETE: " + goal.Description + "  +$" + goal.RewardMoney,
                         NotificationType.Positive, 4f);
                     game.QueueSound("goal");
+                    if (game.Effects != null && game.Camera != null)
+                    {
+                        game.Effects.Celebration(game.Camera.Position);
+                    }
                 }
             }
 

@@ -63,6 +63,9 @@ namespace Alis.Sample.RuinsOfTartarus
         private bool _musicPlaying;
         private string _musicTrack = string.Empty;
         private float _time;
+        private float _hurtFlash;
+        private float _pickupFlash;
+        private float _waveFlash;
         private bool _debug;
         private bool _helpOpen;
         private string _autoShotPath;
@@ -145,6 +148,9 @@ namespace Alis.Sample.RuinsOfTartarus
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
+            if (_hurtFlash > 0f) _hurtFlash = Math.Max(0f, _hurtFlash - deltaTime);
+            if (_pickupFlash > 0f) _pickupFlash = Math.Max(0f, _pickupFlash - deltaTime);
+            if (_waveFlash > 0f) _waveFlash = Math.Max(0f, _waveFlash - deltaTime);
             _frameCounter++;
             if (!string.IsNullOrEmpty(_autoShotPath) && _frameCounter == _autoShotFrame &&
                 Context != null && Context.GraphicManager != null)
@@ -620,6 +626,19 @@ namespace Alis.Sample.RuinsOfTartarus
                 volume = 44f;
             }
 
+            if (cue == "Hit-002")
+            {
+                _hurtFlash = Math.Max(_hurtFlash, 0.18f);
+            }
+            else if (cue == "Take-001" || cue == "Accept-001")
+            {
+                _pickupFlash = Math.Max(_pickupFlash, 0.22f);
+            }
+            else if (cue == "Portal-001" || cue == "Round-001")
+            {
+                _waveFlash = Math.Max(_waveFlash, 0.26f);
+            }
+
             PlaySound("Sounds/" + cue + ".wav", volume);
         }
 
@@ -707,6 +726,35 @@ namespace Alis.Sample.RuinsOfTartarus
                         ui.Text("All five dungeons cleared in " + FormatTime(_game.Elapsed), 640f, 632f,
                             new Color(200, 226, 216, 255), 1.05f, UiTextAlign.Center);
                         break;
+                }
+
+                if (_game.Screen == RuinsScreen.Playing && _game.Health <= 1)
+                {
+                    float pulse = 0.5f + 0.5f * (float) Math.Sin(_time * 7f);
+                    int alpha = 48 + (int) (44f * pulse);
+                    Color red = new Color(220, 32, 44, alpha);
+                    ui.Rect(0f, 0f, RuinsGame.DesignWidth, 10f, red);
+                    ui.Rect(0f, RuinsGame.DesignHeight - 10f, RuinsGame.DesignWidth, 10f, red);
+                    ui.Rect(0f, 0f, 10f, RuinsGame.DesignHeight, red);
+                    ui.Rect(RuinsGame.DesignWidth - 10f, 0f, 10f, RuinsGame.DesignHeight, red);
+                }
+
+                if (_waveFlash > 0f)
+                {
+                    ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight,
+                        new Color(152, 220, 255, (int) Math.Min(42f, _waveFlash * 165f)));
+                }
+
+                if (_pickupFlash > 0f)
+                {
+                    ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight,
+                        new Color(255, 224, 138, (int) Math.Min(48f, _pickupFlash * 200f)));
+                }
+
+                if (_hurtFlash > 0f)
+                {
+                    ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight,
+                        new Color(220, 42, 54, (int) Math.Min(80f, _hurtFlash * 300f)));
                 }
             }
         }

@@ -85,6 +85,45 @@ namespace Alis.Sample.Rogue
         Equipment
     }
 
+    /// <summary>Gameplay events emitted for audio and particle feedback.</summary>
+    public enum RogueEvent
+    {
+        /// <summary>No event.</summary>
+        None,
+        /// <summary>A melee attack swing started or missed.</summary>
+        Attack,
+        /// <summary>An enemy took damage.</summary>
+        Hit,
+        /// <summary>An enemy was defeated.</summary>
+        EnemyDied,
+        /// <summary>The floor boss was defeated.</summary>
+        BossDied,
+        /// <summary>The player took damage.</summary>
+        Hurt,
+        /// <summary>A healing potion was consumed.</summary>
+        Potion,
+        /// <summary>A relic treasure was collected.</summary>
+        Treasure,
+        /// <summary>Gold was picked up.</summary>
+        PickupGold,
+        /// <summary>A potion pickup was collected.</summary>
+        PickupPotion,
+        /// <summary>Equipment was picked up.</summary>
+        PickupItem,
+        /// <summary>A supply chest was opened.</summary>
+        Chest,
+        /// <summary>The hero gained a level.</summary>
+        LevelUp,
+        /// <summary>The run ended in defeat.</summary>
+        GameOver,
+        /// <summary>The final floor was cleared.</summary>
+        Victory,
+        /// <summary>The hero descended to the next floor.</summary>
+        Stairs,
+        /// <summary>An enemy fired a ranged projectile.</summary>
+        EnemyShot
+    }
+
     /// <summary>Kinds of transient visual effects.</summary>
     public enum RogueEffectKind
     {

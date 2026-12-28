@@ -71,6 +71,18 @@ namespace Alis.Sample.RopePhysics
                     DrawVictoryOverlay(ui);
                     break;
             }
+
+            if (_hurtFlash > 0f)
+            {
+                ui.Rect(0f, 0f, RopeConfig.DesignWidth, RopeConfig.DesignHeight,
+                    new Color(220, 42, 54, (int) Math.Min(105f, _hurtFlash * 320f)));
+            }
+
+            if (_pickupFlash > 0f)
+            {
+                ui.Rect(0f, 0f, RopeConfig.DesignWidth, RopeConfig.DesignHeight,
+                    new Color(255, 224, 138, (int) Math.Min(58f, _pickupFlash * 180f)));
+            }
         }
 
         private void DrawMainMenu(UiBatch ui)

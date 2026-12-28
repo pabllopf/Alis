@@ -33,6 +33,21 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Dino
 {
+    /// <summary>Gameplay events emitted for audio and particle feedback.</summary>
+    public enum DinoEvent
+    {
+        /// <summary>No event.</summary>
+        None,
+        /// <summary>The dino jumped.</summary>
+        Jump,
+        /// <summary>The dino landed.</summary>
+        Land,
+        /// <summary>A score milestone was reached.</summary>
+        ScoreMilestone,
+        /// <summary>The dino collided with an obstacle.</summary>
+        Hit
+    }
+
     /// <summary>
     ///     Deterministic endless-runner simulation inspired by the Dino sample: jump, duck,
     ///     scrolling cacti and birds, increasing speed and menu states.
@@ -85,6 +100,10 @@ namespace Alis.Sample.Dino
         /// The random state
         /// </summary>
         private uint _randomState = 0xD1A02026u;
+        /// <summary>Next score threshold that emits a milestone event.</summary>
+        private int _nextMilestone = 100;
+        /// <summary>Whether the dino was grounded before the previous physics step.</summary>
+        private bool _wasGrounded = true;
 
         /// <summary>Initializes the game in the main menu.</summary>
         public DinoGame()
@@ -134,6 +153,18 @@ namespace Alis.Sample.Dino
         /// <summary>Gets active obstacles.</summary>
         public IReadOnlyList<DinoObstacle> Obstacles => _obstacles;
 
+        /// <summary>Gets the most recent gameplay event.</summary>
+        public DinoEvent LastEvent { get; private set; }
+
+        /// <summary>Gets the world X for the last event.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the world Y for the last event.</summary>
+        public float LastEventY { get; private set; }
+
+        /// <summary>Gets the milestone value for score events.</summary>
+        public int LastEventValue { get; private set; }
+
         /// <summary>Gets the current collision box.</summary>
         public void GetDinoBox(out float left, out float top, out float right, out float bottom)
         {
@@ -154,6 +185,12 @@ namespace Alis.Sample.Dino
             DinoY = GroundY;
             DinoVelocity = 0f;
             IsDucking = false;
+            _nextMilestone = 100;
+            _wasGrounded = true;
+            LastEvent = DinoEvent.None;
+            LastEventX = DinoX + DinoWidth * 0.5f;
+            LastEventY = GroundY;
+            LastEventValue = 0;
             Screen = DinoScreen.Playing;
         }
 
@@ -193,6 +230,9 @@ namespace Alis.Sample.Dino
             }
 
             DinoVelocity = JumpVelocity;
+            LastEvent = DinoEvent.Jump;
+            LastEventX = DinoX + DinoWidth * 0.5f;
+            LastEventY = DinoY;
             return true;
         }
 
@@ -212,11 +252,22 @@ namespace Alis.Sample.Dino
                 return;
             }
 
+            LastEvent = DinoEvent.None;
+            _wasGrounded = IsGrounded;
             _elapsed += deltaTime;
             Score += (int) Math.Max(1f, Speed * deltaTime * 0.035f);
             if (Score > BestScore)
             {
                 BestScore = Score;
+            }
+
+            if (Score >= _nextMilestone)
+            {
+                LastEvent = DinoEvent.ScoreMilestone;
+                LastEventValue = _nextMilestone;
+                LastEventX = DinoX + DinoWidth * 0.5f;
+                LastEventY = DinoY - DinoHeight * 0.75f;
+                _nextMilestone += 100;
             }
 
             DinoVelocity += Gravity * deltaTime;
@@ -225,6 +276,12 @@ namespace Alis.Sample.Dino
             {
                 DinoY = GroundY;
                 DinoVelocity = 0f;
+                if (!_wasGrounded && LastEvent == DinoEvent.None)
+                {
+                    LastEvent = DinoEvent.Land;
+                    LastEventX = DinoX + DinoWidth * 0.5f;
+                    LastEventY = GroundY;
+                }
             }
 
             float speed = Speed;
@@ -240,6 +297,9 @@ namespace Alis.Sample.Dino
 
                 if (Overlaps(obstacle))
                 {
+                    LastEvent = DinoEvent.Hit;
+                    LastEventX = DinoX + DinoWidth * 0.5f;
+                    LastEventY = DinoY - DinoHeight * 0.5f;
                     Screen = DinoScreen.GameOver;
                     GameOverMenu.Select(0);
                     return;

@@ -34,6 +34,9 @@ namespace Alis.Sample.Survival
         private bool _right;
         private bool _runHeld;
         private bool _interactHeld;
+        private float _hurtFlash;
+        private float _pickupFlash;
+        private float _stormFlash;
         private float _lastMaster = -1f;
         private float _lastMusic = -1f;
         private float _lastSfx = -1f;
@@ -107,10 +110,25 @@ namespace Alis.Sample.Survival
                 _game.Update(deltaTime);
             }
 
+            if (_hurtFlash > 0f) _hurtFlash = Math.Max(0f, _hurtFlash - deltaTime);
+            if (_pickupFlash > 0f) _pickupFlash = Math.Max(0f, _pickupFlash - deltaTime);
+            if (_stormFlash > 0f) _stormFlash = Math.Max(0f, _stormFlash - deltaTime);
             List<string> cues = _game.DrainSoundCues();
             for (int i = 0; i < cues.Count; i++)
             {
                 _audio?.PlaySfx(cues[i]);
+                if (cues[i] == "player_hurt")
+                {
+                    _hurtFlash = Math.Max(_hurtFlash, 0.24f);
+                }
+                else if (cues[i] == "pickup" || cues[i] == "build" || cues[i] == "chest_open" || cues[i] == "craft")
+                {
+                    _pickupFlash = Math.Max(_pickupFlash, 0.2f);
+                }
+                else if (cues[i] == "thunder")
+                {
+                    _stormFlash = Math.Max(_stormFlash, 0.42f);
+                }
             }
 
             SyncAudioSettings();

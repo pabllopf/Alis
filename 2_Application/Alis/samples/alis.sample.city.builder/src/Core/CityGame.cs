@@ -7,6 +7,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Ui;
 
@@ -1058,6 +1059,7 @@ namespace Alis.Sample.CityBuilder
             QueueSound("build");
             ShowNotification("Built " + building.Definition.Name + "  -$" + result.Cost, NotificationType.Positive, 2.2f);
             Effects.ConstructionDust(building.CenterWorld.X, building.CenterWorld.Y - 8f, 1f);
+            Effects.BuildSparkle(building.CenterWorld.X, building.CenterWorld.Y - 10f, new Color(255, 224, 140, 255));
             Simulation.RefreshInfrastructureAndServices();
             Goals.Evaluate(this);
             return result;
@@ -1095,7 +1097,9 @@ namespace Alis.Sample.CityBuilder
             result.Cost = def.Cost;
             result.Reason = "Road built";
             QueueSound("road");
-            Effects.ConstructionDust(IsoMath.GridToWorld(x, y).X, IsoMath.GridToWorld(x, y).Y, 0.6f);
+            Vector2F roadWorld = IsoMath.GridToWorld(x, y);
+            Effects.ConstructionDust(roadWorld.X, roadWorld.Y, 0.6f);
+            Effects.BuildSparkle(roadWorld.X, roadWorld.Y - 4f, new Color(196, 214, 230, 255));
             Simulation.RefreshInfrastructureAndServices();
             Goals.Evaluate(this);
             return result;
@@ -1135,6 +1139,8 @@ namespace Alis.Sample.CityBuilder
             result.Success = true;
             result.Reason = "Zone painted";
             QueueSound("zone");
+            Vector2F zoneWorld = IsoMath.GridToWorld(originX + size * 0.5f, originY + size * 0.5f);
+            Effects.BuildSparkle(zoneWorld.X, zoneWorld.Y, new Color(144, 232, 176, 255));
             Simulation.RefreshInfrastructureAndServices();
             return result;
         }
@@ -1163,7 +1169,8 @@ namespace Alis.Sample.CityBuilder
                 Roads.RemoveRoad(x, y);
                 Economy.AddMoney(refund);
                 QueueSound("demolish");
-                Effects.ConstructionDust(IsoMath.GridToWorld(x, y).X, IsoMath.GridToWorld(x, y).Y, 0.7f);
+                Vector2F removedWorld = IsoMath.GridToWorld(x, y);
+                Effects.DemolitionDebris(removedWorld.X, removedWorld.Y, 0.8f);
                 Simulation.RefreshInfrastructureAndServices();
                 return new PlacementResult { Success = true, Refund = refund, Reason = "Road removed" };
             }
@@ -1203,6 +1210,8 @@ namespace Alis.Sample.CityBuilder
                 ShowNotification("Upgrading " + SelectedBuilding.Definition.Name + "  -$" + result.Cost,
                     NotificationType.Info, 2.2f);
                 Effects.ConstructionDust(SelectedBuilding.CenterWorld.X, SelectedBuilding.CenterWorld.Y - 6f, 1f);
+                Effects.BuildSparkle(SelectedBuilding.CenterWorld.X, SelectedBuilding.CenterWorld.Y - 12f,
+                    new Color(255, 210, 116, 255));
                 Simulation.RefreshInfrastructureAndServices();
             }
             else
@@ -1265,6 +1274,8 @@ namespace Alis.Sample.CityBuilder
             SelectedBuilding.Repair();
             ShowNotification("Repaired " + SelectedBuilding.Definition.Name + "  -$" + cost, NotificationType.Positive, 2f);
             QueueSound("build");
+            Effects.BuildSparkle(SelectedBuilding.CenterWorld.X, SelectedBuilding.CenterWorld.Y - 8f,
+                new Color(164, 236, 190, 255));
             Simulation.RefreshInfrastructureAndServices();
             return true;
         }
@@ -1283,7 +1294,7 @@ namespace Alis.Sample.CityBuilder
             }
 
             QueueSound("demolish");
-            Effects.ConstructionDust(building.CenterWorld.X, building.CenterWorld.Y, 1f);
+            Effects.DemolitionDebris(building.CenterWorld.X, building.CenterWorld.Y, 1f);
             Simulation.RefreshInfrastructureAndServices();
         }
 

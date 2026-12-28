@@ -141,7 +141,7 @@ namespace Alis.Sample.InfernalProtocol
             if (!SaveManager.HasCheckpoint)
             {
                 ShowNotification("NO CHECKPOINT FOUND", NotificationSeverity.Warning, 1.8f);
-                QueueSound("ui_deny");
+                QueueSound("empty");
                 return false;
             }
 
@@ -149,7 +149,7 @@ namespace Alis.Sample.InfernalProtocol
             if (!ok)
             {
                 ShowNotification("CHECKPOINT CORRUPT", NotificationSeverity.Warning, 2f);
-                QueueSound("ui_deny");
+                QueueSound("empty");
             }
 
             return ok;
@@ -428,7 +428,7 @@ namespace Alis.Sample.InfernalProtocol
             if (!Progress.IsLevelUnlocked(_levelCardIndex))
             {
                 ShowNotification("LEVEL LOCKED  //  COMPLETE PREVIOUS LEVEL", NotificationSeverity.Warning, 1.8f);
-                QueueSound("ui_deny");
+                QueueSound("empty");
                 return false;
             }
 
@@ -515,7 +515,7 @@ namespace Alis.Sample.InfernalProtocol
         public void CancelRebind()
         {
             _awaitingRebind = false;
-            QueueSound("ui_deny");
+            QueueSound("empty");
         }
 
         public bool CompleteRebind(ConsoleKey key)
@@ -790,7 +790,7 @@ namespace Alis.Sample.InfernalProtocol
             if (!Resources.HasWeapon(id))
             {
                 ShowNotification("WEAPON LOCKED  //  PROGRESS THE CAMPAIGN", NotificationSeverity.Warning, 1.5f);
-                QueueSound("ui_deny");
+                QueueSound("empty");
                 return false;
             }
 
@@ -811,7 +811,7 @@ namespace Alis.Sample.InfernalProtocol
             if (!has1)
             {
                 ShowNotification("MOD NOT UNLOCKED", NotificationSeverity.Warning, 1.4f);
-                QueueSound("ui_deny");
+                QueueSound("empty");
                 return;
             }
 

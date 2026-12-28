@@ -73,6 +73,30 @@ namespace Alis.Sample.Asteroid
         /// </summary>
         private AudioSource _music;
         /// <summary>
+        /// Looping engine rumble while thrust is held.
+        /// </summary>
+        private AudioSource _thrustLoop;
+        /// <summary>
+        /// Whether the thrust loop is currently playing.
+        /// </summary>
+        private bool _thrustLoopPlaying;
+        /// <summary>
+        /// Remaining white hit flash.
+        /// </summary>
+        private float _hitFlash;
+        /// <summary>
+        /// Remaining red damage flash.
+        /// </summary>
+        private float _damageFlash;
+        /// <summary>
+        /// Remaining shield impact flash.
+        /// </summary>
+        private float _shieldFlash;
+        /// <summary>
+        /// Bullet trail emission timer.
+        /// </summary>
+        private float _bulletTrailTimer;
+        /// <summary>
         /// The ship
         /// </summary>
         private Image _ship;
@@ -157,7 +181,15 @@ namespace Alis.Sample.Asteroid
             /// <summary>
             /// The trail visual effect kind
             /// </summary>
-            Trail
+            Trail,
+            /// <summary>
+            /// Expanding shockwave ring.
+            /// </summary>
+            Ring,
+            /// <summary>
+            /// Rotating asteroid debris shard.
+            /// </summary>
+            Debris
         }
 
         /// <summary>
@@ -201,6 +233,14 @@ namespace Alis.Sample.Asteroid
             /// Gets or sets the value of the warm
             /// </summary>
             public bool Warm { get; set; }
+            /// <summary>
+            /// Gets or sets the current rotation in degrees.
+            /// </summary>
+            public float Rotation { get; set; }
+            /// <summary>
+            /// Gets or sets the rotation speed in degrees per second.
+            /// </summary>
+            public float RotationSpeed { get; set; }
         }
 
         /// <summary>
@@ -244,6 +284,7 @@ namespace Alis.Sample.Asteroid
             _starCross = TryLoadImage("star_cross.bmp");
             _starBright = TryLoadImage("star_bright.bmp");
             _music = CreateAudioSource("soundtrack.wav", true, 45f);
+            _thrustLoop = CreateAudioSource("thrust.wav", true, 24f);
             try
             {
                 _music.Play();
@@ -275,6 +316,23 @@ namespace Alis.Sample.Asteroid
 
             UpdateEffects(deltaTime);
             UpdateTrail(deltaTime);
+            UpdateBulletTrails(deltaTime);
+            UpdateThrustAudio();
+            if (_hitFlash > 0f)
+            {
+                _hitFlash = Math.Max(0f, _hitFlash - deltaTime);
+            }
+
+            if (_damageFlash > 0f)
+            {
+                _damageFlash = Math.Max(0f, _damageFlash - deltaTime);
+            }
+
+            if (_shieldFlash > 0f)
+            {
+                _shieldFlash = Math.Max(0f, _shieldFlash - deltaTime);
+            }
+
             if (_waveBanner > 0f)
             {
                 _waveBanner = Math.Max(0f, _waveBanner - deltaTime);
@@ -350,10 +408,13 @@ namespace Alis.Sample.Asteroid
             try
             {
                 _music.Stop();
+                _thrustLoop.Stop();
             }
             catch (Exception)
             {
             }
+
+            _thrustLoopPlaying = false;
         }
 
         /// <summary>
@@ -459,6 +520,10 @@ namespace Alis.Sample.Asteroid
             _game.StartGame();
             _effects.Clear();
             _trailTimer = 0f;
+            _bulletTrailTimer = 0f;
+            _hitFlash = 0f;
+            _damageFlash = 0f;
+            _shieldFlash = 0f;
             _lastWave = _game.Wave;
             _waveBanner = 1.35f;
         }
@@ -530,10 +595,12 @@ namespace Alis.Sample.Asteroid
                     PlaySound("bangLarge.wav", 72f);
                     break;
                 case AsteroidEvent.Damage:
-                    PlaySound("extraShip.wav", 80f);
+                    PlaySound("shield_hit.wav", 82f);
+                    PlaySound("extraShip.wav", 46f);
                     break;
                 case AsteroidEvent.Wave:
                     PlaySound("saucerBig.wav", 60f);
+                    PlaySound("extraShip.wav", 34f);
                     break;
             }
         }
@@ -547,13 +614,25 @@ namespace Alis.Sample.Asteroid
             if (gameEvent == AsteroidEvent.Hit)
             {
                 float size = Math.Max(58f, _game.LastEventSize * 1.45f);
+                _hitFlash = Math.Max(_hitFlash, 0.14f);
                 AddExplosion(_game.LastEventX, _game.LastEventY, size, 0.46f);
-                AddSparks(_game.LastEventX, _game.LastEventY, 7, true, 1f);
+                AddSparks(_game.LastEventX, _game.LastEventY, 9, true, 1f);
+                AddRing(_game.LastEventX, _game.LastEventY, size * 1.35f, 0.34f, true);
+                AddDebris(_game.LastEventX, _game.LastEventY, 6, size);
             }
             else if (gameEvent == AsteroidEvent.Damage)
             {
+                _damageFlash = 0.4f;
+                _shieldFlash = 0.55f;
                 AddExplosion(_game.LastEventX, _game.LastEventY, 154f, 0.66f);
-                AddSparks(_game.LastEventX, _game.LastEventY, 14, true, 1.2f);
+                AddSparks(_game.LastEventX, _game.LastEventY, 18, true, 1.25f);
+                AddRing(_game.LastEventX, _game.LastEventY, 190f, 0.5f, false);
+                AddDebris(_game.LastEventX, _game.LastEventY, 12, 120f);
+            }
+            else if (gameEvent == AsteroidEvent.Wave)
+            {
+                AddRing(_game.LastEventX, _game.LastEventY, 240f, 0.55f, false);
+                AddSparks(_game.LastEventX, _game.LastEventY, 8, false, 0.7f);
             }
         }
 
@@ -592,6 +671,41 @@ namespace Alis.Sample.Asteroid
         /// <param name="count">The count</param>
         /// <param name="warm">The warm</param>
         /// <param name="speedScale">The speed scale</param>
+        private void AddRing(float x, float y, float size, float duration, bool warm)
+        {
+            _effects.Add(new VisualEffect
+            {
+                Kind = VisualEffectKind.Ring,
+                X = x,
+                Y = y,
+                Size = size,
+                Duration = duration,
+                Warm = warm
+            });
+        }
+
+        private void AddDebris(float x, float y, int count, float size)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = 45f + NextVisual() * 130f;
+                _effects.Add(new VisualEffect
+                {
+                    Kind = VisualEffectKind.Debris,
+                    X = x,
+                    Y = y,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed,
+                    Size = Math.Max(5f, size * (0.07f + NextVisual() * 0.08f)),
+                    Duration = 0.55f + NextVisual() * 0.45f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -260f + NextVisual() * 520f,
+                    Warm = true
+                });
+            }
+        }
+
         private void AddSparks(float x, float y, int count, bool warm, float speedScale)
         {
             for (int i = 0; i < count; i++)
@@ -624,6 +738,12 @@ namespace Alis.Sample.Asteroid
                 effect.Age += deltaTime;
                 effect.X += effect.Vx * deltaTime;
                 effect.Y += effect.Vy * deltaTime;
+                effect.Rotation += effect.RotationSpeed * deltaTime;
+                if (effect.Kind == VisualEffectKind.Debris)
+                {
+                    effect.Vy += 26f * deltaTime;
+                }
+
                 if (effect.Age >= effect.Duration)
                 {
                     _effects.RemoveAt(i);
@@ -665,6 +785,62 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        private void UpdateThrustAudio()
+        {
+            bool active = _game.Screen == AsteroidScreen.Playing && _thrust;
+            if (active == _thrustLoopPlaying)
+            {
+                return;
+            }
+
+            _thrustLoopPlaying = active;
+            try
+            {
+                if (active)
+                {
+                    _thrustLoop.Play();
+                }
+                else
+                {
+                    _thrustLoop.Stop();
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private void UpdateBulletTrails(float deltaTime)
+        {
+            if (_game.Screen != AsteroidScreen.Playing)
+            {
+                return;
+            }
+
+            _bulletTrailTimer -= deltaTime;
+            if (_bulletTrailTimer > 0f)
+            {
+                return;
+            }
+
+            _bulletTrailTimer = 0.035f;
+            for (int i = 0; i < _game.Bullets.Count; i++)
+            {
+                AsteroidBullet bullet = _game.Bullets[i];
+                _effects.Add(new VisualEffect
+                {
+                    Kind = VisualEffectKind.Trail,
+                    X = bullet.X,
+                    Y = bullet.Y,
+                    Vx = -bullet.Vx * 0.07f,
+                    Vy = -bullet.Vy * 0.07f,
+                    Size = 14f,
+                    Duration = 0.14f,
+                    Warm = false
+                });
+            }
+        }
+
         /// <summary>
         /// Nexts the visual
         /// </summary>
@@ -698,6 +874,12 @@ namespace Alis.Sample.Asteroid
                 ui.Text("ASTEROIDS", 640f, 44f, new Color(255, 228, 140, 255), 4f, UiTextAlign.Center);
                 ui.Text("Rotate, thrust and blast the rocks", 640f, 278f, new Color(170, 200, 230, 255), 1.4f, UiTextAlign.Center);
                 _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
+                if (_hitFlash > 0f)
+                {
+                    ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight,
+                        WithAlpha(255, 255, 255, (byte) Math.Min(60f, _hitFlash * 430f)));
+                }
+
                 return;
             }
 
@@ -706,6 +888,18 @@ namespace Alis.Sample.Asteroid
             DrawEffects(ui);
             DrawShip(ui);
             DrawHud(ui);
+            if (_hitFlash > 0f)
+            {
+                ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight,
+                    WithAlpha(255, 255, 255, (byte) Math.Min(84f, _hitFlash * 620f)));
+            }
+
+            if (_damageFlash > 0f)
+            {
+                ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight,
+                    WithAlpha(255, 58, 72, (byte) Math.Min(120f, _damageFlash * 320f)));
+            }
+
             if (_game.Screen == AsteroidScreen.Paused)
             {
                 ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight, new Color(0, 0, 0, 160));
@@ -919,19 +1113,56 @@ namespace Alis.Sample.Asteroid
                     continue;
                 }
 
-                float size = effect.Kind == VisualEffectKind.Trail ? effect.Size * (1f - t * 0.55f) : effect.Size;
+                if (effect.Kind == VisualEffectKind.Ring)
+                {
+                    float radius = effect.Size * (0.22f + 0.78f * t);
+                    Color ringColor = effect.Warm
+                        ? WithAlpha(255, 196, 110, (byte) (alpha * 0.8f))
+                        : WithAlpha(118, 220, 255, (byte) (alpha * 0.85f));
+                    DrawRing(ui, effect.X, effect.Y, radius, ringColor, 3f * (1f - t * 0.5f));
+                    continue;
+                }
+
+                if (effect.Kind == VisualEffectKind.Debris)
+                {
+                    Color debrisColor = WithAlpha(226, 180, 124, alpha);
+                    float size = effect.Size * (1f - t * 0.35f);
+                    float radians = effect.Rotation * (float) Math.PI / 180f;
+                    float dx = (float) Math.Cos(radians) * size;
+                    float dy = (float) Math.Sin(radians) * size;
+                    ui.Line(effect.X - dx, effect.Y - dy, effect.X + dx, effect.Y + dy, 3f, debrisColor);
+                    continue;
+                }
+
+                float sparkSize = effect.Kind == VisualEffectKind.Trail ? effect.Size * (1f - t * 0.55f) : effect.Size;
                 Color tint = effect.Warm
                     ? WithAlpha(255, 192, 92, alpha)
                     : WithAlpha(110, 214, 255, alpha);
                 if (_sparkSprite != null)
                 {
-                    ui.Image(_sparkSprite, effect.X - size * 0.5f, effect.Y - size * 0.5f,
-                        size, size, tint);
+                    ui.Image(_sparkSprite, effect.X - sparkSize * 0.5f, effect.Y - sparkSize * 0.5f,
+                        sparkSize, sparkSize, tint);
                 }
                 else
                 {
-                    ui.Rect(effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size, tint);
+                    ui.Rect(effect.X - sparkSize * 0.5f, effect.Y - sparkSize * 0.5f, sparkSize, sparkSize, tint);
                 }
+            }
+        }
+
+        private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color, float thickness)
+        {
+            const int segments = 28;
+            float previousX = centerX + radius;
+            float previousY = centerY;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = i * (float) Math.PI * 2f / segments;
+                float x = centerX + (float) Math.Cos(angle) * radius;
+                float y = centerY + (float) Math.Sin(angle) * radius;
+                ui.Line(previousX, previousY, x, y, thickness, color);
+                previousX = x;
+                previousY = y;
             }
         }
 
@@ -959,11 +1190,11 @@ namespace Alis.Sample.Asteroid
                     ShipSpriteSize * 0.56f, ShipSpriteSize * 0.68f, new Color(110, 210, 255, 255));
             }
 
-            if (_game.InvulnerableSeconds > 0f && _game.Screen == AsteroidScreen.Playing && _shieldSprite != null)
+            if ((_game.InvulnerableSeconds > 0f || _shieldFlash > 0f) && _game.Screen == AsteroidScreen.Playing && _shieldSprite != null)
             {
-                float shieldSize = ShipSpriteSize * 1.58f;
+                float shieldSize = ShipSpriteSize * (1.58f + _shieldFlash * 0.35f);
                 float pulse = 0.5f + 0.5f * (float) Math.Sin(_visualTime * 7f);
-                byte alpha = (byte) (100 + 80 * pulse);
+                byte alpha = (byte) Math.Min(255, 110 + 80 * pulse + _shieldFlash * 260f);
                 ui.Image(_shieldSprite, _game.ShipX - shieldSize * 0.5f, _game.ShipY - shieldSize * 0.5f,
                     shieldSize, shieldSize, WithAlpha(176, 234, 255, alpha), _visualTime * 46f);
             }

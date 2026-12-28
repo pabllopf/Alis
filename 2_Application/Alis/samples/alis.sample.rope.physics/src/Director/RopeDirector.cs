@@ -37,6 +37,8 @@ namespace Alis.Sample.RopePhysics
         private float _lastSfx = -1f;
         private bool _lastShake = true;
         private int _labParamRow;
+        private float _hurtFlash;
+        private float _pickupFlash;
 
         /// <summary>Gets simulation driven by this director.</summary>
         public RopeGame Game => _game;
@@ -81,6 +83,8 @@ namespace Alis.Sample.RopePhysics
         {
             _time += deltaTime;
             _lastDelta = deltaTime;
+            if (_hurtFlash > 0f) _hurtFlash = Math.Max(0f, _hurtFlash - deltaTime);
+            if (_pickupFlash > 0f) _pickupFlash = Math.Max(0f, _pickupFlash - deltaTime);
             if (deltaTime > 0.0001f)
             {
                 float instant = 1f / deltaTime;
@@ -119,6 +123,14 @@ namespace Alis.Sample.RopePhysics
             for (int i = 0; i < cues.Count; i++)
             {
                 _audio?.PlaySfx(cues[i]);
+                if (cues[i] == "hurt" || cues[i] == "death")
+                {
+                    _hurtFlash = cues[i] == "death" ? 0.5f : 0.3f;
+                }
+                else if (cues[i] == "checkpoint" || cues[i] == "victory")
+                {
+                    _pickupFlash = cues[i] == "victory" ? 0.55f : 0.28f;
+                }
             }
 
             SyncAudioSettings();

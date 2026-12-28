@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs.Components.Audio;
@@ -71,6 +72,40 @@ namespace Alis.Sample.Pong
         /// The right down
         /// </summary>
         private bool _rightDown;
+        /// <summary>Ball trail, impact sparks and score bursts.</summary>
+        private readonly List<PongParticle> _particles = new List<PongParticle>();
+        /// <summary>Remaining score flash.</summary>
+        private float _scoreFlash;
+        /// <summary>Remaining paddle impact flash.</summary>
+        private float _paddleFlash;
+        /// <summary>Remaining wall bounce flash.</summary>
+        private float _wallFlash;
+        /// <summary>Remaining screen shake time.</summary>
+        private float _shakeTime;
+        /// <summary>Ball trail emission timer.</summary>
+        private float _trailTimer;
+        /// <summary>Visual time accumulator for pulse/shake phases.</summary>
+        private float _visualTime;
+        /// <summary>Floating score popup timer.</summary>
+        private float _popupTime;
+        /// <summary>Floating score popup text.</summary>
+        private string _popupText = string.Empty;
+        /// <summary>Deterministic visual random state.</summary>
+        private uint _visualRandom = 0x50A6C0DEu;
+
+        private sealed class PongParticle
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public Color Color { get; set; }
+            public bool Ring { get; set; }
+            public bool Trail { get; set; }
+        }
 
         /// <summary>Gets the pure simulation instance.</summary>
         public PongGame Game => _game;
@@ -93,17 +128,52 @@ namespace Alis.Sample.Pong
         /// <param name="deltaTime">Frame delta time.</param>
         protected override void UpdateGame(float deltaTime)
         {
+            _visualTime += deltaTime;
             HandleMenuPointer();
+            PongScreen beforeScreen = _game.Screen;
             if (_game.Screen == PongScreen.Playing)
             {
+                int beforeLeft = _game.LeftScore;
+                int beforeRight = _game.RightScore;
                 _game.Update(deltaTime, _leftUp, _leftDown, _rightUp, _rightDown);
+                HandleGameEvent(_game.LastEvent);
+                if (_game.LeftScore > beforeLeft || _game.RightScore > beforeRight)
+                {
+                    _popupText = _game.LeftScore > beforeLeft ? "PLAYER 1 SCORES" : (_game.TwoPlayers ? "PLAYER 2 SCORES" : "CPU SCORES");
+                    _popupTime = 0.85f;
+                }
             }
+
+            if (_game.Screen == PongScreen.GameOver && beforeScreen != PongScreen.GameOver)
+            {
+                PlaySound("sfx_win.wav", 62f);
+                SpawnRing(640f, 360f, 300f, 0.75f, new Color(255, 230, 150, 255));
+                SpawnBurst(640f, 360f, 24, new Color(255, 226, 140, 255), 1.5f);
+            }
+
+            UpdateTrail(deltaTime);
+            UpdateParticles(deltaTime);
+            if (_scoreFlash > 0f) _scoreFlash = Math.Max(0f, _scoreFlash - deltaTime);
+            if (_paddleFlash > 0f) _paddleFlash = Math.Max(0f, _paddleFlash - deltaTime);
+            if (_wallFlash > 0f) _wallFlash = Math.Max(0f, _wallFlash - deltaTime);
+            if (_shakeTime > 0f) _shakeTime = Math.Max(0f, _shakeTime - deltaTime);
+            if (_popupTime > 0f) _popupTime = Math.Max(0f, _popupTime - deltaTime);
         }
 
         /// <summary>Handles keyboard input for menus and paddles.</summary>
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+            if (_game.Screen != PongScreen.Playing &&
+                (key == ConsoleKey.UpArrow || key == ConsoleKey.DownArrow || key == ConsoleKey.W || key == ConsoleKey.S))
+            {
+                PlaySound("sfx_menu.wav", 30f);
+            }
+            else if (_game.Screen != PongScreen.Playing && (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar))
+            {
+                PlaySound("sfx_menu.wav", 42f);
+            }
+
             if (IsLeftUp(key))
             {
                 _leftUp = true;
@@ -373,6 +443,161 @@ namespace Alis.Sample.Pong
             }
         }
 
+        private void HandleGameEvent(PongEvent gameEvent)
+        {
+            if (gameEvent == PongEvent.PaddleHit)
+            {
+                _paddleFlash = 0.18f;
+                _shakeTime = Math.Max(_shakeTime, 0.12f);
+                PlaySound("sfx_paddle.wav", 56f);
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 8, new Color(150, 228, 255, 255), 0.95f);
+                SpawnRing(_game.LastEventX, _game.LastEventY, 46f, 0.24f, new Color(150, 228, 255, 255));
+            }
+            else if (gameEvent == PongEvent.WallBounce)
+            {
+                _wallFlash = 0.14f;
+                PlaySound("sfx_wall.wav", 46f);
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 5, new Color(255, 214, 150, 255), 0.7f);
+            }
+            else if (gameEvent == PongEvent.Score)
+            {
+                _scoreFlash = 0.4f;
+                _shakeTime = 0.2f;
+                PlaySound("sfx_score.wav", 60f);
+                SpawnRing(_game.LastEventX, _game.LastEventY, 120f, 0.45f, new Color(255, 122, 100, 255));
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 16, new Color(255, 130, 100, 255), 1.25f);
+            }
+            else if (gameEvent == PongEvent.Win)
+            {
+                _scoreFlash = 0.55f;
+                PlaySound("sfx_win.wav", 62f);
+            }
+        }
+
+        private void UpdateTrail(float deltaTime)
+        {
+            if (_game.Screen != PongScreen.Playing)
+            {
+                return;
+            }
+
+            _trailTimer -= deltaTime;
+            if (_trailTimer > 0f)
+            {
+                return;
+            }
+
+            _trailTimer = 0.025f;
+            Color color = _game.BallVx < 0f ? new Color(120, 220, 255, 180) : new Color(255, 160, 120, 180);
+            _particles.Add(new PongParticle
+            {
+                X = _game.BallX + (NextVisual() - 0.5f) * 4f,
+                Y = _game.BallY + (NextVisual() - 0.5f) * 4f,
+                Vx = -_game.BallVx * 0.04f,
+                Vy = -_game.BallVy * 0.04f,
+                Size = PongGame.BallSize * (0.65f + NextVisual() * 0.2f),
+                Duration = 0.18f + NextVisual() * 0.08f,
+                Color = color,
+                Trail = true
+            });
+        }
+
+        private void SpawnBurst(float x, float y, int count, Color color, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = (65f + NextVisual() * 150f) * scale;
+                _particles.Add(new PongParticle
+                {
+                    X = x,
+                    Y = y,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed,
+                    Size = 6f + NextVisual() * 6f,
+                    Duration = 0.22f + NextVisual() * 0.28f,
+                    Color = color
+                });
+            }
+        }
+
+        private void SpawnRing(float x, float y, float size, float duration, Color color)
+        {
+            _particles.Add(new PongParticle
+            {
+                X = x,
+                Y = y,
+                Size = size,
+                Duration = duration,
+                Color = color,
+                Ring = true
+            });
+        }
+
+        private void UpdateParticles(float deltaTime)
+        {
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                PongParticle particle = _particles[i];
+                particle.Age += deltaTime;
+                particle.X += particle.Vx * deltaTime;
+                particle.Y += particle.Vy * deltaTime;
+                particle.Vx *= Math.Max(0f, 1f - deltaTime * 2.2f);
+                particle.Vy *= Math.Max(0f, 1f - deltaTime * 2.2f);
+                if (particle.Age >= particle.Duration)
+                {
+                    _particles.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawParticles(UiBatch ui)
+        {
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                PongParticle particle = _particles[i];
+                float t = Math.Max(0f, Math.Min(1f, particle.Age / Math.Max(0.001f, particle.Duration)));
+                byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (particle.Color.A * (1f - t) * (1f - t))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                if (particle.Ring)
+                {
+                    DrawRing(ui, particle.X, particle.Y, particle.Size * (0.2f + 0.8f * t),
+                        new Color(particle.Color.R, particle.Color.G, particle.Color.B, (int) alpha));
+                    continue;
+                }
+
+                float size = particle.Size * (particle.Trail ? (1f - t * 0.5f) : (1f - t * 0.25f));
+                ui.Rect(particle.X - size * 0.5f, particle.Y - size * 0.5f, size, size,
+                    new Color(particle.Color.R, particle.Color.G, particle.Color.B, (int) alpha));
+            }
+        }
+
+        private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color)
+        {
+            const int segments = 26;
+            float previousX = centerX + radius;
+            float previousY = centerY;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = i * (float) Math.PI * 2f / segments;
+                float x = centerX + (float) Math.Cos(angle) * radius;
+                float y = centerY + (float) Math.Sin(angle) * radius;
+                ui.Line(previousX, previousY, x, y, 2.5f, color);
+                previousX = x;
+                previousY = y;
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
+        }
+
         /// <summary>Draws the playfield and menus in logical design coordinates.</summary>
         /// <param name="ui">UI batch.</param>
         /// <param name="viewport">Viewport transform.</param>
@@ -394,17 +619,47 @@ namespace Alis.Sample.Pong
                 return;
             }
 
+            float shakeX = _shakeTime > 0f ? MathF.Sin(_visualTime) * 6f * (_shakeTime / 0.32f) : 0f;
+            float shakeY = _shakeTime > 0f ? MathF.Cos(_visualTime * 1.3f) * 4f * (_shakeTime / 0.32f) : 0f;
             float leftX = PongGame.FieldLeft + 30f - PongGame.PaddleWidth * 0.5f;
             float rightX = PongGame.FieldRight - 30f - PongGame.PaddleWidth * 0.5f;
-            DrawPaddle(ui, leftX, _game.LeftPaddleY, new Color(80, 210, 255, 255));
-            DrawPaddle(ui, rightX, _game.RightPaddleY, new Color(255, 130, 90, 255));
-            ui.Rect(_game.BallX - PongGame.BallSize * 0.5f, _game.BallY - PongGame.BallSize * 0.5f,
+            DrawPaddle(ui, leftX + shakeX, _game.LeftPaddleY + shakeY, new Color(80, 210, 255, 255));
+            DrawPaddle(ui, rightX + shakeX, _game.RightPaddleY + shakeY, new Color(255, 130, 90, 255));
+            DrawParticles(ui);
+            float ballGlow = 0.5f + 0.5f * (float) Math.Sin(_visualTime * 7f);
+            ui.Outline(_game.BallX - PongGame.BallSize * 0.5f - 4f - ballGlow * 2f + shakeX,
+                _game.BallY - PongGame.BallSize * 0.5f - 4f - ballGlow * 2f + shakeY,
+                PongGame.BallSize + 8f + ballGlow * 4f, PongGame.BallSize + 8f + ballGlow * 4f, 2f,
+                new Color(255, 238, 170, 110));
+            ui.Rect(_game.BallX - PongGame.BallSize * 0.5f + shakeX, _game.BallY - PongGame.BallSize * 0.5f + shakeY,
                 PongGame.BallSize, PongGame.BallSize, new Color(255, 248, 220, 255));
             ui.Text(_game.LeftScore.ToString(), 204f, 26f, new Color(130, 220, 255, 255), 3f, UiTextAlign.Center);
             ui.Text(_game.RightScore.ToString(), 1076f, 26f, new Color(255, 160, 120, 255), 3f, UiTextAlign.Center);
             ui.Text("W / S", 320f, 660f, new Color(160, 180, 205, 255), 1.2f, UiTextAlign.Center);
             ui.Text(_game.TwoPlayers ? "UP / DOWN" : "CPU", 960f, 660f, new Color(160, 180, 205, 255), 1.2f, UiTextAlign.Center);
             ui.Text("ESC PAUSE", 640f, 660f, new Color(130, 145, 170, 255), 1.2f, UiTextAlign.Center);
+
+            if (_paddleFlash > 0f)
+            {
+                ui.Rect(0f, 0f, 1280f, 720f, new Color(120, 220, 255, (int) Math.Min(38f, _paddleFlash * 180f)));
+            }
+
+            if (_wallFlash > 0f)
+            {
+                ui.Rect(0f, 0f, 1280f, 720f, new Color(255, 214, 150, (int) Math.Min(30f, _wallFlash * 160f)));
+            }
+
+            if (_scoreFlash > 0f)
+            {
+                ui.Rect(0f, 0f, 1280f, 720f, new Color(255, 120, 100, (int) Math.Min(58f, _scoreFlash * 150f)));
+            }
+
+            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            {
+                float alpha = Math.Min(1f, _popupTime * 2.2f);
+                ui.Text(_popupText, 640f, 142f - (0.85f - _popupTime) * 26f,
+                    new Color(255, 238, 176, (int) (255 * alpha)), 1.5f, UiTextAlign.Center);
+            }
 
             if (_game.Screen == PongScreen.Paused)
             {

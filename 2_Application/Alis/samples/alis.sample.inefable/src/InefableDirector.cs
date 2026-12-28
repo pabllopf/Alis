@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Ecs.Components.Audio;
@@ -139,6 +140,36 @@ namespace Alis.Sample.Inefable
         /// Remaining damage flash time.
         /// </summary>
         private float _damageFlash;
+        /// <summary>Remaining white impact flash.</summary>
+        private float _impactFlash;
+        /// <summary>Remaining golden event flash.</summary>
+        private float _eventFlash;
+        /// <summary>Ambient and gameplay particles.</summary>
+        private readonly List<InefableParticle> _particles = new List<InefableParticle>();
+        /// <summary>Floating score popup timer.</summary>
+        private float _popupTime;
+        /// <summary>Floating score popup text.</summary>
+        private string _popupText = string.Empty;
+        /// <summary>Deterministic visual random state.</summary>
+        private uint _visualRandom = 0x1EEFAF00u;
+        /// <summary>Previous screen for one-shot transitions.</summary>
+        private InefableScreen _lastScreen = InefableScreen.Menu;
+
+        private sealed class InefableParticle
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public float Rotation { get; set; }
+            public float RotationSpeed { get; set; }
+            public Color Color { get; set; }
+            public bool Ring { get; set; }
+            public bool Ambient { get; set; }
+        }
 
         /// <summary>Gets the pure game simulation.</summary>
         public InefableGame Game => _game;
@@ -190,6 +221,7 @@ namespace Alis.Sample.Inefable
             }
 
             HandlePointer();
+            UpdateAmbientParticles(deltaTime);
             float moveX = (_right ? 1f : 0f) - (_left ? 1f : 0f);
             float moveY = (_down ? 1f : 0f) - (_up ? 1f : 0f);
             if (_game.Screen == InefableScreen.Playing && _fireHeld && _game.TryShoot())
@@ -202,6 +234,38 @@ namespace Alis.Sample.Inefable
             if (_game.LastEvent != InefableEvent.None && _game.LastEvent != before)
             {
                 HandleEvent(_game.LastEvent);
+            }
+
+            if (_game.Screen == InefableScreen.Playing && _lastScreen != InefableScreen.Playing)
+            {
+                _particles.Clear();
+                _impactFlash = 0f;
+                _eventFlash = 0f;
+                _damageFlash = 0f;
+                _popupTime = 0f;
+            }
+
+            if (_game.Screen == InefableScreen.GameOver && _lastScreen != InefableScreen.GameOver)
+            {
+                PlaySound("Sounds/Effect/Extra/GameOver.wav", 68f);
+                SpawnRing(_game.PlayerX, _game.PlayerY, 170f, 0.6f, new Color(255, 86, 98, 255));
+            }
+
+            _lastScreen = _game.Screen;
+            UpdateParticles(deltaTime);
+            if (_impactFlash > 0f)
+            {
+                _impactFlash = Math.Max(0f, _impactFlash - deltaTime);
+            }
+
+            if (_eventFlash > 0f)
+            {
+                _eventFlash = Math.Max(0f, _eventFlash - deltaTime);
+            }
+
+            if (_popupTime > 0f)
+            {
+                _popupTime = Math.Max(0f, _popupTime - deltaTime);
             }
         }
 
@@ -507,22 +571,77 @@ namespace Alis.Sample.Inefable
             if (gameEvent == InefableEvent.Wave)
             {
                 SetBanner("WAVE " + _game.Wave);
+                _eventFlash = 0.3f;
+                SpawnRing(InofableCenterX, InofableCenterY, 360f, 0.65f, new Color(255, 210, 118, 255));
+                SpawnBurst(InofableCenterX, InofableCenterY, 16, new Color(255, 214, 122, 255), 1.1f);
             }
             else if (gameEvent == InefableEvent.Boss)
             {
                 SetBanner("WARDEN OF THE DEEP");
+                _eventFlash = 0.45f;
+                SpawnRing(InofableCenterX, InofableCenterY, 520f, 0.8f, new Color(255, 96, 112, 255));
+                SpawnBurst(InofableCenterX, InofableCenterY, 26, new Color(255, 104, 116, 255), 1.5f);
             }
             else if (gameEvent == InefableEvent.Damage)
             {
-                _damageFlash = 0.24f;
+                _damageFlash = 0.28f;
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 12, new Color(255, 84, 96, 255), 1.15f);
             }
             else if (gameEvent == InefableEvent.Victory)
             {
                 SetBanner("DUNGEON CLEARED");
+                _eventFlash = 0.55f;
+                SpawnRing(InofableCenterX, InofableCenterY, 560f, 0.9f, new Color(255, 222, 118, 255));
+                SpawnBurst(InofableCenterX, InofableCenterY, 32, new Color(255, 222, 118, 255), 1.6f);
+            }
+            else if (gameEvent == InefableEvent.Hit)
+            {
+                _impactFlash = _game.LastEventKill ? 0.28f : 0.16f;
+                if (_game.LastEventKill)
+                {
+                    PlaySound("Sounds/Effect/Extra/EnemyDeath.wav", 42f);
+                    SpawnBurst(_game.LastEventX, _game.LastEventY, 16,
+                        _game.LastEventX < InofableCenterX ? new Color(180, 240, 168, 255) : new Color(255, 174, 108, 255), 1.25f);
+                    SpawnRing(_game.LastEventX, _game.LastEventY, 72f, 0.34f, new Color(255, 230, 166, 255));
+                }
+                else
+                {
+                    SpawnBurst(_game.LastEventX, _game.LastEventY, 7, new Color(255, 226, 152, 255), 0.82f);
+                }
+            }
+            else if (gameEvent == InefableEvent.Pickup)
+            {
+                _popupText = "+10";
+                _popupTime = 0.65f;
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 10, new Color(255, 216, 96, 255), 0.95f);
+                SpawnRing(_game.LastEventX, _game.LastEventY, 52f, 0.28f, new Color(255, 228, 132, 255));
+            }
+            else if (gameEvent == InefableEvent.Powerup)
+            {
+                _popupText = "OVERCHARGE";
+                _popupTime = 0.9f;
+                _eventFlash = 0.28f;
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 16, new Color(132, 238, 255, 255), 1.15f);
+                SpawnRing(_game.LastEventX, _game.LastEventY, 92f, 0.4f, new Color(132, 238, 255, 255));
+            }
+            else if (gameEvent == InefableEvent.Dash)
+            {
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 10, new Color(128, 226, 255, 255), 1f);
+            }
+            else if (gameEvent == InefableEvent.Shoot)
+            {
+                SpawnMuzzle();
+            }
+            else if (gameEvent == InefableEvent.EnemyShot)
+            {
+                SpawnBurst(_game.LastEventX, _game.LastEventY, 5, new Color(236, 122, 236, 255), 0.65f);
             }
 
             PlayEvent(gameEvent);
         }
+
+        private const float InofableCenterX = InefableGame.DesignWidth * 0.5f;
+        private const float InofableCenterY = InefableGame.DesignHeight * 0.5f;
 
         /// <summary>
         /// Plays the event using the specified game event
@@ -552,17 +671,180 @@ namespace Alis.Sample.Inefable
             }
             else if (gameEvent == InefableEvent.Dash)
             {
-                PlaySound("Sounds/Effect/Extra/Walk-002.wav", 38f);
+                PlaySound("Sounds/Effect/Extra/Dash.wav", 52f);
             }
             else if (gameEvent == InefableEvent.EnemyShot)
             {
                 PlaySound("Sounds/Effect/Extra/SpendCoin.wav", 24f);
             }
-            else if (gameEvent == InefableEvent.Wave || gameEvent == InefableEvent.Boss ||
-                     gameEvent == InefableEvent.Victory)
+            else if (gameEvent == InefableEvent.Wave)
+            {
+                PlaySound("Sounds/Effect/Extra/WaveStart.wav", 52f);
+            }
+            else if (gameEvent == InefableEvent.Boss)
+            {
+                PlaySound("Sounds/Effect/Extra/BossRoar.wav", 66f);
+            }
+            else if (gameEvent == InefableEvent.Victory)
             {
                 PlaySound("Sounds/Effect/MainMenu/Accept.wav", 58f);
+                PlaySound("Sounds/Effect/Extra/WaveStart.wav", 42f);
             }
+        }
+
+        private void SpawnMuzzle()
+        {
+            float angle = (float) Math.Atan2(_game.FacingY, _game.FacingX);
+            for (int i = 0; i < 5; i++)
+            {
+                float spread = angle + (NextVisual() - 0.5f) * 0.7f;
+                float speed = 70f + NextVisual() * 90f;
+                _particles.Add(new InefableParticle
+                {
+                    X = _game.LastEventX,
+                    Y = _game.LastEventY,
+                    Vx = (float) Math.Cos(spread) * speed,
+                    Vy = (float) Math.Sin(spread) * speed,
+                    Size = 5f + NextVisual() * 5f,
+                    Duration = 0.16f + NextVisual() * 0.12f,
+                    Color = _game.IsPowerActive ? new Color(130, 238, 255, 255) : new Color(255, 226, 152, 255)
+                });
+            }
+        }
+
+        private void SpawnBurst(float x, float y, int count, Color color, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = (55f + NextVisual() * 150f) * scale;
+                _particles.Add(new InefableParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 18f,
+                    Y = y + (NextVisual() - 0.5f) * 18f,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed,
+                    Size = 5f + NextVisual() * 7f,
+                    Duration = 0.26f + NextVisual() * 0.3f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -260f + NextVisual() * 520f,
+                    Color = color
+                });
+            }
+        }
+
+        private void SpawnRing(float x, float y, float size, float duration, Color color)
+        {
+            _particles.Add(new InefableParticle
+            {
+                X = x,
+                Y = y,
+                Size = size,
+                Duration = duration,
+                Color = color,
+                Ring = true
+            });
+        }
+
+        private void UpdateAmbientParticles(float deltaTime)
+        {
+            if (_game.Screen != InefableScreen.Playing)
+            {
+                return;
+            }
+
+            if (_particles.Count > 140)
+            {
+                return;
+            }
+
+            if (NextVisual() < deltaTime * 8f)
+            {
+                _particles.Add(new InefableParticle
+                {
+                    X = InefableGame.ArenaLeft + NextVisual() * (InefableGame.ArenaRight - InefableGame.ArenaLeft),
+                    Y = InefableGame.ArenaTop + NextVisual() * (InefableGame.ArenaBottom - InefableGame.ArenaTop),
+                    Vx = 8f + NextVisual() * 18f,
+                    Vy = -10f - NextVisual() * 16f,
+                    Size = 2f + NextVisual() * 3f,
+                    Duration = 1.8f + NextVisual() * 2.2f,
+                    Color = new Color(140, 170, 220, 180),
+                    Ambient = true
+                });
+            }
+        }
+
+        private void UpdateParticles(float deltaTime)
+        {
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                InefableParticle particle = _particles[i];
+                particle.Age += deltaTime;
+                particle.X += particle.Vx * deltaTime;
+                particle.Y += particle.Vy * deltaTime;
+                particle.Vx *= Math.Max(0f, 1f - deltaTime * 1.8f);
+                particle.Vy *= Math.Max(0f, 1f - deltaTime * 1.8f);
+                particle.Rotation += particle.RotationSpeed * deltaTime;
+                if (particle.Age >= particle.Duration)
+                {
+                    _particles.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawParticles(UiBatch ui)
+        {
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                InefableParticle particle = _particles[i];
+                float t = Math.Max(0f, Math.Min(1f, particle.Age / Math.Max(0.001f, particle.Duration)));
+                byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (particle.Color.A * (1f - t) * (1f - (particle.Ambient ? 0f : t)))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                if (particle.Ring)
+                {
+                    float radius = particle.Size * (0.18f + 0.82f * t);
+                    DrawRing(ui, particle.X, particle.Y, radius,
+                        new Color(particle.Color.R, particle.Color.G, particle.Color.B, (int) (alpha * 0.82f)), 3f);
+                    continue;
+                }
+
+                float size = particle.Size * (1f - t * 0.45f);
+                Color color = new Color(particle.Color.R, particle.Color.G, particle.Color.B, (int) alpha);
+                if (particle.Ambient)
+                {
+                    ui.Rect(particle.X - size * 0.5f, particle.Y - size * 0.5f, size, size, color);
+                }
+                else
+                {
+                    ui.Rect(particle.X - size * 0.5f, particle.Y - size * 0.5f, size, size, color);
+                }
+            }
+        }
+
+        private static void DrawRing(UiBatch ui, float centerX, float centerY, float radius, Color color, float thickness)
+        {
+            const int segments = 30;
+            float previousX = centerX + radius;
+            float previousY = centerY;
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = i * (float) Math.PI * 2f / segments;
+                float x = centerX + (float) Math.Cos(angle) * radius;
+                float y = centerY + (float) Math.Sin(angle) * radius;
+                ui.Line(previousX, previousY, x, y, thickness, color);
+                previousX = x;
+                previousY = y;
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
         }
 
         /// <summary>Draws the arena, actors, HUD and menus.</summary>
@@ -577,7 +859,39 @@ namespace Alis.Sample.Inefable
             DrawEnemyShots(ui);
             DrawEnemies(ui);
             DrawPlayer(ui);
+            DrawParticles(ui);
             DrawHud(ui);
+
+            if (_game.Screen == InefableScreen.Playing && _game.Health <= 2)
+            {
+                float pulse = 0.5f + 0.5f * (float) Math.Sin(_animationTime * 6.5f);
+                int borderAlpha = _game.Health <= 1 ? (int) (55 + 45 * pulse) : (int) (22 + 24 * pulse);
+                ui.Rect(0f, 0f, InefableGame.DesignWidth, 12f, new Color(220, 30, 44, borderAlpha));
+                ui.Rect(0f, InefableGame.DesignHeight - 12f, InefableGame.DesignWidth, 12f,
+                    new Color(220, 30, 44, borderAlpha));
+                ui.Rect(0f, 0f, 12f, InefableGame.DesignHeight, new Color(220, 30, 44, borderAlpha));
+                ui.Rect(InefableGame.DesignWidth - 12f, 0f, 12f, InefableGame.DesignHeight,
+                    new Color(220, 30, 44, borderAlpha));
+            }
+
+            if (_impactFlash > 0f)
+            {
+                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight,
+                    new Color(255, 236, 184, (int) Math.Min(60f, _impactFlash * 225f)));
+            }
+
+            if (_eventFlash > 0f)
+            {
+                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight,
+                    new Color(255, 220, 130, (int) Math.Min(48f, _eventFlash * 150f)));
+            }
+
+            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            {
+                float alpha = Math.Min(1f, _popupTime * 2.4f);
+                ui.Text(_popupText, _game.PlayerX, _game.PlayerY - 72f - (0.9f - _popupTime) * 34f,
+                    new Color(255, 236, 146, (int) (255 * alpha)), 1.15f, UiTextAlign.Center);
+            }
 
             if (_damageFlash > 0f)
             {

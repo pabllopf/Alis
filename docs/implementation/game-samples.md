@@ -30,7 +30,7 @@ solution folder with both projects underneath it.
 | `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Dungeon-crawler action game: five themed dungeons generated with the ALIS procedural dungeon extension, room-locked enemy rounds, a discoverable exit portal, melee combo/ranged bolt/dash/whirlwind abilities, five enemy archetypes including a three-phase boss, destructible props, pickups, ALIS particle effects, an F1 input guide/asset codex, an F3 debug overlay and 37 tests. Catalogues and uses all 232 embedded sprites/tiles/UI glyphs and 16 sounds across gameplay, menus and the codex overlay. |
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | **PLANETARY SYSTEM SIMULATOR** - interactive simulator of Earth's solar system: eight real planets plus Sun and Moon on Keplerian elliptical orbits, editable star/planet/moon properties, add/remove planets, time controls, compressed/true distance views, live derived telemetry, help field guide, generated planetary sprites/SFX and 16 tests. |
-| `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | **SPLIT CAMERA - SHARED GARDEN** - two-player split-screen shared arena: independent 640x720 cameras, both heroes always drawn with distinct 4-direction animations and visible to each other, edge teammate markers, minimap, dash, 3-hit sword combo, arcane bolts, stars/hearts, downed/revive flow, shared Slime/Bat/Eye/Garden Warden boss waves, clipped tiled arena, HUD/banners/help/result screens, 52 sprites, 7 audio clips and 17 tests. |
+| `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | **SPLIT CAMERA - SHARED GARDEN** - two-player split-screen shared arena: independent 640x720 cameras, both heroes always drawn with distinct 4-direction animations and visible to each other, edge teammate markers, minimap, dash, 3-hit sword combo, arcane bolts, stars/hearts, downed/revive flow, shared Slime/Bat/Eye/Garden Warden boss waves, clipped tiled arena, HUD/banners/help/result screens, 52 sprites, 11 audio clips and 17 tests. |
 | `alis.sample.survival` | `Alis.Sample.Survival.Test` | **WILDERNESS - THE LAST SURVIVOR** - complete 2D survival sandbox: 192x192 seeded procedural island with five biomes (Green Forest, Sandy Beach, Rocky Mountains, Dark Swamp, Ancient Ruins), 16x16 streaming chunks, resource gathering with tools/durability/repair, hunger/thirst/health/energy/temperature and poison, 24-slot inventory with 8-slot hotbar, 31 recipes with crafting/smelting/cooking and four progression tiers, ten buildable structures including chests/doors/beds/furnaces/spike traps, wildlife and five hostile AI archetypes with line-of-sight and bounded A* navigation, day/night cycle, dynamic weather and lighting, cooking, save/load plus autosave, HUD/minimap/panels, F3 debug overlay, ALIS particle effects, mixer-driven audio and 25 tests. |
 | `alis.sample.tower.defense` | `Alis.Sample.TowerDefense.Test` | **LAST BASTION** - complete 2D strategy tower defense: 32x13 terrain grid with buildable plots and bridges, weighted A* pathfinding for two enemy gates, five tower archetypes (Archer, Cannon, Magic, Ice, Lightning) with three upgrade levels, four targeting priorities, seven enemy types including flying bats, dark mages and a boss, ten progressive waves with preparation phases, gold economy, build previews with route-blocking validation, fortress health, particle effects, medieval pixel-art assets, ALIS AudioEngine mixer, F3 debug overlay and 29 tests. |
 
@@ -965,6 +965,12 @@ solution folder with both projects underneath it.
   12 floor/ceiling textures, 10 weapon sheets, glory arms, 8 enemy sheets, 3 boss sheets,
   22 effect/prop/pickup sprites, app/title/10 icons/8 level cards; and 31 validated WAV clips)
   with headers, dimensions and sizes.
+
+## Audio and effects pass
+
+All playable samples received an additional sound, particle and screen-feedback pass. The detailed
+per-sample changes, deterministic WAV generator and verification results are documented in
+`docs/implementation/sample-audio-effects.md`. `alis.sample.empty` remains unchanged.
 
 ## Generic engine additions
 

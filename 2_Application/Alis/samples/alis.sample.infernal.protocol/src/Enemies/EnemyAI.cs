@@ -347,7 +347,7 @@ namespace Alis.Sample.InfernalProtocol
             if (kind == EnemyFireKind.HomingOrb) { p.Homing = true; p.Damage = damage; p.DamageType = DamageType.Energy; }
             if (kind == EnemyFireKind.IronBomb) { p.DamageType = DamageType.Explosive; p.ExplosiveRadius = 2.0f; }
             game.Effects.MuzzleFlash(e.Position, z, false);
-            game.QueueSound("fire_start");
+            game.QueueSound("shotgun");
         }
 
         public enum EnemyFireKind { Fireball, LargeFireball, ArachnoidBolt, HomingOrb, IronBomb }

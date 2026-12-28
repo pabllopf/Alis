@@ -64,6 +64,8 @@ namespace Alis.Sample.Dino
         /// The dust puff
         /// </summary>
         private readonly List<DustPuff> _dust = new List<DustPuff>();
+        /// <summary>Coloured impact, sparkle and feather particles.</summary>
+        private readonly List<DinoParticle> _particles = new List<DinoParticle>();
         /// <summary>
         /// The music
         /// </summary>
@@ -140,6 +142,31 @@ namespace Alis.Sample.Dino
         /// The visual random
         /// </summary>
         private uint _visualRandom = 0xD1A0F00Du;
+        /// <summary>Remaining screen hit flash.</summary>
+        private float _hitFlash;
+        /// <summary>Remaining golden score flash.</summary>
+        private float _milestoneFlash;
+        /// <summary>Last speed tier for speed-up feedback.</summary>
+        private int _lastSpeedTier;
+        /// <summary>Score popup animation timer.</summary>
+        private float _scorePopupTime;
+        /// <summary>Score popup text.</summary>
+        private string _scorePopupText = string.Empty;
+
+        private sealed class DinoParticle
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public float Rotation { get; set; }
+            public float RotationSpeed { get; set; }
+            public Color Color { get; set; }
+            public bool Feather { get; set; }
+        }
 
         /// <summary>
         /// The dust puff class
@@ -240,17 +267,25 @@ namespace Alis.Sample.Dino
             HandlePointer();
             bool beforeGrounded = _wasGrounded;
             DinoScreen beforeScreen = _game.Screen;
+            bool beforeDucking = _game.IsDucking;
             _game.Update(deltaTime);
             if (_game.Screen == DinoScreen.Playing)
             {
                 if (beforeGrounded && !_game.IsGrounded)
                 {
-                    SpawnDustBurst(DinoGame.DinoX + 34f, _game.DinoY - 2f, 4, 0.8f);
+                    SpawnDustBurst(DinoGame.DinoX + 34f, _game.DinoY - 2f, 5, 0.9f);
+                    SpawnDustBurst(DinoGame.DinoX - 2f, _game.DinoY - 2f, 3, 0.68f);
                     _dustTimer = 0.16f;
                 }
                 else if (!beforeGrounded && _game.IsGrounded)
                 {
-                    SpawnDustBurst(DinoGame.DinoX + 10f, _game.DinoY - 2f, 6, 1.15f);
+                    SpawnDustBurst(DinoGame.DinoX + 10f, _game.DinoY - 2f, 8, 1.25f);
+                    SpawnSandBurst(DinoGame.DinoX + 24f, DinoGame.GroundY - 4f, 8, 1.1f);
+                }
+
+                if (_game.IsDucking && !beforeDucking)
+                {
+                    SpawnDustBurst(DinoGame.DinoX + 30f, _game.DinoY - 2f, 3, 0.72f);
                 }
 
                 if (_game.IsGrounded && !_game.IsDucking)
@@ -258,8 +293,8 @@ namespace Alis.Sample.Dino
                     _dustTimer -= deltaTime;
                     if (_dustTimer <= 0f)
                     {
-                        _dustTimer += 0.19f;
-                        SpawnDustBurst(DinoGame.DinoX - 2f, _game.DinoY - 3f, 1, 0.55f);
+                        _dustTimer += 0.17f;
+                        SpawnDustBurst(DinoGame.DinoX - 2f, _game.DinoY - 3f, 1, 0.58f);
                     }
                 }
                 else
@@ -269,11 +304,36 @@ namespace Alis.Sample.Dino
             }
             else if (beforeScreen == DinoScreen.Playing && _game.Screen == DinoScreen.GameOver)
             {
-                SpawnDustBurst(DinoGame.DinoX + 22f, _game.DinoY - 4f, 8, 1.25f);
+                SpawnDustBurst(DinoGame.DinoX + 22f, _game.DinoY - 4f, 10, 1.3f);
+            }
+
+            HandleGameEvent(_game.LastEvent);
+            int speedTier = (int) (_game.Speed - DinoGame.BaseSpeed) / 80;
+            if (_game.Screen == DinoScreen.Playing && speedTier > _lastSpeedTier)
+            {
+                _lastSpeedTier = speedTier;
+                PlaySound("sfx_speedup.wav", 42f);
+                SpawnSparkBurst(DinoGame.DinoX + DinoGame.DinoWidth * 0.5f, _game.DinoY - 70f, 6,
+                    new Color(255, 218, 120, 255), 0.8f);
             }
 
             _wasGrounded = _game.IsGrounded;
             UpdateDust(deltaTime);
+            UpdateParticles(deltaTime);
+            if (_hitFlash > 0f)
+            {
+                _hitFlash = Math.Max(0f, _hitFlash - deltaTime);
+            }
+
+            if (_milestoneFlash > 0f)
+            {
+                _milestoneFlash = Math.Max(0f, _milestoneFlash - deltaTime);
+            }
+
+            if (_scorePopupTime > 0f)
+            {
+                _scorePopupTime = Math.Max(0f, _scorePopupTime - deltaTime);
+            }
         }
 
         /// <summary>Handles keyboard controls for jumping, ducking and menus.</summary>
@@ -298,7 +358,10 @@ namespace Alis.Sample.Dino
                 case DinoScreen.Playing:
                     if (key == ConsoleKey.Spacebar || key == ConsoleKey.UpArrow || key == ConsoleKey.W)
                     {
-                        _game.Jump();
+                        if (_game.Jump())
+                        {
+                            PlaySound("sfx_jump.wav", 60f);
+                        }
                     }
                     else if (key == ConsoleKey.Escape)
                     {
@@ -495,6 +558,135 @@ namespace Alis.Sample.Dino
             }
         }
 
+        private void HandleGameEvent(DinoEvent gameEvent)
+        {
+            if (gameEvent == DinoEvent.Land)
+            {
+                PlaySound("sfx_land.wav", 46f);
+            }
+            else if (gameEvent == DinoEvent.ScoreMilestone)
+            {
+                _milestoneFlash = 0.38f;
+                _scorePopupTime = 0.75f;
+                _scorePopupText = "+" + _game.LastEventValue;
+                PlaySound("sfx_score.wav", 65f);
+                SpawnSparkBurst(_game.LastEventX, _game.LastEventY, 10, new Color(255, 214, 96, 255), 1f);
+            }
+            else if (gameEvent == DinoEvent.Hit)
+            {
+                _hitFlash = 0.32f;
+                _scorePopupTime = 0f;
+                PlaySound("sfx_hit.wav", 82f);
+                SpawnSparkBurst(_game.LastEventX, _game.LastEventY, 16, new Color(255, 108, 82, 255), 1.45f);
+                SpawnFeatherBurst(_game.LastEventX, _game.LastEventY, 6);
+            }
+        }
+
+        private void SpawnSandBurst(float x, float y, int count, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float vx = 30f + NextVisual() * 120f * scale;
+                _particles.Add(new DinoParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 18f,
+                    Y = y - NextVisual() * 5f,
+                    Vx = vx,
+                    Vy = -20f - NextVisual() * 80f * scale,
+                    Size = 4f + NextVisual() * 5f,
+                    Duration = 0.35f + NextVisual() * 0.25f,
+                    Color = new Color(210, 174, 126, 255)
+                });
+            }
+        }
+
+        private void SpawnSparkBurst(float x, float y, int count, Color color, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = (55f + NextVisual() * 130f) * scale;
+                _particles.Add(new DinoParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 36f,
+                    Y = y + (NextVisual() - 0.5f) * 28f,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed - 18f,
+                    Size = 7f + NextVisual() * 8f,
+                    Duration = 0.32f + NextVisual() * 0.28f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -220f + NextVisual() * 440f,
+                    Color = color
+                });
+            }
+        }
+
+        private void SpawnFeatherBurst(float x, float y, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                _particles.Add(new DinoParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 40f,
+                    Y = y + (NextVisual() - 0.5f) * 30f,
+                    Vx = 40f + NextVisual() * 150f,
+                    Vy = -80f - NextVisual() * 90f,
+                    Size = 8f + NextVisual() * 7f,
+                    Duration = 0.75f + NextVisual() * 0.4f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -360f + NextVisual() * 720f,
+                    Color = new Color(255, 244, 218, 245),
+                    Feather = true
+                });
+            }
+        }
+
+        private void UpdateParticles(float deltaTime)
+        {
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                DinoParticle particle = _particles[i];
+                particle.Age += deltaTime;
+                particle.X += particle.Vx * deltaTime;
+                particle.Y += particle.Vy * deltaTime;
+                particle.Vy += (particle.Feather ? 155f : 260f) * deltaTime;
+                particle.Vx *= Math.Max(0f, 1f - deltaTime * 1.4f);
+                particle.Rotation += particle.RotationSpeed * deltaTime;
+                if (particle.Age >= particle.Duration)
+                {
+                    _particles.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawParticles(UiBatch ui)
+        {
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                DinoParticle particle = _particles[i];
+                float t = Math.Max(0f, Math.Min(1f, particle.Age / Math.Max(0.001f, particle.Duration)));
+                byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (particle.Color.A * (1f - t) * (1f - t))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                float size = particle.Size * (1f - t * 0.45f);
+                Color color = new Color(particle.Color.R, particle.Color.G, particle.Color.B, alpha);
+                if (particle.Feather)
+                {
+                    float radians = particle.Rotation * (float) Math.PI / 180f;
+                    float dx = (float) Math.Cos(radians) * size;
+                    float dy = (float) Math.Sin(radians) * size * 0.55f;
+                    ui.Line(particle.X - dx, particle.Y - dy, particle.X + dx, particle.Y + dy, 3f, color);
+                }
+                else
+                {
+                    ui.Rect(particle.X - size * 0.5f, particle.Y - size * 0.5f, size, size, color);
+                }
+            }
+        }
+
         /// <summary>
         /// Spawns the dust burst using the specified x
         /// </summary>
@@ -577,7 +769,28 @@ namespace Alis.Sample.Dino
             DrawDust(ui);
             DrawObstacles(ui);
             DrawDino(ui);
+            DrawParticles(ui);
             DrawHud(ui);
+            if (_milestoneFlash > 0f)
+            {
+                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight,
+                    new Color(255, 222, 120, (int) Math.Min(45f, _milestoneFlash * 120f)));
+            }
+
+            if (_scorePopupTime > 0f)
+            {
+                float alpha = Math.Min(1f, _scorePopupTime * 2.2f);
+                float y = 92f - (0.75f - _scorePopupTime) * 34f;
+                ui.Text(_scorePopupText, DinoGame.DinoX + DinoGame.DinoWidth + 24f, y,
+                    new Color(178, 124, 34, (int) (255 * alpha)), 1.35f);
+            }
+
+            if (_hitFlash > 0f)
+            {
+                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight,
+                    new Color(255, 72, 64, (int) Math.Min(120f, _hitFlash * 360f)));
+            }
+
             if (_game.Screen == DinoScreen.Paused)
             {
                 DrawOverlay(ui, 190);

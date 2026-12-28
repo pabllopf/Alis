@@ -33,6 +33,10 @@ namespace Alis.Sample.TowerDefense
         private float _lastMaster = -1f;
         private float _lastMusic = -1f;
         private float _lastSfx = -1f;
+        private float _hurtFlash;
+        private float _buffFlash;
+        private float _waveFlash;
+        private float _curseFlash;
 
         /// <summary>Gets the simulation driven by this director.</summary>
         public TowerGame Game => _game;
@@ -82,10 +86,30 @@ namespace Alis.Sample.TowerDefense
                 _game.Update(deltaTime);
             }
 
+            if (_hurtFlash > 0f) _hurtFlash = Math.Max(0f, _hurtFlash - deltaTime);
+            if (_buffFlash > 0f) _buffFlash = Math.Max(0f, _buffFlash - deltaTime);
+            if (_waveFlash > 0f) _waveFlash = Math.Max(0f, _waveFlash - deltaTime);
+            if (_curseFlash > 0f) _curseFlash = Math.Max(0f, _curseFlash - deltaTime);
             List<string> cues = _game.DrainSoundCues();
             for (int i = 0; i < cues.Count; i++)
             {
                 _audio?.PlaySfx(cues[i]);
+                if (cues[i] == "sfx_base_hit" || cues[i] == "sfx_base_critical")
+                {
+                    _hurtFlash = Math.Max(_hurtFlash, cues[i] == "sfx_base_critical" ? 0.45f : 0.24f);
+                }
+                else if (cues[i] == "sfx_build" || cues[i] == "sfx_upgrade" || cues[i] == "sfx_wave_clear")
+                {
+                    _buffFlash = Math.Max(_buffFlash, cues[i] == "sfx_wave_clear" ? 0.32f : 0.22f);
+                }
+                else if (cues[i] == "sfx_wave_start" || cues[i] == "sfx_victory")
+                {
+                    _waveFlash = Math.Max(_waveFlash, cues[i] == "sfx_victory" ? 0.5f : 0.26f);
+                }
+                else if (cues[i] == "sfx_curse")
+                {
+                    _curseFlash = Math.Max(_curseFlash, 0.4f);
+                }
             }
 
             SyncAudioSettings();

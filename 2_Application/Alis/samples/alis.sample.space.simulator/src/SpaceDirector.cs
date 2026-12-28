@@ -46,12 +46,31 @@ namespace Alis.Sample.Space.Simulator
         private readonly SpaceGame _game = new SpaceGame();
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private AudioSource _music;
+        private AudioSource _ambient;
         private bool _musicPlaying;
+        private bool _ambientPlaying;
         private bool _helpOpen;
         private int _frameCounter;
         private int _autoShotFrame;
         private string _autoShotPath;
         private float _time;
+        private readonly List<SpaceParticle> _particles = new List<SpaceParticle>();
+        private float _eventFlash;
+        private Color _eventFlashColor = new Color(140, 220, 255, 255);
+        private uint _visualRandom = 0x5A17C0DEu;
+
+        private sealed class SpaceParticle
+        {
+            public float X { get; set; }
+            public float Y { get; set; }
+            public float Vx { get; set; }
+            public float Vy { get; set; }
+            public float Age { get; set; }
+            public float Duration { get; set; }
+            public float Size { get; set; }
+            public Color Color { get; set; }
+            public bool Ring { get; set; }
+        }
 
         /// <summary>Gets the pure planetary simulation driven by this director.</summary>
         public SpaceGame Game => _game;
@@ -109,6 +128,17 @@ namespace Alis.Sample.Space.Simulator
             {
                 _musicPlaying = false;
             }
+
+            try
+            {
+                _ambient = CreateAudioSource("ambient_space.wav", true, 18f);
+                _ambient.Play();
+                _ambientPlaying = true;
+            }
+            catch (Exception)
+            {
+                _ambientPlaying = false;
+            }
         }
 
         /// <summary>Advances input, events and the simulation for one frame.</summary>
@@ -117,6 +147,11 @@ namespace Alis.Sample.Space.Simulator
         {
             _time += deltaTime;
             _frameCounter++;
+            UpdateParticles(deltaTime);
+            if (_eventFlash > 0f)
+            {
+                _eventFlash = Math.Max(0f, _eventFlash - deltaTime);
+            }
             if (!string.IsNullOrEmpty(_autoShotPath) && _frameCounter == _autoShotFrame &&
                 Context != null && Context.GraphicManager != null)
             {
@@ -196,20 +231,31 @@ namespace Alis.Sample.Space.Simulator
         /// <summary>Stops soundtrack playback on exit.</summary>
         protected override void OnGameExit()
         {
-            if (!_musicPlaying)
+            if (_musicPlaying)
             {
-                return;
+                try
+                {
+                    _music.Stop();
+                }
+                catch (Exception)
+                {
+                }
+
+                _musicPlaying = false;
             }
 
-            try
+            if (_ambientPlaying)
             {
-                _music.Stop();
-            }
-            catch (Exception)
-            {
-            }
+                try
+                {
+                    _ambient.Stop();
+                }
+                catch (Exception)
+                {
+                }
 
-            _musicPlaying = false;
+                _ambientPlaying = false;
+            }
         }
 
         /// <summary>Runs the persistent initialization path for headless tests.</summary>
@@ -513,26 +559,154 @@ namespace Alis.Sample.Space.Simulator
 
         private void PlayEvent(SpaceEvent ev)
         {
+            Vector2F focus = GetSelectedBodyScreenPosition();
             switch (ev)
             {
                 case SpaceEvent.Select:
                     PlaySound("sfx_select.wav", 26f);
+                    _eventFlash = 0.16f;
+                    _eventFlashColor = new Color(140, 218, 255, 255);
+                    SpawnRing(focus.X, focus.Y, 58f, 0.32f, new Color(170, 228, 255, 255));
+                    SpawnBurst(focus.X, focus.Y, 7, new Color(170, 228, 255, 255), 0.8f);
                     break;
                 case SpaceEvent.Adjust:
-                case SpaceEvent.Toggle:
                     PlaySound("sfx_adjust.wav", 22f);
+                    _eventFlash = 0.1f;
+                    _eventFlashColor = new Color(255, 224, 150, 255);
+                    SpawnBurst(focus.X, focus.Y, 5, new Color(255, 226, 154, 255), 0.65f);
+                    break;
+                case SpaceEvent.Toggle:
+                    PlaySound("sfx_toggle.wav", 24f);
+                    _eventFlash = 0.12f;
+                    _eventFlashColor = new Color(168, 240, 192, 255);
+                    SpawnRing(focus.X, focus.Y, 46f, 0.26f, new Color(168, 240, 192, 255));
                     break;
                 case SpaceEvent.Reset:
                     PlaySound("sfx_reset.wav", 32f);
+                    _eventFlash = 0.28f;
+                    _eventFlashColor = new Color(150, 220, 255, 255);
+                    SpawnBurst(OrreryCenterX, OrreryCenterY, 26, new Color(170, 228, 255, 255), 1.45f);
+                    SpawnRing(OrreryCenterX, OrreryCenterY, 250f, 0.6f, new Color(180, 232, 255, 255));
                     break;
                 case SpaceEvent.AddPlanet:
-                case SpaceEvent.RunState:
-                    PlaySound("sfx_confirm.wav", 26f);
+                    PlaySound("sfx_add.wav", 32f);
+                    _eventFlash = 0.22f;
+                    _eventFlashColor = new Color(170, 240, 196, 255);
+                    SpawnBurst(OrreryCenterX, OrreryCenterY, 18, new Color(170, 240, 196, 255), 1.2f);
+                    SpawnRing(focus.X, focus.Y, 72f, 0.4f, new Color(184, 244, 206, 255));
                     break;
                 case SpaceEvent.RemovePlanet:
-                    PlaySound("sfx_select.wav", 20f);
+                    PlaySound("sfx_remove.wav", 30f);
+                    _eventFlash = 0.2f;
+                    _eventFlashColor = new Color(255, 136, 124, 255);
+                    SpawnBurst(focus.X, focus.Y, 14, new Color(255, 136, 124, 255), 1.05f);
+                    SpawnRing(focus.X, focus.Y, 64f, 0.36f, new Color(255, 164, 142, 255));
+                    break;
+                case SpaceEvent.RunState:
+                    PlaySound("sfx_run.wav", 26f);
+                    _eventFlash = 0.12f;
+                    _eventFlashColor = _game.IsRunning ? new Color(168, 240, 192, 255) : new Color(255, 196, 136, 255);
+                    SpawnRing(OrreryCenterX, OrreryCenterY, 130f, 0.35f, _eventFlashColor);
                     break;
             }
+        }
+
+        private Vector2F GetSelectedBodyScreenPosition()
+        {
+            if (_game.Screen == SpaceScreen.Menu)
+            {
+                return new Vector2F(OrreryCenterX, MenuOrreryCenterY);
+            }
+
+            SpaceBody body = _game.SelectedBody;
+            if (body == null || body.IsStar)
+            {
+                return new Vector2F(OrreryCenterX, OrreryCenterY);
+            }
+
+            float maxExtent = GetMaxOrbitalExtentAu();
+            float inner = Math.Min(26f, OrreryRadius * 0.25f);
+            return ProjectPosition(body.CurrentXAu, body.CurrentYAu, maxExtent, OrreryCenterX, OrreryCenterY,
+                OrreryRadius, inner);
+        }
+
+        private void SpawnBurst(float x, float y, int count, Color color, float scale)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                float angle = NextVisual() * (float) Math.PI * 2f;
+                float speed = (42f + NextVisual() * 130f) * scale;
+                _particles.Add(new SpaceParticle
+                {
+                    X = x + (NextVisual() - 0.5f) * 12f,
+                    Y = y + (NextVisual() - 0.5f) * 12f,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed,
+                    Size = 3.5f + NextVisual() * 4.5f,
+                    Duration = 0.3f + NextVisual() * 0.35f,
+                    Color = color
+                });
+            }
+        }
+
+        private void SpawnRing(float x, float y, float size, float duration, Color color)
+        {
+            _particles.Add(new SpaceParticle
+            {
+                X = x,
+                Y = y,
+                Size = size,
+                Duration = duration,
+                Color = color,
+                Ring = true
+            });
+        }
+
+        private void UpdateParticles(float deltaTime)
+        {
+            for (int i = _particles.Count - 1; i >= 0; i--)
+            {
+                SpaceParticle particle = _particles[i];
+                particle.Age += deltaTime;
+                particle.X += particle.Vx * deltaTime;
+                particle.Y += particle.Vy * deltaTime;
+                particle.Vx *= Math.Max(0f, 1f - deltaTime * 2.4f);
+                particle.Vy *= Math.Max(0f, 1f - deltaTime * 2.4f);
+                if (particle.Age >= particle.Duration)
+                {
+                    _particles.RemoveAt(i);
+                }
+            }
+        }
+
+        private void DrawEventParticles(UiBatch ui)
+        {
+            for (int i = 0; i < _particles.Count; i++)
+            {
+                SpaceParticle particle = _particles[i];
+                float t = Math.Max(0f, Math.Min(1f, particle.Age / Math.Max(0.001f, particle.Duration)));
+                int alpha = Math.Max(0, Math.Min(255, (int) (particle.Color.A * (1f - t) * (1f - t))));
+                if (alpha == 0)
+                {
+                    continue;
+                }
+
+                Color color = new Color(particle.Color.R, particle.Color.G, particle.Color.B, alpha);
+                if (particle.Ring)
+                {
+                    DrawCircleLine(ui, particle.X, particle.Y, particle.Size * (0.2f + 0.8f * t), 34, color, 2.2f);
+                    continue;
+                }
+
+                float size = particle.Size * (1f - t * 0.4f);
+                ui.Rect(particle.X - size * 0.5f, particle.Y - size * 0.5f, size, size, color);
+            }
+        }
+
+        private float NextVisual()
+        {
+            _visualRandom = _visualRandom * 1664525u + 1013904223u;
+            return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
         }
 
         private void ToggleFullscreen()
@@ -584,6 +758,14 @@ namespace Alis.Sample.Space.Simulator
             else
             {
                 DrawSimulatorScreen(ui);
+            }
+
+            DrawEventParticles(ui);
+            if (_eventFlash > 0f)
+            {
+                ui.Rect(0f, 0f, SpaceGame.DesignWidth, SpaceGame.DesignHeight,
+                    new Color(_eventFlashColor.R, _eventFlashColor.G, _eventFlashColor.B,
+                        (int) Math.Min(46f, _eventFlash * 170f)));
             }
         }
 
@@ -1201,7 +1383,9 @@ namespace Alis.Sample.Space.Simulator
 
             if (showSelection && ReferenceEquals(_game.SelectedBody, sun))
             {
-                DrawSelectionBracket(ui, centerX, centerY, size * 0.45f, new Color(255, 224, 150, 220));
+                float pulse = 0.5f + 0.5f * (float) Math.Sin(_time * 6f);
+                DrawSelectionBracket(ui, centerX, centerY, size * (0.45f + pulse * 0.06f),
+                    new Color(255, 224, 150, 180 + (int) (60f * pulse)));
             }
         }
 
@@ -1227,8 +1411,9 @@ namespace Alis.Sample.Space.Simulator
 
             if (showSelection && ReferenceEquals(_game.SelectedBody, planet))
             {
-                DrawSelectionBracket(ui, position.X, position.Y, diameter * 0.5f + 4f,
-                    new Color(255, 224, 150, 225));
+                float pulse = 0.5f + 0.5f * (float) Math.Sin(_time * 6f);
+                DrawSelectionBracket(ui, position.X, position.Y, diameter * 0.5f + 4f + pulse * 3f,
+                    new Color(255, 224, 150, 182 + (int) (58f * pulse)));
             }
         }
 

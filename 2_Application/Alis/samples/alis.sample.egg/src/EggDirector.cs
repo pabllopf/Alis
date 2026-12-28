@@ -114,6 +114,32 @@ namespace Alis.Sample.Egg
         /// The music
         /// </summary>
         private AudioSource _music;
+        /// <summary>Looping warm pan sizzle while cooking.</summary>
+        private AudioSource _sizzleLoop;
+        /// <summary>Whether the sizzle loop is active.</summary>
+        private bool _sizzlePlaying;
+        /// <summary>Previous pan X for movement audio detection.</summary>
+        private float _lastPanX;
+        /// <summary>Previous pan Y for movement audio detection.</summary>
+        private float _lastPanY;
+        /// <summary>Cooldown before the next subtle pan movement sound.</summary>
+        private float _panSoundCooldown;
+        /// <summary>Timer for oil-pop particle emission.</summary>
+        private float _oilTimer = 0.12f;
+        /// <summary>Remaining golden perfect-serve flash.</summary>
+        private float _perfectFlash;
+        /// <summary>Remaining red burnt flash.</summary>
+        private float _burnFlash;
+        /// <summary>Remaining shake time for burn feedback.</summary>
+        private float _panShakeTime;
+        /// <summary>Floating score/streak popup timer.</summary>
+        private float _popupTime;
+        /// <summary>Floating score/streak popup text.</summary>
+        private string _popupText = string.Empty;
+        /// <summary>New order banner timer.</summary>
+        private float _orderBannerTime;
+        /// <summary>Previously seen order to announce changes.</summary>
+        private EggOrder _lastAnnouncedOrder = EggOrder.Standard;
         /// <summary>
         /// The background
         /// </summary>
@@ -243,7 +269,13 @@ namespace Alis.Sample.Egg
             /// <summary>
             /// The shell right kitchen effect kind
             /// </summary>
-            ShellRight
+            ShellRight,
+            /// <summary>Small toasted crumb particle.</summary>
+            Crumb,
+            /// <summary>Hot oil pop particle.</summary>
+            OilPop,
+            /// <summary>Golden star burst particle.</summary>
+            Star
         }
 
         /// <summary>
@@ -291,6 +323,10 @@ namespace Alis.Sample.Egg
             /// Gets or sets the value of the rotation speed
             /// </summary>
             public float RotationSpeed { get; set; }
+            /// <summary>Gets or sets the particle tint.</summary>
+            public Color Color { get; set; }
+            /// <summary>Gets or sets the gravity scale for falling particles.</summary>
+            public bool Gravity { get; set; }
         }
 
         /// <summary>
@@ -346,6 +382,9 @@ namespace Alis.Sample.Egg
             }
 
             _music = CreateAudioSource("soundtrack.wav", true, 48f);
+            _sizzleLoop = CreateAudioSource("sizzle_loop.wav", true, 18f);
+            _lastPanX = _game.PanX;
+            _lastPanY = _game.PanY;
             try
             {
                 _music.Play();
@@ -397,9 +436,23 @@ namespace Alis.Sample.Egg
             if (afterScreen == EggScreen.Cooking)
             {
                 UpdateSteam(deltaTime);
+                UpdateCookingEffects(deltaTime);
             }
 
+            if (_game.Order != _lastAnnouncedOrder)
+            {
+                _lastAnnouncedOrder = _game.Order;
+                _orderBannerTime = 1.45f;
+                PlaySound("order.wav", 52f);
+            }
+
+            UpdatePanFeedback(deltaTime, beforeScreen, afterScreen);
+            UpdateSizzleAudio(afterScreen);
             UpdateEffects(deltaTime);
+            if (_perfectFlash > 0f) _perfectFlash = Math.Max(0f, _perfectFlash - deltaTime);
+            if (_burnFlash > 0f) _burnFlash = Math.Max(0f, _burnFlash - deltaTime);
+            if (_popupTime > 0f) _popupTime = Math.Max(0f, _popupTime - deltaTime);
+            if (_orderBannerTime > 0f) _orderBannerTime = Math.Max(0f, _orderBannerTime - deltaTime);
             _lastKnownScreen = afterScreen;
         }
 
@@ -422,26 +475,32 @@ namespace Alis.Sample.Egg
                     if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
                     {
                         _eggChoiceIndex = (_eggChoiceIndex + 3) % EggGame.EggTypes.Count;
+                        PlaySound("select.wav", 32f);
                     }
                     else if (key == ConsoleKey.RightArrow || key == ConsoleKey.D)
                     {
                         _eggChoiceIndex = (_eggChoiceIndex + 1) % EggGame.EggTypes.Count;
+                        PlaySound("select.wav", 32f);
                     }
                     else if (key == ConsoleKey.D1 || key == ConsoleKey.NumPad1)
                     {
                         _eggChoiceIndex = 0;
+                        PlaySound("select.wav", 32f);
                     }
                     else if (key == ConsoleKey.D2 || key == ConsoleKey.NumPad2)
                     {
                         _eggChoiceIndex = 1;
+                        PlaySound("select.wav", 32f);
                     }
                     else if (key == ConsoleKey.D3 || key == ConsoleKey.NumPad3)
                     {
                         _eggChoiceIndex = 2;
+                        PlaySound("select.wav", 32f);
                     }
                     else if (key == ConsoleKey.D4 || key == ConsoleKey.NumPad4)
                     {
                         _eggChoiceIndex = 3;
+                        PlaySound("select.wav", 32f);
                     }
                     else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
                     {
@@ -521,10 +580,13 @@ namespace Alis.Sample.Egg
             try
             {
                 _music.Stop();
+                _sizzleLoop.Stop();
             }
             catch (Exception)
             {
             }
+
+            _sizzlePlaying = false;
         }
 
         /// <summary>
@@ -784,21 +846,38 @@ namespace Alis.Sample.Egg
         {
             if (before == EggScreen.ChoosingEgg && after == EggScreen.Cracking)
             {
-                PlaySound("thrust.wav", 42f);
+                PlaySound("select.wav", 42f);
             }
             else if (before == EggScreen.Cracking && after == EggScreen.Cooking)
             {
                 SpawnShellBurst();
-                PlaySound("fire.wav", 68f);
+                PlaySound("crack.wav", 72f);
             }
             else if (before == EggScreen.Cooking && (after == EggScreen.RoundResult || after == EggScreen.GameOver))
             {
                 SpawnServeEffects();
                 PlayResultSound(_game.LastDoneness);
+                if (!_game.LastRoundSuccess)
+                {
+                    PlaySound("life_lost.wav", 56f);
+                    _burnFlash = Math.Max(_burnFlash, 0.45f);
+                }
+                else if (_game.LastDoneness == EggDoneness.Perfect)
+                {
+                    _perfectFlash = 0.55f;
+                    SpawnPerfectBurst();
+                }
+                else
+                {
+                    _burnFlash = Math.Max(_burnFlash, 0.08f);
+                }
+
+                _popupText = "+" + _game.LastPoints + (_game.Streak > 1 ? "  x" + _game.Streak : string.Empty);
+                _popupTime = 1.1f;
             }
             else if (before == EggScreen.RoundResult && after == EggScreen.ChoosingEgg)
             {
-                PlaySound("thrust.wav", 40f);
+                PlaySound("select.wav", 36f);
             }
 
             if (after == EggScreen.ChoosingEgg && before != EggScreen.ChoosingEgg)
@@ -836,7 +915,9 @@ namespace Alis.Sample.Egg
                 });
             }
 
-            PlaySound("saucerBig.wav", 40f);
+            PlaySound("pickup.wav", 54f);
+            _popupText = "+" + _game.IngredientBonusPerItem;
+            _popupTime = 0.7f;
         }
 
         /// <summary>
@@ -847,15 +928,15 @@ namespace Alis.Sample.Egg
         {
             if (doneness == EggDoneness.Perfect)
             {
-                PlaySound("extraShip.wav", 74f);
+                PlaySound("perfect.wav", 76f);
             }
             else if (doneness == EggDoneness.Burnt)
             {
-                PlaySound("bangLarge.wav", 78f);
+                PlaySound("burn.wav", 78f);
             }
             else
             {
-                PlaySound("saucerBig.wav", 58f);
+                PlaySound("good.wav", 58f);
             }
         }
 
@@ -888,6 +969,7 @@ namespace Alis.Sample.Egg
                 Rotation = 25f,
                 RotationSpeed = 220f
             });
+            SpawnCrumbs(_game.PanX, _game.PanY - 22f, 8);
             for (int i = 0; i < 5; i++)
             {
                 _effects.Add(new KitchenEffect
@@ -901,6 +983,137 @@ namespace Alis.Sample.Egg
                     Duration = 0.48f + NextVisual() * 0.18f,
                     Rotation = NextVisual() * 180f,
                     RotationSpeed = -45f + NextVisual() * 90f
+                });
+            }
+        }
+
+        private void UpdateCookingEffects(float deltaTime)
+        {
+            float heat = _game.Heat;
+            if (heat > 0.25f && _game.Doneness > 0.15f)
+            {
+                _oilTimer -= deltaTime;
+                if (_oilTimer <= 0f)
+                {
+                    _oilTimer = 0.08f + NextVisual() * 0.08f;
+                    float angle = -MathF.PI * 0.5f + (NextVisual() - 0.5f) * 1.6f;
+                    float speed = 18f + NextVisual() * 34f * (0.5f + heat);
+                    _effects.Add(new KitchenEffect
+                    {
+                        Kind = KitchenEffectKind.OilPop,
+                        X = _game.PanX + (NextVisual() - 0.5f) * 110f,
+                        Y = _game.PanY - 16f + (NextVisual() - 0.5f) * 48f,
+                        Vx = (float) Math.Cos(angle) * speed,
+                        Vy = (float) Math.Sin(angle) * speed - 10f,
+                        Size = 4f + NextVisual() * 4f,
+                        Duration = 0.3f + NextVisual() * 0.25f,
+                        Color = heat > 0.72f ? new Color(255, 190, 96, 255) : new Color(255, 232, 168, 255)
+                    });
+                }
+            }
+        }
+
+        private void UpdatePanFeedback(float deltaTime, EggScreen before, EggScreen after)
+        {
+            if (_panSoundCooldown > 0f)
+            {
+                _panSoundCooldown -= deltaTime;
+            }
+
+            if (_panShakeTime > 0f)
+            {
+                _panShakeTime = Math.Max(0f, _panShakeTime - deltaTime);
+            }
+
+            if (after != EggScreen.Cracking && after != EggScreen.Cooking)
+            {
+                _lastPanX = _game.PanX;
+                _lastPanY = _game.PanY;
+                return;
+            }
+
+            float dx = _game.PanX - _lastPanX;
+            float dy = _game.PanY - _lastPanY;
+            if (_panSoundCooldown <= 0f && dx * dx + dy * dy > 16f)
+            {
+                PlaySound("pan_move.wav", 20f);
+                _panSoundCooldown = 0.22f;
+            }
+
+            if (before == EggScreen.Cooking && after == EggScreen.GameOver)
+            {
+                _panShakeTime = 0.35f;
+                _burnFlash = 0.6f;
+            }
+
+            _lastPanX = _game.PanX;
+            _lastPanY = _game.PanY;
+        }
+
+        private void UpdateSizzleAudio(EggScreen screen)
+        {
+            bool active = screen == EggScreen.Cooking && _game.Heat > 0.08f;
+            if (active == _sizzlePlaying)
+            {
+                return;
+            }
+
+            _sizzlePlaying = active;
+            try
+            {
+                if (active)
+                {
+                    _sizzleLoop.Play();
+                }
+                else
+                {
+                    _sizzleLoop.Stop();
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
+        private void SpawnPerfectBurst()
+        {
+            for (int i = 0; i < 14; i++)
+            {
+                float angle = NextVisual() * MathF.PI * 2f;
+                float speed = 60f + NextVisual() * 180f;
+                _effects.Add(new KitchenEffect
+                {
+                    Kind = i % 3 == 0 ? KitchenEffectKind.Star : KitchenEffectKind.Sparkle,
+                    X = _game.PanX + (NextVisual() - 0.5f) * 60f,
+                    Y = _game.PanY - 22f + (NextVisual() - 0.5f) * 34f,
+                    Vx = (float) Math.Cos(angle) * speed,
+                    Vy = (float) Math.Sin(angle) * speed - 34f,
+                    Size = 16f + NextVisual() * 16f,
+                    Duration = 0.55f + NextVisual() * 0.35f,
+                    Rotation = NextVisual() * 180f,
+                    RotationSpeed = -180f + NextVisual() * 360f,
+                    Color = new Color(255, 220, 104, 255)
+                });
+            }
+        }
+
+        private void SpawnCrumbs(float x, float y, int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                _effects.Add(new KitchenEffect
+                {
+                    Kind = KitchenEffectKind.Crumb,
+                    X = x + (NextVisual() - 0.5f) * 70f,
+                    Y = y + (NextVisual() - 0.5f) * 20f,
+                    Vx = (NextVisual() - 0.5f) * 120f,
+                    Vy = -40f - NextVisual() * 90f,
+                    Size = 5f + NextVisual() * 7f,
+                    Duration = 0.45f + NextVisual() * 0.3f,
+                    Rotation = NextVisual() * 360f,
+                    RotationSpeed = -420f + NextVisual() * 840f,
+                    Color = new Color(236, 202, 150, 255),
+                    Gravity = true
                 });
             }
         }
@@ -1033,9 +1246,10 @@ namespace Alis.Sample.Egg
                 effect.X += effect.Vx * deltaTime;
                 effect.Y += effect.Vy * deltaTime;
                 effect.Rotation += effect.RotationSpeed * deltaTime;
-                if (effect.Kind == KitchenEffectKind.ShellLeft || effect.Kind == KitchenEffectKind.ShellRight)
+                if (effect.Kind == KitchenEffectKind.ShellLeft || effect.Kind == KitchenEffectKind.ShellRight ||
+                    effect.Kind == KitchenEffectKind.Crumb || effect.Kind == KitchenEffectKind.OilPop)
                 {
-                    effect.Vy += 520f * deltaTime;
+                    effect.Vy += (effect.Gravity ? 520f : 130f) * deltaTime;
                 }
 
                 if (effect.Age >= effect.Duration)
@@ -1084,6 +1298,35 @@ namespace Alis.Sample.Egg
                 case EggScreen.GameOver:
                     DrawGameOver(ui);
                     break;
+            }
+
+            if (_perfectFlash > 0f)
+            {
+                ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight,
+                    new Color(255, 226, 130, (int) Math.Min(72f, _perfectFlash * 150f)));
+            }
+
+            if (_burnFlash > 0f)
+            {
+                ui.Rect(0f, 0f, EggGame.DesignWidth, EggGame.DesignHeight,
+                    new Color(190, 48, 36, (int) Math.Min(105f, _burnFlash * 235f)));
+            }
+
+            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            {
+                float alpha = Math.Min(1f, _popupTime * 2.4f);
+                float y = 330f - (1.1f - _popupTime) * 52f;
+                ui.Text(_popupText, 640f, y, new Color(255, 236, 136, (int) (255 * alpha)), 2.1f,
+                    UiTextAlign.Center, false);
+            }
+
+            if (_orderBannerTime > 0f)
+            {
+                float alpha = Math.Min(1f, _orderBannerTime * 2.1f);
+                ui.Panel(360f, 12f, 560f, 40f, new Color(52, 32, 22, (int) (205 * alpha)),
+                    new Color(255, 206, 120, (int) (220 * alpha)), 2f);
+                ui.Text("NEW ORDER: " + EggGame.GetOrderName(_game.Order), 640f, 20f,
+                    new Color(255, 238, 186, (int) (255 * alpha)), 1.35f, UiTextAlign.Center, false);
             }
         }
 
@@ -1391,8 +1634,10 @@ namespace Alis.Sample.Egg
         /// <param name="ui">The ui</param>
         private void DrawPan(UiBatch ui)
         {
-            float x = _game.PanX - EggGame.PanWidth * 0.5f;
-            float y = _game.PanY - EggGame.PanHeight * 0.5f;
+            float shakeX = _panShakeTime > 0f ? MathF.Sin(_visualTime * 85f) * 6f * (_panShakeTime / 0.35f) : 0f;
+            float shakeY = _panShakeTime > 0f ? MathF.Cos(_visualTime * 67f) * 4f * (_panShakeTime / 0.35f) : 0f;
+            float x = _game.PanX + shakeX - EggGame.PanWidth * 0.5f;
+            float y = _game.PanY + shakeY - EggGame.PanHeight * 0.5f;
             if (_pan != null)
             {
                 ui.Image(_pan, x, y, EggGame.PanWidth, EggGame.PanHeight);
@@ -1426,7 +1671,10 @@ namespace Alis.Sample.Egg
 
             float width = 180f * scale;
             float height = 130f * scale;
-            ui.Image(egg, _game.PanX - width * 0.5f, _game.PanY - height * 0.5f - 2f, width, height);
+            float shakeX = _panShakeTime > 0f ? MathF.Sin(_visualTime * 85f) * 6f * (_panShakeTime / 0.35f) : 0f;
+            float shakeY = _panShakeTime > 0f ? MathF.Cos(_visualTime * 67f) * 4f * (_panShakeTime / 0.35f) : 0f;
+            ui.Image(egg, _game.PanX + shakeX - width * 0.5f, _game.PanY + shakeY - height * 0.5f - 2f,
+                width, height);
         }
 
         /// <summary>
@@ -1470,6 +1718,40 @@ namespace Alis.Sample.Egg
                     {
                         ui.Image(_sparkle, effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size,
                             WithAlpha(255, 255, 255, alpha), effect.Rotation);
+                    }
+                }
+                else if (effect.Kind == KitchenEffectKind.Crumb)
+                {
+                    float size = effect.Size * (1f - t * 0.35f);
+                    Color color = new Color(effect.Color.R, effect.Color.G, effect.Color.B, alpha);
+                    ui.Rect(effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size, color);
+                }
+                else if (effect.Kind == KitchenEffectKind.OilPop)
+                {
+                    float size = effect.Size * (1f - t * 0.5f);
+                    Color color = new Color(effect.Color.R, effect.Color.G, effect.Color.B, alpha);
+                    if (_sparkle != null)
+                    {
+                        ui.Image(_sparkle, effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size, color,
+                            effect.Rotation);
+                    }
+                    else
+                    {
+                        ui.Rect(effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size, color);
+                    }
+                }
+                else if (effect.Kind == KitchenEffectKind.Star)
+                {
+                    float size = effect.Size * (0.82f + 0.35f * (float) Math.Sin(t * Math.PI));
+                    if (_star != null)
+                    {
+                        ui.Image(_star, effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size,
+                            new Color(255, 230, 140, (int) alpha), effect.Rotation);
+                    }
+                    else
+                    {
+                        ui.Rect(effect.X - size * 0.5f, effect.Y - size * 0.5f, size, size,
+                            new Color(255, 220, 104, (int) alpha));
                     }
                 }
                 else
