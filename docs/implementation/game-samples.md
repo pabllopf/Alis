@@ -22,6 +22,7 @@ solution folder with both projects underneath it.
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal base sample with only a `Start` / `Exit` menu. `Start` opens a read-only system health check (ECS/Scene, Graphics, Immediate UI, Input, Audio, Physics, Time, Network, Assets) and does nothing else; `Exit` closes the sample. Uses `app.bmp` for the asset check. |
 | `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio; `F11` / `F` toggles native fullscreen. |
 | `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aiming, projectiles, three enemy types, coins, hearts, five-wave victory and menus. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
+| `alis.sample.infernal.protocol` | `Alis.Sample.InfernalProtocol.Test` | **INFERNAL PROTOCOL** - complete 2.5D billboard first-person shooter: 1280x720 logical canvas, textured DDA raycasting with fisheye correction, perspective floor/ceiling texture bands, depth-sorted billboard renderer with per-column wall occlusion, eight-orientation multi-state enemy sprites, three-phase bosses, eight original weapons with two mods each plus chainsaw and flamethrower, projectiles/explosions/particles/dynamic lighting, glory kills, health/armor/ammo/fuel loop, eight-level campaign with locked arenas and extraction gates, full HUD/menus/settings/controls remapping, versioned checkpoints/slots/progress, ALIS audio mixer and 30 tests. |
 | `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Three-level side-scrolling platformer (`Green Meadows`, `Sunset Ruins`, `Castle Rooftops`) with moving platforms, animated collectible coins, Walker/Flyer/Spiker enemies, stomping, lives, level-complete flow, final victory, HUD coin/level counters and `F11`/`F` fullscreen. Uses original king/slime art plus new coins, bats, spikers, goal flag, themed tiles and backgrounds. |
 | `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.rogue` | `Alis.Sample.Rogue.Test` | Complete roguelike: procedural rooms and corridors across four themed floors, relic blooms, supply chests, loot drops, five enemy archetypes with a final boss, melee attacks, three active abilities, healing potions, level-up upgrades, equipment slots with rarity tiers, backpack inventory, and English/Spanish/French menus. Uses every original player/tilemap sprite plus `app.bmp` and soundtrack. |
@@ -674,6 +675,149 @@ solution folder with both projects underneath it.
   embedded asset pack (133 32-bit BMPs and 19 mono 22 kHz 16-bit WAVs, including 45 building
   sprites, 64 road masks, 7 terrain tiles, 4 vehicles, 5 citizens, UI title/app/icons and 2
   effect sprites) with headers, dimensions and sizes.
+
+## FPS sample: INFERNAL PROTOCOL
+
+- `alis.sample.infernal.protocol` (logical solution folder `Infernal_Protocol`, projects
+  `Alis.Sample.InfernalProtocol` and `Alis.Sample.InfernalProtocol.Test`) is a complete DOOM
+  Eternal-inspired 2.5D billboard first-person shooter built on ALIS
+  `ImmediateModeGame`/`UiBatch`, `UiMenu`-style logical menu panels, `ParticleSystem`,
+  `AudioEngine`/`AudioLibrary`/`AudioMixer`, `Vector2F`, `Color` and embedded asset packs.
+  It renders at a 1280x720 logical resolution inside the 1280x720 host window using only
+  original 2D BMP sprites, textures and procedural WAV audio, with no external engine or 3D
+  geometry requirement. Because `ImmediateModeGame` exposes `ConsoleKey` without standalone
+  modifier-key events, the default bindings use `TAB` for sprint, `C` for dash and `X` for
+  module toggle; every gameplay action can be rebound in the Controls screen.
+- Renderer architecture (`Renderer/`): `WorldMap` stores a 2D grid of wall, floor and ceiling
+  materials, ceiling/floor elevations, doors, lights, features and pickups. `Raycaster` performs
+  DDA column raycasting for 640 vertical 2-pixel columns (74-degree FOV) and returns corrected
+  perpendicular depth, wall side, texture U and door identity; `CastAngle` also applies explicit
+  cosine fisheye correction. `WallRenderer` samples 128x128 material textures per column with
+  vertical clipping, side shading, distance fog and dynamic light tint. `FloorCeilingRenderer`
+  projects row distance and lateral rays per screen band, samples repeated 64x64 floor and
+  ceiling textures across world cells, and shades each band with ambient lights, flickering
+  torches/cores and dynamic explosion/muzzle flashes through `LightingRenderer`.
+  `ProjectionSystem` transforms world points to screen X/top/bottom/scale by depth, culls
+  behind-camera and outside-cone billboards, and scales sprites inversely with distance.
+  `DepthSorter` sorts billboards far-to-near, while `BillboardRenderer` clips each sprite against
+  the per-column wall depth buffer into contiguous visible spans so enemies, projectiles,
+  props, pickups, glows and explosions are hidden behind walls and partially occluded at wall
+  edges. Combat effects use ALIS `ParticleSystem` plus a bounded pool of world effects and
+  floating damage numbers; `City`-style foreground weapon sheets, muzzle flashes, screen
+  damage/pickup flashes, vignette and low-health pulse complete the presentation.
+- Geometry and campaign (`World/LevelManager.cs`): all eight levels are built deterministically
+  from 40x36 grids with a start room, three large combat arenas connected by wide corridors,
+  pillars, raised platforms, jump pads, grapple anchors, swing bars, torches, energy cores,
+  crates, pickups, destructible/persistent doors, two secrets and an extraction portal. Level
+  identities cover BROKEN FRONTIER (military), INDUSTRIAL NIGHTMARE (industrial), THE BLOOD
+  FOUNDRY (flesh/infernal), ASHEN CATHEDRAL (cathedral), THE FORGOTTEN CORE (core/energy),
+  ABYSSAL GATE (energy/crystal with the Abyssal Titan), TITAN'S DOMAIN (infernal with the Iron
+  Devourer) and FINAL EXTINCTION (crystal/obsidian with the Void Sovereign). Materials map to
+  distinct generated wall/floor/ceiling textures (metal, industrial, concrete, rock, flesh,
+  energy, crystal, tech, infernal, military, cathedral, core and three door styles).
+  `NavigationSystem` provides grid A* pathfinding for enemies/bosses, line-of-sight checks,
+  walkable-cell snapping and sub-stepped axis-separated collision sliding.
+- Player and mobility (`Player/`): `PlayerController` implements fast FPS movement with
+  collision sliding, sprint, one air jump plus double jump, dash burst with cooldown, gravity,
+  floor elevation/platform stepping, jump pads, head bob, mouse look with clamped pitch, weapon
+  recoil/kick, camera shake trauma and death camera, with eye height/vertical camera motion
+  from jumps. Collision, navigation and push-out prevent crossing walls or raised platform
+  edges without enough height. `PlayerResources` owns capped HEALTH, ARMOR, AMMO and FUEL,
+  grenades, per-weapon unlocks, both mod unlocks per weapon, active module selection, skills
+  and pickups, with armor absorbing 62% of incoming damage before health and difficulty
+  multipliers applied by `DamageSystem`.
+- Arsenal (`Weapons/`): eight original weapons share a common 4-frame foreground sheet layout
+  (`Weapons/*.bmp`) and distinct magazines/reload/fire timings/mod sets: Combat Shotgun
+  (8 shells, pellets, Explosive Grenade/Auto Fire), Heavy Assault Rifle (36 rounds, Precision
+  Bolt/Micro Missiles), Plasma Rifle (40 cells, projectile stream, Heat Blast/Energy Shield),
+  Rocket Launcher (5 rockets, Remote Detonation/Lock-On homing burst), Super Shotgun (2 shells,
+  12 heavy pellets, Meat Hook/Chain Hook that latches enemies or grapple/swing features and
+  pulls the player), Ballista (6 bolts, Destroyer Blade/Heavy Bolt piercing projectiles),
+  Chaingun (80 rounds, Gun Shield/Mobile Turret) and the limited-ammo Abyssal Cannon
+  (2 rounds, huge explosive singularity/overcharge with spectacular light, particles and
+  screen flash). `WeaponManager` manages equip/unequip transitions, per-weapon magazines,
+  shared reserve reloads, fire cooldown, animation states (Idle, Firing, Recoil, Reloading,
+  Equipping, Unequipping, AltFire, Special) mapped to sheet frames and procedural foreground
+  transforms (weapon bob/sway, recoil, reload tilt, equip drop, jump/dash lag, muzzle flash).
+  `ProjectileSystem` pools 256 projectiles with range/lifetime, wall and enemy collisions,
+  piercing, gravity/bounce for grenades, enemy homing orbs, player lock-on homing and remote
+  detonation; explosions apply radial falloff damage with line/AI feedback and dynamic lights.
+- Enemies, weak points and bosses (`Enemies/`, `Bosses/`): `EnemyDatabase` defines eight
+  archetypes with distinct silhouettes: Hell Walker (basic melee), Imp (agile dodging ranged
+  attacker), Armored Brute (heavy frontal armor, weak back), Hell Knight (fast armored
+  charger), Cacodemon (floating ranged monster with eye weak point), Arachnoid (artillery with
+  destructible cannon that disables ranged attacks), Summoner (keeps distance and calls
+  reinforcements) and Dread Lord (shielded elite with three-shot fan and armored front).
+  `EnemyOrientationSystem` maps the relative facing/viewer angle into eight sectors (FRONT,
+  FRONT_LEFT, FRONT_RIGHT, SIDE_LEFT, SIDE_RIGHT, BACK_LEFT, BACK_RIGHT, BACK), independent
+  from the AI/animation state, indexing the 8x8 directional animation sheets (Idle, Walk A/B,
+  Attack A/B, Hit, Stagger, Death) for all enemy and boss sprites. `EnemyAI` implements
+  IDLE/PATROL/CHASE/APPROACH/ATTACK/RANGED_ATTACK/DODGE/STAGGERED/STUNNED/DAMAGED/DYING/DEAD
+  transitions, pathing and line-of-sight checks, melee/ranged attacks, summoning, Imp dodges,
+  stagger thresholds, burning and far-distance update culling (distant enemies update at one
+  third frequency). `CombatDirector` owns attack tokens (two melee and two ranged simultaneous
+  attackers, three ranged during boss arenas) so enemies coordinate instead of attacking in
+  unison. `EnemyWeakPoints` provides localized damage checks; armored front shots take 34%
+  damage unless explosive/weak-point/back hits; weak points deal 2.05x and can destroy the
+  Arachnoid cannon; Dread Lord/Void shields absorb damage first. `BossManager` and
+  `BossStateMachine` implement THE ABYSSAL TITAN, THE IRON DEVOURER and THE VOID SOVEREIGN as
+  oversized multi-directional billboards with phase transitions at 66%/33% health, escort
+  summons, shockwaves, fan volleys, charge attacks, homing orbs, radial projectile rings and
+  Void teleports, plus HUD boss bars with phase/weak-point/shield readouts.
+- Combat systems: `DamageSystem` centralizes enemy/player damage, difficulty scaling, armor
+  absorption, shields, weak points, stagger application and explosion falloff; `GloryKillSystem`
+  detects staggered targets in range/aim, shows a prompt, plays a 0.55s foreground arm/weapon
+  execution sheet with enemy-type variation, kills the target, restores health and grants
+  temporary invulnerability; `ChainsawSystem` handles rev/equip, fuel consumption, close-range
+  execution animation, ammo restoration and boss immunity; `FlamethrowerSystem` sprays a
+  continuous cone that drains fuel, ignites burning states, deals damage over time and converts
+  burn ticks into armor; `GrenadeSystem` handles secondary grenade throws with cooldown;
+  `ExplosionSystem` owns ALIS particle emitters and pooled world effects, dynamic lights,
+  screen flashes/hitmarkers and floating damage numbers. `Event`-style HUD notifications and
+  sound cues keep every action readable.
+- HUD, menus and flow (`UI/`, `Director/`): bottom-left health/armor panel with bar and low
+  health pulse, bottom-center weapon panel with miniature sheet frame, magazine/reserve ammo,
+  alternate-fire module name and slot pips, bottom-right armor/grenade/fuel/shield/dash/chainsaw/
+  flamethrower indicators, top-left objective/secrets panel, top-right kills/wave/time panel,
+  center crosshair/hit/kill marker/glory prompt, boss bar with phase and shield, and stacked
+  notifications. Screens include main menu (NEW GAME, CONTINUE, LEVEL SELECT, SETTINGS, EXIT),
+  level select with eight thematic cards and lock/complete/best-time states, settings with
+  master/music/SFX volumes, mouse sensitivity, difficulty, resolution preset, fullscreen,
+  sprint/dash mode and controls, a full keyboard remapping screen with conflict swap and reset,
+  pause menu (RESUME, SAVE CHECKPOINT, SETTINGS, RESTART LEVEL, MAIN MENU), results screen with
+  victory/defeat, time/kills/accuracy/glory kills/weak points/secrets/score and next/retry/
+  level-select/main-menu actions, and F3 debug overlay showing FPS, delta, position, pitch,
+  floor state, enemy/projectile/particle/billboard/wall-column counts, arena state and audio.
+- Persistence and audio (`Persistence/`, `Audio/`): `SaveManager` stores versioned plain-text
+  `INFERNAL_PROTOCOL_SAVE_V1` checkpoints and three manual slots (level, difficulty, player
+  position/yaw/pitch/Z, health/armor/ammo/fuel/grenades and maxima, active/previous weapon,
+  all magazines, unlocked weapons/mods, active mods, skills, completed arenas, statistics,
+  objective and timestamp) with pre-mutation validation that rejects corrupt/truncated saves
+  without mutating the running game; `INFERNAL_PROTOCOL_PROGRESS_V1` stores completed levels
+  and best times/scores. Checkpoints save at level start and after each arena; Continue loads
+  the checkpoint. `AudioManager` wires 31 generated 22 kHz mono 16-bit WAV clips (menu,
+  exploration, combat and boss industrial music loops, ambience and 26 weapon/enemy/UI/SFX
+  clips) through ALIS `AudioEngine`/`AudioMixer`/`AudioLibrary`, with dynamic music switching
+  between exploration, combat and boss themes and volume slider sync.
+- Tests and assets: `Alis.Sample.InfernalProtocol.Test` contains 30 deterministic tests on both
+  `net8.0` and `net10.0` covering all eight level geometries/connectivity, DDA raycasting,
+  fisheye correction, perspective projection/scaling/culling, depth sorting, eight-way enemy
+  orientation, A* navigation/doors/line of sight/collision slide, FPS movement/look/sprint/
+  dash/jump/double jump/platform/wall collision/camera feedback, full weapon catalog and
+  magazines/animations/switch/reload/mod toggles, all weapon firing modes and alt mods,
+  projectiles/explosions/piercing/homing/remote detonation/pool limits, armor/weak points/
+  shields/stagger/Arachnoid cannon destruction/pickups, all eight enemy archetypes and AI
+  behaviors/summons/coordination/far culling, all three bosses/phases/attacks/deaths, arena
+  wave locks/unlocks/exit portal/boss arena, glory kills/chainsaw/flamethrower/jump pads/
+  grapple anchors/swing bars, campaign menu/level-select/results/progress/rebind flow,
+  checkpoint/slot/progress round-trip and corruption safety, 60 FPS crowded-arena simulation
+  performance, HUD/menu/options/controls/level-card layout hitboxes, full director rendering
+  of every screen/weapon animation state/enemy orientation/boss/HUD/debug/pause/results state,
+  click/key routing, ALIS audio mixer/catalog, particle/world-effect/light/screen-effect pools
+  and the complete embedded 122-file asset pack (91 validated 32-bit BMPs: 15 wall textures,
+  12 floor/ceiling textures, 10 weapon sheets, glory arms, 8 enemy sheets, 3 boss sheets,
+  22 effect/prop/pickup sprites, app/title/10 icons/8 level cards; and 31 validated WAV clips)
+  with headers, dimensions and sizes.
 
 ## Generic engine additions
 

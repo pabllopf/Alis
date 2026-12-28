@@ -1,0 +1,427 @@
+// --------------------------------------------------------------------------
+//  File: Effects.cs
+//  Alis: INFERNAL PROTOCOL - ALIS particles, world effects, dynamic lights, screen fx and floating numbers
+//  Copyright (c) 2021 GNU General Public License v3.0
+// --------------------------------------------------------------------------
+
+using System;
+using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Definition;
+using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic.Effects;
+
+namespace Alis.Sample.InfernalProtocol
+{
+    public readonly struct Color32
+    {
+        public readonly byte R;
+        public readonly byte G;
+        public readonly byte B;
+        public readonly byte A;
+        public Color32(int r, int g, int b, int a = 255)
+        {
+            R = (byte)GameConfig.ClampInt(r, 0, 255);
+            G = (byte)GameConfig.ClampInt(g, 0, 255);
+            B = (byte)GameConfig.ClampInt(b, 0, 255);
+            A = (byte)GameConfig.ClampInt(a, 0, 255);
+        }
+
+        public Color ToColor(byte alpha = 255) => new Color(R, G, B, alpha);
+    }
+
+    public enum WorldEffectKind { Muzzle, Explosion, Portal, Spark, Blood, Slash, Chainsaw, Flame }
+
+    public sealed class WorldEffect
+    {
+        public WorldEffectKind Kind;
+        public Vec2 Position;
+        public float Z;
+        public float Age;
+        public float Duration = 0.4f;
+        public float Size = 1f;
+        public Color32 Color = new Color32(255, 180, 80);
+        public int Variant;
+        public bool Active;
+        public float Cycle;
+    }
+
+    public sealed class FloatingNumber
+    {
+        public Vec2 Position;
+        public float Z;
+        public string Text = string.Empty;
+        public float Age;
+        public float Duration = 0.75f;
+        public Color32 Color;
+        public bool Active;
+    }
+
+    public sealed class DynamicLight
+    {
+        public LightSource Light = new LightSource();
+        public float Age;
+        public float Duration = 0.3f;
+        public float StartIntensity = 1f;
+        public bool Active;
+        public float RadiusStart;
+    }
+
+    public sealed class LightingEffects
+    {
+        private readonly List<DynamicLight> _lights = new List<DynamicLight>();
+        public IReadOnlyList<DynamicLight> DynamicLights => _lights;
+        public int ActiveCount
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _lights.Count; i++) if (_lights[i].Active) count++;
+                return count;
+            }
+        }
+
+        public void Reset()
+        {
+            for (int i = 0; i < _lights.Count; i++) _lights[i].Active = false;
+        }
+
+        public void AddLight(Vec2 position, float z, float radius, float r, float g, float b, float intensity, float duration)
+        {
+            DynamicLight slot = null;
+            for (int i = 0; i < _lights.Count; i++) if (!_lights[i].Active) { slot = _lights[i]; break; }
+            if (slot == null)
+            {
+                if (_lights.Count >= 48) slot = _lights[0];
+                else { slot = new DynamicLight(); _lights.Add(slot); }
+            }
+
+            slot.Active = true;
+            slot.Age = 0f;
+            slot.Duration = Math.Max(0.05f, duration);
+            slot.StartIntensity = intensity;
+            slot.RadiusStart = radius;
+            slot.Light.Position = position;
+            slot.Light.Z = z;
+            slot.Light.Radius = radius;
+            slot.Light.R = r;
+            slot.Light.G = g;
+            slot.Light.B = b;
+            slot.Light.Intensity = intensity;
+            slot.Light.Flicker = false;
+            slot.Light.Active = true;
+            slot.Light.ShowGlow = true;
+        }
+
+        public void Update(float dt)
+        {
+            for (int i = 0; i < _lights.Count; i++)
+            {
+                DynamicLight l = _lights[i];
+                if (!l.Active) continue;
+                l.Age += dt;
+                float t = GameConfig.Clamp(l.Age / l.Duration, 0f, 1f);
+                l.Light.Intensity = l.StartIntensity * (1f - t) * (1f - t);
+                l.Light.Radius = l.RadiusStart * (0.65f + 0.35f * (1f - t));
+                if (l.Age >= l.Duration) l.Active = false;
+            }
+        }
+    }
+
+    public sealed class ScreenEffects
+    {
+        public float DamageFlash { get; private set; }
+        public float PickupFlash { get; private set; }
+        public float HitMarker { get; private set; }
+        public bool HitMarkerKill { get; private set; }
+        public float MuzzleFlash { get; private set; }
+        public float GloryFlash { get; private set; }
+        public float LowHealthPulse;
+        public bool ShakeEnabled { get; set; } = true;
+
+        public void Reset()
+        {
+            DamageFlash = PickupFlash = HitMarker = MuzzleFlash = GloryFlash = 0f;
+            HitMarkerKill = false;
+        }
+
+        public void TriggerDamageFlash(float amount)
+        {
+            DamageFlash = Math.Max(DamageFlash, GameConfig.Clamp(amount, 0f, 1f));
+        }
+
+        public void TriggerPickupFlash(float amount = 0.55f)
+        {
+            PickupFlash = Math.Max(PickupFlash, GameConfig.Clamp(amount, 0f, 1f));
+        }
+
+        public void TriggerHitMarker(bool kill)
+        {
+            HitMarker = kill ? 0.42f : 0.26f;
+            HitMarkerKill = kill;
+        }
+
+        public void TriggerMuzzle(float amount = 0.16f)
+        {
+            MuzzleFlash = Math.Max(MuzzleFlash, amount);
+        }
+
+        public void TriggerGloryFlash()
+        {
+            GloryFlash = 0.7f;
+        }
+
+        public void Update(float dt)
+        {
+            if (dt <= 0f) return;
+            DamageFlash = Math.Max(0f, DamageFlash - dt * 1.45f);
+            PickupFlash = Math.Max(0f, PickupFlash - dt * 2.4f);
+            HitMarker = Math.Max(0f, HitMarker - dt);
+            MuzzleFlash = Math.Max(0f, MuzzleFlash - dt * 4.5f);
+            GloryFlash = Math.Max(0f, GloryFlash - dt * 1.8f);
+            LowHealthPulse += dt * 4.4f;
+        }
+    }
+
+    /// <summary>Reusable particle, explosion, light and screen effects facade backed by ALIS ParticleSystem.</summary>
+    public sealed class ExplosionSystem
+    {
+        private readonly List<WorldEffect> _effects = new List<WorldEffect>();
+        private readonly List<FloatingNumber> _numbers = new List<FloatingNumber>();
+        private readonly ParticleEmitter _muzzle = new ParticleEmitter();
+        private readonly ParticleEmitter _blood = new ParticleEmitter();
+        private readonly ParticleEmitter _explosion = new ParticleEmitter();
+        private readonly ParticleEmitter _ember = new ParticleEmitter();
+        private readonly ParticleEmitter _spark = new ParticleEmitter();
+        private readonly ParticleEmitter _flame = new ParticleEmitter();
+        private readonly ParticleEmitter _portal = new ParticleEmitter();
+
+        public ParticleSystem Particles { get; }
+        public LightingEffects Lighting { get; } = new LightingEffects();
+        public ScreenEffects Screen { get; } = new ScreenEffects();
+        public IReadOnlyList<WorldEffect> WorldEffects => _effects;
+        public IReadOnlyList<FloatingNumber> FloatingNumbers => _numbers;
+        public int ParticleCount => Particles.Count;
+        public int ActiveWorldEffects
+        {
+            get
+            {
+                int count = 0;
+                for (int i = 0; i < _effects.Count; i++) if (_effects[i].Active) count++;
+                return count;
+            }
+        }
+
+        public ExplosionSystem()
+        {
+            Particles = new ParticleSystem(GameConfig.MaxParticleCapacity, 0x494E4645u);
+            for (int i = 0; i < GameConfig.MaxWorldEffects; i++) _effects.Add(new WorldEffect());
+            for (int i = 0; i < 48; i++) _numbers.Add(new FloatingNumber());
+        }
+
+        public void Clear() => Particles.Clear();
+
+        public void Reset()
+        {
+            Particles.Clear();
+            for (int i = 0; i < _effects.Count; i++) _effects[i].Active = false;
+            for (int i = 0; i < _numbers.Count; i++) _numbers[i].Active = false;
+            Lighting.Reset();
+            Screen.Reset();
+        }
+
+        public void Update(float dt)
+        {
+            if (dt <= 0f) return;
+            Particles.Update(dt);
+            Lighting.Update(dt);
+            Screen.Update(dt);
+            for (int i = 0; i < _effects.Count; i++)
+            {
+                WorldEffect e = _effects[i];
+                if (!e.Active) continue;
+                e.Age += dt;
+                if (e.Age >= e.Duration) e.Active = false;
+            }
+
+            for (int i = 0; i < _numbers.Count; i++)
+            {
+                FloatingNumber n = _numbers[i];
+                if (!n.Active) continue;
+                n.Age += dt;
+                n.Z += dt * 0.65f;
+                if (n.Age >= n.Duration) n.Active = false;
+            }
+        }
+
+        private WorldEffect AddWorld(WorldEffectKind kind, Vec2 pos, float z, float duration, float size, Color32 color, int variant = 0)
+        {
+            WorldEffect slot = null;
+            for (int i = 0; i < _effects.Count; i++) if (!_effects[i].Active) { slot = _effects[i]; break; }
+            if (slot == null) return null;
+            slot.Active = true;
+            slot.Kind = kind;
+            slot.Position = pos;
+            slot.Z = z;
+            slot.Age = 0f;
+            slot.Duration = duration;
+            slot.Size = size;
+            slot.Color = color;
+            slot.Variant = variant;
+            slot.Cycle = 0f;
+            return slot;
+        }
+
+        private void Emit(ParticleEmitter emitter, float x, float y, Color start, Color end, int count, float spread, float speed,
+            float size0, float size1, float life, float gravityX, float gravityY)
+        {
+            emitter.Count = Math.Max(1, count);
+            emitter.Position = new Vector2F(x, y);
+            emitter.SpawnRadius = 6f;
+            emitter.SpreadDegrees = spread;
+            emitter.DirectionDegrees = -90f;
+            emitter.SpeedMin = speed * 0.4f;
+            emitter.SpeedMax = speed;
+            emitter.Acceleration = new Vector2F(gravityX, gravityY);
+            emitter.Drag = 1.1f;
+            emitter.SizeStartMin = size0 * 0.6f;
+            emitter.SizeStartMax = size0;
+            emitter.SizeEndMin = size1 * 0.5f;
+            emitter.SizeEndMax = size1;
+            emitter.LifeMin = life * 0.6f;
+            emitter.LifeMax = life;
+            emitter.StartColor = start;
+            emitter.EndColor = end;
+            emitter.Shape = ParticleShape.Soft;
+            Particles.Emit(emitter);
+        }
+
+        public void MuzzleFlash(Vec2 position, float z, bool player)
+        {
+            Color c0 = player ? new Color(255, 230, 150, 235) : new Color(255, 150, 70, 225);
+            Color c1 = player ? new Color(255, 120, 40, 0) : new Color(180, 50, 20, 0);
+            if (!player)
+            {
+                AddWorld(WorldEffectKind.Muzzle, position, z, 0.18f, 0.65f, new Color32(c0.R, c0.G, c0.B));
+                Lighting.AddLight(position, z, 4.5f, 1f, 0.55f, 0.25f, 0.9f, 0.18f);
+            }
+
+            Screen.TriggerMuzzle(player ? 0.16f : 0.04f);
+            Emit(_muzzle, player ? 660f : 640f, player ? 420f : 360f, c0, c1, 4, 70f, 90f, 4f, 1f, 0.28f, 0f, -18f);
+        }
+
+        public void Explosion(Vec2 position, float z, float radius, Color32 color)
+        {
+            AddWorld(WorldEffectKind.Explosion, position, z, 0.55f, Math.Max(1.2f, radius * 0.9f), color);
+            Lighting.AddLight(position, z + 0.3f, radius * 3.4f, color.R / 255f, color.G / 255f, color.B / 255f, 1.5f, 0.5f);
+            Screen.ShakeEnabled = true;
+            Screen.TriggerDamageFlash(0.04f);
+            Color start = new Color((int)color.R, (int)color.G, (int)color.B, 235);
+            Color end = new Color(80, 30, 20, 0);
+            Emit(_explosion, 640f, 380f, start, end, (int)(18 + radius * 6f), 360f, 240f, 8f, 2f, 0.62f, 0f, 160f);
+            Emit(_ember, 640f, 380f, new Color(255, 210, 120, 240), new Color(180, 40, 20, 0), 16, 360f, 320f, 3f, 1f, 0.8f, 0f, 180f);
+        }
+
+        public void SpawnPortal(Vec2 position, float height)
+        {
+            AddWorld(WorldEffectKind.Portal, position, 0.1f, 0.6f, height * 0.55f, new Color32(190, 70, 255));
+            Lighting.AddLight(position, 0.8f, 3.6f, 0.65f, 0.22f, 1f, 1.0f, 0.55f);
+            Emit(_portal, 640f, 380f, new Color(190, 90, 255, 220), new Color(60, 10, 120, 0), 10, 360f, 120f, 4f, 1f, 0.5f, 0f, -60f);
+        }
+
+        public void ImpactSpark(Vec2 position, float z, Color32 color)
+        {
+            AddWorld(WorldEffectKind.Spark, position, z, 0.18f, 0.5f, color);
+            Lighting.AddLight(position, z, 2.2f, color.R / 255f, color.G / 255f, color.B / 255f, 0.8f, 0.14f);
+            Emit(_spark, 650f, 340f, new Color((int)color.R, (int)color.G, (int)color.B, 230), new Color(120, 60, 30, 0), 8, 180f, 170f, 3f, 0.8f, 0.32f, 0f, 140f);
+        }
+
+        public void BloodSplash(Vec2 position, float z, Color32 color)
+        {
+            AddWorld(WorldEffectKind.Blood, position, z, 0.28f, 0.65f, color);
+            Emit(_blood, 640f, 360f, new Color(170, 18, 26, 235), new Color(70, 4, 12, 0), 12, 100f, 180f, 5f, 1.5f, 0.46f, 0f, 220f);
+        }
+
+        public void DamageNumber(Vec2 position, float z, int amount, bool weakPoint, bool armorReduced)
+        {
+            FloatingNumber slot = null;
+            for (int i = 0; i < _numbers.Count; i++) if (!_numbers[i].Active) { slot = _numbers[i]; break; }
+            if (slot == null) return;
+            slot.Active = true;
+            slot.Position = position;
+            slot.Z = z;
+            slot.Age = 0f;
+            slot.Duration = weakPoint ? 0.9f : 0.7f;
+            slot.Text = (armorReduced ? "ARMOR " : weakPoint ? "WEAK " : string.Empty) + Math.Max(1, amount);
+            slot.Color = weakPoint ? new Color32(255, 232, 120) : armorReduced ? new Color32(150, 200, 255) : new Color32(255, 210, 190);
+        }
+
+        public void MeleeImpact(Vec2 playerPosition, Vec2 enemyPosition)
+        {
+            AddWorld(WorldEffectKind.Slash, enemyPosition, 1.0f, 0.22f, 1.2f, new Color32(255, 90, 50));
+            Screen.TriggerDamageFlash(0.35f);
+            Emit(_blood, 640f, 360f, new Color(220, 40, 30, 230), new Color(80, 8, 10, 0), 10, 360f, 150f, 5f, 1f, 0.4f, 0f, 120f);
+        }
+
+        public void StaggerBurst(Vec2 position, float z)
+        {
+            AddWorld(WorldEffectKind.Portal, position, z, 0.45f, 1.35f, new Color32(255, 214, 90));
+            Lighting.AddLight(position, z, 3.2f, 1f, 0.82f, 0.35f, 1.1f, 0.45f);
+        }
+
+        public void GlorySlash(Vec2 position, float z, int variation)
+        {
+            AddWorld(WorldEffectKind.Slash, position, z, 0.42f, 1.7f, new Color32(255, 190, 80), variation);
+            AddWorld(WorldEffectKind.Blood, position, z - 0.25f, 0.4f, 1.05f, new Color32(180, 22, 28));
+            Emit(_spark, 640f, 370f, new Color(255, 220, 130, 240), new Color(255, 70, 30, 0), 20, 360f, 280f, 5f, 1f, 0.44f, 0f, 180f);
+        }
+
+        public void GloryImpact(Vec2 position, float z, int variation)
+        {
+            AddWorld(WorldEffectKind.Explosion, position, z, 0.42f, 1.45f, new Color32(255, 92, 48), variation);
+            AddWorld(WorldEffectKind.Blood, position, z, 0.5f, 1.35f, new Color32(190, 20, 30));
+            Lighting.AddLight(position, z, 5f, 1f, 0.45f, 0.22f, 1.3f, 0.45f);
+            Screen.TriggerGloryFlash();
+            Screen.TriggerHitMarker(true);
+            Emit(_blood, 640f, 380f, new Color(210, 24, 28, 245), new Color(80, 4, 10, 0), 24, 360f, 260f, 7f, 1.5f, 0.65f, 0f, 220f);
+            Emit(_spark, 640f, 380f, new Color(255, 225, 140, 240), new Color(255, 80, 40, 0), 16, 360f, 240f, 4f, 1f, 0.5f, 0f, 120f);
+        }
+
+        public void ChainsawSpray(Vec2 position, float z)
+        {
+            AddWorld(WorldEffectKind.Chainsaw, position, z, 0.55f, 1.3f, new Color32(190, 20, 26));
+            Lighting.AddLight(position, z, 2.8f, 1f, 0.35f, 0.2f, 0.8f, 0.35f);
+            Screen.TriggerHitMarker(true);
+            Emit(_blood, 640f, 380f, new Color(190, 20, 26, 245), new Color(70, 4, 10, 0), 22, 360f, 220f, 6f, 1f, 0.62f, 0f, 230f);
+        }
+
+        public void FlameCone(Vec2 position, Vec2 forward, float range)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                Vec2 p = position + forward * (0.5f + i * range * 0.28f);
+                AddWorld(WorldEffectKind.Flame, p, 0.9f + i * 0.08f, 0.28f, 0.8f + i * 0.3f, new Color32(255, 130 + i * 25, 48));
+            }
+
+            Lighting.AddLight(position + forward * (range * 0.55f), 1.1f, range * 1.9f, 1f, 0.48f, 0.18f, 1.0f, 0.22f);
+            Emit(_flame, 640f, 380f, new Color(255, 150, 48, 235), new Color(180, 30, 10, 0), 14, 70f, 230f, 8f, 2f, 0.42f, 0f, -40f);
+        }
+
+        public void ArmorSpark(Vec2 position, float z)
+        {
+            AddWorld(WorldEffectKind.Spark, position, z, 0.25f, 0.6f, new Color32(110, 190, 255));
+            Lighting.AddLight(position, z, 2.2f, 0.4f, 0.7f, 1f, 0.8f, 0.2f);
+            Emit(_spark, 640f, 380f, new Color(120, 200, 255, 235), new Color(40, 80, 180, 0), 10, 360f, 170f, 4f, 1f, 0.4f, 0f, 40f);
+        }
+
+        public void LevelEmbers(float dt, bool lowHealth)
+        {
+            if (Particles.Count > GameConfig.MaxParticleCapacity - 40 && !lowHealth) return;
+            Emit(_ember, 640f, 700f, new Color(255, 130, 50, 140), new Color(120, 20, 10, 0), 1, 360f, 45f, 3f, 0.6f, 1.8f, 0f, -30f);
+        }
+
+        public void CastLight(Vec2 position, float z, float radius, Color32 color, float intensity, float duration)
+        {
+            Lighting.AddLight(position, z, radius, color.R / 255f, color.G / 255f, color.B / 255f, intensity, duration);
+        }
+    }
+}
