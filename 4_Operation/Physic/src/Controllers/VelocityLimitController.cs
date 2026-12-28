@@ -185,15 +185,11 @@ namespace Alis.Core.Physic.Controllers
 
                 if (LimitLinearVelocity)
                 {
-                    float translationX = dt * body.LinearVelocityInternal.X;
-                    float translationY = dt * body.LinearVelocityInternal.Y;
-                    float result = translationX * translationX + translationY * translationY;
-
-                    if (result > dt * _maxLinearSqared)
+                    float speedSquared = body.LinearVelocityInternal.LengthSquared();
+                    if (speedSquared > _maxLinearSqared)
                     {
-                        float sq = (float) Math.Sqrt(result);
-
-                        float ratio = _maxLinearVelocity / sq;
+                        float speed = (float) Math.Sqrt(speedSquared);
+                        float ratio = _maxLinearVelocity / speed;
                         body.LinearVelocityInternal.X *= ratio;
                         body.LinearVelocityInternal.Y *= ratio;
                     }
@@ -201,10 +197,11 @@ namespace Alis.Core.Physic.Controllers
 
                 if (LimitAngularVelocity)
                 {
-                    float rotation = dt * body.AngularVelocity;
-                    if (rotation * rotation > _maxAngularSqared)
+                    float maxAngular = Math.Abs(_maxAngularVelocity);
+                    float angular = Math.Abs(body.AngularVelocity);
+                    if (angular * angular > maxAngular * maxAngular)
                     {
-                        float ratio = _maxAngularVelocity / Math.Abs(rotation);
+                        float ratio = maxAngular / angular;
                         body.AngularVelocity *= ratio;
                     }
                 }

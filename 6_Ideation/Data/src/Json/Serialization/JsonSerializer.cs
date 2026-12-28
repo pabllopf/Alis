@@ -86,7 +86,9 @@ namespace Alis.Core.Aspect.Data.Json.Serialization
                         jsonBuilder.Append(",");
                     }
 
-                    jsonBuilder.Append($"\"{propertyName}\":");
+                    jsonBuilder.Append('"');
+                    AppendEscapedString(jsonBuilder, propertyName);
+                    jsonBuilder.Append("\":");
 
                     if (IsComplexJsonValue(value))
                     {
@@ -94,7 +96,9 @@ namespace Alis.Core.Aspect.Data.Json.Serialization
                     }
                     else
                     {
-                        jsonBuilder.Append($"\"{value}\"");
+                        jsonBuilder.Append('"');
+                        AppendEscapedString(jsonBuilder, value);
+                        jsonBuilder.Append('"');
                     }
 
                     isFirst = false;
@@ -110,6 +114,60 @@ namespace Alis.Core.Aspect.Data.Json.Serialization
             catch (Exception ex)
             {
                 throw new JsonSerializationException($"Failed to serialize object of type {typeof(T).Name}: {ex.Message}", ex);
+            }
+        }
+
+        /// <summary>
+        ///     Appends a string value escaped according to the JSON string grammar.
+        /// </summary>
+        /// <param name="builder">The target JSON builder.</param>
+        /// <param name="value">The string value to escape. Null values append nothing.</param>
+        private static void AppendEscapedString(StringBuilder builder, string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return;
+            }
+
+            for (int i = 0; i < value.Length; i++)
+            {
+                char c = value[i];
+                switch (c)
+                {
+                    case '"':
+                        builder.Append("\\\"");
+                        break;
+                    case '\\':
+                        builder.Append("\\\\");
+                        break;
+                    case '\b':
+                        builder.Append("\\b");
+                        break;
+                    case '\f':
+                        builder.Append("\\f");
+                        break;
+                    case '\n':
+                        builder.Append("\\n");
+                        break;
+                    case '\r':
+                        builder.Append("\\r");
+                        break;
+                    case '\t':
+                        builder.Append("\\t");
+                        break;
+                    default:
+                        if (c < 0x20)
+                        {
+                            builder.Append("\\u");
+                            builder.Append(((int) c).ToString("x4"));
+                        }
+                        else
+                        {
+                            builder.Append(c);
+                        }
+
+                        break;
+                }
             }
         }
 

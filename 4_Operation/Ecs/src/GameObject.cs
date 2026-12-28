@@ -2038,7 +2038,10 @@ namespace Alis.Core.Ecs
         ///     <see langword="true" /> if the gameObject has a component of <paramref name="type" />, otherwise
         ///     <see langword="false" />.
         /// </returns>
-        public bool Has(Type type) => Has(Component.GetComponentId(type));
+        public bool Has(Type type)
+        {
+            return Component.TryGetComponentId(type, out ComponentId componentId) && Has(componentId);
+        }
 
         /// <summary>
         ///     Checks of this <see cref="GameObject" /> has a component specified by <paramref name="componentId" /> without
@@ -2075,7 +2078,10 @@ namespace Alis.Core.Ecs
         ///     <see langword="true" /> if the gameObject is alive and has a component of <paramref name="type" />, otherwise
         ///     <see langword="false" />.
         /// </returns>
-        public bool TryHas(Type type) => TryHas(Component.GetComponentId(type));
+        public bool TryHas(Type type)
+        {
+            return Component.TryGetComponentId(type, out ComponentId componentId) && TryHas(componentId);
+        }
 
 
         /// <summary>
@@ -2215,7 +2221,12 @@ namespace Alis.Core.Ecs
         {
             ref GameObjectLocation lookup = ref AssertIsAlive(out _);
 
-            ComponentId componentId = Component.GetComponentId(type);
+            if (!Component.TryGetComponentId(type, out ComponentId componentId))
+            {
+                value = null;
+                return false;
+            }
+
             int compIndex = GlobalWorldTables.ComponentIndex(lookup.ArchetypeId, componentId);
 
             if (compIndex == 0)
@@ -2425,16 +2436,23 @@ namespace Alis.Core.Ecs
                 return;
             }
 
-            bool exists = entityLocation.HasEvent(flag);
-            EventRecord record = exists ? world.EventLookup[EntityIdOnly] : default(EventRecord);
-
-            world.EntityTable[EntityID].Flags |= flag;
-            EventRecord.Initalize(exists, ref record!);
-
-            if (!exists)
+            bool exists = world.EventLookup.TryGetValue(EntityIdOnly, out EventRecord record);
+            if (!exists || record == null)
             {
+                record = new EventRecord
+                {
+                    Add = new ComponentEvent(),
+                    Remove = new ComponentEvent(),
+                    Delete = new FrugalStack<Action<GameObject>>()
+                };
                 world.EventLookup[EntityIdOnly] = record;
             }
+            else if (!record.Delete.Any)
+            {
+                record.Delete = new FrugalStack<Action<GameObject>>();
+            }
+
+            world.EntityTable[EntityID].Flags |= flag;
 
             switch (flag)
             {

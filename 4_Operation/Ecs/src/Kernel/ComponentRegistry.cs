@@ -174,6 +174,26 @@ namespace Alis.Core.Ecs.Kernel
         }
 
         /// <summary>
+        ///     Attempts to resolve an already known component type without registering it.
+        /// </summary>
+        /// <param name="t">The component type to look up.</param>
+        /// <param name="id">The resolved component identifier when found.</param>
+        /// <returns>True when the component type has already been registered or used.</returns>
+        internal static bool TryGetComponentId(Type t, out ComponentId id)
+        {
+            lock (GlobalWorldTables.BufferChangeLock)
+            {
+                if (t != null && _existingComponentIDs.TryGetValue(t, out id))
+                {
+                    return true;
+                }
+
+                id = default;
+                return false;
+            }
+        }
+
+        /// <summary>
         ///     Gets the component ID of a type
         /// </summary>
         /// <param name="t">The type to get the component ID of</param>

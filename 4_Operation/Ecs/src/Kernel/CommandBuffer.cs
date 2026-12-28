@@ -211,7 +211,14 @@ namespace Alis.Core.Ecs.Kernel
                 }
             }
 
+            while (CreateEntityComponents.TryPop(out ComponentHandle pendingHandle))
+            {
+                pendingHandle.Dispose();
+            }
+
+            LastCreateEntityComponentsBufferIndex = -1;
             RemoveComponentBuffer.Clear();
+            AddComponentBuffer.Clear();
             DeleteEntityBuffer.Clear();
         }
 
@@ -281,6 +288,19 @@ namespace Alis.Core.Ecs.Kernel
 
                     Scene.MoveEntityToArchetypeAdd(runners, concrete, ref lookup, out GameObjectLocation _,
                         id.Archetype(Scene)!);
+
+                    for (int i = 0; i < handles.Length; i++)
+                    {
+                        ComponentHandle handle = handles[i];
+                        int componentIndex = GlobalWorldTables.ComponentIndex(lookup.ArchetypeId, handle.ComponentId);
+                        if (componentIndex != 0)
+                        {
+                            ComponentStorageBase destinationStorage = lookup.Archetype.Components[componentIndex];
+                            destinationStorage.PullComponentFrom(handle.ParentTable, lookup.Index, handle.Index);
+                        }
+
+                        handle.Dispose();
+                    }
                 }
 
                 Scene.InvokeEntityCreated(concrete);
