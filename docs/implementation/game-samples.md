@@ -17,7 +17,7 @@ solution folder with both projects underneath it.
 | `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses high-resolution `ship_fighter.bmp`, `asteroid_rock_*.bmp`, `bullet_plasma.bmp`, animated `fx_thrust_*`/`fx_explosion_*`/`fx_shield.bmp`/`fx_spark.bmp`, `star_*.bmp`, `bg_nebula.bmp`, `bg_planet.bmp`, music and SFX. |
 | `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses animated `dino_run_*`/`dino_jump`/`dino_hit`/`dino_duck_*` sprites, `cactus_*`, animated `bird_*`, `cloud_*`, `sun.bmp`, `ground_tile.bmp`, `bg_desert.bmp`, `fx_dust.bmp`, `app.bmp` and soundtrack. |
 | `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose between Classic, Double Yolk, Duck and Quail eggs, align the pan to crack the egg, move the pan on/off the burner to hit each type's perfect doneness window, score by quality, meet increasing round goals and beat the session record with three lives. Uses new `Sprites/` kitchen, egg, pan, flame, plate, heart and FX art with legacy `Assets/Player` fallbacks and audio. |
-| `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal playable starter: dodge hazards and collect stars with lives and menus. Uses `app.bmp` and generated `soundtrack.wav`. |
+| `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal base sample with only a `Start` / `Exit` menu. `Start` opens a read-only system health check (ECS/Scene, Graphics, Immediate UI, Input, Audio, Physics, Time, Network, Assets) and does nothing else; `Exit` closes the sample. Uses `app.bmp` for the asset check. |
 | `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio. |
 | `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aiming, projectiles, three enemy types, coins, hearts, five-wave victory and menus. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
 | `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Side-scrolling platformer with platforms, coins, patrolling enemies, stomping, damage, goal/victory and menus. Uses tilemap/player/enemy sprites and audio. |
@@ -75,6 +75,17 @@ solution folder with both projects underneath it.
 - Existing `Assets/Player/*.bmp` and `Assets/Logo/app.bmp` artwork was reviewed and retained as
   fallback/reference art while the new 32-bit alpha sprites replace the previous stretched and
   placeholder rendering.
+
+## Empty base sample
+
+- `alis.sample.empty` is intentionally a minimal base/health-check sample, not a game.
+- Its menu has exactly two actions: **Start** and **Exit**.
+- **Start** switches to a read-only `SYSTEM CHECK` screen that reports the runtime context
+  managers and asset loading status (`OK` / `FAILED`). It contains no player, obstacles,
+  scoring, lives, pause flow, spawning or update simulation.
+- **Exit** (or Escape) requests application shutdown. The only asset used is `app.bmp` to
+  verify the embedded asset pack; the legacy soundtrack and font assets remain in the folder
+  unreferenced for the health check.
 
 ## Generic engine additions
 

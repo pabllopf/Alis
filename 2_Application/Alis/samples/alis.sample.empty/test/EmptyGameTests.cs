@@ -32,74 +32,59 @@ using Xunit;
 namespace Alis.Sample.Empty.Test
 {
     /// <summary>
-    ///     Verifies the starter sample menus, movement, pickups, hazards and pause behavior.
+    ///     Verifies the minimal base sample only exposes Start / Exit and a read-only health check.
     /// </summary>
     public class EmptyGameTests
     {
-        /// <summary>Verifies menu and fresh run defaults.</summary>
+        /// <summary>Verifies the sample starts in a two-item Start / Exit menu.</summary>
         [Fact]
-        public void NewGame_ShouldStartInMenuAndRunHasFullLives()
+        public void NewGame_ShouldExposeOnlyStartAndExitMenu()
         {
             EmptyGame game = new EmptyGame();
             Assert.Equal(EmptyScreen.Menu, game.Screen);
-            Assert.Equal(new[] { "Play", "Quit" }, game.MainMenu.Items);
-            game.StartGame();
-            Assert.Equal(EmptyScreen.Playing, game.Screen);
-            Assert.Equal(EmptyGame.InitialLives, game.Lives);
+            Assert.Equal(new[] { "Start", "Exit" }, game.MainMenu.Items);
+            Assert.False(game.ExitRequested);
+            Assert.Empty(game.Checks);
+            Assert.False(game.AllSystemsOk);
         }
 
-        /// <summary>Verifies horizontal movement clamps inside the playfield.</summary>
+        /// <summary>Verifies Start switches to the health check screen and is idempotent.</summary>
         [Fact]
-        public void Update_Movement_ShouldClampInsidePlayfield()
+        public void Start_ShouldOpenReadOnlyHealthCheck()
         {
             EmptyGame game = new EmptyGame();
-            game.StartGame();
-            for (int i = 0; i < 40; i++)
-            {
-                game.Update(0.1f, true, false);
-            }
-
-            Assert.Equal(EmptyGame.PlayerSize * 0.5f, game.PlayerX, 3);
-            for (int i = 0; i < 40; i++)
-            {
-                game.Update(0.1f, false, true);
-            }
-
-            Assert.Equal(EmptyGame.DesignWidth - EmptyGame.PlayerSize * 0.5f, game.PlayerX, 3);
+            game.Start();
+            Assert.Equal(EmptyScreen.Running, game.Screen);
+            game.Start();
+            Assert.Equal(EmptyScreen.Running, game.Screen);
         }
 
-        /// <summary>Verifies stars award points and hazards remove lives.</summary>
+        /// <summary>Verifies Exit requests application shutdown.</summary>
         [Fact]
-        public void Update_Items_ShouldScoreAndDamagePlayer()
+        public void RequestExit_ShouldFlagShutdown()
         {
             EmptyGame game = new EmptyGame();
-            game.StartGame();
-            game.SpawnItem(game.PlayerX, EmptyGame.PlayerY, 0f, true);
-            game.Update(0.016f, false, false);
-            Assert.Equal(EmptyGame.StarPoints, game.Score);
-
-            for (int i = 0; i < EmptyGame.InitialLives; i++)
-            {
-                game.SpawnItem(game.PlayerX, EmptyGame.PlayerY, 0f, false);
-                game.Update(0.016f, false, false);
-            }
-
-            Assert.Equal(0, game.Lives);
-            Assert.Equal(EmptyScreen.GameOver, game.Screen);
+            game.RequestExit();
+            Assert.True(game.ExitRequested);
         }
 
-        /// <summary>Verifies pause and resume transitions.</summary>
+        /// <summary>Verifies system health rows are stored, updated and aggregated.</summary>
         [Fact]
-        public void PauseResumeAndMenu_ShouldWork()
+        public void ReportSystem_ShouldStoreAndUpdateChecks()
         {
             EmptyGame game = new EmptyGame();
-            game.StartGame();
-            game.Pause();
-            Assert.Equal(EmptyScreen.Paused, game.Screen);
-            game.Resume();
-            Assert.Equal(EmptyScreen.Playing, game.Screen);
-            game.ReturnToMenu();
-            Assert.Equal(EmptyScreen.Menu, game.Screen);
+            game.ReportSystem("Graphics", true, "graphics manager");
+            game.ReportSystem("Assets", false, "app.bmp missing");
+            Assert.Equal(2, game.Checks.Count);
+            Assert.False(game.AllSystemsOk);
+
+            game.ReportSystem("Assets", true, "app.bmp loaded");
+            Assert.Equal(2, game.Checks.Count);
+            Assert.True(game.AllSystemsOk);
+
+            game.ClearChecks();
+            Assert.Empty(game.Checks);
+            Assert.False(game.AllSystemsOk);
         }
     }
 }

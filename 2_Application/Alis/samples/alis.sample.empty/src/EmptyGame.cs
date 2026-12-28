@@ -27,54 +27,41 @@
 // 
 //  --------------------------------------------------------------------------
 
-using System;
 using System.Collections.Generic;
 using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Empty
 {
     /// <summary>
-    ///     Identifies which screen the starter sample is showing.
+    ///     Identifies which screen the minimal base sample is showing.
     /// </summary>
     public enum EmptyScreen
     {
-        /// <summary>Main menu.</summary>
+        /// <summary>Minimal Start / Exit menu.</summary>
         Menu,
 
-        /// <summary>Active run.</summary>
-        Playing,
-
-        /// <summary>Paused run.</summary>
-        Paused,
-
-        /// <summary>Finished run.</summary>
-        GameOver
+        /// <summary>Read-only system health check screen.</summary>
+        Running
     }
 
     /// <summary>
-    ///     Falling collectible or hazard used by the starter arcade sample.
+    ///     One system health row shown by the minimal base sample.
     /// </summary>
-    public sealed class EmptyItem
+    public sealed class SystemCheck
     {
-        /// <summary>Gets or sets the center X coordinate.</summary>
-        public float X { get; set; }
+        /// <summary>Gets or sets the system name.</summary>
+        public string Name { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets the center Y coordinate.</summary>
-        public float Y { get; set; }
+        /// <summary>Gets or sets whether the system reported healthy.</summary>
+        public bool Ok { get; set; }
 
-        /// <summary>Gets or sets the item size in logical pixels.</summary>
-        public float Size { get; set; }
-
-        /// <summary>Gets or sets the fall speed in logical pixels per second.</summary>
-        public float Speed { get; set; }
-
-        /// <summary>Gets or sets whether the item is a collectible star instead of a hazard.</summary>
-        public bool IsStar { get; set; }
+        /// <summary>Gets or sets a short status detail.</summary>
+        public string Detail { get; set; } = string.Empty;
     }
 
     /// <summary>
-    ///     Pure deterministic dodge-and-collect starter game demonstrating the minimal playable
-    ///     sample structure: menu, movement, spawning, collision, score, lives and pause.
+    ///     Minimal deterministic state for the base sample: a Start / Exit menu and a read-only
+    ///     system health check screen. It intentionally contains no gameplay simulation.
     /// </summary>
     public sealed class EmptyGame
     {
@@ -84,203 +71,87 @@ namespace Alis.Sample.Empty
         /// <summary>Logical design height.</summary>
         public const float DesignHeight = 720f;
 
-        /// <summary>Player visual size in logical pixels.</summary>
-        public const float PlayerSize = 96f;
+        private readonly List<SystemCheck> _checks = new List<SystemCheck>();
 
-        /// <summary>Horizontal movement speed in logical pixels per second.</summary>
-        public const float PlayerSpeed = 560f;
-
-        /// <summary>Player fixed vertical center.</summary>
-        public const float PlayerY = 590f;
-
-        /// <summary>Initial lives.</summary>
-        public const int InitialLives = 3;
-
-        /// <summary>Points awarded for a star.</summary>
-        public const int StarPoints = 10;
-
-        private readonly List<EmptyItem> _items = new List<EmptyItem>();
-        private float _spawnTimer;
-        private float _elapsed;
-        private uint _randomState = 0xABCD1234u;
-
-        /// <summary>Initializes the starter game in the main menu.</summary>
+        /// <summary>Initializes the sample in the Start / Exit menu.</summary>
         public EmptyGame()
         {
-            MainMenu = new UiMenu(new[] { "Play", "Quit" });
-            PauseMenu = new UiMenu(new[] { "Resume", "Restart", "Main Menu" });
-            GameOverMenu = new UiMenu(new[] { "Play Again", "Main Menu" });
+            MainMenu = new UiMenu(new[] { "Start", "Exit" });
             Screen = EmptyScreen.Menu;
-            PlayerX = DesignWidth * 0.5f;
         }
 
         /// <summary>Gets the current screen.</summary>
         public EmptyScreen Screen { get; private set; }
 
-        /// <summary>Gets the main menu.</summary>
+        /// <summary>Gets the two-item Start / Exit menu.</summary>
         public UiMenu MainMenu { get; }
 
-        /// <summary>Gets the pause menu.</summary>
-        public UiMenu PauseMenu { get; }
+        /// <summary>Gets whether Exit was requested.</summary>
+        public bool ExitRequested { get; private set; }
 
-        /// <summary>Gets the game-over menu.</summary>
-        public UiMenu GameOverMenu { get; }
+        /// <summary>Gets the latest system health rows.</summary>
+        public IReadOnlyList<SystemCheck> Checks => _checks;
 
-        /// <summary>Gets the player center X coordinate.</summary>
-        public float PlayerX { get; private set; }
-
-        /// <summary>Gets the current score.</summary>
-        public int Score { get; private set; }
-
-        /// <summary>Gets the best score this session.</summary>
-        public int BestScore { get; private set; }
-
-        /// <summary>Gets remaining lives.</summary>
-        public int Lives { get; private set; } = InitialLives;
-
-        /// <summary>Gets active falling items.</summary>
-        public IReadOnlyList<EmptyItem> Items => _items;
-
-        /// <summary>Gets elapsed play time in seconds.</summary>
-        public float Elapsed => _elapsed;
-
-        /// <summary>Starts a fresh run.</summary>
-        public void StartGame()
+        /// <summary>Gets whether every reported system is healthy.</summary>
+        public bool AllSystemsOk
         {
-            _items.Clear();
-            _spawnTimer = 0.25f;
-            _elapsed = 0f;
-            Score = 0;
-            Lives = InitialLives;
-            PlayerX = DesignWidth * 0.5f;
-            Screen = EmptyScreen.Playing;
-        }
-
-        /// <summary>Returns to the main menu.</summary>
-        public void ReturnToMenu()
-        {
-            Screen = EmptyScreen.Menu;
-            MainMenu.Select(0);
-        }
-
-        /// <summary>Pauses an active run.</summary>
-        public void Pause()
-        {
-            if (Screen == EmptyScreen.Playing)
+            get
             {
-                Screen = EmptyScreen.Paused;
-                PauseMenu.Select(0);
-            }
-        }
-
-        /// <summary>Resumes a paused run.</summary>
-        public void Resume()
-        {
-            if (Screen == EmptyScreen.Paused)
-            {
-                Screen = EmptyScreen.Playing;
-            }
-        }
-
-        /// <summary>Advances the run by one frame.</summary>
-        /// <param name="deltaTime">Frame seconds.</param>
-        /// <param name="moveLeft">True while moving left.</param>
-        /// <param name="moveRight">True while moving right.</param>
-        public void Update(float deltaTime, bool moveLeft, bool moveRight)
-        {
-            if (Screen != EmptyScreen.Playing || deltaTime <= 0f)
-            {
-                return;
-            }
-
-            _elapsed += deltaTime;
-            float direction = (moveRight ? 1f : 0f) - (moveLeft ? 1f : 0f);
-            PlayerX += direction * PlayerSpeed * deltaTime;
-            float half = PlayerSize * 0.5f;
-            if (PlayerX < half)
-            {
-                PlayerX = half;
-            }
-            else if (PlayerX > DesignWidth - half)
-            {
-                PlayerX = DesignWidth - half;
-            }
-
-            _spawnTimer -= deltaTime;
-            while (_spawnTimer <= 0f)
-            {
-                SpawnRandomItem();
-                _spawnTimer += Math.Max(0.34f, 0.85f - _elapsed * 0.018f);
-            }
-
-            for (int i = _items.Count - 1; i >= 0; i--)
-            {
-                EmptyItem item = _items[i];
-                item.Y += item.Speed * deltaTime;
-                if (item.Y - item.Size * 0.5f > DesignHeight)
+                if (_checks.Count == 0)
                 {
-                    _items.RemoveAt(i);
-                    continue;
+                    return false;
                 }
 
-                if (OverlapsPlayer(item))
+                for (int i = 0; i < _checks.Count; i++)
                 {
-                    _items.RemoveAt(i);
-                    if (item.IsStar)
+                    if (!_checks[i].Ok)
                     {
-                        Score += StarPoints;
-                        if (Score > BestScore)
-                        {
-                            BestScore = Score;
-                        }
-                    }
-                    else
-                    {
-                        Lives--;
-                        if (Lives <= 0)
-                        {
-                            Lives = 0;
-                            Screen = EmptyScreen.GameOver;
-                            GameOverMenu.Select(0);
-                            return;
-                        }
+                        return false;
                     }
                 }
+
+                return true;
             }
         }
 
-        /// <summary>Adds a deterministic item for tests or scripted waves.</summary>
-        /// <param name="x">Center X.</param>
-        /// <param name="y">Center Y.</param>
-        /// <param name="speed">Fall speed.</param>
-        /// <param name="isStar">True for a star.</param>
-        internal void SpawnItem(float x, float y, float speed, bool isStar)
+        /// <summary>Starts the system check screen from the menu.</summary>
+        public void Start()
         {
-            float size = isStar ? 34f : 42f;
-            _items.Add(new EmptyItem { X = x, Y = y, Speed = speed, Size = size, IsStar = isStar });
+            if (Screen == EmptyScreen.Menu)
+            {
+                Screen = EmptyScreen.Running;
+            }
         }
 
-        private bool OverlapsPlayer(EmptyItem item)
+        /// <summary>Requests application exit from the menu.</summary>
+        public void RequestExit()
         {
-            float dx = Math.Abs(item.X - PlayerX);
-            float dy = Math.Abs(item.Y - PlayerY);
-            float reach = (item.Size + PlayerSize) * 0.42f;
-            return dx <= reach && dy <= reach;
+            ExitRequested = true;
         }
 
-        private void SpawnRandomItem()
+        /// <summary>Clears all system health rows.</summary>
+        public void ClearChecks()
         {
-            float margin = 60f;
-            float x = margin + (float) (NextRandom() % 10000) / 10000f * (DesignWidth - margin * 2f);
-            bool star = NextRandom() % 100 < 62;
-            float speed = (star ? 120f : 165f) + _elapsed * 2.4f;
-            SpawnItem(x, -40f, speed, star);
+            _checks.Clear();
         }
 
-        private uint NextRandom()
+        /// <summary>Adds or updates one system health row.</summary>
+        /// <param name="name">System name.</param>
+        /// <param name="ok">True when the system is healthy.</param>
+        /// <param name="detail">Optional short status detail.</param>
+        public void ReportSystem(string name, bool ok, string detail = "")
         {
-            _randomState = _randomState * 1664525u + 1013904223u;
-            return _randomState;
+            for (int i = 0; i < _checks.Count; i++)
+            {
+                if (_checks[i].Name == name)
+                {
+                    _checks[i].Ok = ok;
+                    _checks[i].Detail = detail ?? string.Empty;
+                    return;
+                }
+            }
+
+            _checks.Add(new SystemCheck { Name = name ?? string.Empty, Ok = ok, Detail = detail ?? string.Empty });
         }
     }
 }

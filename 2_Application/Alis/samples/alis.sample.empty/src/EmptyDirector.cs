@@ -28,9 +28,9 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
-using Alis.Core.Ecs.Components.Audio;
 using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
@@ -39,170 +39,94 @@ using Alis.Core.Graphic.Ui;
 namespace Alis.Sample.Empty
 {
     /// <summary>
-    ///     Immediate-mode presentation and input director for the starter arcade sample.
+    ///     Minimal input and health-check presentation director for the base sample.
     /// </summary>
     public sealed class EmptyDirector : ImmediateModeGame
     {
+        private const float MenuTop = 430f;
         private readonly EmptyGame _game = new EmptyGame();
-        private AudioSource _music;
         private Image _icon;
-        private bool _left;
-        private bool _right;
 
-        /// <summary>Gets the pure game simulation.</summary>
+        /// <summary>Gets the minimal sample state.</summary>
         public EmptyGame Game => _game;
 
-        /// <summary>Loads the sample assets and starts the soundtrack.</summary>
+        /// <summary>Loads the only sample asset used to verify the asset system.</summary>
         protected override void OnGameStart()
         {
             _icon = TryLoadImage("app.bmp");
-            _music = CreateAudioSource("soundtrack.wav", true, 50f);
-            try
-            {
-                _music.Play();
-            }
-            catch (Exception)
-            {
-            }
         }
 
-        /// <summary>Updates the game and pointer menus.</summary>
+        /// <summary>Refreshes health rows while the check screen is open. No gameplay runs.</summary>
         /// <param name="deltaTime">Frame delta time.</param>
         protected override void UpdateGame(float deltaTime)
         {
             HandlePointer();
-            _game.Update(deltaTime, _left, _right);
+            if (_game.Screen == EmptyScreen.Running)
+            {
+                RefreshChecks();
+            }
         }
 
-        /// <summary>Handles keys for menus and player movement.</summary>
+        /// <summary>Handles menu navigation and Escape.</summary>
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
-            UpdateMovementFlags(key, true);
-            switch (_game.Screen)
+            if (_game.Screen == EmptyScreen.Menu)
             {
-                case EmptyScreen.Menu:
-                    NavigateOrActivate(key, _game.MainMenu, ActivateMainMenu);
-                    break;
-                case EmptyScreen.Playing:
-                    if (key == ConsoleKey.Escape)
-                    {
-                        _game.Pause();
-                    }
-
-                    break;
-                case EmptyScreen.Paused:
-                    NavigateOrActivate(key, _game.PauseMenu, ActivatePauseMenu);
-                    if (key == ConsoleKey.Escape)
-                    {
-                        _game.Resume();
-                    }
-
-                    break;
-                case EmptyScreen.GameOver:
-                    NavigateOrActivate(key, _game.GameOverMenu, ActivateGameOverMenu);
-                    if (key == ConsoleKey.Escape)
-                    {
-                        _game.ReturnToMenu();
-                    }
-
-                    break;
+                if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
+                {
+                    _game.MainMenu.MoveSelection(-1);
+                }
+                else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
+                {
+                    _game.MainMenu.MoveSelection(1);
+                }
+                else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
+                {
+                    ActivateMainMenu();
+                }
+                else if (key == ConsoleKey.Escape)
+                {
+                    ExitSample();
+                }
             }
-        }
-
-        /// <summary>Keeps movement flags synchronized while keys are held.</summary>
-        /// <param name="key">Held key.</param>
-        protected override void OnGameKeyHeld(ConsoleKey key)
-        {
-            UpdateMovementFlags(key, true);
-        }
-
-        /// <summary>Clears movement flags on release.</summary>
-        /// <param name="key">Released key.</param>
-        protected override void OnGameKeyReleased(ConsoleKey key)
-        {
-            UpdateMovementFlags(key, false);
-        }
-
-        /// <summary>Stops soundtrack playback on exit.</summary>
-        protected override void OnGameExit()
-        {
-            try
+            else if (key == ConsoleKey.Escape)
             {
-                _music.Stop();
-            }
-            catch (Exception)
-            {
-            }
-        }
-
-        private void UpdateMovementFlags(ConsoleKey key, bool down)
-        {
-            if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
-            {
-                _left = down;
-            }
-            else if (key == ConsoleKey.RightArrow || key == ConsoleKey.D)
-            {
-                _right = down;
-            }
-        }
-
-        private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
-        {
-            if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
-            {
-                menu.MoveSelection(-1);
-            }
-            else if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
-            {
-                menu.MoveSelection(1);
-            }
-            else if (key == ConsoleKey.Enter || key == ConsoleKey.Spacebar)
-            {
-                activate();
+                ExitSample();
             }
         }
 
         private void ActivateMainMenu()
         {
-            if (_game.MainMenu.SelectedItem == "Play")
+            if (_game.MainMenu.SelectedItem == "Start")
             {
-                _game.StartGame();
+                _game.Start();
+                RefreshChecks();
             }
-            else if (_game.MainMenu.SelectedItem == "Quit")
+            else if (_game.MainMenu.SelectedItem == "Exit")
             {
-                Context?.Exit();
-            }
-        }
-
-        private void ActivatePauseMenu()
-        {
-            string item = _game.PauseMenu.SelectedItem;
-            if (item == "Resume")
-            {
-                _game.Resume();
-            }
-            else if (item == "Restart")
-            {
-                _game.StartGame();
-            }
-            else if (item == "Main Menu")
-            {
-                _game.ReturnToMenu();
+                ExitSample();
             }
         }
 
-        private void ActivateGameOverMenu()
+        private void ExitSample()
         {
-            if (_game.GameOverMenu.SelectedItem == "Play Again")
-            {
-                _game.StartGame();
-            }
-            else if (_game.GameOverMenu.SelectedItem == "Main Menu")
-            {
-                _game.ReturnToMenu();
-            }
+            _game.RequestExit();
+            Context?.Exit();
+        }
+
+        private void RefreshChecks()
+        {
+            _game.ClearChecks();
+            _game.ReportSystem("ECS / Scene", Context?.SceneManager != null, "scene manager");
+            _game.ReportSystem("Graphics", Context?.GraphicManager != null, "graphics manager");
+            _game.ReportSystem("Immediate UI", Context?.Ui != null, "ui batch");
+            _game.ReportSystem("Input", Context?.InputManager != null, "input manager");
+            _game.ReportSystem("Audio", Context?.AudioManager != null, "audio manager");
+            _game.ReportSystem("Physics", Context?.PhysicManager != null, "physics manager");
+            _game.ReportSystem("Time", Context?.TimeManager != null, "time manager");
+            _game.ReportSystem("Network", Context?.NetworkManager != null, "network manager");
+            _game.ReportSystem("Assets", _icon != null, _icon != null ? "app.bmp loaded" : "app.bmp missing");
         }
 
         private void HandlePointer()
@@ -215,109 +139,71 @@ namespace Alis.Sample.Empty
             Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
             if (_game.Screen == EmptyScreen.Menu)
             {
-                TryPointerMenu(_game.MainMenu, point, 470f, ActivateMainMenu);
-            }
-            else if (_game.Screen == EmptyScreen.Paused)
-            {
-                TryPointerMenu(_game.PauseMenu, point, 320f, ActivatePauseMenu);
-            }
-            else if (_game.Screen == EmptyScreen.GameOver)
-            {
-                TryPointerMenu(_game.GameOverMenu, point, 360f, ActivateGameOverMenu);
+                int hit = _game.MainMenu.HitTest(point.X, point.Y, 640f, MenuTop);
+                if (hit >= 0)
+                {
+                    _game.MainMenu.Select(hit);
+                    ActivateMainMenu();
+                }
             }
         }
 
-        private static void TryPointerMenu(UiMenu menu, Vector2F point, float topY, Action activate)
-        {
-            int hit = menu.HitTest(point.X, point.Y, 640f, topY);
-            if (hit >= 0)
-            {
-                menu.Select(hit);
-                activate();
-            }
-        }
-
-        /// <summary>Draws the starter game and menus in logical coordinates.</summary>
+        /// <summary>Draws the minimal Start / Exit menu or the read-only system check screen.</summary>
         /// <param name="ui">UI batch.</param>
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
-            ui.Rect(0f, 0f, EmptyGame.DesignWidth, EmptyGame.DesignHeight, new Color(10, 16, 30, 255));
-            ui.Rect(0f, 0f, EmptyGame.DesignWidth, 80f, new Color(18, 30, 58, 255));
-            ui.Rect(0f, 640f, EmptyGame.DesignWidth, 80f, new Color(18, 30, 58, 255));
-            DrawStars(ui);
-            DrawItems(ui);
-            DrawPlayer(ui);
-            ui.Text("SCORE " + _game.Score, 24f, 24f, new Color(235, 240, 250, 255), 1.4f);
-            ui.Text("LIVES " + _game.Lives, 1256f, 24f, new Color(255, 150, 150, 255), 1.4f, UiTextAlign.Right);
-            ui.Text("A / D or LEFT / RIGHT to move  •  ESC pause", 640f, 676f, new Color(150, 175, 210, 255), 1.2f, UiTextAlign.Center);
-
+            ui.Rect(0f, 0f, EmptyGame.DesignWidth, EmptyGame.DesignHeight, new Color(13, 17, 26, 255));
+            ui.Rect(0f, 0f, EmptyGame.DesignWidth, 96f, new Color(22, 31, 48, 255));
+            DrawCenteredPanel(ui, 250f, 196f, 780f, 372f);
             if (_game.Screen == EmptyScreen.Menu)
             {
-                ui.Rect(0f, 0f, EmptyGame.DesignWidth, EmptyGame.DesignHeight, new Color(4, 8, 18, 210));
-                if (_icon != null)
-                {
-                    ui.Image(_icon, 548f, 82f, 184f, 184f);
-                }
-
-                ui.Text("ALIS STARTER", 640f, 54f, new Color(255, 220, 120, 255), 4f, UiTextAlign.Center);
-                _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
-            }
-            else if (_game.Screen == EmptyScreen.Paused)
-            {
-                ui.Rect(0f, 0f, EmptyGame.DesignWidth, EmptyGame.DesignHeight, new Color(0, 0, 0, 160));
-                _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
-            }
-            else if (_game.Screen == EmptyScreen.GameOver)
-            {
-                ui.Rect(0f, 0f, EmptyGame.DesignWidth, EmptyGame.DesignHeight, new Color(0, 0, 0, 175));
-                _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(240, 225, 170, 255), 1.4f, UiTextAlign.Center);
-            }
-        }
-
-        private static void DrawStars(UiBatch ui)
-        {
-            for (int i = 0; i < 26; i++)
-            {
-                float x = (i * 197f + 43f) % 1240f + 20f;
-                float y = (i * 113f + 71f) % 520f + 36f;
-                ui.Rect(x, y, 2f, 2f, new Color(130, 160, 210, 160));
-            }
-        }
-
-        private void DrawItems(UiBatch ui)
-        {
-            for (int i = 0; i < _game.Items.Count; i++)
-            {
-                EmptyItem item = _game.Items[i];
-                float half = item.Size * 0.5f;
-                if (item.IsStar)
-                {
-                    ui.Rect(item.X - half * 0.55f, item.Y - half, item.Size * 0.55f, item.Size, new Color(255, 214, 92, 255));
-                    ui.Rect(item.X - half, item.Y - half * 0.55f, item.Size, item.Size * 0.55f, new Color(255, 214, 92, 255));
-                }
-                else
-                {
-                    ui.Rect(item.X - half, item.Y - half, item.Size, item.Size, new Color(226, 78, 78, 255));
-                    ui.Rect(item.X - half + 7f, item.Y - half + 7f, 10f, 10f, new Color(255, 170, 150, 255));
-                }
-            }
-        }
-
-        private void DrawPlayer(UiBatch ui)
-        {
-            float half = EmptyGame.PlayerSize * 0.5f;
-            if (_icon != null)
-            {
-                ui.Image(_icon, _game.PlayerX - half, EmptyGame.PlayerY - half, EmptyGame.PlayerSize, EmptyGame.PlayerSize);
+                DrawMenu(ui);
             }
             else
             {
-                ui.Rect(_game.PlayerX - half, EmptyGame.PlayerY - half, EmptyGame.PlayerSize, EmptyGame.PlayerSize,
-                    new Color(110, 200, 255, 255));
+                DrawHealthCheck(ui);
             }
+        }
+
+        private void DrawMenu(UiBatch ui)
+        {
+            ui.Text("ALIS SAMPLE", 640f, 30f, new Color(255, 224, 132, 255), 3.2f, UiTextAlign.Center);
+            ui.Text("Minimal base sample", 640f, 118f, new Color(178, 197, 222, 255), 1.35f, UiTextAlign.Center);
+            ui.Text("Start runs the system check. Exit closes the sample.", 640f, 154f,
+                new Color(132, 153, 181, 255), 1.05f, UiTextAlign.Center);
+            _game.MainMenu.Draw(ui, 640f, MenuTop, "START / EXIT");
+            ui.Text("UP / DOWN  •  ENTER / CLICK  •  ESC EXIT", 640f, 672f,
+                new Color(112, 132, 158, 255), 1.0f, UiTextAlign.Center);
+        }
+
+        private void DrawHealthCheck(UiBatch ui)
+        {
+            ui.Text("SYSTEM CHECK", 640f, 30f, new Color(255, 224, 132, 255), 3.0f, UiTextAlign.Center);
+            bool allOk = _game.AllSystemsOk;
+            ui.Text(allOk ? "ALL SYSTEMS OPERATIONAL" : "CHECKING SYSTEMS...", 640f, 118f,
+                allOk ? new Color(126, 226, 151, 255) : new Color(238, 194, 108, 255), 1.4f, UiTextAlign.Center);
+            ui.Text("Read-only verification screen", 640f, 154f, new Color(132, 153, 181, 255), 1.05f,
+                UiTextAlign.Center);
+            IReadOnlyList<SystemCheck> checks = _game.Checks;
+            float rowHeight = 34f;
+            float top = checks.Count > 0 ? 196f + (372f - checks.Count * rowHeight - 28f) * 0.5f : 196f;
+            for (int i = 0; i < checks.Count; i++)
+            {
+                SystemCheck check = checks[i];
+                float y = top + i * rowHeight;
+                ui.Text(check.Name, 344f, y, new Color(203, 217, 238, 255), 1.15f);
+                Color statusColor = check.Ok ? new Color(123, 226, 148, 255) : new Color(255, 130, 130, 255);
+                ui.Text(check.Ok ? "OK" : "FAILED", 908f, y, statusColor, 1.15f, UiTextAlign.Right);
+                ui.Text(check.Detail, 640f, y, new Color(111, 132, 160, 255), 0.9f, UiTextAlign.Center);
+            }
+
+            ui.Text("ESC EXIT", 640f, 672f, new Color(112, 132, 158, 255), 1.0f, UiTextAlign.Center);
+        }
+
+        private static void DrawCenteredPanel(UiBatch ui, float x, float y, float width, float height)
+        {
+            ui.Panel(x, y, width, height, new Color(17, 23, 36, 235), new Color(52, 72, 104, 255), 2f);
         }
     }
 }

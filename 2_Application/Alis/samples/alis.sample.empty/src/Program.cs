@@ -33,7 +33,7 @@ using Alis.Core.Ecs.Systems;
 namespace Alis.Sample.Empty
 {
     /// <summary>
-    ///     Entry point for the playable starter arcade sample.
+    ///     Entry point for the minimal base sample.
     /// </summary>
     public static class Program
     {
@@ -47,9 +47,9 @@ namespace Alis.Sample.Empty
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
-                        .Name("Alis Starter")
+                        .Name("Alis Base Sample")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Minimal playable dodge-and-collect starter sample")
+                        .Description("Minimal Start/Exit sample with a read-only system health check")
                         .License("GNU General Public License v3.0")
                         .Icon("app.ico"))
                     .Audio(audio => audio
@@ -62,9 +62,9 @@ namespace Alis.Sample.Empty
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Name("Starter")
+                        .Name("Base Sample")
                         .Add<GameObject>(director => director
-                            .Name("Starter Director")
+                            .Name("Base Sample Director")
                             .Tag("Director")
                             .WithComponent(new EmptyDirector())
                         )
