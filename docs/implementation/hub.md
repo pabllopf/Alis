@@ -1,10 +1,20 @@
 # Alis Hub
 
-The Hub is the launcher shell shown before entering the editor. It provides four sections
-(`Projects`, `Installs`, `Learn`, `Community`), a persistent global notification area, keyboard
-navigation and `About`/`Preferences` modals. The Hub shares the in-window menu policy with the
-editor, including the macOS native-fullscreen fallback documented in
-[engine-ui-style.md](engine-ui-style.md).
+The Hub is the launcher workspace shown before entering the editor. Its shell uses a compact
+card-based layout inspired by Unity Hub, Unreal Launcher and JetBrains Toolbox: a fixed left
+sidebar for navigation, a contextual page header, action tiles, searchable card lists and
+short inline status feedback instead of long paragraphs.
+
+## Shell and navigation
+
+- Sections: **Projects**, **Installs**, **Learn**, **Community** and **Preferences**.
+- `Ctrl/Cmd + 1..5` switches sections, `Ctrl/Cmd + R` or `F5` refreshes the active section,
+  `Ctrl/Cmd + ,` opens Preferences and `F1` opens Learn. Shortcuts are ignored while typing.
+- The sidebar shows live counts for each section, an editor status card with the primary
+  **Open Editor** action, and an **About** entry. Notifications are dismissible accent banners in
+  the main content area.
+- The Hub shares the in-window menu policy with the editor, including the macOS
+  native-fullscreen fallback documented in [engine-ui-style.md](engine-ui-style.md).
 
 ## Projects
 
@@ -12,58 +22,68 @@ editor, including the macOS native-fullscreen fallback documented in
 and corrupt-file backup recovery. On desktop the catalog lives under the local application data
 folder (`Alis/Hub/recent-projects.json`); browser hosts use `Engine2DPlatform` localStorage keys.
 
-Supported flows:
-
-- **Create** (`HubProjectService.Create`): validates the project name, scaffolds
-  `project.alis.json`, `Assets/Scenes/Main.scene.json`, the starter `PlayerController.cs` script,
-  default extension settings and `.gitignore`. The default selection is AI-free; supplying an
-  optional game prompt opts the new project into the `ai.agent` extension, writes its agent
-  settings and passes the prompt to `GamePromptScaffolder` when compiled.
-- **Import**: validates an existing folder (manifest optional, with warnings) and adds it to the
-  recent-project list.
-- **Clone** (`HubProjectService.CloneRepository`): validates the repository URL/source, runs
-  `git clone --depth 1` with argument lists and a timeout, and opens/clones projects asynchronously
-  without blocking the UI.
-- **Open**, **open folder**, **open terminal**, **pin/unpin**, **copy path** and **remove** actions
-  are available from the list, selected-project panel and row context menu.
-- Search, sort (`Recent`, `Name`, `Version`, `Path`) and pinned-first ordering apply to the
-  displayed list. Browser local folders continue to work through `BrowserLocalFileSystem`.
+- Three action tiles launch **New Project**, **Import Project** and **Clone Repository** flows.
+- A compact toolbar provides live search, sorting (`Recent`, `Name`, `Version`, `Path`) and refresh.
+- Projects are shown as interactive cards with status badges, pin markers, editor version and
+  double-click/context-menu opening. Selecting a project fills the detail pane with scene/script/
+  asset counts, Git status and quick actions (Open, Open Folder, Open Terminal, Pin, Remove).
+- **Create** validates the project name and scaffolds `project.alis.json`, a starter scene, script,
+  folders, extension settings and `.gitignore`. Supplying a prompt opts into the `ai.agent`
+  extension and runs `GamePromptScaffolder` when compiled.
+- **Import** validates existing folders; **Clone** validates safe Git sources and runs
+  `git clone --depth 1` asynchronously with a timeout.
+- Browser local folders continue to work through `BrowserLocalFileSystem`.
 
 All shell and URL actions go through `HubShellLauncher`, which validates paths and only permits
-`http`/`https` URLs. Cross-platform folder and terminal launch commands are built as argument
-lists rather than shell strings.
+`http`/`https` URLs. Cross-platform folder and terminal launch commands use argument lists.
 
 ## Installs
 
 `EditorInstallationSection` uses `HubEditorInstallationManager` for installed builds under the
-editor root and `HubReleaseService` for GitHub release metadata. Release requests are asynchronous
-and cancellable, expose loading/error/status text, support retry and never block a render frame.
-Installed builds are scanned on initialization, explicit refresh and after deletion rather than
-every frame. Deletion requires confirmation and is refused for paths outside the editor root.
-Installer launches use a validated version token and argument list.
+editor root and `HubReleaseService` for GitHub release metadata. Release requests are asynchronous,
+cancellable and non-blocking.
+
+- Summary cards show installed count, latest installed version and latest available version.
+- Installed editors are rendered as cards with latest/installed badges and an **Actions** menu
+  (Reveal in Finder, Open in Terminal, Delete with confirmation and path containment guards).
+- The **Install New Version** modal lists releases as selectable rows with compact release notes
+  and retry/refresh/cancel actions.
 
 ## Learn and Community
 
-`HubContentCatalog` provides curated, deterministic local resources for tutorials, documentation,
-videos, tips and community links. Neither section contains placeholder result text or dead
-`example.com` links. Both sections support live search, category filtering, preview panels and
-structured feedback when a URL cannot be launched. The legacy `Gallery` entity remains available
-for compatibility.
+`HubContentCatalog` provides deterministic local resources for tutorials, documentation, videos,
+tips and community links. Both sections use a responsive two-column card grid with icon accents,
+kind-aware color coding, live search, category filtering, one-line descriptions, preview cards and
+safe external URL launching. Community also exposes quick-link action tiles for the website,
+repository and releases. The legacy `Gallery` entity remains available for compatibility.
 
-## Hub shell
+## Preferences
 
-- **Keyboard shortcuts:** `Ctrl/Cmd + 1..4` switch sections, `Ctrl/Cmd + R` or `F5` refreshes the
-  active section, `Ctrl/Cmd + ,` opens Preferences and `F1` opens Learn. Shortcuts are ignored while
-  a text field is active.
-- **Notifications:** `HubWindow.Notify(message, isError)` displays a dismissible banner in the
-  sidebar.
-- **Preferences:** language selection, shortcut reference and a safe clear-recent-projects action
-  (project files are never deleted).
-- **About:** version information and safe links to the website and documentation.
+`PreferencesSection` is a complete Hub section backed by the same persisted `ScenePreferences`
+document used by the editor (`ScenePreferencesStore`). Every change applies to runtime services
+through `EngineRuntimeSettings` and saves automatically; the footer also offers explicit **Save**
+and **Reset defaults** actions plus live saved/error status.
+
+- **General:** language chips (applied immediately and persisted through localization), interface
+  scale slider/presets (applied to editor and Hub layout via `EngineRuntimeSettings.UiScale`),
+  recent-project count and safe **Clear Recent Projects** action (project files are never deleted).
+- **Graphics:** quality presets, VSync, target FPS, render scale, window mode, resolution, texture
+  filtering, brightness/contrast/saturation/gamma/vignette and **Reset graphics**.
+- **Audio:** master, music, ambience, effects and voices mixers with per-bus mute, spatial audio,
+  max voice count and **Reset audio**.
+- **Editor:** grid visibility, trace level, debug validations, console/file logging toggles and
+  **Reset Tool Window Layout**. Diagnostics and audio changes are forwarded to active runtime
+  services immediately when available.
+
+## About
+
+The About modal shows the Hub version, author and safe links to the website and documentation.
 
 ## Tests
 
 `HubImprovementTests` covers catalog persistence/recovery/filtering, project scaffolding and
 validation, release parsing and fetch failures/retry, installation scanning/deletion guards,
 curated content and safe URL handling, plus native ImGui render tests for all sections, popups and
-modals. The ImGui modal binding is covered by the UI extension execution test suite.
+shell navigation. `HubPreferencesTests` covers loading, live runtime application, persistence,
+reset behavior and rendering of every preferences tab. Localization tests validate that all
+languages register complete catalogs.

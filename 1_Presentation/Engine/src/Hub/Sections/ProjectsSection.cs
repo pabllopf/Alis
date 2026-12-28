@@ -509,33 +509,54 @@ namespace Alis.App.Engine.Hub.Sections
         /// <inheritdoc />
         public override void OnRender(float scale)
         {
-            float buttonWidth = 75 * scale;
+            float buttonWidth = 78 * scale;
             float elementHeight = 30 * scale;
             float spaceBetween = 10 * scale;
 
             EnsureCatalogLoaded();
             PollCloneTask();
-            ImGui.Separator();
-            ImGui.Spacing();
-
-            ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2F(spaceBetween, 20 * scale));
-
-            RenderSearchBar(buttonWidth, elementHeight, spaceBetween);
-
-            ImGui.PopStyleVar(1);
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (elementHeight - ImGui.GetTextLineHeight()) / 2);
-            ImGui.Separator();
             RefreshBrowserLocalProjects();
-            RenderBrowserLocalControls();
-
+            RenderProjectActionCards(scale);
+            ImGui.Spacing();
+            RenderSearchBar(buttonWidth, elementHeight, spaceBetween);
+            ImGui.Spacing();
+            RefreshBrowserLocalProjects();
             RenderFeedback();
-            ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new Vector2F(10, 15));
+            if (IsBrowserProjectHost(BrowserLocalFileSystem.Current))
+            {
+                RenderBrowserLocalControls();
+            }
+
             RenderProjectTable(elementHeight);
-            ImGui.PopStyleVar(1);
-            RenderSelectedProjectPanel();
             RenderCreateProjectPopup();
             RenderImportProjectPopup();
             RenderCloneProjectPopup();
+        }
+
+        private void RenderProjectActionCards(float scale)
+        {
+            float spacing = 10 * scale;
+            float width = MathF.Max(120f, (ImGui.GetContentRegionAvail().X - spacing * 2f) / 3f);
+            float height = 72 * scale;
+            if (HubUi.ActionCard("newProject", FontAwesome5.Plus, Loc.T("New Project"), null, EditorTheme.Accent,
+                    new Vector2F(width, height), scale))
+            {
+                RequestCreateProject();
+            }
+
+            ImGui.SameLine();
+            if (HubUi.ActionCard("importProject", FontAwesome5.FolderOpen, Loc.T("Import Project"), null,
+                    EditorTheme.Cyan, new Vector2F(width, height), scale))
+            {
+                RequestImportProject();
+            }
+
+            ImGui.SameLine();
+            if (HubUi.ActionCard("cloneProject", FontAwesome5.CodeBranch, Loc.T("Clone Repository"), null,
+                    EditorTheme.Purple, new Vector2F(width, height), scale))
+            {
+                RequestCloneProject();
+            }
         }
 
         /// <summary>
@@ -591,78 +612,42 @@ namespace Alis.App.Engine.Hub.Sections
             return OperatingSystem.IsBrowser() || status.Supported || status.HasProject || status.Projects.Count > 0;
         }
 
-        /// <summary>Renders the search bar, sort selector and primary project actions.</summary>
+        /// <summary>Renders the compact search bar, sort selector and refresh action.</summary>
         internal void RenderSearchBar(float buttonWidth, float elementHeight, float spaceBetween)
         {
-            float searchBarWidth = Math.Max(120f, ImGui.GetContentRegionAvail().X - (buttonWidth * 5 + spaceBetween * 5 + 130f));
-            float iconHeight = ImGui.GetTextLineHeight();
-            float verticalOffset = (elementHeight - iconHeight) / 2;
+            float scale = MathF.Max(0.5f, elementHeight / 30f);
+            float sortWidth = 136f * scale;
+            float refreshWidth = 92f * scale;
+            float searchWidth = MathF.Max(120f,
+                ImGui.GetContentRegionAvail().X - sortWidth - refreshWidth - spaceBetween * 2f - 22f * scale);
 
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + verticalOffset + 10);
-            ImGui.Text($"{FontAwesome5.Search}");
-
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(EditorTheme.TextMuted, FontAwesome5.Search);
             ImGui.SameLine();
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            ImGui.SetNextItemWidth(searchBarWidth);
-
-            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(5, (elementHeight - iconHeight) / 2));
             if (!string.Equals(_searchBuffer.Text, searchQuery, StringComparison.Ordinal))
             {
                 _searchBuffer.Write(searchQuery);
             }
 
+            ImGui.SetNextItemWidth(searchWidth);
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding,
+                new Vector2F(8f * scale, MathF.Max(4f, (elementHeight - ImGui.GetFontSize()) * 0.5f)));
             ImGui.InputTextWithHint("##Search", Loc.T("Search projects"), ref searchQuery, 256);
             if (!string.Equals(_searchBuffer.Text, searchQuery, StringComparison.Ordinal))
             {
                 _searchBuffer.Write(searchQuery);
             }
 
-            ImGui.PopStyleVar(1);
+            ImGui.PopStyleVar();
             if (ImGui.IsItemActive())
             {
-                // Keep both buffers synchronized when the hint overload updates the string.
                 _searchBuffer.Write(searchQuery);
             }
 
             ImGui.SameLine();
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 5.0f);
-            RenderButtons(buttonWidth, elementHeight, verticalOffset);
-            ImGui.PopStyleVar(1);
-        }
-
-        /// <summary>
-        /// Renders the buttons using the specified button width
-        /// </summary>
-        /// <param name="buttonWidth">The button width</param>
-        /// <param name="elementHeight">The element height</param>
-        /// <param name="verticalOffset">The vertical offset</param>
-        private void RenderButtons(float buttonWidth, float elementHeight, float verticalOffset)
-        {
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            if (ImGui.Button(Loc.T("Create"), new Vector2F(buttonWidth, elementHeight)))
-            {
-                RequestCreateProject();
-            }
-
-            ImGui.SameLine();
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            if (ImGui.Button(Loc.T("Import"), new Vector2F(buttonWidth, elementHeight)))
-            {
-                RequestImportProject();
-            }
-
-            ImGui.SameLine();
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            if (ImGui.Button(Loc.T("Clone"), new Vector2F(buttonWidth, elementHeight)))
-            {
-                RequestCloneProject();
-            }
-
-            ImGui.SameLine();
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
             string[] sortLabels = {Loc.T("Recent"), Loc.T("Name"), Loc.T("Version"), Loc.T("Path")};
-            int sortIndex = (int) _sortMode;
-            ImGui.SetNextItemWidth(120f);
+            int sortIndex = Math.Clamp((int) _sortMode, 0, sortLabels.Length - 1);
+            ImGui.SetNextItemWidth(sortWidth);
             if (ImGui.BeginCombo("##HubProjectSort", sortLabels[sortIndex]))
             {
                 for (int i = 0; i < sortLabels.Length; i++)
@@ -678,8 +663,8 @@ namespace Alis.App.Engine.Hub.Sections
             }
 
             ImGui.SameLine();
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
-            if (ImGui.Button(Loc.T("Refresh"), new Vector2F(buttonWidth, elementHeight)))
+            if (HubUi.SecondaryButton(FontAwesome5.Sync + " " + Loc.T("Refresh"), "projectsRefresh", refreshWidth,
+                    elementHeight))
             {
                 RefreshCurrentList();
                 SetFeedback("Project list refreshed.", false);
@@ -1159,37 +1144,45 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
-        /// <summary>Renders the project table using the current filtered and sorted list.</summary>
+        /// <summary>Renders the project list and the selected-project details side by side.</summary>
         internal void RenderProjectTable(float elementHeight)
         {
+            float scale = MathF.Max(0.5f, elementHeight / 30f);
             if (projects.Count == 0)
             {
-                ImGui.TextDisabled(string.IsNullOrWhiteSpace(searchQuery)
-                    ? Loc.T("No projects yet. Create, import or clone a project to get started.")
-                    : Loc.T("No projects match the current search."));
+                bool searching = !string.IsNullOrWhiteSpace(searchQuery);
+                HubUi.EmptyState("##ProjectsEmptyState", FontAwesome5.Cube,
+                    searching ? Loc.T("No projects match the current search.") : Loc.T("No projects yet. Create, import or clone a project to get started."),
+                    null, new Vector2F(ImGui.GetContentRegionAvail().X, MathF.Max(180f, elementHeight * 5f)),
+                    Loc.T("New Project"), RequestCreateProject, scale);
                 return;
             }
 
-            if (ImGui.BeginTable("ProjectTable", 5,
-                    ImGuiTableFlags.Borders | ImGuiTableFlags.Resizable | ImGuiTableFlags.RowBg))
+            float availableWidth = MathF.Max(320f, ImGui.GetContentRegionAvail().X);
+            float gap = 12f * scale;
+            float detailWidth = MathF.Min(360f * scale, MathF.Max(250f * scale, availableWidth * 0.34f));
+            float listWidth = MathF.Max(240f * scale, availableWidth - detailWidth - gap);
+            float regionHeight = MathF.Max(220f * scale, ImGui.GetContentRegionAvail().Y);
+
+            ImGui.PushStyleColor(ImGuiCol.ChildBg, new Vector4F(0f, 0f, 0f, 0f));
+            ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2F(8f * scale, 6f * scale));
+            ImGui.BeginChild("##ProjectListPane", new Vector2F(listWidth, regionHeight), false, ImGuiWindowFlags.None);
+            for (int i = 0; i < projects.Count; i++)
             {
-                ImGui.TableSetupColumn(Loc.T("NAME") + "##colName", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn(Loc.T("PATH") + "##colPath", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn(Loc.T("STATUS") + "##colStatus", ImGuiTableColumnFlags.WidthFixed, 90);
-                ImGui.TableSetupColumn(Loc.T("MODIFIED") + "##colModified", ImGuiTableColumnFlags.WidthFixed, 130);
-                ImGui.TableSetupColumn(Loc.T("EDITOR VERSION") + "##colEditorVersion", ImGuiTableColumnFlags.WidthFixed, 130);
-                ImGui.TableHeadersRow();
-
-                for (int i = 0; i < projects.Count; i++)
-                {
-                    RenderProjectRow(i, elementHeight);
-                }
-
-                ImGui.EndTable();
+                RenderProjectRow(i, elementHeight);
             }
+
+            ImGui.EndChild();
+            ImGui.PopStyleVar();
+            ImGui.PopStyleColor();
+
+            ImGui.SameLine();
+            HubUi.BeginCard("##ProjectDetailPane", new Vector2F(detailWidth, regionHeight), true);
+            RenderSelectedProjectPanel(scale);
+            HubUi.EndCard();
         }
 
-        /// <summary>Renders a single project row.</summary>
+        /// <summary>Renders a single project as a rounded interactive card row.</summary>
         internal void RenderProjectRow(int index, float elementHeight)
         {
             if (index < 0 || index >= projects.Count)
@@ -1197,20 +1190,76 @@ namespace Alis.App.Engine.Hub.Sections
                 return;
             }
 
+            float scale = MathF.Max(0.5f, elementHeight / 30f);
             Project project = projects[index];
             bool selected = string.Equals(project.Path, _selectedProjectPath, StringComparison.OrdinalIgnoreCase);
-            ImGui.TableNextRow();
-            ImGui.TableNextColumn();
-            float rowHeight = 42;
+            Vector2F start = ImGui.GetCursorScreenPos();
+            float rowHeight = 64f * scale;
+            Vector2F size = new Vector2F(ImGui.GetContentRegionAvail().X, rowHeight);
+            bool clicked = ImGui.InvisibleButton("##ProjectRow_" + index, size);
+            bool hovered = ImGui.IsItemHovered();
+            ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+            Vector2F end = new Vector2F(start.X + size.X, start.Y + size.Y);
+
+            HubProjectRecord record = _catalog.Find(project.Path);
+            bool exists = Directory.Exists(project.Path) ||
+                          BrowserLocalFileSystem.TryGetProjectId(project.Path, out _);
+            bool missing = project.CloudStatus == "Missing" || !exists;
+            bool embedded = project.CloudStatus == "Embedded";
+            Vector4F accent = missing ? EditorTheme.Error : embedded ? EditorTheme.Info : EditorTheme.Accent;
+
             if (selected)
             {
-                ImGui.PushStyleColor(ImGuiCol.Header, EditorTheme.Selection);
-                ImGui.PushStyleColor(ImGuiCol.HeaderHovered, EditorTheme.Selection);
+                drawList.AddRectFilled(start, end, ImGui.GetColorU32(EditorTheme.Selection), 9f * scale);
+                drawList.AddRect(start, end, ImGui.GetColorU32(EditorTheme.SelectionBorder), 9f * scale);
+                drawList.AddRectFilled(new Vector2F(start.X + 1f, start.Y + 8f * scale),
+                    new Vector2F(start.X + 4f, end.Y - 8f * scale), ImGui.GetColorU32(EditorTheme.AccentHover),
+                    2f * scale);
+            }
+            else if (hovered)
+            {
+                drawList.AddRectFilled(start, end, ImGui.GetColorU32(EditorTheme.SurfaceHover), 9f * scale);
+                drawList.AddRect(start, end, ImGui.GetColorU32(EditorTheme.BorderStrong), 9f * scale);
+            }
+            else
+            {
+                drawList.AddRectFilled(start, end, ImGui.GetColorU32(EditorTheme.PanelAlt), 9f * scale);
+                drawList.AddRect(start, end, ImGui.GetColorU32(EditorTheme.Border), 9f * scale);
             }
 
-            if (ImGui.Selectable($"##Row{index}", selected,
-                    ImGuiSelectableFlags.SpanAllColumns | ImGuiSelectableFlags.AllowDoubleClick,
-                    new Vector2F(0, rowHeight)))
+            float tile = 36f * scale;
+            Vector2F tilePos = new Vector2F(start.X + 12f * scale, start.Y + (rowHeight - tile) * 0.5f);
+            HubUi.DrawIconTile(drawList, missing ? FontAwesome5.TimesCircle : FontAwesome5.Cube, tilePos, tile, accent, scale);
+
+            float textX = tilePos.X + tile + 12f * scale;
+            string statusLabel = Loc.T(missing ? "Missing" : embedded ? "Embedded" : record != null && record.Pinned ? "Pinned" : "Local");
+            float badgeWidth = EditorUi.MeasureText(statusLabel).X + 18f * scale;
+            float rightReserved = MathF.Max(badgeWidth, 70f * scale) + 24f * scale;
+            string title = (record != null && record.Pinned ? FontAwesome5.Thumbtack + "  " : string.Empty) + project.Name;
+            Vector2F titlePos = new Vector2F(textX, start.Y + 10f * scale);
+            EditorUi.DrawTextEllipsized(drawList, title, titlePos, MathF.Max(40f, size.X - (textX - start.X) - rightReserved),
+                ImGui.GetColorU32(EditorTheme.TextPrimary));
+            Vector2F pathPos = new Vector2F(textX, start.Y + 34f * scale);
+            EditorUi.DrawTextEllipsized(drawList, project.Path, pathPos,
+                MathF.Max(40f, size.X - (textX - start.X) - rightReserved),
+                ImGui.GetColorU32(EditorTheme.TextMuted));
+            Vector4F statusColor = missing ? EditorTheme.Error : embedded ? EditorTheme.Info : EditorTheme.Success;
+            Vector2F badgePos = new Vector2F(end.X - badgeWidth - 12f * scale, start.Y + 34f * scale);
+            HubUi.DrawBadge(drawList, statusLabel, badgePos, statusColor, scale);
+            string meta = project.EditorVersion;
+            if (!string.IsNullOrEmpty(meta))
+            {
+                Vector2F metaSize = EditorUi.MeasureText(meta);
+                drawList.AddText(new Vector2F(end.X - metaSize.X - 12f * scale, start.Y + 11f * scale),
+                    ImGui.GetColorU32(EditorTheme.TextMuted), meta);
+            }
+
+            if (hovered)
+            {
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            }
+
+            if (clicked)
             {
                 selectedProjectIndex = index;
                 _selectedProjectPath = project.Path;
@@ -1221,80 +1270,44 @@ namespace Alis.App.Engine.Hub.Sections
                 }
             }
 
-            if (selected)
-            {
-                ImGui.PopStyleColor(2);
-            }
-
-            bool hovered = ImGui.IsItemHovered();
-            ImGui.SameLine();
-            HubProjectRecord record = _catalog.Find(project.Path);
-            string pin = record != null && record.Pinned ? FontAwesome5.Thumbtack + " " : string.Empty;
-            ImGui.TextUnformatted(pin + project.Name);
-
             if (hovered && ImGui.IsMouseClicked(ImGuiMouseButton.Right))
             {
-                ImGui.OpenPopup($"ContextMenu##{index}");
+                ImGui.OpenPopup("ContextMenu##" + index);
             }
 
-            ImGui.TableNextColumn();
-            ImGui.TextColored(EditorTheme.TextSecondary, project.Path);
-
-            ImGui.TableNextColumn();
-            bool exists = Directory.Exists(project.Path) || BrowserLocalFileSystem.TryGetProjectId(project.Path, out _);
-            if (project.CloudStatus == "Missing" || !exists)
-            {
-                ImGui.TextColored(EditorTheme.Error, Loc.T("Missing"));
-            }
-            else if (project.CloudStatus == "Embedded")
-            {
-                ImGui.TextColored(EditorTheme.Info, Loc.T("Embedded"));
-            }
-            else
-            {
-                ImGui.TextColored(EditorTheme.Success, record != null && record.Pinned ? Loc.T("Pinned") : Loc.T("Local"));
-            }
-
-            ImGui.TableNextColumn();
-            ImGui.TextColored(EditorTheme.TextSecondary, project.ModifiedDate);
-
-            ImGui.TableNextColumn();
-            ImGui.TextColored(EditorTheme.TextSecondary, project.EditorVersion);
-
-            if (ImGui.BeginPopup($"ContextMenu##{index}"))
+            if (ImGui.BeginPopup("ContextMenu##" + index))
             {
                 RenderContextMenu(project, index);
             }
         }
 
-        /// <summary>
-        /// Renders the selected project panel
-        /// </summary>
-        private void RenderSelectedProjectPanel()
+        /// <summary>Renders the selected project summary and quick actions inside the detail pane.</summary>
+        private void RenderSelectedProjectPanel(float scale)
         {
-            if (string.IsNullOrEmpty(_selectedProjectPath))
-            {
-                return;
-            }
-
-            Project selected = projects.Find(item => string.Equals(item.Path, _selectedProjectPath, StringComparison.OrdinalIgnoreCase));
+            Project selected = string.IsNullOrEmpty(_selectedProjectPath)
+                ? default
+                : projects.Find(item => string.Equals(item.Path, _selectedProjectPath, StringComparison.OrdinalIgnoreCase));
             if (selected.Path == null)
             {
+                HubUi.CardHeading(FontAwesome5.Cube, Loc.T("Selected project"));
+                ImGui.Spacing();
+                ImGui.TextDisabled(Loc.T("Select a project"));
                 return;
             }
 
-            ImGui.Separator();
-            EditorUi.Section(Loc.T("Selected project"));
+            HubUi.CardHeading(FontAwesome5.Cube, Loc.T("Selected project"), selected.EditorVersion);
             ImGui.TextUnformatted(selected.Name);
-            ImGui.TextDisabled(selected.Path);
+            ImGui.TextDisabled(EditorUi.Ellipsize(selected.Path, MathF.Max(80f, ImGui.GetContentRegionAvail().X)));
+            ImGui.Spacing();
+
             if (BrowserLocalFileSystem.TryGetProjectId(selected.Path, out string localProjectId))
             {
-                ImGui.TextDisabled("Browser local folder: " + localProjectId);
+                ImGui.TextDisabled("Browser folder: " + localProjectId);
                 BrowserLocalFileSystemStatus browserStatus = BrowserLocalFileSystem.Current;
                 if (browserStatus.HasProject && string.Equals(browserStatus.Id, localProjectId, StringComparison.OrdinalIgnoreCase))
                 {
                     ImGui.TextDisabled("Permission: " + browserStatus.Permission +
-                                       (browserStatus.Ready ? "  |  Read/write ready" : string.Empty));
+                                       (browserStatus.Ready ? "  |  Read/write" : string.Empty));
                 }
             }
             else
@@ -1311,34 +1324,49 @@ namespace Alis.App.Engine.Hub.Sections
 
                 if (_selectedInspection != null && _selectedInspection.Valid)
                 {
-                    ImGui.TextDisabled(Loc.F("Scenes: {0}  Scripts: {1}  Asset files: {2}  Git: {3}  Version: {4}",
-                        _selectedInspection.SceneCount, _selectedInspection.ScriptCount, _selectedInspection.AssetCount,
-                        _selectedInspection.HasGit ? "yes" : "no", _selectedInspection.EditorVersion));
+                    ImGui.TextColored(EditorTheme.TextSecondary,
+                        FontAwesome5.LayerGroup + " " + _selectedInspection.SceneCount + "   " +
+                        FontAwesome5.Code + " " + _selectedInspection.ScriptCount + "   " +
+                        FontAwesome5.FolderOpen + " " + _selectedInspection.AssetCount);
+                    ImGui.TextColored(_selectedInspection.HasGit ? EditorTheme.Success : EditorTheme.TextMuted,
+                        FontAwesome5.CodeBranch + (_selectedInspection.HasGit ? "  Git" : "  —"));
+
                     for (int i = 0; i < _selectedInspection.Warnings.Count; i++)
                     {
-                        ImGui.TextColored(EditorTheme.Warning, _selectedInspection.Warnings[i]);
+                        ImGui.TextColored(EditorTheme.Warning,
+                            EditorUi.Ellipsize(_selectedInspection.Warnings[i], ImGui.GetContentRegionAvail().X));
                     }
                 }
             }
 
-            if (ImGui.Button(Loc.T("Open") + "##selectedOpen"))
+            ImGui.Spacing();
+            float width = ImGui.GetContentRegionAvail().X;
+            if (HubUi.PrimaryButton(FontAwesome5.Play + " " + Loc.T("Open"), "selectedOpen", width, 34f * scale))
             {
                 OpenProject(selected);
             }
 
-            if (ImGui.Button(Loc.T("Open Folder") + "##selectedOpenFolder"))
+            ImGui.Spacing();
+            float half = MathF.Max(80f, (width - 8f * scale) * 0.5f);
+            if (HubUi.SecondaryButton(FontAwesome5.FolderOpen + " " + Loc.T("Open Folder"), "selectedOpenFolder", half,
+                    30f * scale))
             {
                 RevealInFinder(selected.Path);
             }
 
-            if (ImGui.Button(Loc.T("Open in Terminal") + "##selectedTerminal"))
+            ImGui.SameLine();
+            if (HubUi.SecondaryButton(FontAwesome5.Terminal + " " + Loc.T("Open in Terminal"), "selectedTerminal", half,
+                    30f * scale))
             {
                 OpenInTerminal(selected.Path);
             }
 
+            ImGui.Spacing();
             HubProjectRecord record = _catalog.Find(selected.Path);
-            string pinLabel = record != null && record.Pinned ? Loc.T("Unpin") : Loc.T("Pin");
-            if (ImGui.Button(pinLabel + "##selectedPin"))
+            string pinLabel = record != null && record.Pinned
+                ? FontAwesome5.Thumbtack + " " + Loc.T("Unpin")
+                : FontAwesome5.Thumbtack + " " + Loc.T("Pin");
+            if (HubUi.SecondaryButton(pinLabel, "selectedPin", half, 30f * scale))
             {
                 bool next = record == null || !record.Pinned;
                 if (_catalog.SetPinned(selected.Path, next))
@@ -1348,7 +1376,9 @@ namespace Alis.App.Engine.Hub.Sections
                 }
             }
 
-            if (ImGui.Button(Loc.T("Remove from List") + "##selectedRemove"))
+            ImGui.SameLine();
+            if (HubUi.DangerButton(FontAwesome5.Trash + " " + Loc.T("Remove from List"), "selectedRemove", half,
+                    30f * scale))
             {
                 _catalog.Remove(selected.Path);
                 _catalog.Save(out _);
@@ -1567,6 +1597,12 @@ namespace Alis.App.Engine.Hub.Sections
             {
                 RefreshDesktopProjects();
             }
+        }
+
+        /// <summary>Refreshes the desktop project list after external catalog changes.</summary>
+        internal void RefreshFromCatalog()
+        {
+            RefreshCurrentList();
         }
 
         /// <summary>

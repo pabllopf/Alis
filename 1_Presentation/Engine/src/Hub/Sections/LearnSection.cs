@@ -35,6 +35,7 @@ using Alis.App.Engine.Hub.Entities;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
+using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Hub.Sections
 {
@@ -74,6 +75,7 @@ namespace Alis.App.Engine.Hub.Sections
         /// The create learning resources
         /// </summary>
         private readonly List<HubContentResource> _resources = HubContentCatalog.CreateLearningResources();
+        private float _lastScale = 1f;
         /// <summary>
         /// The empty
         /// </summary>
@@ -137,35 +139,32 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnRender(float scale)
         {
-            ImGui.Text(Loc.T("Learn and Explore"));
-            ImGui.TextDisabled(Loc.F("{0} curated guides, references and tips", _resources.Count));
-            ImGui.Separator();
-
-            if (TabButton("📚 " + Loc.T("Tutorials"), showTutorials))
+            _lastScale = MathF.Max(0.5f, scale);
+            float tabHeight = 30f * scale;
+            if (HubUi.PillButton("LearnTabTutorials", FontAwesome5.BookOpen + " " + Loc.T("Tutorials"), showTutorials, tabHeight))
             {
                 SelectTab(showTutorials: true);
             }
 
             ImGui.SameLine();
-            if (TabButton("📖 " + Loc.T("Documentation"), showDocumentation))
+            if (HubUi.PillButton("LearnTabDocs", FontAwesome5.Book + " " + Loc.T("Documentation"), showDocumentation, tabHeight))
             {
                 SelectTab(showDocumentation: true);
             }
 
             ImGui.SameLine();
-            if (TabButton("🎥 " + Loc.T("Videos"), showVideos))
+            if (HubUi.PillButton("LearnTabVideos", FontAwesome5.PlayCircle + " " + Loc.T("Videos"), showVideos, tabHeight))
             {
                 SelectTab(showVideos: true);
             }
 
             ImGui.SameLine();
-            if (TabButton("💡 " + Loc.T("Tips"), showTips))
+            if (HubUi.PillButton("LearnTabTips", FontAwesome5.Lightbulb + " " + Loc.T("Tips"), showTips, tabHeight))
             {
                 SelectTab(showTips: true);
             }
 
-            ImGui.Separator();
-
+            ImGui.Spacing();
             if (showTutorials)
             {
                 DisplayTutorials();
@@ -275,13 +274,13 @@ namespace Alis.App.Engine.Hub.Sections
         /// <param name="heading">The heading</param>
         private void DisplayResources(HubContentKind kind, string heading)
         {
-            ImGui.Text(heading);
-            ImGui.SameLine();
+            float scale = _lastScale;
             List<HubContentResource> allOfKind = HubContentCatalog.Search(_resources, string.Empty, kind);
-            ImGui.TextDisabled(Loc.F("{0} resource(s)", allOfKind.Count));
-            ImGui.Separator();
+            HubUi.CardHeading(HubUi.ContentIcon(kind), heading, Loc.F("{0} resource(s)", allOfKind.Count));
+            ImGui.Spacing();
 
-            float searchWidth = Math.Max(160f, ImGui.GetContentRegionAvail().X - 280f);
+            float categoryWidth = 190f * scale;
+            float searchWidth = Math.Max(140f, ImGui.GetContentRegionAvail().X - categoryWidth - 10f * scale);
             ImGui.SetNextItemWidth(searchWidth);
             _documentationSearchBuffer.InputText(Loc.T("Search") + "##LearnSearch", 100);
             string searchQuery = _documentationSearchBuffer.Text ?? string.Empty;
@@ -293,7 +292,7 @@ namespace Alis.App.Engine.Hub.Sections
                 _categoryFilter = string.Empty;
             }
 
-            ImGui.SetNextItemWidth(200f);
+            ImGui.SetNextItemWidth(categoryWidth);
             string categoryLabel = string.IsNullOrEmpty(_categoryFilter)
                 ? Loc.T("All Categories")
                 : _categoryFilter;
@@ -329,19 +328,15 @@ namespace Alis.App.Engine.Hub.Sections
                 }
             }
 
-            if (!string.IsNullOrEmpty(searchQuery) || !string.IsNullOrEmpty(_categoryFilter))
-            {
-                ImGui.TextDisabled(Loc.F("Showing {0} of {1} resource(s)", filtered.Count, allOfKind.Count));
-            }
-
+            ImGui.Spacing();
             if (filtered.Count == 0)
             {
-                ImGui.Spacing();
-                ImGui.TextDisabled(Loc.T("No learning resources match the current filters."));
+                HubUi.EmptyState("##LearnEmptyState", FontAwesome5.BookOpen,
+                    Loc.T("No learning resources match the current filters."), null,
+                    new Vector2F(ImGui.GetContentRegionAvail().X, 150f * scale), null, null, scale);
             }
             else
             {
-                ImGui.Spacing();
                 RenderResourceTable(filtered);
             }
 
@@ -354,67 +349,12 @@ namespace Alis.App.Engine.Hub.Sections
         }
 
         /// <summary>
-        /// Renders the resource table using the specified resources
+        /// Renders the resource cards using the specified resources
         /// </summary>
         /// <param name="resources">The resources</param>
         private void RenderResourceTable(List<HubContentResource> resources)
         {
-            string tableId = "LearnResourcesTable##" + resources.Count + "##" + _documentationSearchBuffer.Text;
-            if (!ImGui.BeginTable(tableId, 4,
-                    ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable))
-            {
-                return;
-            }
-
-            ImGui.TableSetupColumn(Loc.T("Title") + "##learnTitle", ImGuiTableColumnFlags.WidthStretch);
-            ImGui.TableSetupColumn(Loc.T("Category") + "##learnCategory", ImGuiTableColumnFlags.WidthFixed, 130);
-            ImGui.TableSetupColumn(Loc.T("Duration") + "##learnDuration", ImGuiTableColumnFlags.WidthFixed, 80);
-            ImGui.TableSetupColumn(Loc.T("Actions") + "##learnActions", ImGuiTableColumnFlags.WidthFixed, 170);
-            ImGui.TableHeadersRow();
-
-            for (int i = 0; i < resources.Count; i++)
-            {
-                HubContentResource resource = resources[i];
-                ImGui.TableNextRow();
-
-                ImGui.TableSetColumnIndex(0);
-                bool selected = _selectedResource != null &&
-                                string.Equals(_selectedResource.Id, resource.Id, StringComparison.OrdinalIgnoreCase);
-                if (ImGui.Selectable(resource.Title + "##learnSelect-" + resource.Id, selected,
-                        ImGuiSelectableFlags.SpanAllColumns))
-                {
-                    _selectedResource = resource;
-                }
-
-                if (ImGui.IsItemHovered())
-                {
-                    ImGui.SetTooltip(resource.Description);
-                }
-
-                ImGui.TableSetColumnIndex(1);
-                ImGui.TextColored(EditorTheme.TextSecondary, resource.Category);
-
-                ImGui.TableSetColumnIndex(2);
-                string duration = resource.DurationMinutes > 0
-                    ? Loc.F("{0} min", resource.DurationMinutes)
-                    : "—";
-                ImGui.TextColored(EditorTheme.TextSecondary, duration);
-
-                ImGui.TableSetColumnIndex(3);
-                if (ImGui.Button(Loc.T("Open") + "##learnOpen-" + resource.Id))
-                {
-                    _selectedResource = resource;
-                    OpenResource(resource);
-                }
-
-                ImGui.SameLine();
-                if (ImGui.Button(Loc.T("Details") + "##learnDetails-" + resource.Id))
-                {
-                    _selectedResource = resource;
-                }
-            }
-
-            ImGui.EndTable();
+            HubUi.ContentCardGrid("LearnCards", resources, ref _selectedResource, _lastScale, resource => OpenResource(resource));
         }
 
         /// <summary>
@@ -423,39 +363,35 @@ namespace Alis.App.Engine.Hub.Sections
         /// <param name="resource">The resource</param>
         private void RenderPreview(HubContentResource resource)
         {
+            float scale = _lastScale;
             ImGui.Spacing();
-            ImGui.Separator();
-            ImGui.TextUnformatted(resource.Title);
-            ImGui.TextDisabled(resource.Category + (resource.DurationMinutes > 0
-                ? "  ·  " + Loc.F("{0} min", resource.DurationMinutes)
-                : string.Empty));
-            ImGui.TextWrapped(resource.Description);
+            HubUi.BeginCard("##LearnPreviewCard", new Vector2F(0f, 146f * scale), true);
+            Vector4F accent = HubUi.ContentAccent(resource.Kind);
+            HubUi.CardHeading(HubUi.ContentIcon(resource.Kind), resource.Title,
+                resource.Category + (resource.DurationMinutes > 0
+                    ? "  ·  " + Loc.F("{0} min", resource.DurationMinutes)
+                    : string.Empty));
+            ImGui.TextDisabled(EditorUi.Ellipsize(resource.Description, MathF.Max(100f, ImGui.GetContentRegionAvail().X)));
             if (resource.Tags.Count > 0)
             {
-                string tags = string.Empty;
-                for (int i = 0; i < resource.Tags.Count; i++)
-                {
-                    if (i > 0)
-                    {
-                        tags += ", ";
-                    }
-
-                    tags += resource.Tags[i];
-                }
-
-                ImGui.TextDisabled("#" + tags.Replace(", ", "  #"));
+                string tags = "#" + string.Join("  #", resource.Tags);
+                ImGui.TextColored(EditorTheme.WithAlpha(accent, 0.9f),
+                    EditorUi.Ellipsize(tags, MathF.Max(100f, ImGui.GetContentRegionAvail().X)));
             }
 
-            if (ImGui.Button(Loc.T("Open Resource") + "##learnPreviewOpen"))
+            if (HubUi.PrimaryButton(FontAwesome5.ExternalLinkAlt + " " + Loc.T("Open Resource"), "learnPreviewOpen",
+                    170f * scale, 30f * scale))
             {
                 OpenResource(resource);
             }
 
             ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Close") + "##learnPreviewClose"))
+            if (HubUi.SecondaryButton(Loc.T("Close"), "learnPreviewClose", 90f * scale, 30f * scale))
             {
                 _selectedResource = null;
             }
+
+            HubUi.EndCard();
         }
 
         /// <summary>Opens a curated resource with a safe URL check and structured feedback.</summary>

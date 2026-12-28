@@ -60,10 +60,13 @@ Exiting fullscreen restores the native macOS menu bar behavior.
 
 ## Hub surface
 
-The Hub shell follows the same panel, sidebar and table palette as the editor. It adds a
-notification banner in the sidebar, compact keyboard hints, and `About`/`Preferences` modals that
-use the corrected native ImGui modal binding. See [hub.md](hub.md) for the complete Hub behavior,
-shortcuts, project lifecycle, installation manager and curated Learn/Community catalog.
+The Hub shell follows the same panel, sidebar and card palette as the editor. It adds a fixed
+navigation sidebar with live section counts, a contextual page header, rounded action tiles, card
+lists with status badges, compact pill tabs and dismissible accent notification banners. The
+Preferences section is a full workspace with live-applied, persisted settings instead of a modal;
+the About modal uses the corrected native ImGui modal binding. See [hub.md](hub.md) for the
+complete Hub behavior, shortcuts, preferences, project lifecycle, installation manager and curated
+Learn/Community catalog.
 
 ## Typography
 

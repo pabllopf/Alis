@@ -1124,6 +1124,8 @@ namespace Alis.App.Engine
                     nextScale = 1.0f;
                 }
 
+                nextScale *= Math.Clamp(EngineRuntimeSettings.UiScale, 0.5f, 2f);
+
                 if (Math.Abs(nextScale - appliedStyleScale) > 0.001f)
                 {
                     SetStyle();

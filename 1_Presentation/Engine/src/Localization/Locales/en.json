@@ -1202,5 +1202,16 @@
   "AI Agents & MCP extension is disabled for this project. Enable it in Extensions.": "AI Agents & MCP extension is disabled for this project. Enable it in Extensions.",
   "Not compiled in engine build": "Not compiled in engine build",
   "Sorting Layer": "Sorting Layer",
-  "Material": "Material"
+  "Material": "Material",
+  "Advanced": "Advanced",
+  "Compact": "Compact",
+  "Default": "Default",
+  "Diagnostics": "Diagnostics",
+  "Display": "Display",
+  "Editor": "Editor",
+  "Interface scale": "Interface scale",
+  "Large": "Large",
+  "Recent projects": "Recent projects",
+  "Saved": "Saved",
+  "Select a project": "Select a project"
 }

@@ -38,6 +38,7 @@ using Alis.App.Engine.Hub.Entities;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
+using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Hub.Sections
 {
@@ -64,6 +65,7 @@ namespace Alis.App.Engine.Hub.Sections
         /// The hub release info
         /// </summary>
         private readonly List<HubReleaseInfo> _releases = new List<HubReleaseInfo>();
+        private float _lastScale = 1f;
 
         /// <summary>
         /// The installed versions discovered under the editor installation root.
@@ -383,9 +385,10 @@ namespace Alis.App.Engine.Hub.Sections
                 return;
             }
 
-            ImGui.SetNextWindowSize(new Vector2F(560, 330));
-            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 280,
-                ImGui.GetIo().DisplaySize.Y / 2 - 165));
+            float scale = _lastScale <= 0f ? 1f : _lastScale;
+            ImGui.SetNextWindowSize(new Vector2F(600f, 400f));
+            ImGui.SetNextWindowPos(new Vector2F(ImGui.GetIo().DisplaySize.X / 2 - 300f,
+                ImGui.GetIo().DisplaySize.Y / 2 - 200f));
             if (!ImGui.BeginPopupModal(Loc.T("Install New Version"), ref IsVisible,
                     ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove))
             {
@@ -396,7 +399,7 @@ namespace Alis.App.Engine.Hub.Sections
             {
                 ImGui.TextWrapped(Loc.T("Installing editors is unavailable in the browser host."));
                 ImGui.Separator();
-                if (ImGui.Button(Loc.T("Close") + "##installCloseBrowser"))
+                if (HubUi.SecondaryButton(Loc.T("Close"), "installCloseBrowser", 100f * scale, 30f * scale))
                 {
                     IsVisible = false;
                     ImGui.CloseCurrentPopup();
@@ -410,7 +413,7 @@ namespace Alis.App.Engine.Hub.Sections
             {
                 ImGui.TextWrapped(Loc.T("Loading available versions..."));
                 ImGui.Spacing();
-                if (ImGui.Button(Loc.T("Cancel") + "##cancelReleaseFetch"))
+                if (HubUi.SecondaryButton(Loc.T("Cancel"), "cancelReleaseFetch", 100f * scale, 30f * scale))
                 {
                     CancelReleaseFetch();
                     IsVisible = false;
@@ -431,13 +434,13 @@ namespace Alis.App.Engine.Hub.Sections
             if (versions.Length == 0)
             {
                 ImGui.Separator();
-                if (ImGui.Button(Loc.T("Retry") + "##retryReleases"))
+                if (HubUi.SecondaryButton(Loc.T("Retry"), "retryReleases", 100f * scale, 30f * scale))
                 {
                     RefreshAvailableVersions();
                 }
 
                 ImGui.SameLine();
-                if (ImGui.Button(Loc.T("Close") + "##installCloseEmpty"))
+                if (HubUi.SecondaryButton(Loc.T("Close"), "installCloseEmpty", 100f * scale, 30f * scale))
                 {
                     IsVisible = false;
                     ImGui.CloseCurrentPopup();
@@ -448,37 +451,43 @@ namespace Alis.App.Engine.Hub.Sections
             }
 
             selectedVersionIndex = Math.Clamp(selectedVersionIndex, 0, versions.Length - 1);
-            ImGui.Text(Loc.T("Select the version to install:"));
-            ImGui.Separator();
-
-            ImGui.SetNextItemWidth(160);
-            if (ImGui.BeginCombo(Loc.T("Version"), $"{versions[selectedVersionIndex]}",
-                    ImGuiComboFlags.HeightLarge))
+            float listHeight = MathF.Min(190f * scale, MathF.Max(56f * scale, versions.Length * 34f * scale));
+            ImGui.BeginChild("##InstallVersionsList", new Vector2F(0f, listHeight), true, ImGuiWindowFlags.None);
+            for (int i = 0; i < versions.Length; i++)
             {
-                for (int i = 0; i < versions.Length; i++)
+                HubReleaseInfo item = FindRelease(versions[i]);
+                bool selected = i == selectedVersionIndex;
+                string label = FontAwesome5.Tag + "  " + versions[i] +
+                               (item != null && !string.IsNullOrEmpty(item.Name) && !string.Equals(item.Name, versions[i],
+                                   StringComparison.OrdinalIgnoreCase)
+                                   ? "  ·  " + item.Name
+                                   : string.Empty);
+                if (ImGui.Selectable(label + "##installVersion" + i, selected,
+                        ImGuiSelectableFlags.None, new Vector2F(0f, 28f * scale)))
                 {
-                    if (ImGui.Selectable(versions[i] + "##installVersion" + i, i == selectedVersionIndex))
-                    {
-                        selectedVersionIndex = i;
-                    }
+                    selectedVersionIndex = i;
                 }
-
-                ImGui.EndCombo();
             }
+
+            ImGui.EndChild();
 
             HubReleaseInfo selectedRelease = FindRelease(versions[selectedVersionIndex]);
             if (selectedRelease != null)
             {
                 ImGui.Spacing();
-                ImGui.TextDisabled(string.IsNullOrEmpty(selectedRelease.Name) ? selectedRelease.Tag : selectedRelease.Name);
+                ImGui.TextDisabled(EditorUi.Ellipsize(
+                    string.IsNullOrEmpty(selectedRelease.Name) ? selectedRelease.Tag : selectedRelease.Name,
+                    MathF.Max(100f, ImGui.GetContentRegionAvail().X)));
                 if (!string.IsNullOrEmpty(selectedRelease.Summary))
                 {
-                    ImGui.TextWrapped(selectedRelease.Summary);
+                    ImGui.TextDisabled(EditorUi.Ellipsize(selectedRelease.Summary,
+                        MathF.Max(100f, ImGui.GetContentRegionAvail().X)));
                 }
             }
 
             ImGui.Separator();
-            if (ImGui.Button(Loc.T("Install") + "##confirmInstallVersion"))
+            if (HubUi.PrimaryButton(FontAwesome5.Download + " " + Loc.T("Install"), "confirmInstallVersion", 130f * scale,
+                    30f * scale))
             {
                 string selectedVersion = versions[selectedVersionIndex];
                 if (TryStartInstallation(selectedVersion))
@@ -489,13 +498,14 @@ namespace Alis.App.Engine.Hub.Sections
             }
 
             ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Refresh") + "##refreshInstallVersions"))
+            if (HubUi.SecondaryButton(FontAwesome5.Sync + " " + Loc.T("Refresh"), "refreshInstallVersions", 130f * scale,
+                    30f * scale))
             {
                 RefreshAvailableVersions();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Cancel") + "##cancelInstallVersion"))
+            if (HubUi.SecondaryButton(Loc.T("Cancel"), "cancelInstallVersion", 100f * scale, 30f * scale))
             {
                 IsVisible = false;
                 ImGui.CloseCurrentPopup();
@@ -773,22 +783,26 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnRender(float scale)
         {
+            _lastScale = MathF.Max(0.5f, scale);
             PollReleaseFetch();
-
-            if (ImGui.Button(Loc.T("Install New Version")))
+            float height = 30f * scale;
+            if (HubUi.PrimaryButton(FontAwesome5.Download + " " + Loc.T("Install New Version"), "installNewVersion",
+                    190f * scale, height))
             {
                 InstallNewVersion();
             }
 
             ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Refresh") + "##refreshInstalled"))
+            if (HubUi.SecondaryButton(FontAwesome5.Sync + " " + Loc.T("Refresh"), "refreshInstalled", 110f * scale,
+                    height))
             {
                 RefreshInstalledVersions();
                 SetFeedback(Loc.T("Installed editor list refreshed."), false);
             }
 
             ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Check for Updates") + "##checkReleases"))
+            if (HubUi.SecondaryButton(FontAwesome5.CloudDownloadAlt + " " + Loc.T("Check for Updates"), "checkReleases",
+                    180f * scale, height))
             {
                 RefreshAvailableVersions();
                 RequestInstallPopup();
@@ -797,58 +811,83 @@ namespace Alis.App.Engine.Hub.Sections
             if (_releaseLoading)
             {
                 ImGui.SameLine();
+                ImGui.AlignTextToFramePadding();
                 ImGui.TextDisabled(Loc.T("Loading available versions..."));
             }
             else if (!string.IsNullOrEmpty(_releaseStatus) && _releaseError)
             {
-                ImGui.TextColored(EditorTheme.Error, _releaseStatus);
+                ImGui.SameLine();
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextColored(EditorTheme.Error, EditorUi.Ellipsize(_releaseStatus,
+                    MathF.Max(80f, ImGui.GetContentRegionAvail().X)));
             }
+
+            ImGui.Spacing();
+            RenderSummaryCards(scale);
+            ImGui.Spacing();
 
             if (!string.IsNullOrEmpty(_feedback))
             {
-                ImGui.PushStyleColor(ImGuiCol.Text, _feedbackIsError ? EditorTheme.Error : EditorTheme.Success);
-                ImGui.TextWrapped(_feedback);
-                ImGui.PopStyleColor();
+                ImGui.TextColored(_feedbackIsError ? EditorTheme.Error : EditorTheme.Success,
+                    (_feedbackIsError ? FontAwesome5.TimesCircle : FontAwesome5.CheckCircle) + "  " + _feedback);
+                ImGui.Spacing();
             }
 
-            ImGui.NewLine();
-            RenderInstallationsTable();
+            RenderInstallationsTable(scale);
             RenderInstallNewVersionPopup();
             RenderDeleteConfirmationPopup();
         }
 
+        private void RenderSummaryCards(float scale)
+        {
+            float spacing = 10f * scale;
+            float width = MathF.Max(120f, (ImGui.GetContentRegionAvail().X - spacing * 2f) / 3f);
+            float height = 64f * scale;
+            string latestInstalled = installedVersions.Count > 0 ? installedVersions[0].Version ?? "—" : "—";
+            string latestAvailable = _releases.Count > 0 ? _releases[0].Tag : "—";
+            HubUi.StatCard(FontAwesome5.Download, installedVersions.Count.ToString(), Loc.T("Installed"),
+                EditorTheme.Accent, new Vector2F(width, height), scale);
+            ImGui.SameLine();
+            HubUi.StatCard(FontAwesome5.Star, latestInstalled, Loc.T("Latest"), EditorTheme.Success,
+                new Vector2F(width, height), scale);
+            ImGui.SameLine();
+            HubUi.StatCard(FontAwesome5.CloudDownloadAlt, latestAvailable, Loc.T("Version"), EditorTheme.Cyan,
+                new Vector2F(width, height), scale);
+        }
+
         /// <summary>
-        ///     Renders the installations table
+        ///     Renders the installations list
         /// </summary>
         internal void RenderInstallationsTable()
         {
-            if (!ImGui.BeginTable("InstallsTable", 4, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg))
+            RenderInstallationsTable(_lastScale <= 0f ? 1f : _lastScale);
+        }
+
+        private void RenderInstallationsTable(float scale)
+        {
+            if (installedVersions.Count == 0)
             {
+                string message = OperatingSystem.IsBrowser()
+                    ? Loc.T("Installed editors are unavailable in the browser host.")
+                    : Loc.T("No installed editor versions were found.");
+                HubUi.EmptyState("##InstallsEmptyState", FontAwesome5.Download, message, null,
+                    new Vector2F(ImGui.GetContentRegionAvail().X, 168f * scale),
+                    OperatingSystem.IsBrowser() ? null : Loc.T("Install New Version"), InstallNewVersion, scale);
                 return;
             }
-
-            ImGui.TableSetupColumn(Loc.T("Version") + "##colVersion", ImGuiTableColumnFlags.WidthFixed, 110);
-            ImGui.TableSetupColumn(Loc.T("Installation Date") + "##colDate", ImGuiTableColumnFlags.WidthFixed, 140);
-            ImGui.TableSetupColumn(Loc.T("Status") + "##colStatus", ImGuiTableColumnFlags.WidthFixed, 100);
-            ImGui.TableSetupColumn(Loc.T("Actions") + "##colActions", ImGuiTableColumnFlags.WidthStretch);
-            ImGui.TableHeadersRow();
 
             for (int i = 0; i < installedVersions.Count; i++)
             {
                 RenderInstallationRow(installedVersions[i]);
-            }
-
-            ImGui.EndTable();
-            if (installedVersions.Count == 0)
-            {
-                ImGui.TextDisabled(OperatingSystem.IsBrowser()
-                    ? Loc.T("Installed editors are unavailable in the browser host.")
-                    : Loc.T("No installed editor versions were found."));
+                if (i < installedVersions.Count - 1)
+                {
+                    ImGui.Spacing();
+                }
             }
         }
 
         /// <summary>
-        ///     Renders a single installation row
+        ///     Renders a single installation card
         /// </summary>
         internal void RenderInstallationRow(InstalledVersion version)
         {
@@ -857,23 +896,39 @@ namespace Alis.App.Engine.Hub.Sections
                 return;
             }
 
+            float scale = _lastScale <= 0f ? 1f : _lastScale;
             string versionLabel = version.Version ?? string.Empty;
-            ImGui.TableNextRow();
-
-            ImGui.TableSetColumnIndex(0);
-            ImGui.Text(versionLabel);
-
-            ImGui.TableSetColumnIndex(1);
-            ImGui.Text(version.ReleaseDate ?? string.Empty);
-
-            ImGui.TableSetColumnIndex(2);
+            float cardHeight = 66f * scale;
+            HubUi.BeginCard("##InstallCard_" + versionLabel + "_" + version.InstallPath, new Vector2F(0f, cardHeight));
+            Vector2F origin = ImGui.GetWindowPos();
+            Vector2F size = ImGui.GetWindowSize();
+            ImDrawListPtr drawList = ImGui.GetWindowDrawList();
             bool latest = _manager.IsLatestInstalled(versionLabel, installedVersions);
-            ImGui.TextColored(latest ? EditorTheme.Success : EditorTheme.TextSecondary,
-                latest ? Loc.T("Latest") : Loc.T("Installed"));
+            float tile = 36f * scale;
+            Vector2F tilePos = new Vector2F(origin.X + 14f * scale, origin.Y + (size.Y - tile) * 0.5f);
+            HubUi.DrawIconTile(drawList, FontAwesome5.Cube, tilePos, tile, latest ? EditorTheme.Success : EditorTheme.Accent, scale);
 
-            ImGui.TableSetColumnIndex(3);
+            float textX = tilePos.X + tile + 12f * scale;
+            drawList.AddText(new Vector2F(textX, origin.Y + 12f * scale),
+                ImGui.GetColorU32(EditorTheme.TextPrimary), versionLabel);
+            string meta = (version.ReleaseDate ?? string.Empty) + "  ·  " + (version.InstallPath ?? string.Empty);
+            EditorUi.DrawTextEllipsized(drawList, meta, new Vector2F(textX, origin.Y + 34f * scale),
+                MathF.Max(80f, size.X - (textX - origin.X) - 130f * scale),
+                ImGui.GetColorU32(EditorTheme.TextMuted));
+
+            string statusLabel = latest ? Loc.T("Latest") : Loc.T("Installed");
+            Vector4F statusColor = latest ? EditorTheme.Success : EditorTheme.TextSecondary;
+            float badgeWidth = EditorUi.MeasureText(statusLabel).X + 18f * scale;
+            Vector2F badgePos = new Vector2F(origin.X + size.X - 118f * scale - badgeWidth,
+                origin.Y + (size.Y - 20f * scale) * 0.5f);
+            HubUi.DrawBadge(drawList, statusLabel, badgePos, statusColor, scale);
+
             string popupId = $"ActionsPopup##{versionLabel}##{version.InstallPath}";
-            if (ImGui.Button(Loc.T("Actions") + $"##{versionLabel}"))
+            float buttonWidth = 88f * scale;
+            ImGui.SetCursorPos(new Vector2F(MathF.Max(0f, size.X - buttonWidth - 8f * scale),
+                MathF.Max(0f, (size.Y - 28f * scale) * 0.5f - 8f * scale)));
+            if (HubUi.SecondaryButton(Loc.T("Actions"), "installActions_" + versionLabel + "_" + version.InstallPath,
+                    buttonWidth, 28f * scale))
             {
                 ImGui.OpenPopup(popupId);
             }
@@ -898,6 +953,8 @@ namespace Alis.App.Engine.Hub.Sections
 
                 ImGui.EndPopup();
             }
+
+            HubUi.EndCard();
         }
 
         /// <summary>

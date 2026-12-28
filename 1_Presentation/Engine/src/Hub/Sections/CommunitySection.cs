@@ -35,6 +35,7 @@ using Alis.App.Engine.Hub.Entities;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
+using Alis.Extension.Graphic.Ui.Fonts;
 
 namespace Alis.App.Engine.Hub.Sections
 {
@@ -54,6 +55,7 @@ namespace Alis.App.Engine.Hub.Sections
         /// The create community resources
         /// </summary>
         private readonly List<HubContentResource> _resources = HubContentCatalog.CreateCommunityResources();
+        private float _lastScale = 1f;
         /// <summary>
         /// The ui text buffer
         /// </summary>
@@ -125,17 +127,20 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         public override void OnRender(float scale)
         {
+            _lastScale = MathF.Max(0.5f, scale);
             RenderCommunityResources();
         }
 
-        /// <summary>Renders the searchable and filterable community resource table plus preview.</summary>
+        /// <summary>Renders quick links, searchable resource cards and the selected resource preview.</summary>
         internal void RenderCommunityResources()
         {
-            ImGui.Text(Loc.T("Community and Resources"));
-            ImGui.TextDisabled(Loc.F("{0} official links, samples and documentation resources", _resources.Count));
-            ImGui.Separator();
+            float scale = _lastScale;
+            RenderQuickLinks(scale);
+            ImGui.Spacing();
+            HubUi.CardHeading(FontAwesome5.Users, Loc.T("Community"), Loc.F("{0} resource(s)", _resources.Count));
 
-            float searchWidth = Math.Max(160f, ImGui.GetContentRegionAvail().X - 280f);
+            float categoryWidth = 190f * scale;
+            float searchWidth = Math.Max(140f, ImGui.GetContentRegionAvail().X - categoryWidth - 10f * scale);
             ImGui.SetNextItemWidth(searchWidth);
             if (ImGui.InputTextWithHint("##CommunitySearch", Loc.T("Search community resources"), ref _searchQuery, 160))
             {
@@ -149,7 +154,7 @@ namespace Alis.App.Engine.Hub.Sections
             }
 
             ImGui.SameLine();
-            ImGui.SetNextItemWidth(200f);
+            ImGui.SetNextItemWidth(categoryWidth);
             string categoryLabel = string.IsNullOrEmpty(_categoryFilter)
                 ? Loc.T("All Categories")
                 : _categoryFilter;
@@ -187,64 +192,16 @@ namespace Alis.App.Engine.Hub.Sections
                 }
             }
 
-            ImGui.TextDisabled(Loc.F("Showing {0} of {1} resource(s)", filtered.Count, _resources.Count));
-            ImGui.NewLine();
-
+            ImGui.Spacing();
             if (filtered.Count == 0)
             {
-                ImGui.TextDisabled(Loc.T("No community resources match the current filters."));
+                HubUi.EmptyState("##CommunityEmptyState", FontAwesome5.Users,
+                    Loc.T("No community resources match the current filters."), null,
+                    new Vector2F(ImGui.GetContentRegionAvail().X, 150f * scale), null, null, scale);
             }
-            else if (ImGui.BeginTable("CommunityResourcesTable", 4,
-                         ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.Resizable))
+            else
             {
-                ImGui.TableSetupColumn(Loc.T("Title") + "##communityTitle", ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn(Loc.T("Category") + "##communityCategory",
-                    ImGuiTableColumnFlags.WidthFixed, 130);
-                ImGui.TableSetupColumn(Loc.T("Description") + "##communityDescription",
-                    ImGuiTableColumnFlags.WidthStretch);
-                ImGui.TableSetupColumn(Loc.T("Actions") + "##communityActions",
-                    ImGuiTableColumnFlags.WidthFixed, 170);
-                ImGui.TableHeadersRow();
-
-                for (int i = 0; i < filtered.Count; i++)
-                {
-                    HubContentResource resource = filtered[i];
-                    ImGui.TableNextRow();
-
-                    ImGui.TableSetColumnIndex(0);
-                    bool selected = _selectedResource != null &&
-                                    string.Equals(_selectedResource.Id, resource.Id, StringComparison.OrdinalIgnoreCase);
-                    if (ImGui.Selectable(resource.Title + "##communitySelect-" + resource.Id, selected))
-                    {
-                        _selectedResource = resource;
-                    }
-
-                    if (ImGui.IsItemHovered())
-                    {
-                        ImGui.SetTooltip(resource.Url);
-                    }
-
-                    ImGui.TableSetColumnIndex(1);
-                    ImGui.TextColored(EditorTheme.TextSecondary, resource.Category);
-
-                    ImGui.TableSetColumnIndex(2);
-                    ImGui.TextWrapped(resource.Description);
-
-                    ImGui.TableSetColumnIndex(3);
-                    if (ImGui.Button(Loc.T("Open") + "##communityOpen-" + resource.Id))
-                    {
-                        _selectedResource = resource;
-                        OpenResource(resource);
-                    }
-
-                    ImGui.SameLine();
-                    if (ImGui.Button(Loc.T("Details") + "##communityDetails-" + resource.Id))
-                    {
-                        _selectedResource = resource;
-                    }
-                }
-
-                ImGui.EndTable();
+                HubUi.ContentCardGrid("CommunityCards", filtered, ref _selectedResource, scale, resource => OpenResource(resource));
             }
 
             if (_selectedResource != null)
@@ -255,48 +212,85 @@ namespace Alis.App.Engine.Hub.Sections
             RenderFeedback();
         }
 
+        private void RenderQuickLinks(float scale)
+        {
+            HubContentResource website = FindResource("website");
+            HubContentResource repository = FindResource("repo");
+            HubContentResource releases = FindResource("releases");
+            float spacing = 10f * scale;
+            float width = MathF.Max(120f, (ImGui.GetContentRegionAvail().X - spacing * 2f) / 3f);
+            float height = 62f * scale;
+            bool first = true;
+            RenderQuickLink(website, FontAwesome5.Globe, EditorTheme.Cyan, width, height, scale, ref first);
+            RenderQuickLink(repository, FontAwesome5.CodeBranch, EditorTheme.Purple, width, height, scale, ref first);
+            RenderQuickLink(releases, FontAwesome5.CloudDownloadAlt, EditorTheme.Success, width, height, scale, ref first);
+        }
+
+        private void RenderQuickLink(HubContentResource resource, string icon, Vector4F accent, float width, float height,
+            float scale, ref bool first)
+        {
+            if (resource == null)
+            {
+                return;
+            }
+
+            if (!first)
+            {
+                ImGui.SameLine();
+            }
+
+            first = false;
+            if (HubUi.ActionCard("communityQuick_" + resource.Id, icon, resource.Title, null, accent,
+                    new Vector2F(width, height), scale))
+            {
+                _selectedResource = resource;
+                OpenResource(resource);
+            }
+        }
+
+        private HubContentResource FindResource(string id)
+        {
+            for (int i = 0; i < _resources.Count; i++)
+            {
+                if (string.Equals(_resources[i].Id, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    return _resources[i];
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>
         /// Renders the preview using the specified resource
         /// </summary>
         /// <param name="resource">The resource</param>
         private void RenderPreview(HubContentResource resource)
         {
+            float scale = _lastScale;
             ImGui.Spacing();
-            ImGui.Separator();
-            ImGui.TextUnformatted(resource.Title);
-            ImGui.TextDisabled(resource.Category);
-            ImGui.TextWrapped(resource.Description);
-            if (!string.IsNullOrEmpty(resource.Url))
-            {
-                ImGui.TextDisabled(resource.Url);
-            }
-
+            HubUi.BeginCard("##CommunityPreviewCard", new Vector2F(0f, 142f * scale), true);
+            HubUi.CardHeading(HubUi.ContentIcon(resource.Kind), resource.Title, resource.Category);
+            ImGui.TextDisabled(EditorUi.Ellipsize(resource.Description, MathF.Max(100f, ImGui.GetContentRegionAvail().X)));
             if (resource.Tags.Count > 0)
             {
-                string tags = string.Empty;
-                for (int i = 0; i < resource.Tags.Count; i++)
-                {
-                    if (i > 0)
-                    {
-                        tags += ", ";
-                    }
-
-                    tags += resource.Tags[i];
-                }
-
-                ImGui.TextDisabled("#" + tags.Replace(", ", "  #"));
+                string tags = "#" + string.Join("  #", resource.Tags);
+                ImGui.TextDisabled(EditorUi.Ellipsize(tags, MathF.Max(100f, ImGui.GetContentRegionAvail().X)));
             }
 
-            if (ImGui.Button(Loc.T("Open Resource") + "##communityPreviewOpen"))
+            if (HubUi.PrimaryButton(FontAwesome5.ExternalLinkAlt + " " + Loc.T("Open Resource"), "communityPreviewOpen",
+                    170f * scale, 30f * scale))
             {
                 OpenResource(resource);
             }
 
             ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Close") + "##communityPreviewClose"))
+            if (HubUi.SecondaryButton(Loc.T("Close"), "communityPreviewClose", 90f * scale, 30f * scale))
             {
                 _selectedResource = null;
             }
+
+            HubUi.EndCard();
         }
 
         /// <summary>Opens a curated community resource with a safe URL check and structured feedback.</summary>

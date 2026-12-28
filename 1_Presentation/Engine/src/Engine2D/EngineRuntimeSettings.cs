@@ -12,6 +12,9 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public static class EngineRuntimeSettings
     {
+        /// <summary>Gets the persisted interface scale applied to editor and Hub layout.</summary>
+        public static float UiScale { get; private set; } = 1f;
+
         /// <summary>Gets a snapshot of the active graphics options.</summary>
         public static GraphicsRenderOptions Graphics => GraphicsRenderConfiguration.Current;
 
@@ -47,6 +50,7 @@ namespace Alis.App.Engine.Engine2D
             }
 
             preferences.Normalize();
+            UiScale = preferences.UiScale;
             EngineDiagnostics.ApplyPreferences(preferences);
             GraphicsRenderConfiguration.Apply(ToGraphicsOptions(preferences));
             AudioConfiguration.Apply(ToAudioSettings(preferences));
@@ -61,6 +65,7 @@ namespace Alis.App.Engine.Engine2D
             }
 
             EngineDiagnostics.CapturePreferences(preferences);
+            preferences.UiScale = UiScale;
             GraphicsRenderOptions graphics = GraphicsRenderConfiguration.Current;
             preferences.GraphicsQuality = graphics.Quality.ToString();
             preferences.RenderScale = graphics.RenderScale;
@@ -248,6 +253,7 @@ namespace Alis.App.Engine.Engine2D
             EngineDiagnostics.ResetForTests();
             GraphicsRenderConfiguration.Reset();
             AudioConfiguration.Reset();
+            UiScale = 1f;
         }
 
         /// <summary>
