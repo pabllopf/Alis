@@ -36,6 +36,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Flappy.Bird
 {
@@ -136,6 +137,13 @@ namespace Alis.Sample.Flappy.Bird
         /// <inheritdoc />
         protected override float DesignHeight => FlappyGame.DesignHeight;
 
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static FlappyDirector()
+        {
+            SampleLocalization.Initialize(typeof(FlappyDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
+
         /// <summary>Loads Flappy Bird assets and starts the soundtrack.</summary>
         protected override void OnGameStart()
         {
@@ -223,6 +231,12 @@ namespace Alis.Sample.Flappy.Bird
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11 || key == ConsoleKey.F)
             {
                 ToggleFullscreen();

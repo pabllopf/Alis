@@ -29,4 +29,8 @@
         <ProjectReference Include="../src/Alis.Sample.SplitCamera.csproj"/>
     </ItemGroup>
     <Import Project="$(SolutionDir).config/Config.targets" />
+
+    <ItemGroup>
+        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj"/>
+    </ItemGroup>
 </Project>

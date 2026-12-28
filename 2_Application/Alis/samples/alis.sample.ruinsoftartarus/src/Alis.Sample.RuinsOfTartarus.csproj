@@ -485,4 +485,9 @@
 
    
     <Import Project="$(SolutionDir).config/Config.targets" />
+
+    <ItemGroup>
+        <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Language/Translator/src/Alis.Extension.Language.Translator.csproj"/>
+        <EmbeddedResource Include="Localization/strings-*.json" />
+    </ItemGroup>
 </Project>

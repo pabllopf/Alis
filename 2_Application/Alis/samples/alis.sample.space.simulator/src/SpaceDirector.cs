@@ -13,6 +13,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Space.Simulator
 {
@@ -87,6 +88,13 @@ namespace Alis.Sample.Space.Simulator
 
         /// <summary>Gets the logical design height.</summary>
         protected override float DesignHeight => SpaceGame.DesignHeight;
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static SpaceDirector()
+        {
+            SampleLocalization.Initialize(typeof(SpaceDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
 
         /// <summary>Initializes the soundtrack, optional automation screen and persistent assets.</summary>
         protected override void OnGameStart()
@@ -181,6 +189,12 @@ namespace Alis.Sample.Space.Simulator
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();

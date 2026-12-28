@@ -36,6 +36,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Inefable
 {
@@ -174,6 +175,13 @@ namespace Alis.Sample.Inefable
         /// <summary>Gets the pure game simulation.</summary>
         public InefableGame Game => _game;
 
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static InefableDirector()
+        {
+            SampleLocalization.Initialize(typeof(InefableDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
+
         /// <summary>Loads dungeon assets and starts the soundtrack.</summary>
         protected override void OnGameStart()
         {
@@ -273,6 +281,12 @@ namespace Alis.Sample.Inefable
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             UpdateMovement(key, true);
             switch (_game.Screen)
             {

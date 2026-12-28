@@ -36,6 +36,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Snake
 {
@@ -104,6 +105,13 @@ namespace Alis.Sample.Snake
         /// <summary>Gets the pure simulation instance.</summary>
         public SnakeGame Game => _game;
 
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static SnakeDirector()
+        {
+            SampleLocalization.Initialize(typeof(SnakeDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
+
         /// <summary>Loads Snake assets and starts the soundtrack.</summary>
         protected override void OnGameStart()
         {
@@ -165,6 +173,12 @@ namespace Alis.Sample.Snake
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (_game.Screen != SnakeScreen.Playing &&
                 (key == ConsoleKey.UpArrow || key == ConsoleKey.DownArrow || key == ConsoleKey.W || key == ConsoleKey.S))
             {

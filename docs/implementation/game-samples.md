@@ -972,6 +972,12 @@ All playable samples received an additional sound, particle and screen-feedback 
 per-sample changes, deterministic WAV generator and verification results are documented in
 `docs/implementation/sample-audio-effects.md`. `alis.sample.empty` remains unchanged.
 
+## Localization
+
+All samples support English, Spanish and French through the Alis language extension. The shared
+facade, per-sample JSON tables, F8 language toggling, UI hook and compatibility tests are described
+in `docs/implementation/sample-localization.md`.
+
 ## Generic engine additions
 
 - `Scene.Name` and name-based `SceneManager.LoadScene(string)` / `FindScene(string)`; `SceneBuilder.Name`

@@ -12,6 +12,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Survival
 {
@@ -52,6 +53,13 @@ namespace Alis.Sample.Survival
 
         /// <summary>Gets logical design height.</summary>
         protected override float DesignHeight => SurvivalConfig.DesignHeight;
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static SurvivalDirector()
+        {
+            SampleLocalization.Initialize(typeof(SurvivalDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
 
         /// <summary>Initializes audio and enables autosave for the real interactive app.</summary>
         protected override void OnGameStart()
@@ -160,6 +168,12 @@ namespace Alis.Sample.Survival
         /// <param name="key">Key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();

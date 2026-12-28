@@ -295,6 +295,12 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Gets the total number of queued commands.</summary>
         public int Count => _rects.Count + _lines.Count + _texts.Count + _images.Count;
 
+        /// <summary>
+        ///     Optional localization hook applied to every queued text command. Samples install a
+        ///     translator backed by the Alis language extension; when null, text is queued unchanged.
+        /// </summary>
+        public static Func<string, string> TextTranslator { get; set; }
+
         /// <summary>Queues a filled rectangle.</summary>
         /// <param name="x">Left coordinate in pixels.</param>
         /// <param name="y">Top coordinate in pixels.</param>
@@ -375,6 +381,16 @@ namespace Alis.Core.Graphic.Ui
             if (string.IsNullOrEmpty(text) || color.A == 0 || scale <= 0f)
             {
                 return;
+            }
+
+            Func<string, string> translator = TextTranslator;
+            if (translator != null)
+            {
+                text = translator(text);
+                if (string.IsNullOrEmpty(text))
+                {
+                    return;
+                }
             }
 
             _texts.Add(new UiText(text, x, y, scale, color, align, shadow));

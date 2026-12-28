@@ -11,6 +11,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.InfernalProtocol
 {
@@ -37,6 +38,13 @@ namespace Alis.Sample.InfernalProtocol
         public WorldRenderer WorldRenderer => _worldRenderer;
         protected override float DesignWidth => GameConfig.DesignWidth;
         protected override float DesignHeight => GameConfig.DesignHeight;
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static InfernalDirector()
+        {
+            SampleLocalization.Initialize(typeof(InfernalDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
 
         protected override void OnGameStart()
         {
@@ -98,6 +106,12 @@ namespace Alis.Sample.InfernalProtocol
 
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();

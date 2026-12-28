@@ -14,6 +14,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.SplitCamera
 {
@@ -105,6 +106,13 @@ namespace Alis.Sample.SplitCamera
 
         /// <summary>Gets the logical design height.</summary>
         protected override float DesignHeight => SplitCameraGame.DesignHeight;
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static SplitCameraDirector()
+        {
+            SampleLocalization.Initialize(typeof(SplitCameraDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
 
         /// <summary>Loads all split-arena assets, music and optional automation state.</summary>
         protected override void OnGameStart()
@@ -217,6 +225,12 @@ namespace Alis.Sample.SplitCamera
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();

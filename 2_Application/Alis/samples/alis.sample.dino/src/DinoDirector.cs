@@ -36,6 +36,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Dino
 {
@@ -216,6 +217,13 @@ namespace Alis.Sample.Dino
         /// <summary>Gets the pure game simulation.</summary>
         public DinoGame Game => _game;
 
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static DinoDirector()
+        {
+            SampleLocalization.Initialize(typeof(DinoDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
+
         /// <summary>Loads the Dino sprites, backdrop and soundtrack.</summary>
         protected override void OnGameStart()
         {
@@ -340,6 +348,12 @@ namespace Alis.Sample.Dino
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.DownArrow || key == ConsoleKey.S)
             {
                 _game.SetDucking(true);

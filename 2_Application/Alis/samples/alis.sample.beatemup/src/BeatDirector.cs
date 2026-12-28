@@ -11,6 +11,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.BeatEmUp
 {
@@ -53,6 +54,13 @@ namespace Alis.Sample.BeatEmUp
 
         /// <summary>Gets the logical design height.</summary>
         protected override float DesignHeight => BeatConfig.DesignHeight;
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static BeatDirector()
+        {
+            SampleLocalization.Initialize(typeof(BeatDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
 
         /// <summary>Initializes audio and starts the title music.</summary>
         protected override void OnGameStart()
@@ -129,6 +137,12 @@ namespace Alis.Sample.BeatEmUp
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();

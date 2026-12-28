@@ -12,6 +12,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.CityBuilder
 {
@@ -42,6 +43,13 @@ namespace Alis.Sample.CityBuilder
         public float SmoothedFps => _smoothedFps;
         protected override float DesignWidth => CityConfig.DesignWidth;
         protected override float DesignHeight => CityConfig.DesignHeight;
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static CityDirector()
+        {
+            SampleLocalization.Initialize(typeof(CityDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
 
         protected override void OnGameStart()
         {
@@ -431,6 +439,12 @@ namespace Alis.Sample.CityBuilder
 
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();

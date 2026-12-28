@@ -35,6 +35,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Empty
 {
@@ -59,6 +60,13 @@ namespace Alis.Sample.Empty
         /// <summary>Gets the minimal sample state.</summary>
         public EmptyGame Game => _game;
 
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static EmptyDirector()
+        {
+            SampleLocalization.Initialize(typeof(EmptyDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
+
         /// <summary>Loads the only sample asset used to verify the asset system.</summary>
         protected override void OnGameStart()
         {
@@ -80,6 +88,12 @@ namespace Alis.Sample.Empty
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (_game.Screen == EmptyScreen.Menu)
             {
                 if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)

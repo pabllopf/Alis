@@ -12,6 +12,7 @@ using Alis.Core.Ecs.Components.Ui;
 using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.RopePhysics
 {
@@ -56,6 +57,13 @@ namespace Alis.Sample.RopePhysics
         public void SetLabParamRow(int row)
         {
             _labParamRow = Vec.ClampInt(row, 0, 7);
+        }
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static RopeDirector()
+        {
+            SampleLocalization.Initialize(typeof(RopeDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 
         /// <summary>Initializes audio and loads progress.</summary>
@@ -149,6 +157,12 @@ namespace Alis.Sample.RopePhysics
         /// <summary>Routes key presses for menus, lab and gameplay.</summary>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();

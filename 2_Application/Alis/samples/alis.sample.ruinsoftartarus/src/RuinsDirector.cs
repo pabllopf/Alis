@@ -37,6 +37,7 @@ using Alis.Core.Ecs.Systems.Input;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.RuinsOfTartarus
 {
@@ -105,6 +106,13 @@ namespace Alis.Sample.RuinsOfTartarus
 
         /// <summary>Gets the logical design height.</summary>
         protected override float DesignHeight => RuinsGame.DesignHeight;
+
+        /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
+        static RuinsDirector()
+        {
+            SampleLocalization.Initialize(typeof(RuinsDirector).Assembly);
+            UiBatch.TextTranslator = SampleLocalization.Translate;
+        }
 
         /// <summary>Loads persistent images and starts the menu music.</summary>
         protected override void OnGameStart()
@@ -197,6 +205,12 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+
+            if (key == ConsoleKey.F8)
+            {
+                SampleLocalization.Toggle();
+                return;
+            }
             if (key == ConsoleKey.F11)
             {
                 ToggleFullscreen();
