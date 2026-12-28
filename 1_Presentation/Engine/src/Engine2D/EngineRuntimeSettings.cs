@@ -250,11 +250,11 @@ namespace Alis.App.Engine.Engine2D
             AudioConfiguration.Reset();
         }
 
-        private static TEnum ParseEnum<TEnum>(string value, TEnum fallback) where TEnum : struct
+        private static TEnum ParseEnum<TEnum>(string value, TEnum fallback) where TEnum : struct, Enum
         {
             TEnum parsed;
             if (!string.IsNullOrWhiteSpace(value) && Enum.TryParse(value.Trim(), true, out parsed) &&
-                Enum.IsDefined(typeof(TEnum), parsed))
+                Enum.IsDefined(parsed))
             {
                 return parsed;
             }

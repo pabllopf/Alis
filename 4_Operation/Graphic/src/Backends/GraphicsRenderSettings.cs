@@ -284,25 +284,25 @@ namespace Alis.Core.Graphic.Backends
         public bool Normalize()
         {
             bool changed = false;
-            if (!Enum.IsDefined(typeof(GraphicsQualityPreset), Quality))
+            if (!IsDefined(Quality))
             {
                 Quality = GraphicsQualityPreset.High;
                 changed = true;
             }
 
-            if (!Enum.IsDefined(typeof(GraphicsAntiAliasing), AntiAliasing))
+            if (!IsDefined(AntiAliasing))
             {
                 AntiAliasing = GraphicsAntiAliasing.None;
                 changed = true;
             }
 
-            if (!Enum.IsDefined(typeof(GraphicsWindowMode), WindowMode))
+            if (!IsDefined(WindowMode))
             {
                 WindowMode = GraphicsWindowMode.Windowed;
                 changed = true;
             }
 
-            if (!Enum.IsDefined(typeof(GraphicsTextureFilter), TextureFilter))
+            if (!IsDefined(TextureFilter))
             {
                 TextureFilter = GraphicsTextureFilter.Linear;
                 changed = true;
@@ -425,6 +425,15 @@ namespace Alis.Core.Graphic.Backends
 
         private static int ClampIntValue(int value, int min, int max) =>
             value < min ? min : value > max ? max : value;
+
+        private static bool IsDefined<TEnum>(TEnum value) where TEnum : struct, Enum
+        {
+#if NET5_0_OR_GREATER
+            return Enum.IsDefined(value);
+#else
+            return Enum.IsDefined(typeof(TEnum), value);
+#endif
+        }
     }
 
     /// <summary>Process-wide active graphics options with thread-safe snapshots.</summary>

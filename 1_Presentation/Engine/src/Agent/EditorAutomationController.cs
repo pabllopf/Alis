@@ -724,12 +724,12 @@ namespace Alis.App.Engine.Agent
                     return true;
             }
 
-            string[] names = Enum.GetNames(typeof(EditorToolWindowId));
+            string[] names = Enum.GetNames<EditorToolWindowId>();
             for (int i = 0; i < names.Length; i++)
             {
                 if (string.Equals(NormalizeToken(names[i]), normalized, StringComparison.Ordinal))
                 {
-                    id = (EditorToolWindowId) Enum.Parse(typeof(EditorToolWindowId), names[i]);
+                    id = Enum.Parse<EditorToolWindowId>(names[i]);
                     return true;
                 }
             }
@@ -818,7 +818,7 @@ namespace Alis.App.Engine.Agent
                 }
 
                 int order = 0;
-                foreach (EditorToolWindowId id in Enum.GetValues(typeof(EditorToolWindowId)))
+                foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
                 {
                     EditorToolWindowSidebar side = manager.GetSidebar(id);
                     IReadOnlyList<EditorToolWindowId> items = manager.GetSidebarItems(side);

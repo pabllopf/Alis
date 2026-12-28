@@ -408,5 +408,23 @@ namespace Alis.App.Engine.Test.Engine2D
                 Assert.Contains("publishable: true", text);
             }
         }
+
+        [Fact]
+        public void ExceptionNames_AreMappedWithoutRuntimeTypeMetadata()
+        {
+            Assert.Equal(string.Empty, EngineExceptionNames.GetTypeName(null));
+            Assert.Equal("InvalidOperationException", EngineExceptionNames.GetTypeName(new InvalidOperationException()));
+            Assert.Equal("ArgumentNullException", EngineExceptionNames.GetTypeName(new ArgumentNullException("value")));
+            Assert.Equal("IOException", EngineExceptionNames.GetTypeName(new IOException()));
+            Assert.Equal("EngineValidationException",
+                EngineExceptionNames.GetTypeName(new EngineValidationException("C1", "bad")));
+            Assert.Equal("AggregateException",
+                EngineExceptionNames.GetTypeName(new AggregateException(new InvalidOperationException())));
+            Assert.Equal("Exception", EngineExceptionNames.GetTypeName(new CustomAotProbeException()));
+        }
+
+        private sealed class CustomAotProbeException : Exception
+        {
+        }
     }
 }

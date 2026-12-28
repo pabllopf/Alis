@@ -32,6 +32,7 @@
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 #if NET8_0_OR_GREATER
 using System.Runtime.InteropServices.Marshalling;
@@ -412,6 +413,15 @@ namespace Alis.Core.Audio.Players
         internal static string BuildCloseCommand() => $"close {MciAlias}";
 
 #if !browserwasm
+        private static bool IsDynamicCodeSupported()
+        {
+#if NET5_0_OR_GREATER
+            return RuntimeFeature.IsDynamicCodeSupported;
+#else
+            return true;
+#endif
+        }
+
         /// <summary>
         ///     Sets the volume of the current process audio session through WASAPI.
         ///     This changes only the application mixer level, never the system output volume.
@@ -420,7 +430,7 @@ namespace Alis.Core.Audio.Players
         [ExcludeFromCodeCoverage]
         private static void SetProcessSessionVolume(float scale)
         {
-            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows) || !IsDynamicCodeSupported())
             {
                 return;
             }
@@ -431,8 +441,10 @@ namespace Alis.Core.Audio.Players
 
             try
             {
+#pragma warning disable ALIS004, ALIS005, IL2072 // Guarded by RuntimeFeature.IsDynamicCodeSupported; skipped on NativeAOT hosts.
                 Type enumeratorType = Type.GetTypeFromCLSID(new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E"), true);
                 object enumeratorObject = Activator.CreateInstance(enumeratorType);
+#pragma warning restore ALIS004, ALIS005, IL2072
                 IMMDeviceEnumerator enumerator = (IMMDeviceEnumerator) enumeratorObject;
 
                 try

@@ -116,7 +116,7 @@ namespace Alis.Core.Aspect.Logging.Formatters
             if (entry.Exception != null)
             {
                 sb.Append(",\"exception\":{\"type\":\"");
-                EscapeJsonString(sb, entry.Exception.GetType().Name);
+                EscapeJsonString(sb, ExceptionTypeNames.Get(entry.Exception));
                 sb.Append("\",\"message\":\"");
                 EscapeJsonString(sb, entry.Exception.Message);
                 sb.Append("\",\"stackTrace\":\"");

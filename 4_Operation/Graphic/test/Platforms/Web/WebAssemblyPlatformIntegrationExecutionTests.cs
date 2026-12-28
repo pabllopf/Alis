@@ -117,6 +117,40 @@ namespace Alis.Core.Graphic.Test.Platforms.Web
         }
 
         /// <summary>
+        ///     Tests that RegisterPlatform accepts an AOT-safe factory delegate.
+        /// </summary>
+        [Fact]
+        public void RegisterPlatform_Factory_CanBeRetrieved()
+        {
+            int calls = 0;
+            WebAssemblyPlatformIntegration.RegisterPlatform("CustomFactory", () =>
+            {
+                calls++;
+                return new WebAssemblyPlatform();
+            });
+
+            INativePlatform first = WebAssemblyPlatformIntegration.GetPlatform("CustomFactory");
+            INativePlatform second = WebAssemblyPlatformIntegration.GetPlatform("CustomFactory");
+
+            Assert.IsType<WebAssemblyPlatform>(first);
+            Assert.IsType<WebAssemblyPlatform>(second);
+            Assert.NotSame(first, second);
+            Assert.Equal(2, calls);
+        }
+
+        /// <summary>
+        ///     Tests that RegisterPlatform validates null factories and blank names.
+        /// </summary>
+        [Fact]
+        public void RegisterPlatform_Factory_RejectsInvalidArguments()
+        {
+            Assert.Throws<ArgumentException>(() =>
+                WebAssemblyPlatformIntegration.RegisterPlatform(" ", () => new WebAssemblyPlatform()));
+            Assert.Throws<ArgumentNullException>(() =>
+                WebAssemblyPlatformIntegration.RegisterPlatform("CustomNullFactory", (Func<INativePlatform>)null));
+        }
+
+        /// <summary>
         ///     Tests that CreateGameContext propagates the initialization failure on
         ///     desktop because the WebAssembly platform cannot be initialized
         /// </summary>

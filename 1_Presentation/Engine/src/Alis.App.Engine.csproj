@@ -9,6 +9,10 @@
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
         <SonarQubeExclude>true</SonarQubeExclude>
         <ApplicationIcon Condition="Exists('$(ProjectDir)Assets/Logo/Engine_app.ico')">Assets/Logo/Engine_app.ico</ApplicationIcon>
+        <!-- Keep Alis reflection analyzers and the .NET AOT/trim analyzers active for every Engine build. -->
+        <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+        <EnableAotAnalyzer>true</EnableAotAnalyzer>
+        <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     </PropertyGroup>
 
     <ItemGroup>

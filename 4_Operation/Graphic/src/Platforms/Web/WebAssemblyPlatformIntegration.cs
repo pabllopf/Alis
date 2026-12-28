@@ -31,6 +31,7 @@ using System;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Alis.Core.Graphic.Platforms.Web
 {
@@ -104,25 +105,29 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// <summary>
         /// The web assembly platform
         /// </summary>
-        private static readonly Dictionary<string, Type> _registeredPlatforms = new Dictionary<string, Type>
-        {
-            { "WebAssembly", typeof(WebAssemblyPlatform) },
-            { "Web", typeof(WebAssemblyPlatform) },
-            { "Emscripten", typeof(WebAssemblyPlatform) },
-            { "WASM", typeof(WebAssemblyPlatform) }
-        };
+        private static readonly Dictionary<string, Func<INativePlatform>> _registeredPlatforms =
+            new Dictionary<string, Func<INativePlatform>>
+            {
+                { "WebAssembly", CreateWebAssemblyPlatform },
+                { "Web", CreateWebAssemblyPlatform },
+                { "Emscripten", CreateWebAssemblyPlatform },
+                { "WASM", CreateWebAssemblyPlatform }
+            };
+
+        private static INativePlatform CreateWebAssemblyPlatform() => new WebAssemblyPlatform();
 
         /// <summary>
         ///     Gets or creates a platform instance for the specified platform name
         /// </summary>
         public static INativePlatform GetPlatform(string platformName)
         {
-            if (!_registeredPlatforms.TryGetValue(platformName, out Type platformType))
+            if (platformName == null || !_registeredPlatforms.TryGetValue(platformName, out Func<INativePlatform> factory) ||
+                factory == null)
             {
                 throw new PlatformNotSupportedException($"Platform '{platformName}' is not supported");
             }
 
-            return (INativePlatform)Activator.CreateInstance(platformType);
+            return factory();
         }
 
         /// <summary>
@@ -155,12 +160,72 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         public static void RegisterPlatform(string name, Type platformType)
         {
-            if (!typeof(INativePlatform).IsAssignableFrom(platformType))
+            if (string.IsNullOrWhiteSpace(name))
             {
-                throw new ArgumentException($"Type {platformType.Name} must implement INativePlatform", nameof(platformType));
+                throw new ArgumentException("Platform name is required.", nameof(name));
             }
 
-            _registeredPlatforms[name] = platformType;
+            if (platformType == null)
+            {
+                throw new ArgumentNullException(nameof(platformType));
+            }
+
+            if (platformType == typeof(WebAssemblyPlatform))
+            {
+                _registeredPlatforms[name] = CreateWebAssemblyPlatform;
+                return;
+            }
+
+            if (!typeof(INativePlatform).IsAssignableFrom(platformType))
+            {
+                throw new ArgumentException("Type must implement INativePlatform.", nameof(platformType));
+            }
+
+            if (!IsDynamicCodeSupported())
+            {
+                throw new NotSupportedException(
+                    "Registering custom platform types by Type is not supported under NativeAOT. Use RegisterPlatform(name, factory).");
+            }
+
+#pragma warning disable IL2026, IL3050 // Guarded by IsDynamicCodeSupported above.
+            _registeredPlatforms[name] = CreateReflectionFactory(platformType);
+#pragma warning restore IL2026, IL3050
+        }
+
+        /// <summary>Registers a custom platform implementation through an AOT-safe factory delegate.</summary>
+        public static void RegisterPlatform(string name, Func<INativePlatform> factory)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                throw new ArgumentException("Platform name is required.", nameof(name));
+            }
+
+            if (factory == null)
+            {
+                throw new ArgumentNullException(nameof(factory));
+            }
+
+            _registeredPlatforms[name] = factory;
+        }
+
+        private static bool IsDynamicCodeSupported()
+        {
+#if NET5_0_OR_GREATER
+            return RuntimeFeature.IsDynamicCodeSupported;
+#else
+            return true;
+#endif
+        }
+
+#if NET5_0_OR_GREATER
+        [RequiresDynamicCode("Custom platform types require Activator.CreateInstance on non-AOT hosts.")]
+        [RequiresUnreferencedCode("Custom platform types require constructor metadata on non-AOT hosts.")]
+#endif
+        private static Func<INativePlatform> CreateReflectionFactory(Type platformType)
+        {
+#pragma warning disable ALIS004 // Guarded by RuntimeFeature.IsDynamicCodeSupported and requires a public parameterless constructor on JIT hosts.
+            return () => (INativePlatform) Activator.CreateInstance(platformType);
+#pragma warning restore ALIS004
         }
 
         /// <summary>

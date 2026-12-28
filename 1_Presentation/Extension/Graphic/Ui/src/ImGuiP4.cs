@@ -717,7 +717,7 @@ namespace Alis.Extension.Graphic.Ui
                     flag,
                     callback,
                     userData) != 0;
-                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                input = NativePointerReader.ReadNullTerminatedUtf8(buffer);
                 return result;
             }
             finally
@@ -812,7 +812,7 @@ namespace Alis.Extension.Graphic.Ui
                     flag,
                     callback,
                     userData) != 0;
-                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                input = NativePointerReader.ReadNullTerminatedUtf8(buffer);
                 return result;
             }
             finally
@@ -886,7 +886,7 @@ namespace Alis.Extension.Graphic.Ui
                     flag,
                     callback,
                     userData) != 0;
-                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                input = NativePointerReader.ReadNullTerminatedUtf8(buffer);
                 return result;
             }
             finally
@@ -985,7 +985,7 @@ namespace Alis.Extension.Graphic.Ui
                     flag,
                     callback,
                     userData) != 0;
-                input = Marshal.PtrToStringUTF8(buffer) ?? string.Empty;
+                input = NativePointerReader.ReadNullTerminatedUtf8(buffer);
                 return result;
             }
             finally

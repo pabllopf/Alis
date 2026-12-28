@@ -108,9 +108,11 @@ namespace Alis.App.Engine.Localization
         /// <summary>Returns the embedded catalog JSON for the given language code, or null.</summary>
         internal static string ReadEmbeddedCatalog(string code)
         {
+#pragma warning disable ALIS001 // Embedded manifest resources are preserved by NativeAOT and trimming; no runtime type discovery.
             Assembly assembly = typeof(EngineLocalization).Assembly;
             string resourceName = "Alis.App.Engine.Localization.Locales." + code + ".json";
             using Stream stream = assembly.GetManifestResourceStream(resourceName);
+#pragma warning restore ALIS001
             if (stream == null)
             {
                 return null;

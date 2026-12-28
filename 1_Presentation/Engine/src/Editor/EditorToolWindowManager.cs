@@ -97,7 +97,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public EditorToolWindowManager()
         {
-            foreach (EditorToolWindowId id in Enum.GetValues(typeof(EditorToolWindowId)))
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
             {
                 _visible[id] = true;
             }
@@ -236,7 +236,7 @@ namespace Alis.App.Engine.Editor
             _sections.Clear();
             _leftSidebar.AddRange(DefaultLeftSidebar);
             _rightSidebar.AddRange(DefaultRightSidebar);
-            foreach (EditorToolWindowId id in Enum.GetValues(typeof(EditorToolWindowId)))
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
             {
                 _sections[id] = GetDefaultSection(id);
             }
@@ -375,7 +375,7 @@ namespace Alis.App.Engine.Editor
             }
 
             _resetLayoutRequested = false;
-            foreach (EditorToolWindowId id in Enum.GetValues(typeof(EditorToolWindowId)))
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
             {
                 _visible[id] = true;
                 _restorePending.Add(id);
@@ -391,7 +391,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void ShowAll()
         {
-            foreach (EditorToolWindowId id in Enum.GetValues(typeof(EditorToolWindowId)))
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
             {
                 if (!IsVisible(id))
                 {

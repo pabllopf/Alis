@@ -35,6 +35,9 @@ The existing `Ecs`, `Data`, `Fluent` and `Memory` generators remain unchanged an
 - Generated output includes XML documentation and does not depend on runtime code generation.
 - Generators report deterministic informational diagnostics (`ALIS0014` through `ALIS0021`) when their
   expected module metadata is absent from the compilation.
+- `AotReflectionAnalyzer` (`ALIS001`–`ALIS010`) reports reflection/dynamic-code hazards; it allows
+  metadata-free runtime type flags (`IsEnum`, `IsValueType`, `IsArray`, etc.) while still flagging
+  metadata-bearing members such as `Type.Name`/`Type.FullName`.
 - Each module generator is attached to its own module project in addition to the shared analyzer
   references, so module assemblies include their own catalog.
 - `Alis.Generator` is now referenced by the application and presentation analyzer sets.

@@ -519,7 +519,7 @@ namespace Alis.App.Engine.Engine2D
         private static int ClampInt(int value, int min, int max) =>
             value < min ? min : value > max ? max : value;
 
-        private static bool TryParseEnum<T>(string value, out T result) where T : struct
+        private static bool TryParseEnum<T>(string value, out T result) where T : struct, Enum
         {
             result = default(T);
             if (string.IsNullOrWhiteSpace(value))
@@ -532,10 +532,10 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            return Enum.IsDefined(typeof(T), result);
+            return Enum.IsDefined(result);
         }
 
-        private static T CanonicalEnum<T>(string value, T fallback) where T : struct =>
+        private static T CanonicalEnum<T>(string value, T fallback) where T : struct, Enum =>
             TryParseEnum(value, out T parsed) ? parsed : fallback;
     }
 

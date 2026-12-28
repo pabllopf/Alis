@@ -1025,7 +1025,7 @@ namespace Alis.App.Engine.Engine2D
                 TypeId = instance.Attachment != null ? instance.Attachment.TypeId : string.Empty,
                 Phase = phase,
                 Message = exception.Message,
-                ExceptionType = exception.GetType().Name,
+                ExceptionType = EngineExceptionNames.GetTypeName(exception),
                 StackTrace = exception.StackTrace ?? string.Empty
             };
             _errors.Add(error);
@@ -1321,7 +1321,7 @@ namespace Alis.App.Engine.Engine2D
                 catch (Exception exception)
                 {
                     EngineDiagnostics.Error("Events", "EVENT_HANDLER_FAILED",
-                        "Event handler failed and was isolated: " + typeof(T).Name + ".", exception,
+                        "Event handler failed and was isolated.", exception,
                         "owner=" + snapshot[i].OwnerId);
                 }
             }
@@ -1441,7 +1441,7 @@ namespace Alis.App.Engine.Engine2D
                 return (T)service;
             }
 
-            throw new InvalidOperationException("Service not registered: " + typeof(T).Name);
+            throw new InvalidOperationException("Service not registered.");
         }
 
         /// <summary>Tries to get an optional service.</summary>

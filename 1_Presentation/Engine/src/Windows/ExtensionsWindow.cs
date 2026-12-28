@@ -208,7 +208,7 @@ namespace Alis.App.Engine.Windows
             if (ImGui.BeginChild("##ExtensionsList", new Vector2F(0f, height), true))
             {
                 string filter = _filterBuffer.Text.Trim();
-                Array categories = Enum.GetValues(typeof(EngineExtensionCategory));
+                EngineExtensionCategory[] categories = Enum.GetValues<EngineExtensionCategory>();
                 for (int c = 0; c < categories.Length; c++)
                 {
                     EngineExtensionCategory category = (EngineExtensionCategory) categories.GetValue(c);

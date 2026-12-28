@@ -236,8 +236,6 @@ namespace Alis.Core.Aspect.Fluent.Generator
             context.RegisterOperationAction(AnalyzeConversion, OperationKind.Conversion);
 
             context.RegisterSyntaxNodeAction(AnalyzeDynamicUsage, SyntaxKind.IdentifierName);
-
-            context.RegisterSyntaxNodeAction(AnalyzeMemberAccess, SyntaxKind.SimpleMemberAccessExpression);
         }
 
         /// <summary>
@@ -351,7 +349,7 @@ namespace Alis.Core.Aspect.Fluent.Generator
             string containing = op.Property.ContainingType?.ToDisplayString();
             string name = containing + "." + op.Property.Name;
 
-            if (IsReflectionType(op.Property.ContainingType))
+            if (IsReflectionType(op.Property.ContainingType) && !IsSafeTypeProperty(op.Property))
             {
                 Report(context, op.Syntax.GetLocation(), ReflectionApiRule, name);
             }
@@ -405,24 +403,45 @@ namespace Alis.Core.Aspect.Fluent.Generator
                 Report(context, id.GetLocation(), DynamicRule, "dynamic keyword");
                 return;
             }
-
-            if (id.Identifier.Text.Equals("GetType", StringComparison.Ordinal) || id.Identifier.Text.Equals("GetMethod", StringComparison.Ordinal))
-            {
-                Report(context, id.GetLocation(), UnknownReflectionRule, id.Identifier.Text);
-            }
         }
 
         /// <summary>
-        ///     Analyzes the member access using the specified context
+        ///     Returns whether a property read on <see cref="System.Type" /> is metadata-safe under
+        ///     NativeAOT and does not require reflection metadata lookup.
         /// </summary>
-        /// <param name="context">The context</param>
-        private static void AnalyzeMemberAccess(SyntaxNodeAnalysisContext context)
+        /// <param name="property">The property symbol.</param>
+        /// <returns>True when the property is considered AOT-safe.</returns>
+        internal static bool IsSafeTypeProperty(IPropertySymbol property)
         {
-            MemberAccessExpressionSyntax member = (MemberAccessExpressionSyntax) context.Node;
-            string text = member.ToString();
-            if (text.Contains("GetMethod(") || text.Contains("GetType(") || text.Contains("GetProperty("))
+            if (property == null)
             {
-                Report(context, member.GetLocation(), UnknownReflectionRule, text);
+                return false;
+            }
+
+            string containing = property.ContainingType?.ToDisplayString() ?? string.Empty;
+            if (!string.Equals(containing, "System.Type", StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            switch (property.Name)
+            {
+                case "IsEnum":
+                case "IsValueType":
+                case "IsInterface":
+                case "IsArray":
+                case "IsGenericType":
+                case "IsGenericTypeDefinition":
+                case "IsGenericParameter":
+                case "IsClass":
+                case "IsAbstract":
+                case "IsSealed":
+                case "IsPrimitive":
+                case "IsByRef":
+                case "IsPointer":
+                    return true;
+                default:
+                    return false;
             }
         }
 
@@ -471,12 +490,7 @@ namespace Alis.Core.Aspect.Fluent.Generator
                 return true;
             }
 
-            if (name.Contains("System.Type") || name.Contains("System.Reflection.Emit") || name.Contains("System.Reflection.TypeInfo"))
-            {
-                return true;
-            }
-
-            return false;
+            return string.Equals(name, "System.Type", StringComparison.Ordinal);
         }
 
         /// <summary>

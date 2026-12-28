@@ -787,7 +787,7 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < components.Count; i++)
             {
                 SceneComponentKind kind = components[i];
-                if (!Enum.IsDefined(typeof(SceneComponentKind), kind))
+                if (!Enum.IsDefined(kind))
                 {
                     continue;
                 }
@@ -816,7 +816,7 @@ namespace Alis.App.Engine.Engine2D
             {
                 string part = parts[i].Trim();
                 if (part.Length == 0 || !Enum.TryParse(part, true, out SceneComponentKind kind) ||
-                    !Enum.IsDefined(typeof(SceneComponentKind), kind) || components.Contains(kind))
+                    !Enum.IsDefined(kind) || components.Contains(kind))
                 {
                     continue;
                 }

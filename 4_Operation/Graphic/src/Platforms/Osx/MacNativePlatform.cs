@@ -673,7 +673,30 @@ namespace Alis.Core.Graphic.Platforms.Osx
                 return string.Empty;
             }
 
-            return Marshal.PtrToStringUTF8(utf8Ptr) ?? string.Empty;
+            return ReadNullTerminatedUtf8(utf8Ptr);
+        }
+
+        private static string ReadNullTerminatedUtf8(IntPtr utf8Ptr)
+        {
+            if (utf8Ptr == IntPtr.Zero)
+            {
+                return string.Empty;
+            }
+
+            int length = 0;
+            while (Marshal.ReadByte(utf8Ptr, length) != 0)
+            {
+                length++;
+            }
+
+            if (length == 0)
+            {
+                return string.Empty;
+            }
+
+            byte[] bytes = new byte[length];
+            Marshal.Copy(utf8Ptr, bytes, 0, length);
+            return Encoding.UTF8.GetString(bytes, 0, bytes.Length);
         }
 
         /// <summary>

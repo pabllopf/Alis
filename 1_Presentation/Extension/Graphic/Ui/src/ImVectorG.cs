@@ -83,17 +83,13 @@ namespace Alis.Extension.Graphic.Ui
         {
             get
             {
-                byte[] bytes = new byte[Marshal.SizeOf<T>()];
-                Marshal.Copy(Data + index * Marshal.SizeOf<T>(), bytes, 0, bytes.Length);
-                GCHandle handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
-                try
+                IntPtr address = Data + index * Marshal.SizeOf<T>();
+                if (address == IntPtr.Zero)
                 {
-                    return (T) Marshal.PtrToStructure(handle.AddrOfPinnedObject(), typeof(T));
+                    throw new ArgumentNullException(nameof(Data));
                 }
-                finally
-                {
-                    handle.Free();
-                }
+
+                return NativePointerReader.Read<T>(address);
             }
         }
     }

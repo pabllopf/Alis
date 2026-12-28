@@ -73,17 +73,13 @@ namespace Alis.Extension.Graphic.Ui
         /// <returns>The</returns>
         public T Ref<T>(int index) where T : unmanaged
         {
-            byte[] bytes = new byte[Marshal.SizeOf<T>()];
-            Marshal.Copy(Data + index * Marshal.SizeOf<T>(), bytes, 0, bytes.Length);
-            GCHandle handle = GCHandle.Alloc(bytes, GCHandleType.Pinned);
-            try
+            IntPtr address = Address<T>(index);
+            if (address == IntPtr.Zero)
             {
-                return (T) Marshal.PtrToStructure(handle.AddrOfPinnedObject(), typeof(T));
+                throw new ArgumentNullException(nameof(Data));
             }
-            finally
-            {
-                handle.Free();
-            }
+
+            return NativePointerReader.Read<T>(address);
         }
 
         /// <summary>

@@ -715,7 +715,7 @@ namespace Alis.App.Engine
         private void HandleBrowserFrameException(Exception exception)
         {
             _webFrameExceptionCount++;
-            string message = exception != null ? exception.GetType().Name + ": " + exception.Message : "Unknown frame error";
+            string message = exception != null ? EngineExceptionNames.GetTypeName(exception) + ": " + exception.Message : "Unknown frame error";
             Logger.Error("Browser frame failed (" + _webFrameExceptionCount + "): " + message);
             EngineDiagnostics.Error("Engine", "BROWSER_FRAME_FAILED", message, exception);
             try

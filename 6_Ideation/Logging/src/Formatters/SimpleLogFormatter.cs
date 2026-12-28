@@ -90,7 +90,7 @@ namespace Alis.Core.Aspect.Logging.Formatters
             {
                 sb.AppendLine();
                 sb.Append("Exception: ");
-                sb.AppendLine(entry.Exception.GetType().Name);
+                sb.AppendLine(ExceptionTypeNames.Get(entry.Exception));
                 sb.Append("Message: ");
                 sb.AppendLine(entry.Exception.Message);
                 sb.Append("StackTrace: ");
