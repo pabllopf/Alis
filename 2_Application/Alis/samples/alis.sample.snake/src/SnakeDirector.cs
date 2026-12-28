@@ -66,6 +66,10 @@ namespace Alis.Sample.Snake
         /// The logo
         /// </summary>
         private Image _logo;
+        private Image _headSprite;
+        private Image _bodySprite;
+        private Image _tailSprite;
+        private Image _foodSprite;
         /// <summary>Food sparkles, eat bursts and death debris.</summary>
         private readonly List<SnakeParticle> _particles = new List<SnakeParticle>();
         /// <summary>Remaining red death flash.</summary>
@@ -86,6 +90,62 @@ namespace Alis.Sample.Snake
         private uint _visualRandom = 0x5EA4C0DEu;
         /// <summary>Last speed tier announced.</summary>
         private int _lastSpeedTier;
+        /// <summary>Center X shared by all menus.</summary>
+        private const float MenuCenterX = 640f;
+        /// <summary>Top Y of the main menu panel.</summary>
+        private const float MainMenuTopY = 420f;
+        /// <summary>Top Y of the pause menu panel.</summary>
+        private const float PauseMenuTopY = 320f;
+        /// <summary>Top Y of the game-over menu panel.</summary>
+        private const float GameOverMenuTopY = 360f;
+        /// <summary>Left X of the main-menu volume panel.</summary>
+        private const float VolumePanelX = 870f;
+        /// <summary>Top Y of the main-menu volume panel.</summary>
+        private const float VolumePanelY = 486f;
+        /// <summary>Width of the main-menu volume panel.</summary>
+        private const float VolumePanelWidth = 320f;
+        /// <summary>Height of the main-menu volume panel.</summary>
+        private const float VolumePanelHeight = 74f;
+        /// <summary>Left X of the volume slider.</summary>
+        private const float VolumeSliderX = 892f;
+        /// <summary>Top Y of the volume slider.</summary>
+        private const float VolumeSliderY = 503f;
+        /// <summary>Width of the volume slider.</summary>
+        private const float VolumeSliderWidth = 276f;
+        /// <summary>Text scale used by the volume slider.</summary>
+        private const float VolumeSliderScale = 1.1f;
+        /// <summary>Current music volume percentage.</summary>
+        private float _volume = 55f;
+        /// <summary>Whether the pointer is currently dragging the volume slider.</summary>
+        private bool _volumeDragging;
+        /// <summary>Custom pixel-garden widget theme for this sample.</summary>
+        private static readonly UiWidgetTheme Theme = CreateTheme();
+
+        /// <summary>Creates the sample widget theme with its own emerald palette and pixel silhouette.</summary>
+        /// <returns>The configured theme.</returns>
+        private static UiWidgetTheme CreateTheme()
+        {
+            return new UiWidgetTheme
+            {
+                Shape = UiWidgetShape.Pixel,
+                PanelFill = new Color(10, 28, 18, 255),
+                PanelRaised = new Color(16, 42, 28, 255),
+                Border = new Color(72, 150, 92, 255),
+                BorderBright = new Color(198, 242, 132, 255),
+                Accent = new Color(198, 242, 132, 255),
+                AccentSoft = new Color(240, 132, 96, 255),
+                ButtonFill = new Color(16, 46, 28, 255),
+                ButtonHover = new Color(24, 66, 38, 255),
+                ButtonSelected = new Color(32, 92, 50, 255),
+                ButtonDisabled = new Color(12, 30, 20, 255),
+                Text = new Color(230, 246, 224, 255),
+                MutedText = new Color(168, 204, 178, 255),
+                SelectedText = new Color(250, 255, 230, 255),
+                Track = new Color(4, 16, 10, 255),
+                Positive = new Color(150, 238, 120, 255),
+                Negative = new Color(255, 110, 96, 255)
+            };
+        }
 
         private sealed class SnakeParticle
         {
@@ -115,8 +175,12 @@ namespace Alis.Sample.Snake
         /// <summary>Loads Snake assets and starts the soundtrack.</summary>
         protected override void OnGameStart()
         {
-            _logo = TryLoadImage("app.bmp");
-            _music = CreateAudioSource("soundtrack.wav", true, 55f);
+            _logo = TryLoadImage("snake_logo.bmp") ?? TryLoadImage("app.bmp");
+            _headSprite = TryLoadImage("snake_head.bmp");
+            _bodySprite = TryLoadImage("snake_body.bmp");
+            _tailSprite = TryLoadImage("snake_tail.bmp");
+            _foodSprite = TryLoadImage("snake_food.bmp");
+            _music = CreateAudioSource("soundtrack.wav", true, _volume);
             try
             {
                 _music.Play();
@@ -131,6 +195,7 @@ namespace Alis.Sample.Snake
         protected override void UpdateGame(float deltaTime)
         {
             _visualTime += deltaTime;
+            UpdateVolumePointer();
             HandlePointer();
             SnakeScreen beforeScreen = _game.Screen;
             int beforeScore = _game.Score;
@@ -355,7 +420,7 @@ namespace Alis.Sample.Snake
             Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
             if (_game.Screen == SnakeScreen.Menu)
             {
-                int hit = _game.MainMenu.HitTest(point.X, point.Y, 640f, 420f);
+                int hit = _game.MainMenu.HitTest(point.X, point.Y, MenuCenterX, MainMenuTopY);
                 if (hit >= 0)
                 {
                     _game.MainMenu.Select(hit);
@@ -364,7 +429,7 @@ namespace Alis.Sample.Snake
             }
             else if (_game.Screen == SnakeScreen.Paused)
             {
-                int hit = _game.PauseMenu.HitTest(point.X, point.Y, 640f, 320f);
+                int hit = _game.PauseMenu.HitTest(point.X, point.Y, MenuCenterX, PauseMenuTopY);
                 if (hit >= 0)
                 {
                     _game.PauseMenu.Select(hit);
@@ -373,13 +438,97 @@ namespace Alis.Sample.Snake
             }
             else if (_game.Screen == SnakeScreen.GameOver)
             {
-                int hit = _game.GameOverMenu.HitTest(point.X, point.Y, 640f, 360f);
+                int hit = _game.GameOverMenu.HitTest(point.X, point.Y, MenuCenterX, GameOverMenuTopY);
                 if (hit >= 0)
                 {
                     _game.GameOverMenu.Select(hit);
                     ActivateGameOverMenu();
                 }
             }
+        }
+
+        /// <summary>Updates the main-menu volume slider from pointer press and drag input.</summary>
+        private void UpdateVolumePointer()
+        {
+            if (Context == null || _game.Screen != SnakeScreen.Menu)
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float trackY = VolumeSliderY + BitmapFont.LineHeight * VolumeSliderScale + 8f;
+            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            bool inside = point.X >= VolumeSliderX - 12f && point.X <= VolumeSliderX + VolumeSliderWidth + 12f &&
+                          point.Y >= VolumeSliderY - 6f && point.Y <= trackY + 20f;
+            if (Context.Pointer.WasPressed(PointerButton.Left) && inside)
+            {
+                _volumeDragging = true;
+            }
+
+            if (!_volumeDragging)
+            {
+                return;
+            }
+
+            if (!Context.Pointer.IsDown(PointerButton.Left))
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float normalized = Math.Max(0f, Math.Min(1f, (point.X - VolumeSliderX) / VolumeSliderWidth));
+            _volume = normalized * 100f;
+            _music.Volume = _volume;
+        }
+
+        /// <summary>Draws the main-menu volume panel and themed slider.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawVolumeSlider(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, VolumePanelX, VolumePanelY, VolumePanelWidth, VolumePanelHeight, Theme,
+                _volumeDragging, false);
+            float normalized = Math.Max(0f, Math.Min(1f, _volume / 100f));
+            int percent = (int) Math.Round(normalized * 100f);
+            UiWidgets.Slider(ui, VolumeSliderX, VolumeSliderY, VolumeSliderWidth, "VOLUME", normalized,
+                percent + "%", Theme, _volumeDragging, VolumeSliderScale);
+        }
+
+        /// <summary>Draws a themed menu panel with buttons aligned to UiMenu hit rectangles.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="menu">Menu model.</param>
+        /// <param name="centerX">Panel center X.</param>
+        /// <param name="topY">Panel top Y.</param>
+        /// <param name="title">Localized panel title.</param>
+        /// <param name="hasPointer">Whether pointer coordinates are valid.</param>
+        /// <param name="pointer">Logical pointer coordinates.</param>
+        private static void DrawMenuPanel(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
+            bool hasPointer, Vector2F pointer)
+        {
+            float panelHeight = menu.GetPanelHeight();
+            float width = UiMenu.DefaultWidth;
+            UiWidgets.Panel(ui, centerX - width * 0.5f, topY, width, panelHeight, Theme, true, true);
+            const float titleScale = 1.8f;
+            ui.Text(title, centerX, topY + (UiMenu.DefaultTitleHeight - BitmapFont.LineHeight * titleScale) * 0.5f,
+                Theme.Accent, titleScale, UiTextAlign.Center);
+            ui.Rect(centerX - 36f, topY + UiMenu.DefaultTitleHeight - 12f, 72f, 2f, Theme.AccentSoft);
+            for (int i = 0; i < menu.Count; i++)
+            {
+                UiRect rect = UiMenu.GetItemRect(i, centerX, topY);
+                bool selected = menu.SelectedIndex == i;
+                bool hovered = hasPointer && pointer.X >= rect.X && pointer.X <= rect.X + rect.Width &&
+                               pointer.Y >= rect.Y && pointer.Y <= rect.Y + rect.Height;
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, menu.Items[i], selected,
+                    hovered && !selected, Theme, 1.8f);
+            }
+        }
+
+        /// <summary>Draws compact score chips below a modal panel for the active run.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="y">Top Y.</param>
+        private void DrawModalStats(UiBatch ui, float y)
+        {
+            UiWidgets.Chip(ui, 416f, y, 204f, 38f, "SCORE " + _game.Score, Theme, null, 1.15f);
+            UiWidgets.Chip(ui, 632f, y, 232f, 38f, "BEST " + _game.BestScore, Theme, Theme.AccentSoft, 1.15f);
         }
 
         private void SpawnBurst(float x, float y, int count, Color color, float scale)
@@ -514,13 +663,21 @@ namespace Alis.Sample.Snake
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
+            Vector2F pointer = default;
+            bool hasPointer = Context != null && Context.Pointer.HasData;
+            if (hasPointer)
+            {
+                pointer = viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
             float shakeX = _shakeTime > 0f ? MathF.Sin(_visualTime * 88f) * 7f * (_shakeTime / 0.4f) : 0f;
             float shakeY = _shakeTime > 0f ? MathF.Cos(_visualTime * 71f) * 5f * (_shakeTime / 0.4f) : 0f;
             float boardX = BoardX + shakeX;
             float boardY = BoardY + shakeY;
             ui.Rect(0f, 0f, 1280f, 720f, new Color(8, 18, 12, 255));
+            UiWidgets.Panel(ui, boardX - 16f, boardY - 16f, 1056f, 608f, Theme, false, true);
             ui.Rect(boardX, boardY, SnakeGame.GridWidth * SnakeGame.CellSize, SnakeGame.GridHeight * SnakeGame.CellSize,
-                new Color(16, 38, 24, 255));
+                new Color(14, 34, 22, 255));
             for (int x = 0; x <= SnakeGame.GridWidth; x++)
             {
                 ui.Line(boardX + x * SnakeGame.CellSize, boardY, boardX + x * SnakeGame.CellSize,
@@ -533,8 +690,6 @@ namespace Alis.Sample.Snake
                     boardY + y * SnakeGame.CellSize, 1f, new Color(28, 62, 38, 180));
             }
 
-            ui.Outline(boardX, boardY, SnakeGame.GridWidth * SnakeGame.CellSize, SnakeGame.GridHeight * SnakeGame.CellSize,
-                3f, new Color(110, 190, 120, 255));
             DrawFood(ui, shakeX, shakeY);
             DrawSnake(ui, shakeX, shakeY);
             DrawParticles(ui);
@@ -548,39 +703,83 @@ namespace Alis.Sample.Snake
                 ui.Rect(0f, 0f, 1280f, 720f, new Color(255, 76, 70, (int) Math.Min(115f, _deathFlash * 260f)));
             }
 
-            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            bool modal = _game.Screen == SnakeScreen.Paused || _game.Screen == SnakeScreen.GameOver;
+            if (!modal && _popupTime > 0f && !string.IsNullOrEmpty(_popupText))
             {
                 float alpha = Math.Min(1f, _popupTime * 2.4f);
-                ui.Text(_popupText, boardX + _game.Food.X * SnakeGame.CellSize, boardY - 26f - (0.7f - _popupTime) * 26f,
+                float popupY = Math.Max(boardY + 8f, boardY - 26f - (0.7f - _popupTime) * 26f);
+                ui.Text(_popupText, boardX + _game.Food.X * SnakeGame.CellSize, popupY,
                     new Color(255, 238, 154, (int) (255 * alpha)), 1.2f, UiTextAlign.Center);
             }
 
-            ui.Text("SCORE " + _game.Score, 20f, 18f, new Color(230, 240, 220, 255), 1.4f);
-            ui.Text("BEST " + _game.BestScore, 1260f, 18f, new Color(250, 214, 120, 255), 1.4f, UiTextAlign.Right);
-            ui.Text("WASD / ARROWS  •  ESC PAUSE", 640f, 672f, new Color(150, 182, 158, 255), 1.2f, UiTextAlign.Center);
+            if (!modal)
+            {
+                DrawHud(ui);
+            }
 
             if (_game.Screen == SnakeScreen.Menu)
             {
-                ui.Rect(0f, 0f, 1280f, 720f, new Color(4, 10, 8, 210));
+                UiWidgets.ModalScrim(ui, 1280f, 720f, 200, new Color(4, 12, 8, 255));
                 if (_logo != null)
                 {
-                    ui.Image(_logo, 550f, 72f, 180f, 180f);
+                    ui.Image(_logo, 550f, 142f, 180f, 180f);
                 }
 
-                ui.Text("SNAKE", 640f, 56f, new Color(140, 230, 140, 255), 4f, UiTextAlign.Center);
-                _game.MainMenu.Draw(ui, 640f, 420f, "MAIN MENU");
+                ui.Text("SNAKE", MenuCenterX, 62f, Theme.Accent, 4.4f, UiTextAlign.Center);
+                DrawAppleMotif(ui, 470f, 82f);
+                DrawAppleMotif(ui, 788f, 82f);
+                ui.Text("EAT • GROW • SURVIVE", MenuCenterX, 340f, Theme.MutedText, 1.3f,
+                    UiTextAlign.Center);
+                UiWidgets.Panel(ui, 90f, 486f, 310f, 74f, Theme, false, false);
+                ui.Text("WASD / ARROWS  •  ESC PAUSE", 245f, 515f, Theme.MutedText, 1.1f,
+                    UiTextAlign.Center);
+                DrawVolumeSlider(ui);
+                DrawMenuPanel(ui, _game.MainMenu, MenuCenterX, MainMenuTopY, "MAIN MENU", hasPointer, pointer);
             }
             else if (_game.Screen == SnakeScreen.Paused)
             {
-                ui.Rect(0f, 0f, 1280f, 720f, new Color(0, 0, 0, 160));
-                _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
+                UiWidgets.ModalScrim(ui, 1280f, 720f, 216, new Color(4, 12, 8, 255));
+                DrawMenuPanel(ui, _game.PauseMenu, MenuCenterX, PauseMenuTopY, "PAUSED", hasPointer, pointer);
+                DrawModalStats(ui, 532f);
             }
             else if (_game.Screen == SnakeScreen.GameOver)
             {
-                ui.Rect(0f, 0f, 1280f, 720f, new Color(0, 0, 0, 170));
-                _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
-                ui.Text("Final score: " + _game.Score, 640f, 560f, new Color(235, 230, 180, 255), 1.4f, UiTextAlign.Center);
+                UiWidgets.ModalScrim(ui, 1280f, 720f, 220, new Color(4, 12, 8, 255));
+                DrawMenuPanel(ui, _game.GameOverMenu, MenuCenterX, GameOverMenuTopY, "GAME OVER",
+                    hasPointer, pointer);
+                DrawModalStats(ui, 572f);
             }
+        }
+
+        /// <summary>Draws the in-run HUD panels, speed bar and control hint.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawHud(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, 20f, 8f, 260f, 40f, Theme, false, false);
+            ui.Text("SCORE " + _game.Score, 36f, 18f, Theme.Text, 1.4f);
+            UiWidgets.Panel(ui, 1000f, 8f, 260f, 40f, Theme, false, false);
+            ui.Text("BEST " + _game.BestScore, 1244f, 18f, Theme.Accent, 1.4f, UiTextAlign.Right);
+            UiWidgets.Panel(ui, 450f, 8f, 380f, 40f, Theme, false, false);
+            ui.Text("SPEED", 466f, 18f, Theme.Text, 1.1f);
+            float speedValue = Math.Max(0f, Math.Min(1f,
+                (SnakeGame.InitialTickSeconds - _game.TickSeconds) /
+                (SnakeGame.InitialTickSeconds - SnakeGame.MinimumTickSeconds)));
+            UiWidgets.ProgressBar(ui, 570f, 21f, 240f, 12f, speedValue, Theme.Accent, Theme, 3);
+            UiWidgets.Panel(ui, 420f, 676f, 440f, 34f, Theme, false, false);
+            ui.Text("WASD / ARROWS  •  ESC PAUSE", MenuCenterX, 685f, Theme.MutedText, 1.1f,
+                UiTextAlign.Center);
+        }
+
+        /// <summary>Draws a tiny pixel-art apple accent used as a menu motif.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="x">Left X.</param>
+        /// <param name="y">Top Y.</param>
+        private static void DrawAppleMotif(UiBatch ui, float x, float y)
+        {
+            ui.Rect(x + 6f, y, 6f, 8f, new Color(104, 74, 44, 255));
+            ui.Rect(x + 10f, y - 2f, 8f, 5f, new Color(110, 198, 102, 255));
+            ui.Rect(x + 2f, y + 7f, 20f, 18f, new Color(224, 76, 64, 255));
+            ui.Rect(x + 5f, y + 10f, 6f, 5f, new Color(255, 138, 112, 255));
         }
 
         /// <summary>
@@ -593,9 +792,17 @@ namespace Alis.Sample.Snake
             float x = BoardX + offsetX + _game.Food.X * SnakeGame.CellSize;
             float y = BoardY + offsetY + _game.Food.Y * SnakeGame.CellSize;
             ui.Outline(x + 1f - pulse * 2f, y + 1f - pulse * 2f, SnakeGame.CellSize - 2f + pulse * 4f,
-                SnakeGame.CellSize - 2f + pulse * 4f, 2f, new Color(255, 170, 100, (int) (110 + 100 * pulse)));
-            ui.Rect(x + 5f, y + 5f, SnakeGame.CellSize - 10f, SnakeGame.CellSize - 10f, new Color(240, 84, 68, 255));
-            ui.Rect(x + 9f, y + 9f, 6f, 6f, new Color(255, 214, 140, 255));
+                SnakeGame.CellSize - 2f + pulse * 4f, 2f, new Color(255, 170, 100, (int) (90 + 85 * pulse)));
+            if (_foodSprite != null)
+            {
+                float bob = (float) Math.Sin(_visualTime * 5f) * 1.5f;
+                ui.Image(_foodSprite, x + 1f, y + 1f + bob, SnakeGame.CellSize - 2f, SnakeGame.CellSize - 2f);
+            }
+            else
+            {
+                ui.Rect(x + 5f, y + 5f, SnakeGame.CellSize - 10f, SnakeGame.CellSize - 10f, new Color(240, 84, 68, 255));
+                ui.Rect(x + 9f, y + 9f, 6f, 6f, new Color(255, 214, 140, 255));
+            }
         }
 
         /// <summary>
@@ -609,17 +816,46 @@ namespace Alis.Sample.Snake
                 SnakePoint point = _game.Snake[i];
                 float x = BoardX + offsetX + point.X * SnakeGame.CellSize;
                 float y = BoardY + offsetY + point.Y * SnakeGame.CellSize;
-                Color color = i == 0
-                    ? new Color(170, 245, 120, 255)
-                    : new Color(70 - Math.Min(35, i), 190 - Math.Min(80, i * 2), 90, 255);
-                ui.Rect(x + 2f, y + 2f, SnakeGame.CellSize - 4f, SnakeGame.CellSize - 4f, color);
+                float dx;
+                float dy;
+                if (i == 0)
+                {
+                    dx = _game.DirectionX;
+                    dy = _game.DirectionY;
+                }
+                else
+                {
+                    SnakePoint ahead = _game.Snake[i - 1];
+                    dx = ahead.X - point.X;
+                    dy = ahead.Y - point.Y;
+                }
+
+                if (dx == 0f && dy == 0f)
+                {
+                    dx = 1f;
+                }
+
+                float angle = (float) (Math.Atan2(dy, dx) * 180.0 / Math.PI);
+                Image sprite = i == 0 ? _headSprite : i == _game.Snake.Count - 1 ? _tailSprite : _bodySprite;
+                if (sprite != null)
+                {
+                    float inset = i == 0 ? 0f : 2f;
+                    ui.Image(sprite, x + inset, y + inset, SnakeGame.CellSize - inset * 2f,
+                        SnakeGame.CellSize - inset * 2f, new Color(255, 255, 255, 255), angle);
+                }
+                else
+                {
+                    Color color = i == 0
+                        ? new Color(170, 245, 120, 255)
+                        : new Color(70 - Math.Min(35, i), 190 - Math.Min(80, i * 2), 90, 255);
+                    ui.Rect(x + 2f, y + 2f, SnakeGame.CellSize - 4f, SnakeGame.CellSize - 4f, color);
+                }
+
                 if (i == 0)
                 {
                     float glow = 0.5f + 0.5f * (float) Math.Sin(_visualTime * 6f);
                     ui.Outline(x - glow * 2f, y - glow * 2f, SnakeGame.CellSize + glow * 4f,
                         SnakeGame.CellSize + glow * 4f, 2f, new Color(210, 255, 170, (int) (80 + 80 * glow)));
-                    ui.Rect(x + 7f, y + 8f, 5f, 5f, new Color(16, 38, 24, 255));
-                    ui.Rect(x + 20f, y + 8f, 5f, 5f, new Color(16, 38, 24, 255));
                 }
             }
         }

@@ -18,9 +18,11 @@
  "Restart": "Recommencer",
  "Resume": "Reprendre",
  "SCORE ": "SCORE ",
- "SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE": "ESPACE / SAUT EN HAUT • CANARD EN BAS • ESC PAUSE",
+ "SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE": "ESPACE / HAUT SAUTER • BAS S'ACCROUPIR • ESC PAUSE",
+ "SPEED": "VITESSE",
  "Score: ": "Score: ",
  "Try Again": "Réessayer",
+ "VOLUME": "VOLUME",
  "deltaTime": "deltaTime",
  "isBird": "estBird",
  "topY": "topY"

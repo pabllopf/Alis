@@ -35,7 +35,7 @@ namespace Alis.Sample.Rogue
         public const float TileSize = 48f;
 
         /// <summary>Board left offset.</summary>
-        public const float BoardX = 64f;
+        public const float BoardX = 24f;
 
         /// <summary>Board top offset.</summary>
         public const float BoardY = 72f;
@@ -1075,7 +1075,8 @@ namespace Alis.Sample.Rogue
         /// <param name="kind">Enemy kind index.</param>
         internal void AddEnemyForTest(float x, float y, int kind = 0)
         {
-            RogueEnemyKind type = (RogueEnemyKind) (Math.Abs(kind) % 5);
+            int kindCount = Enum.GetValues(typeof(RogueEnemyKind)).Length;
+            RogueEnemyKind type = (RogueEnemyKind) (Math.Abs(kind) % kindCount);
             RogueEnemy enemy = CreateEnemy(type, x, y);
             _enemies.Add(enemy);
         }
@@ -2309,45 +2310,35 @@ namespace Alis.Sample.Rogue
             int roll = _floorRandom.Range(0, 100);
             if (Level <= 1)
             {
-                return roll < 55 ? RogueEnemyKind.Goblin : RogueEnemyKind.Skeleton;
+                if (roll < 28) return RogueEnemyKind.Rat;
+                return roll < 68 ? RogueEnemyKind.Goblin : RogueEnemyKind.Skeleton;
             }
 
             if (Level == 2)
             {
-                if (roll < 35)
-                {
-                    return RogueEnemyKind.Goblin;
-                }
-
-                return roll < 70 ? RogueEnemyKind.Skeleton : RogueEnemyKind.Cultist;
+                if (roll < 18) return RogueEnemyKind.Rat;
+                if (roll < 42) return RogueEnemyKind.Goblin;
+                if (roll < 66) return RogueEnemyKind.Skeleton;
+                if (roll < 84) return RogueEnemyKind.Cultist;
+                return RogueEnemyKind.Wraith;
             }
 
             if (Level == 3)
             {
-                if (roll < 20)
-                {
-                    return RogueEnemyKind.Goblin;
-                }
-
-                if (roll < 50)
-                {
-                    return RogueEnemyKind.Skeleton;
-                }
-
-                return roll < 75 ? RogueEnemyKind.Cultist : RogueEnemyKind.Brute;
+                if (roll < 10) return RogueEnemyKind.Rat;
+                if (roll < 28) return RogueEnemyKind.Goblin;
+                if (roll < 50) return RogueEnemyKind.Skeleton;
+                if (roll < 68) return RogueEnemyKind.Cultist;
+                if (roll < 84) return RogueEnemyKind.Wraith;
+                return RogueEnemyKind.Brute;
             }
 
-            if (roll < 15)
-            {
-                return RogueEnemyKind.Goblin;
-            }
-
-            if (roll < 40)
-            {
-                return RogueEnemyKind.Skeleton;
-            }
-
-            return roll < 65 ? RogueEnemyKind.Cultist : RogueEnemyKind.Brute;
+            if (roll < 8) return RogueEnemyKind.Rat;
+            if (roll < 22) return RogueEnemyKind.Goblin;
+            if (roll < 40) return RogueEnemyKind.Skeleton;
+            if (roll < 58) return RogueEnemyKind.Cultist;
+            if (roll < 74) return RogueEnemyKind.Wraith;
+            return RogueEnemyKind.Brute;
         }
 
         private RogueEnemy CreateEnemy(RogueEnemyKind kind, float x, float y)
@@ -2420,6 +2411,32 @@ namespace Alis.Sample.Rogue
                     rangedRange = 360f;
                     rangedCooldown = 3f;
                     rangedTimer = 1.4f;
+                    break;
+                case RogueEnemyKind.Rat:
+                    health = 2 + floorBonus / 2;
+                    damage = 1;
+                    speed = 96f;
+                    experience = 5;
+                    gold = 1 + Level;
+                    score = 18;
+                    aggro = 350f;
+                    contact = 28f;
+                    radius = 10f;
+                    break;
+                case RogueEnemyKind.Wraith:
+                    health = 5 + floorBonus;
+                    damage = 2;
+                    speed = 62f;
+                    experience = 14;
+                    gold = 7 + Level;
+                    score = 70;
+                    aggro = 380f;
+                    contact = 30f;
+                    radius = 13f;
+                    ranged = true;
+                    rangedRange = 340f;
+                    rangedCooldown = 2.0f;
+                    rangedTimer = 0.75f;
                     break;
                 default:
                     health = 4 + floorBonus;

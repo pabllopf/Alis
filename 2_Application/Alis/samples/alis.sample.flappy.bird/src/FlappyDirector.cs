@@ -111,6 +111,70 @@ namespace Alis.Sample.Flappy.Bird
         private float _shakeTime;
         /// <summary>Current score flash pulse.</summary>
         private float _scorePulse;
+        /// <summary>Center X shared by all menus.</summary>
+        private const float MenuCenterX = FlappyGame.DesignWidth * 0.5f;
+        /// <summary>Top Y of the main menu panel.</summary>
+        private const float MainMenuTopY = 640f;
+        /// <summary>Top Y of the pause menu panel.</summary>
+        private const float PauseMenuTopY = 400f;
+        /// <summary>Top Y of the game-over menu panel.</summary>
+        private const float GameOverMenuTopY = 500f;
+        /// <summary>Menu panel width.</summary>
+        private const float MenuWidth = 360f;
+        /// <summary>Menu item height.</summary>
+        private const float MenuItemHeight = 54f;
+        /// <summary>Gap between menu items.</summary>
+        private const float MenuSpacing = 12f;
+        /// <summary>Menu title area height.</summary>
+        private const float MenuTitleHeight = 62f;
+        /// <summary>Left X of the main-menu volume panel.</summary>
+        private const float VolumePanelX = 108f;
+        /// <summary>Top Y of the main-menu volume panel.</summary>
+        private const float VolumePanelY = 536f;
+        /// <summary>Width of the main-menu volume panel.</summary>
+        private const float VolumePanelWidth = 360f;
+        /// <summary>Height of the main-menu volume panel.</summary>
+        private const float VolumePanelHeight = 76f;
+        /// <summary>Left X of the volume slider.</summary>
+        private const float VolumeSliderX = 132f;
+        /// <summary>Top Y of the volume slider.</summary>
+        private const float VolumeSliderY = 554f;
+        /// <summary>Width of the volume slider.</summary>
+        private const float VolumeSliderWidth = 312f;
+        /// <summary>Text scale used by the volume slider.</summary>
+        private const float VolumeSliderScale = 1.1f;
+        /// <summary>Current music volume percentage.</summary>
+        private float _volume = 45f;
+        /// <summary>Whether the pointer is currently dragging the volume slider.</summary>
+        private bool _volumeDragging;
+        /// <summary>Custom pixel-art sky widget theme for this sample.</summary>
+        private static readonly UiWidgetTheme Theme = CreateTheme();
+
+        /// <summary>Creates the sample widget theme with its own teal palette and pixel silhouette.</summary>
+        /// <returns>The configured theme.</returns>
+        private static UiWidgetTheme CreateTheme()
+        {
+            return new UiWidgetTheme
+            {
+                Shape = UiWidgetShape.Pixel,
+                PanelFill = new Color(18, 52, 66, 255),
+                PanelRaised = new Color(26, 74, 88, 255),
+                Border = new Color(92, 176, 168, 255),
+                BorderBright = new Color(255, 214, 92, 255),
+                Accent = new Color(255, 214, 92, 255),
+                AccentSoft = new Color(120, 214, 180, 255),
+                ButtonFill = new Color(22, 64, 78, 255),
+                ButtonHover = new Color(32, 88, 100, 255),
+                ButtonSelected = new Color(44, 118, 124, 255),
+                ButtonDisabled = new Color(20, 40, 48, 255),
+                Text = new Color(244, 250, 236, 255),
+                MutedText = new Color(184, 220, 210, 255),
+                SelectedText = new Color(255, 250, 220, 255),
+                Track = new Color(8, 28, 38, 255),
+                Positive = new Color(130, 228, 132, 255),
+                Negative = new Color(255, 118, 106, 255)
+            };
+        }
 
         private sealed class FlappyParticle
         {
@@ -155,7 +219,7 @@ namespace Alis.Sample.Flappy.Bird
             _pipe = TryLoadImage("pipe-green.bmp");
             _message = TryLoadImage("message.bmp");
             _gameOverArt = TryLoadImage("gameover.bmp");
-            _music = CreateAudioSource("main_theme.wav", true, 45f);
+            _music = CreateAudioSource("main_theme.wav", true, _volume);
             try
             {
                 _music.Play();
@@ -171,7 +235,8 @@ namespace Alis.Sample.Flappy.Bird
         {
             _animationTime += deltaTime;
             _scorePulse = Math.Max(0f, _scorePulse - deltaTime);
-            if (Context != null && Context.Pointer.WasPressed(PointerButton.Left))
+            UpdateVolumePointer();
+            if (Context != null && Context.Pointer.WasPressed(PointerButton.Left) && !_volumeDragging)
             {
                 Vector2F logical = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
                 if (_game.Screen == FlappyScreen.Playing)
@@ -630,7 +695,8 @@ namespace Alis.Sample.Flappy.Bird
         {
             if (_game.Screen == FlappyScreen.Menu)
             {
-                int hit = _game.MainMenu.HitTest(point.X, point.Y, FlappyGame.DesignWidth * 0.5f, 640f);
+                int hit = _game.MainMenu.HitTest(point.X, point.Y, MenuCenterX, MainMenuTopY, MenuWidth,
+                    MenuItemHeight, MenuSpacing, MenuTitleHeight);
                 if (hit >= 0)
                 {
                     _game.MainMenu.Select(hit);
@@ -639,7 +705,8 @@ namespace Alis.Sample.Flappy.Bird
             }
             else if (_game.Screen == FlappyScreen.Paused)
             {
-                int hit = _game.PauseMenu.HitTest(point.X, point.Y, FlappyGame.DesignWidth * 0.5f, 400f);
+                int hit = _game.PauseMenu.HitTest(point.X, point.Y, MenuCenterX, PauseMenuTopY, MenuWidth,
+                    MenuItemHeight, MenuSpacing, MenuTitleHeight);
                 if (hit >= 0)
                 {
                     _game.PauseMenu.Select(hit);
@@ -648,7 +715,8 @@ namespace Alis.Sample.Flappy.Bird
             }
             else if (_game.Screen == FlappyScreen.GameOver)
             {
-                int hit = _game.GameOverMenu.HitTest(point.X, point.Y, FlappyGame.DesignWidth * 0.5f, 500f);
+                int hit = _game.GameOverMenu.HitTest(point.X, point.Y, MenuCenterX, GameOverMenuTopY, MenuWidth,
+                    MenuItemHeight, MenuSpacing, MenuTitleHeight);
                 if (hit >= 0)
                 {
                     _game.GameOverMenu.Select(hit);
@@ -657,11 +725,142 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>Updates the main-menu volume slider from pointer press and drag input.</summary>
+        private void UpdateVolumePointer()
+        {
+            if (Context == null || _game.Screen != FlappyScreen.Menu)
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float trackY = VolumeSliderY + BitmapFont.LineHeight * VolumeSliderScale + 8f;
+            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            bool inside = point.X >= VolumeSliderX - 12f && point.X <= VolumeSliderX + VolumeSliderWidth + 12f &&
+                          point.Y >= VolumeSliderY - 6f && point.Y <= trackY + 20f;
+            if (Context.Pointer.WasPressed(PointerButton.Left) && inside)
+            {
+                _volumeDragging = true;
+            }
+
+            if (!_volumeDragging)
+            {
+                return;
+            }
+
+            if (!Context.Pointer.IsDown(PointerButton.Left))
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float normalized = Math.Max(0f, Math.Min(1f, (point.X - VolumeSliderX) / VolumeSliderWidth));
+            _volume = normalized * 100f;
+            _music.Volume = _volume;
+        }
+
+        /// <summary>Draws the main-menu volume panel and themed slider.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawVolumeSlider(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, VolumePanelX, VolumePanelY, VolumePanelWidth, VolumePanelHeight, Theme,
+                _volumeDragging, false);
+            float normalized = Math.Max(0f, Math.Min(1f, _volume / 100f));
+            int percent = (int) Math.Round(normalized * 100f);
+            UiWidgets.Slider(ui, VolumeSliderX, VolumeSliderY, VolumeSliderWidth, "VOLUME", normalized,
+                percent + "%", Theme, _volumeDragging, VolumeSliderScale);
+        }
+
+        /// <summary>Draws a themed menu panel with buttons aligned to UiMenu hit rectangles.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="menu">Menu model.</param>
+        /// <param name="centerX">Panel center X.</param>
+        /// <param name="topY">Panel top Y.</param>
+        /// <param name="title">Localized panel title; empty leaves the header free for custom art.</param>
+        /// <param name="hasPointer">Whether pointer coordinates are valid.</param>
+        /// <param name="pointer">Logical pointer coordinates.</param>
+        private static void DrawMenuPanel(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
+            bool hasPointer, Vector2F pointer)
+        {
+            float panelHeight = menu.GetPanelHeight(MenuItemHeight, MenuSpacing, MenuTitleHeight);
+            UiWidgets.Panel(ui, centerX - MenuWidth * 0.5f, topY, MenuWidth, panelHeight, Theme, true, true);
+            if (!string.IsNullOrEmpty(title))
+            {
+                const float titleScale = 1.5f;
+                ui.Text(title, centerX, topY + (MenuTitleHeight - BitmapFont.LineHeight * titleScale) * 0.5f,
+                    Theme.Accent, titleScale, UiTextAlign.Center);
+                ui.Rect(centerX - 30f, topY + MenuTitleHeight - 11f, 60f, 2f, Theme.AccentSoft);
+            }
+
+            for (int i = 0; i < menu.Count; i++)
+            {
+                UiRect rect = UiMenu.GetItemRect(i, centerX, topY, MenuWidth, MenuItemHeight, MenuSpacing,
+                    MenuTitleHeight);
+                bool selected = menu.SelectedIndex == i;
+                bool hovered = hasPointer && pointer.X >= rect.X && pointer.X <= rect.X + rect.Width &&
+                               pointer.Y >= rect.Y && pointer.Y <= rect.Y + rect.Height;
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, menu.Items[i], selected,
+                    hovered && !selected, Theme, 1.8f);
+            }
+        }
+
+        /// <summary>Draws a small centered stat panel.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="x">Left X.</param>
+        /// <param name="y">Top Y.</param>
+        /// <param name="width">Panel width.</param>
+        /// <param name="height">Panel height.</param>
+        /// <param name="label">Localized label and value.</param>
+        private static void DrawStatPanel(UiBatch ui, float x, float y, float width, float height, string label)
+        {
+            UiWidgets.Panel(ui, x, y, width, height, Theme, false, false);
+            const float scale = 1.25f;
+            ui.Text(label, x + width * 0.5f, y + (height - BitmapFont.LineHeight * scale) * 0.5f,
+                Theme.Text, scale, UiTextAlign.Center);
+        }
+
+        /// <summary>Draws the gameplay score panel, best chip and control hint.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawPlayingHud(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, 98f, 10f, 380f, 30f, Theme, false, false);
+            ui.Text("SPACE FLAP  •  ESC PAUSE  •  F11 FULLSCREEN", MenuCenterX, 18f,
+                Theme.MutedText, 1f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 198f, 46f, 180f, 82f, Theme, false, true);
+            Color scoreColor = _scorePulse > 0f ? new Color(255, 236, 150, 255) : Theme.Text;
+            ui.Text(_game.Score.ToString(), MenuCenterX, 65f - _scorePulse * 8f, scoreColor,
+                3f + _scorePulse * 0.8f, UiTextAlign.Center);
+            UiWidgets.Chip(ui, 398f, 48f, 156f, 38f, "BEST " + _game.BestScore, Theme, Theme.Accent, 1.05f);
+            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            {
+                float alpha = Math.Min(1f, _popupTime * 2.4f);
+                ui.Text(_popupText, FlappyGame.BirdX + 42f, _game.BirdY - 56f - (0.95f - _popupTime) * 36f,
+                    new Color(255, 238, 154, (int) (255 * alpha)), 1.25f, UiTextAlign.Center);
+            }
+        }
+
+        /// <summary>Draws the shared bottom shortcut panel.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawFooterHint(UiBatch ui)
+        {
+            bool fullscreen = Context?.GraphicManager != null && Context.GraphicManager.IsFullscreen;
+            UiWidgets.Panel(ui, 128f, 944f, 320f, 42f, Theme, false, false);
+            ui.Text(fullscreen ? "F11 / F  EXIT FULLSCREEN" : "F11 / F  FULLSCREEN", MenuCenterX, 960f,
+                Theme.MutedText, 1.05f, UiTextAlign.Center);
+        }
+
         /// <summary>Draws the background, pipes, bird and menus in logical coordinates.</summary>
         /// <param name="ui">UI batch.</param>
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
+            Vector2F pointer = default;
+            bool hasPointer = Context != null && Context.Pointer.HasData;
+            if (hasPointer)
+            {
+                pointer = viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
             if (_background != null)
             {
                 ui.BackgroundImage(_background, 0f, 0f, FlappyGame.DesignWidth, FlappyGame.DesignHeight);
@@ -675,15 +874,9 @@ namespace Alis.Sample.Flappy.Bird
             DrawGround(ui);
             DrawBird(ui);
             DrawParticles(ui);
-            Color scoreColor = _scorePulse > 0f ? new Color(255, 236, 150, 255) : Color.White;
-            float scoreScale = 3f + _scorePulse * 0.8f;
-            ui.Text(_game.Score.ToString(), FlappyGame.DesignWidth * 0.5f, 72f - _scorePulse * 10f, scoreColor,
-                scoreScale, UiTextAlign.Center);
-            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            if (_game.Screen == FlappyScreen.Playing)
             {
-                float alpha = Math.Min(1f, _popupTime * 2.4f);
-                ui.Text(_popupText, FlappyGame.BirdX + 42f, _game.BirdY - 56f - (0.95f - _popupTime) * 36f,
-                    new Color(255, 238, 154, (int) (255 * alpha)), 1.25f, UiTextAlign.Center);
+                DrawPlayingHud(ui);
             }
 
             if (_milestoneFlash > 0f)
@@ -697,43 +890,46 @@ namespace Alis.Sample.Flappy.Bird
                 ui.Rect(0f, 0f, FlappyGame.DesignWidth, FlappyGame.DesignHeight,
                     new Color(255, 92, 76, (int) Math.Min(120f, _hitFlash * 340f)));
             }
-            if (_game.Screen == FlappyScreen.Playing)
+
+            if (_game.Screen == FlappyScreen.Menu)
             {
-                ui.Text("SPACE FLAP  •  ESC PAUSE  •  F11 FULLSCREEN", FlappyGame.DesignWidth * 0.5f, 24f,
-                    new Color(255, 255, 255, 220), 1.1f, UiTextAlign.Center);
-            }
-            else if (_game.Screen == FlappyScreen.Menu)
-            {
-                ui.Rect(0f, 0f, FlappyGame.DesignWidth, FlappyGame.DesignHeight, new Color(0, 0, 0, 90));
+                UiWidgets.ModalScrim(ui, FlappyGame.DesignWidth, FlappyGame.DesignHeight, 140,
+                    new Color(8, 34, 44, 255));
                 if (_message != null)
                 {
-                    ui.Image(_message, FlappyGame.DesignWidth * 0.5f - 150f, 70f, 300f, 435f);
+                    ui.Image(_message, MenuCenterX - 150f, 70f, 300f, 435f);
                 }
 
-                ui.Text("FLAPPY BIRD", FlappyGame.DesignWidth * 0.5f, 30f, new Color(255, 245, 180, 255), 2.4f, UiTextAlign.Center);
-                _game.MainMenu.Draw(ui, FlappyGame.DesignWidth * 0.5f, 640f, "MAIN MENU", null, 360f, 54f, 12f, 62f);
+                ui.Text("FLAPPY BIRD", MenuCenterX, 30f, new Color(255, 245, 180, 255), 2.4f,
+                    UiTextAlign.Center);
+                DrawVolumeSlider(ui);
+                DrawMenuPanel(ui, _game.MainMenu, MenuCenterX, MainMenuTopY, "MAIN MENU", hasPointer,
+                    pointer);
             }
             else if (_game.Screen == FlappyScreen.Paused)
             {
-                ui.Rect(0f, 0f, FlappyGame.DesignWidth, FlappyGame.DesignHeight, new Color(0, 0, 0, 150));
-                _game.PauseMenu.Draw(ui, FlappyGame.DesignWidth * 0.5f, 400f, "PAUSED", null, 360f, 54f, 12f, 62f);
+                UiWidgets.ModalScrim(ui, FlappyGame.DesignWidth, FlappyGame.DesignHeight, 212,
+                    new Color(6, 26, 34, 255));
+                UiWidgets.Chip(ui, 112f, 346f, 170f, 38f, "SCORE " + _game.Score, Theme, null, 1.05f);
+                UiWidgets.Chip(ui, 294f, 346f, 170f, 38f, "BEST " + _game.BestScore, Theme, Theme.AccentSoft,
+                    1.05f);
+                DrawMenuPanel(ui, _game.PauseMenu, MenuCenterX, PauseMenuTopY, "PAUSED", hasPointer, pointer);
             }
             else if (_game.Screen == FlappyScreen.GameOver)
             {
-                ui.Rect(0f, 0f, FlappyGame.DesignWidth, FlappyGame.DesignHeight, new Color(0, 0, 0, 140));
+                UiWidgets.ModalScrim(ui, FlappyGame.DesignWidth, FlappyGame.DesignHeight, 216,
+                    new Color(6, 26, 34, 255));
+                DrawStatPanel(ui, 108f, 318f, 170f, 58f, "SCORE " + _game.Score);
+                DrawStatPanel(ui, 298f, 318f, 170f, 58f, "BEST " + _game.BestScore);
+                DrawMenuPanel(ui, _game.GameOverMenu, MenuCenterX, GameOverMenuTopY, string.Empty,
+                    hasPointer, pointer);
                 if (_gameOverArt != null)
                 {
-                    ui.Image(_gameOverArt, FlappyGame.DesignWidth * 0.5f - 192f, 190f, 384f, 84f);
+                    ui.Image(_gameOverArt, MenuCenterX - 66f, GameOverMenuTopY + 3f, 132f, 58f);
                 }
-
-                ui.Text("SCORE " + _game.Score + "   BEST " + _game.BestScore, FlappyGame.DesignWidth * 0.5f, 310f,
-                    new Color(255, 245, 200, 255), 1.5f, UiTextAlign.Center);
-                _game.GameOverMenu.Draw(ui, FlappyGame.DesignWidth * 0.5f, 500f, "GAME OVER", null, 360f, 54f, 12f, 62f);
             }
 
-            bool fullscreen = Context?.GraphicManager != null && Context.GraphicManager.IsFullscreen;
-            ui.Text(fullscreen ? "F11 / F  EXIT FULLSCREEN" : "F11 / F  FULLSCREEN",
-                FlappyGame.DesignWidth * 0.5f, 962f, new Color(74, 50, 24, 235), 1.05f, UiTextAlign.Center);
+            DrawFooterHint(ui);
         }
 
         /// <summary>

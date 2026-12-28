@@ -722,6 +722,331 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>Returns true when the property is a boolean toggle.</summary>
+        /// <param name="id">Property identifier.</param>
+        /// <returns>True for boolean properties.</returns>
+        public static bool IsToggleProperty(SpacePropertyId id)
+        {
+            switch (id)
+            {
+                case SpacePropertyId.ShowMoon:
+                case SpacePropertyId.KeplerLaw:
+                case SpacePropertyId.CompressedScale:
+                case SpacePropertyId.ShowOrbits:
+                case SpacePropertyId.ShowTrails:
+                case SpacePropertyId.ShowLabels:
+                case SpacePropertyId.ShowAsteroidBelt:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Gets the normalized 0..1 value of a property for slider and toggle widgets.</summary>
+        /// <param name="id">Property identifier.</param>
+        /// <returns>Normalized value, or 0 when the property is unavailable for the selection.</returns>
+        public float GetPropertyFraction(SpacePropertyId id)
+        {
+            if (_selectedBody == null)
+            {
+                return 0f;
+            }
+
+            switch (id)
+            {
+                case SpacePropertyId.StarMass:
+                    return _selectedBody.IsStar ? LinearFraction(StarMassSolar, 0.2f, 3f) : 0f;
+                case SpacePropertyId.StarRadius:
+                    return _selectedBody.IsStar ? LinearFraction(StarRadiusSolar, 0.2f, 3f) : 0f;
+                case SpacePropertyId.StarTemperature:
+                    return _selectedBody.IsStar ? LinearFraction(_sun.TemperatureKelvin, 2500f, 12000f) : 0f;
+                case SpacePropertyId.Distance:
+                    return _selectedBody.IsStar ? 0f : LogFraction(_selectedBody.SemiMajorAxisAu, 0.05f, 100f);
+                case SpacePropertyId.Eccentricity:
+                    return _selectedBody.IsStar ? 0f : LinearFraction(_selectedBody.Eccentricity, 0f, 0.85f);
+                case SpacePropertyId.OrbitalPeriod:
+                    return _selectedBody.IsStar ? 0f : LogFraction(_selectedBody.OrbitalPeriodDays, 0.5f, 1000000f);
+                case SpacePropertyId.Mass:
+                    return _selectedBody.IsStar ? 0f : LogFraction(_selectedBody.MassEarths, 0.001f, 100000f);
+                case SpacePropertyId.Radius:
+                    return _selectedBody.IsStar ? 0f : LogFraction(_selectedBody.RadiusEarths, 0.05f, 40f);
+                case SpacePropertyId.AxialTilt:
+                    return _selectedBody.IsStar ? 0f : LinearFraction(_selectedBody.AxialTiltDegrees, 0f, 180f);
+                case SpacePropertyId.OrbitRotation:
+                    return _selectedBody.IsStar ? 0f : WrapDegrees(_selectedBody.OrbitRotationDegrees) / 360f;
+                case SpacePropertyId.Phase:
+                    return _selectedBody.IsStar ? 0f : WrapDegrees(_selectedBody.InitialPhaseDegrees) / 360f;
+                case SpacePropertyId.Tint:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return 0f;
+                    }
+
+                    int count = SpaceTints.Palette.Length;
+                    return count <= 1 ? 0f : Clamp((_selectedBody.TintIndex % count + count) % count, 0, count - 1) / (float)(count - 1);
+                }
+                case SpacePropertyId.MoonDistance:
+                    return _selectedBody.IsStar || !_selectedBody.HasMoon ? 0f : LogFraction(_selectedBody.MoonDistanceKm, 10000f, 5000000f);
+                case SpacePropertyId.MoonPeriod:
+                    return _selectedBody.IsStar || !_selectedBody.HasMoon ? 0f : LogFraction(_selectedBody.MoonPeriodDays, 1f, 500f);
+                case SpacePropertyId.MoonRadius:
+                    return _selectedBody.IsStar || !_selectedBody.HasMoon ? 0f : LogFraction(_selectedBody.MoonRadiusEarths, 0.05f, 2f);
+                case SpacePropertyId.ShowMoon:
+                    return _selectedBody.IsStar || !_selectedBody.HasMoon ? 0f : _selectedBody.ShowMoon ? 1f : 0f;
+                case SpacePropertyId.TimeSpeed:
+                    return LogFraction(TimeScaleDaysPerSecond, 0.05f, 5000f);
+                case SpacePropertyId.KeplerLaw:
+                    return KeplerLawEnabled ? 1f : 0f;
+                case SpacePropertyId.CompressedScale:
+                    return CompressedScale ? 1f : 0f;
+                case SpacePropertyId.ShowOrbits:
+                    return ShowOrbits ? 1f : 0f;
+                case SpacePropertyId.ShowTrails:
+                    return ShowTrails ? 1f : 0f;
+                case SpacePropertyId.ShowLabels:
+                    return ShowLabels ? 1f : 0f;
+                case SpacePropertyId.ShowAsteroidBelt:
+                    return ShowAsteroidBelt ? 1f : 0f;
+                default:
+                    return 0f;
+            }
+        }
+
+        /// <summary>Gets the normalized value of the currently selected inspector row.</summary>
+        /// <returns>Normalized value in 0..1.</returns>
+        public float GetSelectedPropertyFraction()
+        {
+            SpaceInspectorRow row = GetSelectedRow();
+            return row != null ? GetPropertyFraction(row.Id) : 0f;
+        }
+
+        /// <summary>Sets the currently selected property from a normalized 0..1 slider value.</summary>
+        /// <param name="fraction">Normalized value in 0..1.</param>
+        /// <returns>True when the property changed.</returns>
+        public bool SetSelectedPropertyFraction(float fraction)
+        {
+            SpaceInspectorRow row = GetSelectedRow();
+            return row != null && SetPropertyFraction(row.Id, fraction);
+        }
+
+        /// <summary>Sets a property from a normalized 0..1 value using the same limits as keyboard adjustment.</summary>
+        /// <param name="id">Property identifier.</param>
+        /// <param name="fraction">Normalized value in 0..1.</param>
+        /// <returns>True when the property changed.</returns>
+        public bool SetPropertyFraction(SpacePropertyId id, float fraction)
+        {
+            if (_selectedBody == null || float.IsNaN(fraction) || float.IsInfinity(fraction))
+            {
+                return false;
+            }
+
+            float t = Clamp(fraction, 0f, 1f);
+            if (IsToggleProperty(id))
+            {
+                bool desired = t >= 0.5f;
+                float current = GetPropertyFraction(id);
+                if ((current >= 0.5f) != desired)
+                {
+                    return AdjustProperty(id, 1);
+                }
+
+                return false;
+            }
+
+            switch (id)
+            {
+                case SpacePropertyId.StarMass:
+                    if (!_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _sun.MassEarths = (0.2f + t * 2.8f) * EarthsPerSolarMass;
+                    ApplyKeplerLawIfEnabled();
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.StarRadius:
+                    if (!_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _sun.RadiusEarths = (0.2f + t * 2.8f) * EarthsPerSolarRadius;
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.StarTemperature:
+                    if (!_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _sun.TemperatureKelvin = 2500f + t * 9500f;
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.Distance:
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.SemiMajorAxisAu = FromLogFraction(t, 0.05f, 100f);
+                    ApplyKeplerLawIfEnabled();
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.Eccentricity:
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.Eccentricity = t * 0.85f;
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.OrbitalPeriod:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    float period = FromLogFraction(t, 0.5f, 1000000f);
+                    if (KeplerLawEnabled)
+                    {
+                        float axis = Clamp(ComputeSemiMajorAxisAu(period, StarMassSolar), 0.05f, 100f);
+                        _selectedBody.SemiMajorAxisAu = axis;
+                        _selectedBody.OrbitalPeriodDays = ComputeOrbitalPeriodDays(axis, StarMassSolar);
+                    }
+                    else
+                    {
+                        _selectedBody.OrbitalPeriodDays = period;
+                    }
+
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.Mass:
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MassEarths = FromLogFraction(t, 0.001f, 100000f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.Radius:
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.RadiusEarths = FromLogFraction(t, 0.05f, 40f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.AxialTilt:
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.AxialTiltDegrees = t * 180f;
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.OrbitRotation:
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.OrbitRotationDegrees = WrapDegrees(t * 360f);
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.Phase:
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.InitialPhaseDegrees = WrapDegrees(t * 360f);
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.Tint:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    int count = SpaceTints.Palette.Length;
+                    _selectedBody.TintIndex = (int)Math.Round(t * (count - 1));
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.MoonDistance:
+                    if (_selectedBody.IsStar || !_selectedBody.HasMoon)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MoonDistanceKm = FromLogFraction(t, 10000f, 5000000f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.MoonPeriod:
+                    if (_selectedBody.IsStar || !_selectedBody.HasMoon)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MoonPeriodDays = FromLogFraction(t, 1f, 500f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.MoonRadius:
+                    if (_selectedBody.IsStar || !_selectedBody.HasMoon)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MoonRadiusEarths = FromLogFraction(t, 0.05f, 2f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                case SpacePropertyId.TimeSpeed:
+                    TimeScaleDaysPerSecond = FromLogFraction(t, 0.05f, 5000f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private static float LinearFraction(float value, float min, float max)
+        {
+            return max <= min ? 0f : Clamp((value - min) / (max - min), 0f, 1f);
+        }
+
+        private static float LogFraction(float value, float min, float max)
+        {
+            if (max <= min || value <= 0f || min <= 0f)
+            {
+                return 0f;
+            }
+
+            double low = Math.Log(min);
+            double high = Math.Log(max);
+            return high <= low ? 0f : Clamp((float)((Math.Log(Math.Max(value, min)) - low) / (high - low)), 0f, 1f);
+        }
+
+        private static float FromLogFraction(float fraction, float min, float max)
+        {
+            float t = Clamp(fraction, 0f, 1f);
+            return min * (float)Math.Pow(max / min, t);
+        }
+
         /// <summary>Adds a new editable planet just outside the current outermost orbit.</summary>
         /// <returns>The new planet, or null when the planet limit is reached.</returns>
         public SpaceBody AddPlanet()

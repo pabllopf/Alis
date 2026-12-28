@@ -11,20 +11,53 @@ using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.CityBuilder
 {
     public sealed partial class CityDirector
     {
-        private static readonly Color PanelDark = new Color(10, 16, 24, 236);
-        private static readonly Color PanelMid = new Color(20, 30, 42, 234);
-        private static readonly Color BorderGold = new Color(208, 176, 104, 225);
         private static readonly Color GoldText = new Color(255, 228, 156, 255);
         private static readonly Color DimText = new Color(178, 194, 214, 255);
         private static readonly Color GoodGreen = new Color(134, 232, 156, 255);
         private static readonly Color BadRed = new Color(255, 112, 108, 255);
         private static readonly Color BlueText = new Color(140, 214, 250, 255);
         private static readonly Color VioletText = new Color(202, 172, 255, 255);
+        private static readonly Color OceanText = new Color(98, 206, 214, 255);
+
+        private static readonly UiWidgetTheme CityTheme = new UiWidgetTheme
+        {
+            PanelFill = new Color(10, 18, 28, 255),
+            PanelRaised = new Color(20, 34, 48, 255),
+            Border = new Color(72, 108, 136, 255),
+            BorderBright = new Color(246, 208, 122, 255),
+            Accent = new Color(246, 208, 122, 255),
+            AccentSoft = new Color(94, 204, 194, 255),
+            ButtonFill = new Color(20, 34, 48, 255),
+            ButtonHover = new Color(30, 52, 68, 255),
+            ButtonSelected = new Color(38, 84, 104, 255),
+            ButtonDisabled = new Color(18, 24, 32, 255),
+            Text = new Color(236, 244, 250, 255),
+            MutedText = new Color(164, 186, 210, 255),
+            SelectedText = new Color(255, 250, 228, 255),
+            Track = new Color(8, 14, 22, 255),
+            Positive = new Color(124, 228, 160, 255),
+            Negative = new Color(255, 118, 112, 255),
+            Shape = UiWidgetShape.Sharp
+        };
+
+        private static readonly UiWidgetTheme CityDangerTheme = BuildVariant(new Color(255, 172, 160, 255), new Color(255, 214, 204, 255));
+        private static readonly UiWidgetTheme CityPausedTheme = BuildVariant(new Color(255, 146, 140, 255), new Color(255, 196, 186, 255));
+
+        private static UiWidgetTheme BuildVariant(Color text, Color selectedText)
+        {
+            UiWidgetTheme theme = CityTheme.Clone();
+            theme.Text = text;
+            theme.SelectedText = selectedText;
+            theme.Accent = new Color(255, 140, 130, 255);
+            theme.BorderBright = new Color(255, 160, 150, 255);
+            return theme;
+        }
 
         /// <summary>Draws the active screen.</summary>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
@@ -42,31 +75,38 @@ namespace Alis.Sample.CityBuilder
                     break;
                 case CityScreen.Playing:
                     DrawWorld(ui);
-                    DrawHud(ui);
-                    DrawBuildBar(ui);
-                    if (_game.SelectedBuilding != null)
-                    {
-                        DrawBuildingPanel(ui);
-                    }
-
                     if (_game.ActivePanel != CityPanel.None)
                     {
                         DrawActivePanel(ui);
                     }
-
-                    DrawNotifications(ui);
-                    if (_game.Debug != null && _game.Debug.Enabled)
+                    else
                     {
-                        DrawDebugOverlay(ui);
+                        DrawHud(ui);
+                        DrawBuildBar(ui);
+                        if (_game.SelectedBuilding != null)
+                        {
+                            DrawBuildingPanel(ui);
+                        }
+
+                        DrawNotifications(ui, 80f);
+                        if (_game.Debug != null && _game.Debug.Enabled)
+                        {
+                            DrawDebugOverlay(ui);
+                        }
                     }
 
                     break;
                 case CityScreen.Paused:
                     DrawWorld(ui);
                     DrawPauseMenu(ui);
-                    DrawNotifications(ui);
+                    DrawNotifications(ui, 438f);
                     break;
             }
+        }
+
+        private static string L(string text)
+        {
+            return SampleLocalization.Translate(text);
         }
 
         private void DrawMenuBackdrop(UiBatch ui, float dimAlpha = 90f)
@@ -83,20 +123,16 @@ namespace Alis.Sample.CityBuilder
 
             if (dimAlpha > 0f)
             {
-                ui.Rect(0f, 0f, CityConfig.DesignWidth, CityConfig.DesignHeight, new Color(4, 8, 14, (int)dimAlpha));
+                ui.Rect(0f, 0f, CityConfig.DesignWidth, CityConfig.DesignHeight, new Color(4, 8, 14, (int) dimAlpha));
             }
         }
 
-        private void DrawButton(UiBatch ui, CityUiRect rect, string label, bool selected, bool enabled,
-            Color textColor, float scale = 0.46f)
+        private void DrawCityButton(UiBatch ui, CityUiRect rect, string label, bool selected, bool enabled = true,
+            float scale = 0.72f, UiWidgetTheme theme = null)
         {
-            bool hover = _mouseValid && rect.Contains(_mouseX, _mouseY);
-            Color fill = selected ? new Color(42, 54, 72, 244) : hover ? new Color(30, 42, 56, 240) :
-                new Color(16, 24, 34, 232);
-            Color border = selected ? GoldText : hover ? new Color(220, 202, 156, 230) :
-                enabled ? new Color(126, 142, 162, 205) : new Color(76, 82, 96, 180);
-            ui.Panel(rect.X, rect.Y, rect.Width, rect.Height, fill, border, selected ? 1.6f : 1f);
-            ui.Text(label, rect.CenterX, rect.CenterY - 6f * scale, textColor, scale, UiTextAlign.Center);
+            bool hover = enabled && _mouseValid && rect.Contains(_mouseX, _mouseY);
+            UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, label, selected, hover, theme ?? CityTheme,
+                scale, enabled);
         }
 
         private static string FitText(string text, int maxChars)
@@ -105,140 +141,182 @@ namespace Alis.Sample.CityBuilder
             return text.Length <= maxChars ? text : text.Substring(0, Math.Max(0, maxChars - 2)) + "..";
         }
 
+        private static string FitWidth(string text, float maxWidth, float scale)
+        {
+            if (string.IsNullOrEmpty(text) || scale <= 0f)
+            {
+                return string.Empty;
+            }
+
+            int maxChars = Math.Max(1, (int) (maxWidth / (BitmapFont.Advance * scale)));
+            return FitText(text, maxChars);
+        }
+
         private static string Money(float value)
         {
-            return "$" + ((int)Math.Round(value)).ToString("N0", CultureInfo.InvariantCulture);
+            return "$" + ((int) Math.Round(value)).ToString("N0", CultureInfo.InvariantCulture);
+        }
+
+        private static Color Alpha(Color color, int alpha)
+        {
+            return new Color(color.R, color.G, color.B, Math.Max(0, Math.Min(255, alpha)));
         }
 
         private void DrawMainMenu(UiBatch ui)
         {
             DrawMenuBackdrop(ui, 0f);
-            ui.Rect(0f, 0f, 500f, 540f, new Color(6, 10, 18, 86));
-            ui.Text("METROPOLIS", 244f, 92f, new Color(255, 240, 188, 255), 3.2f, UiTextAlign.Center);
-            ui.Text("CITY ARCHITECT", 244f, 168f, new Color(148, 228, 192, 255), 1.05f, UiTextAlign.Center);
-            ui.Rect(54f, 198f, 380f, 2f, new Color(208, 176, 104, 180));
-            ui.Text("BUILD ROADS  •  ZONE DISTRICTS  •  POWER THE CITY", 244f, 212f,
-                new Color(214, 226, 242, 240), 0.46f, UiTextAlign.Center);
-            ui.Text("BALANCE TAXES  •  MANAGE TRAFFIC  •  GROW A METROPOLIS", 244f, 230f,
-                new Color(180, 198, 222, 225), 0.42f, UiTextAlign.Center);
-            // Decorative skyline silhouettes.
-            for (int i = 0; i < 12; i++)
+            ui.Rect(0f, 0f, 520f, 540f, new Color(6, 12, 20, 110));
+            ui.Rect(520f, 0f, 440f, 540f, new Color(6, 12, 20, 46));
+            ui.Rect(520f, 0f, 2f, 540f, new Color(246, 208, 122, 90));
+
+            // Civic skyline motif.
+            for (int i = 0; i < 13; i++)
             {
-                float bx = 20f + i * 38f;
-                float bh = 38f + ((i * 47) % 76);
-                ui.Rect(bx, 520f - bh, 28f, bh, new Color(16, 24, 36, 190));
+                float bx = 16f + i * 39f;
+                float bh = 44f + ((i * 47) % 76);
+                ui.Rect(bx, 520f - bh, 29f, bh, new Color(14, 24, 38, 220));
+                ui.Rect(bx, 520f - bh, 29f, 2f, new Color(94, 204, 194, 70));
                 for (int w = 0; w < 3; w++)
                 {
                     for (int k = 0; k < 3; k++)
                     {
                         if (((i + w + k) % 3) != 0)
                         {
-                            ui.Rect(bx + 4f + w * 7f, 526f - bh + k * 12f, 3f, 4f,
+                            ui.Rect(bx + 5f + w * 7f, 526f - bh + k * 12f, 3f, 4f,
                                 new Color(255, 224, 136, 150));
                         }
                     }
                 }
             }
 
+            ui.Text(L("METROPOLIS"), 258f, 74f, new Color(255, 240, 188, 255), 3.0f, UiTextAlign.Center);
+            ui.Text(L("CITY ARCHITECT"), 258f, 146f, new Color(148, 228, 208, 255), 1.0f, UiTextAlign.Center);
+            ui.Rect(64f, 174f, 388f, 2f, new Color(246, 208, 122, 190));
+            ui.Rect(64f, 208f, 388f, 1f, new Color(246, 208, 122, 70));
+            ui.Text(L("BUILD ROADS  •  ZONE DISTRICTS  •  POWER THE CITY"), 258f, 186f,
+                new Color(222, 234, 246, 245), 0.68f, UiTextAlign.Center);
+            ui.Text(L("BALANCE TAXES  •  MANAGE TRAFFIC  •  GROW A METROPOLIS"), 258f, 218f,
+                new Color(188, 208, 228, 235), 0.65f, UiTextAlign.Center);
+
+            // Decorative municipal dashboard chips.
+            float chipX = 52f;
+            DrawChipLocalized(ui, ref chipX, 252f, L("BUDGET") + "  " + L("BALANCE"), OceanText, 0.65f);
+            DrawChipLocalized(ui, ref chipX, 276f, L("POWER") + "  " + L("WATER") + "  " + L("TRAFFIC"), GoldText, 0.65f);
+
             float cx = CityUiLayout.MainMenuCenterX;
             float top = CityUiLayout.MainMenuTopY;
             UiMenu menu = _game.MainMenu;
-            ui.Panel(cx - CityUiLayout.MainMenuWidth * 0.5f, top, CityUiLayout.MainMenuWidth,
-                44f + menu.Count * 40f + (menu.Count - 1) * 8f + 16f, new Color(10, 14, 22, 238), BorderGold, 2f);
-            ui.Text("CITY HALL", cx, top + 10f, GoldText, 1.15f, UiTextAlign.Center);
+            float panelHeight = CityUiLayout.MainMenuTitleHeight + menu.Count * CityUiLayout.MainMenuItemHeight +
+                                (menu.Count - 1) * CityUiLayout.MainMenuSpacing + 18f;
+            UiWidgets.Panel(ui, cx - CityUiLayout.MainMenuWidth * 0.5f, top, CityUiLayout.MainMenuWidth, panelHeight,
+                CityTheme, true, true);
+            ui.Text(L("CITY HALL"), cx, top + 12f, GoldText, 1.0f, UiTextAlign.Center);
             for (int i = 0; i < menu.Count; i++)
             {
                 UiRect item = UiMenu.GetItemRect(i, cx, top, CityUiLayout.MainMenuWidth,
                     CityUiLayout.MainMenuItemHeight, CityUiLayout.MainMenuSpacing, CityUiLayout.MainMenuTitleHeight);
                 CityUiRect rect = new CityUiRect(item.X, item.Y, item.Width, item.Height);
-                DrawButton(ui, rect, menu.Items[i], menu.SelectedIndex == i, true,
-                    menu.SelectedIndex == i ? new Color(255, 246, 218, 255) : DimText, 0.62f);
+                DrawCityButton(ui, rect, menu.Items[i], menu.SelectedIndex == i, true, 0.78f);
             }
 
-            ui.Text("ALIS CITY SIMULATION  •  ISOMETRIC PIXEL ART", 480f, 516f, new Color(176, 198, 224, 230), 0.4f,
-                UiTextAlign.Center);
-            DrawNotifications(ui);
+            ui.Text(L("ALIS CITY SIMULATION  •  ISOMETRIC PIXEL ART"), 480f, 514f,
+                new Color(176, 198, 224, 235), 0.65f, UiTextAlign.Center);
+            DrawNotifications(ui, 24f);
         }
 
         private void DrawLoadGame(UiBatch ui)
         {
-            DrawMenuBackdrop(ui, 150f);
+            DrawMenuBackdrop(ui, 170f);
             CityUiRect panel = CityUiLayout.LoadPanel;
-            ui.Panel(panel.X, panel.Y, panel.Width, panel.Height, PanelDark, BorderGold, 2f);
-            ui.Text("LOAD CITY", 480f, panel.Y + 12f, GoldText, 1.2f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, panel.X, panel.Y, panel.Width, panel.Height, CityTheme, true, true);
+            ui.Text(L("LOAD CITY"), panel.CenterX, panel.Y + 14f, GoldText, 1.1f, UiTextAlign.Center);
+            ui.Rect(panel.X + 24f, panel.Y + 40f, panel.Width - 48f, 1f, Alpha(CityTheme.Accent, 110));
             for (int i = 0; i <= CitySaveManager.MaxSlot; i++)
             {
                 CityUiRect row = CityUiLayout.LoadSlotRow(i);
                 CitySaveInfo info = _game.GetSaveInfo(i);
                 bool selected = _game.LoadSlotIndex == i;
-                DrawButton(ui, row, string.Empty, selected, true, DimText);
-                ui.Text(info.Title, row.X + 10f, row.Y + 6f, selected ? GoldText : BlueText, 0.48f);
-                ui.Text(info.Exists ? info.Summary : "EMPTY SLOT", row.X + 10f, row.Y + 23f,
-                    info.Exists ? new Color(218, 232, 248, 240) : new Color(126, 134, 150, 230), 0.34f);
+                bool hover = _mouseValid && row.Contains(_mouseX, _mouseY);
+                UiWidgets.Panel(ui, row.X, row.Y, row.Width, row.Height, CityTheme, selected || hover, false);
+                ui.Rect(row.X + 10f, row.Y + 10f, 4f, row.Height - 20f,
+                    selected ? CityTheme.Accent : CityTheme.AccentSoft);
+                ui.Text(L(info.Title), row.X + 22f, row.Y + 9f, selected ? GoldText : BlueText, 0.76f);
+                string summary = FitWidth(L(info.Exists ? info.Summary : "EMPTY SLOT"), row.Width - 40f, 0.68f);
+                ui.Text(summary, row.X + 22f, row.Y + 29f,
+                    info.Exists ? new Color(218, 232, 248, 245) : new Color(132, 144, 160, 235), 0.68f);
             }
 
-            DrawButton(ui, CityUiLayout.LoadBackButton, "BACK", false, true, DimText, 0.5f);
-            ui.Text("UP/DOWN SELECT   ENTER LOAD   ESC BACK   CLICK A SLOT TO LOAD", 480f, 470f,
-                new Color(190, 206, 228, 230), 0.4f, UiTextAlign.Center);
-            DrawNotifications(ui);
+            DrawCityButton(ui, CityUiLayout.LoadBackButton, L("BACK"), false, true, 0.78f);
+            ui.Text(L("UP/DOWN SELECT   ENTER LOAD   ESC BACK   CLICK A SLOT TO LOAD"), panel.CenterX,
+                panel.Y + panel.Height - 18f, new Color(190, 206, 228, 240), 0.65f, UiTextAlign.Center);
+            DrawNotifications(ui, 48f);
         }
 
         private void DrawOptions(UiBatch ui)
         {
-            DrawMenuBackdrop(ui, 130f);
+            DrawMenuBackdrop(ui, 160f);
             CityUiRect panel = CityUiLayout.OptionsPanel;
-            ui.Panel(panel.X, panel.Y, panel.Width, panel.Height, PanelDark, BorderGold, 2f);
-            ui.Text("OPTIONS", 480f, panel.Y + 14f, GoldText, 1.35f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, panel.X, panel.Y, panel.Width, panel.Height, CityTheme, true, true);
+            ui.Text(L("OPTIONS"), panel.CenterX, panel.Y + 14f, GoldText, 1.1f, UiTextAlign.Center);
+            ui.Rect(panel.X + 24f, panel.Y + 40f, panel.Width - 48f, 1f, Alpha(CityTheme.Accent, 110));
             string[] labels = { "MASTER VOLUME", "MUSIC VOLUME", "SFX VOLUME" };
+            Color[] fills = { GoldText, OceanText, new Color(244, 162, 120, 255) };
             for (int row = 0; row < 3; row++)
             {
                 CityUiRect rect = CityUiLayout.OptionRow(row);
                 bool selected = _game.OptionsRowIndex == row;
-                ui.Panel(rect.X, rect.Y, rect.Width, rect.Height,
-                    selected ? new Color(38, 50, 68, 240) : new Color(16, 24, 34, 226),
-                    selected ? GoldText : new Color(110, 124, 144, 180), selected ? 1.5f : 1f);
-                ui.Text(labels[row], rect.X + 8f, rect.Y + 9f, selected ? new Color(255, 246, 218, 255) : DimText, 0.44f);
+                bool hover = _mouseValid && rect.Contains(_mouseX, _mouseY);
+                UiWidgets.Panel(ui, rect.X, rect.Y, rect.Width, rect.Height, CityTheme, selected || hover, false);
                 float value = _game.Settings.GetVolume(row);
-                float barX = 468f;
-                float barY = rect.Y + 10f;
-                ui.Rect(barX, barY, 104f, 10f, new Color(24, 28, 40, 255));
-                ui.Rect(barX, barY, 104f * value, 10f, row == 0 ? GoldText : row == 1 ? BlueText :
-                    new Color(238, 152, 110, 255));
-                ui.Outline(barX, barY, 104f, 10f, 1f, new Color(212, 220, 238, 160));
-                ui.Text(((int)Math.Round(value * 100f)).ToString(CultureInfo.InvariantCulture) + "%", 548f,
-                    rect.Y + 10f, new Color(244, 246, 252, 255), 0.36f, UiTextAlign.Center);
-                DrawButton(ui, CityUiLayout.OptionMinusButton(row), "-", false, true, GoldText, 0.55f);
-                DrawButton(ui, CityUiLayout.OptionPlusButton(row), "+", false, true, GoldText, 0.55f);
+                string valueText = ((int) Math.Round(value * 100f)).ToString(CultureInfo.InvariantCulture) + "%";
+                DrawLocalSlider(ui, rect.X + 12f, rect.Y + 5f, 360f, L(labels[row]), value, valueText, fills[row],
+                    selected, 0.7f);
+                DrawCityButton(ui, CityUiLayout.OptionMinusButton(row), "-", selected, true, 0.84f);
+                DrawCityButton(ui, CityUiLayout.OptionPlusButton(row), "+", selected, true, 0.84f);
             }
 
-            DrawButton(ui, CityUiLayout.OptionsBackButton, "BACK", _game.OptionsRowIndex == 3, true,
-                _game.OptionsRowIndex == 3 ? new Color(255, 246, 218, 255) : DimText, 0.54f);
-            ui.Text("UP/DOWN SELECT   LEFT/RIGHT ADJUST   ESC BACK", 480f, 452f,
-                new Color(190, 206, 228, 230), 0.4f, UiTextAlign.Center);
-            DrawNotifications(ui);
+            DrawCityButton(ui, CityUiLayout.OptionsBackButton, L("BACK"), _game.OptionsRowIndex == 3, true, 0.78f);
+            ui.Text(L("UP/DOWN SELECT   LEFT/RIGHT ADJUST   ESC BACK"), panel.CenterX,
+                panel.Y + panel.Height - 26f, new Color(190, 206, 228, 240), 0.65f, UiTextAlign.Center);
+            DrawNotifications(ui, 54f);
         }
 
         private void DrawHud(UiBatch ui)
         {
-            ui.Panel(0f, 0f, CityConfig.DesignWidth, 38f, new Color(8, 14, 22, 238),
-                new Color(126, 146, 172, 180), 1f);
+            UiWidgets.Panel(ui, CityUiLayout.HudBar.X, CityUiLayout.HudBar.Y, CityUiLayout.HudBar.Width,
+                CityUiLayout.HudBar.Height, CityTheme, false, false);
+            ui.Rect(0f, 44f, CityConfig.DesignWidth, 2f, Alpha(CityTheme.AccentSoft, 110));
             EconomyManager eco = _game.Economy;
-            int population = _game.Population.Population;
+            PopulationManager pop = _game.Population;
+            int population = pop.Population;
             float happiness = _game.Happiness.AverageHappiness;
-            string modeText = ModeLabel(_game.Time.Speed);
-            string line1 = Money(eco.Money) + "   POP " + population + "   HAPPY " + happiness.ToString("0", CultureInfo.InvariantCulture) +
-                           "%   POWER " + _game.Electricity.TotalDemand.ToString("0", CultureInfo.InvariantCulture) + "/" +
-                           _game.Electricity.TotalProduction.ToString("0", CultureInfo.InvariantCulture) + " MW   WATER " +
-                           _game.Water.TotalDemand.ToString("0", CultureInfo.InvariantCulture) + "/" +
-                           _game.Water.TotalProduction.ToString("0", CultureInfo.InvariantCulture);
-            string line2 = _game.Time.FormattedTime + "   SPEED " + modeText + "   " +
-                           _game.Weather.Label.ToUpperInvariant() + "   R/C/I DEMAND " +
-                           _game.Population.ResidentialDemand.ToString("0.00", CultureInfo.InvariantCulture) + "/" +
-                           _game.Population.CommercialDemand.ToString("0.00", CultureInfo.InvariantCulture) + "/" +
-                           _game.Population.IndustrialDemand.ToString("0.00", CultureInfo.InvariantCulture) +
-                           "   VC " + _game.Traffic.ActiveVehicleCount;
-            ui.Text(line1, 8f, 4f, new Color(244, 234, 198, 255), 0.34f);
-            ui.Text(line2, 8f, 20f, new Color(188, 208, 232, 250), 0.29f);
+            Color budgetColor = eco.Money >= 0f ? CityTheme.Accent : CityTheme.Negative;
+            DrawStatTile(ui, 8f, 5f, 136f, 36f, "BUDGET", Money(eco.Money),
+                CityConfig.Clamp(eco.Money / 250000f, 0f, 1f), budgetColor);
+            DrawStatTile(ui, 148f, 5f, 116f, 36f, "POPULATION",
+                population.ToString(CultureInfo.InvariantCulture) + "/1000",
+                CityConfig.Clamp(population / 1000f, 0f, 1f), CityTheme.Positive);
+            float powerDemand = _game.Electricity.TotalDemand;
+            float powerProd = _game.Electricity.TotalProduction;
+            Color powerColor = powerDemand <= powerProd
+                ? (powerProd > 0f || powerDemand > 0f ? CityTheme.Positive : DimText)
+                : CityTheme.Negative;
+            DrawStatTile(ui, 268f, 5f, 124f, 36f, "POWER",
+                powerDemand.ToString("0", CultureInfo.InvariantCulture) + "/" +
+                powerProd.ToString("0", CultureInfo.InvariantCulture) + " MW",
+                powerProd > 0f ? CityConfig.Clamp(powerDemand / powerProd, 0f, 1f) : (powerDemand > 0f ? 1f : 0f),
+                powerColor);
+            float waterDemand = _game.Water.TotalDemand;
+            float waterProd = _game.Water.TotalProduction;
+            Color waterColor = waterDemand <= waterProd
+                ? (waterProd > 0f || waterDemand > 0f ? CityTheme.Positive : DimText)
+                : CityTheme.Negative;
+            DrawStatTile(ui, 396f, 5f, 122f, 36f, "WATER",
+                waterDemand.ToString("0", CultureInfo.InvariantCulture) + "/" +
+                waterProd.ToString("0", CultureInfo.InvariantCulture) + "/h",
+                waterProd > 0f ? CityConfig.Clamp(waterDemand / waterProd, 0f, 1f) : (waterDemand > 0f ? 1f : 0f),
+                waterColor);
+
             for (int i = 0; i < CityUiLayout.HudButtonCount; i++)
             {
                 CityUiRect rect = CityUiLayout.HudButtonRect(i);
@@ -255,27 +333,76 @@ namespace Alis.Sample.CityBuilder
                         _game.Time.Speed == GameSpeed.VeryFast ? "V.FAST" : "NORMAL";
                 }
 
-                DrawButton(ui, rect, label, active, true,
-                    _game.Time.Speed == GameSpeed.Paused && i == 5 ? BadRed :
-                    active ? GoldText : new Color(206, 220, 240, 245), 0.31f);
+                bool hover = _mouseValid && rect.Contains(_mouseX, _mouseY);
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, label, active, hover,
+                    i == 5 && _game.Time.Speed == GameSpeed.Paused ? CityPausedTheme : CityTheme, 0.66f, true);
             }
+
+            float chipX = 8f;
+            DrawChipLocalized(ui, ref chipX, 52f, _game.Time.FormattedTime, OceanText, 0.66f);
+            DrawChipLocalized(ui, ref chipX, 52f, L(_game.Weather.Label).ToUpperInvariant(),
+                new Color(124, 196, 240, 255), 0.66f);
+            string happyText = L("HAPPY ") + happiness.ToString("0", CultureInfo.InvariantCulture) + "%";
+            Color happyColor = happiness >= 60f ? CityTheme.Positive : happiness >= 35f ? CityTheme.Accent : CityTheme.Negative;
+            DrawChipLocalized(ui, ref chipX, 52f, happyText, happyColor, 0.66f);
+            string demandText = "R/C/I " + pop.ResidentialDemand.ToString("0.00", CultureInfo.InvariantCulture) + "/" +
+                                pop.CommercialDemand.ToString("0.00", CultureInfo.InvariantCulture) + "/" +
+                                pop.IndustrialDemand.ToString("0.00", CultureInfo.InvariantCulture);
+            DrawChipLocalized(ui, ref chipX, 52f, demandText, CityTheme.Accent, 0.66f);
         }
 
-        private static string ModeLabel(GameSpeed speed)
+        private void DrawStatTile(UiBatch ui, float x, float y, float width, float height, string label,
+            string value, float ratio, Color fill)
         {
-            switch (speed)
+            ui.Rect(x, y, width, height, new Color(16, 28, 42, 255));
+            ui.Rect(x, y, width, 1f, new Color(96, 134, 160, 190));
+            ui.Rect(x, y + height - 1f, width, 1f, new Color(6, 12, 20, 220));
+            ui.Rect(x, y + 2f, 3f, height - 4f, fill);
+            ui.Text(L(label), x + 9f, y + 4f, DimText, 0.66f);
+            ui.Text(value, x + width - 6f, y + 4f, fill, 0.68f, UiTextAlign.Right);
+            UiWidgets.ProgressBar(ui, x + 9f, y + height - 12f, width - 15f, 7f, ratio, fill, CityTheme);
+        }
+
+        private void DrawChipLocalized(UiBatch ui, ref float x, float y, string label, Color accent,
+            float scale = 0.66f)
+        {
+            float width = Math.Max(52f, label.Length * BitmapFont.Advance * scale + 18f);
+            UiWidgets.Chip(ui, x, y, width, 20f, label, CityTheme, accent, scale);
+            x += width + 6f;
+        }
+
+        private void DrawLocalSlider(UiBatch ui, float x, float y, float width, string label, float value,
+            string valueText, Color fill, bool focused, float scale)
+        {
+            float normalized = CityConfig.Clamp(value, 0f, 1f);
+            ui.Text(label, x, y, focused ? CityTheme.SelectedText : CityTheme.Text, scale);
+            ui.Text(valueText, x + width, y, fill, scale, UiTextAlign.Right);
+            float trackY = y + BitmapFont.LineHeight * scale + 8f;
+            const float trackHeight = 10f;
+            ui.Rect(x, trackY, width, trackHeight, CityTheme.Track);
+            ui.Rect(x + 1f, trackY + 1f, width - 2f, 2f, new Color(255, 255, 255, 18));
+            float fillWidth = Math.Max(trackHeight, width * normalized);
+            ui.Rect(x, trackY, fillWidth, trackHeight, fill);
+            ui.Rect(x + 1f, trackY + 1f, Math.Max(0f, fillWidth - 2f), 2f, new Color(255, 255, 255, 56));
+            for (int i = 1; i < 4; i++)
             {
-                case GameSpeed.Paused: return "PAUSED";
-                case GameSpeed.Fast: return "FAST";
-                case GameSpeed.VeryFast: return "VERY FAST";
-                default: return "NORMAL";
+                float tickX = x + width * i / 4f;
+                ui.Rect(tickX, trackY - 2f, 1f, trackHeight + 4f, Alpha(CityTheme.Border, 170));
             }
+
+            float knobX = x + (width - 14f) * normalized;
+            ui.Rect(knobX + 1f, trackY - 4f, 14f, 18f, new Color(0, 0, 0, 110));
+            ui.Rect(knobX, trackY - 5f, 14f, 18f, focused ? CityTheme.BorderBright : CityTheme.Border);
+            ui.Rect(knobX + 2f, trackY - 2f, 10f, 12f, CityTheme.PanelRaised);
+            ui.Rect(knobX + 4f, trackY + 1f, 6f, 5f, fill);
+            ui.Outline(x, trackY, width, trackHeight, 1.5f, focused ? CityTheme.BorderBright : Alpha(CityTheme.Border, 210));
         }
 
         private void DrawBuildBar(UiBatch ui)
         {
-            ui.Panel(0f, 424f, CityConfig.DesignWidth, 116f, new Color(8, 14, 22, 240),
-                new Color(126, 146, 172, 185), 1f);
+            UiWidgets.Panel(ui, CityUiLayout.BuildBar.X, CityUiLayout.BuildBar.Y, CityUiLayout.BuildBar.Width,
+                CityUiLayout.BuildBar.Height, CityTheme, false, false);
+            ui.Rect(0f, 404f, CityConfig.DesignWidth, 2f, Alpha(CityTheme.AccentSoft, 110));
             List<BuildMenuItem> items = _game.GetBuildMenuItems();
             for (int i = 0; i < items.Count && i < CityUiLayout.VisibleBuildItems; i++)
             {
@@ -283,47 +410,41 @@ namespace Alis.Sample.CityBuilder
                 CityUiRect rect = CityUiLayout.BuildItemButton(i);
                 bool selected = _game.SelectedBuildItemId == item.Id;
                 bool hover = _mouseValid && rect.Contains(_mouseX, _mouseY);
-                Color fill = selected ? new Color(42, 56, 76, 245) : hover ? new Color(28, 40, 54, 240) :
-                    new Color(16, 24, 34, 232);
-                Color border = selected ? GoldText : hover ? new Color(220, 202, 156, 230) :
-                    new Color(104, 118, 138, 195);
-                ui.Panel(rect.X, rect.Y, rect.Width, rect.Height, fill, border, selected ? 1.5f : 1f);
+                UiWidgets.Panel(ui, rect.X, rect.Y, rect.Width, rect.Height, CityTheme, selected || hover, false);
                 Image icon = GetImage(item.IconResource);
                 if (icon != null)
                 {
-                    ui.Image(icon, rect.X + 3f, rect.Y + 7f, 20f, 20f);
+                    ui.Image(icon, rect.X + 4f, rect.Y + 17f, 11f, 11f);
                 }
 
-                string label = FitText(ShortItemName(item), 12);
-                ui.Text(label, rect.X + 25f, rect.Y + 3f, selected ? new Color(255, 246, 218, 255) :
-                    new Color(196, 212, 236, 248), 0.22f);
+                string label = FitWidth(L(ShortItemName(item)), 50f, 0.68f);
+                ui.Text(label, rect.X + 17f, rect.Y + 9f, selected ? CityTheme.SelectedText : CityTheme.Text, 0.68f);
                 if (item.Cost > 0)
                 {
-                    ui.Text("$" + item.Cost.ToString(CultureInfo.InvariantCulture), rect.X + 25f, rect.Y + 18f,
-                        _game.Economy.Money >= item.Cost ? new Color(250, 224, 152, 245) : BadRed, 0.24f);
+                    ui.Text("$" + item.Cost.ToString(CultureInfo.InvariantCulture), rect.X + 17f, rect.Y + 23f,
+                        _game.Economy.Money >= item.Cost ? GoldText : BadRed, 0.68f);
                 }
                 else
                 {
-                    ui.Text(item.Kind == BuildToolKind.Zone ? "ZONE" : "-", rect.X + 25f, rect.Y + 18f,
-                        BlueText, 0.24f);
+                    ui.Text(L(item.Kind == BuildToolKind.Zone ? "ZONE" : "-"), rect.X + 17f, rect.Y + 23f,
+                        OceanText, 0.68f);
                 }
             }
 
             for (int i = 0; i < CityUiLayout.CategoryCount; i++)
             {
                 CityUiRect tab = CityUiLayout.CategoryTab(i);
-                bool selected = (int)_game.SelectedCategory == i;
-                DrawButton(ui, tab, CityUiLayout.CategoryLabel(i), selected, true,
-                    selected ? new Color(255, 246, 218, 255) : new Color(190, 206, 228, 240), 0.27f);
+                bool selected = (int) _game.SelectedCategory == i;
+                DrawCityButton(ui, tab, CityUiLayout.CategoryLabel(i), selected, true, 0.7f);
             }
 
-            ui.Text("BRUSH", 654f, 513f, DimText, 0.27f);
-            DrawButton(ui, CityUiLayout.BrushMinusButton, "-", false, true, GoldText, 0.45f);
-            ui.Text(_game.ZoneBrushSize.ToString(CultureInfo.InvariantCulture), 689f, 514f, GoldText, 0.34f,
+            ui.Text(L("BRUSH"), 604f, 515f, DimText, 0.7f);
+            DrawCityButton(ui, CityUiLayout.BrushMinusButton, "-", false, true, 0.84f);
+            ui.Text(_game.ZoneBrushSize.ToString(CultureInfo.InvariantCulture), 686f, 514f, GoldText, 0.8f,
                 UiTextAlign.Center);
-            DrawButton(ui, CityUiLayout.BrushPlusButton, "+", false, true, GoldText, 0.45f);
+            DrawCityButton(ui, CityUiLayout.BrushPlusButton, "+", false, true, 0.84f);
 
-            string selectedInfo = "SELECT A CATEGORY AND TOOL";
+            string selectedInfo = L("SELECT A CATEGORY AND TOOL");
             BuildMenuItem selectedItem = null;
             for (int i = 0; i < items.Count; i++)
             {
@@ -336,33 +457,77 @@ namespace Alis.Sample.CityBuilder
 
             if (_game.ToolKind != BuildToolKind.None && selectedItem != null)
             {
-                selectedInfo = selectedItem.DisplayName + (selectedItem.Cost > 0 ? "  $" + selectedItem.Cost : string.Empty);
+                selectedInfo = L(selectedItem.DisplayName) +
+                               (selectedItem.Cost > 0 ? "  $" + selectedItem.Cost.ToString(CultureInfo.InvariantCulture) : string.Empty);
             }
             else if (_game.SelectedBuilding != null)
             {
-                selectedInfo = "SELECTED: " + _game.SelectedBuilding.Definition.Name;
+                selectedInfo = L("SELECTED: ") + L(_game.SelectedBuilding.Definition.Name);
             }
 
-            ui.Text(selectedInfo, 744f, 513f, new Color(214, 228, 246, 240), 0.28f);
-            if (selectedItem != null && !string.IsNullOrEmpty(selectedItem.Description))
-            {
-                ui.Text(FitText(selectedItem.Description, 54), 8f, 536f, new Color(150, 170, 194, 225), 0.19f);
-            }
-            else
-            {
-                ui.Text("LMB BUILD / SELECT   RMB CANCEL   WHEEL/MIDDLE CAMERA   SPACE PAUSE   T SPEED   TAB LAYERS   F3 DEBUG",
-                    8f, 536f, new Color(150, 170, 194, 225), 0.19f);
-            }
+            UiWidgets.Chip(ui, 736f, 507f, 220f, 26f, FitWidth(selectedInfo, 200f, 0.68f), CityTheme,
+                CityTheme.AccentSoft, 0.68f);
         }
 
         private static string ShortItemName(BuildMenuItem item)
         {
-            if (item.Kind == BuildToolKind.Zone)
+            switch (item.Id)
             {
-                return "ZONE " + item.DisplayName.Replace("Zone: ", string.Empty).ToUpperInvariant();
+                case "DirtRoad": return "DIRT RD";
+                case "SmallRoad": return "SMALL RD";
+                case "MainRoad": return "MAIN RD";
+                case "Highway": return "HIGHWAY";
+                case "DEMOLISH": return "DEMOLISH";
+                case "ZONE_Residential": return "ZONE RES";
+                case "ZONE_Commercial": return "ZONE COM";
+                case "ZONE_Industrial": return "ZONE IND";
+                case "SMALL_HOUSE": return "SM HOUSE";
+                case "FAMILY_HOUSE": return "FAM HSE";
+                case "APARTMENT": return "APT";
+                case "LARGE_APARTMENT": return "LG APT";
+                case "SKYSCRAPER": return "TOWER";
+                case "SHOP": return "SHOP";
+                case "SUPERMARKET": return "SUPERMKT";
+                case "RESTAURANT": return "DINER";
+                case "SHOPPING_CENTER": return "MALL";
+                case "OFFICE_BUILDING": return "OFFICE";
+                case "COMMERCIAL_TOWER": return "COM TWR";
+                case "SMALL_FACTORY": return "SM FACT";
+                case "FACTORY": return "FACTORY";
+                case "WAREHOUSE": return "DEPOT";
+                case "POWER_PLANT": return "COAL PWR";
+                case "RECYCLING_PLANT": return "RECYCLE";
+                case "POLICE_STATION": return "POLICE";
+                case "FIRE_STATION": return "FIRE";
+                case "HOSPITAL": return "HOSPITAL";
+                case "CLINIC": return "CLINIC";
+                case "MEDICAL_CENTER": return "MED CTR";
+                case "SCHOOL": return "SCHOOL";
+                case "HIGH_SCHOOL": return "HIGH SCH";
+                case "UNIVERSITY": return "UNIV";
+                case "PARK": return "PARK";
+                case "PLAYGROUND": return "PLAYGRND";
+                case "LARGE_PARK": return "LG PARK";
+                case "PLAZA": return "PLAZA";
+                case "BOTANICAL_GARDEN": return "BOTANIC";
+                case "SPORTS_CENTER": return "SPORTS";
+                case "BUS_STATION": return "BUS STA";
+                case "TRAIN_STATION": return "TRAIN";
+                case "WATER_TOWER": return "H2O TWR";
+                case "WATER_PUMP": return "H2O PUMP";
+                case "WATER_TREATMENT_PLANT": return "H2O TRT";
+                case "WATER_PIPE": return "H2O PIPE";
+                case "POWER_SUBSTATION": return "SUBSTN";
+                case "SOLAR_PLANT": return "SOLAR";
+                case "WIND_TURBINE": return "WIND";
+                case "TREE": return "TREE";
+                case "BENCH": return "BENCH";
+                case "LAMP": return "LAMP";
+                case "FOUNTAIN": return "FOUNTAIN";
+                case "GARDEN": return "GARDEN";
+                case "PATH": return "PATH";
+                default: return item.DisplayName.ToUpperInvariant();
             }
-
-            return item.DisplayName.ToUpperInvariant();
         }
 
         private void DrawBuildingPanel(UiBatch ui)
@@ -374,83 +539,90 @@ namespace Alis.Sample.CityBuilder
             }
 
             CityUiRect panel = CityUiLayout.BuildingPanel;
-            ui.Panel(panel.X, panel.Y, panel.Width, 286f, PanelDark, BorderGold, 1.6f);
+            UiWidgets.Panel(ui, panel.X, panel.Y, panel.Width, panel.Height, CityTheme, true, true);
             float x = panel.X + 8f;
-            float y = panel.Y + 6f;
-            ui.Text(FitText(b.Definition.Name.ToUpperInvariant(), 26), x, y, GoldText, 0.42f);
-            y += 15f;
-            ui.Text(b.Definition.Category + "  LV." + b.Level + "  " + b.StateLabel, x, y, DimText, 0.29f);
-            y += 13f;
-            ui.Text("COST " + Money(b.Definition.Cost) + "  MAINT " + Money(b.Definition.Maintenance) + "/h", x, y,
-                new Color(216, 226, 242, 240), 0.27f);
-            y += 13f;
-            ui.Text("POWER: " + b.PowerState + "  WATER: " + b.WaterState, x, y,
-                b.PowerState == PowerState.Powered && (b.WaterState == WaterState.Connected || !b.Definition.RequiresWater)
-                    ? GoodGreen : BadRed, 0.27f);
-            y += 13f;
-            ui.Text("ROAD: " + (b.HasRoadAccess ? "YES" : "NO") + "  EFF " +
-                   (b.Efficiency * 100f).ToString("0", CultureInfo.InvariantCulture) + "%", x, y,
-                b.HasRoadAccess ? GoodGreen : BadRed, 0.27f);
-            y += 13f;
+            float y = panel.Y + 8f;
+            ui.Text(FitWidth(L(b.Definition.Name).ToUpperInvariant(), panel.Width - 16f, 0.82f), x, y, GoldText, 0.82f);
+            y += 17f;
+            string sub = L(b.Definition.Category.ToString()).ToUpperInvariant() + "  LV." + b.Level + "  " +
+                         L(b.StateLabel);
+            ui.Text(FitWidth(sub, panel.Width - 16f, 0.68f), x, y, DimText, 0.68f);
+            y += 17f;
+            ui.Rect(panel.X + 8f, y - 3f, panel.Width - 16f, 1f, Alpha(CityTheme.Border, 140));
+            y += 6f;
+
+            void Info(string text, Color color)
+            {
+                ui.Text(FitWidth(text, panel.Width - 16f, 0.68f), x, y, color, 0.68f);
+                y += 16f;
+            }
+
+            Info(L("COST ") + Money(b.Definition.Cost) + L("  MAINT ") + Money(b.Definition.Maintenance) + "/h",
+                new Color(216, 226, 242, 245));
+            bool servicesOk = b.PowerState == PowerState.Powered &&
+                              (b.WaterState == WaterState.Connected || !b.Definition.RequiresWater);
+            Info(L("POWER: ") + b.PowerState + L("  WATER: ") + b.WaterState,
+                servicesOk ? GoodGreen : BadRed);
+            Info(L("ROAD: ") + L(b.HasRoadAccess ? "YES" : "NO") + L("  EFF ") +
+                 (b.Efficiency * 100f).ToString("0", CultureInfo.InvariantCulture) + "%",
+                b.HasRoadAccess ? GoodGreen : BadRed);
             if (b.Definition.ResidentCapacity > 0)
             {
-                ui.Text("RESIDENTS " + b.Occupants + "/" + b.ResidentCapacity.ToString("0", CultureInfo.InvariantCulture), x, y, DimText, 0.27f);
-                y += 12f;
+                Info(L("RESIDENTS ") + b.Occupants + "/" +
+                     b.ResidentCapacity.ToString("0", CultureInfo.InvariantCulture), DimText);
             }
 
             if (b.Definition.JobCapacity > 0)
             {
-                ui.Text("WORKERS " + b.Workers + "/" + b.JobCapacity.ToString("0", CultureInfo.InvariantCulture) +
-                       "  JOBS", x, y, DimText, 0.27f);
-                y += 12f;
+                Info(L("WORKERS ") + b.Workers + "/" +
+                     b.JobCapacity.ToString("0", CultureInfo.InvariantCulture) + L("  JOBS"), DimText);
             }
 
             if (b.Definition.StudentCapacity > 0)
             {
-                ui.Text("STUDENTS " + b.Students + "/" + b.StudentCapacity.ToString("0", CultureInfo.InvariantCulture), x, y, DimText, 0.27f);
-                y += 12f;
+                Info(L("STUDENTS ") + b.Students + "/" +
+                     b.StudentCapacity.ToString("0", CultureInfo.InvariantCulture), DimText);
             }
 
             if (b.Definition.PatientCapacity > 0)
             {
-                ui.Text("PATIENTS " + b.Patients + "/" + b.PatientCapacity.ToString("0", CultureInfo.InvariantCulture), x, y, DimText, 0.27f);
-                y += 12f;
+                Info(L("PATIENTS ") + b.Patients + "/" +
+                     b.PatientCapacity.ToString("0", CultureInfo.InvariantCulture), DimText);
             }
 
             if (b.Definition.PowerOutput > 0 || b.Definition.PowerConsumption > 0 ||
                 b.Definition.WaterOutput > 0 || b.Definition.WaterConsumption > 0)
             {
-                ui.Text("PROD " + b.PowerOutput.ToString("0", CultureInfo.InvariantCulture) + " MW/" +
-                       b.WaterOutput.ToString("0", CultureInfo.InvariantCulture) + " W  CONS " +
-                       b.PowerConsumption.ToString("0", CultureInfo.InvariantCulture) + "/" +
-                       b.WaterConsumption.ToString("0", CultureInfo.InvariantCulture), x, y,
-                    new Color(190, 216, 242, 240), 0.25f);
-                y += 12f;
+                Info(L("PROD ") + b.PowerOutput.ToString("0", CultureInfo.InvariantCulture) + L(" MW/") +
+                     b.WaterOutput.ToString("0", CultureInfo.InvariantCulture) + L(" W  CONS ") +
+                     b.PowerConsumption.ToString("0", CultureInfo.InvariantCulture) + "/" +
+                     b.WaterConsumption.ToString("0", CultureInfo.InvariantCulture),
+                    new Color(190, 216, 242, 245));
             }
 
             if (b.Definition.InfluenceRadius > 0)
             {
-                ui.Text("COVERAGE R" + b.Definition.InfluenceRadius + "  SERVICE " +
-                       (b.ServiceCoverage * 100f).ToString("0", CultureInfo.InvariantCulture) + "%", x, y, DimText, 0.26f);
-                y += 12f;
+                Info(L("COVERAGE R") + b.Definition.InfluenceRadius + L("  SERVICE ") +
+                     (b.ServiceCoverage * 100f).ToString("0", CultureInfo.InvariantCulture) + "%", DimText);
             }
 
             if (b.IsUpgrading)
             {
-                ui.Text("UPGRADING " + b.UpgradeHoursRemaining.ToString("0.0", CultureInfo.InvariantCulture) + "h", x, y,
-                    BlueText, 0.27f);
+                Info(L("UPGRADING ") + b.UpgradeHoursRemaining.ToString("0.0", CultureInfo.InvariantCulture) + "h",
+                    BlueText);
             }
             else if (b.Level < 3)
             {
-                ui.Text("NEXT LV." + (b.Level + 1) + "  " + Money(b.UpgradeCost) + "  " +
-                       b.UpgradeHours.ToString("0.0", CultureInfo.InvariantCulture) + "h", x, y,
-                    new Color(214, 226, 242, 235), 0.26f);
+                Info(L("NEXT LV.") + (b.Level + 1) + "  " + Money(b.UpgradeCost) + "  " +
+                     b.UpgradeHours.ToString("0.0", CultureInfo.InvariantCulture) + "h",
+                    new Color(214, 226, 242, 240));
             }
             else
             {
-                ui.Text("MAXIMUM LEVEL", x, y, GoodGreen, 0.27f);
+                Info(L("MAXIMUM LEVEL"), GoodGreen);
             }
 
+            ui.Rect(panel.X + 8f, 284f, panel.Width - 16f, 1f, Alpha(CityTheme.Border, 140));
             string[] actions =
             {
                 b.Level >= 3 ? "MAX LEVEL" : "UPGRADE " + Money(b.UpgradeCost),
@@ -462,16 +634,17 @@ namespace Alis.Sample.CityBuilder
             for (int i = 0; i < actions.Length; i++)
             {
                 CityUiRect rect = CityUiLayout.BuildingActionButton(i);
-                DrawButton(ui, rect, actions[i], false, true,
-                    i == 3 ? new Color(255, 168, 152, 250) : new Color(216, 228, 244, 245), 0.27f);
+                DrawCityButton(ui, rect, actions[i], false, true, 0.66f,
+                    i == 3 ? CityDangerTheme : CityTheme);
             }
         }
 
         private void DrawActivePanel(UiBatch ui)
         {
+            UiWidgets.ModalScrim(ui, CityConfig.DesignWidth, CityConfig.DesignHeight, 205, new Color(4, 10, 18, 255));
             CityUiRect panel = CityUiLayout.ModalPanel;
-            ui.Panel(panel.X, panel.Y, panel.Width, panel.Height, PanelDark, BorderGold, 2f);
-            DrawButton(ui, CityUiLayout.ModalCloseButton, "X", false, true, GoldText, 0.45f);
+            UiWidgets.Panel(ui, panel.X, panel.Y, panel.Width, panel.Height, CityTheme, true, true);
+            DrawCityButton(ui, CityUiLayout.ModalCloseButton, "X", false, true, 0.82f);
             switch (_game.ActivePanel)
             {
                 case CityPanel.Economy: DrawEconomyPanel(ui, panel); break;
@@ -485,132 +658,158 @@ namespace Alis.Sample.CityBuilder
         private void DrawEconomyPanel(UiBatch ui, CityUiRect panel)
         {
             EconomyManager eco = _game.Economy;
-            ui.Text("ECONOMY & TAXES", panel.CenterX, panel.Y + 10f, GoldText, 0.95f, UiTextAlign.Center);
-            float x = panel.X + 20f;
-            float y = panel.Y + 42f;
-            ui.Text("TREASURY " + Money(eco.Money) + "   DEBT " + Money(eco.Debt), x, y, GoldText, 0.4f);
-            y += 16f;
-            ui.Text("INCOME " + Money(eco.LastIncome) + "/h   EXPENSES " + Money(eco.LastExpenses) +
-                   "/h   BALANCE " + Money(eco.LastBalance) + "/h", x, y,
-                eco.LastBalance >= 0f ? GoodGreen : BadRed, 0.34f);
-            y += 18f;
+            ui.Text(L("ECONOMY & TAXES"), panel.CenterX, panel.Y + 10f, GoldText, 1.05f, UiTextAlign.Center);
+            ui.Rect(panel.X + 24f, panel.Y + 36f, panel.Width - 48f, 1f, Alpha(CityTheme.Accent, 110));
+            UiWidgets.Panel(ui, panel.X + 24f, panel.Y + 44f, panel.Width - 48f, 54f, CityTheme, false, false);
+            float x = panel.X + 38f;
+            float y = panel.Y + 52f;
+            ui.Text(L("TREASURY ") + Money(eco.Money) + L("   DEBT ") + Money(eco.Debt), x, y, GoldText, 0.78f);
+            y += 20f;
+            ui.Text(L("INCOME ") + Money(eco.LastIncome) + L("/h   EXPENSES ") + Money(eco.LastExpenses) +
+                    L("/h   BALANCE ") + Money(eco.LastBalance) + "/h", x, y,
+                eco.LastBalance >= 0f ? GoodGreen : BadRed, 0.68f);
+
             for (int row = 0; row < 3; row++)
             {
                 CityUiRect rect = CityUiLayout.TaxRow(row);
                 bool selected = false;
-                ui.Panel(rect.X, rect.Y, rect.Width, rect.Height, new Color(16, 24, 34, 230),
-                    new Color(104, 120, 142, 190), 1f);
-                ui.Text(_game.Economy.Tax.GetLabel(row), rect.X + 8f, rect.Y + 9f, DimText, 0.36f);
-                ui.Text((_game.Economy.Tax.GetTax(row) * 100f).ToString("0", CultureInfo.InvariantCulture) + "%",
-                    580f, rect.Y + 8f, GoldText, 0.42f, UiTextAlign.Center);
-                DrawButton(ui, CityUiLayout.TaxMinusButton(row), "-", false, true, GoldText, 0.46f);
-                DrawButton(ui, CityUiLayout.TaxPlusButton(row), "+", false, true, GoldText, 0.46f);
-                _ = selected;
+                ui.Panel(rect.X, rect.Y, rect.Width, rect.Height, new Color(16, 28, 42, 255),
+                    new Color(80, 110, 136, 210), 1f);
+                ui.Text(L(_game.Economy.Tax.GetLabel(row)), rect.X + 14f, rect.Y + 17f, DimText, 0.78f);
+                float rate = _game.Economy.Tax.GetTax(row);
+                float normalized = CityConfig.Clamp(rate / CityConfig.MaxTaxRate, 0f, 1f);
+                float barX = rect.X + 230f;
+                UiWidgets.ProgressBar(ui, barX, rect.Y + 19f, 270f, 10f, normalized,
+                    row == 0 ? GoodGreen : row == 1 ? BlueText : GoldText, CityTheme, 3);
+                ui.Text((rate * 100f).ToString("0", CultureInfo.InvariantCulture) + "%",
+                    rect.Right - 94f, rect.Y + 16f, GoldText, 0.82f, UiTextAlign.Right);
+                DrawCityButton(ui, CityUiLayout.TaxMinusButton(row), "-", selected, true, 0.84f);
+                DrawCityButton(ui, CityUiLayout.TaxPlusButton(row), "+", selected, true, 0.84f);
             }
 
-            float by = panel.Y + 276f;
-            ui.Text("REV  RES " + Money(eco.LastResidentialTaxRevenue) + "  COM " + Money(eco.LastCommercialTaxRevenue) +
-                   "  IND " + Money(eco.LastIndustrialTaxRevenue) + "  OTHER " + Money(eco.LastOtherIncome),
-                x, by, new Color(190, 218, 244, 240), 0.28f);
-            ui.Text("EXP  MAINT " + Money(eco.LastMaintenanceCosts) + "  SERVICE " + Money(eco.LastServiceCosts) +
-                   "  SALARY " + Money(eco.LastSalaryCosts) + "  INFRA " + Money(eco.LastInfrastructureCosts),
-                x, by + 14f, new Color(216, 200, 180, 240), 0.27f);
-            ui.Text("REPAIR " + Money(eco.LastRepairCosts) + "  TRANSPORT " + Money(eco.LastTransportCosts) +
-                   "  PERIODS " + eco.BudgetPeriods + "   (AUTO BUDGET EVERY GAME HOUR)",
-                x, by + 28f, new Color(188, 202, 224, 235), 0.26f);
+            float by = panel.Y + 280f;
+            ui.Text(L("REV  RES ") + Money(eco.LastResidentialTaxRevenue) + L("  COM ") +
+                    Money(eco.LastCommercialTaxRevenue) + L("  IND ") + Money(eco.LastIndustrialTaxRevenue) +
+                    L("  OTHER ") + Money(eco.LastOtherIncome),
+                x, by, new Color(190, 218, 244, 245), 0.68f);
+            ui.Text(L("EXP  MAINT ") + Money(eco.LastMaintenanceCosts) + L("  SERVICE ") +
+                    Money(eco.LastServiceCosts) + L("  SALARY ") + Money(eco.LastSalaryCosts) + L("  INFRA ") +
+                    Money(eco.LastInfrastructureCosts),
+                x, by + 20f, new Color(220, 206, 190, 245), 0.68f);
+            ui.Text(L("REPAIR ") + Money(eco.LastRepairCosts) + L("  TRANSPORT ") + Money(eco.LastTransportCosts) +
+                    L("  PERIODS ") + eco.BudgetPeriods + L("   (AUTO BUDGET EVERY GAME HOUR)"),
+                x, by + 40f, new Color(188, 202, 224, 240), 0.66f);
         }
 
         private void DrawPopulationPanel(UiBatch ui, CityUiRect panel)
         {
             PopulationManager p = _game.Population;
-            ui.Text("POPULATION & DEMAND", panel.CenterX, panel.Y + 10f, GoldText, 0.95f, UiTextAlign.Center);
+            ui.Text(L("POPULATION & DEMAND"), panel.CenterX, panel.Y + 10f, GoldText, 1.05f, UiTextAlign.Center);
+            ui.Rect(panel.X + 24f, panel.Y + 36f, panel.Width - 48f, 1f, Alpha(CityTheme.Accent, 110));
             float x = panel.X + 24f;
             float y = panel.Y + 44f;
-            ui.Text("CITIZENS " + p.Population + "   HOUSING " + p.HousingOccupied + "/" + p.HousingCapacity.ToString("0", CultureInfo.InvariantCulture) +
-                   "   GROWTH " + p.LastGrowth.ToString("+0;-0;0", CultureInfo.InvariantCulture), x, y, GoldText, 0.4f);
-            y += 20f;
-            ui.Text("WORKFORCE " + p.Workforce + "   EMPLOYED " + p.EmployedCount + "   UNEMPLOYMENT " +
-                   (p.UnemploymentRate * 100f).ToString("0.0", CultureInfo.InvariantCulture) + "%", x, y, DimText, 0.36f);
+            ui.Text(L("CITIZENS ") + p.Population + L("   HOUSING ") + p.HousingOccupied + "/" +
+                    p.HousingCapacity.ToString("0", CultureInfo.InvariantCulture) + L("   GROWTH ") +
+                    p.LastGrowth.ToString("+0;-0;0", CultureInfo.InvariantCulture), x, y, GoldText, 0.82f);
+            y += 22f;
+            ui.Text(L("WORKFORCE ") + p.Workforce + L("   EMPLOYED ") + p.EmployedCount + L("   UNEMPLOYMENT ") +
+                    (p.UnemploymentRate * 100f).ToString("0.0", CultureInfo.InvariantCulture) + "%",
+                x, y, DimText, 0.68f);
             y += 18f;
-            ui.Text("AVG INCOME " + Money(p.AverageIncome) + "/h   HEALTH " + p.AverageHealth.ToString("0", CultureInfo.InvariantCulture) +
-                   "%   EDUCATION " + (p.AverageEducation * 100f).ToString("0", CultureInfo.InvariantCulture) + "%", x, y, DimText, 0.36f);
+            ui.Text(L("AVG INCOME ") + Money(p.AverageIncome) + L("/h   HEALTH ") +
+                    p.AverageHealth.ToString("0", CultureInfo.InvariantCulture) + L("%   EDUCATION ") +
+                    (p.AverageEducation * 100f).ToString("0", CultureInfo.InvariantCulture) + "%",
+                x, y, DimText, 0.68f);
             y += 18f;
-            ui.Text("HAPPINESS " + p.AverageHappiness.ToString("0", CultureInfo.InvariantCulture) + "%   SATISFACTION " +
-                   p.AverageSatisfaction.ToString("0", CultureInfo.InvariantCulture) + "%   BIRTHS " + p.Births +
-                   "   IN/OUT " + p.TotalMovedIn + "/" + p.TotalMovedOut, x, y, DimText, 0.34f);
-            y += 24f;
-            DrawDemandBar(ui, x, y, "RESIDENTIAL DEMAND", p.ResidentialDemand, new Color(92, 224, 140, 240));
-            y += 24f;
-            DrawDemandBar(ui, x, y, "COMMERCIAL DEMAND", p.CommercialDemand, new Color(92, 176, 246, 240));
-            y += 24f;
-            DrawDemandBar(ui, x, y, "INDUSTRIAL DEMAND", p.IndustrialDemand, new Color(246, 198, 82, 240));
-            y += 28f;
-            ui.Text("JOBS " + p.JobsFilled + "/" + p.JobCapacity + "   (COM " + _game.Employment.CommercialJobs +
-                   "  IND " + _game.Employment.IndustrialJobs + "  SVC " + _game.Employment.ServiceJobs + ")", x, y,
-                new Color(192, 212, 238, 240), 0.34f);
-            ui.Text("SCHOOL AGE " + p.SchoolAgePopulation + "   UNIVERSITY AGE " + p.UniversityAgePopulation +
-                   "   VISUAL AGENTS " + _game.Population.ActiveVisualAgents, x, y + 16f,
-                new Color(172, 196, 224, 235), 0.32f);
+            ui.Text(L("HAPPINESS ") + p.AverageHappiness.ToString("0", CultureInfo.InvariantCulture) +
+                    L("%   SATISFACTION ") + p.AverageSatisfaction.ToString("0", CultureInfo.InvariantCulture) +
+                    L("%   BIRTHS ") + p.Births + L("   IN/OUT ") + p.TotalMovedIn + "/" + p.TotalMovedOut,
+                x, y, DimText, 0.68f);
+
+            float barX = panel.X + 24f;
+            float barW = panel.Width - 48f;
+            float by = panel.Y + 168f;
+            DrawDemandBar(ui, x, by, barX, barW, "RESIDENTIAL DEMAND", p.ResidentialDemand,
+                new Color(92, 224, 140, 255));
+            DrawDemandBar(ui, x, by + 38f, barX, barW, "COMMERCIAL DEMAND", p.CommercialDemand,
+                new Color(92, 176, 246, 255));
+            DrawDemandBar(ui, x, by + 76f, barX, barW, "INDUSTRIAL DEMAND", p.IndustrialDemand,
+                new Color(246, 198, 82, 255));
+
+            float infoY = panel.Y + 286f;
+            ui.Text(L("JOBS ") + p.JobsFilled + "/" + p.JobCapacity + L("   (COM ") +
+                    _game.Employment.CommercialJobs + L("  IND ") + _game.Employment.IndustrialJobs + L("  SVC ") +
+                    _game.Employment.ServiceJobs + ")", x, infoY, new Color(192, 212, 238, 245), 0.68f);
+            ui.Text(L("SCHOOL AGE ") + p.SchoolAgePopulation + L("   UNIVERSITY AGE ") +
+                    p.UniversityAgePopulation + L("   VISUAL AGENTS ") + _game.Population.ActiveVisualAgents,
+                x, infoY + 20f, new Color(172, 196, 224, 240), 0.68f);
+            float occupancy = p.HousingCapacity > 0f ? CityConfig.Clamp(p.HousingOccupied / p.HousingCapacity, 0f, 1f) : 0f;
+            ui.Text(L("HOUSING") + "  " + p.HousingOccupied + "/" +
+                    p.HousingCapacity.ToString("0", CultureInfo.InvariantCulture), x, infoY + 44f, DimText, 0.68f);
+            UiWidgets.ProgressBar(ui, barX, infoY + 60f, barW, 10f, occupancy, OceanText, CityTheme, 4);
         }
 
-        private static void DrawDemandBar(UiBatch ui, float x, float y, string label, float value, Color color)
+        private void DrawDemandBar(UiBatch ui, float labelX, float y, float barX, float barW, string label,
+            float value, Color color)
         {
-            ui.Text(label, x, y, DimText, 0.34f);
-            float barX = 430f;
-            ui.Rect(barX, y + 4f, 260f, 9f, new Color(22, 28, 40, 255));
-            ui.Rect(barX, y + 4f, 260f * CityConfig.Clamp(value, 0f, 1f), 9f, color);
-            ui.Outline(barX, y + 4f, 260f, 9f, 1f, new Color(190, 204, 226, 150));
-            ui.Text((value * 100f).ToString("0", CultureInfo.InvariantCulture) + "%", 716f, y, GoldText, 0.34f,
-                UiTextAlign.Right);
+            ui.Text(L(label), labelX, y, DimText, 0.72f);
+            ui.Text((value * 100f).ToString("0", CultureInfo.InvariantCulture) + "%",
+                labelX + barW, y, color, 0.74f, UiTextAlign.Right);
+            UiWidgets.ProgressBar(ui, barX, y + 15f, barW, 11f, CityConfig.Clamp(value, 0f, 1f), color, CityTheme, 4);
         }
 
         private void DrawStatisticsPanel(UiBatch ui, CityUiRect panel)
         {
             StatisticsManager stats = _game.Statistics;
             CityStatisticsSnapshot latest = stats.Latest;
-            ui.Text("CITY STATISTICS", panel.CenterX, panel.Y + 10f, GoldText, 0.95f, UiTextAlign.Center);
+            ui.Text(L("CITY STATISTICS"), panel.CenterX, panel.Y + 10f, GoldText, 1.05f, UiTextAlign.Center);
             float x = panel.X + 20f;
-            float y = panel.Y + 40f;
+            float y = panel.Y + 42f;
             if (latest == null)
             {
-                ui.Text("NO SNAPSHOTS YET - ADVANCE TIME TO RECORD STATISTICS", panel.CenterX, y + 20f, DimText, 0.42f,
-                    UiTextAlign.Center);
+                ui.Text(L("NO SNAPSHOTS YET - ADVANCE TIME TO RECORD STATISTICS"), panel.CenterX, y + 20f,
+                    DimText, 0.75f, UiTextAlign.Center);
                 return;
             }
 
-            ui.Text("POP " + latest.Population + "  GROWTH " + latest.GrowthRate.ToString("+0.0%;-0.0%;0.0%", CultureInfo.InvariantCulture) +
-                   "  UNEMP " + (latest.Unemployment * 100f).ToString("0.0", CultureInfo.InvariantCulture) +
-                   "%  HAPPY " + latest.Happiness.ToString("0", CultureInfo.InvariantCulture) + "%", x, y, GoldText, 0.32f);
-            y += 14f;
-            ui.Text("INC " + Money(latest.Income) + "/h  EXP " + Money(latest.Expenses) + "/h  BAL " + Money(latest.Balance) +
-                   "/h  MONEY " + Money(latest.Money), x, y, new Color(192, 218, 244, 240), 0.3f);
-            y += 14f;
-            ui.Text("POWER " + latest.PowerConsumption.ToString("0", CultureInfo.InvariantCulture) + "/" +
-                   latest.PowerProduction.ToString("0", CultureInfo.InvariantCulture) + " MW  WATER " +
-                   latest.WaterConsumption.ToString("0", CultureInfo.InvariantCulture) + "/" +
-                   latest.WaterProduction.ToString("0", CultureInfo.InvariantCulture) +
-                   "  TRAFFIC " + (latest.Traffic * 100f).ToString("0", CultureInfo.InvariantCulture) + "%", x, y,
-                new Color(182, 208, 228, 240), 0.3f);
-            y += 14f;
-            ui.Text("CRIME " + (latest.Crime * 100f).ToString("0", CultureInfo.InvariantCulture) +
-                   "%  POLLUTION " + latest.Pollution.ToString("0", CultureInfo.InvariantCulture) +
-                   "  HEALTH COV " + (latest.HealthCoverage * 100f).ToString("0", CultureInfo.InvariantCulture) +
-                   "%  EDUCATION COV " + (latest.EducationCoverage * 100f).ToString("0", CultureInfo.InvariantCulture) +
-                   "%  SNAPSHOTS " + stats.SnapshotCount, x, y, new Color(188, 206, 232, 235), 0.27f);
+            ui.Text(L("POP ") + latest.Population + L("  GROWTH ") +
+                    latest.GrowthRate.ToString("+0.0%;-0.0%;0.0%", CultureInfo.InvariantCulture) +
+                    L("  UNEMP ") + (latest.Unemployment * 100f).ToString("0.0", CultureInfo.InvariantCulture) +
+                    L("%  HAPPY ") + latest.Happiness.ToString("0", CultureInfo.InvariantCulture) + "%",
+                x, y, GoldText, 0.74f);
+            y += 20f;
+            ui.Text(L("INC ") + Money(latest.Income) + L("/h  EXP ") + Money(latest.Expenses) + L("/h  BAL ") +
+                    Money(latest.Balance) + L("/h  MONEY ") + Money(latest.Money), x, y,
+                new Color(192, 218, 244, 245), 0.68f);
+            y += 18f;
+            ui.Text(L("POWER ") + latest.PowerConsumption.ToString("0", CultureInfo.InvariantCulture) + "/" +
+                    latest.PowerProduction.ToString("0", CultureInfo.InvariantCulture) + L(" MW  WATER ") +
+                    latest.WaterConsumption.ToString("0", CultureInfo.InvariantCulture) + "/" +
+                    latest.WaterProduction.ToString("0", CultureInfo.InvariantCulture) + L("  TRAFFIC ") +
+                    (latest.Traffic * 100f).ToString("0", CultureInfo.InvariantCulture) + "%", x, y,
+                new Color(182, 208, 228, 245), 0.68f);
+            y += 18f;
+            ui.Text(L("CRIME ") + (latest.Crime * 100f).ToString("0", CultureInfo.InvariantCulture) +
+                    L("%  POLLUTION ") + latest.Pollution.ToString("0", CultureInfo.InvariantCulture) +
+                    L("  HEALTH COV ") + (latest.HealthCoverage * 100f).ToString("0", CultureInfo.InvariantCulture) +
+                    L("%  EDUCATION COV ") + (latest.EducationCoverage * 100f).ToString("0", CultureInfo.InvariantCulture) +
+                    L("%  SNAPSHOTS ") + stats.SnapshotCount, x, y,
+                new Color(188, 206, 232, 240), 0.66f);
 
-            float graphY = panel.Y + 144f;
-            DrawHistoryGraph(ui, panel.X + 18f, graphY, 274f, 150f, "POPULATION", s => s.Population, 1f, GoodGreen);
-            DrawHistoryGraph(ui, panel.X + 302f, graphY, 274f, 150f, "HAPPINESS", s => s.Happiness, 100f, GoldText);
-            DrawHistoryGraph(ui, panel.X + 18f, graphY + 158f, 274f, 34f, "BALANCE", s => s.Balance, 200f, BlueText);
-            DrawHistoryGraph(ui, panel.X + 302f, graphY + 158f, 274f, 34f, "TRAFFIC", s => s.Traffic * 100f, 100f,
+            float graphY = panel.Y + 132f;
+            float graphW = (panel.Width - 44f) * 0.5f;
+            DrawHistoryGraph(ui, panel.X + 18f, graphY, graphW, 132f, "POPULATION", s => s.Population, 1f, GoodGreen);
+            DrawHistoryGraph(ui, panel.X + 26f + graphW, graphY, graphW, 132f, "HAPPINESS", s => s.Happiness, 100f, GoldText);
+            DrawHistoryGraph(ui, panel.X + 18f, graphY + 140f, graphW, 76f, "BALANCE", s => s.Balance, 200f, BlueText);
+            DrawHistoryGraph(ui, panel.X + 26f + graphW, graphY + 140f, graphW, 76f, "TRAFFIC", s => s.Traffic * 100f, 100f,
                 new Color(244, 146, 96, 240));
         }
 
         private void DrawHistoryGraph(UiBatch ui, float x, float y, float width, float height, string label,
             Func<CityStatisticsSnapshot, float> selector, float maxValue, Color color)
         {
-            ui.Panel(x, y, width, height, new Color(12, 20, 30, 220), new Color(92, 112, 138, 180), 1f);
-            ui.Text(label, x + 6f, y + 4f, color, 0.28f);
+            UiWidgets.Panel(ui, x, y, width, height, CityTheme, false, false);
+            ui.Text(L(label), x + 8f, y + 6f, color, 0.68f);
             IReadOnlyList<CityStatisticsSnapshot> history = _game.Statistics.History;
             if (history.Count < 2)
             {
@@ -628,20 +827,21 @@ namespace Alis.Sample.CityBuilder
 
             if (max <= min) max = min + 1f;
             if (maxValue > 0f && max < maxValue * 0.5f && label == "HAPPINESS") max = maxValue;
-            float plotX = x + 6f;
-            float plotY = y + 17f;
-            float plotW = width - 12f;
-            float plotH = height - 23f;
+            float plotX = x + 8f;
+            float plotY = y + 22f;
+            float plotW = width - 16f;
+            float plotH = height - 30f;
+            ui.Rect(plotX, plotY + plotH, plotW, 1f, Alpha(CityTheme.Border, 160));
             Vector2F previous = Vec.Zero;
             for (int i = 0; i < history.Count; i++)
             {
                 float value = selector(history[i]);
-                float t = history.Count == 1 ? 0f : i / (float)(history.Count - 1);
+                float t = history.Count == 1 ? 0f : i / (float) (history.Count - 1);
                 float px = plotX + t * plotW;
                 float py = plotY + plotH - CityConfig.Clamp((value - min) / (max - min), 0f, 1f) * plotH;
                 if (i > 0)
                 {
-                    ui.Line(previous.X, previous.Y, px, py, 1.4f, color);
+                    ui.Line(previous.X, previous.Y, px, py, 1.6f, color);
                 }
 
                 previous = new Vector2F(px, py);
@@ -650,8 +850,9 @@ namespace Alis.Sample.CityBuilder
 
         private void DrawObjectivesPanel(UiBatch ui, CityUiRect panel)
         {
-            ui.Text("CITY OBJECTIVES", panel.CenterX, panel.Y + 10f, GoldText, 0.95f, UiTextAlign.Center);
-            float y = panel.Y + 44f;
+            ui.Text(L("CITY OBJECTIVES"), panel.CenterX, panel.Y + 10f, GoldText, 1.05f, UiTextAlign.Center);
+            ui.Rect(panel.X + 24f, panel.Y + 36f, panel.Width - 48f, 1f, Alpha(CityTheme.Accent, 110));
+            float y = panel.Y + 40f;
             IReadOnlyList<CityGoal> goals = _game.Goals.Goals;
             for (int i = 0; i < goals.Count; i++)
             {
@@ -660,27 +861,44 @@ namespace Alis.Sample.CityBuilder
                 Color color = g.Completed ? GoodGreen : current ? GoldText : DimText;
                 if (current)
                 {
-                    ui.Panel(panel.X + 16f, y - 4f, panel.Width - 32f, 31f, new Color(32, 44, 62, 230),
-                        new Color(200, 174, 106, 200), 1f);
+                    UiWidgets.Panel(ui, panel.X + 16f, y - 2f, panel.Width - 32f, 36f, CityTheme, true, false);
                 }
 
-                string prefix = g.Completed ? "[X] " : "[ ] ";
-                ui.Text(prefix + g.Description, panel.X + 26f, y, color, 0.38f);
-                string detail = g.Completed ? "COMPLETED  +$" + g.RewardMoney :
-                    "REWARD $" + g.RewardMoney + (g.TargetValue > 0 ? "   PROGRESS " + g.Progress.ToString("0", CultureInfo.InvariantCulture) + "/" + g.TargetValue.ToString("0", CultureInfo.InvariantCulture) : string.Empty);
-                ui.Text(detail, panel.Right - 28f, y + 2f, g.Completed ? GoodGreen : new Color(170, 192, 220, 235),
-                    0.29f, UiTextAlign.Right);
-                y += 35f;
+                float rowX = panel.X + 26f;
+                ui.Rect(rowX, y + 8f, 14f, 14f, g.Completed ? CityTheme.Positive :
+                    new Color(18, 28, 42, 255));
+                ui.Outline(rowX, y + 8f, 14f, 14f, 1.5f, g.Completed ? CityTheme.Positive : CityTheme.Border);
+                if (g.Completed)
+                {
+                    ui.Rect(rowX + 3f, y + 11f, 8f, 2f, new Color(10, 22, 26, 255));
+                    ui.Rect(rowX + 8f, y + 9f, 3f, 6f, new Color(10, 22, 26, 255));
+                }
+
+                ui.Text(FitWidth(L(g.Description), panel.Width - 300f, 0.72f), rowX + 24f, y + 4f, color, 0.72f);
+                string detail = g.Completed ? L("COMPLETED  +$") + g.RewardMoney :
+                    L("REWARD $") + g.RewardMoney +
+                    (g.TargetValue > 0
+                        ? L("   PROGRESS ") + g.Progress.ToString("0", CultureInfo.InvariantCulture) + "/" +
+                          g.TargetValue.ToString("0", CultureInfo.InvariantCulture)
+                        : string.Empty);
+                ui.Text(FitWidth(detail, panel.Width - 80f, 0.66f), panel.Right - 28f, y + 20f,
+                    g.Completed ? GoodGreen : new Color(178, 198, 224, 240), 0.66f, UiTextAlign.Right);
+                y += 38f;
             }
 
-            ui.Text("GOALS GUIDE GROWTH AND GRANT CASH REWARDS WHEN COMPLETED", panel.CenterX, panel.Bottom - 24f,
-                new Color(170, 190, 216, 230), 0.32f, UiTextAlign.Center);
+            ui.Text(L("GOALS GUIDE GROWTH AND GRANT CASH REWARDS WHEN COMPLETED"), panel.CenterX,
+                panel.Bottom - 24f, new Color(170, 190, 216, 235), 0.66f, UiTextAlign.Center);
         }
 
         private void DrawInfoLayersPanel(UiBatch ui, CityUiRect panel)
         {
-            ui.Text("INFORMATION MAP LAYERS", panel.CenterX, panel.Y + 10f, GoldText, 0.95f, UiTextAlign.Center);
-            string[] labels = { "NORMAL", "ELECTRICITY", "WATER", "TRAFFIC", "POLLUTION", "HAPPINESS", "SECURITY", "HEALTH", "EDUCATION" };
+            ui.Text(L("INFORMATION MAP LAYERS"), panel.CenterX, panel.Y + 10f, GoldText, 1.05f, UiTextAlign.Center);
+            ui.Rect(panel.X + 24f, panel.Y + 36f, panel.Width - 48f, 1f, Alpha(CityTheme.Accent, 110));
+            string[] labels =
+            {
+                "NORMAL", "ELECTRICITY", "WATER", "TRAFFIC", "POLLUTION", "HAPPINESS", "SECURITY", "HEALTH",
+                "EDUCATION"
+            };
             Color[] colors =
             {
                 new Color(200, 210, 224, 255), new Color(255, 224, 104, 255), new Color(88, 196, 255, 255),
@@ -690,42 +908,50 @@ namespace Alis.Sample.CityBuilder
             for (int i = 0; i < labels.Length; i++)
             {
                 CityUiRect rect = CityUiLayout.InfoLayerButton(i);
-                DrawButton(ui, rect, labels[i], (int)_game.CurrentInfoLayer == i, true, colors[i], 0.4f);
+                bool selected = (int) _game.CurrentInfoLayer == i;
+                DrawCityButton(ui, rect, labels[i], selected, true, 0.76f);
+                ui.Rect(rect.X + 12f, rect.CenterY - 7f, 14f, 14f, colors[i]);
+                ui.Outline(rect.X + 12f, rect.CenterY - 7f, 14f, 14f, 1.5f,
+                    new Color(255, 255, 255, 130));
             }
 
-            ui.Text("TAB ALSO CYCLES LAYERS   CLOSE WITH X OR ESC", panel.CenterX, panel.Bottom - 24f,
-                new Color(170, 190, 216, 230), 0.32f, UiTextAlign.Center);
+            ui.Text(L("TAB ALSO CYCLES LAYERS   CLOSE WITH X OR ESC"), panel.CenterX, panel.Bottom - 24f,
+                new Color(170, 190, 216, 235), 0.66f, UiTextAlign.Center);
         }
 
         private void DrawPauseMenu(UiBatch ui)
         {
-            ui.Rect(0f, 0f, CityConfig.DesignWidth, CityConfig.DesignHeight, new Color(4, 8, 16, 150));
+            UiWidgets.ModalScrim(ui, CityConfig.DesignWidth, CityConfig.DesignHeight, 195, new Color(4, 10, 18, 255));
             float cx = CityUiLayout.PauseMenuCenterX;
             float top = CityUiLayout.PauseMenuTopY;
             UiMenu menu = _game.PauseMenu;
-            ui.Panel(cx - CityUiLayout.PauseMenuWidth * 0.5f, top, CityUiLayout.PauseMenuWidth,
-                CityUiLayout.PauseMenuTitleHeight + menu.Count * CityUiLayout.PauseMenuItemHeight +
-                (menu.Count - 1) * CityUiLayout.PauseMenuSpacing + 20f, PanelDark, BorderGold, 2f);
-            ui.Text("PAUSED", cx, top + 10f, GoldText, 1.2f, UiTextAlign.Center);
+            float panelHeight = CityUiLayout.PauseMenuTitleHeight + menu.Count * CityUiLayout.PauseMenuItemHeight +
+                                (menu.Count - 1) * CityUiLayout.PauseMenuSpacing + 20f;
+            UiWidgets.Panel(ui, cx - CityUiLayout.PauseMenuWidth * 0.5f, top, CityUiLayout.PauseMenuWidth,
+                panelHeight, CityTheme, true, true);
+            ui.Text(L("PAUSED"), cx, top + 12f, GoldText, 1.05f, UiTextAlign.Center);
             for (int i = 0; i < menu.Count; i++)
             {
                 UiRect item = UiMenu.GetItemRect(i, cx, top, CityUiLayout.PauseMenuWidth,
                     CityUiLayout.PauseMenuItemHeight, CityUiLayout.PauseMenuSpacing, CityUiLayout.PauseMenuTitleHeight);
-                DrawButton(ui, new CityUiRect(item.X, item.Y, item.Width, item.Height), menu.Items[i],
-                    menu.SelectedIndex == i, true,
-                    menu.SelectedIndex == i ? new Color(255, 246, 218, 255) : DimText, 0.56f);
+                DrawCityButton(ui, new CityUiRect(item.X, item.Y, item.Width, item.Height), menu.Items[i],
+                    menu.SelectedIndex == i, true, 0.78f);
             }
 
-            ui.Text("POP " + _game.Population.Population + "   " + Money(_game.Economy.Money) + "   " +
-                   _game.Time.FormattedTime, cx, top + 286f, new Color(190, 214, 240, 235), 0.36f, UiTextAlign.Center);
-            ui.Text("ESC RESUME   ENTER SELECT   F3 DEBUG   F11 FULLSCREEN", 480f, 462f,
-                new Color(170, 190, 216, 225), 0.38f, UiTextAlign.Center);
+            float chipX = 312f;
+            DrawChipLocalized(ui, ref chipX, 410f, L("POPULATION") + " " + _game.Population.Population,
+                CityTheme.Positive, 0.68f);
+            DrawChipLocalized(ui, ref chipX, 410f, L("BUDGET") + " " + Money(_game.Economy.Money),
+                CityTheme.Accent, 0.68f);
+            DrawChipLocalized(ui, ref chipX, 410f, _game.Time.FormattedTime, OceanText, 0.68f);
+            ui.Text(L("ESC RESUME   ENTER SELECT   F3 DEBUG   F11 FULLSCREEN"), cx, 470f,
+                new Color(180, 198, 222, 235), 0.68f, UiTextAlign.Center);
         }
 
-        private void DrawNotifications(UiBatch ui)
+        private void DrawNotifications(UiBatch ui, float startY)
         {
             IReadOnlyList<CityNotification> notifications = _game.Notifications;
-            float y = 42f;
+            float y = startY;
             for (int i = 0; i < notifications.Count; i++)
             {
                 CityNotification n = notifications[i];
@@ -733,12 +959,23 @@ namespace Alis.Sample.CityBuilder
                     n.Type == NotificationType.Warning ? new Color(255, 212, 108, 255) :
                     n.Type == NotificationType.Danger ? BadRed : BlueText;
                 float fade = CityConfig.Clamp(n.RemainingSeconds / 0.35f, 0f, 1f);
-                float w = CityConfig.Clamp(34f + n.Text.Length * 4.1f, 120f, 520f);
-                ui.Panel(480f - w * 0.5f, y, w, 18f, new Color(10, 14, 22, (int)(220 * fade)),
-                    new Color(accent.R, accent.G, accent.B, (int)(220 * fade)), 1f);
-                ui.Text(n.Text, 480f, y + 3f, new Color(accent.R, accent.G, accent.B, (int)(255 * fade)), 0.34f,
-                    UiTextAlign.Center);
-                y += 20f;
+                int alpha = (int) (255f * fade);
+                string text = FitWidth(L(n.Text), 380f, 0.68f);
+                float w = CityConfig.Clamp(34f + text.Length * BitmapFont.Advance * 0.68f, 140f, 400f);
+                UiWidgets.Panel(ui, 480f - w * 0.5f, y, w, 24f,
+                    new UiWidgetTheme
+                    {
+                        PanelFill = new Color(10, 18, 28, 255),
+                        PanelRaised = new Color(20, 34, 48, 255),
+                        Border = Alpha(accent, alpha),
+                        BorderBright = Alpha(accent, alpha),
+                        Accent = Alpha(accent, alpha),
+                        AccentSoft = Alpha(accent, alpha),
+                        Shape = UiWidgetShape.Sharp
+                    }, true, false);
+                ui.Rect(480f - w * 0.5f + 4f, y + 4f, 4f, 16f, Alpha(accent, alpha));
+                ui.Text(text, 480f, y + 7f, Alpha(accent, alpha), 0.68f, UiTextAlign.Center);
+                y += 28f;
             }
         }
 
@@ -746,29 +983,23 @@ namespace Alis.Sample.CityBuilder
         {
             List<string> lines = _game.Debug.BuildStatsLines(_game, _smoothedFps, _lastDelta);
             CityUiRect debugPanel = CityUiLayout.DebugPanel;
-            ui.Panel(debugPanel.X, debugPanel.Y, debugPanel.Width, debugPanel.Height,
-                new Color(4, 10, 16, 226), new Color(96, 196, 236, 190), 1.1f);
-            ui.Text("F3 DEBUG  (CLICK LAYERS)", 10f, 48f, new Color(156, 236, 255, 255), 0.34f);
+            UiWidgets.Panel(ui, debugPanel.X, debugPanel.Y, debugPanel.Width, debugPanel.Height, CityTheme, false, true);
+            ui.Text(L("F3 DEBUG  (CLICK LAYERS)"), debugPanel.X + 10f, debugPanel.Y + 8f,
+                new Color(156, 236, 255, 255), 0.72f);
             for (int i = 0; i < lines.Count; i++)
             {
-                ui.Text(lines[i], 10f, 64f + i * 13f, new Color(190, 224, 238, 240), 0.25f);
+                ui.Text(FitWidth(L(lines[i]), debugPanel.Width - 20f, 0.65f), debugPanel.X + 10f,
+                    debugPanel.Y + 26f + i * 14f, new Color(190, 224, 238, 245), 0.65f);
             }
 
+            ui.Rect(debugPanel.X + 8f, debugPanel.Y + 128f, debugPanel.Width - 16f, 1f, Alpha(CityTheme.AccentSoft, 110));
             for (int i = 0; i < CityDebug.AllFlags.Length; i++)
             {
                 CityUiRect row = CityUiLayout.DebugFlagRow(i);
                 bool on = _game.Debug.IsEnabled(CityDebug.AllFlags[i]);
                 bool hover = _mouseValid && row.Contains(_mouseX, _mouseY);
-                if (hover)
-                {
-                    ui.Rect(row.X, row.Y, row.Width, row.Height, new Color(28, 52, 70, 170));
-                }
-
-                ui.Rect(row.X + 2f, row.Y + 3f, 8f, 8f, on ? new Color(110, 238, 206, 255) :
-                    new Color(30, 36, 46, 255));
-                ui.Outline(row.X + 2f, row.Y + 3f, 8f, 8f, 1f, new Color(156, 196, 214, 210));
-                ui.Text(CityDebug.AllFlags[i].ToString().ToUpperInvariant(), row.X + 14f, row.Y, on ?
-                    new Color(214, 246, 255, 250) : new Color(118, 128, 142, 225), 0.27f);
+                UiWidgets.Toggle(ui, row.X, row.Y, row.Width, row.Height,
+                    CityDebug.AllFlags[i].ToString().ToUpperInvariant(), on, hover, CityTheme, 0.65f);
             }
         }
     }

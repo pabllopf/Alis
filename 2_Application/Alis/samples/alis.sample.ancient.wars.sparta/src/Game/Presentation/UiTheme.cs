@@ -106,9 +106,82 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The color
         /// </summary>
         internal static readonly Color Shadow = new Color(0, 0, 0, 185);
+        /// <summary>Dark marble tone used as the raised interior of shared widgets.</summary>
+        internal static readonly Color MarbleDark = new Color(27, 21, 16, 255);
+        /// <summary>Warm marble highlight used for bevels and separators.</summary>
+        internal static readonly Color MarbleLight = new Color(226, 214, 190, 255);
 
-        /// <summary>
-        ///     Draws the Greek-key meander band used by the original-style HUD and menu frames.
+        /// <summary>Shared Spartan bronze-and-marble widget theme for ornate panels and controls.</summary>
+        private static readonly UiWidgetTheme WidgetTheme = new UiWidgetTheme
+        {
+            PanelFill = Ink,
+            PanelRaised = MarbleDark,
+            Border = Bronze,
+            BorderBright = GoldBright,
+            Accent = Gold,
+            AccentSoft = GoldDim,
+            ButtonFill = new Color(45, 37, 29, 255),
+            ButtonHover = new Color(86, 68, 46, 255),
+            ButtonSelected = new Color(132, 36, 26, 255),
+            ButtonDisabled = new Color(30, 25, 20, 255),
+            Text = Parchment,
+            MutedText = Dim,
+            SelectedText = GoldBright,
+            Track = new Color(8, 10, 13, 255),
+            Positive = Good,
+            Negative = Danger,
+            Shape = UiWidgetShape.Ornate
+        };
+        /// <summary>Opaque variant used by modal panels so the battlefield never bleeds through.</summary>
+        private static readonly UiWidgetTheme SolidWidgetTheme = CreateSolidWidgetTheme();
+        /// <summary>Compact cut-corner variant for small command cells and micro buttons.</summary>
+        private static readonly UiWidgetTheme CompactWidgetTheme = CreateCompactWidgetTheme();
+
+        /// <summary>Gets the shared Spartan widget theme for sample controls such as sliders and toggles.</summary>
+        internal static UiWidgetTheme WidgetThemeForControls => WidgetTheme;
+
+        /// <summary>Builds the opaque modal panel variant from the shared widget theme.</summary>
+        private static UiWidgetTheme CreateSolidWidgetTheme()
+        {
+            UiWidgetTheme theme = WidgetTheme.Clone();
+            theme.PanelFill = InkSolid;
+            theme.PanelRaised = new Color(22, 17, 13, 255);
+            return theme;
+        }
+
+        /// <summary>Builds the compact cut-corner variant for tiny HUD buttons.</summary>
+        private static UiWidgetTheme CreateCompactWidgetTheme()
+        {
+            UiWidgetTheme theme = WidgetTheme.Clone();
+            theme.Shape = UiWidgetShape.CutCorner;
+            return theme;
+        }
+
+        /// <summary>Draws the shared modal scrim using the Spartan dark stone tint.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="width">Logical width.</param>
+        /// <param name="height">Logical height.</param>
+        /// <param name="alpha">Scrim opacity (default 230).</param>
+        internal static void DrawModalScrim(UiBatch ui, float width, float height, int alpha = 230)
+        {
+            UiWidgets.ModalScrim(ui, width, height, alpha, new Color(3, 5, 8, 255));
+        }
+
+        /// <summary>Draws a compact themed badge/chip for metadata such as category or section titles.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="x">Left.</param>
+        /// <param name="y">Top.</param>
+        /// <param name="width">Chip width.</param>
+        /// <param name="height">Chip height.</param>
+        /// <param name="label">Localizable label.</param>
+        /// <param name="accent">Optional accent override.</param>
+        /// <param name="scale">Text scale (raised to at least 0.8 for readability).</param>
+        internal static void DrawChip(UiBatch ui, float x, float y, float width, float height, string label, Color? accent = null, float scale = 0.84f)
+        {
+            UiWidgets.Chip(ui, x, y, width, height, label, WidgetTheme, accent, MathF.Max(0.8f, scale));
+        }
+
+        /// <summary>Draws the Greek-key meander band used by the original-style HUD and menu frames.
         /// </summary>
         /// <param name="ui">Overlay batch.</param>
         /// <param name="x">Left edge in logical pixels.</param>
@@ -157,30 +230,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>Draws an opaque dark bevelled panel with bronze/gold rims, meander frieze and rivets.</summary>
+        /// <summary>Draws an opaque dark marble panel with shared ornate bronze framing, meander frieze and rivets.</summary>
         internal static void DrawPanel(UiBatch ui, float x, float y, float w, float h, bool solid = false)
         {
-            ui.Rect(x + 4f, y + 5f, w, h, new Color(0, 0, 0, 185));
-            ui.Rect(x, y, w, h, solid ? InkSolid : Ink);
-            // Outer dark outline + bronze and gold frames.
-            ui.Rect(x, y, w, 2f, Bronze);
-            ui.Rect(x, y + h - 3f, w, 3f, SteelDeep);
-            ui.Rect(x, y, 2f, h, new Color(104, 82, 48, 255));
-            ui.Rect(x + w - 3f, y, 3f, h, new Color(22, 26, 30, 255));
-            ui.Rect(x + 3f, y + 3f, w - 6f, 1f, new Color(226, 190, 112, 210));
-            ui.Rect(x + 3f, y + h - 5f, w - 6f, 1f, new Color(78, 56, 30, 230));
-            ui.Rect(x + 3f, y + 3f, 1f, h - 7f, new Color(170, 136, 78, 190));
-            ui.Rect(x + w - 5f, y + 3f, 1f, h - 7f, new Color(74, 53, 29, 200));
+            UiWidgets.Panel(ui, x, y, w, h, solid ? SolidWidgetTheme : WidgetTheme, false, true);
             if (w >= 110f && h >= 46f)
             {
-                DrawMeander(ui, x + 12f, y + 4f, w - 24f, new Color(202, 158, 82, 170), 3f);
+                DrawMeander(ui, x + 20f, y + 7f, w - 40f, new Color(202, 158, 82, 175), 3f);
             }
-
-            DrawCornerOrnaments(ui, x, y, w, h, Bronze);
-            DrawRivet(ui, x + 5f, y + 12f);
-            DrawRivet(ui, x + w - 9f, y + 12f);
-            DrawRivet(ui, x + 5f, y + h - 15f);
-            DrawRivet(ui, x + w - 9f, y + h - 15f);
         }
 
         /// <summary>Draws a small metallic rivet ornament.</summary>
@@ -236,47 +293,67 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return text.Substring(0, maxChars - 3) + "...";
         }
 
-        /// <summary>Draws a beveled steel button in the style of the original menus.</summary>
+        /// <summary>Truncates a label using the bitmap font's real 8 px advance so text never overflows its box.</summary>
+        /// <param name="text">Source label.</param>
+        /// <param name="maxWidth">Available width in logical pixels.</param>
+        /// <param name="scale">Text scale applied to the bitmap font.</param>
+        /// <returns>The original text or a correctly measured version ending in "...".</returns>
+        internal static string FitTextExact(string text, float maxWidth, float scale = 1f)
+        {
+            if (string.IsNullOrEmpty(text))
+            {
+                return string.Empty;
+            }
+
+            float advance = BitmapFont.Advance * (scale <= 0f ? 1f : scale);
+            int maxChars = (int) MathF.Floor(maxWidth / advance);
+            if (maxChars <= 0)
+            {
+                return string.Empty;
+            }
+
+            if (text.Length <= maxChars)
+            {
+                return text;
+            }
+
+            if (maxChars <= 3)
+            {
+                return text.Substring(0, maxChars);
+            }
+
+            return text.Substring(0, maxChars - 3) + "...";
+        }
+
+        /// <summary>Draws a carved bronze/marble button using the shared cut-corner or ornate widget frame.</summary>
         internal static void DrawButton(UiBatch ui, float x, float y, float w, float h, string label, bool hovered, bool active, bool enabled, float scale = 1f, string icon = null)
         {
-            Color fill = active ? new Color(132, 36, 26, 255) : hovered && enabled ? new Color(86, 68, 46, 255) : new Color(45, 37, 29, 255);
-            Color top = active ? GoldBright : hovered && enabled ? new Color(236, 207, 148, 255) : new Color(178, 135, 72, 255);
-            Color bottom = active ? new Color(54, 16, 12, 255) : new Color(18, 14, 11, 255);
-            ui.Rect(x + 3f, y + 4f, w, h, new Color(0, 0, 0, 185));
-            ui.Rect(x, y, w, h, fill);
-            ui.Rect(x, y, w, 2f, top);
-            ui.Rect(x, y, 2f, h, top);
-            ui.Rect(x, y + h - 3f, w, 3f, bottom);
-            ui.Rect(x + w - 3f, y, 3f, h, bottom);
-            ui.Rect(x + 4f, y + 4f, w - 8f, 1f, new Color(255, 242, 200, active ? 110 : 65));
-            ui.Rect(x + 4f, y + h - 6f, w - 8f, 1f, new Color(0, 0, 0, 92));
-            // Engraved end caps and brass rivets evoke the original carved-stone buttons.
-            ui.Rect(x + 4f, y + 4f, 2f, h - 10f, new Color(210, 172, 102, active ? 170 : 110));
-            ui.Rect(x + w - 6f, y + 4f, 2f, h - 10f, new Color(22, 16, 11, 180));
-            ui.Rect(x + 7f, y + 6f, 2f, 2f, active ? GoldBright : Bronze);
-            ui.Rect(x + w - 9f, y + h - 8f, 2f, 2f, active ? Gold : Bronze);
+            UiWidgetTheme theme = w < 72f ? CompactWidgetTheme : WidgetTheme;
+            UiWidgets.Button(ui, x, y, w, h, null, active, hovered, theme, scale, enabled);
+            bool hasIcon = false;
+            float iconSize = MathF.Min(h - 8f, 28f);
             if (!string.IsNullOrEmpty(icon))
             {
                 var img = UiAssets.Icon(icon);
                 if (img != null)
                 {
-                    float iconSize = h - 8f;
-                    ui.Image(img, x + 6f, y + 4f, iconSize, iconSize, enabled ? new Color(255, 255, 255, 255) : new Color(120, 120, 120, 180));
+                    hasIcon = true;
+                    ui.Image(img, x + 12f, y + (h - iconSize) * 0.5f, iconSize, iconSize,
+                        enabled ? new Color(255, 255, 255, 255) : new Color(120, 120, 120, 180));
                 }
             }
 
             Color textColor = !enabled ? Muted : active ? GoldBright : Parchment;
-            float tx = x + w * 0.5f;
-            float ty = y + (h - 13f * scale) * 0.5f;
-            if (!string.IsNullOrEmpty(icon))
+            float ty = y + (h - BitmapFont.LineHeight * scale) * 0.5f;
+            if (hasIcon)
             {
-                tx = x + 10f + (h - 8f);
+                float tx = x + 12f + iconSize + 6f;
                 float available = x + w - tx - 8f;
                 ui.Text(FitText(label, available, scale), tx, ty, textColor, scale, UiTextAlign.Left, true);
             }
             else
             {
-                ui.Text(FitText(label, w - 10f, scale), tx, ty, textColor, scale, UiTextAlign.Center, true);
+                ui.Text(FitText(label, w - 8f, scale), x + w * 0.5f, ty, textColor, scale, UiTextAlign.Center, true);
             }
         }
 
@@ -303,7 +380,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
             else
             {
-                ui.Text(icon ?? "?", x + w * 0.5f, y + (h - 13f) * 0.5f, enabled ? Parchment : Muted, 1f, UiTextAlign.Center, false);
+                ui.Text(icon ?? "?", x + w * 0.5f, y + (h - BitmapFont.LineHeight) * 0.5f, enabled ? Parchment : Muted, 1f, UiTextAlign.Center, false);
             }
 
             if (fillAmount >= 0f)
@@ -314,17 +391,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
-        /// <summary>Draws a framed horizontal progress bar.</summary>
+        /// <summary>Draws a framed horizontal progress bar through the shared glossy widget.</summary>
         internal static void DrawBar(UiBatch ui, float x, float y, float w, float h, float fraction, Color fill)
         {
-            float f = fraction > 1f ? 1f : fraction < 0f ? 0f : fraction;
-            ui.Rect(x - 1f, y - 1f, w + 2f, h + 2f, new Color(6, 8, 10, 255));
-            ui.Rect(x, y, w, h, new Color(24, 28, 31, 255));
-            if (f > 0f)
-            {
-                ui.Rect(x, y, w * f, h, fill);
-                ui.Rect(x, y, w * f, 1f, new Color(255, 255, 255, 60));
-            }
+            UiWidgets.ProgressBar(ui, x, y, w, h, fraction, fill, WidgetTheme);
         }
 
         /// <summary>Draws a framed portrait with health strip underneath.</summary>

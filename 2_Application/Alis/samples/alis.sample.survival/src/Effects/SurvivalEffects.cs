@@ -392,7 +392,7 @@ namespace Alis.Sample.Survival
         /// <param name="color">Color.</param>
         /// <param name="scale">Scale.</param>
         /// <param name="life">Lifetime.</param>
-        public void FloatingText(float x, float y, string text, Color color, float scale = 0.55f, float life = 0.8f)
+        public void FloatingText(float x, float y, string text, Color color, float scale = 0.65f, float life = 0.8f)
         {
             if (string.IsNullOrEmpty(text))
             {

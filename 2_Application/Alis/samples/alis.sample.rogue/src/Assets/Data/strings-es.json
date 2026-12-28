@@ -24,6 +24,9 @@
   "language.en": "English",
   "language.es": "Español",
   "language.fr": "Français",
+  "audio.title": "SONIDO",
+  "audio.music": "Música",
+  "audio.volume": "Volumen",
   "help.title": "CÓMO JUGAR",
   "help.1": "Muévete con WASD o las flechas. Ataca con Espacio.",
   "help.2": "Q: Torbellino  |  R: Descarga sombría  |  F: Parpadeo. Las habilidades gastan energía y tienen recarga.",
@@ -63,6 +66,12 @@
   "stat.crit_short": "CRÍT",
   "stat.speed_short": "VEL",
   "stat.lifesteal_short": "ROBO",
+  "stat.potion_short": "POC",
+  "stat.cooldown_short": "REC",
+  "stat.ability_short": "HAB",
+  "stat.gold_short": "ORO",
+  "stat.regen_short": "REG",
+  "stat.area_short": "ÁRE",
   "stat.attack_long": "Ataque",
   "stat.defense_long": "Defensa",
   "stat.health_long": "Vida máxima",
@@ -158,5 +167,7 @@
   "floor.1.name": "La Bodega",
   "floor.2.name": "Salas Inundadas",
   "floor.3.name": "Catacumbas de Brasas",
-  "floor.4.name": "Trono de Ceniza"
+  "floor.4.name": "Trono de Ceniza",
+  "enemy.rat.name": "Rata gigante",
+  "enemy.wraith.name": "Espectro"
 }

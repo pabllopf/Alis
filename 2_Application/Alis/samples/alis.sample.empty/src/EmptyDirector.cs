@@ -48,6 +48,8 @@ namespace Alis.Sample.Empty
         /// The menu top
         /// </summary>
         private const float MenuTop = 430f;
+        /// <summary>Theme shared by all custom widgets in the minimal sample.</summary>
+        private readonly UiWidgetTheme _theme = EmptyUi.CreateTheme();
         /// <summary>
         /// The empty game
         /// </summary>
@@ -56,6 +58,10 @@ namespace Alis.Sample.Empty
         /// The icon
         /// </summary>
         private Image _icon;
+        /// <summary>Logical pointer position for hover feedback.</summary>
+        private Vector2F _pointer;
+        /// <summary>Whether the pointer has reported data.</summary>
+        private bool _hasPointer;
 
         /// <summary>Gets the minimal sample state.</summary>
         public EmptyGame Game => _game;
@@ -70,7 +76,7 @@ namespace Alis.Sample.Empty
         /// <summary>Loads the only sample asset used to verify the asset system.</summary>
         protected override void OnGameStart()
         {
-            _icon = TryLoadImage("app.bmp");
+            _icon = TryLoadImage("empty_emblem.bmp") ?? TryLoadImage("app.bmp");
         }
 
         /// <summary>Refreshes health rows while the check screen is open. No gameplay runs.</summary>
@@ -166,15 +172,20 @@ namespace Alis.Sample.Empty
         /// </summary>
         private void HandlePointer()
         {
-            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
+            _hasPointer = Context?.Pointer != null && Context.Pointer.HasData;
+            if (_hasPointer)
+            {
+                _pointer = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
+            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left) || !_hasPointer)
             {
                 return;
             }
 
-            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
             if (_game.Screen == EmptyScreen.Menu)
             {
-                int hit = _game.MainMenu.HitTest(point.X, point.Y, 640f, MenuTop);
+                int hit = _game.MainMenu.HitTest(_pointer.X, _pointer.Y, EmptyUi.MenuCenterX, MenuTop);
                 if (hit >= 0)
                 {
                     _game.MainMenu.Select(hit);
@@ -188,9 +199,7 @@ namespace Alis.Sample.Empty
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
-            ui.Rect(0f, 0f, EmptyGame.DesignWidth, EmptyGame.DesignHeight, new Color(13, 17, 26, 255));
-            ui.Rect(0f, 0f, EmptyGame.DesignWidth, 96f, new Color(22, 31, 48, 255));
-            DrawCenteredPanel(ui, 250f, 196f, 780f, 372f);
+            DrawBackdrop(ui);
             if (_game.Screen == EmptyScreen.Menu)
             {
                 DrawMenu(ui);
@@ -201,60 +210,132 @@ namespace Alis.Sample.Empty
             }
         }
 
+        /// <summary>Draws the dark circuit backdrop, header band and decorative traces.</summary>
+        /// <param name="ui">UI batch.</param>
+        private void DrawBackdrop(UiBatch ui)
+        {
+            ui.Rect(0f, 0f, EmptyGame.DesignWidth, EmptyGame.DesignHeight, new Color(9, 14, 24, 255));
+            ui.Rect(0f, 0f, EmptyGame.DesignWidth, 96f, new Color(16, 26, 42, 255));
+            ui.Rect(0f, 96f, EmptyGame.DesignWidth, 3f, _theme.Accent);
+            ui.Rect(0f, 99f, EmptyGame.DesignWidth, 1f, new Color(58, 96, 132, 120));
+            for (int i = 0; i < 18; i++)
+            {
+                float x = 40f + i * 72f;
+                ui.Rect(x, 118f, 1f, EmptyGame.DesignHeight - 150f, new Color(38, 62, 92, 70));
+            }
+
+            for (int i = 0; i < 9; i++)
+            {
+                float y = 130f + i * 64f;
+                ui.Rect(40f, y, EmptyGame.DesignWidth - 80f, 1f, new Color(38, 62, 92, 46));
+            }
+
+            ui.Rect(0f, 660f, EmptyGame.DesignWidth, 60f, new Color(12, 19, 32, 230));
+            ui.Rect(0f, 660f, EmptyGame.DesignWidth, 2f, new Color(58, 96, 132, 180));
+            if (_icon != null)
+            {
+                ui.Image(_icon, 32f, 20f, 56f, 56f);
+            }
+
+            ui.Rect(104f, 30f, 4f, 36f, _theme.AccentSoft);
+            ui.Rect(104f, 30f, 44f, 3f, _theme.AccentSoft);
+            ui.Rect(104f, 63f, 44f, 3f, _theme.AccentSoft);
+        }
+
         /// <summary>
-        /// Draws the menu using the specified ui
+        /// Draws the menu using custom themed panels and buttons.
         /// </summary>
         /// <param name="ui">The ui</param>
         private void DrawMenu(UiBatch ui)
         {
-            ui.Text("ALIS SAMPLE", 640f, 30f, new Color(255, 224, 132, 255), 3.2f, UiTextAlign.Center);
-            ui.Text("Minimal base sample", 640f, 118f, new Color(178, 197, 222, 255), 1.35f, UiTextAlign.Center);
-            ui.Text("Start runs the system check. Exit closes the sample.", 640f, 154f,
-                new Color(132, 153, 181, 255), 1.05f, UiTextAlign.Center);
-            _game.MainMenu.Draw(ui, 640f, MenuTop, "START / EXIT");
-            ui.Text("UP / DOWN  •  ENTER / CLICK  •  ESC EXIT", 640f, 672f,
-                new Color(112, 132, 158, 255), 1.0f, UiTextAlign.Center);
+            ui.Text("ALIS SAMPLE", 640f, 22f, new Color(255, 228, 148, 255), 3.0f, UiTextAlign.Center);
+            ui.Text("Minimal base sample", 640f, 112f, new Color(176, 214, 232, 255), 1.5f, UiTextAlign.Center);
+            ui.Text("Start runs the system check. Exit closes the sample.", 640f, 152f,
+                new Color(140, 166, 196, 255), 1.05f, UiTextAlign.Center);
+
+            UiWidgets.Chip(ui, 528f, 198f, 224f, 30f, "ALIS SAMPLE", _theme, _theme.Accent, 0.95f);
+            ui.Rect(210f, 320f, 300f, 2f, new Color(58, 96, 132, 180));
+            ui.Rect(770f, 320f, 300f, 2f, new Color(58, 96, 132, 180));
+            ui.Rect(502f, 313f, 14f, 14f, _theme.Accent);
+            ui.Rect(764f, 313f, 14f, 14f, _theme.AccentSoft);
+
+            int hover = _hasPointer
+                ? EmptyUi.HoverIndex(_game.MainMenu, _pointer.X, _pointer.Y, EmptyUi.MenuCenterX, MenuTop)
+                : -1;
+            EmptyUi.DrawMenu(ui, _game.MainMenu, EmptyUi.MenuCenterX, MenuTop, "START / EXIT", _theme, hover);
+
+            UiWidgets.Chip(ui, 1042f, 676f, 190f, 28f, SampleLocalization.LanguageHint, _theme,
+                _theme.AccentSoft, 0.9f);
+            ui.Text("UP / DOWN  •  ENTER / CLICK  •  ESC EXIT", 640f, 678f,
+                new Color(156, 180, 208, 255), 1.05f, UiTextAlign.Center);
         }
 
         /// <summary>
-        /// Draws the health check using the specified ui
+        /// Draws the health check using themed panels, chips and a progress bar.
         /// </summary>
         /// <param name="ui">The ui</param>
         private void DrawHealthCheck(UiBatch ui)
         {
-            ui.Text("SYSTEM CHECK", 640f, 30f, new Color(255, 224, 132, 255), 3.0f, UiTextAlign.Center);
+            ui.Text("SYSTEM CHECK", 640f, 22f, new Color(255, 228, 148, 255), 3.0f, UiTextAlign.Center);
             bool allOk = _game.AllSystemsOk;
-            ui.Text(allOk ? "ALL SYSTEMS OPERATIONAL" : "CHECKING SYSTEMS...", 640f, 118f,
-                allOk ? new Color(126, 226, 151, 255) : new Color(238, 194, 108, 255), 1.4f, UiTextAlign.Center);
-            ui.Text("Read-only verification screen", 640f, 154f, new Color(132, 153, 181, 255), 1.05f,
-                UiTextAlign.Center);
             IReadOnlyList<SystemCheck> checks = _game.Checks;
-            float rowHeight = 34f;
-            float top = checks.Count > 0 ? 196f + (372f - checks.Count * rowHeight - 28f) * 0.5f : 196f;
+            Color statusColor = allOk ? new Color(120, 228, 156, 255) : new Color(246, 198, 104, 255);
+            ui.Text(allOk ? "ALL SYSTEMS OPERATIONAL" : "CHECKING SYSTEMS...", 640f, 112f,
+                statusColor, 1.45f, UiTextAlign.Center);
+            ui.Text("Read-only verification screen", 640f, 146f, new Color(140, 166, 196, 255), 1.05f,
+                UiTextAlign.Center);
+
+            const float panelX = 210f;
+            const float panelY = 178f;
+            const float panelW = 860f;
+            const float panelH = 454f;
+            UiWidgets.Panel(ui, panelX, panelY, panelW, panelH, _theme, allOk, true);
+            EmptyUi.DrawHeaderMotif(ui, panelX, panelY, panelW, _theme);
+            ui.Rect(panelX + 20f, panelY + 34f, panelW - 40f, 30f, _theme.PanelRaised);
+            ui.Text("SYSTEM CHECK", panelX + 34f, panelY + 41f, _theme.BorderBright, 1.1f);
+            ui.Text("OK", panelX + panelW - 150f, panelY + 41f, _theme.Positive, 1.1f, UiTextAlign.Right);
+
+            int healthy = 0;
+            for (int i = 0; i < checks.Count; i++)
+            {
+                if (checks[i].Ok)
+                {
+                    healthy++;
+                }
+            }
+
+            float rowHeight = 32f;
+            float top = panelY + 74f;
             for (int i = 0; i < checks.Count; i++)
             {
                 SystemCheck check = checks[i];
                 float y = top + i * rowHeight;
-                ui.Text(check.Name, 344f, y, new Color(203, 217, 238, 255), 1.15f);
-                Color statusColor = check.Ok ? new Color(123, 226, 148, 255) : new Color(255, 130, 130, 255);
-                ui.Text(check.Ok ? "OK" : "FAILED", 908f, y, statusColor, 1.15f, UiTextAlign.Right);
-                ui.Text(check.Detail, 640f, y, new Color(111, 132, 160, 255), 0.9f, UiTextAlign.Center);
+                if (i % 2 == 0)
+                {
+                    ui.Rect(panelX + 20f, y - 4f, panelW - 40f, rowHeight - 2f, new Color(20, 32, 50, 255));
+                }
+
+                ui.Rect(panelX + 30f, y + 5f, 8f, 8f, check.Ok ? _theme.Positive : _theme.Negative);
+                ui.Text(check.Name, panelX + 52f, y, new Color(210, 226, 244, 255), 1.1f);
+                ui.Text(check.Detail, panelX + panelW * 0.52f, y, new Color(136, 160, 190, 255), 1.0f,
+                    UiTextAlign.Center);
+                Color rowColor = check.Ok ? _theme.Positive : _theme.Negative;
+                ui.Rect(panelX + panelW - 140f, y - 1f, 112f, 24f, new Color(12, 19, 32, 255));
+                ui.Rect(panelX + panelW - 140f, y - 1f, 4f, 24f, rowColor);
+                ui.Outline(panelX + panelW - 140f, y - 1f, 112f, 24f, 1f, rowColor);
+                ui.Text(check.Ok ? "OK" : "FAILED", panelX + panelW - 84f, y + 2f, rowColor, 1.0f,
+                    UiTextAlign.Center);
             }
 
-            ui.Text("ESC EXIT", 640f, 672f, new Color(112, 132, 158, 255), 1.0f, UiTextAlign.Center);
-        }
+            float ratio = checks.Count > 0 ? (float) healthy / checks.Count : 0f;
+            float barY = panelY + panelH - 36f;
+            ui.Text("SYSTEM CHECK", panelX + 32f, barY - 26f, _theme.MutedText, 1.0f);
+            UiWidgets.ProgressBar(ui, panelX + 170f, barY - 16f, panelW - 202f, 16f, ratio,
+                allOk ? _theme.Positive : _theme.AccentSoft, _theme, 8);
 
-        /// <summary>
-        /// Draws the centered panel using the specified ui
-        /// </summary>
-        /// <param name="ui">The ui</param>
-        /// <param name="x">The </param>
-        /// <param name="y">The </param>
-        /// <param name="width">The width</param>
-        /// <param name="height">The height</param>
-        private static void DrawCenteredPanel(UiBatch ui, float x, float y, float width, float height)
-        {
-            ui.Panel(x, y, width, height, new Color(17, 23, 36, 235), new Color(52, 72, 104, 255), 2f);
+            UiWidgets.Chip(ui, 1042f, 676f, 190f, 28f, SampleLocalization.LanguageHint, _theme,
+                _theme.AccentSoft, 0.9f);
+            ui.Text("ESC EXIT", 640f, 678f, new Color(156, 180, 208, 255), 1.05f, UiTextAlign.Center);
         }
     }
 }

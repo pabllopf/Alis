@@ -889,20 +889,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             string key = world.Time < 30f ? "tutorial.early_tip" : world.Time < 70f ? "tutorial.mid_tip" : "tutorial.late_tip";
             string text = Loc.T(key);
-            const float scale = 0.88f;
-            int charsPerLine = Math.Max(24, (int) ((width - 48f) / (6f * scale)));
+            const float scale = 0.9f;
+            int charsPerLine = Math.Max(24, (int) ((width - 42f) / (BitmapFont.Advance * scale)));
             List<string> lines = Wrap(text, charsPerLine).ToList();
-            float boxH = lines.Count * 14f + 10f;
+            float boxH = lines.Count * 15f + 10f;
             if (y + boxH > HudPanelsBottom(frame))
             {
                 return;
             }
 
+            ui.Rect(x + 2f, y + 3f, width, boxH, new Color(0, 0, 0, 120));
             ui.Rect(x, y, width, boxH, new Color(10, 12, 15, 255));
-            ui.Outline(x, y, width, boxH, 1f, new Color(120, 100, 64, 210));
+            ui.Rect(x, y, width, 2f, UiTheme.Bronze);
+            ui.Rect(x, y + boxH - 2f, width, 2f, UiTheme.SteelDeep);
+            ui.Outline(x, y, width, boxH, 1f, new Color(146, 118, 70, 235));
             for (int i = 0; i < lines.Count; i++)
             {
-                ui.Text(lines[i], x + 12f, y + 5f + i * 14f, UiTheme.GoldBright, scale, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitTextExact(lines[i], width - 42f, scale), x + 12f, y + 6f + i * 15f, UiTheme.GoldBright, scale, UiTextAlign.Left, false);
             }
 
             MenuIconButton(ui, x + width - 24f, y + 2f, 20f, 20f, "panel_hide", _game.ToggleTutorialHints, Loc.T("hud.hide_tips_tip"));
@@ -2296,7 +2299,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             string current = slot == "primary" ? unit.Loadout.Primary : slot == "secondary" ? unit.Loadout.Secondary : unit.Loadout.Shield;
             string value = EquipmentLabel(world, current);
             float valueX = x + 88f;
-            ui.Text(UiTheme.FitText(value, width - 176f, 1f), valueX, y + 4f, slot == "primary" ? TextMain : (string.IsNullOrEmpty(current) ? TextMuted : TextMain), 1f);
+            ui.Text(UiTheme.FitTextExact(value, width - 176f, 1f), valueX, y + 4f, slot == "primary" ? TextMain : (string.IsNullOrEmpty(current) ? TextMuted : TextMain), 1f);
             if (slot == "primary")
             {
                 ui.Text(Loc.T("hud.bow_no_shield"), valueX + 118f, y + 4f, TextMuted, 1f);
@@ -3168,8 +3171,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         {
             bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
             ui.Panel(x, y, w, h, hovered ? ButtonHover : ButtonFill, hovered ? ButtonHoverBorder : ButtonBorder, 1f);
-            ui.Text(title, x + 4f, y + 1f, TextMain, 1f, UiTextAlign.Left, false);
-            ui.Text(subtitle, x + 4f, y + 13f, subtitleColor, 1f, UiTextAlign.Left, false);
+            ui.Text(UiTheme.FitTextExact(title, w - 8f, 1f), x + 4f, y + 1f, TextMain, 1f, UiTextAlign.Left, false);
+            ui.Text(UiTheme.FitTextExact(subtitle, w - 8f, 1f), x + 4f, y + 13f, subtitleColor, 1f, UiTextAlign.Left, false);
             _regions.Add(new Region { X = x, Y = y, W = w, H = h, Tooltip = tooltip, CursorIcon = cursorIcon, OnClick = onClick });
         }
 
@@ -3237,7 +3240,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             List<string> lines = new List<string>();
             foreach (string raw in hovered.Tooltip.Split('\n'))
             {
-                lines.AddRange(Wrap(raw, 46));
+                lines.AddRange(Wrap(raw, 42));
             }
 
             int widest = 0;
@@ -3246,7 +3249,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 if (line.Length > widest) widest = line.Length;
             }
 
-            float boxW = widest * 6f + 20f;
+            float boxW = widest * BitmapFont.Advance + 22f;
             float boxH = lines.Count * 14f + 14f;
             float margin = 6f;
             float bx = _pointerX + 14f;
@@ -3281,12 +3284,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float width = 0f;
             foreach (string line in lines)
             {
-                width = MathF.Max(width, line.Length * 6f + 14f);
+                width = MathF.Max(width, line.Length * BitmapFont.Advance + 18f);
             }
 
             float x = 8f;
             float y = frame.ViewportHeight - BottomBarHeight - lines.Length * 14f - 18f;
-            ui.Panel(x, y, width, lines.Length * 14f + 8f, new Color(8, 12, 18, 255), new Color(70, 110, 90, 255), 1f);
+            ui.Panel(x, y, width, lines.Length * 14f + 8f, new Color(8, 12, 18, 255), new Color(205, 163, 92, 255), 1f);
             for (int i = 0; i < lines.Length; i++)
             {
                 ui.Text(lines[i], x + 7f, y + 4f + i * 14f, new Color(180, 232, 200, 255), 1f, UiTextAlign.Left, false);

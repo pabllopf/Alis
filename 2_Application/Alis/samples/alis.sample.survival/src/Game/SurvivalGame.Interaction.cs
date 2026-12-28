@@ -515,7 +515,7 @@ namespace Alis.Sample.Survival
             QueueSound("drink");
             QueueSound("water_splash");
             _effects.WaterSplash(wx, wy);
-            _effects.FloatingText(_player.X, _player.Y - 16f, "+30 WATER", new Color(150, 224, 250, 255), 0.5f, 0.8f);
+            _effects.FloatingText(_player.X, _player.Y - 16f, "+30 WATER", new Color(150, 224, 250, 255), 0.65f, 0.8f);
         }
 
         private void CompleteFishing()
@@ -611,7 +611,7 @@ namespace Alis.Sample.Survival
             if (shownDef != null)
             {
                 _effects.FloatingText(node.X, node.Y - 12f, "+" + totalItems + " " + shownDef.Name,
-                    new Color(244, 238, 190, 255), 0.48f, 0.85f);
+                    new Color(244, 238, 190, 255), 0.65f, 0.85f);
             }
 
             switch (def.Kind)

@@ -879,6 +879,7 @@ namespace Alis.Sample.InfernalProtocol
             if (map == null || Level == null) return;
 
             bool frozen = Glory.Active || Chainsaw.Active || Player.IsDead;
+            Effects.Camera = Player;
             PlayerInputFrame input = new PlayerInputFrame();
             if (!frozen)
             {

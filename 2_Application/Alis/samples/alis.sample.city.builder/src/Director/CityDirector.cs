@@ -305,6 +305,7 @@ namespace Alis.Sample.CityBuilder
                 }
 
                 _game.ClosePanel();
+                return;
             }
 
             if (left && _game.SelectedBuilding != null)

@@ -116,10 +116,6 @@ namespace Alis.Sample.Dino
         /// </summary>
         private Image _dustSprite;
         /// <summary>
-        /// The white overlay
-        /// </summary>
-        private Image _whiteOverlay;
-        /// <summary>
         /// The icon
         /// </summary>
         private Image _icon;
@@ -153,6 +149,62 @@ namespace Alis.Sample.Dino
         private float _scorePopupTime;
         /// <summary>Score popup text.</summary>
         private string _scorePopupText = string.Empty;
+        /// <summary>Center X shared by all menus.</summary>
+        private const float MenuCenterX = 640f;
+        /// <summary>Top Y of the main menu panel.</summary>
+        private const float MainMenuTopY = 470f;
+        /// <summary>Top Y of the pause menu panel.</summary>
+        private const float PauseMenuTopY = 320f;
+        /// <summary>Top Y of the game-over menu panel.</summary>
+        private const float GameOverMenuTopY = 360f;
+        /// <summary>Left X of the main-menu volume panel.</summary>
+        private const float VolumePanelX = 420f;
+        /// <summary>Top Y of the main-menu volume panel.</summary>
+        private const float VolumePanelY = 356f;
+        /// <summary>Width of the main-menu volume panel.</summary>
+        private const float VolumePanelWidth = 440f;
+        /// <summary>Height of the main-menu volume panel.</summary>
+        private const float VolumePanelHeight = 74f;
+        /// <summary>Left X of the volume slider.</summary>
+        private const float VolumeSliderX = 444f;
+        /// <summary>Top Y of the volume slider.</summary>
+        private const float VolumeSliderY = 374f;
+        /// <summary>Width of the volume slider.</summary>
+        private const float VolumeSliderWidth = 392f;
+        /// <summary>Text scale used by the volume slider.</summary>
+        private const float VolumeSliderScale = 1.1f;
+        /// <summary>Current music volume percentage.</summary>
+        private float _volume = 45f;
+        /// <summary>Whether the pointer is currently dragging the volume slider.</summary>
+        private bool _volumeDragging;
+        /// <summary>Custom warm desert widget theme for this sample.</summary>
+        private static readonly UiWidgetTheme Theme = CreateTheme();
+
+        /// <summary>Creates the sample widget theme with its own warm palette and beveled silhouette.</summary>
+        /// <returns>The configured theme.</returns>
+        private static UiWidgetTheme CreateTheme()
+        {
+            return new UiWidgetTheme
+            {
+                Shape = UiWidgetShape.Beveled,
+                PanelFill = new Color(250, 242, 224, 255),
+                PanelRaised = new Color(238, 224, 196, 255),
+                Border = new Color(152, 104, 58, 255),
+                BorderBright = new Color(206, 116, 42, 255),
+                Accent = new Color(206, 116, 42, 255),
+                AccentSoft = new Color(74, 140, 98, 255),
+                ButtonFill = new Color(242, 228, 202, 255),
+                ButtonHover = new Color(252, 238, 214, 255),
+                ButtonSelected = new Color(255, 214, 144, 255),
+                ButtonDisabled = new Color(222, 212, 192, 255),
+                Text = new Color(54, 44, 34, 255),
+                MutedText = new Color(110, 92, 74, 255),
+                SelectedText = new Color(44, 30, 18, 255),
+                Track = new Color(214, 196, 168, 255),
+                Positive = new Color(62, 146, 90, 255),
+                Negative = new Color(202, 74, 60, 255)
+            };
+        }
 
         private sealed class DinoParticle
         {
@@ -253,9 +305,8 @@ namespace Alis.Sample.Dino
             _groundTile = TryLoadImage("ground_tile.bmp");
             _desertBackground = TryLoadImage("bg_desert.bmp");
             _dustSprite = TryLoadImage("fx_dust.bmp");
-            _whiteOverlay = TryLoadImage("ui_white.bmp");
             _icon = TryLoadImage("app.bmp");
-            _music = CreateAudioSource("soundtrack.wav", true, 45f);
+            _music = CreateAudioSource("soundtrack.wav", true, _volume);
             try
             {
                 _music.Play();
@@ -272,6 +323,7 @@ namespace Alis.Sample.Dino
             _visualTime += deltaTime;
             float scrollSpeed = _game.Screen == DinoScreen.Playing ? _game.Speed : 72f;
             _groundScroll += scrollSpeed * deltaTime;
+            UpdateVolumePointer();
             HandlePointer();
             bool beforeGrounded = _wasGrounded;
             DinoScreen beforeScreen = _game.Screen;
@@ -543,15 +595,15 @@ namespace Alis.Sample.Dino
             Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
             if (_game.Screen == DinoScreen.Menu)
             {
-                TryPointer(_game.MainMenu, point, 470f, ActivateMainMenu);
+                TryPointer(_game.MainMenu, point, MainMenuTopY, ActivateMainMenu);
             }
             else if (_game.Screen == DinoScreen.Paused)
             {
-                TryPointer(_game.PauseMenu, point, 320f, ActivatePauseMenu);
+                TryPointer(_game.PauseMenu, point, PauseMenuTopY, ActivatePauseMenu);
             }
             else if (_game.Screen == DinoScreen.GameOver)
             {
-                TryPointer(_game.GameOverMenu, point, 360f, ActivateGameOverMenu);
+                TryPointer(_game.GameOverMenu, point, GameOverMenuTopY, ActivateGameOverMenu);
             }
         }
 
@@ -564,12 +616,96 @@ namespace Alis.Sample.Dino
         /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
-            int hit = menu.HitTest(point.X, point.Y, 640f, topY);
+            int hit = menu.HitTest(point.X, point.Y, MenuCenterX, topY);
             if (hit >= 0)
             {
                 menu.Select(hit);
                 activate();
             }
+        }
+
+        /// <summary>Updates the main-menu volume slider from pointer press and drag input.</summary>
+        private void UpdateVolumePointer()
+        {
+            if (Context == null || _game.Screen != DinoScreen.Menu)
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float trackY = VolumeSliderY + BitmapFont.LineHeight * VolumeSliderScale + 8f;
+            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            bool inside = point.X >= VolumeSliderX - 12f && point.X <= VolumeSliderX + VolumeSliderWidth + 12f &&
+                          point.Y >= VolumeSliderY - 6f && point.Y <= trackY + 20f;
+            if (Context.Pointer.WasPressed(PointerButton.Left) && inside)
+            {
+                _volumeDragging = true;
+            }
+
+            if (!_volumeDragging)
+            {
+                return;
+            }
+
+            if (!Context.Pointer.IsDown(PointerButton.Left))
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float normalized = Math.Max(0f, Math.Min(1f, (point.X - VolumeSliderX) / VolumeSliderWidth));
+            _volume = normalized * 100f;
+            _music.Volume = _volume;
+        }
+
+        /// <summary>Draws the main-menu volume panel and themed slider.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawVolumeSlider(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, VolumePanelX, VolumePanelY, VolumePanelWidth, VolumePanelHeight, Theme,
+                _volumeDragging, false);
+            float normalized = Math.Max(0f, Math.Min(1f, _volume / 100f));
+            int percent = (int) Math.Round(normalized * 100f);
+            UiWidgets.Slider(ui, VolumeSliderX, VolumeSliderY, VolumeSliderWidth, "VOLUME", normalized,
+                percent + "%", Theme, _volumeDragging, VolumeSliderScale);
+        }
+
+        /// <summary>Draws a themed menu panel with buttons aligned to UiMenu hit rectangles.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="menu">Menu model.</param>
+        /// <param name="centerX">Panel center X.</param>
+        /// <param name="topY">Panel top Y.</param>
+        /// <param name="title">Localized panel title.</param>
+        /// <param name="hasPointer">Whether pointer coordinates are valid.</param>
+        /// <param name="pointer">Logical pointer coordinates.</param>
+        private static void DrawMenuPanel(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
+            bool hasPointer, Vector2F pointer)
+        {
+            float panelHeight = menu.GetPanelHeight();
+            float width = UiMenu.DefaultWidth;
+            UiWidgets.Panel(ui, centerX - width * 0.5f, topY, width, panelHeight, Theme, true, true);
+            const float titleScale = 1.8f;
+            ui.Text(title, centerX, topY + (UiMenu.DefaultTitleHeight - BitmapFont.LineHeight * titleScale) * 0.5f,
+                Theme.BorderBright, titleScale, UiTextAlign.Center);
+            ui.Rect(centerX - 36f, topY + UiMenu.DefaultTitleHeight - 12f, 72f, 2f, Theme.AccentSoft);
+            for (int i = 0; i < menu.Count; i++)
+            {
+                UiRect rect = UiMenu.GetItemRect(i, centerX, topY);
+                bool selected = menu.SelectedIndex == i;
+                bool hovered = hasPointer && pointer.X >= rect.X && pointer.X <= rect.X + rect.Width &&
+                               pointer.Y >= rect.Y && pointer.Y <= rect.Y + rect.Height;
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, menu.Items[i], selected,
+                    hovered && !selected, Theme, 1.8f);
+            }
+        }
+
+        /// <summary>Draws compact score chips below a modal panel for the active run.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="y">Top Y.</param>
+        private void DrawModalStats(UiBatch ui, float y)
+        {
+            UiWidgets.Chip(ui, 422f, y, 204f, 38f, "SCORE " + _game.Score, Theme, null, 1.15f);
+            UiWidgets.Chip(ui, 642f, y, 216f, 38f, "BEST " + _game.BestScore, Theme, Theme.AccentSoft, 1.15f);
         }
 
         private void HandleGameEvent(DinoEvent gameEvent)
@@ -771,12 +907,19 @@ namespace Alis.Sample.Dino
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
+            Vector2F pointer = default;
+            bool hasPointer = Context != null && Context.Pointer.HasData;
+            if (hasPointer)
+            {
+                pointer = viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
             DrawBackground(ui);
             DrawSky(ui);
             DrawGround(ui);
             if (_game.Screen == DinoScreen.Menu)
             {
-                DrawMenu(ui);
+                DrawMenu(ui, hasPointer, pointer);
                 return;
             }
 
@@ -784,14 +927,19 @@ namespace Alis.Sample.Dino
             DrawObstacles(ui);
             DrawDino(ui);
             DrawParticles(ui);
-            DrawHud(ui);
+            bool modal = _game.Screen == DinoScreen.Paused || _game.Screen == DinoScreen.GameOver;
+            if (!modal)
+            {
+                DrawHud(ui);
+            }
+
             if (_milestoneFlash > 0f)
             {
                 ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight,
                     new Color(255, 222, 120, (int) Math.Min(45f, _milestoneFlash * 120f)));
             }
 
-            if (_scorePopupTime > 0f)
+            if (!modal && _scorePopupTime > 0f)
             {
                 float alpha = Math.Min(1f, _scorePopupTime * 2.2f);
                 float y = 92f - (0.75f - _scorePopupTime) * 34f;
@@ -807,15 +955,16 @@ namespace Alis.Sample.Dino
 
             if (_game.Screen == DinoScreen.Paused)
             {
-                DrawOverlay(ui, 190);
-                _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
+                DrawOverlay(ui, 200);
+                DrawMenuPanel(ui, _game.PauseMenu, MenuCenterX, PauseMenuTopY, "PAUSED", hasPointer, pointer);
+                DrawModalStats(ui, 532f);
             }
             else if (_game.Screen == DinoScreen.GameOver)
             {
-                DrawOverlay(ui, 185);
-                _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(58, 68, 82, 255), 1.4f, UiTextAlign.Center);
+                DrawOverlay(ui, 205);
+                DrawMenuPanel(ui, _game.GameOverMenu, MenuCenterX, GameOverMenuTopY, "GAME OVER",
+                    hasPointer, pointer);
+                DrawModalStats(ui, 572f);
             }
         }
 
@@ -898,7 +1047,9 @@ namespace Alis.Sample.Dino
         /// Draws the menu using the specified ui
         /// </summary>
         /// <param name="ui">The ui</param>
-        private void DrawMenu(UiBatch ui)
+        /// <param name="hasPointer">Whether pointer coordinates are valid.</param>
+        /// <param name="pointer">Logical pointer coordinates.</param>
+        private void DrawMenu(UiBatch ui, bool hasPointer, Vector2F pointer)
         {
             if (_cactusDouble != null)
             {
@@ -931,10 +1082,17 @@ namespace Alis.Sample.Dino
                 ui.Image(_dinoJump, 578f, 58f, 124f, 132f);
             }
 
-            ui.Text("DINO RUN", 640f, 226f, new Color(54, 64, 76, 255), 4f, UiTextAlign.Center);
-            ui.Text("Jump the cacti, duck the birds", 640f, 420f, new Color(86, 96, 108, 255), 1.4f, UiTextAlign.Center);
-            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(72, 86, 104, 255), 1.5f, UiTextAlign.Right);
-            _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
+            ui.Text("DINO RUN", MenuCenterX, 220f, new Color(54, 44, 34, 255), 4f, UiTextAlign.Center);
+            ui.Rect(488f, 286f, 304f, 3f, new Color(206, 116, 42, 180));
+            ui.Text("Jump the cacti, duck the birds", MenuCenterX, 302f, new Color(86, 74, 60, 255),
+                1.35f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 1040f, 16f, 216f, 44f, Theme, false, false);
+            ui.Text("BEST " + _game.BestScore, 1236f, 28f, Theme.BorderBright, 1.35f, UiTextAlign.Right);
+            DrawVolumeSlider(ui);
+            DrawMenuPanel(ui, _game.MainMenu, MenuCenterX, MainMenuTopY, "MAIN MENU", hasPointer, pointer);
+            UiWidgets.Panel(ui, 280f, 676f, 720f, 36f, Theme, false, false);
+            ui.Text("SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE", MenuCenterX, 686f, Theme.MutedText,
+                1.12f, UiTextAlign.Center);
         }
 
         /// <summary>
@@ -1062,10 +1220,17 @@ namespace Alis.Sample.Dino
         /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
-            ui.Text("SCORE " + _game.Score, 24f, 22f, new Color(42, 48, 58, 255), 1.5f);
-            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(72, 86, 104, 255), 1.5f, UiTextAlign.Right);
-            ui.Text("SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE", 640f, 676f,
-                new Color(86, 94, 102, 255), 1.2f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 20f, 16f, 240f, 48f, Theme, false, false);
+            ui.Text("SCORE " + _game.Score, 36f, 30f, Theme.Text, 1.4f);
+            UiWidgets.Panel(ui, 1020f, 16f, 240f, 48f, Theme, false, false);
+            ui.Text("BEST " + _game.BestScore, 1244f, 30f, Theme.BorderBright, 1.4f, UiTextAlign.Right);
+            UiWidgets.Panel(ui, 470f, 16f, 340f, 48f, Theme, false, false);
+            ui.Text("SPEED", 486f, 31f, Theme.Text, 1.1f);
+            float speedValue = Math.Max(0f, Math.Min(1f, (_game.Speed - DinoGame.BaseSpeed) / 320f));
+            UiWidgets.ProgressBar(ui, 602f, 33f, 190f, 14f, speedValue, Theme.Accent, Theme, 3);
+            UiWidgets.Panel(ui, 260f, 670f, 760f, 36f, Theme, false, false);
+            ui.Text("SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE", MenuCenterX, 680f,
+                Theme.MutedText, 1.12f, UiTextAlign.Center);
         }
 
         /// <summary>
@@ -1073,18 +1238,10 @@ namespace Alis.Sample.Dino
         /// </summary>
         /// <param name="ui">The ui</param>
         /// <param name="alpha">The alpha</param>
-        private void DrawOverlay(UiBatch ui, int alpha)
+        private static void DrawOverlay(UiBatch ui, int alpha)
         {
-            if (_whiteOverlay != null)
-            {
-                ui.Image(_whiteOverlay, 0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight,
-                    WithAlpha(244, 244, 236, (byte) alpha));
-            }
-            else
-            {
-                ui.Rect(0f, 0f, DinoGame.DesignWidth, DinoGame.DesignHeight,
-                    new Color(244, 244, 236, alpha));
-            }
+            UiWidgets.ModalScrim(ui, DinoGame.DesignWidth, DinoGame.DesignHeight, alpha,
+                new Color(34, 24, 14, 255));
         }
     }
 }

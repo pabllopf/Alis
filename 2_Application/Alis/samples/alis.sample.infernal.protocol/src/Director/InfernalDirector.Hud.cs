@@ -171,21 +171,25 @@ namespace Alis.Sample.InfernalProtocol
         private void DrawHudTop(UiBatch ui)
         {
             InfernalRect obj = InfernalUiLayout.ObjectivePanel;
-            Panel(ui, obj, new Color(10, 12, 18, 218), new Color(176, 132, 72, 190), 1.4f);
-            DrawText(ui, _game.Level.Definition.Code + "  //  " + _game.Level.Definition.Name, obj.X + 12f, obj.Y + 7f, Gold, 0.48f);
-            DrawText(ui, _game.ObjectiveText, obj.X + 12f, obj.Y + 31f, TextMain, 0.34f);
-            DrawText(ui, "SECRETS " + _game.Statistics.SecretsFound + "/" + _game.Level.TotalSecrets, obj.Right - 10f, obj.Y + 7f,
-                TextDim, 0.32f, UiTextAlign.Right);
+            WidgetPanel(ui, obj, false, false, true);
+            Solid(ui, obj.X + 8f, obj.Bottom - 4f, obj.Width - 16f, 2f, new Color(176, 108, 54, 180));
+            DrawText(ui, _game.Level.Definition.Code + "  //  " + _game.Level.Definition.Name, obj.X + 14f, obj.Y + 7f, Gold, 0.54f);
+            DrawText(ui, _game.ObjectiveText, obj.X + 14f, obj.Y + 31f, TextMain, 0.5f);
+            string secrets = "SECRETS " + _game.Statistics.SecretsFound + "/" + _game.Level.TotalSecrets;
+            float secretsWidth = GameConfig.Clamp(BitmapFont.MeasureWidth(secrets, 0.65f) + 24f, 96f, 150f);
+            DrawChip(ui, obj.Right - secretsWidth - 10f, obj.Y + 6f, secretsWidth, 22f, secrets,
+                ArmorBlue, 0.65f, true);
+
             InfernalRect info = InfernalUiLayout.CombatStatsPanel;
-            Panel(ui, info, new Color(10, 12, 18, 218), new Color(108, 110, 126, 180), 1.4f);
+            WidgetPanel(ui, info, false, false, true);
             int minutes = (int)(_game.Statistics.TimeSeconds / 60f);
             int seconds = (int)(_game.Statistics.TimeSeconds % 60f);
-            DrawText(ui, "KILLS " + _game.Statistics.Kills + "   WAVE " + _game.CombatDirector.ActiveWaveNumber, info.X + 10f, info.Y + 7f,
-                TextMain, 0.34f);
-            DrawText(ui, _game.CombatDirector.IsCombatActive ? "ARENA " + _game.CombatDirector.CurrentArenaName : "EXPLORING", info.X + 10f, info.Y + 27f,
-                _game.CombatDirector.IsCombatActive ? BloodRed : TextDim, 0.30f);
-            DrawText(ui, (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds, info.Right - 10f, info.Y + 7f,
-                Gold, 0.34f, UiTextAlign.Right);
+            DrawText(ui, "KILLS " + _game.Statistics.Kills + "   WAVE " + _game.CombatDirector.ActiveWaveNumber,
+                info.X + 12f, info.Y + 8f, TextMain, 0.52f);
+            DrawText(ui, _game.CombatDirector.IsCombatActive ? "ARENA " + _game.CombatDirector.CurrentArenaName : "EXPLORING",
+                info.X + 12f, info.Y + 32f, _game.CombatDirector.IsCombatActive ? BloodRed : TextDim, 0.5f);
+            DrawText(ui, (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds,
+                info.Right - 12f, info.Y + 7f, Gold, 0.62f, UiTextAlign.Right);
         }
 
         private void DrawBossBar(UiBatch ui)
@@ -194,21 +198,24 @@ namespace Alis.Sample.InfernalProtocol
             Enemy boss = _game.Bosses.ActiveBoss;
             if (boss == null) return;
             InfernalRect bar = InfernalUiLayout.BossBar;
-            Panel(ui, bar.X - 8f, bar.Y - 26f, bar.Width + 16f, 62f, new Color(12, 6, 8, 226), new Color(190, 60, 48, 220), 1.6f);
-            DrawText(ui, boss.Name, bar.X, bar.Y - 21f, new Color(255, 216, 188, 255), 0.44f);
+            WidgetPanel(ui, bar.X - 8f, bar.Y - 26f, bar.Width + 16f, 62f, false, false, true);
+            Solid(ui, bar.X - 4f, bar.Y - 3f, 4f, 20f, BloodRed);
+            DrawText(ui, boss.Name, bar.X, bar.Y - 22f, new Color(255, 220, 194, 255), 0.54f);
             DrawText(ui, "PHASE " + boss.Phase + "  //  WEAK POINT " + boss.BossStats.WeakPoint + (boss.Shield > 0f ? "  //  SHIELD ACTIVE" : string.Empty),
-                bar.Right, bar.Y - 19f, boss.Shield > 0f ? ArmorBlue : Gold, 0.28f, UiTextAlign.Right);
-            Bar(ui, bar.X, bar.Y + 2f, bar.Width, 16f, boss.HealthRatio, new Color(214, 54, 44, 255), new Color(34, 10, 10, 255));
+                bar.Right, bar.Y - 20f, boss.Shield > 0f ? ArmorBlue : Gold, 0.5f, UiTextAlign.Right);
+            DrawBar(ui, bar.X, bar.Y + 2f, bar.Width, 16f, boss.HealthRatio,
+                new Color(214, 54, 44, 255), 10, true);
             if (boss.Shield > 0f)
             {
                 float shieldRatio = boss.MaxShield > 0f ? boss.Shield / boss.MaxShield : GameConfig.Clamp(boss.Shield / 180f, 0f, 1f);
-                Bar(ui, bar.X, bar.Y + 19f, bar.Width, 5f, shieldRatio, new Color(96, 190, 255, 230), new Color(10, 20, 36, 230));
+                DrawBar(ui, bar.X, bar.Y + 19f, bar.Width, 6f, shieldRatio,
+                    new Color(96, 190, 255, 235), 0, true);
             }
 
             if (boss.PhaseBannerTimer > 0f)
             {
                 float a = GameConfig.Clamp(boss.PhaseBannerTimer / 2.4f, 0f, 1f);
-                DrawText(ui, "PHASE " + boss.Phase + "  //  " + boss.Name, 640f, 184f, new Color(255, 110, 74, (int)(a * 255f)), 1.15f, UiTextAlign.Center);
+                DrawText(ui, "PHASE " + boss.Phase + "  //  " + boss.Name, 640f, 188f, new Color(255, 110, 74, (int)(a * 255f)), 1.05f, UiTextAlign.Center);
             }
         }
 
@@ -216,85 +223,94 @@ namespace Alis.Sample.InfernalProtocol
         {
             // Bottom-left: health & armor.
             InfernalRect left = InfernalUiLayout.HealthPanel;
-            Panel(ui, left, new Color(11, 12, 18, 224), new Color(148, 58, 48, 210), 1.7f);
-            Sprite(ui, "UI/icon_health.bmp", left.X + 12f, left.Y + 16f, 44f, 44f);
+            WidgetPanel(ui, left, false, false, true);
+            Solid(ui, left.X + 5f, left.Y + 10f, 3f, left.Height - 20f, BloodRed);
+            Sprite(ui, "UI/icon_health.bmp", left.X + 14f, left.Y + 13f, 46f, 46f);
             float health = _game.Resources.Health;
             Color healthColor = health < 30f ? BloodRed : new Color(124, 242, 168, 255);
-            DrawText(ui, ((int)Math.Ceiling(health)).ToString(CultureInfo.InvariantCulture), left.X + 68f, left.Y + 7f, healthColor, 1.12f);
-            DrawText(ui, "HEALTH", left.X + 174f, left.Y + 9f, TextDim, 0.32f);
-            Bar(ui, left.X + 68f, left.Y + 55f, 232f, 12f, health / Math.Max(1f, _game.Resources.MaxHealth), healthColor, new Color(30, 14, 16, 255));
-            Sprite(ui, "UI/icon_armor.bmp", left.X + 10f, left.Y + 66f, 16f, 16f);
-            Sprite(ui, "UI/icon_shield.bmp", left.X + 26f, left.Y + 66f, 16f, 16f, new Color(255, 255, 255, 0));
-            DrawText(ui, "ARMOR " + ((int)Math.Floor(_game.Resources.Armor)), left.X + 68f, left.Y + 73f, ArmorBlue, 0.34f);
-            Bar(ui, left.X + 174f, left.Y + 81f, 126f, 7f, _game.Resources.Armor / Math.Max(1f, _game.Resources.MaxArmor), ArmorBlue, new Color(10, 20, 30, 255));
+            DrawText(ui, ((int)Math.Ceiling(health)).ToString(CultureInfo.InvariantCulture), left.X + 70f, left.Y + 8f, healthColor, 1.12f);
+            DrawText(ui, "HEALTH", left.X + 196f, left.Y + 18f, TextDim, 0.5f);
+            DrawBar(ui, left.X + 70f, left.Y + 54f, 230f, 12f,
+                health / Math.Max(1f, _game.Resources.MaxHealth), healthColor, 10, true);
+            Sprite(ui, "UI/icon_armor.bmp", left.X + 14f, left.Y + 74f, 20f, 20f);
+            DrawText(ui, "ARMOR " + ((int)Math.Floor(_game.Resources.Armor)), left.X + 70f, left.Y + 72f, ArmorBlue, 0.5f);
+            DrawBar(ui, left.X + 182f, left.Y + 78f, 118f, 10f,
+                _game.Resources.Armor / Math.Max(1f, _game.Resources.MaxArmor), ArmorBlue, 0, true);
 
             // Bottom-center: weapon, ammo and alternate fire mod.
             InfernalRect center = InfernalUiLayout.WeaponPanel;
-            Panel(ui, center, new Color(11, 12, 18, 228), new Color(176, 142, 82, 205), 1.7f);
+            WidgetPanel(ui, center, false, false, true);
+            Solid(ui, center.X + 5f, center.Y + 8f, 3f, center.Height - 16f, Gold);
             WeaponDefinition def = _game.Weapons.Definition;
             Image sheet = GetImage(def.SpriteSheet);
             if (sheet != null)
             {
                 int cellW = sheet.Width / 4;
-                ui.ImageRegion(sheet, center.X + 6f, center.Y + 12f, 104f, 58f, 0f, 0f, cellW, sheet.Height, new Color(255, 255, 255, 235));
+                ui.ImageRegion(sheet, center.X + 8f, center.Y + 14f, 102f, 56f, 0f, 0f, cellW, sheet.Height, new Color(255, 255, 255, 238));
             }
 
-            DrawText(ui, def.Name, center.X + 120f, center.Y + 7f, Gold, 0.48f);
+            DrawText(ui, def.Name, center.X + 122f, center.Y + 7f, Gold, 0.54f);
             WeaponRuntime rt = _game.Weapons.CurrentRuntime;
-            DrawText(ui, rt.MagazineAmmo.ToString("00", CultureInfo.InvariantCulture) + " / " + ((int)_game.Resources.Ammo).ToString("000", CultureInfo.InvariantCulture),
-                center.Right - 12f, center.Y + 12f, rt.MagazineAmmo == 0 ? BloodRed : TextMain, 0.78f, UiTextAlign.Right);
-            DrawText(ui, "ALT: " + _game.CurrentModName(), center.X + 120f, center.Y + 42f, EnergyCyan, 0.30f);
+            string ammo = rt.MagazineAmmo.ToString("00", CultureInfo.InvariantCulture) + " / " +
+                          ((int)_game.Resources.Ammo).ToString("000", CultureInfo.InvariantCulture);
+            DrawChip(ui, center.Right - 146f, center.Y + 6f, 134f, 24f, ammo,
+                rt.MagazineAmmo == 0 ? BloodRed : Gold, 0.68f, true);
+            DrawText(ui, "ALT: " + _game.CurrentModName(), center.X + 122f, center.Y + 41f, EnergyCyan, 0.5f);
             DrawText(ui, _game.Weapons.IsReloading ? "RELOADING" : _game.Weapons.IsSwitching ? "SWITCHING" : "LMB FIRE  [RMB] ALT",
-                center.Right - 12f, center.Y + 43f, _game.Weapons.IsReloading ? Gold : TextDim, 0.26f, UiTextAlign.Right);
+                center.Right - 12f, center.Y + 42f, _game.Weapons.IsReloading ? Gold : TextDim, 0.5f, UiTextAlign.Right);
             for (int i = 0; i < GameConfig.WeaponCount; i++)
             {
                 bool unlocked = _game.Resources.HasWeapon((WeaponId)i);
                 bool current = (int)_game.Weapons.Current == i;
                 Color pip = current ? Gold : unlocked ? new Color(140, 150, 166, 230) : new Color(54, 58, 68, 200);
-                Solid(ui, center.X + 10f + i * 52f, center.Bottom - 10f, 44f, 4f, pip);
+                Solid(ui, center.X + 10f + i * 52f, center.Bottom - 10f, 44f, current ? 6f : 4f, pip);
             }
 
-            // Bottom-right: equipment and abilities.
+            // Bottom-right: equipment, fuel and ability chips.
             InfernalRect right = InfernalUiLayout.EquipmentPanel;
-            Panel(ui, right, new Color(11, 12, 18, 224), new Color(60, 116, 156, 205), 1.7f);
-            Sprite(ui, "UI/icon_armor.bmp", right.X + 12f, right.Y + 13f, 42f, 42f);
-            DrawText(ui, ((int)Math.Floor(_game.Resources.Armor)).ToString(CultureInfo.InvariantCulture), right.X + 60f, right.Y + 7f, ArmorBlue, 0.95f);
-            DrawText(ui, "ARMOR", right.X + 166f, right.Y + 10f, TextDim, 0.30f);
-            Bar(ui, right.X + 60f, right.Y + 46f, 246f, 8f, _game.Resources.Armor / Math.Max(1f, _game.Resources.MaxArmor), ArmorBlue, new Color(10, 20, 30, 255));
+            WidgetPanel(ui, right, false, false, true);
+            Solid(ui, right.X + 5f, right.Y + 10f, 3f, right.Height - 20f, EnergyCyan);
+            Sprite(ui, "UI/icon_fuel.bmp", right.X + 14f, right.Y + 12f, 26f, 26f);
+            DrawText(ui, "FUEL " + ((int)_game.Resources.Fuel), right.X + 50f, right.Y + 16f, new Color(255, 172, 94, 255), 0.52f);
+            DrawBar(ui, right.X + 160f, right.Y + 18f, 144f, 10f,
+                _game.Resources.Fuel / Math.Max(1f, _game.Resources.MaxFuel), new Color(255, 132, 54, 255), 0, true);
+            Solid(ui, right.X + 12f, right.Y + 46f, right.Width - 24f, 1f, new Color(96, 150, 190, 110));
 
-            Sprite(ui, "UI/icon_fuel.bmp", right.X + 10f, right.Y + 59f, 28f, 28f);
-            Sprite(ui, "UI/icon_flame.bmp", right.X + 38f, right.Y + 59f, 28f, 28f);
-            Sprite(ui, "UI/icon_chainsaw.bmp", right.X + 66f, right.Y + 59f, 28f, 28f);
-            DrawText(ui, "FUEL " + ((int)_game.Resources.Fuel), right.X + 100f, right.Y + 62f, new Color(255, 162, 82, 255), 0.32f);
-            Bar(ui, right.X + 190f, right.Y + 68f, 62f, 7f, _game.Resources.Fuel / Math.Max(1f, _game.Resources.MaxFuel), new Color(255, 132, 54, 255), new Color(34, 16, 8, 255));
-            DrawText(ui, "G " + _game.Resources.Grenades + "   " + (_game.Weapons.ShieldActive ? "SHIELD " + _game.Weapons.ShieldTimer.ToString("0.0", CultureInfo.InvariantCulture) : _game.Player.DashReady ? "DASH READY" : "DASH " + _game.Player.DashCooldownTimer.ToString("0.0", CultureInfo.InvariantCulture)),
-                right.Right - 10f, right.Y + 84f, _game.Weapons.ShieldActive ? EnergyCyan : TextDim, 0.27f, UiTextAlign.Right);
-            DrawText(ui, _game.Resources.MaxArmor > 0f ? "GRENADE " + _game.Resources.Grenades : string.Empty, right.X + 100f, right.Y + 80f, TextDim, 0.26f);
+            DrawChip(ui, right.X + 10f, right.Y + 58f, 140f, 28f, "GRENADE " + _game.Resources.Grenades,
+                EmberOrange, 0.65f, true);
+            string ability = _game.Weapons.ShieldActive
+                ? "SHIELD " + _game.Weapons.ShieldTimer.ToString("0.0", CultureInfo.InvariantCulture)
+                : _game.Player.DashReady ? "DASH READY" : "DASH " + _game.Player.DashCooldownTimer.ToString("0.0", CultureInfo.InvariantCulture);
+            DrawChip(ui, right.X + 162f, right.Y + 58f, 146f, 28f, ability,
+                _game.Weapons.ShieldActive ? EnergyCyan : _game.Player.DashReady ? GoodGreen : MutedTrack, 0.65f, true);
         }
+
+        private static readonly Color MutedTrack = new Color(150, 170, 192, 255);
 
         private void DrawHudPrompts(UiBatch ui)
         {
             if (!string.IsNullOrEmpty(_game.InteractionPrompt))
             {
-                float y = 452f;
-                float w = Math.Max(220f, 56f + _game.InteractionPrompt.Length * 9.2f);
-                Panel(ui, 640f - w * 0.5f, y, w, 34f, new Color(12, 10, 14, 228), Gold, 1.5f);
-                DrawText(ui, _game.InteractionPrompt, 640f, y + 7f, new Color(255, 240, 188, 255), 0.54f, UiTextAlign.Center);
+                const float scale = 0.6f;
+                float w = GameConfig.Clamp(BitmapFont.MeasureWidth(_game.InteractionPrompt, scale) + 56f, 240f, 900f);
+                float y = 446f;
+                WidgetPanel(ui, 640f - w * 0.5f, y, w, 38f, true, false, true);
+                DrawText(ui, _game.InteractionPrompt, 640f, y + (38f - BitmapFont.LineHeight * scale) * 0.5f,
+                    new Color(255, 242, 194, 255), scale, UiTextAlign.Center);
             }
 
             if (_game.Glory.PromptVisible && _game.Glory.PromptTarget != null)
             {
                 Enemy target = _game.Glory.PromptTarget;
-                Panel(ui, 486f, 496f, 308f, 44f, new Color(30, 14, 8, 226), new Color(255, 200, 96, 235), 1.8f);
-                DrawText(ui, "GLORY KILL  //  " + target.Name, 640f, 503f, new Color(255, 232, 160, 255), 0.48f, UiTextAlign.Center);
-                DrawText(ui, "E // EXECUTE   +" + (int)GameConfig.GloryHeal + " HEALTH", 640f, 523f, TextDim, 0.27f, UiTextAlign.Center);
+                WidgetPanel(ui, 474f, 494f, 332f, 48f, true, false, true);
+                DrawText(ui, "GLORY KILL  //  " + target.Name, 640f, 500f, new Color(255, 234, 166, 255), 0.56f, UiTextAlign.Center);
+                DrawText(ui, "E // EXECUTE   +" + (int)GameConfig.GloryHeal + " HEALTH", 640f, 518f, TextDim, 0.5f, UiTextAlign.Center);
             }
-
         }
 
         private void DrawNotifications(UiBatch ui)
         {
-            float y = _game.Bosses.IsBossActive ? 164f : 92f;
+            float y = _game.Bosses.IsBossActive ? 152f : 92f;
             IReadOnlyList<GameNotification> notifications = _game.Notifications;
             for (int i = 0; i < notifications.Count; i++)
             {
@@ -303,20 +319,22 @@ namespace Alis.Sample.InfernalProtocol
                     n.Severity == NotificationSeverity.Warning ? new Color(255, 208, 100, 255) :
                     n.Severity == NotificationSeverity.Danger ? BloodRed : EnergyCyan;
                 float fade = GameConfig.Clamp(n.RemainingSeconds / 0.35f, 0f, 1f);
-                float w = GameConfig.Clamp(90f + n.Text.Length * 8.8f, 240f, 760f);
-                Panel(ui, 640f - w * 0.5f, y, w, 30f, new Color(8, 9, 14, (int)(220f * fade)),
-                    new Color((int)accent.R, (int)accent.G, (int)accent.B, (int)(220f * fade)), 1.3f);
-                DrawText(ui, n.Text, 640f, y + 6f, new Color((int)accent.R, (int)accent.G, (int)accent.B, (int)(255f * fade)), 0.44f, UiTextAlign.Center);
+                const float scale = 0.52f;
+                float w = GameConfig.Clamp(BitmapFont.MeasureWidth(n.Text, scale) + 58f, 260f, 900f);
+                WidgetPanel(ui, 640f - w * 0.5f, y, w, 30f, false, false, true);
+                Solid(ui, 640f - w * 0.5f, y, 4f, 30f, new Color((int)accent.R, (int)accent.G, (int)accent.B, (int)(255f * fade)));
+                DrawText(ui, n.Text, 640f, y + (30f - BitmapFont.LineHeight * scale) * 0.5f,
+                    new Color((int)accent.R, (int)accent.G, (int)accent.B, (int)(255f * fade)), scale, UiTextAlign.Center);
                 y += 34f;
             }
         }
 
         private void DrawDebugOverlay(UiBatch ui)
         {
-            float x = 24f, y = 88f;
-            int secondsWidth = 370;
-            Panel(ui, x, y, secondsWidth, 198f, new Color(4, 8, 12, 224), new Color(82, 194, 232, 210), 1.4f);
-            DrawText(ui, "F3 DEBUG  //  INFERNAL PROTOCOL", x + 10f, y + 7f, new Color(150, 236, 255, 255), 0.36f);
+            float x = 24f, y = 156f;
+            const int width = 500;
+            WidgetPanel(ui, x, y, width, 198f, false, false, true);
+            DrawText(ui, "F3 DEBUG  //  INFERNAL PROTOCOL", x + 12f, y + 8f, new Color(150, 236, 255, 255), 0.52f);
             string[] lines =
             {
                 "FPS " + _smoothedFps.ToString("0.0", CultureInfo.InvariantCulture) + "  DT " + (_lastDelta * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + " ms",
@@ -335,7 +353,7 @@ namespace Alis.Sample.InfernalProtocol
             };
             for (int i = 0; i < lines.Length; i++)
             {
-                DrawText(ui, lines[i], x + 10f, y + 32f + i * 17f, new Color(192, 226, 238, 245), 0.30f);
+                DrawText(ui, lines[i], x + 12f, y + 32f + i * 16f, new Color(198, 230, 242, 248), 0.5f);
             }
         }
     }

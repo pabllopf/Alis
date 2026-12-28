@@ -26,6 +26,14 @@ namespace Alis.Sample.BeatEmUp
         private const float CharacterMenuTopY = 260f;
         private const float PauseMenuTopY = 240f;
         private const float ResultMenuTopY = 390f;
+        private const float OptionsPanelX = 250f;
+        private const float OptionsPanelY = 16f;
+        private const float OptionsPanelW = 780f;
+        private const float OptionsPanelH = 650f;
+        private const float OptionsRowStartY = 96f;
+        private const float OptionsRowHeight = 38f;
+        /// <summary>Theme shared by all custom widgets in NEON RAMPAGE.</summary>
+        private readonly UiWidgetTheme _theme = BeatUi.CreateTheme();
 
         private readonly BeatGame _game = new BeatGame();
         private readonly BeatInputCollector _input = new BeatInputCollector();
@@ -38,6 +46,10 @@ namespace Alis.Sample.BeatEmUp
         private float _lastMaster = -1f;
         private float _lastMusic = -1f;
         private float _lastSfx = -1f;
+        /// <summary>Logical pointer position for hover feedback.</summary>
+        private Vector2F _pointer;
+        /// <summary>Whether the pointer has reported data.</summary>
+        private bool _hasPointer;
 
         /// <summary>Gets the simulation driven by this director.</summary>
         public BeatGame Game => _game;
@@ -284,12 +296,18 @@ namespace Alis.Sample.BeatEmUp
 
         private void HandlePointer()
         {
-            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
+            _hasPointer = Context?.Pointer != null && Context.Pointer.HasData;
+            if (_hasPointer)
+            {
+                _pointer = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
+            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left) || !_hasPointer)
             {
                 return;
             }
 
-            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            Vector2F point = _pointer;
             if (_game.Screen == BeatScreen.Story)
             {
                 _game.AdvanceStory();
@@ -337,15 +355,13 @@ namespace Alis.Sample.BeatEmUp
 
         private void HandleOptionsPointer(Vector2F point)
         {
-            const float panelX = 330f;
-            const float rowStartY = 146f;
-            const float rowHeight = 31f;
-            if (point.X < panelX || point.X > panelX + 620f)
+            if (point.X < OptionsPanelX || point.X > OptionsPanelX + OptionsPanelW ||
+                point.Y < OptionsRowStartY)
             {
                 return;
             }
 
-            int row = (int) ((point.Y - rowStartY) / rowHeight);
+            int row = (int) ((point.Y - OptionsRowStartY) / OptionsRowHeight);
             if (row < 0 || row >= _game.OptionsRowCount)
             {
                 return;

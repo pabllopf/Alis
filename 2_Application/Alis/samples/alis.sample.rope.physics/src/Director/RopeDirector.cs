@@ -519,11 +519,18 @@ namespace Alis.Sample.RopePhysics
                     }
                 }
 
-                if (_mouseX < RopeConfig.LabWidth - 176f || _mouseY > 290f)
+                if (!IsLabPointerOverUi(_mouseX, _mouseY))
                 {
                     _game.LabClick(_mouseX, _mouseY, right);
                 }
             }
+        }
+
+        private static bool IsLabPointerOverUi(float x, float y)
+        {
+            return RopeUiLayout.LabToolbarPanel.Contains(x, y) ||
+                   RopeUiLayout.LabParamPanel.Contains(x, y) ||
+                   RopeUiLayout.LabHelpPanel.Contains(x, y);
         }
 
         private bool HandleDebugToggleClick()

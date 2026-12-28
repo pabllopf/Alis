@@ -57,6 +57,10 @@ namespace Alis.Sample.Pong
         /// The logo
         /// </summary>
         private Image _logo;
+        private Image _ballSprite;
+        private Image _leftPaddleSprite;
+        private Image _rightPaddleSprite;
+        private Image _courtEmblem;
         /// <summary>
         /// The left up
         /// </summary>
@@ -93,6 +97,62 @@ namespace Alis.Sample.Pong
         private string _popupText = string.Empty;
         /// <summary>Deterministic visual random state.</summary>
         private uint _visualRandom = 0x50A6C0DEu;
+        /// <summary>Center X shared by all menus.</summary>
+        private const float MenuCenterX = 640f;
+        /// <summary>Top Y of the main menu panel.</summary>
+        private const float MainMenuTopY = 310f;
+        /// <summary>Top Y of the pause menu panel.</summary>
+        private const float PauseMenuTopY = 280f;
+        /// <summary>Top Y of the game-over menu panel.</summary>
+        private const float GameOverMenuTopY = 320f;
+        /// <summary>Left X of the main-menu volume panel.</summary>
+        private const float VolumePanelX = 420f;
+        /// <summary>Top Y of the main-menu volume panel.</summary>
+        private const float VolumePanelY = 578f;
+        /// <summary>Width of the main-menu volume panel.</summary>
+        private const float VolumePanelWidth = 440f;
+        /// <summary>Height of the main-menu volume panel.</summary>
+        private const float VolumePanelHeight = 76f;
+        /// <summary>Left X of the volume slider.</summary>
+        private const float VolumeSliderX = 444f;
+        /// <summary>Top Y of the volume slider.</summary>
+        private const float VolumeSliderY = 596f;
+        /// <summary>Width of the volume slider.</summary>
+        private const float VolumeSliderWidth = 392f;
+        /// <summary>Text scale used by the volume slider.</summary>
+        private const float VolumeSliderScale = 1.1f;
+        /// <summary>Current music volume percentage.</summary>
+        private float _volume = 55f;
+        /// <summary>Whether the pointer is currently dragging the volume slider.</summary>
+        private bool _volumeDragging;
+        /// <summary>Custom neon arcade widget theme for this sample.</summary>
+        private static readonly UiWidgetTheme Theme = CreateTheme();
+
+        /// <summary>Creates the sample widget theme with its own neon palette and sharp silhouette.</summary>
+        /// <returns>The configured theme.</returns>
+        private static UiWidgetTheme CreateTheme()
+        {
+            return new UiWidgetTheme
+            {
+                Shape = UiWidgetShape.Sharp,
+                PanelFill = new Color(10, 16, 30, 255),
+                PanelRaised = new Color(18, 28, 50, 255),
+                Border = new Color(70, 132, 190, 255),
+                BorderBright = new Color(255, 214, 130, 255),
+                Accent = new Color(255, 214, 130, 255),
+                AccentSoft = new Color(96, 208, 255, 255),
+                ButtonFill = new Color(16, 28, 52, 255),
+                ButtonHover = new Color(24, 44, 78, 255),
+                ButtonSelected = new Color(32, 74, 118, 255),
+                ButtonDisabled = new Color(14, 20, 32, 255),
+                Text = new Color(236, 244, 255, 255),
+                MutedText = new Color(172, 194, 220, 255),
+                SelectedText = new Color(255, 250, 226, 255),
+                Track = new Color(6, 10, 22, 255),
+                Positive = new Color(110, 232, 156, 255),
+                Negative = new Color(255, 140, 112, 255)
+            };
+        }
 
         private sealed class PongParticle
         {
@@ -121,8 +181,12 @@ namespace Alis.Sample.Pong
         /// <summary>Loads the Pong assets and starts the soundtrack.</summary>
         protected override void OnGameStart()
         {
-            _logo = TryLoadImage("app.bmp");
-            _music = CreateAudioSource("soundtrack.wav", true, 55f);
+            _logo = TryLoadImage("pong_logo.bmp") ?? TryLoadImage("app.bmp");
+            _ballSprite = TryLoadImage("pong_ball.bmp");
+            _leftPaddleSprite = TryLoadImage("pong_paddle_left.bmp");
+            _rightPaddleSprite = TryLoadImage("pong_paddle_right.bmp");
+            _courtEmblem = TryLoadImage("pong_court_emblem.bmp");
+            _music = CreateAudioSource("soundtrack.wav", true, _volume);
             try
             {
                 _music.Play();
@@ -137,6 +201,7 @@ namespace Alis.Sample.Pong
         protected override void UpdateGame(float deltaTime)
         {
             _visualTime += deltaTime;
+            UpdateVolumePointer();
             HandleMenuPointer();
             PongScreen beforeScreen = _game.Screen;
             if (_game.Screen == PongScreen.Playing)
@@ -422,7 +487,7 @@ namespace Alis.Sample.Pong
         /// </summary>
         private void HandleMenuPointer()
         {
-            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
+            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left) || _volumeDragging)
             {
                 return;
             }
@@ -430,7 +495,7 @@ namespace Alis.Sample.Pong
             Vector2F logical = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
             if (_game.Screen == PongScreen.Menu)
             {
-                int hit = _game.MainMenu.HitTest(logical.X, logical.Y, 640f, 300f);
+                int hit = _game.MainMenu.HitTest(logical.X, logical.Y, MenuCenterX, MainMenuTopY);
                 if (hit >= 0)
                 {
                     _game.MainMenu.Select(hit);
@@ -439,7 +504,7 @@ namespace Alis.Sample.Pong
             }
             else if (_game.Screen == PongScreen.Paused)
             {
-                int hit = _game.PauseMenu.HitTest(logical.X, logical.Y, 640f, 280f);
+                int hit = _game.PauseMenu.HitTest(logical.X, logical.Y, MenuCenterX, PauseMenuTopY);
                 if (hit >= 0)
                 {
                     _game.PauseMenu.Select(hit);
@@ -448,12 +513,136 @@ namespace Alis.Sample.Pong
             }
             else if (_game.Screen == PongScreen.GameOver)
             {
-                int hit = _game.GameOverMenu.HitTest(logical.X, logical.Y, 640f, 320f);
+                int hit = _game.GameOverMenu.HitTest(logical.X, logical.Y, MenuCenterX, GameOverMenuTopY);
                 if (hit >= 0)
                 {
                     _game.GameOverMenu.Select(hit);
                     ActivateGameOverMenu();
                 }
+            }
+        }
+
+        /// <summary>Updates the main-menu volume slider from pointer press and drag input.</summary>
+        private void UpdateVolumePointer()
+        {
+            if (Context == null || _game.Screen != PongScreen.Menu)
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float trackY = VolumeSliderY + BitmapFont.LineHeight * VolumeSliderScale + 8f;
+            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            bool inside = point.X >= VolumeSliderX - 12f && point.X <= VolumeSliderX + VolumeSliderWidth + 12f &&
+                          point.Y >= VolumeSliderY - 6f && point.Y <= trackY + 20f;
+            if (Context.Pointer.WasPressed(PointerButton.Left) && inside)
+            {
+                _volumeDragging = true;
+            }
+
+            if (!_volumeDragging)
+            {
+                return;
+            }
+
+            if (!Context.Pointer.IsDown(PointerButton.Left))
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float normalized = Math.Max(0f, Math.Min(1f, (point.X - VolumeSliderX) / VolumeSliderWidth));
+            _volume = normalized * 100f;
+            _music.Volume = _volume;
+        }
+
+        /// <summary>Draws the main-menu volume panel and themed slider.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawVolumeSlider(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, VolumePanelX, VolumePanelY, VolumePanelWidth, VolumePanelHeight, Theme,
+                _volumeDragging, false);
+            float normalized = Math.Max(0f, Math.Min(1f, _volume / 100f));
+            int percent = (int) Math.Round(normalized * 100f);
+            UiWidgets.Slider(ui, VolumeSliderX, VolumeSliderY, VolumeSliderWidth, "VOLUME", normalized,
+                percent + "%", Theme, _volumeDragging, VolumeSliderScale);
+        }
+
+        /// <summary>Draws a themed menu panel with buttons aligned to UiMenu hit rectangles.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="menu">Menu model.</param>
+        /// <param name="centerX">Panel center X.</param>
+        /// <param name="topY">Panel top Y.</param>
+        /// <param name="title">Localized panel title.</param>
+        /// <param name="hasPointer">Whether pointer coordinates are valid.</param>
+        /// <param name="pointer">Logical pointer coordinates.</param>
+        private static void DrawMenuPanel(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
+            bool hasPointer, Vector2F pointer)
+        {
+            float panelHeight = menu.GetPanelHeight();
+            float width = UiMenu.DefaultWidth;
+            UiWidgets.Panel(ui, centerX - width * 0.5f, topY, width, panelHeight, Theme, true, true);
+            const float titleScale = 1.8f;
+            ui.Text(title, centerX, topY + (UiMenu.DefaultTitleHeight - BitmapFont.LineHeight * titleScale) * 0.5f,
+                Theme.Accent, titleScale, UiTextAlign.Center);
+            ui.Rect(centerX - 36f, topY + UiMenu.DefaultTitleHeight - 12f, 72f, 2f, Theme.AccentSoft);
+            for (int i = 0; i < menu.Count; i++)
+            {
+                UiRect rect = UiMenu.GetItemRect(i, centerX, topY);
+                bool selected = menu.SelectedIndex == i;
+                bool hovered = hasPointer && pointer.X >= rect.X && pointer.X <= rect.X + rect.Width &&
+                               pointer.Y >= rect.Y && pointer.Y <= rect.Y + rect.Height;
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, menu.Items[i], selected,
+                    hovered && !selected, Theme, 1.8f);
+            }
+        }
+
+        /// <summary>Draws a modal scoreboard with both player labels and current scores.</summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="y">Top Y.</param>
+        private void DrawModalScoreboard(UiBatch ui, float y)
+        {
+            UiWidgets.Panel(ui, 390f, y, 500f, 72f, Theme, false, true);
+            ui.Text("PLAYER 1", 412f, y + 11f, Theme.AccentSoft, 1f);
+            ui.Text(_game.LeftScore.ToString(), 412f, y + 27f, Theme.AccentSoft, 2f);
+            ui.Rect(638f, y + 12f, 2f, 48f, new Color(70, 132, 190, 160));
+            ui.Text(_game.TwoPlayers ? "PLAYER 2" : "CPU", 868f, y + 11f, new Color(255, 158, 116, 255),
+                1f, UiTextAlign.Right);
+            ui.Text(_game.RightScore.ToString(), 868f, y + 27f, new Color(255, 158, 116, 255), 2f,
+                UiTextAlign.Right);
+        }
+
+        /// <summary>Draws the in-match HUD panels, score progress bars and control hints.</summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawPlayingHud(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, 70f, 8f, 290f, 60f, Theme, false, false);
+            ui.Text(_game.LeftScore.ToString(), 94f, 19f, Theme.AccentSoft, 2.4f);
+            ui.Text("PLAYER 1", 148f, 13f, Theme.Text, 1f);
+            UiWidgets.ProgressBar(ui, 148f, 36f, 184f, 10f, _game.LeftScore / (float) PongGame.WinningScore,
+                Theme.AccentSoft, Theme, 4);
+
+            UiWidgets.Panel(ui, 920f, 8f, 290f, 60f, Theme, false, false);
+            ui.Text(_game.RightScore.ToString(), 1186f, 19f, new Color(255, 158, 116, 255), 2.4f,
+                UiTextAlign.Right);
+            ui.Text(_game.TwoPlayers ? "PLAYER 2" : "CPU", 1132f, 13f, Theme.Text, 1f, UiTextAlign.Right);
+            UiWidgets.ProgressBar(ui, 948f, 36f, 184f, 10f, _game.RightScore / (float) PongGame.WinningScore,
+                new Color(255, 158, 116, 255), Theme, 4);
+
+            UiWidgets.Panel(ui, 532f, 16f, 216f, 44f, Theme, false, false);
+            ui.Text("FIRST TO " + PongGame.WinningScore, MenuCenterX, 29f, Theme.Accent, 1.1f,
+                UiTextAlign.Center);
+
+            UiWidgets.Chip(ui, 160f, 660f, 170f, 36f, "W / S", Theme, Theme.AccentSoft, 1.1f);
+            UiWidgets.Chip(ui, 535f, 660f, 210f, 36f, "ESC PAUSE", Theme, Theme.Accent, 1.1f);
+            UiWidgets.Chip(ui, 950f, 660f, 170f, 36f, _game.TwoPlayers ? "UP / DOWN" : "CPU", Theme,
+                new Color(255, 158, 116, 255), 1.1f);
+
+            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
+            {
+                float alpha = Math.Min(1f, _popupTime * 2.2f);
+                ui.Text(_popupText, MenuCenterX, 142f - (0.85f - _popupTime) * 26f,
+                    new Color(255, 238, 176, (int) (255 * alpha)), 1.5f, UiTextAlign.Center);
             }
         }
 
@@ -617,11 +806,22 @@ namespace Alis.Sample.Pong
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
+            Vector2F pointer = default;
+            bool hasPointer = Context != null && Context.Pointer.HasData;
+            if (hasPointer)
+            {
+                pointer = viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
             ui.Rect(0f, 0f, 1280f, 720f, new Color(8, 10, 20, 255));
             ui.Rect(PongGame.FieldLeft, PongGame.FieldTop, PongGame.FieldRight - PongGame.FieldLeft,
                 PongGame.FieldBottom - PongGame.FieldTop, new Color(15, 24, 42, 255));
             ui.Outline(PongGame.FieldLeft, PongGame.FieldTop, PongGame.FieldRight - PongGame.FieldLeft,
                 PongGame.FieldBottom - PongGame.FieldTop, 3f, new Color(90, 170, 230, 255));
+            if (_courtEmblem != null)
+            {
+                ui.Image(_courtEmblem, 592f, 312f, 96f, 96f, new Color(255, 255, 255, 125));
+            }
             for (float y = PongGame.FieldTop + 14f; y < PongGame.FieldBottom - 14f; y += 34f)
             {
                 ui.Rect(638f, y, 4f, 18f, new Color(60, 110, 160, 200));
@@ -629,7 +829,7 @@ namespace Alis.Sample.Pong
 
             if (_game.Screen == PongScreen.Menu)
             {
-                DrawMenu(ui);
+                DrawMenu(ui, hasPointer, pointer);
                 return;
             }
 
@@ -637,21 +837,28 @@ namespace Alis.Sample.Pong
             float shakeY = _shakeTime > 0f ? MathF.Cos(_visualTime * 1.3f) * 4f * (_shakeTime / 0.32f) : 0f;
             float leftX = PongGame.FieldLeft + 30f - PongGame.PaddleWidth * 0.5f;
             float rightX = PongGame.FieldRight - 30f - PongGame.PaddleWidth * 0.5f;
-            DrawPaddle(ui, leftX + shakeX, _game.LeftPaddleY + shakeY, new Color(80, 210, 255, 255));
-            DrawPaddle(ui, rightX + shakeX, _game.RightPaddleY + shakeY, new Color(255, 130, 90, 255));
+            DrawPaddle(ui, leftX + shakeX, _game.LeftPaddleY + shakeY, new Color(80, 210, 255, 255), _leftPaddleSprite);
+            DrawPaddle(ui, rightX + shakeX, _game.RightPaddleY + shakeY, new Color(255, 130, 90, 255), _rightPaddleSprite);
             DrawParticles(ui);
             float ballGlow = 0.5f + 0.5f * (float) Math.Sin(_visualTime * 7f);
             ui.Outline(_game.BallX - PongGame.BallSize * 0.5f - 4f - ballGlow * 2f + shakeX,
                 _game.BallY - PongGame.BallSize * 0.5f - 4f - ballGlow * 2f + shakeY,
                 PongGame.BallSize + 8f + ballGlow * 4f, PongGame.BallSize + 8f + ballGlow * 4f, 2f,
                 new Color(255, 238, 170, 110));
-            ui.Rect(_game.BallX - PongGame.BallSize * 0.5f + shakeX, _game.BallY - PongGame.BallSize * 0.5f + shakeY,
-                PongGame.BallSize, PongGame.BallSize, new Color(255, 248, 220, 255));
-            ui.Text(_game.LeftScore.ToString(), 204f, 26f, new Color(130, 220, 255, 255), 3f, UiTextAlign.Center);
-            ui.Text(_game.RightScore.ToString(), 1076f, 26f, new Color(255, 160, 120, 255), 3f, UiTextAlign.Center);
-            ui.Text("W / S", 320f, 660f, new Color(160, 180, 205, 255), 1.2f, UiTextAlign.Center);
-            ui.Text(_game.TwoPlayers ? "UP / DOWN" : "CPU", 960f, 660f, new Color(160, 180, 205, 255), 1.2f, UiTextAlign.Center);
-            ui.Text("ESC PAUSE", 640f, 660f, new Color(130, 145, 170, 255), 1.2f, UiTextAlign.Center);
+            if (_ballSprite != null)
+            {
+                ui.Image(_ballSprite, _game.BallX - 13f + shakeX, _game.BallY - 13f + shakeY, 26f, 26f);
+            }
+            else
+            {
+                ui.Rect(_game.BallX - PongGame.BallSize * 0.5f + shakeX, _game.BallY - PongGame.BallSize * 0.5f + shakeY,
+                    PongGame.BallSize, PongGame.BallSize, new Color(255, 248, 220, 255));
+            }
+            bool modal = _game.Screen == PongScreen.Paused || _game.Screen == PongScreen.GameOver;
+            if (!modal)
+            {
+                DrawPlayingHud(ui);
+            }
 
             if (_paddleFlash > 0f)
             {
@@ -668,22 +875,18 @@ namespace Alis.Sample.Pong
                 ui.Rect(0f, 0f, 1280f, 720f, new Color(255, 120, 100, (int) Math.Min(58f, _scoreFlash * 150f)));
             }
 
-            if (_popupTime > 0f && !string.IsNullOrEmpty(_popupText))
-            {
-                float alpha = Math.Min(1f, _popupTime * 2.2f);
-                ui.Text(_popupText, 640f, 142f - (0.85f - _popupTime) * 26f,
-                    new Color(255, 238, 176, (int) (255 * alpha)), 1.5f, UiTextAlign.Center);
-            }
-
             if (_game.Screen == PongScreen.Paused)
             {
-                ui.Rect(0f, 0f, 1280f, 720f, new Color(0, 0, 0, 150));
-                _game.PauseMenu.Draw(ui, 640f, 280f, "PAUSED");
+                UiWidgets.ModalScrim(ui, 1280f, 720f, 212, new Color(4, 8, 20, 255));
+                DrawMenuPanel(ui, _game.PauseMenu, MenuCenterX, PauseMenuTopY, "PAUSED", hasPointer, pointer);
+                DrawModalScoreboard(ui, 548f);
             }
             else if (_game.Screen == PongScreen.GameOver)
             {
-                ui.Rect(0f, 0f, 1280f, 720f, new Color(0, 0, 0, 170));
-                _game.GameOverMenu.Draw(ui, 640f, 320f, _game.WinnerText);
+                UiWidgets.ModalScrim(ui, 1280f, 720f, 216, new Color(4, 8, 20, 255));
+                DrawMenuPanel(ui, _game.GameOverMenu, MenuCenterX, GameOverMenuTopY, _game.WinnerText,
+                    hasPointer, pointer);
+                DrawModalScoreboard(ui, 588f);
             }
         }
 
@@ -691,17 +894,26 @@ namespace Alis.Sample.Pong
         /// Draws the menu using the specified ui
         /// </summary>
         /// <param name="ui">The ui</param>
-        private void DrawMenu(UiBatch ui)
+        /// <param name="hasPointer">Whether pointer coordinates are valid.</param>
+        /// <param name="pointer">Logical pointer coordinates.</param>
+        private void DrawMenu(UiBatch ui, bool hasPointer, Vector2F pointer)
         {
+            UiWidgets.ModalScrim(ui, 1280f, 720f, 132, new Color(4, 8, 18, 255));
+            ui.Text("PONG", MenuCenterX, 62f, new Color(255, 224, 130, 255), 4.2f, UiTextAlign.Center);
+            ui.Rect(438f, 188f, 122f, 3f, new Color(96, 208, 255, 190));
+            ui.Rect(720f, 188f, 122f, 3f, new Color(255, 158, 116, 190));
             if (_logo != null)
             {
-                ui.Image(_logo, 560f, 92f, 160f, 160f);
+                ui.Image(_logo, MenuCenterX - 46f, 134f, 92f, 92f);
             }
 
-            ui.Text("PONG", 640f, 68f, new Color(255, 224, 130, 255), 4f, UiTextAlign.Center);
-            ui.Text("Classic arcade tennis", 640f, 262f, new Color(170, 195, 220, 255), 1.5f, UiTextAlign.Center);
-            _game.MainMenu.Draw(ui, 640f, 310f, "MAIN MENU");
-            ui.Text("W/S or UP/DOWN to select, ENTER to confirm", 640f, 670f, new Color(150, 170, 195, 255), 1.2f, UiTextAlign.Center);
+            ui.Text("Classic arcade tennis", MenuCenterX, 244f, new Color(184, 208, 232, 255), 1.35f,
+                UiTextAlign.Center);
+            DrawVolumeSlider(ui);
+            DrawMenuPanel(ui, _game.MainMenu, MenuCenterX, MainMenuTopY, "MAIN MENU", hasPointer, pointer);
+            UiWidgets.Panel(ui, 220f, 664f, 840f, 38f, Theme, false, false);
+            ui.Text("W/S or UP/DOWN to select, ENTER to confirm", MenuCenterX, 675f, Theme.MutedText,
+                1.1f, UiTextAlign.Center);
         }
 
         /// <summary>
@@ -711,9 +923,19 @@ namespace Alis.Sample.Pong
         /// <param name="x">The </param>
         /// <param name="centerY">The center</param>
         /// <param name="color">The color</param>
-        private static void DrawPaddle(UiBatch ui, float x, float centerY, Color color)
+        private static void DrawPaddle(UiBatch ui, float x, float centerY, Color color, Image sprite)
         {
-            ui.Rect(x, centerY - PongGame.PaddleHeight * 0.5f, PongGame.PaddleWidth, PongGame.PaddleHeight, color);
+            if (sprite != null)
+            {
+                float width = PongGame.PaddleWidth + 6f;
+                float height = PongGame.PaddleHeight + 6f;
+                ui.Image(sprite, x + PongGame.PaddleWidth * 0.5f - width * 0.5f, centerY - height * 0.5f,
+                    width, height, new Color(255, 255, 255, 255));
+            }
+            else
+            {
+                ui.Rect(x, centerY - PongGame.PaddleHeight * 0.5f, PongGame.PaddleWidth, PongGame.PaddleHeight, color);
+            }
         }
 
         /// <summary>

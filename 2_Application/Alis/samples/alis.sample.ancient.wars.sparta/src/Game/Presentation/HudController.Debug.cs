@@ -34,7 +34,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float w = frame.ViewportWidth;
             float h = frame.ViewportHeight;
-            ui.Rect(0f, 0f, w, h, ModalScrim);
+            UiTheme.DrawModalScrim(ui, w, h, 236);
             _regions.Add(new Region { X = 0f, Y = 0f, W = w, H = h, OnClick = _game.CloseDebugPanel });
             float pw = MathF.Min(920f, MathF.Max(640f, w - 32f));
             float ph = MathF.Min(624f, MathF.Max(420f, h - 32f));
@@ -63,17 +63,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             bool allPassed = checks.Count > 0 && passed == checks.Count;
-            ui.Text(UiTheme.FitText(status, pw - 48f, 0.92f), x + pw * 0.5f, y + 48f,
-                allPassed ? UiTheme.Good : UiTheme.Gold, 0.92f, UiTextAlign.Center, false);
+            string statusText = UiTheme.FitTextExact(status, pw - 72f, 0.86f);
+            float statusChipW = MathF.Min(pw - 56f, MathF.Max(160f, statusText.Length * BitmapFont.Advance * 0.86f + 26f));
+            UiTheme.DrawChip(ui, x + (pw - statusChipW) * 0.5f, y + 43f, statusChipW, 22f, statusText,
+                allPassed ? UiTheme.Good : UiTheme.Gold, 0.86f);
 
             float leftX = x + 22f;
             float leftW = 404f;
-            ui.Text(Loc.T("debug.panel.checks"), leftX, y + 72f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
-            float checkY = y + 94f;
-            float rowStep = 19f;
+            ui.Text(Loc.T("debug.panel.checks"), leftX, y + 74f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
+            float checkY = y + 96f;
+            float rowStep = 20f;
             if (checks.Count == 0)
             {
-                ui.Text(Loc.T("debug.status.ready"), leftX, checkY, UiTheme.Muted, 0.9f, UiTextAlign.Left, false);
+                ui.Text(Loc.T("debug.status.ready"), leftX, checkY, UiTheme.Dim, 0.92f, UiTextAlign.Left, false);
             }
             else
             {
@@ -81,15 +83,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 {
                     DebugCheckResult check = checks[i];
                     float ry = checkY + i * rowStep;
-                    if (ry + 12f > y + ph - 16f)
+                    if (ry + 13f > y + ph - 16f)
                     {
                         break;
                     }
 
                     string marker = check.Passed ? "[OK]" : "[X]";
                     string name = Loc.T("debug.check." + check.Id);
-                    ui.Text(marker + "  " + UiTheme.FitText(name, leftW - 52f, 0.9f), leftX, ry,
-                        check.Passed ? UiTheme.Good : UiTheme.Danger, 0.9f, UiTextAlign.Left, false);
+                    ui.Text(marker + "  " + UiTheme.FitTextExact(name, leftW - 52f, 0.94f), leftX, ry,
+                        check.Passed ? UiTheme.Good : UiTheme.Danger, 0.94f, UiTextAlign.Left, false);
                     _regions.Add(new Region
                     {
                         X = leftX, Y = ry - 2f, W = leftW, H = rowStep - 2f,
@@ -100,7 +102,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float rightX = x + 448f;
             float rightW = pw - 470f;
-            ui.Text(Loc.T("debug.panel.actions"), rightX, y + 72f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
+            ui.Text(Loc.T("debug.panel.actions"), rightX, y + 74f, UiTheme.Gold, 1f, UiTextAlign.Left, true);
             bool hasWorld = _game.World != null;
             bool activeWorld = hasWorld && !_game.World.Ended;
             string[] labels =
@@ -143,7 +145,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             {
                 float bx = rightX + (i % 2) * (bw + 8f);
                 float by = checkY + (i / 2) * (bh + gap);
-                MenuButton(ui, bx, by, bw, bh, labels[i], actions[i], null, false, enabled[i], labels[i], 0.78f);
+                MenuButton(ui, bx, by, bw, bh, labels[i], actions[i], null, false, enabled[i], labels[i], 0.86f);
             }
 #endif
         }

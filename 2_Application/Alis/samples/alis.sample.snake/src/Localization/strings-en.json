@@ -2,6 +2,7 @@
  "BEST ": "BEST ",
  "Classic Snake with menus, score and pause": "Classic Snake with menus, score and pause",
  "Director": "Director",
+ "EAT • GROW • SURVIVE": "EAT • GROW • SURVIVE",
  "Final score: ": "Final score: ",
  "GAME OVER": "GAME OVER",
  "GNU General Public License v3.0": "GNU General Public License v3.0",
@@ -16,8 +17,10 @@
  "Resume": "Resume",
  "SCORE ": "SCORE ",
  "SNAKE": "SNAKE",
+ "SPEED": "SPEED",
  "Snake": "Snake",
  "Snake Director": "Snake Director",
+ "VOLUME": "VOLUME",
  "WASD / ARROWS  •  ESC PAUSE": "WASD / ARROWS  •  ESC PAUSE",
  "deltaTime": "deltaTime",
  "topY": "topY"

@@ -563,6 +563,42 @@ namespace Alis.Sample.RopePhysics
             }
         }
 
+        /// <summary>Gets a normalized 0..1 slider value for a parameter row.</summary>
+        public float GetParameterNormalized(int row)
+        {
+            switch (row)
+            {
+                case 0:
+                    return Clamp01((Gravity - RopeConfig.MinGravity) / (RopeConfig.MaxGravity - RopeConfig.MinGravity));
+                case 1:
+                    return Clamp01((Mass - RopeConfig.MinMass) / (RopeConfig.MaxMass - RopeConfig.MinMass));
+                case 2:
+                    return Clamp01(Stiffness / RopeConfig.MaxParameter);
+                case 3:
+                    return Clamp01(Elasticity / 0.95f);
+                case 4:
+                    return Clamp01(Damping / RopeConfig.MaxParameter);
+                case 5:
+                    return Clamp01((Length - RopeConfig.MinRopeLength) / (RopeConfig.MaxRopeLength - RopeConfig.MinRopeLength));
+                case 6:
+                    return Clamp01((Segments - RopeConfig.MinRopeSegments) /
+                                   (float) (RopeConfig.MaxRopeSegments - RopeConfig.MinRopeSegments));
+                default:
+                    return Clamp01((Iterations - RopeConfig.MinSolverIterations) /
+                                   (float) (RopeConfig.MaxSolverIterations - RopeConfig.MinSolverIterations));
+            }
+        }
+
+        private static float Clamp01(float value)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value))
+            {
+                return 0f;
+            }
+
+            return value < 0f ? 0f : value > 1f ? 1f : value;
+        }
+
         /// <summary>Gets display label for a tool.</summary>
         public static string GetToolLabel(LabTool tool)
         {

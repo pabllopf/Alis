@@ -8,6 +8,7 @@ using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic;
+using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.InfernalProtocol
@@ -20,6 +21,7 @@ namespace Alis.Sample.InfernalProtocol
         private readonly BillboardRenderer _billboardRenderer = new BillboardRenderer();
         private readonly List<BillboardItem> _items = new List<BillboardItem>(256);
         private readonly float[] _wallDepth = new float[GameConfig.RayColumnCount];
+        private InfernalGame _activeGame;
 
         public WorldRenderer()
         {
@@ -39,6 +41,7 @@ namespace Alis.Sample.InfernalProtocol
             Image white = resolve("Effects/white.bmp");
             if (white == null) return;
             PlayerController player = game.Player;
+            _activeGame = game;
             WorldMap map = game.Map;
             _floorRenderer.Render(ui, game, white, resolve);
             LastFloorBandCount = (int)(GameConfig.DesignHeight / 4f);
@@ -84,7 +87,7 @@ namespace Alis.Sample.InfernalProtocol
                     case WorldFeatureKind.Prop:
                     {
                         Color tint = SpriteTint(game, f.Position, f.Z + f.Height * 0.5f, 2f);
-                        AddSprite(player, resolve, f.Position, f.Z, f.Width, f.Height, f.SpriteResource, 0, 0, 0, 0, tint, 1f, key++);
+                        AddSpriteFit(player, resolve, f.Position, f.Z, f.Width, f.Height, f.SpriteResource, tint, 1f, key++);
                         break;
                     }
                     case WorldFeatureKind.Platform:
@@ -118,7 +121,8 @@ namespace Alis.Sample.InfernalProtocol
                         if (f.Collected) break;
                         float bob = 0.28f + (float)Math.Sin(game.Time * 2.7f + f.Id) * 0.08f;
                         AddCenteredGlow(player, f.Position, 0.55f, 1.3f, 1.3f, new Color32(255, 194, 90), 0.30f, key++);
-                        AddSprite(player, resolve, f.Position, bob, 0.68f, 0.82f, f.SpriteResource, 0, 0, 0, 0, new Color(255, 244, 214, 255), 1f, key++);
+                        AddSpriteFit(player, resolve, f.Position, bob, 0.68f, 0.82f, f.SpriteResource,
+                            new Color(255, 244, 214, 255), 1f, key++);
                         break;
                     }
                     case WorldFeatureKind.ExitPortal:
@@ -145,7 +149,7 @@ namespace Alis.Sample.InfernalProtocol
                     p.Kind == PickupKind.Armor ? new Color32(100, 190, 255) :
                     p.Kind == PickupKind.Ammo ? new Color32(255, 220, 110) : new Color32(255, 150, 72);
                 AddCenteredGlow(player, p.Position, 0.45f, 0.95f, 0.95f, glowColor, 0.24f, key++);
-                AddSprite(player, resolve, p.Position, MapFloor(map, p.Position) + bob, 0.52f, 0.68f, resource, 0, 0, 0, 0,
+                AddSpriteFit(player, resolve, p.Position, MapFloor(map, p.Position) + bob, 0.52f, 0.68f, resource,
                     new Color(255, 250, 238, 255), 1f, key++);
             }
 
@@ -153,16 +157,30 @@ namespace Alis.Sample.InfernalProtocol
             for (int i = 0; i < game.Enemies.Enemies.Count; i++)
             {
                 Enemy e = game.Enemies.Enemies[i];
-                if (e.IsDead) continue;
+                if (e.IsDead && e.DeathTimer > 2.1f) continue;
+                if (e.SpawnTimer > 0f) continue;
                 Image sheet = resolve(e.Sheet);
                 if (sheet == null || sheet.Width < 8 || sheet.Height < 8) continue;
                 int cellW = sheet.Width / 8;
                 int cellH = sheet.Height / 8;
                 int col = EnemyOrientationSystem.Column(e.Orientation);
                 int row = EnemyAnimation.RowFor(e);
-                float alpha = e.State == EnemyAIState.Dying ? GameConfig.Clamp(1.35f - e.DeathTimer * 0.65f, 0.08f, 1f) : 1f;
-                Color tint = EnemyTint(game, e, out alpha);
-                AddSprite(player, resolve, e.Position, e.Z, e.Width, e.Height, e.Sheet, col * cellW, row * cellH, cellW, cellH, tint, alpha, key++);
+                e.LastRenderedOrientation = e.Orientation;
+                e.LastAnimationRow = row;
+                float drawWidth = e.Height * cellW / Math.Max(1f, cellH);
+                if (!e.IsAlive)
+                {
+                    DrawEnemyDeath(player, resolve, e, sheet, cellW, cellH, col, drawWidth, key);
+                    key += 2;
+                    continue;
+                }
+
+                float bob = e.Stats != null && e.Stats.Flying ? 0f :
+                    (float)Math.Sin(e.AnimTime * (row == EnemyAnimation.RowIdle ? 2.2f : 7.2f) + e.RuntimeId * 0.7f) * 0.022f;
+                float drawZ = e.Z + bob;
+                AddEnemyShadow(player, e.Position, e.Z + 0.01f, drawWidth, e.Height, key++);
+                Color tint = EnemyTint(game, e, out float alpha);
+                AddSprite(player, resolve, e.Position, drawZ, drawWidth, e.Height, e.Sheet, col * cellW, row * cellH, cellW, cellH, tint, alpha, key++);
             }
 
             // Projectiles.
@@ -187,6 +205,14 @@ namespace Alis.Sample.InfernalProtocol
                             height = width;
                             tint = p.Homing ? new Color(180, 200, 255, 255) : new Color(255, 224, 198, 255);
                             break;
+                    }
+
+                    if (p.Kind == ProjectileKind.Plasma || p.Kind == ProjectileKind.EnemyFire ||
+                        p.Kind == ProjectileKind.AbyssalCannon)
+                    {
+                        float pulse = 1f + 0.08f * (float)Math.Sin(game.Time * 22f + p.Id * 1.7f);
+                        width *= pulse;
+                        height *= pulse;
                     }
 
                     AddSprite(player, resolve, p.Position, p.Z - height * 0.5f, width, height, resource, 0, 0, 0, 0, tint, 1f, key++);
@@ -275,6 +301,7 @@ namespace Alis.Sample.InfernalProtocol
             DepthSorter.SortFarToNear(_items);
             LastBillboardCount = _items.Count;
             _billboardRenderer.Render(ui, _items, _wallDepth, resolve);
+            DrawParticles(ui, game, resolve);
 
             // Enemy health bars (only when center column is not occluded by a wall).
             for (int i = 0; i < game.Enemies.Enemies.Count; i++)
@@ -321,6 +348,101 @@ namespace Alis.Sample.InfernalProtocol
         }
 
         private static float MapFloor(WorldMap map, Vec2 pos) => map.FloorHeightAt(pos);
+
+        private void DrawEnemyDeath(PlayerController player, Func<string, Image> resolve, Enemy e, Image sheet,
+            int cellW, int cellH, int col, float drawWidth, int sortKey)
+        {
+            float deathTime = e.DeathTimer;
+            float puddleAlpha = e.State == EnemyAIState.Dead
+                ? GameConfig.Clamp(1f - (deathTime - 1.55f) / 0.55f, 0f, 1f)
+                : GameConfig.Clamp(deathTime / 0.2f, 0f, 1f);
+            if (puddleAlpha > 0.01f)
+            {
+                Color puddleTint = new Color(218, 196, 196, 255);
+                AddSprite(player, resolve, e.Position, e.Z - e.Height * 0.04f, drawWidth * 1.08f, e.Height * 0.34f, e.Sheet,
+                    col * cellW, EnemyAnimation.RowDeath * cellH, cellW, cellH, puddleTint, puddleAlpha, sortKey);
+            }
+
+            if (e.State == EnemyAIState.Dying && deathTime < 0.22f)
+            {
+                float t = GameConfig.Clamp(deathTime / 0.22f, 0f, 1f);
+                float collapseHeight = e.Height * (1f - 0.58f * t);
+                float collapseWidth = drawWidth * (1f + 0.10f * t);
+                Color tint = EnemyTint(_activeGame, e, out _);
+                AddSprite(player, resolve, e.Position, e.Z, collapseWidth, collapseHeight, e.Sheet,
+                    col * cellW, EnemyAnimation.RowStagger * cellH, cellW, cellH, tint, 1f - t * 0.4f, sortKey + 1);
+            }
+        }
+
+        private void AddEnemyShadow(PlayerController player, Vec2 position, float floorZ, float width, float height, int sortKey)
+        {
+            const float shadowHeight = 0.18f;
+            ProjectedBillboard p = ProjectionSystem.ProjectBillboard(player, position, floorZ - shadowHeight * 0.5f,
+                width * 0.94f, shadowHeight);
+            if (!p.Visible) return;
+            _items.Add(new BillboardItem
+            {
+                Depth = p.Depth + 0.01f, SortKey = sortKey, Resource = "Effects/glow.bmp",
+                SourceX = 0f, SourceY = 0f, SourceWidth = 128f, SourceHeight = 128f,
+                ScreenX = p.ScreenX, Top = p.Top, Width = p.Width, Height = Math.Max(10f, p.Height * 1.45f),
+                Tint = new Color(6, 6, 10, 255), Alpha = 0.58f
+            });
+        }
+
+        private void DrawParticles(UiBatch ui, InfernalGame game, Func<string, Image> resolve)
+        {
+            if (game.Effects == null || game.Effects.Particles == null) return;
+            IReadOnlyList<Particle> particles = game.Effects.Particles.Particles;
+            for (int i = 0; i < particles.Count; i++)
+            {
+                Particle p = particles[i];
+                Color color = p.CurrentColor;
+                if (color.A <= 2) continue;
+                float size = p.CurrentSize;
+                if (size <= 0.35f) continue;
+                string resource;
+                switch (p.Shape)
+                {
+                    case ParticleShape.Spark:
+                        resource = "Effects/spark.bmp";
+                        size *= 1.25f;
+                        break;
+                    case ParticleShape.Smoke:
+                        resource = "Effects/smoke.bmp";
+                        size *= 1.45f;
+                        break;
+                    case ParticleShape.Debris:
+                        resource = "Effects/shard.bmp";
+                        size *= 1.15f;
+                        break;
+                    default:
+                        resource = "Effects/glow.bmp";
+                        size *= 1.65f;
+                        break;
+                }
+
+                Image image = resolve(resource);
+                if (image == null) continue;
+                float x = p.Position.X - size * 0.5f;
+                float y = p.Position.Y - size * 0.5f;
+                if (x + size < 0f || x > GameConfig.DesignWidth || y + size < 0f || y > GameConfig.DesignHeight) continue;
+                ui.Image(image, x, y, size, size, color, p.Rotation);
+            }
+        }
+
+        private void AddSpriteFit(PlayerController player, Func<string, Image> resolve, Vec2 position, float baseZ,
+            float boxWidth, float boxHeight, string resource, Color tint, float alpha, int sortKey)
+        {
+            if (string.IsNullOrEmpty(resource)) return;
+            Image img = resolve(resource);
+            if (img == null || img.Width <= 0 || img.Height <= 0) return;
+            float aspect = img.Width / (float)img.Height;
+            float width = boxWidth;
+            float height = boxHeight;
+            if (width / Math.Max(0.001f, height) > aspect) width = height * aspect;
+            else height = width / Math.Max(0.001f, aspect);
+            AddSprite(player, resolve, position, baseZ, width, height, resource, 0, 0, 0, 0, tint, alpha, sortKey);
+        }
 
         private void AddSprite(PlayerController player, Func<string, Image> resolve, Vec2 position, float baseZ, float width,
             float height, string resource, float srcX, float srcY, float srcW, float srcH, Color tint, float alpha, int sortKey)
@@ -370,7 +492,17 @@ namespace Alis.Sample.InfernalProtocol
         {
             LightingSample light = _lighting.Sample(game.Level.Definition, game.Map, game.Effects, game.Time, position, z);
             Color baseTint = LightingRenderer.ToTint(light, Math.Max(1f, distanceEstimate), 1f);
-            return new Color(Min255(baseTint.R + 34), Min255(baseTint.G + 34), Min255(baseTint.B + 34), 255);
+            return ReadableTint(baseTint, distanceEstimate, 16f);
+        }
+
+        private static Color ReadableTint(Color rawTint, float distance, float boost = 0f)
+        {
+            float fog = LightingRenderer.FogFactor(distance);
+            float visibility = 0.74f + 0.26f * fog;
+            int r = Math.Min(255, (int)((150f + rawTint.R * 0.55f) * visibility + boost));
+            int g = Math.Min(255, (int)((150f + rawTint.G * 0.55f) * visibility + boost));
+            int b = Math.Min(255, (int)((150f + rawTint.B * 0.55f) * visibility + boost));
+            return new Color(r, g, b, 255);
         }
 
         private Color EnemyTint(InfernalGame game, Enemy e, out float alpha)
@@ -379,7 +511,8 @@ namespace Alis.Sample.InfernalProtocol
             LightingSample light = _lighting.Sample(game.Level.Definition, game.Map, game.Effects, game.Time, e.Position, e.Z + e.Height * 0.5f);
             float distance = Vec2.Distance(game.Player.Position, e.Position);
             Color baseTint = LightingRenderer.ToTint(light, distance, 1f);
-            int r = Min255(baseTint.R + 30), g = Min255(baseTint.G + 30), b = Min255(baseTint.B + 30);
+            Color readable = ReadableTint(baseTint, distance, 18f);
+            int r = readable.R, g = readable.G, b = readable.B;
             float flash = GameConfig.Clamp(e.HitFlash, 0f, 1f);
             if (flash > 0f)
             {

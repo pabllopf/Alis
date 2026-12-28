@@ -165,6 +165,94 @@ namespace Alis.Sample.Asteroid
         /// The visual random
         /// </summary>
         private uint _visualRandom = 0xBADC0FFEu;
+        /// <summary>
+        /// Center X shared by all menus.
+        /// </summary>
+        private const float MenuCenterX = 640f;
+        /// <summary>
+        /// Top Y of the main menu panel.
+        /// </summary>
+        private const float MainMenuTopY = 470f;
+        /// <summary>
+        /// Top Y of the pause menu panel.
+        /// </summary>
+        private const float PauseMenuTopY = 320f;
+        /// <summary>
+        /// Top Y of the game-over menu panel.
+        /// </summary>
+        private const float GameOverMenuTopY = 360f;
+        /// <summary>
+        /// Left X of the main-menu volume panel.
+        /// </summary>
+        private const float VolumePanelX = 420f;
+        /// <summary>
+        /// Top Y of the main-menu volume panel.
+        /// </summary>
+        private const float VolumePanelY = 380f;
+        /// <summary>
+        /// Width of the main-menu volume panel.
+        /// </summary>
+        private const float VolumePanelWidth = 440f;
+        /// <summary>
+        /// Height of the main-menu volume panel.
+        /// </summary>
+        private const float VolumePanelHeight = 74f;
+        /// <summary>
+        /// Left X of the volume slider.
+        /// </summary>
+        private const float VolumeSliderX = 444f;
+        /// <summary>
+        /// Top Y of the volume slider.
+        /// </summary>
+        private const float VolumeSliderY = 398f;
+        /// <summary>
+        /// Width of the volume slider.
+        /// </summary>
+        private const float VolumeSliderWidth = 392f;
+        /// <summary>
+        /// Text scale used by the volume slider.
+        /// </summary>
+        private const float VolumeSliderScale = 1.1f;
+        /// <summary>
+        /// Current music volume percentage.
+        /// </summary>
+        private float _volume = 45f;
+        /// <summary>
+        /// Whether the pointer is currently dragging the volume slider.
+        /// </summary>
+        private bool _volumeDragging;
+        /// <summary>
+        /// Custom space-arcade widget theme for this sample.
+        /// </summary>
+        private static readonly UiWidgetTheme Theme = CreateTheme();
+
+        /// <summary>
+        /// Creates the sample widget theme with its own palette and cut-corner silhouette.
+        /// </summary>
+        /// <returns>The configured theme.</returns>
+        private static UiWidgetTheme CreateTheme()
+        {
+            return new UiWidgetTheme
+            {
+                Shape = UiWidgetShape.CutCorner,
+                PanelFill = new Color(8, 14, 30, 255),
+                PanelRaised = new Color(16, 28, 54, 255),
+                Border = new Color(76, 138, 190, 255),
+                BorderBright = new Color(255, 214, 112, 255),
+                Accent = new Color(255, 214, 112, 255),
+                AccentSoft = new Color(96, 204, 244, 255),
+                ButtonFill = new Color(14, 28, 54, 255),
+                ButtonHover = new Color(24, 46, 84, 255),
+                ButtonSelected = new Color(34, 76, 122, 255),
+                ButtonDisabled = new Color(12, 18, 30, 255),
+                Text = new Color(236, 242, 255, 255),
+                MutedText = new Color(172, 196, 226, 255),
+                SelectedText = new Color(255, 248, 220, 255),
+                Track = new Color(4, 8, 18, 255),
+                Positive = new Color(118, 228, 170, 255),
+                Negative = new Color(255, 118, 118, 255)
+            };
+        }
 
         /// <summary>
         /// The visual effect kind enum
@@ -291,7 +379,7 @@ namespace Alis.Sample.Asteroid
             _starSmall = TryLoadImage("star_small.bmp");
             _starCross = TryLoadImage("star_cross.bmp");
             _starBright = TryLoadImage("star_bright.bmp");
-            _music = CreateAudioSource("soundtrack.wav", true, 45f);
+            _music = CreateAudioSource("soundtrack.wav", true, _volume);
             _thrustLoop = CreateAudioSource("thrust.wav", true, 24f);
             try
             {
@@ -307,6 +395,7 @@ namespace Alis.Sample.Asteroid
         protected override void UpdateGame(float deltaTime)
         {
             _visualTime += deltaTime;
+            UpdateVolumePointer();
             HandlePointer();
             AsteroidEvent before = _game.LastEvent;
             _game.Update(deltaTime, _turnLeft, _turnRight, _thrust);
@@ -565,15 +654,15 @@ namespace Alis.Sample.Asteroid
             Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
             if (_game.Screen == AsteroidScreen.Menu)
             {
-                TryPointer(_game.MainMenu, point, 470f, ActivateMainMenu);
+                TryPointer(_game.MainMenu, point, MainMenuTopY, ActivateMainMenu);
             }
             else if (_game.Screen == AsteroidScreen.Paused)
             {
-                TryPointer(_game.PauseMenu, point, 320f, ActivatePauseMenu);
+                TryPointer(_game.PauseMenu, point, PauseMenuTopY, ActivatePauseMenu);
             }
             else if (_game.Screen == AsteroidScreen.GameOver)
             {
-                TryPointer(_game.GameOverMenu, point, 360f, ActivateGameOverMenu);
+                TryPointer(_game.GameOverMenu, point, GameOverMenuTopY, ActivateGameOverMenu);
             }
         }
 
@@ -586,12 +675,104 @@ namespace Alis.Sample.Asteroid
         /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
-            int hit = menu.HitTest(point.X, point.Y, 640f, topY);
+            int hit = menu.HitTest(point.X, point.Y, MenuCenterX, topY);
             if (hit >= 0)
             {
                 menu.Select(hit);
                 activate();
             }
+        }
+
+        /// <summary>
+        /// Updates the main-menu volume slider from pointer press and drag input.
+        /// </summary>
+        private void UpdateVolumePointer()
+        {
+            if (Context == null || _game.Screen != AsteroidScreen.Menu)
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float trackY = VolumeSliderY + BitmapFont.LineHeight * VolumeSliderScale + 8f;
+            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            bool inside = point.X >= VolumeSliderX - 12f && point.X <= VolumeSliderX + VolumeSliderWidth + 12f &&
+                          point.Y >= VolumeSliderY - 6f && point.Y <= trackY + 20f;
+            if (Context.Pointer.WasPressed(PointerButton.Left) && inside)
+            {
+                _volumeDragging = true;
+            }
+
+            if (!_volumeDragging)
+            {
+                return;
+            }
+
+            if (!Context.Pointer.IsDown(PointerButton.Left))
+            {
+                _volumeDragging = false;
+                return;
+            }
+
+            float normalized = Math.Max(0f, Math.Min(1f, (point.X - VolumeSliderX) / VolumeSliderWidth));
+            _volume = normalized * 100f;
+            _music.Volume = _volume;
+        }
+
+        /// <summary>
+        /// Draws the main-menu volume panel and themed slider.
+        /// </summary>
+        /// <param name="ui">Target batch.</param>
+        private void DrawVolumeSlider(UiBatch ui)
+        {
+            UiWidgets.Panel(ui, VolumePanelX, VolumePanelY, VolumePanelWidth, VolumePanelHeight, Theme,
+                _volumeDragging, false);
+            float normalized = Math.Max(0f, Math.Min(1f, _volume / 100f));
+            int percent = (int) Math.Round(normalized * 100f);
+            UiWidgets.Slider(ui, VolumeSliderX, VolumeSliderY, VolumeSliderWidth, "VOLUME", normalized,
+                percent + "%", Theme, _volumeDragging, VolumeSliderScale);
+        }
+
+        /// <summary>
+        /// Draws a themed menu panel with upright buttons aligned to UiMenu hit rectangles.
+        /// </summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="menu">Menu model.</param>
+        /// <param name="centerX">Panel center X.</param>
+        /// <param name="topY">Panel top Y.</param>
+        /// <param name="title">Localized panel title.</param>
+        /// <param name="hasPointer">Whether pointer coordinates are valid.</param>
+        /// <param name="pointer">Logical pointer coordinates.</param>
+        private static void DrawMenuPanel(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
+            bool hasPointer, Vector2F pointer)
+        {
+            float panelHeight = menu.GetPanelHeight();
+            float width = UiMenu.DefaultWidth;
+            UiWidgets.Panel(ui, centerX - width * 0.5f, topY, width, panelHeight, Theme, true, true);
+            const float titleScale = 1.8f;
+            ui.Text(title, centerX, topY + (UiMenu.DefaultTitleHeight - BitmapFont.LineHeight * titleScale) * 0.5f,
+                Theme.Accent, titleScale, UiTextAlign.Center);
+            ui.Rect(centerX - 36f, topY + UiMenu.DefaultTitleHeight - 12f, 72f, 2f, Theme.AccentSoft);
+            for (int i = 0; i < menu.Count; i++)
+            {
+                UiRect rect = UiMenu.GetItemRect(i, centerX, topY);
+                bool selected = menu.SelectedIndex == i;
+                bool hovered = hasPointer && pointer.X >= rect.X && pointer.X <= rect.X + rect.Width &&
+                               pointer.Y >= rect.Y && pointer.Y <= rect.Y + rect.Height;
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, menu.Items[i], selected,
+                    hovered && !selected, Theme, 1.8f);
+            }
+        }
+
+        /// <summary>
+        /// Draws compact score chips below a modal panel for the active run.
+        /// </summary>
+        /// <param name="ui">Target batch.</param>
+        /// <param name="y">Top Y.</param>
+        private void DrawModalStats(UiBatch ui, float y)
+        {
+            UiWidgets.Chip(ui, 416f, y, 204f, 38f, "SCORE " + _game.Score, Theme, null, 1.15f);
+            UiWidgets.Chip(ui, 632f, y, 232f, 38f, "BEST " + _game.BestScore, Theme, Theme.AccentSoft, 1.15f);
         }
 
         /// <summary>
@@ -879,15 +1060,30 @@ namespace Alis.Sample.Asteroid
                 ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight, new Color(4, 6, 16, 255));
             }
 
+            Vector2F pointer = default;
+            bool hasPointer = Context != null && Context.Pointer.HasData;
+            if (hasPointer)
+            {
+                pointer = viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
             DrawStars(ui);
             DrawPlanet(ui, _game.Screen == AsteroidScreen.Menu);
             if (_game.Screen == AsteroidScreen.Menu)
             {
                 DrawMenuAsteroids(ui);
                 DrawMenuShip(ui);
-                ui.Text("ASTEROIDS", 640f, 44f, new Color(255, 228, 140, 255), 4f, UiTextAlign.Center);
-                ui.Text("Rotate, thrust and blast the rocks", 640f, 278f, new Color(170, 200, 230, 255), 1.4f, UiTextAlign.Center);
-                _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
+                ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight, new Color(2, 6, 16, 85));
+                ui.Text("ASTEROIDS", MenuCenterX, 44f, new Color(255, 228, 140, 255), 4f, UiTextAlign.Center);
+                ui.Rect(360f, 68f, 150f, 3f, new Color(96, 204, 244, 180));
+                ui.Rect(770f, 68f, 150f, 3f, new Color(96, 204, 244, 180));
+                ui.Text("Rotate, thrust and blast the rocks", MenuCenterX, 276f,
+                    new Color(190, 220, 246, 255), 1.35f, UiTextAlign.Center);
+                DrawVolumeSlider(ui);
+                DrawMenuPanel(ui, _game.MainMenu, MenuCenterX, MainMenuTopY, "MAIN MENU", hasPointer, pointer);
+                UiWidgets.Panel(ui, 270f, 676f, 740f, 36f, Theme, false, false);
+                ui.Text("A/D ROTATE  •  W THRUST  •  SPACE FIRE  •  ESC PAUSE", MenuCenterX, 686f,
+                    Theme.MutedText, 1.05f, UiTextAlign.Center);
                 if (_hitFlash > 0f)
                 {
                     ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight,
@@ -901,7 +1097,12 @@ namespace Alis.Sample.Asteroid
             DrawAsteroids(ui);
             DrawEffects(ui);
             DrawShip(ui);
-            DrawHud(ui);
+            bool modal = _game.Screen == AsteroidScreen.Paused || _game.Screen == AsteroidScreen.GameOver;
+            if (!modal)
+            {
+                DrawHud(ui);
+            }
+
             if (_hitFlash > 0f)
             {
                 ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight,
@@ -916,15 +1117,18 @@ namespace Alis.Sample.Asteroid
 
             if (_game.Screen == AsteroidScreen.Paused)
             {
-                ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight, new Color(0, 0, 0, 160));
-                _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
+                UiWidgets.ModalScrim(ui, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight, 212,
+                    new Color(4, 8, 20, 255));
+                DrawMenuPanel(ui, _game.PauseMenu, MenuCenterX, PauseMenuTopY, "PAUSED", hasPointer, pointer);
+                DrawModalStats(ui, 532f);
             }
             else if (_game.Screen == AsteroidScreen.GameOver)
             {
-                ui.Rect(0f, 0f, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight, new Color(0, 0, 0, 175));
-                _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
+                UiWidgets.ModalScrim(ui, AsteroidGame.DesignWidth, AsteroidGame.DesignHeight, 216,
+                    new Color(4, 8, 20, 255));
+                DrawMenuPanel(ui, _game.GameOverMenu, MenuCenterX, GameOverMenuTopY, "GAME OVER",
+                    hasPointer, pointer);
+                DrawModalStats(ui, 572f);
             }
         }
 
@@ -1248,37 +1452,44 @@ namespace Alis.Sample.Asteroid
         /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
-            ui.Rect(16f, 12f, 226f, 36f, new Color(4, 10, 24, 170));
+            UiWidgets.Panel(ui, 20f, 14f, 264f, 46f, Theme, false, false);
             if (_starCross != null)
             {
-                ui.Image(_starCross, 22f, 20f, 20f, 20f, new Color(255, 220, 130, 255));
+                ui.Image(_starCross, 32f, 26f, 22f, 22f, new Color(255, 220, 130, 255));
             }
 
-            ui.Text("SCORE " + _game.Score, 48f, 21f, new Color(240, 244, 255, 255), 1.35f);
-            ui.Rect(584f, 12f, 112f, 36f, new Color(4, 10, 24, 170));
-            ui.Text("WAVE " + _game.Wave, 640f, 21f, new Color(170, 220, 255, 255), 1.35f, UiTextAlign.Center);
-            ui.Rect(1138f, 12f, 126f, 36f, new Color(4, 10, 24, 170));
-            ui.Text("LIVES", 1184f, 21f, new Color(255, 160, 160, 255), 1.35f, UiTextAlign.Right);
+            ui.Text("SCORE " + _game.Score, 62f, 28f, Theme.Text, 1.4f);
+            UiWidgets.Panel(ui, 536f, 14f, 208f, 46f, Theme, false, false);
+            ui.Text("WAVE " + _game.Wave, MenuCenterX, 28f, Theme.AccentSoft, 1.4f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 1010f, 14f, 250f, 46f, Theme, false, false);
+            ui.Text("LIVES", 1026f, 28f, new Color(255, 176, 176, 255), 1.35f);
             int lifeIcons = Math.Min(5, Math.Max(0, _game.Lives));
-            for (int i = 0; i < lifeIcons; i++)
+            for (int i = 0; i < 5; i++)
             {
+                float iconX = 1114f + i * 26f;
+                bool active = i < lifeIcons;
                 if (_ship != null)
                 {
-                    ui.Image(_ship, 1198f + i * 15f, 18f, 24f, 24f, null, -90f);
+                    ui.Image(_ship, iconX, 26f, 22f, 22f,
+                        active ? new Color(255, 255, 255, 255) : new Color(92, 112, 140, 80), -90f);
                 }
                 else
                 {
-                    ui.Rect(1198f + i * 15f, 22f, 12f, 8f, new Color(255, 160, 160, 255));
+                    ui.Rect(iconX + 2f, 29f, 18f, 14f,
+                        active ? new Color(255, 176, 176, 255) : new Color(72, 86, 108, 140));
                 }
             }
 
-            ui.Rect(294f, 674f, 692f, 28f, new Color(4, 10, 24, 125));
-            ui.Text("A/D ROTATE  •  W THRUST  •  SPACE FIRE  •  ESC PAUSE", 640f, 681f,
-                new Color(145, 168, 196, 255), 1.1f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 270f, 668f, 740f, 38f, Theme, false, false);
+            ui.Text("A/D ROTATE  •  W THRUST  •  SPACE FIRE  •  ESC PAUSE", MenuCenterX, 679f,
+                Theme.MutedText, 1.12f, UiTextAlign.Center);
             if (_waveBanner > 0f && _game.Screen == AsteroidScreen.Playing)
             {
                 byte alpha = (byte) Math.Max(0, Math.Min(255, (int) (255f * Math.Min(1f, _waveBanner / 0.35f))));
-                ui.Text("WAVE " + _game.Wave, 640f, 306f, WithAlpha(188, 238, 255, alpha), 2.3f, UiTextAlign.Center);
+                ui.Rect(470f, 322f, 70f, 2f, WithAlpha(96, 204, 244, (byte) (alpha * 0.7f)));
+                ui.Rect(740f, 322f, 70f, 2f, WithAlpha(96, 204, 244, (byte) (alpha * 0.7f)));
+                ui.Text("WAVE " + _game.Wave, MenuCenterX, 304f, WithAlpha(188, 238, 255, alpha), 2.3f,
+                    UiTextAlign.Center);
             }
         }
     }

@@ -600,7 +600,7 @@ namespace Alis.Sample.CityBuilder
             ui.Text(check.DisplayName + cost + "  " + check.Reason, labelPos.X, labelPos.Y - 46f,
                 check.Status == PlacementStatus.Invalid ? new Color(255, 164, 154, 255) :
                 check.Status == PlacementStatus.ValidNoConnections ? new Color(255, 234, 150, 255) :
-                new Color(196, 255, 208, 255), 0.34f, UiTextAlign.Center);
+                new Color(196, 255, 208, 255), 0.72f, UiTextAlign.Center);
         }
 
         private void DrawSelectionOutline(UiBatch ui)
@@ -689,7 +689,7 @@ namespace Alis.Sample.CityBuilder
                     float h = 42f * Zoom;
                     ui.Outline(c.X - w * 0.5f, c.Y - h * 0.75f, w, h, 1f, new Color(255, 142, 92, 200));
                     ui.Text("ID " + b.Id + " L" + b.Level, c.X, c.Y - h * 0.75f - 10f,
-                        new Color(255, 196, 154, 235), 0.28f, UiTextAlign.Center);
+                        new Color(255, 196, 154, 235), 0.65f, UiTextAlign.Center);
                 }
             }
 

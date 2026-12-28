@@ -59,6 +59,39 @@ namespace Alis.Sample.Space.Simulator
         private float _eventFlash;
         private Color _eventFlashColor = new Color(140, 220, 255, 255);
         private uint _visualRandom = 0x5A17C0DEu;
+        private float _mouseX;
+        private float _mouseY;
+        private bool _mouseValid;
+        private static readonly UiWidgetTheme InstrumentTheme = CreateInstrumentTheme();
+
+        private static UiWidgetTheme CreateInstrumentTheme()
+        {
+            return new UiWidgetTheme
+            {
+                Shape = UiWidgetShape.Sharp,
+                PanelFill = new Color(8, 14, 30, 255),
+                PanelRaised = new Color(18, 32, 60, 255),
+                Border = new Color(66, 124, 178, 255),
+                BorderBright = new Color(255, 214, 128, 255),
+                Accent = new Color(122, 216, 255, 255),
+                AccentSoft = new Color(255, 204, 122, 255),
+                ButtonFill = new Color(18, 34, 62, 255),
+                ButtonHover = new Color(28, 56, 96, 255),
+                ButtonSelected = new Color(38, 88, 136, 255),
+                ButtonDisabled = new Color(14, 22, 38, 255),
+                Text = new Color(238, 246, 255, 255),
+                MutedText = new Color(154, 184, 218, 255),
+                SelectedText = new Color(255, 246, 210, 255),
+                Track = new Color(6, 12, 26, 255),
+                Positive = new Color(132, 240, 188, 255),
+                Negative = new Color(255, 128, 124, 255)
+            };
+        }
+
+        private static readonly Color InkCyan = new Color(122, 216, 255, 255);
+        private static readonly Color InkGold = new Color(255, 214, 128, 255);
+        private static readonly Color InkDim = new Color(154, 184, 218, 255);
+        private static readonly Color InkText = new Color(238, 246, 255, 255);
 
         private sealed class SpaceParticle
         {
@@ -155,6 +188,15 @@ namespace Alis.Sample.Space.Simulator
         {
             _time += deltaTime;
             _frameCounter++;
+            PointerState pointer = Context?.Pointer;
+            if (pointer != null && pointer.HasData)
+            {
+                Vector2F logical = Viewport.ToLogical(pointer.X, pointer.Y);
+                _mouseX = logical.X;
+                _mouseY = logical.Y;
+                _mouseValid = true;
+            }
+
             UpdateParticles(deltaTime);
             if (_eventFlash > 0f)
             {
@@ -477,6 +519,23 @@ namespace Alis.Sample.Space.Simulator
                     ActivateToolbar(i);
                     return;
                 }
+            }
+
+            SpaceInspectorRow selectedRow = _game.GetSelectedRow();
+            UiRect footerControl = GetFooterControlRect();
+            if (selectedRow != null && Contains(footerControl, point))
+            {
+                if (SpaceGame.IsToggleProperty(selectedRow.Id))
+                {
+                    _game.AdjustSelectedProperty(1);
+                }
+                else
+                {
+                    float fraction = (point.X - (InspectorX + 12f)) / (InspectorWidth - 24f);
+                    _game.SetSelectedPropertyFraction(fraction);
+                }
+
+                return;
             }
 
             List<SpaceInspectorRow> rows = _game.GetInspectorRows();
@@ -806,6 +865,37 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        private static void InkDivider(UiBatch ui, float x, float y, float width, Color color)
+        {
+            ui.Line(x, y, x + width, y, 1f, color);
+        }
+
+        private bool Hover(float x, float y, float width, float height)
+        {
+            return _mouseValid && _mouseX >= x && _mouseX <= x + width && _mouseY >= y && _mouseY <= y + height;
+        }
+
+        private void DrawSpaceMenu(UiBatch ui, UiMenu menu, float centerX, float topY, string title)
+        {
+            const float width = 420f;
+            float panelX = centerX - width * 0.5f;
+            float panelHeight = menu.GetPanelHeight();
+            UiWidgets.Panel(ui, panelX, topY, width, panelHeight, InstrumentTheme, false, true);
+            ui.Line(panelX + 14f, topY + 8f, panelX + width - 14f, topY + 8f, 2f, InkCyan);
+            float titleY = topY + (72f - BitmapFont.LineHeight * 0.86f) * 0.5f;
+            ui.Text(title, centerX, titleY, InkGold, 0.86f, UiTextAlign.Center);
+            ui.Line(panelX + 34f, topY + 64f, panelX + width - 34f, topY + 64f, 1f,
+                new Color(96, 164, 214, 150));
+            for (int i = 0; i < menu.Count; i++)
+            {
+                UiRect rect = UiMenu.GetItemRect(i, centerX, topY);
+                bool selected = i == menu.SelectedIndex;
+                bool hovered = Hover(rect.X, rect.Y, rect.Width, rect.Height);
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, menu.Items[i], selected, hovered,
+                    InstrumentTheme, 0.76f);
+            }
+        }
+
         private void DrawSimulatorScreen(UiBatch ui)
         {
             DrawStarfield(ui);
@@ -827,59 +917,64 @@ namespace Alis.Sample.Space.Simulator
                 ui.Image(logo, 88f, 34f, 64f, 64f);
             }
 
-            ui.Text("PLANETARY SYSTEM SIMULATOR", 640f, 28f, new Color(150, 224, 255, 255), 2.45f,
-                UiTextAlign.Center);
+            ui.Text("PLANETARY SYSTEM SIMULATOR", 640f, 24f, InkCyan, 2.05f, UiTextAlign.Center);
             ui.Text("EARTH'S SOLAR SYSTEM - EDIT ORBITS, STAR MASS, MOONS, GRAVITY AND TIME",
-                640f, 362f, new Color(190, 212, 238, 255), 1.0f, UiTextAlign.Center);
-            _game.MainMenu.Draw(ui, 640f, MenuTopY, "MAIN MENU");
+                640f, 358f, new Color(198, 218, 242, 255), 0.78f, UiTextAlign.Center);
+            InkDivider(ui, 380f, 388f, 520f, new Color(96, 164, 214, 140));
+            DrawSpaceMenu(ui, _game.MainMenu, 640f, MenuTopY, "MAIN MENU");
             ui.Text("TAB SELECT BODY  |  UP/DOWN ROW  |  LEFT/RIGHT ADJUST  |  SPACE RUN/PAUSE  |  F1 GUIDE",
-                640f, 682f, new Color(160, 188, 222, 255), 0.86f, UiTextAlign.Center);
+                640f, 682f, new Color(170, 196, 228, 255), 0.72f, UiTextAlign.Center);
         }
 
         private void DrawPauseScreen(UiBatch ui)
         {
             DrawStarfield(ui);
-            ui.Text("SIMULATION PAUSED", 640f, 92f, new Color(150, 224, 255, 255), 2.2f, UiTextAlign.Center);
-            ui.Text("Day " + _game.SimulatedDays.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) +
-                    "  |  Year " +
-                    _game.SimulatedYears.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) +
-                    "  |  Selected: " + _game.SelectedBody.Name, 640f, 150f,
-                new Color(198, 214, 238, 255), 1.0f, UiTextAlign.Center);
-            _game.PauseMenu.Draw(ui, 640f, PauseTopY, "PAUSED");
+            UiWidgets.ModalScrim(ui, SpaceGame.DesignWidth, SpaceGame.DesignHeight, 150, new Color(4, 8, 22, 255));
+            ui.Text("SIMULATION PAUSED", 640f, 92f, InkCyan, 1.8f, UiTextAlign.Center);
+
+            string dayText = "DAY " + _game.SimulatedDays.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            string yearText = "YEAR " + _game.SimulatedYears.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+            string selectedText = "SELECTED: " + _game.SelectedBody.Name;
+            UiWidgets.Chip(ui, 373f, 144f, 150f, 30f, dayText, InstrumentTheme, InkCyan, 0.68f);
+            UiWidgets.Chip(ui, 535f, 144f, 150f, 30f, yearText, InstrumentTheme, InkGold, 0.68f);
+            UiWidgets.Chip(ui, 697f, 144f, 210f, 30f, selectedText, InstrumentTheme,
+                _game.SelectedBody.IsStar ? InkGold : InkCyan, 0.68f);
+
+            DrawSpaceMenu(ui, _game.PauseMenu, 640f, PauseTopY, "PAUSED");
             ui.Text("ESC RESUME   |   F1 GUIDE   |   F5 RESET SYSTEM", 640f, 682f,
-                new Color(160, 188, 222, 255), 0.88f, UiTextAlign.Center);
+                new Color(170, 196, 228, 255), 0.76f, UiTextAlign.Center);
         }
 
         private void DrawTopBar(UiBatch ui)
         {
-            ui.Panel(12f, 10f, 1256f, 54f, new Color(8, 13, 24, 232), new Color(90, 172, 226, 190), 1.5f);
-            ui.Text("SOLAR SYSTEM SIMULATOR", 24f, 19f, new Color(154, 226, 255, 255), 1.08f);
-            ui.Text("EARTH'S PLANETARY SYSTEM", 24f, 40f, new Color(154, 176, 210, 255), 0.66f);
+            UiWidgets.Panel(ui, 12f, 10f, 1256f, 54f, InstrumentTheme, false, false);
+            ui.Text("SOLAR SYSTEM SIMULATOR", 24f, 17f, InkCyan, 1.0f);
+            ui.Text("EARTH'S PLANETARY SYSTEM", 24f, 38f, InkDim, 0.7f);
 
             string dayText = "DAY " + _game.SimulatedDays.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
             string yearText = "YEAR " + _game.SimulatedYears.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
-            ui.Text(dayText, 640f, 18f, new Color(238, 244, 255, 255), 1.0f, UiTextAlign.Center);
-            ui.Text(yearText, 640f, 39f, new Color(174, 206, 236, 255), 0.78f, UiTextAlign.Center);
+            ui.Text(dayText, 640f, 15f, InkText, 0.9f, UiTextAlign.Center);
+            ui.Text(yearText, 640f, 36f, new Color(174, 206, 236, 255), 0.72f, UiTextAlign.Center);
 
             string speed = "TIME " + _game.TimeScaleDaysPerSecond.ToString("0.0",
                 System.Globalization.CultureInfo.InvariantCulture) + " d/s";
             string state = _game.IsRunning ? "RUNNING" : "PAUSED";
-            Color stateColor = _game.IsRunning ? new Color(160, 244, 182, 255) : new Color(255, 190, 128, 255);
-            ui.Text(speed, 1254f, 18f, new Color(216, 228, 248, 255), 0.88f, UiTextAlign.Right);
-            ui.Text(state, 1254f, 38f, stateColor, 0.88f, UiTextAlign.Right);
+            Color stateColor = _game.IsRunning ? InstrumentTheme.Positive : new Color(255, 190, 128, 255);
+            UiWidgets.Chip(ui, 904f, 24f, 190f, 26f, state, InstrumentTheme, stateColor, 0.68f);
+            UiWidgets.Chip(ui, 1102f, 24f, 150f, 26f, speed, InstrumentTheme, InkCyan, 0.68f);
         }
 
         private void DrawInspector(UiBatch ui)
         {
-            ui.Panel(InspectorX, InspectorY, InspectorWidth, InspectorHeight, new Color(9, 14, 28, 236),
-                new Color(92, 178, 232, 190), 1.5f);
-            ui.Text("INSPECTOR", InspectorX + 10f, InspectorY + 10f, new Color(140, 224, 255, 255), 0.92f);
-            ui.Text(_game.SelectedBody.Name.ToUpperInvariant(), InspectorX + 10f, InspectorY + 32f,
-                new Color(248, 246, 230, 255), 1.15f);
-            ui.Text(_game.SelectedBody.IsStar ? "CENTRAL STAR" : "PLANET", InspectorX + 10f, InspectorY + 53f,
-                new Color(156, 180, 212, 255), 0.62f);
-            ui.Line(InspectorX + 8f, InspectorY + 72f, InspectorX + InspectorWidth - 8f, InspectorY + 72f, 1f,
-                new Color(96, 164, 214, 120));
+            UiWidgets.Panel(ui, InspectorX, InspectorY, InspectorWidth, InspectorHeight, InstrumentTheme, false, false);
+            SpaceBody selectedBody = _game.SelectedBody;
+            ui.Text("INSPECTOR", InspectorX + 10f, InspectorY + 10f, InkCyan, 0.84f);
+            string kind = selectedBody.IsStar ? "CENTRAL STAR" : "PLANET";
+            UiWidgets.Chip(ui, InspectorX + InspectorWidth - 132f, InspectorY + 7f, 122f, 22f, kind,
+                InstrumentTheme, selectedBody.IsStar ? InkGold : InkCyan, 0.65f);
+            ui.Text(selectedBody.Name.ToUpperInvariant(), InspectorX + 10f, InspectorY + 35f,
+                new Color(255, 246, 220, 255), 1.05f);
+            InkDivider(ui, InspectorX + 8f, InspectorY + 64f, InspectorWidth - 16f, new Color(96, 164, 214, 140));
 
             List<SpaceInspectorRow> rows = _game.GetInspectorRows();
             for (int i = 0; i < rows.Count; i++)
@@ -892,78 +987,103 @@ namespace Alis.Sample.Space.Simulator
 
                 UiRect rowRect = GetInspectorRowRect(i);
                 bool selected = i == _game.SelectedRowIndex;
-                SpaceInspectorRow row = rows[i];
+                bool hovered = Hover(rowRect.X, rowRect.Y, rowRect.Width, rowRect.Height);
                 if (selected)
                 {
-                    ui.Rect(rowRect.X, rowRect.Y, rowRect.Width, rowRect.Height - 1f,
-                        new Color(44, 102, 156, 170));
-                    ui.Outline(rowRect.X, rowRect.Y, rowRect.Width, rowRect.Height - 1f, 1f,
-                        new Color(244, 202, 94, 220));
+                    UiWidgets.Panel(ui, rowRect.X, rowRect.Y, rowRect.Width, rowRect.Height - 1f,
+                        InstrumentTheme, true, false);
+                }
+                else if (hovered)
+                {
+                    UiWidgets.Panel(ui, rowRect.X, rowRect.Y, rowRect.Width, rowRect.Height - 1f,
+                        InstrumentTheme, false, false);
+                }
+                else
+                {
+                    ui.Rect(rowRect.X, rowRect.Y, rowRect.Width, rowRect.Height - 1f, new Color(10, 18, 36, 210));
                 }
 
-                Color labelColor = row.IsGlobal
-                    ? new Color(174, 204, 232, 255)
-                    : new Color(232, 238, 250, 255);
-                Color valueColor = selected
-                    ? new Color(255, 238, 176, 255)
-                    : new Color(158, 228, 232, 255);
-                ui.Text(row.Label, rowRect.X + 4f, y + 5f, labelColor, 0.64f);
-                ui.Text(row.Value, rowRect.X + rowRect.Width - 42f, y + 5f, valueColor, 0.64f,
+                SpaceInspectorRow row = rows[i];
+                Color labelColor = row.IsGlobal ? new Color(174, 204, 232, 255) : InkText;
+                Color valueColor = selected ? InkGold : new Color(146, 236, 236, 255);
+                ui.Text(row.Label, rowRect.X + 6f, rowRect.Y + 6f, labelColor, 0.7f);
+                ui.Text(row.Value, rowRect.X + rowRect.Width - 44f, rowRect.Y + 6f, valueColor, 0.7f,
                     UiTextAlign.Right);
 
                 UiRect leftArrow = GetInspectorArrowRect(i, false);
                 UiRect rightArrow = GetInspectorArrowRect(i, true);
-                ui.Rect(leftArrow.X, leftArrow.Y, leftArrow.Width, leftArrow.Height,
-                    new Color(18, 30, 54, 245));
-                ui.Rect(rightArrow.X, rightArrow.Y, rightArrow.Width, rightArrow.Height,
-                    new Color(18, 30, 54, 245));
-                ui.Outline(leftArrow.X, leftArrow.Y, leftArrow.Width, leftArrow.Height, 1f,
-                    new Color(104, 164, 212, 180));
-                ui.Outline(rightArrow.X, rightArrow.Y, rightArrow.Width, rightArrow.Height, 1f,
-                    new Color(104, 164, 212, 180));
-                ui.Text("<", leftArrow.X + leftArrow.Width * 0.5f, leftArrow.Y + 3f,
-                    new Color(230, 242, 255, 255), 0.68f, UiTextAlign.Center);
-                ui.Text(">", rightArrow.X + rightArrow.Width * 0.5f, rightArrow.Y + 3f,
-                    new Color(230, 242, 255, 255), 0.68f, UiTextAlign.Center);
+                UiWidgets.Button(ui, leftArrow.X, leftArrow.Y, leftArrow.Width, leftArrow.Height, "<", false,
+                    Hover(leftArrow.X, leftArrow.Y, leftArrow.Width, leftArrow.Height), InstrumentTheme, 0.65f);
+                UiWidgets.Button(ui, rightArrow.X, rightArrow.Y, rightArrow.Width, rightArrow.Height, ">", false,
+                    Hover(rightArrow.X, rightArrow.Y, rightArrow.Width, rightArrow.Height), InstrumentTheme, 0.65f);
+            }
+
+            SpaceInspectorRow selectedRow = _game.GetSelectedRow();
+            if (selectedRow != null)
+            {
+                InkDivider(ui, InspectorX + 8f, 616f, InspectorWidth - 16f, new Color(96, 164, 214, 140));
+                if (SpaceGame.IsToggleProperty(selectedRow.Id))
+                {
+                    bool on = _game.GetSelectedPropertyFraction() >= 0.5f;
+                    UiWidgets.Toggle(ui, InspectorX + 12f, 620f, InspectorWidth - 24f, 30f,
+                        selectedRow.Label, on, true, InstrumentTheme, 0.68f);
+                }
+                else
+                {
+                    UiWidgets.Slider(ui, InspectorX + 12f, 620f, InspectorWidth - 24f, selectedRow.Label,
+                        _game.GetSelectedPropertyFraction(), selectedRow.Value, InstrumentTheme, true, 0.65f);
+                }
             }
         }
 
         private void DrawInfoPanel(UiBatch ui)
         {
-            ui.Panel(InfoX, InfoY, InfoWidth, InfoHeight, new Color(9, 14, 28, 236),
-                new Color(92, 178, 232, 190), 1.5f);
-            ui.Text("SYSTEM DATA", InfoX + 10f, InfoY + 10f, new Color(140, 224, 255, 255), 0.92f);
-            ui.Text(_game.SelectedBody.Name.ToUpperInvariant(), InfoX + 10f, InfoY + 32f,
-                new Color(248, 246, 230, 255), 1.15f);
-            ui.Text(_game.SelectedBody.IsStar ? "CENTRAL STAR" : "PLANET", InfoX + 10f, InfoY + 53f,
-                new Color(156, 180, 212, 255), 0.62f);
-            ui.Line(InfoX + 8f, InfoY + 72f, InfoX + InfoWidth - 8f, InfoY + 72f, 1f,
-                new Color(96, 164, 214, 120));
+            UiWidgets.Panel(ui, InfoX, InfoY, InfoWidth, InfoHeight, InstrumentTheme, false, false);
+            SpaceBody selectedBody = _game.SelectedBody;
+            ui.Text("SYSTEM DATA", InfoX + 10f, InfoY + 10f, InkCyan, 0.84f);
+            string kind = selectedBody.IsStar ? "CENTRAL STAR" : "PLANET";
+            UiWidgets.Chip(ui, InfoX + InfoWidth - 132f, InfoY + 7f, 122f, 22f, kind,
+                InstrumentTheme, selectedBody.IsStar ? InkGold : InkCyan, 0.65f);
+            ui.Text(selectedBody.Name.ToUpperInvariant(), InfoX + 10f, InfoY + 35f,
+                new Color(255, 246, 220, 255), 1.05f);
+            InkDivider(ui, InfoX + 8f, InfoY + 64f, InfoWidth - 16f, new Color(96, 164, 214, 140));
 
             List<SpaceInfoRow> rows = _game.GetInfoRows();
             for (int i = 0; i < rows.Count; i++)
             {
                 float y = InfoY + 84f + i * 23f;
-                if (y > InfoY + InfoHeight - 48f)
+                if (y > InfoY + 486f)
                 {
                     break;
                 }
 
-                ui.Text(rows[i].Label, InfoX + 10f, y, new Color(160, 188, 220, 255), 0.66f);
-                ui.Text(rows[i].Value, InfoX + InfoWidth - 10f, y, new Color(236, 244, 255, 255), 0.66f,
-                    UiTextAlign.Right);
+                if ((i & 1) == 1)
+                {
+                    ui.Rect(InfoX + 8f, y - 3f, InfoWidth - 16f, 19f, new Color(18, 34, 62, 120));
+                }
+
+                ui.Text(rows[i].Label, InfoX + 12f, y, new Color(160, 190, 224, 255), 0.7f);
+                ui.Text(rows[i].Value, InfoX + InfoWidth - 12f, y, InkText, 0.7f, UiTextAlign.Right);
             }
 
-            ui.Line(InfoX + 8f, InfoY + InfoHeight - 40f, InfoX + InfoWidth - 8f, InfoY + InfoHeight - 40f, 1f,
-                new Color(96, 164, 214, 100));
-            ui.Text("KEPLER III: T^2 = a^3 / M", InfoX + 10f, InfoY + InfoHeight - 28f,
-                new Color(244, 204, 116, 235), 0.66f);
+            InkDivider(ui, InfoX + 8f, 574f, InfoWidth - 16f, new Color(96, 164, 214, 140));
+            float distance = selectedBody.CurrentDistanceAu;
+            float maxExtent = Math.Max(0.001f, GetMaxOrbitalExtentAu());
+            float distanceFraction = selectedBody.IsStar ? 0f : Math.Max(0f, Math.Min(1f, distance / maxExtent));
+            ui.Text("DISTANCE NOW", InfoX + 12f, 582f, new Color(160, 190, 224, 255), 0.66f);
+            ui.Text(distance.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture) + " AU",
+                InfoX + InfoWidth - 12f, 582f, InkGold, 0.68f, UiTextAlign.Right);
+            UiWidgets.ProgressBar(ui, InfoX + 12f, 602f, InfoWidth - 24f, 12f, distanceFraction,
+                selectedBody.IsStar ? InkGold : InkCyan, InstrumentTheme, 4);
+
+            InkDivider(ui, InfoX + 8f, 622f, InfoWidth - 16f, new Color(96, 164, 214, 90));
+            ui.Text("KEPLER III: T^2 = a^3 / M", InfoX + 12f, 632f,
+                new Color(244, 204, 116, 244), 0.66f);
         }
 
         private void DrawToolbar(UiBatch ui)
         {
-            ui.Panel(ToolbarX, ToolbarY, ToolbarWidth, ToolbarHeight, new Color(8, 13, 24, 236),
-                new Color(92, 178, 232, 170), 1.5f);
+            UiWidgets.Panel(ui, ToolbarX, ToolbarY, ToolbarWidth, ToolbarHeight, InstrumentTheme, false, false);
             string[] labels =
             {
                 _game.IsRunning ? "PAUSE" : "PLAY",
@@ -976,30 +1096,28 @@ namespace Alis.Sample.Space.Simulator
             for (int i = 0; i < labels.Length; i++)
             {
                 UiRect rect = GetToolbarRect(i);
-                Color fill = i == 0
-                    ? (_game.IsRunning ? new Color(42, 104, 84, 230) : new Color(124, 86, 36, 230))
-                    : new Color(24, 42, 74, 230);
-                ui.Panel(rect.X, rect.Y, rect.Width, rect.Height, fill, new Color(106, 170, 218, 190), 1f);
-                ui.Text(labels[i], rect.X + rect.Width * 0.5f, rect.Y + 7f, new Color(238, 244, 255, 255),
-                    0.68f, UiTextAlign.Center);
+                bool selected = i == 0 && _game.IsRunning;
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, labels[i], selected,
+                    Hover(rect.X, rect.Y, rect.Width, rect.Height), InstrumentTheme, 0.7f);
             }
 
             ui.Text("TAB BODY  |  UP/DOWN ROW  |  LEFT/RIGHT ADJUST  |  SPACE RUN",
-                1252f, 686f, new Color(158, 184, 216, 255), 0.64f, UiTextAlign.Right);
+                1252f, 687f, new Color(170, 196, 228, 255), 0.68f, UiTextAlign.Right);
         }
 
         private void DrawHelpScreen(UiBatch ui)
         {
             DrawStarfield(ui);
-            ui.Panel(50f, 30f, 1180f, 660f, new Color(8, 12, 26, 242), new Color(255, 214, 128, 210), 2f);
-            ui.Text("PLANETARY SYSTEM SIMULATOR - FIELD GUIDE", 640f, 46f,
-                new Color(255, 224, 156, 255), 1.55f, UiTextAlign.Center);
-            ui.Text("F1 / ESC CLOSE   |   EDIT EARTH'S NEIGHBORHOOD LIVE", 640f, 80f,
-                new Color(188, 206, 232, 255), 0.82f, UiTextAlign.Center);
-            ui.Line(82f, 104f, 1198f, 104f, 1f, new Color(255, 214, 128, 100));
+            UiWidgets.ModalScrim(ui, SpaceGame.DesignWidth, SpaceGame.DesignHeight, 120, new Color(4, 8, 22, 255));
+            UiWidgets.Panel(ui, 50f, 30f, 1180f, 660f, InstrumentTheme, false, true);
+            ui.Text("PLANETARY SYSTEM SIMULATOR - FIELD GUIDE", 640f, 44f,
+                new Color(255, 224, 156, 255), 1.2f, UiTextAlign.Center);
+            ui.Text("F1 / ESC CLOSE   |   EDIT EARTH'S NEIGHBORHOOD LIVE", 640f, 70f,
+                new Color(190, 210, 236, 255), 0.68f, UiTextAlign.Center);
+            InkDivider(ui, 82f, 96f, 1116f, new Color(255, 214, 128, 130));
 
             float leftX = 84f;
-            ui.Text("CONTROLS", leftX, 118f, new Color(150, 226, 255, 255), 0.9f);
+            ui.Text("CONTROLS", leftX, 108f, InkCyan, 0.84f);
             string[] controls =
             {
                 "TAB / PAGE UP-DOWN    Select Sun and planets",
@@ -1016,10 +1134,10 @@ namespace Alis.Sample.Space.Simulator
             };
             for (int i = 0; i < controls.Length; i++)
             {
-                ui.Text(controls[i], leftX, 144f + i * 20f, new Color(224, 232, 246, 244), 0.70f);
+                ui.Text(controls[i], leftX, 132f + i * 19f, new Color(224, 234, 248, 248), 0.7f);
             }
 
-            ui.Text("ORBITAL MECHANICS", leftX, 384f, new Color(255, 196, 128, 255), 0.9f);
+            ui.Text("ORBITAL MECHANICS", leftX, 350f, new Color(255, 196, 128, 255), 0.84f);
             string[] equations =
             {
                 "KEPLER III:  T^2 = a^3 / M  (years, AU, solar masses)",
@@ -1032,39 +1150,39 @@ namespace Alis.Sample.Space.Simulator
             };
             for (int i = 0; i < equations.Length; i++)
             {
-                ui.Text(equations[i], leftX, 410f + i * 20f, new Color(196, 226, 238, 244), 0.68f);
+                ui.Text(equations[i], leftX, 374f + i * 19f, new Color(196, 228, 242, 248), 0.7f);
             }
 
-            ui.Text("THINGS TO TRY", leftX, 566f, new Color(170, 255, 190, 255), 0.9f);
+            ui.Text("THINGS TO TRY", leftX, 516f, new Color(170, 255, 196, 255), 0.84f);
             ui.Text("Double the Sun's mass to shrink every planet's year; inflate Earth's eccentricity to stretch the orbit.",
-                leftX, 590f, new Color(222, 232, 246, 244), 0.68f);
+                leftX, 540f, new Color(224, 234, 248, 248), 0.66f);
             ui.Text("Toggle compressed orbits to compare schematic spacing with true linear distances.",
-                leftX, 608f, new Color(222, 232, 246, 244), 0.68f);
+                leftX, 558f, new Color(224, 234, 248, 248), 0.66f);
             ui.Text("Add a planet beyond Neptune, then tune its radius, mass, tint and orbital speed.",
-                leftX, 626f, new Color(222, 232, 246, 244), 0.68f);
+                leftX, 576f, new Color(224, 234, 248, 248), 0.66f);
 
-            float rightX = 690f;
-            ui.Text("LIVE SYSTEM", rightX, 118f, new Color(150, 226, 255, 255), 0.9f);
-            ui.Text("BODY       DIST(AU)   PERIOD(d)    ECC", rightX, 144f,
-                new Color(156, 184, 216, 255), 0.68f);
+            float rightX = 672f;
+            ui.Text("LIVE SYSTEM", rightX, 108f, InkCyan, 0.84f);
+            ui.Text("BODY       DIST(AU)   PERIOD(d)    ECC", rightX, 134f,
+                new Color(160, 188, 220, 255), 0.66f);
             int row = 0;
-            DrawSystemHelpRow(ui, rightX, 166f + row++ * 21f, _game.Sun, true);
+            DrawSystemHelpRow(ui, rightX, 158f + row++ * 20f, _game.Sun, true);
             for (int i = 0; i < _game.Planets.Count; i++)
             {
-                DrawSystemHelpRow(ui, rightX, 166f + row++ * 21f, _game.Planets[i], false);
+                DrawSystemHelpRow(ui, rightX, 158f + row++ * 20f, _game.Planets[i], false);
             }
 
             ui.Text("The selected body is highlighted in the inspector; all derived readings update every edit.",
-                rightX, 484f, new Color(186, 206, 230, 244), 0.66f);
+                rightX, 356f, new Color(190, 210, 234, 248), 0.66f);
             ui.Text("Earth baseline: 8 planets, 1.00 AU, e=0.017, 365.256 d, 1.00 g, 255 K.",
-                rightX, 504f, new Color(186, 206, 230, 244), 0.66f);
-            ui.Text("F1 OR ESC TO RETURN", 640f, 654f, new Color(255, 224, 156, 235), 0.9f, UiTextAlign.Center);
+                rightX, 376f, new Color(190, 210, 234, 248), 0.66f);
+            ui.Text("F1 OR ESC TO RETURN", 640f, 648f, new Color(255, 224, 156, 245), 0.8f, UiTextAlign.Center);
         }
 
         private void DrawSystemHelpRow(UiBatch ui, float x, float y, SpaceBody body, bool isStar)
         {
             bool selected = ReferenceEquals(_game.SelectedBody, body);
-            Color color = selected ? new Color(255, 232, 156, 255) : new Color(218, 228, 246, 240);
+            Color color = selected ? new Color(255, 232, 156, 255) : new Color(220, 232, 248, 244);
             string name = (selected ? "> " : "  ") + body.Name;
             if (name.Length > 10)
             {
@@ -1080,10 +1198,10 @@ namespace Alis.Sample.Space.Simulator
             string eccentricity = isStar
                 ? "-"
                 : body.Eccentricity.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
-            ui.Text(name, x, y, color, 0.66f);
-            ui.Text(distance, x + 150f, y, color, 0.66f, UiTextAlign.Right);
-            ui.Text(period, x + 290f, y, color, 0.66f, UiTextAlign.Right);
-            ui.Text(eccentricity, x + 390f, y, color, 0.66f, UiTextAlign.Right);
+            ui.Text(name, x, y, color, 0.7f);
+            ui.Text(distance, x + 160f, y, color, 0.7f, UiTextAlign.Right);
+            ui.Text(period, x + 300f, y, color, 0.7f, UiTextAlign.Right);
+            ui.Text(eccentricity, x + 400f, y, color, 0.7f, UiTextAlign.Right);
         }
 
         private void DrawOrrery(UiBatch ui, float centerX, float centerY, float maxRadius, float visualScale,
@@ -1208,13 +1326,14 @@ namespace Alis.Sample.Space.Simulator
                 OrreryMarker marker = markers[i];
                 bool selected = ReferenceEquals(marker.Body, _game.SelectedBody);
                 string text = marker.IsMoon ? "Moon" : marker.Body.Name;
-                float width = text.Length * 4.4f;
-                float height = 10f;
+                const float labelScale = 0.72f;
+                float width = text.Length * 8f * labelScale + 4f;
+                float height = 14f * labelScale + 2f;
                 Color color = marker.IsMoon
-                    ? new Color(196, 204, 220, 215)
+                    ? new Color(200, 210, 226, 225)
                     : selected
                         ? new Color(255, 236, 176, 255)
-                        : new Color(206, 224, 246, 235);
+                        : new Color(214, 230, 250, 242);
 
                 float dx = marker.Position.X - centerX;
                 float dy = marker.Position.Y - centerY;
@@ -1265,6 +1384,12 @@ namespace Alis.Sample.Space.Simulator
                             ? UiTextAlign.Right
                             : UiTextAlign.Center;
                     float left = align == UiTextAlign.Left ? anchorX : align == UiTextAlign.Right ? anchorX - width : anchorX - width * 0.5f;
+                    if (left < centerX - maxRadius - 40f || left + width > centerX + maxRadius + 40f ||
+                        anchorY < centerY - maxRadius - 18f || anchorY + height > centerY + maxRadius + 18f)
+                    {
+                        continue;
+                    }
+
                     UiRect box = new UiRect(left, anchorY, width, height, new Color(0, 0, 0, 0));
                     if (OverlapsAny(box, occupied))
                     {
@@ -1272,16 +1397,18 @@ namespace Alis.Sample.Space.Simulator
                     }
 
                     occupied.Add(box);
-                    ui.Text(text, anchorX, anchorY, color, 0.64f, align);
+                    ui.Text(text, anchorX, anchorY, color, labelScale, align);
                     placed = true;
                     break;
                 }
 
                 if (!placed && selected)
                 {
-                    ui.Text(text, marker.Position.X + dx * (marker.Diameter * 0.6f + 8f),
-                        marker.Position.Y + dy * (marker.Diameter * 0.6f + 8f) - 5f, color, 0.64f,
-                        UiTextAlign.Center);
+                    float fallbackX = marker.Position.X + dx * (marker.Diameter * 0.6f + 8f);
+                    float fallbackY = marker.Position.Y + dy * (marker.Diameter * 0.6f + 8f) - 5f;
+                    fallbackX = Math.Max(centerX - maxRadius - 20f, Math.Min(centerX + maxRadius + 20f, fallbackX));
+                    fallbackY = Math.Max(centerY - maxRadius - 10f, Math.Min(centerY + maxRadius + 10f, fallbackY));
+                    ui.Text(text, fallbackX, fallbackY, color, labelScale, UiTextAlign.Center);
                 }
             }
         }
@@ -1609,8 +1736,19 @@ namespace Alis.Sample.Space.Simulator
         private static UiRect GetInspectorArrowRect(int index, bool right)
         {
             UiRect row = GetInspectorRowRect(index);
-            float x = right ? row.X + row.Width - 20f : row.X + row.Width - 38f;
-            return new UiRect(x, row.Y + 3f, 14f, 17f, new Color(0, 0, 0, 0));
+            float x = right ? row.X + row.Width - 20f : row.X + row.Width - 40f;
+            return new UiRect(x, row.Y + 2f, 16f, 18f, new Color(0, 0, 0, 0));
+        }
+
+        private UiRect GetFooterControlRect()
+        {
+            SpaceInspectorRow row = _game.GetSelectedRow();
+            if (row != null && SpaceGame.IsToggleProperty(row.Id))
+            {
+                return new UiRect(InspectorX + 12f, 620f, InspectorWidth - 24f, 30f, new Color(0, 0, 0, 0));
+            }
+
+            return new UiRect(InspectorX + 12f, 632f, InspectorWidth - 24f, 20f, new Color(0, 0, 0, 0));
         }
     }
 }

@@ -55,46 +55,55 @@ namespace Alis.Sample.RopePhysics
     public static class RopeUiLayout
     {
         /// <summary>Main menu width.</summary>
-        public const float MenuWidth = 232f;
+        public const float MenuWidth = 276f;
 
         /// <summary>Menu item height.</summary>
-        public const float MenuItemHeight = 26f;
+        public const float MenuItemHeight = 30f;
 
         /// <summary>Menu item spacing.</summary>
-        public const float MenuSpacing = 5f;
+        public const float MenuSpacing = 4f;
 
         /// <summary>Menu title height.</summary>
-        public const float MenuTitleHeight = 32f;
+        public const float MenuTitleHeight = 38f;
 
         /// <summary>Options panel.</summary>
-        public static readonly RopeUiRect OptionsPanel = new RopeUiRect(152f, 62f, 336f, 236f);
+        public static readonly RopeUiRect OptionsPanel = new RopeUiRect(80f, 18f, 480f, 322f);
 
         /// <summary>Options back button.</summary>
-        public static readonly RopeUiRect OptionsBackButton = new RopeUiRect(200f, 252f, 240f, 26f);
+        public static readonly RopeUiRect OptionsBackButton = new RopeUiRect(200f, 264f, 240f, 32f);
 
-        /// <summary>Victory menu top/panel.</summary>
-        public static readonly RopeUiRect VictoryPanel = new RopeUiRect(190f, 196f, 260f, 154f);
+        /// <summary>Victory menu panel.</summary>
+        public static readonly RopeUiRect VictoryPanel = new RopeUiRect(196f, 196f, 248f, 144f);
+
+        /// <summary>Victory results panel.</summary>
+        public static readonly RopeUiRect VictoryStatsPanel = new RopeUiRect(176f, 45f, 288f, 141f);
 
         /// <summary>Pause panel.</summary>
-        public static readonly RopeUiRect PausePanel = new RopeUiRect(200f, 68f, 240f, 184f);
+        public static readonly RopeUiRect PausePanel = new RopeUiRect(180f, 66f, 280f, 192f);
 
         /// <summary>Level select card grid origin.</summary>
-        public static readonly RopeUiRect LevelGrid = new RopeUiRect(48f, 78f, 544f, 232f);
+        public static readonly RopeUiRect LevelGrid = new RopeUiRect(24f, 40f, 592f, 272f);
 
         /// <summary>Lab parameter panel.</summary>
-        public static readonly RopeUiRect LabParamPanel = new RopeUiRect(468f, 42f, 160f, 214f);
+        public static readonly RopeUiRect LabParamPanel = new RopeUiRect(376f, 34f, 260f, 302f);
+
+        /// <summary>Lab toolbar panel.</summary>
+        public static readonly RopeUiRect LabToolbarPanel = new RopeUiRect(2f, 2f, 636f, 32f);
+
+        /// <summary>Lab bottom-left help panel.</summary>
+        public static readonly RopeUiRect LabHelpPanel = new RopeUiRect(6f, 290f, 366f, 64f);
 
         /// <summary>Lab pause button.</summary>
-        public static readonly RopeUiRect LabPauseButton = new RopeUiRect(468f, 262f, 48f, 22f);
+        public static readonly RopeUiRect LabPauseButton = new RopeUiRect(382f, 286f, 76f, 28f);
 
         /// <summary>Lab step button.</summary>
-        public static readonly RopeUiRect LabStepButton = new RopeUiRect(520f, 262f, 48f, 22f);
+        public static readonly RopeUiRect LabStepButton = new RopeUiRect(464f, 286f, 76f, 28f);
 
         /// <summary>Lab reset button.</summary>
-        public static readonly RopeUiRect LabResetButton = new RopeUiRect(572f, 262f, 56f, 22f);
+        public static readonly RopeUiRect LabResetButton = new RopeUiRect(546f, 286f, 84f, 28f);
 
         /// <summary>Debug toggles panel origin.</summary>
-        public static readonly RopeUiRect DebugTogglePanel = new RopeUiRect(6f, 170f, 172f, 158f);
+        public static readonly RopeUiRect DebugTogglePanel = new RopeUiRect(6f, 72f, 184f, 206f);
 
         /// <summary>Gets menu center X for a screen.</summary>
         public static float MenuCenterX(RopeScreen screen)
@@ -107,10 +116,10 @@ namespace Alis.Sample.RopePhysics
         {
             switch (screen)
             {
-                case RopeScreen.MainMenu: return 122f;
-                case RopeScreen.Paused: return 74f;
+                case RopeScreen.MainMenu: return 102f;
+                case RopeScreen.Paused: return 70f;
                 case RopeScreen.Victory: return 196f;
-                default: return 122f;
+                default: return 102f;
             }
         }
 
@@ -122,10 +131,12 @@ namespace Alis.Sample.RopePhysics
                 return -1;
             }
 
-            float itemHeight = screen == RopeScreen.Victory ? 22f : MenuItemHeight;
-            float spacing = screen == RopeScreen.Victory ? 4f : MenuSpacing;
-            float titleHeight = screen == RopeScreen.Victory ? 28f : MenuTitleHeight;
-            return menu.HitTest(x, y, MenuCenterX(screen), MenuTopY(screen), MenuWidth, itemHeight, spacing,
+            bool victory = screen == RopeScreen.Victory;
+            float width = victory ? 248f : MenuWidth;
+            float itemHeight = victory ? 22f : MenuItemHeight;
+            float spacing = victory ? 4f : MenuSpacing;
+            float titleHeight = victory ? 28f : MenuTitleHeight;
+            return menu.HitTest(x, y, MenuCenterX(screen), MenuTopY(screen), width, itemHeight, spacing,
                 titleHeight);
         }
 
@@ -134,55 +145,60 @@ namespace Alis.Sample.RopePhysics
         {
             int col = index % 4;
             int row = index / 4;
-            return new RopeUiRect(52f + col * 132f, 82f + row * 116f, 120f, 108f);
+            return new RopeUiRect(28f + col * 146f, 48f + row * 132f, 140f, 126f);
         }
 
         /// <summary>Gets lab tool button rectangle.</summary>
         public static RopeUiRect LabToolButton(int toolIndex)
         {
-            return new RopeUiRect(8f + toolIndex * 78f, 8f, 74f, 24f);
+            return new RopeUiRect(8f + toolIndex * 90f, 4f, 86f, 28f);
         }
 
         /// <summary>Gets lab parameter row rectangle.</summary>
         public static RopeUiRect LabParamRow(int row)
         {
-            return new RopeUiRect(474f, 52f + row * 24f, 148f, 22f);
+            return new RopeUiRect(382f, 56f + row * 28f, 248f, 26f);
         }
 
         /// <summary>Gets lab parameter minus button.</summary>
         public static RopeUiRect LabParamMinus(int row)
         {
-            return new RopeUiRect(560f, 55f + row * 24f, 18f, 16f);
+            return new RopeUiRect(588f, 60f + row * 28f, 18f, 18f);
         }
 
         /// <summary>Gets lab parameter plus button.</summary>
         public static RopeUiRect LabParamPlus(int row)
         {
-            return new RopeUiRect(610f, 55f + row * 24f, 18f, 16f);
+            return new RopeUiRect(612f, 60f + row * 28f, 18f, 18f);
         }
 
         /// <summary>Gets debug toggle row rectangle.</summary>
         public static RopeUiRect DebugToggleRow(int row)
         {
-            return new RopeUiRect(10f, 188f + row * 11f, 164f, 10f);
+            return new RopeUiRect(12f, 98f + row * 14f, 172f, 13f);
         }
 
         /// <summary>Gets options row rectangle.</summary>
         public static RopeUiRect OptionRow(int row)
         {
-            return new RopeUiRect(172f, 112f + row * 30f, 296f, 26f);
+            if (row >= 4)
+            {
+                return OptionsBackButton;
+            }
+
+            return new RopeUiRect(96f, 64f + row * 50f, 448f, 38f);
         }
 
         /// <summary>Gets options minus button.</summary>
         public static RopeUiRect OptionMinus(int row)
         {
-            return new RopeUiRect(407f, 116f + row * 30f, 18f, 18f);
+            return new RopeUiRect(488f, 72f + row * 50f, 22f, 22f);
         }
 
         /// <summary>Gets options plus button.</summary>
         public static RopeUiRect OptionPlus(int row)
         {
-            return new RopeUiRect(457f, 116f + row * 30f, 18f, 18f);
+            return new RopeUiRect(516f, 72f + row * 50f, 22f, 22f);
         }
     }
 }

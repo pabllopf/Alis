@@ -288,7 +288,7 @@ namespace Alis.Sample.Survival
             _progression.RegisterStructure();
             _effects.BuildDust(structure.X, structure.Y + 3f);
             _effects.FloatingText(structure.X, structure.Y - 14f, "BUILT " + structure.Def.Name,
-                new Color(206, 244, 186, 255), 0.5f, 0.9f);
+                new Color(206, 244, 186, 255), 0.65f, 0.9f);
             QueueSound("build");
             Shake(1.2f, 0.08f);
             _player.AnimState = PlayerAnimState.Build;

@@ -2,6 +2,7 @@
  "BEST ": "MEJOR ",
  "Classic Snake with menus, score and pause": "Snake clásico con menús, partitura y pausa.",
  "Director": "Director",
+ "EAT • GROW • SURVIVE": "COME • CRECE • SOBREVIVE",
  "Final score: ": "Puntuación final: ",
  "GAME OVER": "JUEGO TERMINADO",
  "GNU General Public License v3.0": "Licencia pública general GNU v3.0",
@@ -16,8 +17,10 @@
  "Resume": "Reanudar",
  "SCORE ": "PUNTAJE ",
  "SNAKE": "SERPIENTE",
+ "SPEED": "VELOCIDAD",
  "Snake": "Serpiente",
  "Snake Director": "Directora de serpientes",
+ "VOLUME": "VOLUMEN",
  "WASD / ARROWS  •  ESC PAUSE": "WASD / FLECHAS • ESC PAUSA",
  "deltaTime": "deltaTiempo",
  "topY": "arribaY"

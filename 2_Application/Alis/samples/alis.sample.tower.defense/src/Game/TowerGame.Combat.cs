@@ -430,7 +430,7 @@ namespace Alis.Sample.TowerDefense
                     _effects.IceBurst(target.X, target.Y);
                     _effects.FloatingText(target.X, target.Y - target.Radius - 10f,
                         "-" + (int) Math.Round((1f - target.SlowFactor) * 100f) + "% SPD",
-                        new Color(160, 226, 250, 255), 0.5f, 0.5f);
+                        new Color(160, 226, 250, 255), 0.65f, 0.5f);
                 }
 
                 QueueSound("sfx_ice");
@@ -469,7 +469,7 @@ namespace Alis.Sample.TowerDefense
             }
 
             Color color = DamageTextColor(request.Type);
-            _effects.FloatingText(enemy.X, enemy.Y - enemy.Radius - 4f, result.Damage.ToString(), color, 0.55f, 0.45f);
+            _effects.FloatingText(enemy.X, enemy.Y - enemy.Radius - 4f, result.Damage.ToString(), color, 0.65f, 0.45f);
             if (result.Killed)
             {
                 HandleEnemyKilled(enemy);
@@ -500,7 +500,7 @@ namespace Alis.Sample.TowerDefense
             float scale = enemy.Kind == EnemyKind.Boss ? 2.5f : enemy.Kind == EnemyKind.Tank ? 1.35f : 1f;
             _effects.EnemyDeath(enemy.X, enemy.Y, enemy.Def.Accent, scale);
             _effects.FloatingText(enemy.X, enemy.Y - enemy.Radius - 12f, "+" + reward + " GOLD",
-                new Color(255, 228, 132, 255), 0.62f, 0.75f);
+                new Color(255, 228, 132, 255), 0.65f, 0.75f);
             QueueSound("sfx_enemy_death");
             if (enemy.Kind == EnemyKind.Boss)
             {

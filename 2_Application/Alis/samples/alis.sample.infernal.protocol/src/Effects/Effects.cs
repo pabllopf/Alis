@@ -199,6 +199,9 @@ namespace Alis.Sample.InfernalProtocol
         public ParticleSystem Particles { get; }
         public LightingEffects Lighting { get; } = new LightingEffects();
         public ScreenEffects Screen { get; } = new ScreenEffects();
+
+        /// <summary>Camera used to project world-space particle bursts to the screen; set each frame by the game.</summary>
+        public PlayerController Camera { get; set; }
         public IReadOnlyList<WorldEffect> WorldEffects => _effects;
         public IReadOnlyList<FloatingNumber> FloatingNumbers => _numbers;
         public int ParticleCount => Particles.Count;
@@ -273,27 +276,45 @@ namespace Alis.Sample.InfernalProtocol
         }
 
         private void Emit(ParticleEmitter emitter, float x, float y, Color start, Color end, int count, float spread, float speed,
-            float size0, float size1, float life, float gravityX, float gravityY)
+            float size0, float size1, float life, float gravityX, float gravityY, float scale = 1f)
         {
             emitter.Count = Math.Max(1, count);
             emitter.Position = new Vector2F(x, y);
-            emitter.SpawnRadius = 6f;
+            emitter.SpawnRadius = 6f * scale;
             emitter.SpreadDegrees = spread;
             emitter.DirectionDegrees = -90f;
-            emitter.SpeedMin = speed * 0.4f;
-            emitter.SpeedMax = speed;
-            emitter.Acceleration = new Vector2F(gravityX, gravityY);
+            emitter.SpeedMin = speed * 0.4f * scale;
+            emitter.SpeedMax = speed * scale;
+            emitter.Acceleration = new Vector2F(gravityX * scale, gravityY * scale);
             emitter.Drag = 1.1f;
-            emitter.SizeStartMin = size0 * 0.6f;
-            emitter.SizeStartMax = size0;
-            emitter.SizeEndMin = size1 * 0.5f;
-            emitter.SizeEndMax = size1;
+            emitter.SizeStartMin = size0 * 0.6f * scale;
+            emitter.SizeStartMax = size0 * scale;
+            emitter.SizeEndMin = size1 * 0.5f * scale;
+            emitter.SizeEndMax = size1 * scale;
             emitter.LifeMin = life * 0.6f;
             emitter.LifeMax = life;
             emitter.StartColor = start;
             emitter.EndColor = end;
             emitter.Shape = ParticleShape.Soft;
             Particles.Emit(emitter);
+        }
+
+        private void EmitWorld(ParticleEmitter emitter, Vec2 position, float z, Color start, Color end, int count, float spread,
+            float speed, float size0, float size1, float life, float gravityX, float gravityY, float referenceDepth = 4f)
+        {
+            if (Camera == null)
+            {
+                Emit(emitter, 640f, 380f, start, end, count, spread, speed, size0, size1, life, gravityX, gravityY);
+                return;
+            }
+
+            if (!Raycaster.ProjectPoint(Camera, position, z, out float depth, out float sx, out float sy, out _))
+            {
+                return;
+            }
+
+            float scale = GameConfig.Clamp(referenceDepth / Math.Max(0.6f, depth), 0.35f, 2.2f);
+            Emit(emitter, sx, sy, start, end, count, spread, speed, size0, size1, life, gravityX, gravityY, scale);
         }
 
         public void MuzzleFlash(Vec2 position, float z, bool player)
@@ -307,7 +328,7 @@ namespace Alis.Sample.InfernalProtocol
             }
 
             Screen.TriggerMuzzle(player ? 0.16f : 0.04f);
-            Emit(_muzzle, player ? 660f : 640f, player ? 420f : 360f, c0, c1, 4, 70f, 90f, 4f, 1f, 0.28f, 0f, -18f);
+            EmitWorld(_muzzle, position, z, c0, c1, 4, 70f, 90f, 4f, 1f, 0.28f, 0f, -18f, 3f);
         }
 
         public void Explosion(Vec2 position, float z, float radius, Color32 color)
@@ -318,10 +339,10 @@ namespace Alis.Sample.InfernalProtocol
             Screen.TriggerDamageFlash(0.04f);
             Color start = new Color((int)color.R, (int)color.G, (int)color.B, 235);
             Color end = new Color(80, 30, 20, 0);
-            Emit(_explosion, 640f, 380f, start, end, (int)(18 + radius * 6f), 360f, 240f, 8f, 2f, 0.62f, 0f, 160f);
-            Emit(_ember, 640f, 380f, new Color(255, 210, 120, 240), new Color(180, 40, 20, 0),
+            EmitWorld(_explosion, position, z, start, end, (int)(18 + radius * 6f), 360f, 240f, 8f, 2f, 0.62f, 0f, 160f);
+            EmitWorld(_ember, position, z, new Color(255, 210, 120, 240), new Color(180, 40, 20, 0),
                 (int)(16 + radius * 4f), 360f, 320f, 3f, 1f, 0.8f, 0f, 180f);
-            Emit(_smoke, 640f, 380f, new Color(92, 78, 72, 190), new Color(28, 24, 26, 0),
+            EmitWorld(_smoke, position, z, new Color(92, 78, 72, 190), new Color(28, 24, 26, 0),
                 (int)(10 + radius * 4f), 360f, 130f + radius * 20f, 7f + radius, 2f, 0.9f + radius * 0.08f, 0f, -70f);
         }
 
@@ -329,20 +350,20 @@ namespace Alis.Sample.InfernalProtocol
         {
             AddWorld(WorldEffectKind.Portal, position, 0.1f, 0.6f, height * 0.55f, new Color32(190, 70, 255));
             Lighting.AddLight(position, 0.8f, 3.6f, 0.65f, 0.22f, 1f, 1.0f, 0.55f);
-            Emit(_portal, 640f, 380f, new Color(190, 90, 255, 220), new Color(60, 10, 120, 0), 10, 360f, 120f, 4f, 1f, 0.5f, 0f, -60f);
+            EmitWorld(_portal, position, 0.1f, new Color(190, 90, 255, 220), new Color(60, 10, 120, 0), 10, 360f, 120f, 4f, 1f, 0.5f, 0f, -60f);
         }
 
         public void ImpactSpark(Vec2 position, float z, Color32 color)
         {
             AddWorld(WorldEffectKind.Spark, position, z, 0.18f, 0.5f, color);
             Lighting.AddLight(position, z, 2.2f, color.R / 255f, color.G / 255f, color.B / 255f, 0.8f, 0.14f);
-            Emit(_spark, 650f, 340f, new Color((int)color.R, (int)color.G, (int)color.B, 230), new Color(120, 60, 30, 0), 8, 180f, 170f, 3f, 0.8f, 0.32f, 0f, 140f);
+            EmitWorld(_spark, position, z, new Color((int)color.R, (int)color.G, (int)color.B, 230), new Color(120, 60, 30, 0), 8, 180f, 170f, 3f, 0.8f, 0.32f, 0f, 140f);
         }
 
         public void BloodSplash(Vec2 position, float z, Color32 color)
         {
             AddWorld(WorldEffectKind.Blood, position, z, 0.28f, 0.65f, color);
-            Emit(_blood, 640f, 360f, new Color(170, 18, 26, 235), new Color(70, 4, 12, 0), 12, 100f, 180f, 5f, 1.5f, 0.46f, 0f, 220f);
+            EmitWorld(_blood, position, z, new Color(170, 18, 26, 235), new Color(70, 4, 12, 0), 12, 100f, 180f, 5f, 1.5f, 0.46f, 0f, 220f);
         }
 
         public void DamageNumber(Vec2 position, float z, int amount, bool weakPoint, bool armorReduced)
@@ -364,8 +385,8 @@ namespace Alis.Sample.InfernalProtocol
             AddWorld(WorldEffectKind.Slash, enemyPosition, 1.0f, 0.22f, 1.2f, new Color32(255, 90, 50));
             AddWorld(WorldEffectKind.Spark, enemyPosition, 1.0f, 0.18f, 0.6f, new Color32(255, 196, 120));
             Screen.TriggerDamageFlash(0.35f);
-            Emit(_blood, 640f, 360f, new Color(220, 40, 30, 230), new Color(80, 8, 10, 0), 10, 360f, 150f, 5f, 1f, 0.4f, 0f, 120f);
-            Emit(_spark, 640f, 360f, new Color(255, 220, 150, 240), new Color(255, 80, 30, 0), 8, 360f, 190f, 3f, 0.8f, 0.3f, 0f, 120f);
+            EmitWorld(_blood, enemyPosition, 1.0f, new Color(220, 40, 30, 230), new Color(80, 8, 10, 0), 10, 360f, 150f, 5f, 1f, 0.4f, 0f, 120f);
+            EmitWorld(_spark, enemyPosition, 1.0f, new Color(255, 220, 150, 240), new Color(255, 80, 30, 0), 8, 360f, 190f, 3f, 0.8f, 0.3f, 0f, 120f);
         }
 
         public void StaggerBurst(Vec2 position, float z)
@@ -378,8 +399,8 @@ namespace Alis.Sample.InfernalProtocol
         {
             AddWorld(WorldEffectKind.Slash, position, z, 0.42f, 1.7f, new Color32(255, 190, 80), variation);
             AddWorld(WorldEffectKind.Blood, position, z - 0.25f, 0.4f, 1.05f, new Color32(180, 22, 28));
-            Emit(_spark, 640f, 370f, new Color(255, 220, 130, 240), new Color(255, 70, 30, 0), 20, 360f, 280f, 5f, 1f, 0.44f, 0f, 180f);
-            Emit(_ember, 640f, 370f, new Color(255, 170, 90, 230), new Color(140, 30, 16, 0), 10, 360f, 220f, 4f, 1f, 0.6f, 0f, -40f);
+            EmitWorld(_spark, position, z, new Color(255, 220, 130, 240), new Color(255, 70, 30, 0), 20, 360f, 280f, 5f, 1f, 0.44f, 0f, 180f);
+            EmitWorld(_ember, position, z, new Color(255, 170, 90, 230), new Color(140, 30, 16, 0), 10, 360f, 220f, 4f, 1f, 0.6f, 0f, -40f);
         }
 
         public void GloryImpact(Vec2 position, float z, int variation)
@@ -389,9 +410,9 @@ namespace Alis.Sample.InfernalProtocol
             Lighting.AddLight(position, z, 5f, 1f, 0.45f, 0.22f, 1.3f, 0.45f);
             Screen.TriggerGloryFlash();
             Screen.TriggerHitMarker(true);
-            Emit(_blood, 640f, 380f, new Color(210, 24, 28, 245), new Color(80, 4, 10, 0), 24, 360f, 260f, 7f, 1.5f, 0.65f, 0f, 220f);
-            Emit(_spark, 640f, 380f, new Color(255, 225, 140, 240), new Color(255, 80, 40, 0), 16, 360f, 240f, 4f, 1f, 0.5f, 0f, 120f);
-            Emit(_smoke, 640f, 380f, new Color(88, 70, 68, 180), new Color(22, 18, 20, 0), 10, 360f, 170f, 8f, 2f, 0.85f, 0f, -60f);
+            EmitWorld(_blood, position, z, new Color(210, 24, 28, 245), new Color(80, 4, 10, 0), 24, 360f, 260f, 7f, 1.5f, 0.65f, 0f, 220f);
+            EmitWorld(_spark, position, z, new Color(255, 225, 140, 240), new Color(255, 80, 40, 0), 16, 360f, 240f, 4f, 1f, 0.5f, 0f, 120f);
+            EmitWorld(_smoke, position, z, new Color(88, 70, 68, 180), new Color(22, 18, 20, 0), 10, 360f, 170f, 8f, 2f, 0.85f, 0f, -60f);
         }
 
         public void ChainsawSpray(Vec2 position, float z)
@@ -399,7 +420,7 @@ namespace Alis.Sample.InfernalProtocol
             AddWorld(WorldEffectKind.Chainsaw, position, z, 0.55f, 1.3f, new Color32(190, 20, 26));
             Lighting.AddLight(position, z, 2.8f, 1f, 0.35f, 0.2f, 0.8f, 0.35f);
             Screen.TriggerHitMarker(true);
-            Emit(_blood, 640f, 380f, new Color(190, 20, 26, 245), new Color(70, 4, 10, 0), 22, 360f, 220f, 6f, 1f, 0.62f, 0f, 230f);
+            EmitWorld(_blood, position, z, new Color(190, 20, 26, 245), new Color(70, 4, 10, 0), 22, 360f, 220f, 6f, 1f, 0.62f, 0f, 230f);
         }
 
         public void FlameCone(Vec2 position, Vec2 forward, float range)
@@ -411,14 +432,14 @@ namespace Alis.Sample.InfernalProtocol
             }
 
             Lighting.AddLight(position + forward * (range * 0.55f), 1.1f, range * 1.9f, 1f, 0.48f, 0.18f, 1.0f, 0.22f);
-            Emit(_flame, 640f, 380f, new Color(255, 150, 48, 235), new Color(180, 30, 10, 0), 14, 70f, 230f, 8f, 2f, 0.42f, 0f, -40f);
+            EmitWorld(_flame, position + forward * Math.Max(0.6f, range * 0.35f), 1.05f, new Color(255, 150, 48, 235), new Color(180, 30, 10, 0), 14, 70f, 230f, 8f, 2f, 0.42f, 0f, -40f);
         }
 
         public void ArmorSpark(Vec2 position, float z)
         {
             AddWorld(WorldEffectKind.Spark, position, z, 0.25f, 0.6f, new Color32(110, 190, 255));
             Lighting.AddLight(position, z, 2.2f, 0.4f, 0.7f, 1f, 0.8f, 0.2f);
-            Emit(_spark, 640f, 380f, new Color(120, 200, 255, 235), new Color(40, 80, 180, 0), 10, 360f, 170f, 4f, 1f, 0.4f, 0f, 40f);
+            EmitWorld(_spark, position, z, new Color(120, 200, 255, 235), new Color(40, 80, 180, 0), 10, 360f, 170f, 4f, 1f, 0.4f, 0f, 40f);
         }
 
         public void LevelEmbers(float dt, bool lowHealth)

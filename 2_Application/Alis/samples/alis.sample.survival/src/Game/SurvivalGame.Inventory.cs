@@ -276,7 +276,7 @@ namespace Alis.Sample.Survival
             string verb = def.IsFood ? "ATE " : "USED ";
             ShowNotice(verb + def.Name, 1.4f);
             _effects.FloatingText(_player.X, _player.Y - 16f, "+" + (int) def.HungerRestore + " FOOD",
-                new Color(255, 206, 126, 255), 0.5f, 0.8f);
+                new Color(255, 206, 126, 255), 0.65f, 0.8f);
             QueueSound(def.IsFood ? "eat" : "drink");
             return true;
         }
@@ -288,7 +288,7 @@ namespace Alis.Sample.Survival
             _player.PoisonTimer = Math.Max(_player.PoisonTimer, seconds);
             ShowNotice("POISONED!", 1.7f);
             QueueSound("player_hurt");
-            _effects.FloatingText(_player.X, _player.Y - 18f, "POISONED", new Color(174, 232, 104, 255), 0.55f, 1f);
+            _effects.FloatingText(_player.X, _player.Y - 18f, "POISONED", new Color(174, 232, 104, 255), 0.65f, 1f);
         }
 
         /// <summary>Equips armor from an inventory slot, swapping with current armor.</summary>

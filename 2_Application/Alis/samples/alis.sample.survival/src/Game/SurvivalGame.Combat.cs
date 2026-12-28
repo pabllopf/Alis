@@ -68,7 +68,7 @@ namespace Alis.Sample.Survival
             _player.Y = ny;
             _effects.Sparks(_player.X, _player.Y - 4f, new Color(244, 96, 96, 255), 5);
             _effects.FloatingText(_player.X, _player.Y - 18f, "-" + applied + " HP",
-                new Color(255, 116, 116, 255), 0.6f, 0.8f);
+                new Color(255, 116, 116, 255), 0.65f, 0.8f);
             Shake(3.2f, 0.18f);
             QueueSound("player_hurt");
             if (_player.Health <= 0f)
@@ -113,7 +113,7 @@ namespace Alis.Sample.Survival
             enemy.KnockbackY = dirY / len * knock;
             _effects.Sparks(enemy.X, enemy.Y - 4f, new Color(255, 206, 140, 255), 5);
             _effects.FloatingText(enemy.X, enemy.Y - def.DrawSize * 0.4f - 6f, "-" + damage,
-                new Color(255, 236, 180, 255), 0.52f, 0.65f);
+                new Color(255, 236, 180, 255), 0.65f, 0.65f);
             if (enemy.Health <= 0f)
             {
                 HandleEnemyDeath(enemy);
@@ -151,7 +151,7 @@ namespace Alis.Sample.Survival
             animal.KnockbackX = dirX / len * 130f;
             animal.KnockbackY = dirY / len * 130f;
             _effects.Sparks(animal.X, animal.Y - 3f, new Color(255, 190, 170, 255), 4);
-            _effects.FloatingText(animal.X, animal.Y - 12f, "-" + damage, new Color(255, 224, 188, 255), 0.5f, 0.6f);
+            _effects.FloatingText(animal.X, animal.Y - 12f, "-" + damage, new Color(255, 224, 188, 255), 0.65f, 0.6f);
             if (animal.Health <= 0f)
             {
                 AnimalDef def = animal.Def;

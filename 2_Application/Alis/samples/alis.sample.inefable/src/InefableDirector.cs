@@ -49,6 +49,8 @@ namespace Alis.Sample.Inefable
         /// The inefable game
         /// </summary>
         private readonly InefableGame _game = new InefableGame();
+        /// <summary>Theme shared by all custom widgets in Inefable.</summary>
+        private readonly UiWidgetTheme _theme = InefableUi.CreateTheme();
         /// <summary>
         /// The music
         /// </summary>
@@ -155,6 +157,10 @@ namespace Alis.Sample.Inefable
         private uint _visualRandom = 0x1EEFAF00u;
         /// <summary>Previous screen for one-shot transitions.</summary>
         private InefableScreen _lastScreen = InefableScreen.Menu;
+        /// <summary>Logical pointer position for hover feedback.</summary>
+        private Vector2F _pointer;
+        /// <summary>Whether the pointer has reported data.</summary>
+        private bool _hasPointer;
 
         private sealed class InefableParticle
         {
@@ -531,12 +537,18 @@ namespace Alis.Sample.Inefable
         /// </summary>
         private void HandlePointer()
         {
-            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
+            _hasPointer = Context?.Pointer != null && Context.Pointer.HasData;
+            if (_hasPointer)
+            {
+                _pointer = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
+            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left) || !_hasPointer)
             {
                 return;
             }
 
-            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            Vector2F point = _pointer;
             if (_game.Screen == InefableScreen.Menu)
             {
                 TryPointer(_game.MainMenu, point, 470f, ActivateMainMenu);
@@ -867,6 +879,12 @@ namespace Alis.Sample.Inefable
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
             ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(8, 10, 16, 255));
+            if (_game.Screen == InefableScreen.Menu)
+            {
+                DrawMenuOverlay(ui, "INEFABLE", "Clear five waves. Survive the Warden.", _game.MainMenu, 470f);
+                return;
+            }
+
             DrawArena(ui);
             DrawPickups(ui);
             DrawShots(ui);
@@ -874,7 +892,10 @@ namespace Alis.Sample.Inefable
             DrawEnemies(ui);
             DrawPlayer(ui);
             DrawParticles(ui);
-            DrawHud(ui);
+            if (_game.Screen == InefableScreen.Playing)
+            {
+                DrawHud(ui);
+            }
 
             if (_game.Screen == InefableScreen.Playing && _game.Health <= 2)
             {
@@ -916,70 +937,101 @@ namespace Alis.Sample.Inefable
             if (_bannerTime > 0f && !string.IsNullOrEmpty(_bannerText))
             {
                 float alpha = Math.Min(1f, _bannerTime * 1.4f);
-                ui.Panel(370f, 112f, 540f, 64f, new Color(10, 14, 24, (int) (185 * alpha)),
-                    new Color(255, 206, 120, (int) (220 * alpha)), 2f);
+                UiWidgets.Panel(ui, 390f, 104f, 500f, 64f, _theme, true, true);
+                InefableUi.DrawArcaneMotif(ui, 640f, 118f, _theme);
                 ui.Text(_bannerText, 640f, 130f, new Color(255, 232, 168, (int) (255 * alpha)), 1.8f,
                     UiTextAlign.Center);
             }
 
-            if (_game.Screen == InefableScreen.Menu)
+            if (_game.Screen == InefableScreen.Paused)
             {
-                DrawMenuOverlay(ui, "INEFABLE", "Clear five waves. Survive the Warden.", _game.MainMenu, 470f);
-            }
-            else if (_game.Screen == InefableScreen.Paused)
-            {
-                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 160));
-                _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
-                DrawRunStats(ui, 570f);
+                UiWidgets.ModalScrim(ui, InefableGame.DesignWidth, InefableGame.DesignHeight, 222,
+                    new Color(8, 6, 16, 255));
+                UiWidgets.Panel(ui, 380f, 244f, 520f, 58f, _theme, true, true);
+                ui.Text("WAVE " + _game.Wave + "/" + InefableGame.TotalWaves + "  •  SCORE " + _game.Score,
+                    640f, 264f, _theme.BorderBright, 1.2f, UiTextAlign.Center);
+                int hover = InefableUi.HoverIndex(_game.PauseMenu, _pointer.X, _pointer.Y, _hasPointer, 640f, 320f);
+                InefableUi.DrawMenu(ui, _game.PauseMenu, 640f, 320f, "PAUSED", _theme, hover);
+                DrawRunStats(ui, 590f);
+                DrawOverlayHint(ui, "ARROWS / WASD SELECT  •  ENTER CONFIRM  •  ESC RESUME");
             }
             else if (_game.Screen == InefableScreen.GameOver)
             {
-                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 175));
-                _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
-                DrawRunStats(ui, 570f);
+                UiWidgets.ModalScrim(ui, InefableGame.DesignWidth, InefableGame.DesignHeight, 230,
+                    new Color(10, 6, 14, 255));
+                ui.Text("GAME OVER", 640f, 120f, _theme.Negative, 3.4f, UiTextAlign.Center);
+                InefableUi.DrawDivider(ui, 640f, 190f, 460f, _theme);
+                int hover = InefableUi.HoverIndex(_game.GameOverMenu, _pointer.X, _pointer.Y, _hasPointer, 640f, 360f);
+                InefableUi.DrawMenu(ui, _game.GameOverMenu, 640f, 360f, string.Empty, _theme, hover);
+                DrawRunStats(ui, 572f);
+                DrawOverlayHint(ui, "ARROWS / WASD SELECT  •  ENTER CONFIRM  •  ESC MAIN MENU");
             }
             else if (_game.Screen == InefableScreen.Victory)
             {
-                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 155));
-                _game.VictoryMenu.Draw(ui, 640f, 360f, "DUNGEON CLEARED");
-                DrawRunStats(ui, 570f);
+                UiWidgets.ModalScrim(ui, InefableGame.DesignWidth, InefableGame.DesignHeight, 228,
+                    new Color(4, 10, 14, 255));
+                ui.Text("DUNGEON CLEARED", 640f, 116f, _theme.BorderBright, 3.2f, UiTextAlign.Center);
+                InefableUi.DrawDivider(ui, 640f, 184f, 480f, _theme);
+                int hover = InefableUi.HoverIndex(_game.VictoryMenu, _pointer.X, _pointer.Y, _hasPointer, 640f, 360f);
+                InefableUi.DrawMenu(ui, _game.VictoryMenu, 640f, 360f, string.Empty, _theme, hover);
+                DrawRunStats(ui, 572f);
+                DrawOverlayHint(ui, "ARROWS / WASD SELECT  •  ENTER CONFIRM  •  ESC MAIN MENU");
             }
         }
 
-        /// <summary>Draws the main menu overlay and controls hint.</summary>
+        /// <summary>Draws the main menu overlay with arcane title, controls cards and themed buttons.</summary>
         private void DrawMenuOverlay(UiBatch ui, string title, string subtitle, UiMenu menu, float menuTop)
         {
             if (_menuBackground != null)
             {
                 ui.BackgroundImage(_menuBackground, 0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight,
-                    new Color(110, 110, 130, 255));
+                    new Color(96, 96, 118, 255));
             }
             else
             {
-                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(8, 10, 20, 230));
+                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(8, 10, 20, 255));
             }
 
-            ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 120));
+            UiWidgets.ModalScrim(ui, InefableGame.DesignWidth, InefableGame.DesignHeight, 168,
+                new Color(8, 6, 20, 255));
             if (_icon != null)
             {
-                ui.Image(_icon, 576f, 36f, 128f, 128f);
+                ui.Image(_icon, 576f, 30f, 128f, 128f);
             }
 
-            ui.Text(title, 640f, 166f, new Color(255, 222, 146, 255), 4f, UiTextAlign.Center);
-            ui.Text(subtitle, 640f, 382f, new Color(220, 226, 240, 255), 1.35f, UiTextAlign.Center);
-            ui.Text("WASD / ARROWS MOVE  •  HOLD SPACE SHOOT  •  X DASH", 640f, 414f,
-                new Color(165, 205, 255, 255), 1.08f, UiTextAlign.Center);
+            ui.Text(title, 640f, 160f, _theme.BorderBright, 4f, UiTextAlign.Center);
+            InefableUi.DrawDivider(ui, 640f, 224f, 520f, _theme);
+            UiWidgets.Chip(ui, 430f, 250f, 420f, 32f, subtitle, _theme, _theme.Accent, 0.95f);
+            UiWidgets.Panel(ui, 220f, 300f, 840f, 132f, _theme, false, true);
+            ui.Text("WASD / ARROWS MOVE  •  HOLD SPACE SHOOT  •  X DASH", 640f, 322f,
+                _theme.AccentSoft, 1.05f, UiTextAlign.Center);
             ui.Text("Blobs chase, Skeletons weave, Witches shoot. Grab potions for triple shot.",
-                640f, 438f, new Color(158, 174, 202, 255), 0.95f, UiTextAlign.Center);
-            menu.Draw(ui, 640f, menuTop, "MAIN MENU");
+                640f, 356f, _theme.MutedText, 1.0f, UiTextAlign.Center);
+            UiWidgets.ProgressBar(ui, 420f, 392f, 440f, 12f,
+                _game.Wave / (float) InefableGame.TotalWaves, _theme.Accent, _theme, 4);
+            int hover = InefableUi.HoverIndex(menu, _pointer.X, _pointer.Y, _hasPointer, 640f, menuTop);
+            InefableUi.DrawMenu(ui, menu, 640f, menuTop, "Main Menu", _theme, hover);
+            UiWidgets.Chip(ui, 1036f, 676f, 210f, 28f, SampleLocalization.LanguageHint, _theme,
+                _theme.AccentSoft, 0.9f);
+            DrawOverlayHint(ui, "WASD / ARROWS SELECT  •  ENTER CONFIRM  •  F8 LANGUAGE");
         }
 
-        /// <summary>Draws compact run statistics below a menu.</summary>
+        /// <summary>Draws compact run statistics inside a themed panel.</summary>
         private void DrawRunStats(UiBatch ui, float y)
         {
+            UiWidgets.Panel(ui, 240f, y, 800f, 50f, _theme, false, true);
             ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore + "   Kills: " + _game.Kills +
-                    "   Wave: " + _game.Wave + "/" + InefableGame.TotalWaves, 640f, y,
-                new Color(255, 232, 170, 255), 1.25f, UiTextAlign.Center);
+                    "   Wave: " + _game.Wave + "/" + InefableGame.TotalWaves, 640f, y + 17f,
+                _theme.BorderBright, 1.15f, UiTextAlign.Center);
+        }
+
+        /// <summary>Draws a themed footer hint strip used by modal overlays.</summary>
+        private void DrawOverlayHint(UiBatch ui, string text)
+        {
+            ui.Rect(0f, 674f, InefableGame.DesignWidth, 46f, new Color(10, 8, 20, 255));
+            ui.Rect(0f, 674f, InefableGame.DesignWidth, 2f, _theme.Border);
+            ui.Rect(520f, 674f, 240f, 3f, _theme.Accent);
+            ui.Text(text, 640f, 686f, _theme.MutedText, 1.0f, UiTextAlign.Center);
         }
 
         /// <summary>Draws the arena floor, walls and solid obstacles.</summary>
@@ -1175,13 +1227,12 @@ namespace Alis.Sample.Inefable
 
                 if (enemy.IsBoss || enemy.Health < enemy.MaxHealth)
                 {
-                    float barWidth = enemy.IsBoss ? 120f : 44f;
+                    float barWidth = enemy.IsBoss ? 140f : 50f;
                     float barX = enemy.X - barWidth * 0.5f;
                     float barY = enemy.IsBoss ? y - 26f : y - 12f;
-                    ui.Panel(barX, barY, barWidth, 8f, new Color(20, 22, 30, 230), new Color(90, 98, 118, 255), 1f);
                     float ratio = enemy.MaxHealth > 0 ? Math.Max(0f, (float) enemy.Health / enemy.MaxHealth) : 0f;
-                    ui.Rect(barX + 1f, barY + 1f, (barWidth - 2f) * ratio, 6f,
-                        enemy.IsBoss ? new Color(255, 100, 120, 255) : new Color(255, 190, 92, 255));
+                    UiWidgets.ProgressBar(ui, barX, barY, barWidth, 8f, ratio,
+                        enemy.IsBoss ? _theme.Negative : _theme.Accent, _theme, 0);
                 }
             }
         }
@@ -1189,34 +1240,36 @@ namespace Alis.Sample.Inefable
         /// <summary>Draws the HUD with health, wave, score, combo, kills and ability gauges.</summary>
         private void DrawHud(UiBatch ui)
         {
-            ui.Panel(20f, 12f, 1240f, 48f, new Color(8, 12, 22, 190), new Color(72, 92, 132, 180), 1f);
-            ui.Text("WAVE " + _game.Wave + "/" + InefableGame.TotalWaves, 36f, 24f,
-                new Color(255, 228, 140, 255), 1.3f);
-            ui.Text("SCORE " + _game.Score, 640f, 24f, new Color(240, 244, 255, 255), 1.3f, UiTextAlign.Center);
-            ui.Text("HEALTH " + _game.Health + "/" + InefableGame.MaxHealth, 1180f, 24f,
-                _game.Health <= 2 ? new Color(255, 118, 132, 255) : new Color(170, 246, 188, 255), 1.3f,
-                UiTextAlign.Right);
-            ui.Text("KILLS " + _game.Kills, 360f, 24f, new Color(190, 204, 232, 255), 1.1f, UiTextAlign.Right);
+            UiWidgets.Panel(ui, 20f, 12f, 1240f, 60f, _theme, false, true);
+            UiWidgets.Chip(ui, 34f, 24f, 190f, 32f, "WAVE " + _game.Wave + "/" + InefableGame.TotalWaves,
+                _theme, _theme.Accent, 1.0f);
+            UiWidgets.Chip(ui, 236f, 24f, 170f, 32f, "KILLS " + _game.Kills, _theme, _theme.AccentSoft, 1.0f);
+            ui.Text("SCORE " + _game.Score, 640f, 26f, _theme.Text, 1.45f, UiTextAlign.Center);
             if (_game.Combo > 1)
             {
-                ui.Text("COMBO x" + _game.Combo, 420f, 24f, new Color(255, 196, 104, 255), 1.15f);
+                UiWidgets.Chip(ui, 814f, 24f, 164f, 32f, "COMBO x" + _game.Combo, _theme, _theme.BorderBright, 1.0f);
             }
+
+            float healthRatio = InefableGame.MaxHealth > 0 ? _game.Health / (float) InefableGame.MaxHealth : 0f;
+            Color healthColor = _game.Health <= 2 ? _theme.Negative : _theme.Positive;
+            ui.Text("HEALTH " + _game.Health + "/" + InefableGame.MaxHealth, 1238f, 18f, healthColor, 1.15f,
+                UiTextAlign.Right);
+            UiWidgets.ProgressBar(ui, 1010f, 44f, 228f, 14f, healthRatio, healthColor, _theme, 4);
 
             float dashRatio = 1f - Math.Max(0f, Math.Min(1f, _game.DashCooldown / InefableGame.DashCooldownSeconds));
-            ui.Panel(36f, 72f, 150f, 10f, new Color(20, 24, 34, 220), new Color(76, 88, 112, 255), 1f);
-            ui.Rect(38f, 74f, 146f * dashRatio, 6f, new Color(120, 220, 255, 255));
-            ui.Text("X DASH", 196f, 68f, new Color(150, 190, 230, 255), 0.9f);
+            float powerRatio = Math.Max(0f, Math.Min(1f, _game.PowerSeconds / InefableGame.PowerDuration));
+            UiWidgets.Panel(ui, 20f, 82f, 310f, 82f, _theme, _game.IsPowerActive, true);
+            ui.Text("X DASH", 36f, 92f, _theme.AccentSoft, 1.0f);
+            UiWidgets.ProgressBar(ui, 132f, 96f, 182f, 12f, dashRatio, _theme.AccentSoft, _theme, 0);
+            ui.Text("OVERCHARGE TRIPLE SHOT", 36f, 126f,
+                _game.PowerSeconds > 0f ? _theme.BorderBright : _theme.MutedText, 0.95f);
+            UiWidgets.ProgressBar(ui, 36f, 146f, 278f, 10f, powerRatio, _theme.BorderBright, _theme, 0);
 
-            if (_game.PowerSeconds > 0f)
-            {
-                float powerRatio = Math.Min(1f, _game.PowerSeconds / InefableGame.PowerDuration);
-                ui.Panel(36f, 88f, 150f, 10f, new Color(20, 24, 34, 220), new Color(76, 88, 112, 255), 1f);
-                ui.Rect(38f, 90f, 146f * powerRatio, 6f, new Color(130, 245, 255, 255));
-                ui.Text("OVERCHARGE TRIPLE SHOT", 196f, 84f, new Color(150, 238, 255, 255), 0.9f);
-            }
-
-            ui.Text("WASD / ARROWS MOVE  •  SPACE SHOOT  •  X DASH  •  ESC PAUSE", 640f, 682f,
-                new Color(150, 174, 204, 255), 1.05f, UiTextAlign.Center);
+            ui.Rect(0f, 674f, InefableGame.DesignWidth, 46f, new Color(10, 8, 20, 255));
+            ui.Rect(0f, 674f, InefableGame.DesignWidth, 2f, _theme.Border);
+            ui.Rect(520f, 674f, 240f, 3f, _theme.Accent);
+            ui.Text("WASD / ARROWS MOVE  •  SPACE SHOOT  •  X DASH  •  ESC PAUSE", 640f, 687f,
+                _theme.MutedText, 1.0f, UiTextAlign.Center);
         }
     }
 }

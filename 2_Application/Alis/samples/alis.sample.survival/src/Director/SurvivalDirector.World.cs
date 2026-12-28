@@ -11,6 +11,7 @@ using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.Survival
 {
@@ -419,7 +420,7 @@ namespace Alis.Sample.Survival
 
             if (animal.Provoked && animal.IsAlive)
             {
-                ui.Text("!", sx, sy - drawHeight * 0.6f - 13f, new Color(255, 128, 108, 240), 0.55f, UiTextAlign.Center);
+                ui.Text("!", sx, sy - drawHeight * 0.6f - 13f, new Color(255, 128, 108, 255), 0.72f, UiTextAlign.Center);
             }
         }
 
@@ -517,7 +518,7 @@ namespace Alis.Sample.Survival
             }
             else if (enemy.State == EnemyState.Retreat)
             {
-                ui.Text("...", sx, sy - drawHeight * 0.6f - 12f, new Color(200, 210, 240, 210), 0.5f, UiTextAlign.Center);
+                ui.Text("...", sx, sy - drawHeight * 0.6f - 12f, new Color(200, 210, 240, 235), 0.65f, UiTextAlign.Center);
             }
 
             float bw = Math.Max(16f, def.Radius * 2.2f);
@@ -571,7 +572,7 @@ namespace Alis.Sample.Survival
             {
                 DrawAlexSheet(ui, "sleep", sx, sy, (int) (p.AnimTime * 2f) & 1);
                 float rise = (float) Math.Sin(_time * 2.5f) * 3f;
-                ui.Text("Z z z", sx + 10f, sy - 22f + rise, new Color(220, 232, 255, 220), 0.55f, UiTextAlign.Center);
+                ui.Text("Z z z", sx + 10f, sy - 22f + rise, new Color(220, 232, 255, 235), 0.65f, UiTextAlign.Center);
                 return;
             }
 
@@ -756,7 +757,7 @@ namespace Alis.Sample.Survival
 
             if (drop.Count > 1)
             {
-                ui.Text("x" + drop.Count, sx + 5f, sy + 1f + bob, new Color(255, 246, 214, 235), 0.4f,
+                ui.Text("x" + drop.Count, sx + 5f, sy + 1f + bob, new Color(255, 246, 214, 235), 0.65f,
                     UiTextAlign.Left);
             }
         }
@@ -950,18 +951,19 @@ namespace Alis.Sample.Survival
                 bool hold = _game.IsInteractHolding && _game.InteractionProgress < 0.999f;
                 if (hold)
                 {
-                    float width = 30f;
+                    float width = 34f;
                     float bx = sx - width * 0.5f;
-                    float by = sy - 20f + bob;
-                    ui.Rect(bx - 1f, by - 1f, width + 2f, 6f, new Color(8, 10, 14, 220));
-                    ui.Rect(bx, by, width, 4f, new Color(34, 36, 46, 255));
-                    ui.Rect(bx, by, width * _game.InteractionProgress, 4f, new Color(255, 224, 130, 255));
+                    float by = sy - 23f + bob;
+                    ui.Rect(bx - 1f, by - 1f, width + 2f, 9f, new Color(8, 10, 14, 255));
+                    ui.Rect(bx, by, width, 7f, new Color(34, 36, 46, 255));
+                    ui.Rect(bx, by, width * _game.InteractionProgress, 7f, new Color(255, 224, 130, 255));
+                    ui.Outline(bx, by, width, 7f, 1f, new Color(240, 220, 170, 200));
                 }
                 else if (!string.IsNullOrEmpty(_game.InteractionPrompt) && _game.InteractionPrompt.StartsWith("[E]", StringComparison.Ordinal))
                 {
-                    ui.Panel(sx - 9f, sy - 20f + bob, 18f, 11f, new Color(10, 12, 20, 205),
-                        new Color(240, 214, 144, 200), 1f);
-                    ui.Text("E", sx, sy - 19f + bob, new Color(255, 240, 196, 255), 0.48f, UiTextAlign.Center);
+                    ui.Panel(sx - 12f, sy - 24f + bob, 24f, 16f, new Color(10, 12, 20, 240),
+                        new Color(240, 214, 144, 220), 1f);
+                    ui.Text("E", sx, sy - 21f + bob, new Color(255, 240, 196, 255), 0.65f, UiTextAlign.Center);
                 }
             }
 
@@ -995,9 +997,9 @@ namespace Alis.Sample.Survival
                         textY = sy + 16f;
                     }
 
-                    float tw = Math.Max(60f, result.Reason.Length * 3.6f + 8f);
-                    ui.Panel(sx - tw * 0.5f, textY - 1f, tw, 12f, new Color(10, 8, 10, 208), color, 1f);
-                    ui.Text(result.Reason, sx, textY, color, 0.46f, UiTextAlign.Center);
+                    float tw = Math.Max(80f, BitmapFont.MeasureWidth(SampleLocalization.Translate(result.Reason), 0.65f) + 16f);
+                    ui.Panel(sx - tw * 0.5f, textY - 2f, tw, 15f, new Color(10, 8, 10, 235), color, 1f);
+                    ui.Text(result.Reason, sx, textY, color, 0.65f, UiTextAlign.Center);
                 }
             }
         }
@@ -1101,8 +1103,8 @@ namespace Alis.Sample.Survival
                 float sy = WorldScreenY(enemy.Y);
                 DrawCircleOutline(ui, sx, sy, enemy.Def.DetectRadius, new Color(255, 110, 110, 90), 1f);
                 DrawCircleOutline(ui, sx, sy, enemy.Def.Radius, new Color(255, 150, 150, 220), 1.2f);
-                ui.Text(enemy.Kind + " " + enemy.State, sx, sy - enemy.Def.DrawSize * 0.55f - 16f,
-                    new Color(255, 196, 190, 240), 0.34f, UiTextAlign.Center);
+                ui.Text(Fit(enemy.Kind + " " + enemy.State, 22), sx, sy - enemy.Def.DrawSize * 0.55f - 16f,
+                    new Color(255, 196, 190, 240), 0.65f, UiTextAlign.Center);
             }
 
             // Animal detection radii and states.
@@ -1122,50 +1124,51 @@ namespace Alis.Sample.Survival
                 }
 
                 DrawCircleOutline(ui, sx, sy, animal.Def.DetectRadius, new Color(130, 236, 180, 80), 1f);
-                ui.Text(animal.Kind + " " + animal.State, sx, sy - animal.Def.DrawSize * 0.55f - 14f,
-                    new Color(184, 244, 210, 230), 0.34f, UiTextAlign.Center);
+                ui.Text(Fit(animal.Kind + " " + animal.State, 22), sx, sy - animal.Def.DrawSize * 0.55f - 14f,
+                    new Color(184, 244, 210, 230), 0.65f, UiTextAlign.Center);
             }
 
             // Debug info panel.
-            float px0 = 6f;
-            float py0 = 66f;
-            ui.Panel(px0, py0, 238f, 96f, new Color(4, 10, 16, 224), new Color(96, 214, 255, 190), 1.2f);
-            float ty = py0 + 4f;
+            float px0 = 4f;
+            float py0 = 94f;
+            UiWidgets.Panel(ui, px0, py0, 360f, 108f, DebugTheme, false, true);
+            float ty = py0 + 6f;
             ui.Text("F3 DEBUG   FPS " + _smoothedFps.ToString("0.0", CultureInfo.InvariantCulture) +
                     "  DT " + (_lastDeltaTime * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + "ms",
-                px0 + 5f, ty, new Color(150, 244, 255, 255), 0.4f);
-            ty += 10f;
+                px0 + 8f, ty, new Color(150, 244, 255, 255), 0.65f);
+            ty += 12f;
             ui.Text("POS " + (int) _game.Player.X + "," + (int) _game.Player.Y + "  CHUNK " +
                     _game.Chunks.PlayerChunkX + "," + _game.Chunks.PlayerChunkY + "  ACTIVE " +
                     _game.Chunks.ActiveChunkCount,
-                px0 + 5f, ty, new Color(200, 244, 224, 255), 0.38f);
-            ty += 10f;
-            ui.Text("RES " + _game.Resources.Count + "  ANIMALS " + _game.Animals.Count + "  ENEMIES " +
-                    _game.Enemies.Count + "  STRUCT " + _game.Structures.Count + "  FX " + _game.Effects.ParticleCount,
-                px0 + 5f, ty, new Color(226, 238, 190, 255), 0.38f);
-            ty += 10f;
+                px0 + 8f, ty, new Color(200, 244, 224, 255), 0.65f);
+            ty += 12f;
+            ui.Text(Fit("RES " + _game.Resources.Count + "  ANIMALS " + _game.Animals.Count + "  ENEMIES " +
+                        _game.Enemies.Count + "  STRUCT " + _game.Structures.Count + "  FX " +
+                        _game.Effects.ParticleCount, 52),
+                px0 + 8f, ty, new Color(226, 238, 190, 255), 0.65f);
+            ty += 12f;
             ui.Text("DAY " + _game.Clock.DayNumber + " " + _game.Clock.TimeLabel + " " +
                     _game.Clock.Phase.ToString().ToUpperInvariant() + "  " + _game.Weather.WeatherName,
-                px0 + 5f, ty, new Color(244, 224, 164, 255), 0.38f);
-            ty += 10f;
+                px0 + 8f, ty, new Color(244, 224, 164, 255), 0.65f);
+            ty += 12f;
             ui.Text("PLAYER " + _game.Player.AnimState + "  HP " + (int) _game.Player.Health + "  FOOD " +
                     (int) _game.Player.Hunger + "  WATER " + (int) _game.Player.Thirst,
-                px0 + 5f, ty, new Color(228, 232, 246, 255), 0.38f);
-            ty += 10f;
+                px0 + 8f, ty, new Color(228, 232, 246, 255), 0.65f);
+            ty += 12f;
             ui.Text("STATE " + _game.Player.Status + "  TIER " + _game.Progression.TierLabel + "  INV " +
                     _game.Player.Inventory.UsedSlots + "/" + _game.Player.Inventory.Capacity,
-                px0 + 5f, ty, new Color(196, 220, 250, 255), 0.38f);
-            ty += 10f;
+                px0 + 8f, ty, new Color(196, 220, 250, 255), 0.65f);
+            ty += 12f;
             ui.Text("BIOME " + _game.CurrentBiome + "  TEMP " +
                     _game.Player.Temperature.ToString("0", CultureInfo.InvariantCulture),
-                px0 + 5f, ty, new Color(190, 236, 210, 255), 0.38f);
-            ty += 10f;
+                px0 + 8f, ty, new Color(190, 236, 210, 255), 0.65f);
+            ty += 12f;
             if (_game.Player.SelectedSlot != null)
             {
                 InventorySlot selected = _game.Player.SelectedSlot;
                 string itemText = selected.IsEmpty ? "EMPTY" : selected.ItemId + " x" + selected.Count;
-                ui.Text("SLOT " + _game.Player.SelectedHotbar + " " + itemText, px0 + 5f, ty,
-                    new Color(244, 224, 164, 235), 0.38f);
+                ui.Text("SLOT " + _game.Player.SelectedHotbar + " " + itemText, px0 + 8f, ty,
+                    new Color(244, 224, 164, 235), 0.65f);
             }
         }
 

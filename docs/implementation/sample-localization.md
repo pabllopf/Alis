@@ -41,4 +41,7 @@ Every newly localized sample has `LocalizationCompatibilityTests` verifying that
 - `TranslateForLanguage` returns the localized text without changing the active language.
 
 `Alis.Sample.Rogue.Test` and `Alis.Sample.Ancient.Wars.Sparta.Test` continue to verify their
-existing three-language catalogs.
+existing three-language catalogs. The later UI polish pass documented in
+`docs/implementation/sample-ui-polish.md` added labels and hints introduced by the redesigned
+menus, HUDs, sliders, panels and language chips to the same English/Spanish/French tables without
+breaking key parity.

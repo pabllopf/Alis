@@ -80,52 +80,52 @@ namespace Alis.Sample.Survival
         public const float HotbarGap = 3f;
 
         /// <summary>Inventory panel.</summary>
-        public static readonly SurvivalUiRect InventoryPanel = new SurvivalUiRect(76f, 28f, 488f, 304f);
+        public static readonly SurvivalUiRect InventoryPanel = new SurvivalUiRect(66f, 24f, 508f, 312f);
 
         /// <summary>Crafting panel.</summary>
-        public static readonly SurvivalUiRect CraftingPanel = new SurvivalUiRect(60f, 24f, 520f, 316f);
+        public static readonly SurvivalUiRect CraftingPanel = new SurvivalUiRect(40f, 18f, 560f, 326f);
 
         /// <summary>Build panel.</summary>
-        public static readonly SurvivalUiRect BuildPanel = new SurvivalUiRect(70f, 28f, 500f, 304f);
+        public static readonly SurvivalUiRect BuildPanel = new SurvivalUiRect(40f, 18f, 560f, 326f);
 
         /// <summary>Map panel.</summary>
-        public static readonly SurvivalUiRect MapPanel = new SurvivalUiRect(70f, 16f, 500f, 328f);
+        public static readonly SurvivalUiRect MapPanel = new SurvivalUiRect(30f, 12f, 580f, 336f);
 
         /// <summary>Storage panel.</summary>
         public static readonly SurvivalUiRect StoragePanel = new SurvivalUiRect(60f, 20f, 520f, 320f);
 
         /// <summary>Station panel.</summary>
-        public static readonly SurvivalUiRect StationPanel = new SurvivalUiRect(140f, 60f, 360f, 236f);
+        public static readonly SurvivalUiRect StationPanel = new SurvivalUiRect(130f, 40f, 380f, 274f);
 
         /// <summary>Options panel.</summary>
-        public static readonly SurvivalUiRect OptionsPanel = new SurvivalUiRect(150f, 62f, 340f, 230f);
+        public static readonly SurvivalUiRect OptionsPanel = new SurvivalUiRect(116f, 32f, 408f, 294f);
 
         /// <summary>Armor equipment slot.</summary>
-        public static readonly SurvivalUiRect ArmorSlotRect = new SurvivalUiRect(478f, 84f, 42f, 42f);
+        public static readonly SurvivalUiRect ArmorSlotRect = new SurvivalUiRect(476f, 84f, 42f, 42f);
 
         /// <summary>Inventory use button.</summary>
-        public static readonly SurvivalUiRect InventoryUseButton = new SurvivalUiRect(474f, 138f, 74f, 22f);
+        public static readonly SurvivalUiRect InventoryUseButton = new SurvivalUiRect(476f, 138f, 74f, 24f);
 
         /// <summary>Inventory drop button.</summary>
-        public static readonly SurvivalUiRect InventoryDropButton = new SurvivalUiRect(474f, 164f, 74f, 22f);
+        public static readonly SurvivalUiRect InventoryDropButton = new SurvivalUiRect(476f, 166f, 74f, 24f);
 
         /// <summary>Inventory repair button.</summary>
-        public static readonly SurvivalUiRect InventoryRepairButton = new SurvivalUiRect(474f, 190f, 74f, 22f);
+        public static readonly SurvivalUiRect InventoryRepairButton = new SurvivalUiRect(476f, 194f, 74f, 24f);
 
         /// <summary>Inventory armor unequip button.</summary>
-        public static readonly SurvivalUiRect InventoryUnequipButton = new SurvivalUiRect(474f, 216f, 74f, 22f);
+        public static readonly SurvivalUiRect InventoryUnequipButton = new SurvivalUiRect(476f, 222f, 74f, 24f);
 
         /// <summary>Crafting panel craft button.</summary>
-        public static readonly SurvivalUiRect CraftButton = new SurvivalUiRect(454f, 296f, 112f, 26f);
+        public static readonly SurvivalUiRect CraftButton = new SurvivalUiRect(438f, 300f, 124f, 26f);
 
         /// <summary>Build panel place button.</summary>
-        public static readonly SurvivalUiRect BuildPlaceButton = new SurvivalUiRect(456f, 296f, 100f, 24f);
+        public static readonly SurvivalUiRect BuildPlaceButton = new SurvivalUiRect(438f, 300f, 124f, 26f);
 
         /// <summary>Station panel start button.</summary>
-        public static readonly SurvivalUiRect StationStartButton = new SurvivalUiRect(250f, 254f, 140f, 24f);
+        public static readonly SurvivalUiRect StationStartButton = new SurvivalUiRect(250f, 262f, 140f, 26f);
 
         /// <summary>Options back row.</summary>
-        public static readonly SurvivalUiRect OptionsBackButton = new SurvivalUiRect(200f, 246f, 240f, 26f);
+        public static readonly SurvivalUiRect OptionsBackButton = new SurvivalUiRect(200f, 256f, 240f, 28f);
 
         /// <summary>Gets a hotbar slot rectangle.</summary>
         /// <param name="index">Slot index 0..7.</param>
@@ -145,7 +145,7 @@ namespace Alis.Sample.Survival
         {
             int col = index % 8;
             int row = index / 8;
-            return new SurvivalUiRect(96f + col * 46f, 80f + row * 46f, 42f, 42f);
+            return new SurvivalUiRect(94f + col * 46f, 80f + row * 46f, 42f, 42f);
         }
 
         /// <summary>Gets crafting category tab rectangle.</summary>
@@ -153,15 +153,15 @@ namespace Alis.Sample.Survival
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect CraftCategoryTab(int index)
         {
-            return new SurvivalUiRect(78f + index * 76f, 52f, 72f, 20f);
+            return new SurvivalUiRect(56f + index * 82f, 56f, 78f, 24f);
         }
 
         /// <summary>Gets a visible crafting recipe row rectangle.</summary>
-        /// <param name="row">Visible row 0..9.</param>
+        /// <param name="row">Visible row 0..8.</param>
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect CraftRecipeRow(int row)
         {
-            return new SurvivalUiRect(78f, 86f + row * 20f, 222f, 18f);
+            return new SurvivalUiRect(56f, 88f + row * 24f, 244f, 21f);
         }
 
         /// <summary>Gets a build structure row rectangle.</summary>
@@ -169,7 +169,7 @@ namespace Alis.Sample.Survival
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect BuildRow(int row)
         {
-            return new SurvivalUiRect(84f, 78f + row * 21f, 220f, 19f);
+            return new SurvivalUiRect(56f, 58f + row * 24f, 244f, 21f);
         }
 
         /// <summary>Gets a chest storage slot rectangle.</summary>
@@ -189,7 +189,7 @@ namespace Alis.Sample.Survival
         {
             int col = index % 8;
             int row = index / 8;
-            return new SurvivalUiRect(260f + col * 32f, 76f + row * 32f, 29f, 29f);
+            return new SurvivalUiRect(258f + col * 32f, 76f + row * 32f, 29f, 29f);
         }
 
         /// <summary>Gets a station recipe row rectangle.</summary>
@@ -197,7 +197,7 @@ namespace Alis.Sample.Survival
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect StationRecipeRow(int row)
         {
-            return new SurvivalUiRect(160f, 112f + row * 28f, 320f, 24f);
+            return new SurvivalUiRect(146f, 96f + row * 30f, 348f, 26f);
         }
 
         /// <summary>Gets an options row rectangle.</summary>
@@ -205,7 +205,9 @@ namespace Alis.Sample.Survival
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect OptionRow(int row)
         {
-            return new SurvivalUiRect(170f, 118f + row * 32f, 300f, 26f);
+            return row == 4
+                ? new SurvivalUiRect(132f, 256f, 376f, 28f)
+                : new SurvivalUiRect(132f, 86f + row * 42f, 376f, 36f);
         }
 
         /// <summary>Gets options minus button rectangle.</summary>
@@ -213,7 +215,7 @@ namespace Alis.Sample.Survival
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect OptionMinus(int row)
         {
-            return new SurvivalUiRect(410f, 121f + row * 32f, 18f, 20f);
+            return new SurvivalUiRect(140f, 92f + row * 42f, 22f, 24f);
         }
 
         /// <summary>Gets options plus button rectangle.</summary>
@@ -221,7 +223,7 @@ namespace Alis.Sample.Survival
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect OptionPlus(int row)
         {
-            return new SurvivalUiRect(452f, 121f + row * 32f, 18f, 20f);
+            return new SurvivalUiRect(470f, 92f + row * 42f, 22f, 24f);
         }
 
         /// <summary>Gets panel close button rectangle.</summary>
@@ -229,7 +231,7 @@ namespace Alis.Sample.Survival
         /// <returns>Rectangle.</returns>
         public static SurvivalUiRect CloseButton(SurvivalUiRect panel)
         {
-            return new SurvivalUiRect(panel.Right - 28f, panel.Y + 5f, 22f, 18f);
+            return new SurvivalUiRect(panel.Right - 30f, panel.Y + 6f, 24f, 20f);
         }
 
         /// <summary>Gets menu center X for a screen.</summary>
@@ -252,7 +254,7 @@ namespace Alis.Sample.Survival
                 case SurvivalScreen.Paused:
                     return 52f;
                 case SurvivalScreen.Death:
-                    return 176f;
+                    return 174f;
                 default:
                     return 184f;
             }

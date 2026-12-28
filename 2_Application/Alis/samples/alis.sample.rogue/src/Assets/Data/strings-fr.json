@@ -24,6 +24,9 @@
   "language.en": "English",
   "language.es": "Español",
   "language.fr": "Français",
+  "audio.title": "SON",
+  "audio.music": "Musique",
+  "audio.volume": "Volume",
   "help.title": "COMMENT JOUER",
   "help.1": "Déplacez-vous avec WASD ou les flèches. Attaquez avec Espace.",
   "help.2": "Q : Tourbillon  |  R : Éclair d'ombre  |  F : Clignotement. Les capacités consomment de l'énergie et ont un temps de recharge.",
@@ -63,6 +66,12 @@
   "stat.crit_short": "CRIT",
   "stat.speed_short": "VIT",
   "stat.lifesteal_short": "VOL",
+  "stat.potion_short": "POT",
+  "stat.cooldown_short": "RCH",
+  "stat.ability_short": "CAP",
+  "stat.gold_short": "OR",
+  "stat.regen_short": "RÉG",
+  "stat.area_short": "ZON",
   "stat.attack_long": "Attaque",
   "stat.defense_long": "Défense",
   "stat.health_long": "Vie maximale",
@@ -158,5 +167,7 @@
   "floor.1.name": "La Cave",
   "floor.2.name": "Salles Inondées",
   "floor.3.name": "Catacombes de Braise",
-  "floor.4.name": "Trône de Cendres"
+  "floor.4.name": "Trône de Cendres",
+  "enemy.rat.name": "Rat géant",
+  "enemy.wraith.name": "Spectre"
 }

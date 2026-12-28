@@ -24,6 +24,9 @@
   "language.en": "English",
   "language.es": "Español",
   "language.fr": "Français",
+  "audio.title": "AUDIO",
+  "audio.music": "Music",
+  "audio.volume": "Volume",
   "help.title": "HOW TO PLAY",
   "help.1": "Move with WASD or the arrow keys. Attack with Space.",
   "help.2": "Q: Whirlwind  |  R: Shadow Bolt  |  F: Blink. Abilities spend energy and have cooldowns.",
@@ -63,6 +66,12 @@
   "stat.crit_short": "CRIT",
   "stat.speed_short": "SPD",
   "stat.lifesteal_short": "LIFE",
+  "stat.potion_short": "POT",
+  "stat.cooldown_short": "CDR",
+  "stat.ability_short": "ABL",
+  "stat.gold_short": "GOLD",
+  "stat.regen_short": "REG",
+  "stat.area_short": "AOE",
   "stat.attack_long": "Attack",
   "stat.defense_long": "Defense",
   "stat.health_long": "Max Health",
@@ -158,5 +167,7 @@
   "floor.1.name": "The Cellar",
   "floor.2.name": "Flooded Halls",
   "floor.3.name": "Ember Catacombs",
-  "floor.4.name": "Throne of Ash"
+  "floor.4.name": "Throne of Ash",
+  "enemy.rat.name": "Giant Rat",
+  "enemy.wraith.name": "Wraith"
 }

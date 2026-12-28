@@ -19,8 +19,10 @@
  "Resume": "Resume",
  "SCORE ": "SCORE ",
  "SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE": "SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE",
+ "SPEED": "SPEED",
  "Score: ": "Score: ",
  "Try Again": "Try Again",
+ "VOLUME": "VOLUME",
  "deltaTime": "deltaTime",
  "isBird": "isBird",
  "topY": "topY"

@@ -12,6 +12,7 @@ using Alis.Core.Aspect.Math.Shapes.Rectangle;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.BeatEmUp
 {
@@ -39,7 +40,11 @@ namespace Alis.Sample.BeatEmUp
             }
 
             DrawWorld(ui);
-            DrawHud(ui);
+            if (_game.Screen == BeatScreen.Playing)
+            {
+                DrawHud(ui);
+            }
+
             if (_game.DebugEnabled && (_game.Screen == BeatScreen.Playing || _game.Screen == BeatScreen.Paused))
             {
                 DrawDebugOverlay(ui);
@@ -505,44 +510,47 @@ namespace Alis.Sample.BeatEmUp
         private void DrawHud(UiBatch ui)
         {
             Color accent = _game.CurrentLevel.Accent;
-            ui.Panel(20f, 14f, 476f, 98f, new Color(10, 14, 24, 224), new Color((int) accent.R, (int) accent.G, (int) accent.B, 180), 2f);
+            UiWidgets.Panel(ui, 20f, 14f, 476f, 108f, _theme, false, true);
+            ui.Rect(20f, 14f, 476f, 4f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 255));
             Image portrait = GetImage("ryan_idle.bmp");
             if (portrait != null)
             {
-                ui.ImageRegion(portrait, 30f, 24f, 48f, 72f, 0f, 0f, 48f, 72f);
+                ui.ImageRegion(portrait, 30f, 26f, 48f, 72f, 0f, 0f, 48f, 72f);
+                ui.Outline(30f, 26f, 48f, 72f, 1.5f, _theme.Border);
             }
 
-            ui.Text("RYAN", 88f, 20f, new Color(255, 238, 190, 255), 1.25f);
-            ui.Text("x" + _game.Player.Lives.ToString(CultureInfo.InvariantCulture), 462f, 24f,
-                new Color(255, 190, 190, 255), 1.0f, UiTextAlign.Right);
+            ui.Text("RYAN", 90f, 20f, _theme.Accent, 1.25f);
+            ui.Text("x" + _game.Player.Lives.ToString(CultureInfo.InvariantCulture), 464f, 22f,
+                new Color(255, 176, 184, 255), 1.15f, UiTextAlign.Right);
 
             float hpRatio = _game.Player.MaxHealth > 0f ? _game.Player.Health / _game.Player.MaxHealth : 0f;
-            DrawHudBar(ui, 88f, 46f, 360f, 20f, hpRatio, new Color(236, 76, 80, 255),
-                new Color(52, 18, 24, 255), "HP " + (int) Math.Ceiling(_game.Player.Health) + "/" +
+            DrawHudBar(ui, 90f, 44f, 380f, 22f, hpRatio, new Color(236, 76, 80, 255),
+                "HP " + (int) Math.Ceiling(_game.Player.Health) + "/" +
                 (int) _game.Player.MaxHealth);
             float enRatio = _game.Player.MaxEnergy > 0f ? _game.Player.Energy / _game.Player.MaxEnergy : 0f;
-            DrawHudBar(ui, 88f, 72f, 288f, 13f, enRatio, new Color(64, 204, 238, 255),
-                new Color(18, 38, 56, 255), "EN " + (int) _game.Player.Energy + "/" + (int) _game.Player.MaxEnergy);
-            ui.Text("STREET BRAWLER", 88f, 90f, new Color(150, 174, 206, 255), 0.8f);
+            DrawHudBar(ui, 90f, 70f, 310f, 16f, enRatio, new Color(64, 204, 238, 255),
+                "EN " + (int) _game.Player.Energy + "/" + (int) _game.Player.MaxEnergy);
+            UiWidgets.Chip(ui, 90f, 90f, 154f, 24f, "STREET BRAWLER", _theme, accent, 0.9f);
 
-            ui.Panel(944f, 14f, 316f, 98f, new Color(10, 14, 24, 224), new Color((int) accent.R, (int) accent.G, (int) accent.B, 180), 2f);
-            ui.Text("SCORE", 960f, 22f, new Color(150, 174, 206, 255), 0.82f);
+            UiWidgets.Panel(ui, 944f, 14f, 316f, 108f, _theme, false, true);
+            ui.Rect(944f, 14f, 316f, 4f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 255));
+            ui.Text("SCORE", 960f, 22f, _theme.MutedText, 1.0f);
             ui.Text(_game.Score.ToString("000000", CultureInfo.InvariantCulture), 1244f, 20f,
                 new Color(255, 232, 150, 255), 1.35f, UiTextAlign.Right);
-            ui.Text("ENEMIES " + _game.DefeatedEnemies.ToString(CultureInfo.InvariantCulture), 960f, 52f,
-                new Color(220, 232, 246, 255), 0.88f);
-            ui.Text("TIME " + FormatTime(_game.RunTime), 1244f, 52f, new Color(220, 232, 246, 255), 0.88f,
+            ui.Text("ENEMIES " + _game.DefeatedEnemies.ToString(CultureInfo.InvariantCulture), 960f, 48f,
+                _theme.Text, 1.0f);
+            ui.Text("TIME " + FormatTime(_game.RunTime), 1244f, 48f, _theme.Text, 1.0f,
                 UiTextAlign.Right);
             ui.Text("ZONE " + _game.CurrentLevel.Number + "/" + LevelCatalog.All.Count + "  " + _game.CurrentLevel.Name,
-                960f, 78f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 255), 0.8f);
+                960f, 72f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 255), 0.95f);
             ui.Text("WAVE " + (_game.CurrentWaveIndex + 1).ToString(CultureInfo.InvariantCulture) +
                     "  REMAINING " + _game.RemainingEnemies.ToString(CultureInfo.InvariantCulture),
-                1244f, 78f, new Color(190, 208, 232, 255), 0.78f, UiTextAlign.Right);
+                960f, 94f, _theme.MutedText, 0.95f);
 
             if (_game.Combo.IsActive)
             {
                 float pulse = 1f + _game.Combo.Pulse * 0.35f;
-                float y = 166f - _game.Combo.Pulse * 10f;
+                float y = 174f - _game.Combo.Pulse * 10f;
                 ui.Text("COMBO x" + _game.Combo.Hits.ToString(CultureInfo.InvariantCulture), 1244f, y,
                     new Color(255, 220, 120, 255), 1.55f * pulse, UiTextAlign.Right);
                 ui.Text("SCORE x" + _game.Combo.Multiplier.ToString("0.0", CultureInfo.InvariantCulture), 1244f, y + 34f,
@@ -553,12 +561,12 @@ namespace Alis.Sample.BeatEmUp
             if (boss != null)
             {
                 float ratio = boss.HealthRatio;
-                float x = 360f;
-                float y = 122f;
-                float w = 560f;
-                ui.Panel(x - 12f, y - 26f, w + 24f, 58f, new Color(12, 10, 18, 226), new Color(255, 110, 90, 200), 2f);
-                ui.Text("THE EXECUTIONER  " + boss.PhaseLabel, x, y - 20f, new Color(255, 206, 150, 255), 0.95f);
-                DrawHudBar(ui, x, y, w, 16f, ratio, new Color(255, 130, 74, 255), new Color(50, 20, 20, 255), string.Empty);
+                float x = 340f;
+                float y = 152f;
+                float w = 600f;
+                UiWidgets.Panel(ui, x - 16f, y - 26f, w + 32f, 62f, _theme, true, true);
+                ui.Text("THE EXECUTIONER  " + boss.PhaseLabel, x, y - 20f, new Color(255, 206, 150, 255), 1.05f);
+                DrawHudBar(ui, x, y, w, 16f, ratio, new Color(255, 130, 74, 255), string.Empty);
             }
 
             string controls = "MOVE " + InputBindings.KeyLabel(_game.Settings.Bindings.GetKey(BeatInputAction.MoveUp)) + "/" +
@@ -572,111 +580,141 @@ namespace Alis.Sample.BeatEmUp
                               "  BLOCK " + InputBindings.KeyLabel(_game.Settings.Bindings.GetKey(BeatInputAction.Block)) +
                               "  USE " + InputBindings.KeyLabel(_game.Settings.Bindings.GetKey(BeatInputAction.Interact)) +
                               "  ESC PAUSE  F3 DEBUG";
-            ui.Text(controls, BeatConfig.DesignWidth * 0.5f, 692f, new Color(186, 204, 228, 225), 0.78f,
+            ui.Rect(0f, 676f, BeatConfig.DesignWidth, 44f, new Color(5, 8, 17, 255));
+            ui.Rect(0f, 676f, BeatConfig.DesignWidth, 2f, _theme.Border);
+            ui.Rect(520f, 676f, 240f, 3f, _theme.AccentSoft);
+            ui.Text(controls, BeatConfig.DesignWidth * 0.5f, 690f, _theme.MutedText, 1.0f,
                 UiTextAlign.Center);
 
             if (_game.BannerTimer > 0f && !string.IsNullOrEmpty(_game.BannerText))
             {
                 float alpha = Math.Min(1f, _game.BannerTimer * 2f);
                 int a = (int) (255f * alpha);
-                ui.Rect(0f, 224f, BeatConfig.DesignWidth, 86f, new Color(6, 8, 16, (int) (150f * alpha)));
-                ui.Text(_game.BannerText, BeatConfig.DesignWidth * 0.5f, 238f,
+                ui.Rect(0f, 224f, BeatConfig.DesignWidth, 86f, new Color(6, 8, 16, 210));
+                ui.Rect(0f, 224f, BeatConfig.DesignWidth, 3f,
+                    new Color(_theme.AccentSoft.R, _theme.AccentSoft.G, _theme.AccentSoft.B, a));
+                ui.Rect(0f, 307f, BeatConfig.DesignWidth, 3f,
+                    new Color(_theme.Accent.R, _theme.Accent.G, _theme.Accent.B, a));
+                ui.Text(_game.BannerText, BeatConfig.DesignWidth * 0.5f, 240f,
                     new Color(255, 232, 150, a), 2.25f, UiTextAlign.Center);
             }
         }
 
-        private static void DrawHudBar(UiBatch ui, float x, float y, float width, float height, float ratio,
-            Color fill, Color background, string label)
+        private void DrawHudBar(UiBatch ui, float x, float y, float width, float height, float ratio,
+            Color fill, string label)
         {
             float clamped = BeatGeometry.Clamp(ratio, 0f, 1f);
-            ui.Rect(x, y, width, height, background);
-            ui.Rect(x, y, width * clamped, height, fill);
-            if (height >= 10f)
-            {
-                ui.Rect(x, y + 2f, width * clamped, Math.Max(1f, height * 0.32f),
-                    new Color(255, 255, 255, 42));
-                for (float sx = x + 36f; sx < x + width; sx += 36f)
-                {
-                    ui.Line(sx, y, sx, y + height, 1f, new Color(0, 0, 0, 65));
-                }
-            }
-
-            ui.Outline(x, y, width, height, 1.5f, new Color(230, 238, 250, 150));
+            UiWidgets.ProgressBar(ui, x, y, width, height, clamped, fill, _theme, 6);
             if (!string.IsNullOrEmpty(label))
             {
-                ui.Text(label, x + 8f, y + Math.Max(1f, (height - 12f) * 0.5f), new Color(255, 255, 255, 235),
-                    height >= 18f ? 0.88f : 0.72f);
+                ui.Text(label, x + 8f, y + Math.Max(1f, (height - 14f) * 0.5f), new Color(255, 255, 255, 255),
+                    height >= 18f ? 1.0f : 0.9f);
             }
         }
 
         private void DrawPauseOverlay(UiBatch ui)
         {
-            ui.Rect(0f, 0f, BeatConfig.DesignWidth, BeatConfig.DesignHeight, new Color(0, 0, 0, 170));
-            _game.PauseMenu.Draw(ui, BeatConfig.DesignWidth * 0.5f, PauseMenuTopY, "PAUSED");
+            UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 228,
+                new Color(3, 5, 14, 255));
+            UiWidgets.Panel(ui, 360f, 172f, 560f, 58f, _theme, true, true);
             ui.Text("SCORE " + _game.Score + "   ZONE " + _game.CurrentLevel.Number + "   TIME " + FormatTime(_game.RunTime),
-                BeatConfig.DesignWidth * 0.5f, 624f, new Color(220, 232, 246, 255), 0.95f, UiTextAlign.Center);
-            ui.Text("ARROWS / WASD SELECT   ENTER CONFIRM   ESC RESUME", BeatConfig.DesignWidth * 0.5f, 656f,
-                new Color(150, 176, 206, 255), 0.85f, UiTextAlign.Center);
+                BeatConfig.DesignWidth * 0.5f, 192f, _theme.BorderBright, 1.1f, UiTextAlign.Center);
+            int hover = BeatUi.HoverIndex(_game.PauseMenu, _pointer.X, _pointer.Y, _hasPointer,
+                BeatConfig.DesignWidth * 0.5f, PauseMenuTopY);
+            BeatUi.DrawMenu(ui, _game.PauseMenu, BeatConfig.DesignWidth * 0.5f, PauseMenuTopY, "PAUSED", _theme, hover);
+            DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC RESUME");
         }
 
         private void DrawLevelCompleteOverlay(UiBatch ui)
         {
-            ui.Rect(0f, 0f, BeatConfig.DesignWidth, BeatConfig.DesignHeight, new Color(4, 10, 16, 188));
-            ui.Text("ZONE CLEAR!", BeatConfig.DesignWidth * 0.5f, 84f, new Color(255, 228, 142, 255), 3.0f,
+            UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 226,
+                new Color(4, 10, 16, 255));
+            ui.Text("ZONE CLEAR!", BeatConfig.DesignWidth * 0.5f, 78f, _theme.BorderBright, 3.0f,
                 UiTextAlign.Center);
-            ui.Text(_game.CurrentLevel.Name, BeatConfig.DesignWidth * 0.5f, 160f, new Color(190, 230, 246, 255), 1.4f,
+            ui.Text(_game.CurrentLevel.Name, BeatConfig.DesignWidth * 0.5f, 148f, _theme.Accent, 1.45f,
                 UiTextAlign.Center);
+            BeatUi.DrawDivider(ui, BeatConfig.DesignWidth * 0.5f, 182f, 460f, _theme);
+            UiWidgets.Panel(ui, 250f, 196f, 780f, 146f, _theme, true, true);
             ui.Text("SCORE " + _game.Score + "   ENEMIES " + _game.DefeatedEnemies + "   TIME " + FormatTime(_game.RunTime),
-                BeatConfig.DesignWidth * 0.5f, 214f, new Color(220, 232, 246, 255), 1.0f, UiTextAlign.Center);
-            ui.Text("BEST COMBO x" + _game.BestCombo, BeatConfig.DesignWidth * 0.5f, 246f,
-                new Color(255, 170, 214, 255), 1.0f, UiTextAlign.Center);
+                BeatConfig.DesignWidth * 0.5f, 212f, _theme.Text, 1.05f, UiTextAlign.Center);
+            UiWidgets.Chip(ui, 480f, 238f, 320f, 28f, "BEST COMBO x" + _game.BestCombo, _theme,
+                _theme.AccentSoft, 0.95f);
             if (_game.CurrentLevelIndex + 1 < LevelCatalog.All.Count)
             {
                 LevelDef next = LevelCatalog.Get(_game.CurrentLevelIndex + 1);
-                ui.Text("NEXT: ZONE " + next.Number + " - " + next.Name, BeatConfig.DesignWidth * 0.5f, 300f,
-                    new Color(255, 224, 150, 255), 1.25f, UiTextAlign.Center);
+                ui.Text("NEXT: ZONE " + next.Number + " - " + next.Name, BeatConfig.DesignWidth * 0.5f, 290f,
+                    _theme.BorderBright, 1.25f, UiTextAlign.Center);
             }
 
-            _game.LevelCompleteMenu.Draw(ui, BeatConfig.DesignWidth * 0.5f, ResultMenuTopY, "CONTINUE?");
+            int hover = BeatUi.HoverIndex(_game.LevelCompleteMenu, _pointer.X, _pointer.Y, _hasPointer,
+                BeatConfig.DesignWidth * 0.5f, ResultMenuTopY);
+            BeatUi.DrawMenu(ui, _game.LevelCompleteMenu, BeatConfig.DesignWidth * 0.5f, ResultMenuTopY, "CONTINUE?",
+                _theme, hover);
+            DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC MAIN MENU");
         }
 
         private void DrawGameOverOverlay(UiBatch ui)
         {
-            ui.Rect(0f, 0f, BeatConfig.DesignWidth, BeatConfig.DesignHeight, new Color(16, 2, 6, 190));
-            ui.Text("GAME OVER", BeatConfig.DesignWidth * 0.5f, 96f, new Color(255, 110, 120, 255), 3.3f,
+            UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 232,
+                new Color(16, 2, 6, 255));
+            ui.Text("GAME OVER", BeatConfig.DesignWidth * 0.5f, 86f, _theme.Negative, 3.3f,
                 UiTextAlign.Center);
-            ui.Text("THE STREETS CLAIMED RYAN...", BeatConfig.DesignWidth * 0.5f, 170f,
-                new Color(210, 170, 180, 255), 1.05f, UiTextAlign.Center);
-            ui.Text("FINAL SCORE  " + _game.Score, BeatConfig.DesignWidth * 0.5f, 232f,
-                new Color(255, 232, 170, 255), 1.5f, UiTextAlign.Center);
+            ui.Text("THE STREETS CLAIMED RYAN...", BeatConfig.DesignWidth * 0.5f, 160f,
+                new Color(222, 180, 190, 255), 1.1f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 340f, 196f, 600f, 124f, _theme, false, true);
+            ui.Text("FINAL SCORE  " + _game.Score, BeatConfig.DesignWidth * 0.5f, 216f,
+                _theme.BorderBright, 1.5f, UiTextAlign.Center);
             ui.Text("ENEMIES DEFEATED " + _game.DefeatedEnemies + "   TIME " + FormatTime(_game.RunTime) +
-                    "   BEST COMBO x" + _game.BestCombo, BeatConfig.DesignWidth * 0.5f, 278f,
-                new Color(220, 232, 246, 255), 1.0f, UiTextAlign.Center);
-            _game.GameOverMenu.Draw(ui, BeatConfig.DesignWidth * 0.5f, ResultMenuTopY, "RETRY?");
+                    "   BEST COMBO x" + _game.BestCombo, BeatConfig.DesignWidth * 0.5f, 262f,
+                _theme.MutedText, 1.0f, UiTextAlign.Center);
+            UiWidgets.ProgressBar(ui, 420f, 294f, 440f, 10f,
+                _game.CurrentLevelIndex + 1f >= LevelCatalog.All.Count ? 0f :
+                    (_game.CurrentLevelIndex + 1f) / LevelCatalog.All.Count,
+                _theme.AccentSoft, _theme, 4);
+            int hover = BeatUi.HoverIndex(_game.GameOverMenu, _pointer.X, _pointer.Y, _hasPointer,
+                BeatConfig.DesignWidth * 0.5f, ResultMenuTopY);
+            BeatUi.DrawMenu(ui, _game.GameOverMenu, BeatConfig.DesignWidth * 0.5f, ResultMenuTopY, "RETRY?", _theme,
+                hover);
+            DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC MAIN MENU");
         }
 
         private void DrawVictoryOverlay(UiBatch ui)
         {
-            ui.Rect(0f, 0f, BeatConfig.DesignWidth, BeatConfig.DesignHeight, new Color(4, 14, 12, 188));
-            ui.Text("YOU WIN!", BeatConfig.DesignWidth * 0.5f, 84f, new Color(255, 228, 142, 255), 3.5f,
+            UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 230,
+                new Color(4, 14, 12, 255));
+            ui.Text("YOU WIN!", BeatConfig.DesignWidth * 0.5f, 74f, _theme.BorderBright, 3.5f,
                 UiTextAlign.Center);
-            ui.Text("NEON CITY IS FREE", BeatConfig.DesignWidth * 0.5f, 166f, new Color(150, 238, 244, 255), 1.35f,
+            ui.Text("NEON CITY IS FREE", BeatConfig.DesignWidth * 0.5f, 150f, _theme.Accent, 1.4f,
                 UiTextAlign.Center);
-            ui.Text("FINAL SCORE  " + _game.Score, BeatConfig.DesignWidth * 0.5f, 224f,
-                new Color(255, 232, 170, 255), 1.5f, UiTextAlign.Center);
+            BeatUi.DrawDivider(ui, BeatConfig.DesignWidth * 0.5f, 184f, 480f, _theme);
+            UiWidgets.Panel(ui, 320f, 198f, 640f, 132f, _theme, true, true);
+            ui.Text("FINAL SCORE  " + _game.Score, BeatConfig.DesignWidth * 0.5f, 214f,
+                _theme.BorderBright, 1.5f, UiTextAlign.Center);
             ui.Text("ENEMIES DEFEATED " + _game.DefeatedEnemies + "   TIME " + FormatTime(_game.RunTime) +
-                    "   BEST COMBO x" + _game.BestCombo, BeatConfig.DesignWidth * 0.5f, 270f,
-                new Color(220, 232, 246, 255), 1.0f, UiTextAlign.Center);
-            ui.Text("THE EXECUTIONER HAS FALLEN", BeatConfig.DesignWidth * 0.5f, 312f,
-                new Color(255, 170, 214, 255), 1.05f, UiTextAlign.Center);
-            _game.VictoryMenu.Draw(ui, BeatConfig.DesignWidth * 0.5f, ResultMenuTopY, "THE END?");
+                    "   BEST COMBO x" + _game.BestCombo, BeatConfig.DesignWidth * 0.5f, 252f,
+                _theme.MutedText, 1.0f, UiTextAlign.Center);
+            ui.Text("THE EXECUTIONER HAS FALLEN", BeatConfig.DesignWidth * 0.5f, 290f,
+                _theme.AccentSoft, 1.1f, UiTextAlign.Center);
+            int hover = BeatUi.HoverIndex(_game.VictoryMenu, _pointer.X, _pointer.Y, _hasPointer,
+                BeatConfig.DesignWidth * 0.5f, ResultMenuTopY);
+            BeatUi.DrawMenu(ui, _game.VictoryMenu, BeatConfig.DesignWidth * 0.5f, ResultMenuTopY, "THE END?", _theme,
+                hover);
+            DrawOverlayFooter(ui, "ARROWS / WASD SELECT   ENTER CONFIRM   ESC MAIN MENU");
+        }
+
+        private void DrawOverlayFooter(UiBatch ui, string text)
+        {
+            ui.Rect(0f, 668f, BeatConfig.DesignWidth, 52f, new Color(4, 7, 15, 255));
+            ui.Rect(0f, 668f, BeatConfig.DesignWidth, 2f, _theme.Border);
+            ui.Rect(520f, 668f, 240f, 3f, _theme.AccentSoft);
+            ui.Text(text, BeatConfig.DesignWidth * 0.5f, 686f, _theme.MutedText, 1.0f, UiTextAlign.Center);
         }
 
         private void DrawTitleScreen(UiBatch ui)
         {
             DrawTitleBackdrop(ui, 0.45f);
             float pulse = 0.5f + 0.5f * (float) Math.Sin(_time * 2.6f);
-            ui.Text("ALIS ENGINE PRESENTS", BeatConfig.DesignWidth * 0.5f, 32f, new Color(150, 176, 206, 220), 0.9f,
+            ui.Text("ALIS ENGINE PRESENTS", BeatConfig.DesignWidth * 0.5f, 28f, new Color(168, 194, 224, 230), 1.0f,
                 UiTextAlign.Center);
             ui.Text("NEON RAMPAGE", BeatConfig.DesignWidth * 0.5f - 5f, 88f + 4f,
                 new Color(255, 64, 160, 190), 5.1f, UiTextAlign.Center);
@@ -686,29 +724,33 @@ namespace Alis.Sample.BeatEmUp
                 new Color(255, 246, 214, 255), 5.1f, UiTextAlign.Center);
             ui.Text("THE STREETS HAVE NO MERCY", BeatConfig.DesignWidth * 0.5f, 218f,
                 new Color((int) (180 + 70 * pulse), 210, 244, 255), 1.35f, UiTextAlign.Center);
+            UiWidgets.Chip(ui, 1030f, 28f, 220f, 30f, SampleLocalization.LanguageHint, _theme,
+                _theme.AccentSoft, 0.95f);
 
             Image ryan = GetImage("ryan_idle.bmp");
             if (ryan != null)
             {
+                UiWidgets.Panel(ui, 984f, 320f, 224f, 310f, _theme, false, true);
                 ui.ImageRegion(ryan, 1000f, 330f, 192f, 288f, 0f, 0f, 48f, 72f);
-                ui.Outline(1010f, 374f, 172f, 230f, 2f, new Color(64, 230, 244, 110));
             }
 
-            _game.TitleMenu.Draw(ui, TitleMenuCenterX, TitleMenuTopY, "MAIN MENU");
-            ui.Text("ARROWS / WASD: SELECT    ENTER: CONFIRM    F11: FULLSCREEN", BeatConfig.DesignWidth * 0.5f, 684f,
-                new Color(170, 194, 222, 235), 0.88f, UiTextAlign.Center);
-            ui.Text("v1.0 - FIVE ZONES - ONE SYNDICATE", BeatConfig.DesignWidth * 0.5f, 704f,
-                new Color(116, 138, 168, 220), 0.72f, UiTextAlign.Center);
+            int hover = BeatUi.HoverIndex(_game.TitleMenu, _pointer.X, _pointer.Y, _hasPointer, TitleMenuCenterX,
+                TitleMenuTopY);
+            BeatUi.DrawMenu(ui, _game.TitleMenu, TitleMenuCenterX, TitleMenuTopY, "MAIN MENU", _theme, hover);
+            ui.Text("ARROWS / WASD: SELECT    ENTER: CONFIRM    F11: FULLSCREEN", BeatConfig.DesignWidth * 0.5f, 678f,
+                new Color(180, 204, 230, 240), 1.0f, UiTextAlign.Center);
+            ui.Text("v1.0 - FIVE ZONES - ONE SYNDICATE", BeatConfig.DesignWidth * 0.5f, 700f,
+                new Color(132, 156, 186, 230), 0.9f, UiTextAlign.Center);
         }
 
         private void DrawStoryScreen(UiBatch ui)
         {
-            DrawTitleBackdrop(ui, 0.72f);
-            ui.Panel(140f, 96f, 1000f, 520f, new Color(8, 12, 22, 240),
-                new Color(64, 230, 244, 190), 2f);
-            ui.Text("NEON CITY - 2089", BeatConfig.DesignWidth * 0.5f, 126f, new Color(255, 228, 142, 255), 2.4f,
+            DrawTitleBackdrop(ui, 0.78f);
+            UiWidgets.Panel(ui, 140f, 96f, 1000f, 520f, _theme, false, true);
+            BeatUi.DrawNeonMotif(ui, 140f, 96f, 1000f, _theme);
+            ui.Text("NEON CITY - 2089", BeatConfig.DesignWidth * 0.5f, 124f, _theme.BorderBright, 2.4f,
                 UiTextAlign.Center);
-            ui.Rect(360f, 184f, 560f, 2f, new Color(255, 88, 170, 190));
+            BeatUi.DrawDivider(ui, BeatConfig.DesignWidth * 0.5f, 176f, 560f, _theme);
             string[] lines =
             {
                 "BLACK VEIL owns the streets of Neon City.",
@@ -721,7 +763,7 @@ namespace Alis.Sample.BeatEmUp
                 "Dodge the grab. Break the guards. Finish the combo.",
                 "The Executioner is waiting on the rooftop."
             };
-            float y = 214f;
+            float y = 202f;
             for (int i = 0; i < lines.Length; i++)
             {
                 if (string.IsNullOrEmpty(lines[i]))
@@ -730,21 +772,24 @@ namespace Alis.Sample.BeatEmUp
                     continue;
                 }
 
-                Color color = i >= lines.Length - 2 ? new Color(255, 206, 136, 255) : new Color(214, 228, 246, 255);
+                Color color = i >= lines.Length - 2 ? _theme.Accent : new Color(220, 232, 248, 255);
                 ui.Text(lines[i], BeatConfig.DesignWidth * 0.5f, y, color, 1.05f, UiTextAlign.Center);
                 y += 30f;
             }
 
             float blink = 0.55f + 0.45f * (float) Math.Sin(_time * 5f);
-            ui.Text("PRESS ENTER / SPACE TO CHOOSE YOUR FIGHTER", BeatConfig.DesignWidth * 0.5f, 558f,
-                new Color(255, 232, 150, (int) (255f * blink)), 1.05f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 330f, 552f, 620f, 34f, _theme, true, false);
+            ui.Rect(330f, 552f, 6f, 34f, _theme.Accent);
+            ui.Text("PRESS ENTER / SPACE TO CHOOSE YOUR FIGHTER", BeatConfig.DesignWidth * 0.5f, 562f,
+                new Color(255, 240, 190, (int) (110 + 145f * blink)), 1.0f, UiTextAlign.Center);
         }
 
         private void DrawCharacterSelectScreen(UiBatch ui)
         {
-            DrawTitleBackdrop(ui, 0.62f);
-            ui.Text("CHOOSE YOUR FIGHTER", 430f, 62f, new Color(255, 228, 142, 255), 2.1f, UiTextAlign.Center);
-            ui.Panel(96f, 128f, 664f, 492f, new Color(8, 12, 22, 236), new Color(64, 230, 244, 190), 2f);
+            DrawTitleBackdrop(ui, 0.68f);
+            ui.Text("CHOOSE YOUR FIGHTER", 430f, 62f, _theme.BorderBright, 2.1f, UiTextAlign.Center);
+            UiWidgets.Panel(ui, 96f, 128f, 600f, 492f, _theme, false, true);
+            BeatUi.DrawNeonMotif(ui, 96f, 128f, 600f, _theme);
 
             int selected = _game.CharacterMenu.SelectedIndex;
             if (selected == 0)
@@ -752,90 +797,114 @@ namespace Alis.Sample.BeatEmUp
                 Image ryan = GetImage("ryan_idle.bmp");
                 if (ryan != null)
                 {
-                    ui.ImageRegion(ryan, 148f, 176f, 192f, 288f, 0f, 0f, 48f, 72f);
+                    UiWidgets.Panel(ui, 118f, 168f, 212f, 304f, _theme, true, false);
+                    ui.ImageRegion(ryan, 128f, 176f, 192f, 288f, 0f, 0f, 48f, 72f);
                 }
 
-                ui.Text("RYAN", 470f, 168f, new Color(255, 238, 190, 255), 2.2f);
-                ui.Text("STREET BRAWLER", 470f, 208f, new Color(64, 230, 244, 255), 1.05f);
-                DrawStatRow(ui, "POWER", 0.74f, 470f, 254f);
-                DrawStatRow(ui, "SPEED", 0.72f, 470f, 292f);
-                DrawStatRow(ui, "DEFENSE", 0.52f, 470f, 330f);
-                ui.Text("Balanced fighter with fast light combos,", 148f, 502f, new Color(206, 222, 242, 255), 0.92f);
-                ui.Text("an uppercut launcher and a reliable heavy finisher.", 148f, 524f,
-                    new Color(206, 222, 242, 255), 0.92f);
-                ui.Text("SPECIAL: Dash-through with brief invulnerability.", 148f, 558f,
-                    new Color(255, 214, 136, 255), 0.92f);
+                ui.Text("RYAN", 430f, 172f, _theme.BorderBright, 2.2f);
+                ui.Text("STREET BRAWLER", 430f, 212f, _theme.Accent, 1.05f);
+                DrawStatRow(ui, "POWER", 0.74f, 430f, 254f);
+                DrawStatRow(ui, "SPEED", 0.72f, 430f, 292f);
+                DrawStatRow(ui, "DEFENSE", 0.52f, 430f, 330f);
+                ui.Text("Balanced fighter with fast light combos,", 128f, 502f, _theme.MutedText, 1.0f);
+                ui.Text("an uppercut launcher and a reliable heavy finisher.", 128f, 526f,
+                    _theme.MutedText, 1.0f);
+                ui.Text("SPECIAL: Dash-through with brief invulnerability.", 128f, 560f,
+                    _theme.AccentSoft, 1.0f);
             }
             else
             {
                 string name = selected == 1 ? "MAYA" : "ZERO";
-                ui.Text("?", 360f, 230f, new Color(80, 96, 124, 255), 5f, UiTextAlign.Center);
-                ui.Text(name, 470f, 168f, new Color(170, 184, 206, 255), 2.2f);
-                ui.Text("LOCKED FIGHTER", 470f, 208f, new Color(255, 120, 120, 255), 1.05f);
-                ui.Text("This fighter is not available in the demo.", 148f, 502f,
-                    new Color(170, 184, 206, 255), 0.95f);
-                ui.Text("Choose RYAN to start the fight for Neon City.", 148f, 528f,
-                    new Color(170, 184, 206, 255), 0.95f);
+                UiWidgets.Panel(ui, 118f, 168f, 212f, 304f, _theme, false, false);
+                ui.Text("?", 224f, 250f, new Color(84, 100, 130, 255), 5f, UiTextAlign.Center);
+                ui.Text(name, 430f, 172f, _theme.MutedText, 2.2f);
+                ui.Text("LOCKED FIGHTER", 430f, 212f, _theme.Negative, 1.05f);
+                ui.Text("This fighter is not available in the demo.", 128f, 502f,
+                    _theme.MutedText, 1.0f);
+                ui.Text("Choose RYAN to start the fight for Neon City.", 128f, 528f,
+                    _theme.MutedText, 1.0f);
             }
 
-            _game.CharacterMenu.Draw(ui, CharacterMenuCenterX, CharacterMenuTopY, "FIGHTER SELECT");
-            ui.Text("ARROWS / WASD: SELECT    ENTER: CONFIRM    ESC: BACK", BeatConfig.DesignWidth * 0.5f, 660f,
-                new Color(170, 194, 222, 235), 0.9f, UiTextAlign.Center);
+            int hover = BeatUi.HoverIndex(_game.CharacterMenu, _pointer.X, _pointer.Y, _hasPointer,
+                CharacterMenuCenterX, CharacterMenuTopY);
+            BeatUi.DrawMenu(ui, _game.CharacterMenu, CharacterMenuCenterX, CharacterMenuTopY, "FIGHTER SELECT",
+                _theme, hover);
+            ui.Text("ARROWS / WASD: SELECT    ENTER: CONFIRM    ESC: BACK", BeatConfig.DesignWidth * 0.5f, 656f,
+                new Color(180, 204, 230, 240), 1.0f, UiTextAlign.Center);
             if (_game.CharacterLockedNotice)
             {
-                ui.Text("LOCKED - ONLY RYAN IS PLAYABLE", BeatConfig.DesignWidth * 0.5f, 690f,
-                    new Color(255, 130, 130, 240), 0.95f, UiTextAlign.Center);
+                UiWidgets.Chip(ui, 410f, 678f, 460f, 32f, "LOCKED - ONLY RYAN IS PLAYABLE", _theme,
+                    _theme.Negative, 1.0f);
             }
         }
 
-        private static void DrawStatRow(UiBatch ui, string label, float ratio, float x, float y)
+        private void DrawStatRow(UiBatch ui, string label, float ratio, float x, float y)
         {
-            ui.Text(label, x, y, new Color(190, 208, 232, 255), 0.88f);
-            ui.Rect(x + 118f, y + 4f, 180f, 12f, new Color(26, 34, 50, 255));
-            ui.Rect(x + 118f, y + 4f, 180f * ratio, 12f, new Color(255, 196, 96, 255));
-            ui.Outline(x + 118f, y + 4f, 180f, 12f, 1f, new Color(210, 224, 244, 120));
+            ui.Text(label, x, y, _theme.MutedText, 1.0f);
+            UiWidgets.ProgressBar(ui, x + 122f, y + 2f, 138f, 14f, ratio, new Color(255, 196, 96, 255), _theme, 4);
         }
 
         private void DrawOptionsScreen(UiBatch ui)
         {
-            DrawTitleBackdrop(ui, 0.72f);
-            const float panelX = 330f;
-            const float panelY = 62f;
-            const float panelW = 620f;
-            const float panelH = 604f;
-            ui.Panel(panelX, panelY, panelW, panelH, new Color(8, 12, 22, 242), new Color(64, 230, 244, 190), 2f);
-            ui.Text("OPTIONS", BeatConfig.DesignWidth * 0.5f, 78f, new Color(255, 228, 142, 255), 2.0f,
-                UiTextAlign.Center);
-            ui.Rect(panelX + 40f, 122f, panelW - 80f, 2f, new Color(255, 88, 170, 160));
+            DrawTitleBackdrop(ui, 0.78f);
+            UiWidgets.Panel(ui, OptionsPanelX, OptionsPanelY, OptionsPanelW, OptionsPanelH, _theme, false, true);
+            BeatUi.DrawNeonMotif(ui, OptionsPanelX, OptionsPanelY, OptionsPanelW, _theme);
+            ui.Text("OPTIONS", BeatConfig.DesignWidth * 0.5f, 30f, _theme.Accent, 2.0f, UiTextAlign.Center);
+            BeatUi.DrawDivider(ui, BeatConfig.DesignWidth * 0.5f, 72f, OptionsPanelW - 100f, _theme);
 
-            const float rowStartY = 146f;
-            const float rowHeight = 31f;
             for (int i = 0; i < _game.OptionsRowCount; i++)
             {
-                float y = rowStartY + i * rowHeight;
+                float rowTop = OptionsRowStartY + i * OptionsRowHeight;
                 bool selected = i == _game.OptionsSelectedIndex;
+                float rowX = OptionsPanelX + 20f;
+                float rowW = OptionsPanelW - 40f;
                 if (selected)
                 {
-                    ui.Rect(panelX + 18f, y - 4f, panelW - 36f, rowHeight - 3f, new Color(36, 54, 82, 235));
-                    ui.Outline(panelX + 18f, y - 4f, panelW - 36f, rowHeight - 3f, 1.5f, new Color(255, 214, 128, 235));
+                    ui.Rect(rowX, rowTop, rowW, OptionsRowHeight - 2f, _theme.ButtonSelected);
+                    ui.Rect(rowX, rowTop, 4f, OptionsRowHeight - 2f, _theme.BorderBright);
+                    ui.Outline(rowX, rowTop, rowW, OptionsRowHeight - 2f, 1.5f, _theme.BorderBright);
+                }
+                else if (i % 2 == 0)
+                {
+                    ui.Rect(rowX, rowTop, rowW, OptionsRowHeight - 2f, new Color(12, 17, 30, 255));
                 }
 
-                Color labelColor = selected ? new Color(255, 244, 214, 255) : new Color(200, 216, 236, 255);
-                Color valueColor = selected ? new Color(255, 214, 128, 255) : new Color(160, 210, 240, 255);
-                ui.Text(_game.GetOptionsLabel(i), panelX + 34f, y, labelColor, 0.92f);
-                ui.Text(_game.GetOptionsValue(i), panelX + panelW - 34f, y, valueColor, 0.92f, UiTextAlign.Right);
+                string label = _game.GetOptionsLabel(i);
+                if (i < 3)
+                {
+                    float volume = i == 0 ? _game.Settings.MasterVolume :
+                        i == 1 ? _game.Settings.MusicVolume : _game.Settings.SfxVolume;
+                    UiWidgets.Slider(ui, OptionsPanelX + 40f, rowTop + 1f, OptionsPanelW - 80f, label, volume,
+                        _game.GetOptionsValue(i), _theme, selected, 1.0f);
+                }
+                else if (i == _game.OptionsRowCount - 1)
+                {
+                    UiWidgets.Button(ui, OptionsPanelX + 190f, rowTop + 2f, OptionsPanelW - 380f,
+                        OptionsRowHeight - 8f, label, selected, false, _theme, 1.2f);
+                }
+                else
+                {
+                    ui.Text(label, OptionsPanelX + 40f, rowTop + 10f,
+                        selected ? _theme.SelectedText : _theme.Text, 1.0f);
+                    string value = _game.GetOptionsValue(i);
+                    bool capturing = _game.OptionsCapturingKey && selected;
+                    UiWidgets.Button(ui, OptionsPanelX + OptionsPanelW - 350f, rowTop + 4f, 300f, 30f,
+                        value, selected, capturing, _theme, 1.0f);
+                }
             }
 
-            ui.Text("ARROWS / WASD: NAVIGATE   LEFT / RIGHT: ADJUST VOLUME", BeatConfig.DesignWidth * 0.5f, 676f,
-                new Color(170, 194, 222, 235), 0.82f, UiTextAlign.Center);
-            ui.Text("ENTER: REBIND KEY OR CONFIRM   ESC: BACK", BeatConfig.DesignWidth * 0.5f, 698f,
-                new Color(170, 194, 222, 235), 0.82f, UiTextAlign.Center);
+            ui.Text("ARROWS / WASD: NAVIGATE   LEFT / RIGHT: ADJUST VOLUME", BeatConfig.DesignWidth * 0.5f, 680f,
+                new Color(180, 204, 230, 235), 1.0f, UiTextAlign.Center);
+            ui.Text("ENTER: REBIND KEY OR CONFIRM   ESC: BACK", BeatConfig.DesignWidth * 0.5f, 702f,
+                new Color(180, 204, 230, 235), 1.0f, UiTextAlign.Center);
             if (_game.OptionsCapturingKey)
             {
-                ui.Panel(390f, 310f, 500f, 96f, new Color(14, 18, 30, 248), new Color(255, 214, 128, 255), 2f);
-                ui.Text("PRESS A KEY TO BIND", BeatConfig.DesignWidth * 0.5f, 330f,
-                    new Color(255, 238, 190, 255), 1.35f, UiTextAlign.Center);
-                ui.Text("ESC CANCELS", BeatConfig.DesignWidth * 0.5f, 368f, new Color(170, 194, 222, 255), 0.9f,
+                UiWidgets.ModalScrim(ui, BeatConfig.DesignWidth, BeatConfig.DesignHeight, 200,
+                    new Color(3, 5, 14, 255));
+                UiWidgets.Panel(ui, 400f, 286f, 480f, 130f, _theme, true, true);
+                ui.Text("PRESS A KEY TO BIND", BeatConfig.DesignWidth * 0.5f, 314f,
+                    _theme.BorderBright, 1.5f, UiTextAlign.Center);
+                ui.Text("ESC CANCELS", BeatConfig.DesignWidth * 0.5f, 366f, _theme.MutedText, 1.0f,
                     UiTextAlign.Center);
             }
         }
@@ -898,11 +967,11 @@ namespace Alis.Sample.BeatEmUp
                 enemyRows++;
             }
 
-            float panelHeight = lines.Count * 16f + 22f;
-            ui.Panel(18f, 124f, 610f, panelHeight, new Color(4, 6, 12, 215), new Color(90, 230, 255, 150), 1.5f);
+            float panelHeight = lines.Count * 17f + 22f;
+            ui.Panel(18f, 124f, 650f, panelHeight, new Color(4, 6, 12, 215), new Color(90, 230, 255, 150), 1.5f);
             for (int i = 0; i < lines.Count; i++)
             {
-                ui.Text(lines[i], 28f, 134f + i * 16f, new Color(180, 242, 255, 245), 0.78f);
+                ui.Text(lines[i], 28f, 134f + i * 17f, new Color(180, 242, 255, 245), 0.9f);
             }
 
             // Collision shapes in world space.
@@ -941,7 +1010,7 @@ namespace Alis.Sample.BeatEmUp
                 float labelX = enemy.X - _game.Camera.X + _game.Camera.ShakeX;
                 float labelY = enemy.Y - enemy.Z - _game.Camera.Y + _game.Camera.ShakeY - (enemy.IsBoss ? 248f : 176f);
                 ui.Text(enemy.AiState + (enemy.HasAttackToken ? "*" : string.Empty), labelX, labelY,
-                    new Color(255, 244, 170, 235), 0.72f, UiTextAlign.Center);
+                    new Color(255, 244, 170, 235), 0.9f, UiTextAlign.Center);
             }
 
             for (int i = 0; i < _game.Props.Count; i++)

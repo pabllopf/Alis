@@ -655,9 +655,13 @@ namespace Alis.Sample.InfernalProtocol
                 Effects.ArmorSpark(enemy.Position, enemy.Z + enemy.Height * 0.45f);
             }
 
+            Effects.BloodSplash(enemy.Position, enemy.Z + enemy.Height * 0.55f,
+                enemy.IsBoss ? new Color32(255, 72, 42) : new Color32(170, 24, 28));
             if (enemy.IsBoss)
             {
                 Effects.Explosion(enemy.Position, enemy.Z + enemy.Height * 0.45f, 5.5f, new Color32(255, 120, 50));
+                Effects.Explosion(enemy.Position + new Vec2(0.6f, 0.2f), enemy.Z + enemy.Height * 0.3f, 3.2f,
+                    new Color32(255, 86, 38));
                 QueueSound("explosion");
                 Effects.Screen.TriggerGloryFlash();
                 Statistics.RecordEvent("BOSS_DEFEATED");

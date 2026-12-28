@@ -814,9 +814,9 @@ namespace Alis.Sample.RopePhysics
                     ui.Outline(p.X - 7f, p.Y - 7f, 14f, 14f, 1.4f, new Color(255, 232, 150, 235));
                 }
 
-                ui.Panel(p.X - 6f, p.Y - 22f, 12f, 11f, new Color(10, 12, 20, 200),
+                ui.Panel(p.X - 8f, p.Y - 26f, 16f, 14f, new Color(10, 12, 20, 220),
                     new Color(255, 224, 144, 220), 1f);
-                ui.Text("E", p.X, p.Y - 21f, new Color(255, 244, 198, 255), 0.4f, UiTextAlign.Center);
+                ui.Text("E", p.X, p.Y - 23.5f, new Color(255, 244, 198, 255), 0.65f, UiTextAlign.Center);
             }
 
             if (_game.NearbyAnchor != null)
@@ -825,9 +825,9 @@ namespace Alis.Sample.RopePhysics
                 float pulse = 0.5f + 0.5f * (float) Math.Sin(_time * 6f);
                 ui.Outline(p.X - 14f - pulse * 2f, p.Y - 14f - pulse * 2f, 28f + pulse * 4f, 28f + pulse * 4f,
                     1.3f, new Color(208, 166, 255, (int) (140 + 90 * pulse)));
-                ui.Panel(p.X - 6f, p.Y - 28f, 12f, 11f, new Color(10, 12, 20, 200),
+                ui.Panel(p.X - 8f, p.Y - 32f, 16f, 14f, new Color(10, 12, 20, 220),
                     new Color(208, 166, 255, 220), 1f);
-                ui.Text("E", p.X, p.Y - 27f, new Color(244, 232, 255, 255), 0.4f, UiTextAlign.Center);
+                ui.Text("E", p.X, p.Y - 29.5f, new Color(244, 232, 255, 255), 0.65f, UiTextAlign.Center);
             }
 
             if (_game.HasPushCandidate && _game.PushCandidate != null && !_game.Grab.IsGrabbing)

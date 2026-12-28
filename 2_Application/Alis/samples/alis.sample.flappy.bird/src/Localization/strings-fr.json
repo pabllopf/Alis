@@ -1,5 +1,6 @@
 {
  "   BEST ": "   MEILLEUR ",
+ "BEST ": "MEILLEUR ",
  "Changing to game scene 'Game_Scene'...": "Passage à la scène de jeu 'Game_Scene'...",
  "Collision enter with": "Collision entrée avec",
  "Collision exit with": "Sortie de collision avec",
@@ -29,6 +30,7 @@
  "SCORE ": "SCORE ",
  "SPACE FLAP  •  ESC PAUSE  •  F11 FULLSCREEN": "SPACE FLAP • ESC PAUSE • F11 PLEIN ÉCRAN",
  "Try Again": "Réessayer",
+ "VOLUME": "VOLUME",
  "Value: ": "Valeur: ",
  "deltaTime": "deltaTime",
  "gameObject": "Objet de jeu",

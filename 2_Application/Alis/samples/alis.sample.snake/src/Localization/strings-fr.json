@@ -2,6 +2,7 @@
  "BEST ": "MEILLEUR ",
  "Classic Snake with menus, score and pause": "Snake classique avec menus, partition et pause",
  "Director": "Directeur",
+ "EAT • GROW • SURVIVE": "MANGE • GRANDIS • SURVIS",
  "Final score: ": "Score final: ",
  "GAME OVER": "JEU TERMINÉ",
  "GNU General Public License v3.0": "Licence publique générale GNU v3.0",
@@ -16,8 +17,10 @@
  "Resume": "Reprendre",
  "SCORE ": "SCORE ",
  "SNAKE": "SERPENT",
+ "SPEED": "VITESSE",
  "Snake": "Serpent",
  "Snake Director": "Réalisateur Serpent",
+ "VOLUME": "VOLUME",
  "WASD / ARROWS  •  ESC PAUSE": "WASD / FLÈCHES • ESC PAUSE",
  "deltaTime": "deltaTime",
  "topY": "topY"

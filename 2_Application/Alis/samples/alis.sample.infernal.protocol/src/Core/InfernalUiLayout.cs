@@ -33,7 +33,7 @@ namespace Alis.Sample.InfernalProtocol
         public static readonly InfernalRect EquipmentPanel = new InfernalRect(934f, 590f, 318f, 104f);
         public static readonly InfernalRect ObjectivePanel = new InfernalRect(24f, 22f, 460f, 58f);
         public static readonly InfernalRect CombatStatsPanel = new InfernalRect(970f, 22f, 286f, 58f);
-        public static readonly InfernalRect BossBar = new InfernalRect(320f, 92f, 640f, 26f);
+        public static readonly InfernalRect BossBar = new InfernalRect(320f, 108f, 640f, 26f);
         public static readonly InfernalRect MainMenuPanel = new InfernalRect(700f, 136f, 500f, 416f);
         public static readonly InfernalRect SettingsPanel = new InfernalRect(250f, 70f, 780f, 580f);
         public static readonly InfernalRect ControlsPanel = new InfernalRect(230f, 60f, 820f, 600f);

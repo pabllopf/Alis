@@ -49,6 +49,8 @@ namespace Alis.Sample.King.Platform
         /// The player draw size
         /// </summary>
         private const float PlayerDrawSize = 56f;
+        /// <summary>Theme shared by all custom widgets in King Platform.</summary>
+        private readonly UiWidgetTheme _theme = KingUi.CreateTheme();
         /// <summary>
         /// The king game
         /// </summary>
@@ -137,6 +139,10 @@ namespace Alis.Sample.King.Platform
         private uint _visualRandom = 0x51A7E2E1u;
         /// <summary>Previous screen for one-shot transition feedback.</summary>
         private KingScreen _lastScreen = KingScreen.Menu;
+        /// <summary>Logical pointer position for hover feedback.</summary>
+        private Vector2F _pointer;
+        /// <summary>Whether the pointer has reported data.</summary>
+        private bool _hasPointer;
 
         private sealed class KingParticle
         {
@@ -501,12 +507,18 @@ namespace Alis.Sample.King.Platform
         /// </summary>
         private void HandlePointer()
         {
-            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
+            _hasPointer = Context?.Pointer != null && Context.Pointer.HasData;
+            if (_hasPointer)
+            {
+                _pointer = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            }
+
+            if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left) || !_hasPointer)
             {
                 return;
             }
 
-            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            Vector2F point = _pointer;
             if (_game.Screen == KingScreen.Menu)
             {
                 TryPointer(_game.MainMenu, point, 470f, ActivateMainMenu);
@@ -808,7 +820,11 @@ namespace Alis.Sample.King.Platform
             DrawEnemies(ui, cameraX);
             DrawPlayer(ui, cameraX);
             DrawParticles(ui, cameraX);
-            DrawHud(ui);
+            if (_game.Screen == KingScreen.Playing)
+            {
+                DrawHud(ui);
+            }
+
             if (_pickupFlash > 0f)
             {
                 ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight,
@@ -830,45 +846,103 @@ namespace Alis.Sample.King.Platform
 
             if (_game.Screen == KingScreen.Menu)
             {
-                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(12, 24, 42, 190));
-                if (_icon != null)
-                {
-                    ui.Image(_icon, 576f, 70f, 128f, 128f);
-                }
-
-                ui.Text("KING PLATFORM", 640f, 34f, new Color(255, 224, 128, 255), 4f, UiTextAlign.Center);
-                ui.Text("Three levels  •  collect every coin  •  stomp enemies and reach the royal banner",
-                    640f, 300f, new Color(210, 228, 246, 255), 1.25f, UiTextAlign.Center);
-                _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
+                DrawMainMenu(ui);
             }
             else if (_game.Screen == KingScreen.Paused)
             {
-                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(0, 0, 0, 160));
-                _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
+                UiWidgets.ModalScrim(ui, KingGame.ViewWidth, KingGame.ViewHeight, 220, new Color(6, 12, 28, 255));
+                UiWidgets.Panel(ui, 380f, 180f, 520f, 104f, _theme, true, true);
+                KingUi.DrawCrownMotif(ui, 640f, 192f, _theme);
+                ui.Text("LEVEL " + _game.LevelNumber + "/" + KingGame.LevelCount + "  •  SCORE " + _game.Score,
+                    640f, 224f, _theme.BorderBright, 1.25f, UiTextAlign.Center);
+                UiWidgets.ProgressBar(ui, 420f, 258f, 440f, 12f,
+                    _game.TotalCoins > 0 ? _game.CoinsCollected / (float) _game.TotalCoins : 0f,
+                    _theme.Accent, _theme, 4);
+                int hover = KingUi.HoverIndex(_game.PauseMenu, _pointer.X, _pointer.Y, _hasPointer, 640f, 320f);
+                KingUi.DrawMenu(ui, _game.PauseMenu, 640f, 320f, "PAUSED", _theme, hover);
+                DrawOverlayHint(ui, "ESC RESUME  •  ARROWS / WASD SELECT  •  ENTER CONFIRM");
             }
             else if (_game.Screen == KingScreen.GameOver)
             {
-                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(0, 0, 0, 170));
-                _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
+                UiWidgets.ModalScrim(ui, KingGame.ViewWidth, KingGame.ViewHeight, 228, new Color(10, 8, 22, 255));
+                ui.Text("GAME OVER", 640f, 104f, _theme.Negative, 3.4f, UiTextAlign.Center);
+                UiWidgets.Panel(ui, 380f, 268f, 520f, 70f, _theme, false, true);
+                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 290f,
+                    _theme.BorderBright, 1.4f, UiTextAlign.Center);
+                int hover = KingUi.HoverIndex(_game.GameOverMenu, _pointer.X, _pointer.Y, _hasPointer, 640f, 360f);
+                KingUi.DrawMenu(ui, _game.GameOverMenu, 640f, 360f, string.Empty, _theme, hover);
+                DrawOverlayHint(ui, "ESC MAIN MENU  •  ARROWS / WASD SELECT  •  ENTER CONFIRM");
             }
             else if (_game.Screen == KingScreen.LevelComplete)
             {
-                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(8, 20, 34, 165));
-                ui.Text("LEVEL " + _game.LevelNumber + " CLEARED!", 640f, 120f, new Color(255, 226, 138, 255), 2.8f,
+                UiWidgets.ModalScrim(ui, KingGame.ViewWidth, KingGame.ViewHeight, 222, new Color(6, 14, 30, 255));
+                ui.Text("LEVEL " + _game.LevelNumber + " CLEARED!", 640f, 92f, _theme.BorderBright, 2.8f,
                     UiTextAlign.Center);
-                ui.Text(_game.LevelName + "  •  Coins " + _game.CoinsCollected + "/" + _game.TotalCoins + "  •  Score " +
-                        _game.Score, 640f, 200f, new Color(214, 232, 246, 255), 1.25f, UiTextAlign.Center);
-                _game.LevelCompleteMenu.Draw(ui, 640f, 420f, "NEXT STOP");
+                ui.Text(_game.LevelName, 640f, 150f, _theme.Text, 1.5f, UiTextAlign.Center);
+                KingUi.DrawDivider(ui, 640f, 190f, 420f, _theme);
+                UiWidgets.Panel(ui, 360f, 204f, 560f, 132f, _theme, true, true);
+                ui.Text("COINS " + _game.CoinsCollected + "/" + _game.TotalCoins + "  •  SCORE " + _game.Score,
+                    640f, 222f, _theme.Text, 1.25f, UiTextAlign.Center);
+                UiWidgets.ProgressBar(ui, 400f, 260f, 480f, 16f,
+                    _game.TotalCoins > 0 ? _game.CoinsCollected / (float) _game.TotalCoins : 0f,
+                    _theme.Accent, _theme, 4);
+                UiWidgets.Chip(ui, 480f, 290f, 320f, 30f, "LEVEL " + _game.LevelNumber + "/" + KingGame.LevelCount,
+                    _theme, _theme.AccentSoft, 1.0f);
+                int hover = KingUi.HoverIndex(_game.LevelCompleteMenu, _pointer.X, _pointer.Y, _hasPointer,
+                    640f, 420f);
+                KingUi.DrawMenu(ui, _game.LevelCompleteMenu, 640f, 420f, "NEXT STOP", _theme, hover);
+                DrawOverlayHint(ui, "ARROWS / WASD SELECT  •  ENTER CONFIRM  •  ESC MAIN MENU");
             }
             else if (_game.Screen == KingScreen.Victory)
             {
-                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(4, 20, 14, 165));
-                _game.VictoryMenu.Draw(ui, 640f, 360f, "ROYAL VICTORY");
-                ui.Text("All " + KingGame.LevelCount + " levels cleared!  Score: " + _game.Score + "   Best: " + _game.BestScore,
-                    640f, 570f, new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
+                UiWidgets.ModalScrim(ui, KingGame.ViewWidth, KingGame.ViewHeight, 226, new Color(4, 18, 16, 255));
+                ui.Text("ROYAL VICTORY", 640f, 104f, _theme.BorderBright, 3.4f, UiTextAlign.Center);
+                KingUi.DrawCrownMotif(ui, 640f, 162f, _theme);
+                ui.Text("All " + KingGame.LevelCount + " levels cleared!  Score: " + _game.Score +
+                        "   Best: " + _game.BestScore, 640f, 220f, _theme.Text, 1.35f, UiTextAlign.Center);
+                UiWidgets.Panel(ui, 420f, 268f, 440f, 62f, _theme, true, true);
+                ui.Text("LIVES " + _game.Lives + "  •  ZONE " + _game.LevelNumber + "/" + KingGame.LevelCount,
+                    640f, 288f, _theme.Accent, 1.15f, UiTextAlign.Center);
+                int hover = KingUi.HoverIndex(_game.VictoryMenu, _pointer.X, _pointer.Y, _hasPointer, 640f, 360f);
+                KingUi.DrawMenu(ui, _game.VictoryMenu, 640f, 360f, string.Empty, _theme, hover);
+                DrawOverlayHint(ui, "ARROWS / WASD SELECT  •  ENTER CONFIRM  •  ESC MAIN MENU");
             }
+        }
+
+        /// <summary>Draws the main menu overlay with heraldic title and themed buttons.</summary>
+        /// <param name="ui">UI batch.</param>
+        private void DrawMainMenu(UiBatch ui)
+        {
+            UiWidgets.ModalScrim(ui, KingGame.ViewWidth, KingGame.ViewHeight, 214, new Color(8, 18, 38, 255));
+            if (_icon != null)
+            {
+                ui.Image(_icon, 576f, 54f, 128f, 128f);
+            }
+
+            KingUi.DrawCrownMotif(ui, 640f, 24f, _theme);
+            ui.Text("KING PLATFORM", 640f, 198f, _theme.BorderBright, 4f, UiTextAlign.Center);
+            KingUi.DrawDivider(ui, 640f, 258f, 520f, _theme);
+            UiWidgets.Chip(ui, 250f, 286f, 780f, 34f,
+                "Three levels  •  collect every coin  •  stomp enemies and reach the royal banner",
+                _theme, _theme.AccentSoft, 0.95f);
+            UiWidgets.Chip(ui, 470f, 336f, 340f, 32f, "LEVEL 1/" + KingGame.LevelCount,
+                _theme, _theme.Accent, 0.95f);
+            UiWidgets.Chip(ui, 28f, 28f, 210f, 30f, SampleLocalization.LanguageHint, _theme,
+                _theme.AccentSoft, 0.95f);
+            int hover = KingUi.HoverIndex(_game.MainMenu, _pointer.X, _pointer.Y, _hasPointer, 640f, 470f);
+            KingUi.DrawMenu(ui, _game.MainMenu, 640f, 470f, "MAIN MENU", _theme, hover);
+            DrawOverlayHint(ui, "ARROWS / WASD SELECT  •  ENTER CONFIRM  •  F11 FULLSCREEN");
+        }
+
+        /// <summary>Draws a themed footer hint strip used by modal overlays.</summary>
+        /// <param name="ui">UI batch.</param>
+        /// <param name="text">Localizable hint text.</param>
+        private void DrawOverlayHint(UiBatch ui, string text)
+        {
+            ui.Rect(0f, 668f, KingGame.ViewWidth, 52f, new Color(8, 14, 28, 255));
+            ui.Rect(0f, 668f, KingGame.ViewWidth, 2f, _theme.Border);
+            ui.Rect(560f, 668f, 160f, 3f, _theme.Accent);
+            ui.Text(text, 640f, 686f, _theme.MutedText, 1.0f, UiTextAlign.Center);
         }
 
         /// <summary>
@@ -1096,20 +1170,44 @@ namespace Alis.Sample.King.Platform
         /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
-            ui.Text("SCORE " + _game.Score, 24f, 20f, new Color(255, 248, 220, 255), 1.35f);
+            UiWidgets.Panel(ui, 16f, 10f, 470f, 66f, _theme, false, true);
+            ui.Text("SCORE " + _game.Score, 32f, 20f, _theme.Text, 1.45f);
             Image coin = _coinFrames.Length > 0 ? _coinFrames[0] : null;
             if (coin != null)
             {
-                ui.Image(coin, 196f, 12f, 24f, 32f);
+                ui.Image(coin, 206f, 16f, 22f, 30f);
+            }
+            else
+            {
+                ui.Rect(206f, 20f, 20f, 22f, _theme.Accent);
             }
 
-            ui.Text("COINS " + _game.CoinsCollected + "/" + _game.TotalCoins, 226f, 20f,
-                new Color(255, 231, 132, 255), 1.3f);
-            ui.Text("LEVEL " + _game.LevelNumber + "/" + KingGame.LevelCount + "  •  " + _game.LevelName,
-                640f, 20f, new Color(255, 248, 220, 255), 1.3f, UiTextAlign.Center);
-            ui.Text("LIVES " + _game.Lives, 1256f, 20f, new Color(255, 190, 160, 255), 1.35f, UiTextAlign.Right);
+            ui.Text("COINS " + _game.CoinsCollected + "/" + _game.TotalCoins, 238f, 20f,
+                _theme.BorderBright, 1.35f);
+            UiWidgets.ProgressBar(ui, 32f, 54f, 438f, 10f,
+                _game.TotalCoins > 0 ? _game.CoinsCollected / (float) _game.TotalCoins : 0f,
+                _theme.Accent, _theme, 4);
+
+            UiWidgets.Panel(ui, 498f, 10f, 284f, 66f, _theme, false, true);
+            ui.Text("LEVEL " + _game.LevelNumber + "/" + KingGame.LevelCount, 640f, 18f,
+                _theme.BorderBright, 1.3f, UiTextAlign.Center);
+            ui.Text(_game.LevelName, 640f, 42f, _theme.MutedText, 1.05f, UiTextAlign.Center);
+
+            UiWidgets.Panel(ui, 794f, 10f, 470f, 66f, _theme, false, true);
+            ui.Text("LIVES " + _game.Lives, 1238f, 20f, new Color(255, 190, 162, 255), 1.45f, UiTextAlign.Right);
+            for (int i = 0; i < KingGame.InitialLives; i++)
+            {
+                bool alive = i < _game.Lives;
+                float px = 812f + i * 34f;
+                ui.Rect(px, 20f, 24f, 24f, alive ? _theme.Negative : new Color(66, 72, 92, 255));
+                ui.Outline(px, 20f, 24f, 24f, 1.5f, alive ? _theme.BorderBright : _theme.Border);
+            }
+
+            ui.Rect(0f, 674f, KingGame.ViewWidth, 46f, new Color(10, 16, 32, 255));
+            ui.Rect(0f, 674f, KingGame.ViewWidth, 2f, _theme.Border);
+            ui.Rect(520f, 674f, 240f, 3f, _theme.Accent);
             ui.Text("A / D or LEFT / RIGHT MOVE  •  SPACE / UP JUMP  •  STOMP ENEMIES  •  F11 FULLSCREEN  •  ESC PAUSE",
-                640f, 686f, new Color(225, 240, 250, 255), 1.0f, UiTextAlign.Center);
+                640f, 687f, _theme.MutedText, 1.0f, UiTextAlign.Center);
         }
     }
 }

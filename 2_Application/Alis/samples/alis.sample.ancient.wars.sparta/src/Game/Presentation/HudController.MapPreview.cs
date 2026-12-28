@@ -154,27 +154,26 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float textX = x + 10f;
             float maxText = w - 38f;
-            ui.Text(UiTheme.FitText(Loc.T("custom.resources_title"), maxText + 10f, 0.84f),
-                textX, y + 9f, UiTheme.GoldBright, 0.84f, UiTextAlign.Left, true);
-            float rowY = y + 29f;
+            DrawLegendChip(ui, textX, y + 5f, w - 20f, Loc.T("custom.resources_title"), UiTheme.Gold);
+            float rowY = y + 31f;
             DrawPreviewResourceRow(ui, textX, rowY, "wood", PreviewResourceColor("wood"),
                 Loc.T("custom.resource_summary", Loc.T("hud.wood"), preview != null ? preview.WoodNodeCount : 0), maxText);
-            rowY += 17f;
+            rowY += 19f;
             DrawPreviewResourceRow(ui, textX, rowY, "gold", PreviewResourceColor("gold"),
                 Loc.T("custom.resource_summary", Loc.T("hud.gold"), preview != null ? preview.GoldNodeCount : 0), maxText);
-            rowY += 17f;
+            rowY += 19f;
             DrawPreviewResourceRow(ui, textX, rowY, "food", PreviewResourceColor("hunt"),
                 Loc.T("custom.resource_summary", Loc.T("hud.food"), preview != null ? preview.HuntNodeCount : 0), maxText);
 
-            float separatorY = y + 86f;
+            float separatorY = y + 89f;
             ui.Rect(x + 10f, separatorY, w - 20f, 1f, new Color(76, 68, 54, 190));
-            ui.Text(UiTheme.FitText(Loc.T("custom.bases_title"), maxText + 10f, 0.84f),
-                textX, y + 96f, UiTheme.GoldBright, 0.84f, UiTextAlign.Left, true);
+            DrawLegendChip(ui, textX, y + 95f, w - 20f, Loc.T("custom.bases_title"), UiTheme.Gold);
 
-            float baseY = y + 117f;
+            float bottomReserve = _game.CustomOpenSlots > 0 ? 22f : 6f;
+            float baseY = y + 121f;
             if (preview != null)
             {
-                for (int i = 0; i < preview.Bases.Count && baseY < y + h - 22f; i++)
+                for (int i = 0; i < preview.Bases.Count && baseY + 12f <= y + h - bottomReserve; i++)
                 {
                     SkirmishPreviewBase item = preview.Bases[i];
                     string label;
@@ -190,15 +189,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
                     DrawPreviewBaseRow(ui, textX, baseY, BasePreviewColor(item.OwnerId),
                         (item.OwnerId + 1) + " - " + label, maxText);
-                    baseY += 16f;
+                    baseY += 18f;
                 }
             }
 
             if (_game.CustomOpenSlots > 0)
             {
-                ui.Text(UiTheme.FitText(Loc.T("custom.open_slots_value", _game.CustomOpenSlots), maxText + 10f, 0.7f),
-                    textX, y + h - 18f, UiTheme.Muted, 0.7f, UiTextAlign.Left, false);
+                ui.Text(UiTheme.FitTextExact(Loc.T("custom.open_slots_value", _game.CustomOpenSlots), w - 20f, 0.84f),
+                    textX, y + h - 20f, UiTheme.Dim, 0.84f, UiTextAlign.Left, false);
             }
+        }
+
+        /// <summary>Draws one themed legend header chip with a fitted label.</summary>
+        private static void DrawLegendChip(UiBatch ui, float x, float y, float maxWidth, string label, Color accent)
+        {
+            string fitted = UiTheme.FitTextExact(label, maxWidth - 18f, 0.84f);
+            float chipW = MathF.Min(maxWidth, MathF.Max(60f, fitted.Length * BitmapFont.Advance * 0.84f + 24f));
+            UiTheme.DrawChip(ui, x, y, chipW, 20f, fitted, accent, 0.84f);
         }
 
         /// <summary>
@@ -607,12 +614,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Rect(bx, by, stroke, bh, new Color(255, 242, 214, 120));
                 ui.Rect(bx + bw - stroke, by, stroke, bh, new Color(25, 20, 14, 150));
 
-                float plate = MathF.Max(9f, MathF.Min(15f, bh * 0.52f));
-                ui.Rect(bx + (bw - plate) * 0.5f, by + (bh - plate) * 0.5f, plate, plate, new Color(8, 10, 12, 205));
-                ui.Rect(bx + (bw - plate) * 0.5f, by + (bh - plate) * 0.5f, plate, 1f, new Color(236, 214, 160, 150));
-                float labelScale = MathF.Max(0.62f, MathF.Min(0.9f, plate / 14f));
+                float plate = MathF.Max(13f, MathF.Min(17f, bh * 0.56f));
+                ui.Rect(bx + (bw - plate) * 0.5f, by + (bh - plate) * 0.5f, plate, plate, new Color(8, 10, 12, 225));
+                ui.Rect(bx + (bw - plate) * 0.5f, by + (bh - plate) * 0.5f, plate, 1f, new Color(236, 214, 160, 175));
+                float labelScale = MathF.Max(0.78f, MathF.Min(0.92f, plate / 14f));
                 ui.Text((item.OwnerId + 1).ToString(), bx + bw * 0.5f,
-                    by + (bh - 9f * labelScale) * 0.5f, new Color(255, 248, 226, 255),
+                    by + (bh - BitmapFont.LineHeight * labelScale) * 0.5f, new Color(255, 248, 226, 255),
                     labelScale, UiTextAlign.Center, true);
             }
         }
@@ -629,19 +636,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <param name="cell">The cell</param>
         private static void DrawPreviewScale(UiBatch ui, SkirmishPreview preview, float x, float y, float w, float h, float cell)
         {
-            float textY = y + h - 21f;
-            ui.Text(Loc.T("custom.map_size", preview.Width, preview.Height), x + 12f, textY,
-                UiTheme.Dim, 0.70f, UiTextAlign.Left, false);
+            float textY = y + h - 22f;
+            ui.Text(UiTheme.FitTextExact(Loc.T("custom.map_size", preview.Width, preview.Height), w * 0.55f, 0.82f), x + 12f, textY,
+                UiTheme.Dim, 0.82f, UiTextAlign.Left, false);
             float scaleW = MathF.Max(18f, PreviewScaleTiles * cell);
             float scaleX = x + w - 14f - scaleW;
-            float barY = y + h - 10f;
+            float barY = y + h - 11f;
             Color barColor = new Color(214, 196, 146, 215);
             ui.Rect(scaleX, barY, scaleW, 1.5f, barColor);
             ui.Rect(scaleX, barY - 2.5f, 1.5f, 6f, barColor);
             ui.Rect(scaleX + scaleW - 1.5f, barY - 2.5f, 1.5f, 6f, barColor);
             ui.Rect(scaleX + scaleW * 0.5f - 0.5f, barY - 1.5f, 1f, 4.5f, new Color(214, 196, 146, 170));
-            ui.Text(Loc.T("custom.map_scale", PreviewScaleTiles), x + w - 12f, textY,
-                UiTheme.Dim, 0.68f, UiTextAlign.Right, false);
+            ui.Text(UiTheme.FitTextExact(Loc.T("custom.map_scale", PreviewScaleTiles), w * 0.35f, 0.82f), x + w - 12f, textY,
+                UiTheme.Dim, 0.82f, UiTextAlign.Right, false);
         }
 
         /// <summary>
@@ -667,7 +674,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 ui.Rect(x + 1f, y + 3f, 6f, 6f, color);
             }
 
-            ui.Text(UiTheme.FitText(text, maxText, 0.72f), x + 16f, y, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
+            ui.Text(UiTheme.FitTextExact(text, maxText, 0.84f), x + 16f, y, UiTheme.Parchment, 0.84f, UiTextAlign.Left, false);
         }
 
         /// <summary>
@@ -684,7 +691,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x, y, 11f, 11f, new Color(8, 10, 12, 240));
             ui.Rect(x + 1.5f, y + 1.5f, 8f, 8f, color);
             ui.Rect(x + 1.5f, y + 1.5f, 8f, 1f, new Color(255, 242, 214, 150));
-            ui.Text(UiTheme.FitText(text, maxText, 0.72f), x + 16f, y - 1f, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
+            ui.Text(UiTheme.FitTextExact(text, maxText, 0.84f), x + 16f, y - 1f, UiTheme.Parchment, 0.84f, UiTextAlign.Left, false);
         }
 
         /// <summary>

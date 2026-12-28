@@ -193,6 +193,7 @@ namespace Alis.Sample.InfernalProtocol
 
                 if (e.State == EnemyAIState.Dead)
                 {
+                    e.DeathTimer += dt;
                     if (e.DeathTimer >= 2.2f) _enemies.RemoveAt(i);
                     continue;
                 }

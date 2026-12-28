@@ -95,13 +95,13 @@ namespace Alis.Sample.TowerDefense
         public static readonly TowerUiRect TargetButton = new TowerUiRect(554f, 327f, 78f, 24f);
 
         /// <summary>Options panel rectangle.</summary>
-        public static readonly TowerUiRect OptionsPanel = new TowerUiRect(150f, 68f, 340f, 224f);
+        public static readonly TowerUiRect OptionsPanel = new TowerUiRect(120f, 34f, 400f, 292f);
 
         /// <summary>Back row rectangle in options.</summary>
-        public static readonly TowerUiRect OptionsBackButton = new TowerUiRect(230f, 238f, 180f, 28f);
+        public static readonly TowerUiRect OptionsBackButton = new TowerUiRect(200f, 246f, 240f, 28f);
 
         /// <summary>Back button in how-to-play panel.</summary>
-        public static readonly TowerUiRect HowToPlayBackButton = new TowerUiRect(250f, 322f, 140f, 24f);
+        public static readonly TowerUiRect HowToPlayBackButton = new TowerUiRect(250f, 316f, 140f, 26f);
 
         /// <summary>Gets a bottom build-bar button rectangle.</summary>
         /// <param name="index">Tower slot 0..4.</param>
@@ -116,7 +116,7 @@ namespace Alis.Sample.TowerDefense
         /// <returns>Row rectangle.</returns>
         public static TowerUiRect OptionRow(int row)
         {
-            return new TowerUiRect(170f, 132f + row * 36f, 300f, 30f);
+            return new TowerUiRect(132f, 110f + row * 44f, 376f, 40f);
         }
 
         /// <summary>Gets a minus button rectangle for a volume row.</summary>
@@ -124,7 +124,7 @@ namespace Alis.Sample.TowerDefense
         /// <returns>Rectangle.</returns>
         public static TowerUiRect OptionMinus(int row)
         {
-            return new TowerUiRect(406f, 136f + row * 36f, 18f, 22f);
+            return new TowerUiRect(140f, 118f + row * 44f, 22f, 24f);
         }
 
         /// <summary>Gets a plus button rectangle for a volume row.</summary>
@@ -132,7 +132,7 @@ namespace Alis.Sample.TowerDefense
         /// <returns>Rectangle.</returns>
         public static TowerUiRect OptionPlus(int row)
         {
-            return new TowerUiRect(450f, 136f + row * 36f, 18f, 22f);
+            return new TowerUiRect(470f, 118f + row * 44f, 22f, 24f);
         }
 
         /// <summary>Gets the menu center X for a screen using a menu.</summary>
@@ -155,7 +155,7 @@ namespace Alis.Sample.TowerDefense
                 case TowerScreen.Paused:
                     return 96f;
                 default:
-                    return 224f;
+                    return 196f;
             }
         }
 

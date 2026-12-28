@@ -12,6 +12,7 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Language.Translator;
 
 namespace Alis.Sample.TowerDefense
 {
@@ -591,10 +592,10 @@ namespace Alis.Sample.TowerDefense
                 textY = py + tile * 0.5f + 3f;
             }
 
-            float width = Math.Max(54f, message.Length * 3.6f + 8f);
-            ui.Panel(px - width * 0.5f, textY - 1f, width, 12f, new Color(8, 10, 16, 205),
-                new Color((int) color.R, (int) color.G, (int) color.B, 190), 1f);
-            ui.Text(message, px, textY, color, 0.44f, UiTextAlign.Center);
+            float width = Math.Max(80f, BitmapFont.MeasureWidth(SampleLocalization.Translate(message), 0.65f) + 16f);
+            ui.Panel(px - width * 0.5f, textY - 2f, width, 15f, new Color(8, 10, 16, 235),
+                new Color((int) color.R, (int) color.G, (int) color.B, 210), 1f);
+            ui.Text(message, px, textY, color, 0.65f, UiTextAlign.Center);
         }
 
         private void DrawProjectiles(UiBatch ui, float shx, float shy)
@@ -931,8 +932,8 @@ namespace Alis.Sample.TowerDefense
                     prevY = point.Y;
                 }
 
-                ui.Text(enemy.Kind + " " + enemy.State, enemy.X, enemy.Y - enemy.Radius - 11f,
-                    new Color(255, 206, 176, 230), 0.34f, UiTextAlign.Center);
+                ui.Text(Fit(enemy.Kind + " " + enemy.State, 22), enemy.X, enemy.Y - enemy.Radius - 15f,
+                    new Color(255, 206, 176, 240), 0.65f, UiTextAlign.Center);
             }
 
             // Tower ranges, colliders and current targets.
@@ -965,14 +966,14 @@ namespace Alis.Sample.TowerDefense
                 }
                 else
                 {
-                    ui.Text("NO TARGET", tower.WorldX, tower.WorldY - 21f, new Color(255, 160, 150, 180), 0.34f,
+                    ui.Text("NO TARGET", tower.WorldX, tower.WorldY - 25f, new Color(255, 160, 150, 220), 0.65f,
                         UiTextAlign.Center);
                 }
 
                 if (tower.StunTimer > 0f)
                 {
                     ui.Text("STUN " + tower.StunTimer.ToString("0.0", CultureInfo.InvariantCulture), tower.WorldX,
-                        tower.WorldY + 17f, new Color(150, 220, 255, 230), 0.36f, UiTextAlign.Center);
+                        tower.WorldY + 17f, new Color(150, 220, 255, 240), 0.65f, UiTextAlign.Center);
                 }
             }
 
@@ -989,49 +990,50 @@ namespace Alis.Sample.TowerDefense
             }
 
             // Debug statistics panel.
-            float panelX = 6f;
-            float panelY = 38f;
-            ui.Panel(panelX, panelY, 264f, 79f, new Color(4, 10, 16, 224), new Color(96, 214, 255, 190), 1.2f);
-            float ty = panelY + 4f;
+            float panelX = 4f;
+            float panelY = _game.Boss != null ? 112f : 58f;
+            UiWidgets.Panel(ui, panelX, panelY, 360f, 86f, DebugTheme, false, true);
+            float ty = panelY + 6f;
             ui.Text("F3 DEBUG   FPS " + _smoothedFps.ToString("0.0", CultureInfo.InvariantCulture) +
                     "   DT " + (_lastDeltaTime * 1000f).ToString("0.0", CultureInfo.InvariantCulture) + "ms",
-                panelX + 5f, ty, new Color(150, 244, 255, 255), 0.42f);
-            ty += 10f;
-            ui.Text("ENEMIES " + _game.EnemiesRemaining + " (ALIVE " + _game.AliveEnemyCount + ")  TOWERS " +
-                    _game.Towers.Count + "  SHOTS " + _game.Projectiles.Count + "  FX " +
-                    _game.Effects.ParticleCount,
-                panelX + 5f, ty, new Color(198, 244, 222, 255), 0.4f);
-            ty += 10f;
-            ui.Text("WAVE " + _game.WaveNumber + "/" + _game.TotalWaves + "  " +
-                    (_game.IsPreparing
-                        ? "PREP " + _game.PreparationRemaining.ToString("0.0", CultureInfo.InvariantCulture) + "s"
-                        : "ACTIVE") +
-                    "  PENDING " + _game.PendingSpawnCount + "  GOLD " + _game.Gold + "  " + _game.GameSpeedLevel + "X",
-                panelX + 5f, ty, new Color(244, 224, 160, 255), 0.4f);
-            ty += 10f;
+                panelX + 8f, ty, new Color(150, 244, 255, 255), 0.65f);
+            ty += 12.5f;
+            ui.Text(Fit("ENEMIES " + _game.EnemiesRemaining + " (ALIVE " + _game.AliveEnemyCount + ")  TOWERS " +
+                        _game.Towers.Count + "  SHOTS " + _game.Projectiles.Count + "  FX " +
+                        _game.Effects.ParticleCount, 60),
+                panelX + 8f, ty, new Color(198, 244, 222, 255), 0.65f);
+            ty += 12.5f;
+            ui.Text(Fit("WAVE " + _game.WaveNumber + "/" + _game.TotalWaves + "  " +
+                        (_game.IsPreparing
+                            ? "PREP " + _game.PreparationRemaining.ToString("0.0", CultureInfo.InvariantCulture) + "s"
+                            : "ACTIVE") +
+                        "  PENDING " + _game.PendingSpawnCount + "  GOLD " + _game.Gold + "  " +
+                        _game.GameSpeedLevel + "X", 60),
+                panelX + 8f, ty, new Color(244, 224, 160, 255), 0.65f);
+            ty += 12.5f;
             ui.Text("COSTS  A" + TowerCatalog.Get(TowerKind.Archer).Cost + "  C" +
-                    TowerCatalog.Get(TowerKind.Cannon).Cost + "  M" + TowerCatalog.Get(TowerKind.Magic).Cost +
-                    "  I" + TowerCatalog.Get(TowerKind.Ice).Cost + "  L" +
-                    TowerCatalog.Get(TowerKind.Lightning).Cost,
-                panelX + 5f, ty, new Color(244, 208, 150, 255), 0.4f);
-            ty += 10f;
+                   TowerCatalog.Get(TowerKind.Cannon).Cost + "  M" + TowerCatalog.Get(TowerKind.Magic).Cost +
+                   "  I" + TowerCatalog.Get(TowerKind.Ice).Cost + "  L" +
+                   TowerCatalog.Get(TowerKind.Lightning).Cost,
+                panelX + 8f, ty, new Color(244, 208, 150, 255), 0.65f);
+            ty += 12.5f;
             if (_mouseValid && map.WorldToCell(_mouseX, _mouseY, out int cx, out int cy))
             {
                 GridCell cell = map.GetCell(cx, cy);
                 string info = "CELL (" + cx + "," + cy + ") " + cell.Terrain.ToString().ToUpperInvariant() +
                               (cell.Occupied ? " OCCUPIED" : cell.IsWalkable ? " WALKABLE" : " BLOCKED");
-                ui.Text(info, panelX + 5f, ty, new Color(190, 220, 250, 255), 0.4f);
+                ui.Text(Fit(info, 60), panelX + 8f, ty, new Color(190, 220, 250, 255), 0.65f);
             }
             else
             {
-                ui.Text("HOVER MAP TO INSPECT CELL", panelX + 5f, ty, new Color(150, 170, 200, 220), 0.4f);
+                ui.Text("HOVER MAP TO INSPECT CELL", panelX + 8f, ty, new Color(166, 186, 214, 255), 0.65f);
             }
 
-            ty += 10f;
-            ui.Text("SELL " + ((int) (_game.SellRefundRatio * 100f)) + "%   CURSED " +
-                    (_game.BaseCursed ? "YES" : "NO") + "   ROUTE VALID " +
-                    (_game.Map.CanAllSpawnsReachBase() ? "YES" : "NO"),
-                panelX + 5f, ty, new Color(190, 208, 220, 240), 0.38f);
+            ty += 12.5f;
+            ui.Text(Fit("SELL " + ((int) (_game.SellRefundRatio * 100f)) + "%   CURSED " +
+                        (_game.BaseCursed ? "YES" : "NO") + "   ROUTE VALID " +
+                        (_game.Map.CanAllSpawnsReachBase() ? "YES" : "NO"), 60),
+                panelX + 8f, ty, new Color(190, 208, 220, 255), 0.65f);
         }
 
         private void DrawRangeCircle(UiBatch ui, float cx, float cy, float radius, Color color, int fillAlpha,

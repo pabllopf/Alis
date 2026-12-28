@@ -69,7 +69,13 @@ namespace Alis.Sample.Rogue
         Brute,
 
         /// <summary>Final floor boss with ranged spread attacks.</summary>
-        Boss
+        Boss,
+
+        /// <summary>Fast weak giant rat that swarms in packs.</summary>
+        Rat,
+
+        /// <summary>Floating spectral caster that fires shadow orbs.</summary>
+        Wraith
     }
 
     /// <summary>Types of items dropped by defeated enemies.</summary>
@@ -442,6 +448,10 @@ namespace Alis.Sample.Rogue
                     return "enemy.brute.name";
                 case RogueEnemyKind.Boss:
                     return "enemy.boss.name";
+                case RogueEnemyKind.Rat:
+                    return "enemy.rat.name";
+                case RogueEnemyKind.Wraith:
+                    return "enemy.wraith.name";
                 default:
                     return "enemy.goblin.name";
             }

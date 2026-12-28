@@ -1,7 +1,7 @@
 {
  "   Best: ": "   Mejor: ",
  "BEST ": "MEJOR ",
- "DINO RUN": "CORRER DINOSAUR",
+ "DINO RUN": "CARRERA DINO",
  "Dino Director": "Director de dinosaurios",
  "Dino Run": "carrera de dinosaurios",
  "Director": "Director",
@@ -18,9 +18,11 @@
  "Restart": "Reiniciar",
  "Resume": "Reanudar",
  "SCORE ": "PUNTAJE ",
- "SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE": "ESPACIO / SALTO ARRIBA • PATO ABAJO • ESC PAUSA",
+ "SPACE / UP JUMP  •  DOWN DUCK  •  ESC PAUSE": "ESPACIO / ARRIBA SALTAR • ABAJO AGACHARSE • ESC PAUSA",
+ "SPEED": "VELOCIDAD",
  "Score: ": "Puntaje: ",
  "Try Again": "Intentar de nuevo",
+ "VOLUME": "VOLUMEN",
  "deltaTime": "deltaTiempo",
  "isBird": "es pájaro",
  "topY": "arribaY"

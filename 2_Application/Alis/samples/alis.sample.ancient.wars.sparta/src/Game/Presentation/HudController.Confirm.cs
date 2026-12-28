@@ -34,29 +34,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             float y = (h - ph) * 0.5f;
 
             _regions.Clear();
-            ui.Rect(0f, 0f, w, h, ModalScrim);
+            UiTheme.DrawModalScrim(ui, w, h, 230);
             BlockRegion(w, h, _game.CancelConfirmation);
             UiTheme.DrawPanel(ui, x, y, pw, ph, true);
             _regions.Add(new Region { X = x, Y = y, W = pw, H = ph, OnClick = () => { } });
 
-            string title = UiTheme.FitText(_game.ConfirmDialogTitle, pw - 64f, 1.25f);
+            string title = UiTheme.FitTextExact(_game.ConfirmDialogTitle, pw - 64f, 1.25f);
             ui.Text(title, x + pw * 0.5f, y + 18f, UiTheme.GoldBright, 1.25f, UiTextAlign.Center, true);
             UiTheme.DrawOrnament(ui, x + 40f, y + 44f, pw - 80f, UiTheme.GoldDim);
             for (int i = 0; i < lines.Count; i++)
             {
-                ui.Text(UiTheme.FitText(lines[i], pw - 56f, 0.94f), x + pw * 0.5f, y + 58f + i * 16f,
+                ui.Text(UiTheme.FitTextExact(lines[i], pw - 56f, 0.94f), x + pw * 0.5f, y + 58f + i * 16f,
                     UiTheme.Parchment, 0.94f, UiTextAlign.Center, true);
             }
 
             float gap = 16f;
             float buttonW = MathF.Min(220f, (pw - 72f - gap) * 0.5f);
-            float buttonH = 34f;
+            float buttonH = 36f;
             float buttonY = y + ph - buttonH - 18f;
             float leftX = x + (pw - (buttonW * 2f + gap)) * 0.5f;
             MenuButton(ui, leftX, buttonY, buttonW, buttonH, _game.ConfirmDialogCancelLabel,
-                _game.CancelConfirmation, "back", false, true, _game.ConfirmDialogCancelLabel, 0.82f);
+                _game.CancelConfirmation, "back", false, true, _game.ConfirmDialogCancelLabel, 0.86f);
             MenuButton(ui, leftX + buttonW + gap, buttonY, buttonW, buttonH, _game.ConfirmDialogAcceptLabel,
-                _game.AcceptConfirmation, "ok", true, true, _game.ConfirmDialogAcceptLabel, 0.82f);
+                _game.AcceptConfirmation, "ok", true, true, _game.ConfirmDialogAcceptLabel, 0.86f);
         }
     }
 }

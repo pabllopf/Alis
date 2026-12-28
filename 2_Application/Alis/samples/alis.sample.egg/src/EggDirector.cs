@@ -49,7 +49,7 @@ namespace Alis.Sample.Egg
         /// <summary>
         /// The card width
         /// </summary>
-        private const float CardWidth = 260f;
+        private const float CardWidth = 280f;
         /// <summary>
         /// The card height
         /// </summary>
@@ -57,7 +57,7 @@ namespace Alis.Sample.Egg
         /// <summary>
         /// The card gap
         /// </summary>
-        private const float CardGap = 20f;
+        private const float CardGap = 16f;
         /// <summary>
         /// The card top
         /// </summary>
@@ -86,6 +86,8 @@ namespace Alis.Sample.Egg
         /// The doneness meter max
         /// </summary>
         private const float DonenessMeterMax = 2f;
+        /// <summary>Theme shared by all custom widgets in the Egg sample.</summary>
+        private readonly UiWidgetTheme _theme = EggUi.CreateTheme();
 
         /// <summary>
         /// The egg game
@@ -245,6 +247,12 @@ namespace Alis.Sample.Egg
         /// Last observed ingredient collection counter.
         /// </summary>
         private int _lastCollectSerial;
+        /// <summary>Logical pointer position for hover feedback.</summary>
+        private float _pointerX;
+        /// <summary>Logical pointer Y position for hover feedback.</summary>
+        private float _pointerY;
+        /// <summary>Whether the pointer has reported data.</summary>
+        private bool _hasPointer;
 
         /// <summary>
         /// The kitchen effect kind enum
@@ -409,6 +417,9 @@ namespace Alis.Sample.Egg
             _visualTime += deltaTime;
             EggScreen beforeScreen = _lastKnownScreen;
             Vector2F pointer = GetPointerLogical(out bool hasPointer);
+            _hasPointer = hasPointer;
+            _pointerX = pointer.X;
+            _pointerY = pointer.Y;
             UpdateEggCardHover(pointer, hasPointer);
             bool pointerPressed = Context != null && Context.Pointer.WasPressed(PointerButton.Left);
             HandlePointer(pointer, hasPointer, pointerPressed);
@@ -1337,10 +1348,10 @@ namespace Alis.Sample.Egg
             if (_orderBannerTime > 0f)
             {
                 float alpha = Math.Min(1f, _orderBannerTime * 2.1f);
-                ui.Panel(360f, 12f, 560f, 40f, new Color(52, 32, 22, (int) (205 * alpha)),
-                    new Color(255, 206, 120, (int) (220 * alpha)), 2f);
-                ui.Text("NEW ORDER: " + EggGame.GetOrderName(_game.Order), 640f, 20f,
-                    new Color(255, 238, 186, (int) (255 * alpha)), 1.35f, UiTextAlign.Center, false);
+                ui.Panel(370f, 84f, 540f, 44f, new Color(42, 25, 19, 255),
+                    new Color(255, 198, 104, (int) (240 * alpha)), 2f);
+                ui.Text("NEW ORDER: " + EggGame.GetOrderName(_game.Order), 640f, 98f,
+                    new Color(255, 238, 186, (int) (255 * alpha)), 1.35f, UiTextAlign.Center, true);
             }
         }
 
@@ -1366,9 +1377,15 @@ namespace Alis.Sample.Egg
         /// <param name="ui">The ui</param>
         private void DrawMenu(UiBatch ui)
         {
+            UiWidgets.Panel(ui, 160f, 196f, 960f, 236f, _theme, false, true);
+            EggUi.DrawHeaderMotif(ui, 160f, 196f, 960f, _theme);
             if (_plate != null)
             {
                 ui.Image(_plate, 510f, 205f, 260f, 190f);
+            }
+            else
+            {
+                ui.Rect(520f, 250f, 240f, 120f, _theme.PanelRaised);
             }
 
             Image classic = CookedEgg(EggType.Classic, 2);
@@ -1383,12 +1400,12 @@ namespace Alis.Sample.Egg
 
             if (_rawEggs[0] != null)
             {
-                ui.Image(_rawEggs[0], 198f, 258f, 88f, 112f, null, -12f);
+                ui.Image(_rawEggs[0], 206f, 258f, 88f, 112f, null, -12f);
             }
 
             if (_rawEggs[2] != null)
             {
-                ui.Image(_rawEggs[2], 972f, 252f, 88f, 112f, null, 13f);
+                ui.Image(_rawEggs[2], 976f, 252f, 88f, 112f, null, 13f);
             }
 
             float sparkle = 0.5f + 0.5f * (float) Math.Sin(_visualTime * 3f);
@@ -1399,13 +1416,16 @@ namespace Alis.Sample.Egg
                 ui.Image(_sparkle, 766f, 288f, 20f, 20f, WithAlpha(255, 255, 255, sparkleAlpha), -_visualTime * 18f);
             }
 
-            ui.Text("THE EGG", 640f, 40f, new Color(78, 45, 32, 255), 4f, UiTextAlign.Center, false);
-            ui.Text("Choose it  •  Crack it  •  Cook it to perfection", 640f, 112f,
-                new Color(118, 75, 52, 255), 1f, UiTextAlign.Center, false);
-            ui.Text("Collect ingredients  •  Chain perfect streaks  •  Master chef orders", 640f, 148f,
-                new Color(118, 75, 52, 255), 1f, UiTextAlign.Center, false);
-            ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(110, 72, 48, 255), 1f, UiTextAlign.Right, false);
-            _game.MainMenu.Draw(ui, 640f, MainMenuTop, "MAIN MENU");
+            ui.Text("THE EGG", 640f, 24f, new Color(255, 238, 190, 255), 4f, UiTextAlign.Center);
+            UiWidgets.Chip(ui, 450f, 86f, 380f, 30f, "Choose it  •  Crack it  •  Cook it to perfection",
+                _theme, _theme.AccentSoft, 0.95f);
+            ui.Text("Collect ingredients  •  Chain perfect streaks  •  Master chef orders", 640f, 128f,
+                new Color(246, 222, 190, 255), 1.1f, UiTextAlign.Center);
+            UiWidgets.Chip(ui, 1030f, 28f, 220f, 30f, "BEST " + _game.BestScore, _theme, _theme.Accent, 0.95f);
+            UiWidgets.Chip(ui, 28f, 28f, 260f, 30f, SampleLocalization.LanguageHint, _theme, _theme.AccentSoft, 0.95f);
+            int hover = EggUi.HoverIndex(_game.MainMenu, _pointerX, _pointerY, _hasPointer, 640f, MainMenuTop);
+            EggUi.DrawMenu(ui, _game.MainMenu, 640f, MainMenuTop, "MAIN MENU", _theme, hover);
+            DrawBottomHint(ui, "CLICK OR USE ARROWS + ENTER  •  ESC MAIN MENU");
         }
 
         /// <summary>
@@ -1415,11 +1435,11 @@ namespace Alis.Sample.Egg
         private void DrawEggChoice(UiBatch ui)
         {
             DrawHud(ui);
-            ui.Text("ROUND " + _game.Round + "  •  CHOOSE YOUR EGG", 640f, 78f,
-                new Color(78, 45, 32, 255), 2f, UiTextAlign.Center, false);
-            ui.Text("Reach " + _game.RoundGoal + " points with one egg to advance", 640f, 116f,
-                new Color(118, 75, 52, 255), 1f, UiTextAlign.Center, false);
-            DrawOrderStatus(ui, 142f, false);
+            ui.Text("ROUND " + _game.Round + "  •  CHOOSE YOUR EGG", 640f, 86f,
+                new Color(255, 238, 190, 255), 2f, UiTextAlign.Center);
+            ui.Text("Reach " + _game.RoundGoal + " points with one egg to advance", 640f, 120f,
+                new Color(226, 196, 162, 255), 1.05f, UiTextAlign.Center);
+            DrawOrderStatus(ui, 146f, false);
 
             int selectedIndex = _hoveredEggCard >= 0 ? _hoveredEggCard : _eggChoiceIndex;
             float totalWidth = EggGame.EggTypes.Count * CardWidth + (EggGame.EggTypes.Count - 1) * CardGap;
@@ -1429,31 +1449,35 @@ namespace Alis.Sample.Egg
                 EggTypeInfo info = EggGame.EggTypes[i];
                 bool selected = i == selectedIndex;
                 float x = startX + i * (CardWidth + CardGap);
-                Color fill = selected ? new Color(255, 250, 232, 250) : new Color(255, 242, 216, 230);
-                Color border = selected ? new Color(235, 132, 49, 255) : new Color(164, 116, 76, 210);
-                ui.Panel(x, CardTop, CardWidth, CardHeight, fill, border, selected ? 4f : 2f);
+                UiWidgets.Panel(ui, x, CardTop, CardWidth, CardHeight, _theme, selected, true);
+                ui.Rect(x + 12f, CardTop + 10f, CardWidth - 24f, 2f, selected ? _theme.Accent : _theme.Border);
+                if (selected)
+                {
+                    ui.Rect(x + 12f, CardTop + 10f, 40f, 5f, _theme.BorderBright);
+                    ui.Rect(x + CardWidth - 52f, CardTop + 10f, 40f, 5f, _theme.BorderBright);
+                }
+
                 Image raw = _rawEggs[i];
                 if (raw != null)
                 {
-                    ui.Image(raw, x + (CardWidth - 101f) * 0.5f, CardTop + 18f, 101f, 129f);
+                    ui.Image(raw, x + (CardWidth - 101f) * 0.5f, CardTop + 22f, 101f, 129f);
                 }
 
-                ui.Text(info.Name, x + CardWidth * 0.5f, CardTop + 158f,
-                    selected ? new Color(154, 72, 26, 255) : new Color(78, 45, 32, 255), 2f, UiTextAlign.Center,
-                    false);
-                ui.Text(info.Description, x + CardWidth * 0.5f, CardTop + 190f,
-                    new Color(118, 84, 62, 255), 1f, UiTextAlign.Center, false);
-                ui.Text(info.BasePoints + " PTS", x + CardWidth * 0.5f, CardTop + 220f,
-                    new Color(196, 114, 28, 255), 2f, UiTextAlign.Center, false);
+                ui.Text(info.Name, x + CardWidth * 0.5f, CardTop + 160f,
+                    selected ? _theme.BorderBright : _theme.Text, 1.9f, UiTextAlign.Center);
+                ui.Text(info.Description, x + CardWidth * 0.5f, CardTop + 194f, _theme.MutedText, 0.95f,
+                    UiTextAlign.Center);
+                ui.Text(info.BasePoints + " PTS", x + CardWidth * 0.5f, CardTop + 224f,
+                    _theme.Accent, 1.8f, UiTextAlign.Center);
                 ui.Text("PERFECT " + Format(info.PerfectMin) + " - " + Format(info.PerfectMax),
-                    x + CardWidth * 0.5f, CardTop + 258f, new Color(92, 94, 82, 255), 1f, UiTextAlign.Center,
-                    false);
-                ui.Text("HEAT x" + Format(info.HeatRate), x + CardWidth * 0.5f, CardTop + 280f,
-                    new Color(92, 94, 82, 255), 1f, UiTextAlign.Center, false);
+                    x + CardWidth * 0.5f, CardTop + 254f, new Color(244, 232, 214, 255), 1.0f,
+                    UiTextAlign.Center);
+                ui.Text("HEAT x" + Format(info.HeatRate), x + CardWidth * 0.5f, CardTop + 274f,
+                    _theme.MutedText, 1.0f, UiTextAlign.Center);
                 if (selected)
                 {
-                    ui.Text("SELECTED", x + CardWidth * 0.5f, CardTop + 300f,
-                        new Color(219, 103, 35, 255), 1f, UiTextAlign.Center, false);
+                    UiWidgets.Chip(ui, x + (CardWidth - 132f) * 0.5f, CardTop + 293f, 132f, 20f,
+                        "SELECTED", _theme, _theme.Accent, 0.9f);
                 }
             }
 
@@ -1482,15 +1506,16 @@ namespace Alis.Sample.Egg
 
             DrawHud(ui);
             ui.Text("CRACK THE " + _game.SelectedEgg.Name, 640f, 82f,
-                new Color(78, 45, 32, 255), 2f, UiTextAlign.Center, false);
+                new Color(255, 238, 190, 255), 2f, UiTextAlign.Center);
             string instruction = _game.IsPanUnderEgg
                 ? "ALIGNED!  CLICK OR PRESS SPACE TO CRACK THE EGG INTO THE PAN"
                 : "MOVE THE PAN UNDER THE EGG TO ALIGN IT";
             Color instructionColor = _game.IsPanUnderEgg
-                ? new Color(55, 132, 74, 255)
-                : new Color(179, 77, 56, 255);
-            ui.Text(instruction, 640f, 122f, instructionColor, 1f, UiTextAlign.Center, false);
-            DrawOrderStatus(ui, 144f, false);
+                ? new Color(150, 236, 164, 255)
+                : new Color(255, 170, 146, 255);
+            ui.Panel(260f, 112f, 760f, 26f, new Color(42, 25, 19, 255), instructionColor, 1f);
+            ui.Text(instruction, 640f, 119f, instructionColor, 0.95f, UiTextAlign.Center);
+            DrawOrderStatus(ui, 148f, false);
             DrawBottomHint(ui, "MOVE MOUSE / WASD TO POSITION THE PAN  •  CLICK OR SPACE TO CRACK  •  ESC PAUSE");
         }
 
@@ -1506,7 +1531,7 @@ namespace Alis.Sample.Egg
             DrawEffects(ui);
             DrawHud(ui);
             DrawDonenessMeter(ui);
-            DrawOrderStatus(ui, 138f, true);
+            DrawOrderStatus(ui, 148f, true);
             DrawBottomHint(ui, "MOVE PAN ONTO THE BURNER TO COOK  •  GRAB INGREDIENTS  •  CLICK OR SPACE TO SERVE  •  ESC PAUSE");
         }
 
@@ -1534,8 +1559,14 @@ namespace Alis.Sample.Egg
             }
 
             DrawEffects(ui);
-            DrawOverlay(ui, 150, 30, 22, 20);
-            _game.PauseMenu.Draw(ui, 640f, PauseMenuTop, "PAUSED");
+            UiWidgets.ModalScrim(ui, EggGame.DesignWidth, EggGame.DesignHeight, 225, new Color(30, 17, 12, 255));
+            UiWidgets.Panel(ui, 380f, 196f, 520f, 78f, _theme, true, true);
+            ui.Text("ROUND " + _game.Round, 640f, 210f, _theme.BorderBright, 1.6f, UiTextAlign.Center);
+            UiWidgets.ProgressBar(ui, 420f, 246f, 440f, 14f, _game.Lives / (float) EggGame.InitialLives,
+                _theme.Positive, _theme, EggGame.InitialLives - 1);
+            int hover = EggUi.HoverIndex(_game.PauseMenu, _pointerX, _pointerY, _hasPointer, 640f, PauseMenuTop);
+            EggUi.DrawMenu(ui, _game.PauseMenu, 640f, PauseMenuTop, "PAUSED", _theme, hover);
+            DrawBottomHint(ui, "CLICK OR USE ARROWS + ENTER  •  ESC RESUME");
         }
 
         /// <summary>
@@ -1544,43 +1575,57 @@ namespace Alis.Sample.Egg
         /// <param name="ui">The ui</param>
         private void DrawRoundResult(UiBatch ui)
         {
-            DrawOverlay(ui, 132, 42, 27, 23);
+            UiWidgets.ModalScrim(ui, EggGame.DesignWidth, EggGame.DesignHeight, 210, new Color(34, 19, 14, 255));
+            const float panelX = 300f;
+            const float panelY = 34f;
+            const float panelW = 680f;
+            const float panelH = 652f;
+            UiWidgets.Panel(ui, panelX, panelY, panelW, panelH, _theme, true, true);
+            EggUi.DrawHeaderMotif(ui, panelX, panelY, panelW, _theme);
+            string title = QualityLabel(_game.LastDoneness);
+            Color titleColor = QualityColor(_game.LastDoneness);
+            if (titleColor.R < 120)
+            {
+                titleColor = _theme.BorderBright;
+            }
+
+            ui.Text(title, 640f, 58f, titleColor, 3.2f, UiTextAlign.Center);
             if (_plate != null)
             {
-                ui.Image(_plate, 510f, 208f, 260f, 190f);
+                ui.Image(_plate, 500f, 112f, 280f, 200f);
             }
 
             Image egg = CookedEgg(_game.SelectedType, StageFor(_game.LastDoneness));
             if (egg != null)
             {
-                ui.Image(egg, 550f, 244f, 180f, 130f);
+                ui.Image(egg, 550f, 145f, 180f, 130f);
             }
 
             DrawEffects(ui);
-            string title = QualityLabel(_game.LastDoneness);
-            Color titleColor = QualityColor(_game.LastDoneness);
-            ui.Text(title, 640f, 62f, titleColor, 3f, UiTextAlign.Center, false);
-            ui.Text("+" + _game.LastPoints + " POINTS", 640f, 424f, new Color(255, 240, 203, 255), 2f,
-                UiTextAlign.Center, false);
+            ui.Text("+" + _game.LastPoints + " POINTS", 640f, 330f, _theme.BorderBright, 2.2f,
+                UiTextAlign.Center);
+            EggUi.DrawDivider(ui, 640f, 372f, 420f, _theme);
             ui.Text("BASE " + _game.LastBasePoints + "  •  BONUS +" + _game.LastBonus +
-                    "  •  GRADE " + _game.LastGrade, 640f, 460f, new Color(241, 218, 184, 255), 1f,
-                UiTextAlign.Center, false);
+                    "  •  GRADE " + _game.LastGrade, 640f, 388f, new Color(244, 230, 210, 255), 1.05f,
+                UiTextAlign.Center);
             ui.Text("ROUND " + _game.Round + " GOAL: " + _game.RoundGoal + "  •  STREAK x" + _game.Streak +
-                    "  •  SPICE " + _game.CollectedIngredients, 640f, 484f,
-                new Color(241, 218, 184, 255), 1f, UiTextAlign.Center, false);
+                    "  •  SPICE " + _game.CollectedIngredients, 640f, 416f,
+                _theme.MutedText, 1.05f, UiTextAlign.Center);
             string status = _game.TimedOut
                 ? "TIME IS UP!  ROUND FAILED  •  LIVES LEFT: " + _game.Lives
                 : _game.LastRoundSuccess
                     ? "ROUND CLEARED! NEXT ROUND IS WAITING."
                     : "ROUND FAILED  •  LIVES LEFT: " + _game.Lives;
-            Color statusColor = _game.LastRoundSuccess
-                ? new Color(158, 230, 146, 255)
-                : new Color(255, 165, 142, 255);
-            ui.Text(status, 640f, 520f, statusColor, 1f, UiTextAlign.Center, false);
-            ui.Text("CLICK OR PRESS SPACE TO CONTINUE", 640f, 606f, new Color(255, 229, 186, 255), 1f,
-                UiTextAlign.Center, false);
-            ui.Text("TOTAL SCORE " + _game.Score + "  •  BEST " + _game.BestScore, 640f, 640f,
-                new Color(218, 190, 155, 255), 1f, UiTextAlign.Center, false);
+            Color statusColor = _game.LastRoundSuccess ? _theme.Positive : _theme.Negative;
+            ui.Panel(370f, 460f, 540f, 42f, _theme.PanelRaised, statusColor, 1.5f);
+            ui.Text(status, 640f, 473f, statusColor, 1.05f, UiTextAlign.Center);
+            UiWidgets.ProgressBar(ui, 420f, 522f, 440f, 14f,
+                _game.RoundGoal > 0 ? Math.Min(1f, _game.LastPoints / (float) _game.RoundGoal) : 0f,
+                statusColor, _theme, 3);
+            UiWidgets.Chip(ui, 458f, 564f, 364f, 34f, "CLICK OR PRESS SPACE TO CONTINUE", _theme,
+                _theme.Accent, 1.0f);
+            ui.Text("TOTAL SCORE " + _game.Score + "  •  BEST " + _game.BestScore, 640f, 624f,
+                _theme.MutedText, 1.05f, UiTextAlign.Center);
         }
 
         /// <summary>
@@ -1589,34 +1634,34 @@ namespace Alis.Sample.Egg
         /// <param name="ui">The ui</param>
         private void DrawGameOver(UiBatch ui)
         {
-            DrawOverlay(ui, 176, 31, 21, 19);
-            ui.Text("GAME OVER", 640f, 64f, new Color(255, 177, 132, 255), 3f, UiTextAlign.Center, false);
-            ui.Text("THE KITCHEN IS CLOSED", 640f, 132f, new Color(236, 202, 170, 255), 1f, UiTextAlign.Center,
-                false);
+            UiWidgets.ModalScrim(ui, EggGame.DesignWidth, EggGame.DesignHeight, 228, new Color(26, 15, 12, 255));
+            ui.Text("GAME OVER", 640f, 48f, _theme.Negative, 3.2f, UiTextAlign.Center);
+            ui.Text("THE KITCHEN IS CLOSED", 640f, 116f, _theme.MutedText, 1.15f, UiTextAlign.Center);
             if (_plate != null)
             {
-                ui.Image(_plate, 520f, 172f, 240f, 176f);
+                ui.Image(_plate, 510f, 146f, 260f, 176f);
             }
 
             Image egg = CookedEgg(_game.SelectedType, StageFor(_game.LastDoneness));
             if (egg != null)
             {
-                ui.Image(egg, 560f, 203f, 160f, 116f);
+                ui.Image(egg, 555f, 178f, 170f, 122f);
             }
 
+            UiWidgets.Panel(ui, 380f, 318f, 520f, 100f, _theme, _game.BeatRecordThisRun, true);
             ui.Text("ROUND " + _game.Round + "  •  SCORE " + _game.Score + "  •  BEST " + _game.BestScore,
-                640f, 370f, new Color(255, 235, 204, 255), 1f, UiTextAlign.Center, false);
+                640f, 332f, _theme.Text, 1.1f, UiTextAlign.Center);
             ui.Text("BEST STREAK x" + _game.BestStreak + "  •  INGREDIENTS " + _game.CollectedIngredients,
-                640f, 396f, new Color(241, 218, 184, 255), 1f, UiTextAlign.Center, false);
+                640f, 360f, _theme.MutedText, 1.05f, UiTextAlign.Center);
             if (_game.BeatRecordThisRun)
             {
-                ui.Text("NEW RECORD!", 640f, 340f, new Color(255, 211, 108, 255), 1f, UiTextAlign.Center,
-                    false);
+                UiWidgets.Chip(ui, 520f, 384f, 240f, 26f, "NEW RECORD!", _theme, _theme.BorderBright, 1.0f);
             }
 
-            _game.GameOverMenu.Draw(ui, 640f, GameOverMenuTop, "KITCHEN CLOSED");
-            ui.Text("CLICK OR USE ARROWS + ENTER  •  ESC MAIN MENU", 640f, 672f,
-                new Color(219, 190, 158, 255), 1f, UiTextAlign.Center, false);
+            int hover = EggUi.HoverIndex(_game.GameOverMenu, _pointerX, _pointerY, _hasPointer, 640f,
+                GameOverMenuTop);
+            EggUi.DrawMenu(ui, _game.GameOverMenu, 640f, GameOverMenuTop, "KITCHEN CLOSED", _theme, hover);
+            DrawBottomHint(ui, "CLICK OR USE ARROWS + ENTER  •  ESC MAIN MENU");
         }
 
         /// <summary>
@@ -1819,6 +1864,8 @@ namespace Alis.Sample.Egg
         private void DrawOrderStatus(UiBatch ui, float y, bool showTimer)
         {
             Color color = OrderColor(_game.Order);
+            Color bright = new Color(Math.Min(255, color.R + 130), Math.Min(255, color.G + 130),
+                Math.Min(255, color.B + 110), 255);
             string line = "ORDER: " + EggGame.GetOrderName(_game.Order) + "  •  " +
                           EggGame.GetOrderDescription(_game.Order);
             if (_game.HasTimeLimit)
@@ -1826,15 +1873,14 @@ namespace Alis.Sample.Egg
                 line += "  •  TIME " + Format(_game.TimeRemaining) + "s";
             }
 
-            ui.Panel(280f, y - 6f, 720f, 27f, new Color(255, 248, 232, 225), new Color(184, 136, 94, 210), 1f);
-            ui.Text(line, 640f, y, color, 1f, UiTextAlign.Center, false);
+            UiWidgets.Panel(ui, 240f, y - 6f, 800f, 32f, _theme, false, false);
+            ui.Rect(244f, y - 2f, 4f, 24f, bright);
+            ui.Text(line, 640f, y, new Color(255, 242, 220, 255), 1.0f, UiTextAlign.Center);
             if (showTimer && _game.HasTimeLimit)
             {
                 float ratio = Math.Max(0f, Math.Min(1f, _game.TimeRemaining / EggGame.RushTimeLimit));
-                ui.Panel(450f, y + 24f, 380f, 10f, new Color(90, 64, 48, 220), new Color(184, 136, 94, 210), 1f);
-                ui.Rect(452f, y + 26f, 376f * ratio, 6f, ratio < 0.3f
-                    ? new Color(222, 76, 62, 255)
-                    : new Color(234, 164, 62, 255));
+                Color timerColor = ratio < 0.3f ? _theme.Negative : _theme.Accent;
+                UiWidgets.ProgressBar(ui, 440f, y + 28f, 400f, 10f, ratio, timerColor, _theme, 4);
             }
         }
 
@@ -1876,26 +1922,27 @@ namespace Alis.Sample.Egg
         /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
-            ui.Rect(0f, 0f, EggGame.DesignWidth, 68f, new Color(255, 244, 222, 228));
-            ui.Rect(0f, 676f, EggGame.DesignWidth, 44f, new Color(255, 244, 222, 215));
+            UiWidgets.Panel(ui, 0f, 0f, EggGame.DesignWidth, 76f, _theme, false, false);
+            ui.Rect(0f, 73f, EggGame.DesignWidth, 3f, _theme.Accent);
+            ui.Rect(0f, 0f, EggGame.DesignWidth, 2f, new Color(255, 224, 156, 120));
             if (_star != null)
             {
-                ui.Image(_star, 22f, 17f, 28f, 28f);
+                ui.Image(_star, 18f, 12f, 28f, 28f);
             }
 
-            ui.Text("SCORE " + _game.Score, 58f, 16f, new Color(74, 43, 31, 255), 2f, UiTextAlign.Left, false);
-            DrawHearts(ui, 238f, 18f, 28f);
-            ui.Text("ROUND " + _game.Round + "  •  GOAL " + _game.RoundGoal, 640f, 16f,
-                new Color(74, 43, 31, 255), 2f, UiTextAlign.Center, false);
-            ui.Text("BEST " + _game.BestScore, 1256f, 16f, new Color(105, 68, 46, 255), 2f, UiTextAlign.Right,
-                false);
+            ui.Text("SCORE " + _game.Score, 54f, 14f, _theme.Text, 1.8f, UiTextAlign.Left);
+            DrawHearts(ui, 248f, 14f, 26f);
+            ui.Text("ROUND " + _game.Round + "  •  GOAL " + _game.RoundGoal, 640f, 14f,
+                _theme.BorderBright, 1.6f, UiTextAlign.Center);
+            ui.Text("BEST " + _game.BestScore, 1256f, 14f, _theme.MutedText, 1.5f, UiTextAlign.Right);
             string extra = "STREAK x" + _game.Streak + "  •  SPICE " + _game.CollectedIngredients;
             if (_game.HasTimeLimit)
             {
                 extra += "  •  TIME " + Format(_game.TimeRemaining) + "s";
             }
 
-            ui.Text(extra, 640f, 48f, new Color(105, 68, 46, 255), 1f, UiTextAlign.Center, false);
+            ui.Rect(0f, 46f, EggGame.DesignWidth, 24f, new Color(30, 17, 12, 255));
+            ui.Text(extra, 640f, 51f, _theme.AccentSoft, 1.05f, UiTextAlign.Center);
         }
 
         /// <summary>
@@ -1930,10 +1977,10 @@ namespace Alis.Sample.Egg
         {
             EggTypeInfo egg = _game.SelectedEgg;
             float x = DonenessMeterLeft;
-            float y = 82f;
+            float y = 88f;
             float width = DonenessMeterWidth;
-            ui.Rect(x - 8f, y - 8f, width + 16f, 54f, new Color(255, 244, 222, 220));
-            ui.Rect(x, y, width, 22f, new Color(96, 70, 56, 200));
+            UiWidgets.Panel(ui, x - 14f, y - 10f, width + 28f, 60f, _theme, false, false);
+            ui.Rect(x, y, width, 22f, new Color(24, 14, 10, 255));
 
             float rawEnd = Clamp(EggGame.RawThreshold / DonenessMeterMax, 0f, 1f);
             float underEnd = Clamp(egg.PerfectMin / DonenessMeterMax, 0f, 1f);
@@ -1944,15 +1991,23 @@ namespace Alis.Sample.Egg
             DrawMeterSegment(ui, x, y + 2f, width, 18f, underEnd, perfectEnd, new Color(94, 190, 102, 250));
             DrawMeterSegment(ui, x, y + 2f, width, 18f, perfectEnd, burnEnd, new Color(231, 145, 73, 245));
             DrawMeterSegment(ui, x, y + 2f, width, 18f, burnEnd, 1f, new Color(74, 48, 43, 245));
+            ui.Outline(x, y, width, 22f, 1.5f, _theme.Border);
 
             float pos = Clamp(_game.Doneness / DonenessMeterMax, 0f, 1f);
             float markerX = x + pos * width;
-            ui.Rect(markerX - 3f, y - 6f, 6f, 34f, new Color(255, 255, 255, 240));
-            ui.Rect(markerX - 1f, y - 6f, 2f, 34f, new Color(45, 30, 26, 255));
-            ui.Text(egg.Name + "  •  " + QualityLabel(_game.CurrentDoneness), x, y + 26f,
-                QualityColor(_game.CurrentDoneness), 1f, UiTextAlign.Left, false);
+            ui.Rect(markerX - 5f, y - 6f, 10f, 34f, new Color(18, 10, 8, 255));
+            ui.Rect(markerX - 3f, y - 4f, 6f, 30f, new Color(255, 248, 232, 255));
+            ui.Rect(markerX - 1f, y - 2f, 2f, 26f, _theme.Accent);
+            Color qualityColor = QualityColor(_game.CurrentDoneness);
+            if (qualityColor.R < 120 && qualityColor.G < 130)
+            {
+                qualityColor = _theme.BorderBright;
+            }
+
+            ui.Text(egg.Name + "  •  " + QualityLabel(_game.CurrentDoneness), x, y + 30f,
+                qualityColor, 1.05f, UiTextAlign.Left);
             string heatText = "HEAT " + (int) Math.Round(_game.Heat * 100f) + "%";
-            ui.Text(heatText, x + width, y + 26f, new Color(113, 73, 50, 255), 1f, UiTextAlign.Right, false);
+            ui.Text(heatText, x + width, y + 30f, _theme.AccentSoft, 1.05f, UiTextAlign.Right);
         }
 
         /// <summary>
@@ -1986,8 +2041,10 @@ namespace Alis.Sample.Egg
         /// <param name="text">The text</param>
         private void DrawBottomHint(UiBatch ui, string text)
         {
-            ui.Rect(0f, 676f, EggGame.DesignWidth, 44f, new Color(255, 244, 222, 215));
-            ui.Text(text, 640f, 689f, new Color(104, 66, 45, 255), 1f, UiTextAlign.Center, false);
+            ui.Rect(0f, 676f, EggGame.DesignWidth, 44f, new Color(34, 20, 15, 255));
+            ui.Rect(0f, 676f, EggGame.DesignWidth, 2f, _theme.Border);
+            ui.Rect(520f, 676f, 240f, 3f, _theme.Accent);
+            ui.Text(text, 640f, 686f, new Color(242, 218, 188, 255), 1.0f, UiTextAlign.Center);
         }
 
         /// <summary>

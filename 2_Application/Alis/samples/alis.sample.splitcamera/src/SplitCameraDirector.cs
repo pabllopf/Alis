@@ -25,13 +25,25 @@ namespace Alis.Sample.SplitCamera
     /// </summary>
     public sealed class SplitCameraDirector : ImmediateModeGame
     {
-        private const float MenuTopY = 430f;
-        private const float PauseTopY = 300f;
-        private const float GameOverTopY = 360f;
+        private const float MenuWidth = 460f;
+        private const float MenuItemHeight = 54f;
+        private const float MenuSpacing = 10f;
+        private const float MenuTitleHeight = 64f;
+        private const float MenuTopY = 386f;
+        private const float PauseTopY = 180f;
+        private const float PauseTitleHeight = 132f;
+        private const float GameOverTopY = 336f;
+        private const float GameOverTitleHeight = 64f;
         private const float TileSize = 64f;
         private const float ArenaCenterX = 800f;
         private const float ArenaCenterY = 550f;
 
+        private readonly UiWidgetTheme _baseTheme = CreateThemedPalette(new Color(86, 132, 204, 255),
+            new Color(255, 214, 128, 255), new Color(108, 214, 255, 255));
+        private readonly UiWidgetTheme _p1Theme = CreateThemedPalette(new Color(96, 190, 255, 255),
+            new Color(96, 190, 255, 255), new Color(164, 230, 255, 255));
+        private readonly UiWidgetTheme _p2Theme = CreateThemedPalette(new Color(255, 154, 108, 255),
+            new Color(255, 154, 108, 255), new Color(255, 210, 158, 255));
         private readonly SplitCameraGame _game = new SplitCameraGame();
         private readonly Dictionary<string, Image> _images = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private Image _icon;
@@ -491,27 +503,111 @@ namespace Alis.Sample.SplitCamera
             Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
             if (_game.Screen == SplitCameraScreen.Menu)
             {
-                TryPointer(_game.MainMenu, point, MenuTopY, ActivateMainMenu);
+                TryPointer(_game.MainMenu, point, MenuTopY, MenuTitleHeight, ActivateMainMenu);
             }
             else if (_game.Screen == SplitCameraScreen.Paused)
             {
-                TryPointer(_game.PauseMenu, point, PauseTopY, ActivatePauseMenu);
+                TryPointer(_game.PauseMenu, point, PauseTopY, PauseTitleHeight, ActivatePauseMenu);
             }
             else if (_game.Screen == SplitCameraScreen.GameOver)
             {
-                TryPointer(_game.GameOverMenu, point, GameOverTopY, ActivateGameOverMenu);
+                TryPointer(_game.GameOverMenu, point, GameOverTopY, GameOverTitleHeight, ActivateGameOverMenu);
             }
         }
 
-        private void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
+        private void TryPointer(UiMenu menu, Vector2F point, float topY, float titleHeight, Action activate)
         {
-            int hit = menu.HitTest(point.X, point.Y, 640f, topY);
+            int hit = menu.HitTest(point.X, point.Y, 640f, topY, MenuWidth, MenuItemHeight, MenuSpacing,
+                titleHeight);
             if (hit >= 0)
             {
                 menu.Select(hit);
                 PlaySound("audio/sfx/select.wav", 38f);
                 activate();
             }
+        }
+
+        private static UiWidgetTheme CreateThemedPalette(Color border, Color accent, Color accentSoft)
+        {
+            return new UiWidgetTheme
+            {
+                PanelFill = new Color(10, 16, 30, 255),
+                PanelRaised = new Color(16, 26, 48, 255),
+                Border = border,
+                BorderBright = accent,
+                Accent = accent,
+                AccentSoft = accentSoft,
+                ButtonFill = new Color(22, 36, 64, 255),
+                ButtonHover = new Color(34, 58, 100, 255),
+                ButtonSelected = new Color(46, 84, 146, 255),
+                ButtonDisabled = new Color(24, 32, 48, 255),
+                Text = new Color(242, 246, 255, 255),
+                MutedText = new Color(170, 194, 226, 255),
+                SelectedText = new Color(255, 250, 232, 255),
+                Track = new Color(8, 14, 28, 255),
+                Positive = new Color(126, 242, 180, 255),
+                Negative = new Color(255, 112, 132, 255),
+                Shape = UiWidgetShape.CutCorner
+            };
+        }
+
+        private static float MenuPanelHeight(int count, float titleHeight)
+        {
+            float items = count <= 0 ? 0f : count * MenuItemHeight + (count - 1) * MenuSpacing;
+            return titleHeight + items + 16f;
+        }
+
+        private bool IsPointerOver(float x, float y, float width, float height)
+        {
+            if (Context?.Pointer == null || !Context.Pointer.HasData)
+            {
+                return false;
+            }
+
+            Vector2F point = Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
+            return point.X >= x && point.X <= x + width && point.Y >= y && point.Y <= y + height;
+        }
+
+        private void DrawThemedMenu(UiBatch ui, UiMenu menu, float centerX, float topY, string title,
+            float titleHeight, float titleScale, float titleOffsetY, UiWidgetTheme theme, Action header = null)
+        {
+            float panelX = centerX - MenuWidth * 0.5f;
+            float panelHeight = MenuPanelHeight(menu.Count, titleHeight);
+            UiWidgets.Panel(ui, panelX, topY, MenuWidth, panelHeight, theme, true, true);
+            if (!string.IsNullOrEmpty(title))
+            {
+                float lineHeight = BitmapFont.LineHeight * titleScale;
+                float titleY = titleOffsetY >= 0f
+                    ? topY + titleOffsetY
+                    : topY + Math.Max(10f, (Math.Min(titleHeight, 70f) - lineHeight) * 0.5f);
+                ui.Text(title, centerX, titleY, theme.BorderBright, titleScale, UiTextAlign.Center);
+            }
+
+            header?.Invoke();
+            for (int i = 0; i < menu.Count; i++)
+            {
+                UiRect rect = UiMenu.GetItemRect(i, centerX, topY, MenuWidth, MenuItemHeight, MenuSpacing,
+                    titleHeight);
+                bool selected = i == menu.SelectedIndex;
+                bool hovered = IsPointerOver(rect.X, rect.Y, rect.Width, rect.Height);
+                UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, menu.Items[i], selected, hovered,
+                    theme, 1.4f);
+            }
+        }
+
+        private static void DrawChipAuto(UiBatch ui, float x, float y, string label, UiWidgetTheme theme,
+            Color? accent = null, float scale = 0.95f, float height = 26f, float minWidth = 64f)
+        {
+            string translated = SampleLocalization.Translate(label);
+            float width = Math.Max(minWidth, translated.Length * 8f * Math.Max(0.65f, scale) + 22f);
+            UiWidgets.Chip(ui, x, y, width, height, label, theme, accent, scale);
+        }
+
+        private void DrawLanguageChip(UiBatch ui, float rightX, float y, UiWidgetTheme theme)
+        {
+            string hint = SampleLocalization.LanguageHint;
+            float width = Math.Max(150f, hint.Length * 8f * 0.95f + 26f);
+            UiWidgets.Chip(ui, rightX - width, y, width, 28f, hint, theme, theme.AccentSoft, 0.95f);
         }
 
         private void PlayEvent(SplitEvent ev)
@@ -732,8 +828,9 @@ namespace Alis.Sample.SplitCamera
             if (_comboPopupTime > 0f && !string.IsNullOrEmpty(_comboPopupText))
             {
                 float alpha = Math.Min(1f, _comboPopupTime * 2.5f);
-                ui.Text(_comboPopupText, 640f, 112f - (0.65f - _comboPopupTime) * 24f,
-                    new Color(255, 236, 156, (int) (255 * alpha)), 1.45f, UiTextAlign.Center);
+                UiWidgets.Panel(ui, 480f, 96f, 320f, 42f, _baseTheme, true, true);
+                ui.Text(_comboPopupText, 640f, 108f - (0.65f - _comboPopupTime) * 24f,
+                    new Color(255, 236, 156, (int) (255 * alpha)), 1.35f, UiTextAlign.Center);
             }
         }
 
@@ -783,51 +880,61 @@ namespace Alis.Sample.SplitCamera
         {
             Color cyan = new Color(96, 190, 255, 255);
             Color orange = new Color(255, 154, 108, 255);
+            Color gold = new Color(255, 222, 144, 255);
             DrawBackdrop(ui, cyan, orange);
-            ui.Rect(0f, 0f, 1280f, 6f, new Color(255, 214, 128, 255));
-            ui.Rect(0f, 714f, 1280f, 6f, new Color(255, 214, 128, 255));
+            ui.Rect(0f, 0f, 1280f, 6f, gold);
+            ui.Rect(0f, 714f, 1280f, 6f, gold);
+            ui.Rect(0f, 6f, 640f, 2f, new Color(96, 190, 255, 140));
+            ui.Rect(640f, 6f, 640f, 2f, new Color(255, 154, 108, 140));
+            ui.Rect(0f, 712f, 640f, 2f, new Color(255, 154, 108, 140));
+            ui.Rect(640f, 712f, 640f, 2f, new Color(96, 190, 255, 140));
+            ui.Rect(639f, 118f, 2f, 542f, new Color(255, 255, 255, 26));
 
             if (_icon != null)
             {
-                ui.Image(_icon, 86f, 34f, 72f, 72f);
+                ui.Image(_icon, 78f, 24f, 76f, 76f);
             }
 
-            ui.Text("SPLIT CAMERA", 640f, 26f, new Color(255, 222, 144, 255), 3.0f, UiTextAlign.Center);
-            ui.Text("SHARED GARDEN - TWO HEROES, ONE ARENA", 640f, 89f, cyan, 1.12f, UiTextAlign.Center);
+            ui.Text("SPLIT CAMERA", 640f, 18f, gold, 3.2f, UiTextAlign.Center);
+            ui.Text("SHARED GARDEN - TWO HEROES, ONE ARENA", 640f, 74f, cyan, 1.2f, UiTextAlign.Center);
             ui.Text("Same enemies in both cameras  |  directional animations  |  co-op revives  |  5 waves + boss",
-                640f, 118f, new Color(188, 207, 232, 255), 0.92f, UiTextAlign.Center);
+                640f, 100f, new Color(204, 220, 244, 255), 1.0f, UiTextAlign.Center);
 
-            DrawControlCard(ui, 110f, 152f, 500f, 172f, "PLAYER 1 - CRIMSON", cyan,
-                new[] { "WASD  MOVE", "SPACE  SWORD COMBO", "F  DASH", "Q  ARC BOLT" }, false);
-            DrawControlCard(ui, 670f, 152f, 500f, 172f, "PLAYER 2 - AZURE", orange,
-                new[] { "ARROWS  MOVE", "ENTER  SWORD COMBO", "M  DASH", "P  ARC BOLT" }, true);
+            DrawControlCard(ui, 98f, 130f, 520f, 172f, "PLAYER 1 - CRIMSON", cyan,
+                new[] { "WASD  MOVE", "SPACE  SWORD COMBO", "F  DASH", "Q  ARC BOLT" }, false, _p1Theme);
+            DrawControlCard(ui, 662f, 130f, 520f, 172f, "PLAYER 2 - AZURE", orange,
+                new[] { "ARROWS  MOVE", "ENTER  SWORD COMBO", "M  DASH", "P  ARC BOLT" }, true, _p2Theme);
 
-            ui.Rect(110f, 344f, 1060f, 44f, new Color(10, 16, 28, 220));
-            ui.Outline(110f, 344f, 1060f, 44f, 1.5f, new Color(110, 152, 200, 160));
+            UiWidgets.Panel(ui, 150f, 314f, 980f, 40f, _baseTheme, false, false);
+            ui.Rect(150f, 314f, 4f, 40f, cyan);
+            ui.Rect(1126f, 314f, 4f, 40f, orange);
             ui.Text("FALLEN HEROES AUTO-REVIVE; STAND NEAR YOUR PARTNER TO SPEED THE REVIVE  |  F1 GUIDE",
-                640f, 354f, new Color(204, 220, 244, 255), 0.86f, UiTextAlign.Center);
+                640f, 327f, new Color(214, 228, 248, 255), 0.95f, UiTextAlign.Center);
 
-            _game.MainMenu.Draw(ui, 640f, MenuTopY, "MAIN MENU");
-            ui.Text("ESC PAUSE  |  F1 GUIDE  |  F11 FULLSCREEN", 640f, 682f,
-                new Color(160, 188, 222, 255), 0.86f, UiTextAlign.Center);
+            DrawThemedMenu(ui, _game.MainMenu, 640f, MenuTopY, "MAIN MENU", MenuTitleHeight, 1.6f, -1f, _baseTheme);
+            DrawLanguageChip(ui, 1232f, 28f, _baseTheme);
+            ui.Text("ESC PAUSE  |  F1 GUIDE  |  F11 FULLSCREEN", 640f, 674f,
+                new Color(190, 212, 240, 255), 1.0f, UiTextAlign.Center);
         }
 
         private void DrawControlCard(UiBatch ui, float x, float y, float width, float height, string title,
-            Color accent, string[] lines, bool playerTwo)
+            Color accent, string[] lines, bool playerTwo, UiWidgetTheme theme)
         {
-            ui.Rect(x, y, width, height, new Color(10, 16, 28, 225));
-            ui.Outline(x, y, width, height, 2f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 220));
-            ui.Text(title, x + 20f, y + 14f, accent, 1.1f);
+            UiWidgets.Panel(ui, x, y, width, height, theme, false, false);
+            float railX = playerTwo ? x + width - 11f : x + 7f;
+            ui.Rect(railX, y + 14f, 4f, height - 28f, accent);
+            UiWidgets.Chip(ui, x + 18f, y + 10f, 240f, 28f, title, theme, accent, 0.95f);
             for (int i = 0; i < lines.Length; i++)
             {
-                ui.Text(lines[i], x + 24f, y + 48f + i * 26f, new Color(224, 232, 246, 245), 0.86f);
+                UiWidgets.Chip(ui, x + 18f, y + 46f + i * 30f, 310f, 26f, lines[i], theme,
+                    new Color((int) accent.R, (int) accent.G, (int) accent.B, 190), 0.95f);
             }
 
             Image[][] sheets = playerTwo ? _p2Frames : _p1Frames;
             Image sprite = sheets != null && sheets[0] != null ? sheets[0][0] : null;
             if (sprite != null)
             {
-                ui.Image(sprite, x + width - 92f, y + 32f, 48f, 96f);
+                ui.Image(sprite, x + width - 92f, y + 34f, 48f, 96f);
             }
         }
 
@@ -836,14 +943,17 @@ namespace Alis.Sample.SplitCamera
             Color cyan = new Color(96, 190, 255, 255);
             Color orange = new Color(255, 154, 108, 255);
             DrawBackdrop(ui, cyan, orange);
-            ui.Rect(0f, 0f, 1280f, 720f, new Color(0, 0, 0, 120));
-            ui.Text("SIMULATION PAUSED", 640f, 88f, new Color(150, 224, 255, 255), 2.2f, UiTextAlign.Center);
-            ui.Text("Wave " + _game.Wave + "/" + SplitCameraGame.TotalWaves + "  |  P1 " +
-                    _game.PlayerOne.Score + " stars  |  P2 " + _game.PlayerTwo.Score + " stars",
-                640f, 146f, new Color(200, 218, 242, 255), 1.0f, UiTextAlign.Center);
-            _game.PauseMenu.Draw(ui, 640f, PauseTopY, "PAUSED");
-            ui.Text("ESC RESUME  |  F1 GUIDE  |  F11 FULLSCREEN", 640f, 682f,
-                new Color(160, 188, 222, 255), 0.88f, UiTextAlign.Center);
+            UiWidgets.ModalScrim(ui, 1280f, 720f, 208, new Color(4, 8, 18, 255));
+            DrawThemedMenu(ui, _game.PauseMenu, 640f, PauseTopY, "SIMULATION PAUSED", PauseTitleHeight, 1.7f,
+                14f, _baseTheme, () =>
+                {
+                    ui.Text("Wave " + _game.Wave + "/" + SplitCameraGame.TotalWaves + "  |  P1 " +
+                            _game.PlayerOne.Score + " stars  |  P2 " + _game.PlayerTwo.Score + " stars",
+                        640f, PauseTopY + 56f, new Color(214, 228, 248, 255), 1.0f, UiTextAlign.Center);
+                });
+            DrawLanguageChip(ui, 1232f, 28f, _baseTheme);
+            ui.Text("ESC RESUME  |  F1 GUIDE  |  F11 FULLSCREEN", 640f, 674f,
+                new Color(190, 212, 240, 255), 1.0f, UiTextAlign.Center);
         }
 
         private void DrawGameOverScreen(UiBatch ui)
@@ -852,50 +962,65 @@ namespace Alis.Sample.SplitCamera
             Color orange = new Color(255, 154, 108, 255);
             Color accent = _game.IsVictory ? new Color(255, 224, 146, 255) : new Color(255, 124, 140, 255);
             DrawBackdrop(ui, cyan, orange);
-            ui.Rect(0f, 0f, 1280f, 720f, new Color(0, 0, 0, 130));
-            ui.Text(_game.WinnerText, 640f, 84f, accent, 2.2f, UiTextAlign.Center);
+            UiWidgets.ModalScrim(ui, 1280f, 720f, 196, new Color(4, 8, 18, 255));
+            ui.Text(_game.WinnerText, 640f, 30f, accent, 2.4f, UiTextAlign.Center);
             ui.Text(_game.IsVictory ? "VICTORY - ALL SHARED WAVES CLEARED" : "DEFEAT - THE GARDEN OVERWHELMS THE HEROES",
-                640f, 146f, new Color(204, 220, 242, 255), 1.0f, UiTextAlign.Center);
+                640f, 74f, new Color(214, 228, 248, 255), 1.05f, UiTextAlign.Center);
 
-            ui.Rect(190f, 190f, 430f, 130f, new Color(10, 16, 28, 225));
-            ui.Outline(190f, 190f, 430f, 130f, 2f, new Color(96, 190, 255, 220));
-            ui.Text("PLAYER 1", 210f, 204f, cyan, 1.05f);
-            ui.Text("STARS " + _game.PlayerOne.Score + "   KILLS " + _game.PlayerOne.Kills, 210f, 236f,
-                new Color(238, 244, 255, 255), 1.0f);
-            ui.Text("HEALTH " + _game.PlayerOne.Health + "/" + SplitCameraGame.PlayerMaxHealth, 210f, 268f,
-                new Color(190, 222, 245, 255), 0.9f);
-
-            ui.Rect(660f, 190f, 430f, 130f, new Color(10, 16, 28, 225));
-            ui.Outline(660f, 190f, 430f, 130f, 2f, new Color(255, 154, 108, 220));
-            ui.Text("PLAYER 2", 680f, 204f, orange, 1.05f);
-            ui.Text("STARS " + _game.PlayerTwo.Score + "   KILLS " + _game.PlayerTwo.Kills, 680f, 236f,
-                new Color(238, 244, 255, 255), 1.0f);
-            ui.Text("HEALTH " + _game.PlayerTwo.Health + "/" + SplitCameraGame.PlayerMaxHealth, 680f, 268f,
-                new Color(245, 214, 198, 255), 0.9f);
+            DrawResultCard(ui, 120f, 108f, 500f, 156f, _game.PlayerOne, "PLAYER 1", cyan, _p1Theme, _p1Frames,
+                false);
+            DrawResultCard(ui, 660f, 108f, 500f, 156f, _game.PlayerTwo, "PLAYER 2", orange, _p2Theme, _p2Frames,
+                true);
 
             ui.Text("TIME " + _game.Elapsed.ToString("0.0", CultureInfo.InvariantCulture) + "s  |  WAVE " +
                     _game.Wave + "/" + SplitCameraGame.TotalWaves + "  |  BOSS " +
-                    (_game.BossDefeated ? "DEFEATED" : "ALIVE"), 640f, 334f,
-                new Color(192, 208, 232, 255), 0.9f, UiTextAlign.Center);
-            _game.GameOverMenu.Draw(ui, 640f, GameOverTopY, "RESULT");
-            ui.Text("ENTER ACTIVATE  |  ESC MAIN MENU", 640f, 682f,
-                new Color(160, 188, 222, 255), 0.88f, UiTextAlign.Center);
+                    (_game.BossDefeated ? "DEFEATED" : "ALIVE"), 640f, 282f,
+                new Color(200, 216, 240, 255), 1.0f, UiTextAlign.Center);
+            DrawThemedMenu(ui, _game.GameOverMenu, 640f, GameOverTopY, "RESULT", GameOverTitleHeight, 1.7f, -1f,
+                _baseTheme);
+            DrawLanguageChip(ui, 1232f, 28f, _baseTheme);
+            ui.Text("ENTER ACTIVATE  |  ESC MAIN MENU", 640f, 674f,
+                new Color(190, 212, 240, 255), 1.0f, UiTextAlign.Center);
+        }
+
+        private void DrawResultCard(UiBatch ui, float x, float y, float width, float height, SplitPlayer player,
+            string title, Color accent, UiWidgetTheme theme, Image[][] frames, bool playerTwo)
+        {
+            UiWidgets.Panel(ui, x, y, width, height, theme, false, true);
+            float railX = playerTwo ? x + width - 11f : x + 7f;
+            ui.Rect(railX, y + 14f, 4f, height - 28f, accent);
+            UiWidgets.Chip(ui, x + 18f, y + 12f, 170f, 28f, title, theme, accent, 0.95f);
+            ui.Text("STARS " + player.Score + "   KILLS " + player.Kills, x + 18f, y + 52f,
+                new Color(240, 246, 255, 255), 1.1f);
+            ui.Text("HEALTH " + player.Health + "/" + SplitCameraGame.PlayerMaxHealth, x + 18f, y + 84f,
+                new Color(204, 224, 248, 255), 0.95f);
+            float ratio = SplitCameraGame.PlayerMaxHealth > 0
+                ? player.Health / (float) SplitCameraGame.PlayerMaxHealth
+                : 0f;
+            UiWidgets.ProgressBar(ui, x + 18f, y + 108f, width - 36f, 16f, ratio, accent, theme,
+                SplitCameraGame.PlayerMaxHealth - 1);
+            Image sprite = frames != null && frames[0] != null ? frames[0][0] : null;
+            if (sprite != null)
+            {
+                ui.Image(sprite, x + width - 82f, y + 44f, 38f, 76f);
+            }
         }
 
         private void DrawHelpScreen(UiBatch ui)
         {
             Color cyan = new Color(96, 190, 255, 255);
             Color orange = new Color(255, 154, 108, 255);
+            Color gold = new Color(255, 224, 156, 255);
             DrawBackdrop(ui, cyan, orange);
-            ui.Rect(50f, 30f, 1180f, 660f, new Color(8, 12, 24, 242));
-            ui.Outline(50f, 30f, 1180f, 660f, 2f, new Color(255, 214, 128, 210));
-            ui.Text("SPLIT CAMERA - FIELD GUIDE", 640f, 46f, new Color(255, 224, 156, 255), 1.65f,
-                UiTextAlign.Center);
-            ui.Text("F1 / ESC CLOSE  |  TWO CAMERAS, ONE SHARED WORLD", 640f, 82f,
-                new Color(188, 206, 232, 255), 0.82f, UiTextAlign.Center);
-            ui.Line(82f, 106f, 1198f, 106f, 1f, new Color(255, 214, 128, 100));
+            UiWidgets.ModalScrim(ui, 1280f, 720f, 208, new Color(4, 8, 18, 255));
+            UiWidgets.Panel(ui, 30f, 20f, 1220f, 680f, _baseTheme, false, true);
+            ui.Text("SPLIT CAMERA - FIELD GUIDE", 640f, 30f, gold, 1.8f, UiTextAlign.Center);
+            ui.Text("F1 / ESC CLOSE  |  TWO CAMERAS, ONE SHARED WORLD", 640f, 60f,
+                new Color(200, 218, 244, 255), 0.95f, UiTextAlign.Center);
+            ui.Line(56f, 82f, 1224f, 82f, 1f, new Color(255, 214, 128, 110));
+            DrawLanguageChip(ui, 1224f, 30f, _baseTheme);
 
-            ui.Text("CONTROLS", 84f, 120f, cyan, 0.92f);
+            DrawChipAuto(ui, 56f, 94f, "CONTROLS", _baseTheme, cyan, 0.95f, 24f, 126f);
             string[] controls =
             {
                 "PLAYER 1: WASD move, SPACE sword, F dash, Q bolt",
@@ -909,10 +1034,10 @@ namespace Alis.Sample.SplitCamera
             };
             for (int i = 0; i < controls.Length; i++)
             {
-                ui.Text(controls[i], 84f, 148f + i * 22f, new Color(222, 232, 246, 244), 0.72f);
+                ui.Text(controls[i], 56f, 126f + i * 22f, new Color(230, 238, 252, 255), 0.95f);
             }
 
-            ui.Text("SHARED ENEMIES", 84f, 356f, orange, 0.92f);
+            DrawChipAuto(ui, 56f, 304f, "SHARED ENEMIES", _baseTheme, orange, 0.95f, 24f, 190f);
             string[] enemies =
             {
                 "SLIME - hops toward the nearest hero and lunges after a windup",
@@ -923,44 +1048,53 @@ namespace Alis.Sample.SplitCamera
             };
             for (int i = 0; i < enemies.Length; i++)
             {
-                ui.Text(enemies[i], 84f, 386f + i * 24f, new Color(206, 224, 244, 244), 0.70f);
+                ui.Text(enemies[i], 56f, 336f + i * 23f, new Color(214, 230, 248, 255), 0.95f);
             }
 
-            ui.Text("ARENA RULES", 84f, 512f, new Color(170, 255, 190, 255), 0.92f);
-            ui.Text("Clear 5 shared waves. Clear a wave to start a short breather and restore your bearings.",
-                84f, 540f, new Color(214, 232, 246, 244), 0.70f);
-            ui.Text("Each view clips its own camera cleanly; edge markers point to your partner and the minimap tracks both.",
-                84f, 562f, new Color(214, 232, 246, 244), 0.70f);
-            ui.Text("Enemies drop stars, and every 5th drop chance is a heart to keep the team alive.",
-                84f, 584f, new Color(214, 232, 246, 244), 0.70f);
-            ui.Text("Defeat the Garden Warden on wave 5 for victory; losing both heroes ends the run.",
-                84f, 606f, new Color(214, 232, 246, 244), 0.70f);
+            ui.Line(624f, 94f, 624f, 474f, 1f, new Color(255, 214, 128, 75));
+            DrawChipAuto(ui, 640f, 94f, "BESTIARY", _baseTheme, cyan, 0.95f, 24f, 112f);
+            DrawHelpEnemy(ui, _slimeSheet, 640f, 126f, 42f, "SLIME", "Hopper / melee lunge",
+                new Color(112, 236, 184, 255));
+            DrawHelpEnemy(ui, _batSheet, 640f, 180f, 42f, "BAT", "Erratic dart",
+                new Color(182, 128, 255, 255));
+            DrawHelpEnemy(ui, _eyeSheet, 640f, 234f, 42f, "EYE", "Ranged volley",
+                new Color(255, 104, 148, 255));
+            DrawHelpEnemy(ui, _bruteSheet, 640f, 288f, 52f, "GARDEN WARDEN", "Charge / slam / summon",
+                new Color(255, 152, 86, 255));
 
-            ui.Line(640f, 118f, 640f, 628f, 1f, new Color(255, 214, 128, 70));
-            ui.Text("BESTIARY", 670f, 120f, cyan, 0.92f);
-            DrawHelpEnemy(ui, _slimeSheet, 670f, 154f, 42f, "SLIME", "Hopper / melee lunge", new Color(112, 236, 184, 255));
-            DrawHelpEnemy(ui, _batSheet, 670f, 214f, 42f, "BAT", "Erratic dart", new Color(182, 128, 255, 255));
-            DrawHelpEnemy(ui, _eyeSheet, 670f, 274f, 42f, "EYE", "Ranged volley", new Color(255, 104, 148, 255));
-            DrawHelpEnemy(ui, _bruteSheet, 670f, 334f, 64f, "GARDEN WARDEN", "Charge / slam / summon", new Color(255, 152, 86, 255));
-
-            ui.Text("PLAYER FRAMES", 670f, 430f, orange, 0.92f);
+            DrawChipAuto(ui, 640f, 356f, "PLAYER FRAMES", _baseTheme, orange, 0.95f, 24f, 166f);
             Image p1 = _p1Frames != null ? _p1Frames[0][0] : null;
             Image p2 = _p2Frames != null ? _p2Frames[0][0] : null;
             if (p1 != null)
             {
-                ui.Image(p1, 676f, 462f, 38f, 76f);
+                ui.Image(p1, 648f, 386f, 38f, 76f);
             }
 
             if (p2 != null)
             {
-                ui.Image(p2, 738f, 462f, 38f, 76f);
+                ui.Image(p2, 712f, 386f, 38f, 76f);
             }
 
-            ui.Text("P1 - CRIMSON", 676f, 546f, cyan, 0.76f);
-            ui.Text("P2 - AZURE", 738f, 546f, orange, 0.76f);
+            ui.Text("P1 - CRIMSON", 648f, 466f, cyan, 0.95f);
+            ui.Text("P2 - AZURE", 712f, 466f, orange, 0.95f);
+
+            DrawChipAuto(ui, 56f, 488f, "ARENA RULES", _baseTheme, new Color(170, 255, 190, 255), 0.95f, 24f,
+                150f);
+            string[] rules =
+            {
+                "Clear 5 shared waves. Clear a wave to start a short breather and restore your bearings.",
+                "Each view clips its own camera cleanly; edge markers point to your partner and the minimap tracks both.",
+                "Enemies drop stars, and every 5th drop chance is a heart to keep the team alive.",
+                "Defeat the Garden Warden on wave 5 for victory; losing both heroes ends the run."
+            };
+            for (int i = 0; i < rules.Length; i++)
+            {
+                ui.Text(rules[i], 56f, 518f + i * 20f, new Color(214, 230, 248, 255), 0.95f);
+            }
+
             ui.Text("All 16 directional frames from the original pack are used for walking, attacks and dashing.",
-                670f, 584f, new Color(204, 218, 240, 244), 0.68f);
-            ui.Text("F1 OR ESC TO RETURN", 640f, 654f, new Color(255, 224, 156, 235), 0.9f, UiTextAlign.Center);
+                56f, 604f, new Color(204, 220, 242, 255), 0.95f);
+            ui.Text("F1 OR ESC TO RETURN", 640f, 652f, gold, 1.0f, UiTextAlign.Center);
         }
 
         private void DrawHelpEnemy(UiBatch ui, Image sheet, float x, float y, float size, string name,
@@ -972,8 +1106,8 @@ namespace Alis.Sample.SplitCamera
                 ui.ImageRegion(sheet, x, y, size, size, 0f, 0f, frameWidth, sheet.Height);
             }
 
-            ui.Text(name, x + size + 16f, y + 8f, accent, 0.9f);
-            ui.Text(description, x + size + 16f, y + 30f, new Color(206, 222, 242, 245), 0.7f);
+            ui.Text(name, x + size + 16f, y + 6f, accent, 1.0f);
+            ui.Text(description, x + size + 16f, y + 28f, new Color(206, 224, 244, 255), 0.9f);
         }
 
         private void DrawView(UiBatch ui, float offsetX, SplitPlayer cameraOwner, bool primary)
@@ -996,8 +1130,8 @@ namespace Alis.Sample.SplitCamera
             DrawEffects(ui, offsetX, cameraX, cameraY, clipX, clipY, clipW, clipH);
             DrawCombatOverlays(ui, offsetX, cameraX, cameraY, clipX, clipY, clipW, clipH);
             DrawTeammateEdgeMarker(ui, offsetX, cameraOwner, clipX, clipY, clipW, clipH);
-            DrawHudImages(ui, offsetX, cameraOwner, accent);
             DrawWorldText(ui, offsetX, cameraX, cameraY, clipX, clipY, clipW, clipH);
+            DrawHudImages(ui, offsetX, cameraOwner, accent);
             DrawHudText(ui, offsetX, cameraOwner, accent);
         }
 
@@ -1566,8 +1700,8 @@ namespace Alis.Sample.SplitCamera
             dy /= length;
             float minX = offsetX + 30f;
             float maxX = offsetX + SplitCameraGame.ViewWidth - 30f;
-            float minY = 92f;
-            float maxY = SplitCameraGame.DesignHeight - 54f;
+            float minY = 200f;
+            float maxY = SplitCameraGame.DesignHeight - 92f;
             float tx = (dx > 0f ? (maxX - centerX) : (minX - centerX)) / dx;
             float ty = (dy > 0f ? (maxY - centerY) : (minY - centerY)) / dy;
             float t = Math.Min(Math.Abs(tx), Math.Abs(ty));
@@ -1585,49 +1719,62 @@ namespace Alis.Sample.SplitCamera
                 text += " DOWN";
             }
 
-            ui.Text(text, markerX, markerY + 14f, accent, 0.66f, UiTextAlign.Center);
+            float textWidth = text.Length * 8f * 0.95f + 10f;
+            ui.Rect(markerX - textWidth * 0.5f, markerY + 11f, textWidth, 18f, new Color(6, 10, 20, 215));
+            ui.Outline(markerX - textWidth * 0.5f, markerY + 11f, textWidth, 18f, 1f,
+                new Color((int) accent.R, (int) accent.G, (int) accent.B, 150));
+            ui.Text(text, markerX, markerY + 13f, accent, 0.95f, UiTextAlign.Center);
         }
 
         private void DrawHudImages(UiBatch ui, float offsetX, SplitPlayer owner, Color accent)
         {
             float width = SplitCameraGame.ViewWidth;
-            DrawSolid(ui, offsetX, 0f, width, 58f, new Color(7, 11, 19, 224));
-            DrawSolid(ui, offsetX, 56f, width, 2f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 180));
-            DrawSolid(ui, offsetX, 684f, width, 36f, new Color(7, 11, 19, 224));
-            DrawSolid(ui, offsetX, 684f, width, 2f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 150));
-            DrawSolid(ui, offsetX, 0f, 2f, 720f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 160));
-            DrawSolid(ui, offsetX + width - 2f, 0f, 2f, 720f,
-                new Color((int) accent.R, (int) accent.G, (int) accent.B, 160));
+            UiWidgetTheme theme = owner.Index == 0 ? _p1Theme : _p2Theme;
+
+            // Top player card and bottom action strip use the cut-corner arcade frame.
+            UiWidgets.Panel(ui, offsetX + 4f, 4f, 632f, 62f, theme, false, false);
+            UiWidgets.Panel(ui, offsetX + 4f, 670f, 632f, 46f, theme, false, false);
+            DrawSolid(ui, offsetX, 0f, 3f, 720f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 175));
+            DrawSolid(ui, offsetX + width - 3f, 0f, 3f, 720f,
+                new Color((int) accent.R, (int) accent.G, (int) accent.B, 175));
+
+            UiWidgets.Chip(ui, offsetX + 12f, 10f, 48f, 26f, owner.Label, theme, accent, 0.95f);
 
             // Hearts and star icon are foreground images so they stay above the arena sprites.
             for (int i = 0; i < SplitCameraGame.PlayerMaxHealth; i++)
             {
-                float hx = offsetX + 56f + i * 21f;
+                float hx = offsetX + 68f + i * 21f;
                 Color tint = i < owner.Health
                     ? new Color(255, 255, 255, 255)
                     : new Color(60, 66, 84, 210);
-                DrawClippedImage(ui, _heart, hx, 8f, 19f, 19f, tint, offsetX, 0f, width, 720f);
+                DrawClippedImage(ui, _heart, hx, 11f, 20f, 20f, tint, offsetX, 0f, width, 720f);
             }
 
-            DrawClippedImage(ui, _star, offsetX + 170f, 9f, 18f, 18f, null, offsetX, 0f, width, 720f);
+            DrawClippedImage(ui, _star, offsetX + 182f, 13f, 18f, 18f, null, offsetX, 0f, width, 720f);
+            UiWidgets.Chip(ui, offsetX + 584f, 10f, 44f, 24f, "ESC", theme, accent, 0.85f);
 
             // Cooldown bars in the bottom strip.
-            DrawCooldownBar(ui, offsetX + 56f, 692f, 64f, owner.AttackCooldown, SplitCameraGame.AttackCooldown,
-                accent);
-            DrawCooldownBar(ui, offsetX + 172f, 692f, 56f, owner.ShootCooldown, SplitCameraGame.ShootCooldown,
-                new Color(150, 226, 255, 255));
-            DrawCooldownBar(ui, offsetX + 276f, 692f, 56f, owner.DashCooldown, SplitCameraGame.DashCooldown,
-                new Color(176, 255, 206, 255));
+            DrawCooldownBar(ui, offsetX + 14f, 694f, 116f, owner.AttackCooldown, SplitCameraGame.AttackCooldown,
+                accent, theme);
+            DrawCooldownBar(ui, offsetX + 142f, 694f, 116f, owner.ShootCooldown, SplitCameraGame.ShootCooldown,
+                new Color(150, 226, 255, 255), theme);
+            DrawCooldownBar(ui, offsetX + 270f, 694f, 116f, owner.DashCooldown, SplitCameraGame.DashCooldown,
+                new Color(176, 255, 206, 255), theme);
 
             // Minimap panel.
-            float mapX = offsetX + 492f;
-            float mapY = 68f;
-            float mapW = 136f;
-            float mapH = 94f;
-            DrawSolid(ui, mapX - 4f, mapY - 4f, mapW + 8f, mapH + 8f, new Color(6, 10, 17, 220));
-            DrawSolid(ui, mapX - 4f, mapY - 4f, mapW + 8f, 2f, new Color((int) accent.R, (int) accent.G, (int) accent.B, 180));
-            DrawSolid(ui, mapX - 4f, mapY + mapH + 2f, mapW + 8f, 2f,
-                new Color((int) accent.R, (int) accent.G, (int) accent.B, 180));
+            float mapPanelX = offsetX + 482f;
+            float mapPanelY = 72f;
+            float mapPanelW = 150f;
+            float mapPanelH = 108f;
+            UiWidgets.Panel(ui, mapPanelX, mapPanelY, mapPanelW, mapPanelH, theme, false, false);
+            ui.Text("MAP", mapPanelX + 10f, mapPanelY + 6f, new Color(196, 216, 242, 255), 0.9f);
+            float mapX = mapPanelX + 12f;
+            float mapY = mapPanelY + 24f;
+            float mapW = 126f;
+            float mapH = 80f;
+            ui.Rect(mapX - 2f, mapY - 2f, mapW + 4f, mapH + 4f, new Color(4, 8, 16, 255));
+            ui.Outline(mapX - 2f, mapY - 2f, mapW + 4f, mapH + 4f, 1.5f,
+                new Color((int) accent.R, (int) accent.G, (int) accent.B, 160));
             float scaleX = mapW / SplitCameraGame.WorldWidth;
             float scaleY = mapH / SplitCameraGame.WorldHeight;
             for (int i = 0; i < _game.Props.Count; i++)
@@ -1639,14 +1786,14 @@ namespace Alis.Sample.SplitCamera
                 }
 
                 DrawSolid(ui, mapX + prop.X * scaleX - 1.5f, mapY + prop.Y * scaleY - 1.5f, 3f, 3f,
-                    new Color(74, 116, 82, 200));
+                    new Color(84, 132, 92, 220));
             }
 
             for (int i = 0; i < _game.Stars.Count; i++)
             {
                 SplitStar star = _game.Stars[i];
-                DrawSolid(ui, mapX + star.X * scaleX - 1f, mapY + star.Y * scaleY - 1f, 2f, 2f,
-                    new Color(255, 224, 120, 230));
+                DrawSolid(ui, mapX + star.X * scaleX - 1.5f, mapY + star.Y * scaleY - 1.5f, 3f, 3f,
+                    new Color(255, 224, 120, 240));
             }
 
             for (int i = 0; i < _game.Enemies.Count; i++)
@@ -1657,56 +1804,60 @@ namespace Alis.Sample.SplitCamera
                     continue;
                 }
 
-                float size = enemy.IsBoss ? 5f : 3f;
+                float size = enemy.IsBoss ? 6f : 4f;
                 DrawSolid(ui, mapX + enemy.X * scaleX - size * 0.5f, mapY + enemy.Y * scaleY - size * 0.5f,
                     size, size, enemy.IsBoss ? new Color(255, 150, 84, 255) : new Color(255, 96, 112, 245));
             }
 
             DrawSolid(ui, mapX + _game.PlayerOne.X * scaleX - 3f, mapY + _game.PlayerOne.Y * scaleY - 3f, 6f, 6f,
-                _game.PlayerOne.IsAlive ? new Color(96, 190, 255, 255) : new Color(96, 190, 255, 100));
+                _game.PlayerOne.IsAlive ? new Color(96, 190, 255, 255) : new Color(96, 190, 255, 110));
             DrawSolid(ui, mapX + _game.PlayerTwo.X * scaleX - 3f, mapY + _game.PlayerTwo.Y * scaleY - 3f, 6f, 6f,
-                _game.PlayerTwo.IsAlive ? new Color(255, 154, 108, 255) : new Color(255, 154, 108, 100));
+                _game.PlayerTwo.IsAlive ? new Color(255, 154, 108, 255) : new Color(255, 154, 108, 110));
 
             // Boss bar under the top strip.
             SplitEnemy boss = _game.Boss;
             if (boss != null)
             {
-                float barX = offsetX + 104f;
-                float barW = 374f;
-                float barY = 72f;
-                DrawSolid(ui, barX - 8f, barY - 8f, barW + 16f, 34f, new Color(8, 10, 18, 226));
-                DrawSolid(ui, barX - 8f, barY - 8f, barW + 16f, 2f, new Color(255, 118, 132, 200));
-                DrawSolid(ui, barX, barY + 12f, barW, 10f, new Color(22, 18, 28, 235));
+                float panelX = offsetX + 16f;
+                float panelY = 72f;
+                float panelW = 452f;
+                UiWidgets.Panel(ui, panelX, panelY, panelW, 54f, theme, false, false);
+                ui.Outline(panelX, panelY, panelW, 54f, 2f, new Color(255, 96, 120, 205));
                 Color fill = boss.BossPhase >= 3
                     ? new Color(255, 84, 96, 255)
                     : boss.BossPhase == 2
                         ? new Color(232, 108, 196, 255)
                         : new Color(198, 126, 255, 255);
-                DrawSolid(ui, barX, barY + 12f, barW * boss.HealthRatio, 10f, fill);
+                UiWidgets.ProgressBar(ui, panelX + 12f, panelY + 30f, panelW - 24f, 14f, boss.HealthRatio, fill,
+                    theme, 8);
             }
 
             // Wave/event banner panel.
             if (_game.BannerTimer > 0f && !string.IsNullOrEmpty(_game.BannerText))
             {
-                float alpha = Math.Min(1f, _game.BannerTimer / 0.35f);
-                float bannerW = 430f;
+                float bannerW = 480f;
                 float bannerX = offsetX + (width - bannerW) * 0.5f;
                 float bannerY = 132f;
-                DrawSolid(ui, bannerX, bannerY, bannerW, 34f, new Color(6, 10, 18, (int) (205 * alpha)));
-                DrawSolid(ui, bannerX, bannerY, bannerW, 2f,
-                    new Color((int) accent.R, (int) accent.G, (int) accent.B, (int) (190 * alpha)));
-                DrawSolid(ui, bannerX, bannerY + 32f, bannerW, 2f,
-                    new Color((int) accent.R, (int) accent.G, (int) accent.B, (int) (190 * alpha)));
+                UiWidgets.Panel(ui, bannerX, bannerY, bannerW, 42f, theme, true, true);
+            }
+
+            if (!_game.IsBossWave && _game.WaveClearTimer > 0f)
+            {
+                UiWidgets.Panel(ui, offsetX + 200f, 180f, 240f, 34f, theme, false, true);
+            }
+
+            if (owner.IsDowned)
+            {
+                UiWidgets.Panel(ui, offsetX + 228f, 628f, 184f, 32f, theme, false, true);
             }
         }
 
         private void DrawCooldownBar(UiBatch ui, float x, float y, float width, float cooldown, float maxCooldown,
-            Color color)
+            Color color, UiWidgetTheme theme)
         {
             float ratio = maxCooldown > 0f ? 1f - Math.Clamp(cooldown / maxCooldown, 0f, 1f) : 1f;
-            DrawSolid(ui, x, y, width, 8f, new Color(20, 28, 42, 235));
-            DrawSolid(ui, x, y, width * ratio, 8f, ratio >= 0.999f ? color : new Color((int) color.R, (int) color.G,
-                (int) color.B, 190));
+            UiWidgets.ProgressBar(ui, x, y, width, 12f, ratio, ratio >= 0.999f ? color :
+                new Color((int) color.R, (int) color.G, (int) color.B, 190), theme, 0);
         }
 
         private void DrawWorldText(UiBatch ui, float offsetX, float cameraX, float cameraY, float clipX,
@@ -1730,7 +1881,10 @@ namespace Alis.Sample.SplitCamera
                     float sy = enemy.Y - cameraY - 66f;
                     if (Inside(sx, sy, clipX, clipY, clipW, clipH))
                     {
-                        ui.Text(label, sx, sy, new Color(255, 220, 160, 255), 0.76f, UiTextAlign.Center);
+                        float labelWidth = label.Length * 8f * 0.95f + 12f;
+                        ui.Rect(sx - labelWidth * 0.5f, sy - 2f, labelWidth, 19f,
+                            new Color(8, 10, 20, 200));
+                        ui.Text(label, sx, sy, new Color(255, 220, 160, 255), 0.95f, UiTextAlign.Center);
                     }
                 }
             }
@@ -1768,61 +1922,54 @@ namespace Alis.Sample.SplitCamera
             string text = player.IsDowned
                 ? player.Label + " DOWN " + player.RespawnTimer.ToString("0.0", CultureInfo.InvariantCulture) + "s"
                 : player.Label;
-            ui.Text(text, sx, sy, color, 0.68f, UiTextAlign.Center);
+            ui.Text(text, sx, sy, color, 0.9f, UiTextAlign.Center);
         }
 
         private void DrawHudText(UiBatch ui, float offsetX, SplitPlayer owner, Color accent)
         {
             float width = SplitCameraGame.ViewWidth;
-            ui.Text(owner.Label, offsetX + 12f, 10f, accent, 1.08f);
-            ui.Text("x" + owner.Score, offsetX + 194f, 10f, new Color(255, 236, 172, 255), 0.92f);
-            ui.Text("KILLS " + owner.Kills, offsetX + 238f, 11f, new Color(190, 208, 232, 255), 0.7f);
+            ui.Text("x" + owner.Score, offsetX + 204f, 9f, new Color(255, 236, 172, 255), 1.05f);
+            ui.Text("KILLS " + owner.Kills, offsetX + 260f, 11f, new Color(200, 218, 240, 255), 0.95f);
 
-            ui.Text("WAVE " + _game.Wave + "/" + SplitCameraGame.TotalWaves, offsetX + 404f, 10f,
-                new Color(238, 244, 255, 255), 0.9f, UiTextAlign.Center);
+            ui.Text("WAVE " + _game.Wave + "/" + SplitCameraGame.TotalWaves, offsetX + 416f, 8f,
+                new Color(242, 246, 255, 255), 1.0f, UiTextAlign.Center);
             string sub = _game.Boss != null
                 ? "BOSS PHASE " + _game.Boss.BossPhase
                 : "ENEMIES " + _game.EnemiesRemaining;
-            ui.Text(sub, offsetX + 404f, 34f, new Color(176, 204, 234, 255), 0.68f, UiTextAlign.Center);
-            ui.Text("MAP", offsetX + 500f, 70f, new Color(160, 190, 220, 255), 0.52f);
-            ui.Text("ESC", offsetX + 630f, 34f, new Color(170, 192, 220, 255), 0.62f, UiTextAlign.Right);
+            ui.Text(sub, offsetX + 416f, 28f, new Color(186, 212, 242, 255), 0.95f, UiTextAlign.Center);
 
-            ui.Text("SWORD", offsetX + 10f, 690f, new Color(188, 206, 230, 255), 0.6f);
-            ui.Text("BOLT", offsetX + 132f, 690f, new Color(188, 206, 230, 255), 0.6f);
-            ui.Text("DASH", offsetX + 232f, 690f, new Color(188, 206, 230, 255), 0.6f);
+            ui.Text("SWORD", offsetX + 14f, 673f, new Color(200, 218, 240, 255), 1.0f);
+            ui.Text("BOLT", offsetX + 142f, 673f, new Color(200, 218, 240, 255), 1.0f);
+            ui.Text("DASH", offsetX + 270f, 673f, new Color(200, 218, 240, 255), 1.0f);
             if (owner.AttackCombo > 1)
             {
-                ui.Text("COMBO x" + owner.AttackCombo, offsetX + 340f, 690f, new Color(255, 226, 150, 255), 0.62f);
+                ui.Text("COMBO x" + owner.AttackCombo, offsetX + 402f, 673f, new Color(255, 226, 150, 255), 1.0f);
             }
 
             if (owner.IsDowned)
             {
                 ui.Text("REVIVE IN " + owner.RespawnTimer.ToString("0.0", CultureInfo.InvariantCulture) + "s",
-                    offsetX + 320f, 646f, new Color(255, 200, 150, 255), 0.84f, UiTextAlign.Center);
+                    offsetX + 320f, 636f, new Color(255, 204, 156, 255), 1.0f, UiTextAlign.Center);
             }
 
             if (_game.Boss != null)
             {
                 SplitEnemy boss = _game.Boss;
                 ui.Text("GARDEN WARDEN - PHASE " + boss.BossPhase + "  " + boss.Health + "/" + boss.MaxHealth,
-                    offsetX + 291f, 69f, new Color(255, 226, 230, 255), 0.68f, UiTextAlign.Center);
+                    offsetX + 28f, 78f, new Color(255, 228, 232, 255), 0.95f);
             }
 
             if (_game.BannerTimer > 0f && !string.IsNullOrEmpty(_game.BannerText))
             {
                 float alpha = Math.Min(1f, _game.BannerTimer / 0.35f);
-                ui.Text(_game.BannerText, offsetX + width * 0.5f, 142f,
-                    new Color(255, 244, 220, (int) (255 * alpha)), 0.88f, UiTextAlign.Center);
+                ui.Text(_game.BannerText, offsetX + width * 0.5f, 146f,
+                    new Color(255, 246, 226, (int) (255 * alpha)), 1.0f, UiTextAlign.Center);
             }
 
-            if (!_game.IsBossWave)
+            if (!_game.IsBossWave && _game.WaveClearTimer > 0f)
             {
-                // Keep the minimap label compact; the next-wave timer appears while waiting.
-                if (_game.WaveClearTimer > 0f)
-                {
-                    ui.Text("NEXT WAVE IN " + _game.WaveClearTimer.ToString("0.0", CultureInfo.InvariantCulture),
-                        offsetX + width * 0.5f, 178f, new Color(190, 236, 210, 255), 0.78f, UiTextAlign.Center);
-                }
+                ui.Text("NEXT WAVE IN " + _game.WaveClearTimer.ToString("0.0", CultureInfo.InvariantCulture),
+                    offsetX + width * 0.5f, 188f, new Color(196, 244, 214, 255), 1.0f, UiTextAlign.Center);
             }
         }
     }

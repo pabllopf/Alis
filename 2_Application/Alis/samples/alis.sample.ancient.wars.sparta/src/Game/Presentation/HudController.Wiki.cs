@@ -54,7 +54,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>
         /// The wiki wrap columns
         /// </summary>
-        private const int WikiWrapColumns = 116;
+        private const int WikiWrapColumns = 96;
         /// <summary>
         /// The color
         /// </summary>
@@ -261,9 +261,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             for (int i = 0; i < WikiCatalog.CategoryCount; i++)
             {
                 int index = i;
-                MenuButton(ui, WikiLeftX + i * (tabW + tabGap), 62f, tabW, 30f,
+                MenuButton(ui, WikiLeftX + i * (tabW + tabGap), 62f, tabW, 32f,
                     Loc.T(WikiCatalog.CategoryLabelKeys[i]), () => _game.SetWikiCategory(index),
-                    WikiCatalog.CategoryIcons[i], index == category, true, Loc.T(WikiCatalog.CategoryLabelKeys[i]), 0.95f);
+                    WikiCatalog.CategoryIcons[i], index == category, true, Loc.T(WikiCatalog.CategoryLabelKeys[i]), 0.98f);
             }
 
             // Left chapter list.
@@ -271,9 +271,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _regions.Add(new Region { X = WikiLeftX, Y = WikiLeftY, W = WikiLeftW, H = WikiLeftH, OnClick = () => { } });
             int count = entries.Count;
             int selected = count > 0 ? Math.Clamp(_game.WikiEntryIndex, 0, count - 1) : 0;
-            ui.Text(Loc.T("wiki.count", count > 0 ? selected + 1 : 0, count), WikiLeftX + 14f, WikiLeftY + 9f, UiTheme.Gold, 0.95f, UiTextAlign.Left, true);
-            ui.Text(Loc.T(WikiCatalog.CategoryLabelKeys[category]), WikiLeftX + WikiLeftW - 14f, WikiLeftY + 9f, UiTheme.Dim, 0.9f, UiTextAlign.Right, false);
-            ui.Rect(WikiLeftX + 10f, WikiLeftY + 27f, WikiLeftW - 20f, 1f, new Color(96, 82, 58, 210));
+            ui.Text(Loc.T("wiki.count", count > 0 ? selected + 1 : 0, count), WikiLeftX + 14f, WikiLeftY + 9f, UiTheme.Gold, 0.96f, UiTextAlign.Left, true);
+            string categoryText = Loc.T(WikiCatalog.CategoryLabelKeys[category]);
+            float categoryChipW = MathF.Min(WikiLeftW - 110f, MathF.Max(64f, categoryText.Length * BitmapFont.Advance * 0.84f + 24f));
+            UiTheme.DrawChip(ui, WikiLeftX + WikiLeftW - 10f - categoryChipW, WikiLeftY + 6f, categoryChipW, 20f,
+                UiTheme.FitTextExact(categoryText, categoryChipW - 16f, 0.84f), UiTheme.GoldDim, 0.84f);
+            ui.Rect(WikiLeftX + 10f, WikiLeftY + 28f, WikiLeftW - 20f, 1f, new Color(96, 82, 58, 210));
 
             int visible = WikiCatalog.ListVisibleRows;
             int first = count <= visible ? 0 : Math.Clamp(selected - visible / 2, 0, count - visible);
@@ -314,7 +317,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                     ui.Image(portrait, iconX, iconY, iconSize, iconSize);
                 }
 
-                ui.Text(UiTheme.FitText(entry.Name, rowW - 38f, 0.92f), rowX + 32f, rowY + 5f, isSelected ? UiTheme.GoldBright : UiTheme.Parchment, 0.92f, UiTextAlign.Left, isSelected);
+                ui.Text(UiTheme.FitTextExact(entry.Name, rowW - 38f, 0.96f), rowX + 32f, rowY + 5f, isSelected ? UiTheme.GoldBright : UiTheme.Parchment, 0.96f, UiTextAlign.Left, isSelected);
                 _regions.Add(new Region { X = rowX, Y = rowY, W = rowW, H = rowH, Tooltip = entry.Name, CursorIcon = "guide", OnClick = () => _game.SelectWikiEntry(index) });
             }
 
@@ -343,7 +346,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
 
             float wikiBackX = w - WikiLeftX - 172f;
-            ui.Text(UiTheme.FitText(Loc.T("wiki.hint"), MathF.Max(80f, wikiBackX - 84f - WikiLeftX - 12f), 0.86f), WikiLeftX, 620f, UiTheme.Dim, 0.86f, UiTextAlign.Left, true);
+            ui.Text(UiTheme.FitTextExact(Loc.T("wiki.hint"), MathF.Max(80f, wikiBackX - 84f - WikiLeftX - 12f), 0.88f), WikiLeftX, 614f, UiTheme.Dim, 0.88f, UiTextAlign.Left, true);
             MenuIconButton(ui, wikiBackX - 84f, 610f, 36f, 30f, "arrow_left", _game.WikiGoBack, Loc.T("wiki.history_back"), false, _game.CanWikiGoBack);
             MenuIconButton(ui, wikiBackX - 44f, 610f, 36f, 30f, "arrow_right", _game.WikiGoForward, Loc.T("wiki.history_forward"), false, _game.CanWikiGoForward);
             MenuButton(ui, wikiBackX, 610f, 172f, 30f, Loc.T("wiki.back"), _game.CloseWiki, "back", false, true, Loc.T("wiki.back"));
@@ -398,20 +401,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 
             float textX = x + 140f;
             float textW = width - 158f;
-            ui.Text(UiTheme.FitText(entry.Name, textW, 1.35f), textX, y + 22f, UiTheme.GoldBright, 1.35f, UiTextAlign.Left, true);
-            float subtitleY = y + 52f;
+            ui.Text(UiTheme.FitTextExact(entry.Name, textW, 1.35f), textX, y + 22f, UiTheme.GoldBright, 1.35f, UiTextAlign.Left, true);
+            float subtitleY = y + 54f;
             int subtitleIndex = 0;
             if (!string.IsNullOrEmpty(entry.Subtitle))
             {
-                foreach (string line in Wrap(entry.Subtitle, Math.Max(32, (int) (textW / 5.7f))))
+                foreach (string line in Wrap(entry.Subtitle, Math.Max(32, (int) (textW / (BitmapFont.Advance * 0.95f)))))
                 {
                     if (subtitleIndex >= 2)
                     {
                         break;
                     }
 
-                    ui.Text(line, textX, subtitleY, UiTheme.Dim, 0.92f, UiTextAlign.Left, false);
-                    subtitleY += 14f;
+                    ui.Text(UiTheme.FitTextExact(line, textW, 0.95f), textX, subtitleY, UiTheme.Dim, 0.95f, UiTextAlign.Left, false);
+                    subtitleY += 15f;
                     subtitleIndex++;
                 }
             }
@@ -440,13 +443,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
 
                 Color color;
-                float scale = 0.95f;
+                float scale = 1f;
                 bool shadow = false;
                 switch (line.Kind)
                 {
                     case WikiLineKind.Heading:
                         color = UiTheme.Gold;
-                        scale = 1f;
+                        scale = 1.02f;
                         shadow = true;
                         break;
                     case WikiLineKind.Accent:

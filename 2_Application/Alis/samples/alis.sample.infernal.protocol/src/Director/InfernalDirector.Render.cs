@@ -23,6 +23,32 @@ namespace Alis.Sample.InfernalProtocol
         private static readonly Color BorderGold = new Color(208, 164, 88, 232);
         private static readonly Color ArmorBlue = new Color(112, 194, 255, 255);
         private static readonly Color EnergyCyan = new Color(96, 236, 255, 255);
+        private static readonly Color EmberOrange = new Color(255, 132, 54, 255);
+        private static readonly UiWidgetTheme IndustrialTheme = CreateIndustrialTheme();
+
+        private static UiWidgetTheme CreateIndustrialTheme()
+        {
+            return new UiWidgetTheme
+            {
+                Shape = UiWidgetShape.CutCorner,
+                PanelFill = new Color(18, 10, 10, 255),
+                PanelRaised = new Color(34, 20, 18, 255),
+                Border = new Color(128, 74, 48, 255),
+                BorderBright = new Color(255, 168, 82, 255),
+                Accent = new Color(255, 132, 46, 255),
+                AccentSoft = new Color(110, 190, 224, 255),
+                ButtonFill = new Color(34, 21, 19, 255),
+                ButtonHover = new Color(58, 31, 24, 255),
+                ButtonSelected = new Color(96, 43, 25, 255),
+                ButtonDisabled = new Color(24, 18, 18, 255),
+                Text = new Color(246, 234, 214, 255),
+                MutedText = new Color(184, 168, 150, 255),
+                SelectedText = new Color(255, 244, 214, 255),
+                Track = new Color(14, 8, 8, 255),
+                Positive = new Color(124, 240, 160, 255),
+                Negative = new Color(242, 82, 64, 255)
+            };
+        }
 
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
@@ -35,15 +61,23 @@ namespace Alis.Sample.InfernalProtocol
                     DrawLevelSelect(ui);
                     break;
                 case GameScreen.Options:
-                    if (_game.OptionsReturnScreen == GameScreen.Paused && _game.Level != null) DrawFrozenWorld(ui);
-                    else DrawMenuBackdrop(ui);
-                    DrawOptions(ui);
+                {
+                    bool overWorld = _game.OptionsReturnScreen == GameScreen.Paused && _game.Level != null;
+                    if (overWorld) DrawFrozenWorld(ui);
+                    else DrawMenuBackdrop(ui, 80f);
+                    DrawModalScrim(ui, 196, new Color(10, 3, 3, 255), overWorld);
+                    DrawOptions(ui, overWorld);
                     break;
+                }
                 case GameScreen.Controls:
-                    if (_game.OptionsReturnScreen == GameScreen.Paused && _game.Level != null) DrawFrozenWorld(ui);
-                    else DrawMenuBackdrop(ui);
-                    DrawControls(ui);
+                {
+                    bool overWorld = _game.OptionsReturnScreen == GameScreen.Paused && _game.Level != null;
+                    if (overWorld) DrawFrozenWorld(ui);
+                    else DrawMenuBackdrop(ui, 80f);
+                    DrawModalScrim(ui, 196, new Color(10, 3, 3, 255), overWorld);
+                    DrawControls(ui, overWorld);
                     break;
+                }
                 case GameScreen.Playing:
                     DrawWorldPass(ui);
                     DrawHud(ui);
@@ -52,13 +86,13 @@ namespace Alis.Sample.InfernalProtocol
                     break;
                 case GameScreen.Paused:
                     DrawFrozenWorld(ui);
+                    DrawModalScrim(ui, 196, new Color(10, 3, 3, 255), true);
                     DrawPauseMenu(ui);
-                    DrawNotifications(ui);
                     break;
                 case GameScreen.Results:
-                    DrawMenuBackdrop(ui, _game.LastVictory ? 96 : 160);
+                    DrawMenuBackdrop(ui, _game.LastVictory ? 110 : 160);
+                    DrawModalScrim(ui, 150, new Color(10, 3, 3, 255), false);
                     DrawResults(ui);
-                    DrawNotifications(ui);
                     break;
             }
         }
@@ -110,15 +144,87 @@ namespace Alis.Sample.InfernalProtocol
             if (image != null) ui.ImageRegion(image, x, y, width, height, sx, sy, sw, sh, tint, rotation);
         }
 
-        private void Panel(UiBatch ui, float x, float y, float width, float height, Color fill, Color border, float borderThickness = 2f)
+        private void WidgetPanel(UiBatch ui, float x, float y, float width, float height,
+            bool selected = false, bool modal = false, bool overWorld = false)
         {
-            Solid(ui, x, y, width, height, fill);
-            Outline(ui, x, y, width, height, borderThickness, border);
+            if (overWorld) OverlayPanel(ui, x, y, width, height, selected, modal);
+            else UiWidgets.Panel(ui, x, y, width, height, IndustrialTheme, selected, modal);
         }
 
-        private void Panel(UiBatch ui, InfernalRect rect, Color fill, Color border, float borderThickness = 2f)
+        private void WidgetPanel(UiBatch ui, InfernalRect rect, bool selected = false, bool modal = false,
+            bool overWorld = false)
         {
-            Panel(ui, rect.X, rect.Y, rect.Width, rect.Height, fill, border, borderThickness);
+            WidgetPanel(ui, rect.X, rect.Y, rect.Width, rect.Height, selected, modal, overWorld);
+        }
+
+        private void DrawModalScrim(UiBatch ui, int alpha, Color tint, bool overWorld)
+        {
+            if (overWorld) OverlayScrim(ui, alpha, tint);
+            else UiWidgets.ModalScrim(ui, GameConfig.DesignWidth, GameConfig.DesignHeight, alpha, tint);
+        }
+
+        private void DrawBar(UiBatch ui, float x, float y, float width, float height, float value, Color fill,
+            int ticks, bool overWorld)
+        {
+            if (overWorld) OverlayBar(ui, x, y, width, height, value, fill, ticks);
+            else UiWidgets.ProgressBar(ui, x, y, width, height, value, fill, IndustrialTheme, ticks);
+        }
+
+        private void DrawChip(UiBatch ui, float x, float y, float width, float height, string label, Color accent,
+            float textScale, bool overWorld = false)
+        {
+            if (overWorld) OverlayChip(ui, x, y, width, height, label, accent, textScale);
+            else UiWidgets.Chip(ui, x, y, width, height, label, IndustrialTheme, accent, textScale);
+        }
+
+        private void DrawSlider(UiBatch ui, float x, float y, float width, string label, float value,
+            string valueText, bool focused, float labelScale, bool overWorld)
+        {
+            if (overWorld) OverlaySlider(ui, x, y, width, label, value, valueText, focused, labelScale);
+            else UiWidgets.Slider(ui, x, y, width, label, value, valueText, IndustrialTheme, focused, labelScale);
+        }
+
+        private void DrawToggle(UiBatch ui, float x, float y, float width, float height, string label, bool on,
+            bool focused, float textScale, bool overWorld)
+        {
+            if (overWorld) OverlayToggle(ui, x, y, width, height, label, on, focused, textScale);
+            else UiWidgets.Toggle(ui, x, y, width, height, label, on, focused, IndustrialTheme, textScale);
+        }
+
+        private void HazardStripe(UiBatch ui, float x, float y, float width, float height)
+        {
+            if (width <= 0f || height <= 0f) return;
+            Solid(ui, x, y, width, height, new Color(34, 18, 14, 240));
+            const float step = 20f;
+            const float bar = 9f;
+            for (float offset = 0f; offset < width; offset += step)
+            {
+                float segment = Math.Min(bar, width - offset);
+                if (segment > 0f) Solid(ui, x + offset, y, segment, height, new Color(214, 104, 42, 235));
+            }
+        }
+
+        private void CornerTicks(UiBatch ui, float x, float y, float width, float height, Color color)
+        {
+            const float length = 14f;
+            const float thickness = 2f;
+            Solid(ui, x, y, length, thickness, color);
+            Solid(ui, x, y, thickness, length, color);
+            Solid(ui, x + width - length, y, length, thickness, color);
+            Solid(ui, x + width - thickness, y, thickness, length, color);
+            Solid(ui, x, y + height - thickness, length, thickness, color);
+            Solid(ui, x, y + height - length, thickness, length, color);
+            Solid(ui, x + width - length, y + height - thickness, length, thickness, color);
+            Solid(ui, x + width - thickness, y + height - length, thickness, length, color);
+        }
+
+        private void RivetRow(UiBatch ui, float x, float y, float width, Color color)
+        {
+            const float spacing = 26f;
+            for (float offset = 0f; offset <= width; offset += spacing)
+            {
+                Solid(ui, x + offset, y, 3f, 3f, color);
+            }
         }
 
         private void Outline(UiBatch ui, float x, float y, float width, float height, float thickness, Color color)
@@ -129,13 +235,6 @@ namespace Alis.Sample.InfernalProtocol
             Solid(ui, x + width - thickness, y + thickness, thickness, height - thickness * 2f, color);
         }
 
-        private void Bar(UiBatch ui, float x, float y, float width, float height, float ratio, Color fill, Color background)
-        {
-            Solid(ui, x, y, width, height, background);
-            float clamped = GameConfig.Clamp(ratio, 0f, 1f);
-            if (clamped > 0f) Solid(ui, x, y, width * clamped, height, fill);
-            Outline(ui, x, y, width, height, 1.4f, new Color(182, 190, 204, 160));
-        }
 
         private bool Hover(float x, float y, InfernalRect rect) => _mouseValid && rect.Contains(x, y);
 
@@ -144,14 +243,18 @@ namespace Alis.Sample.InfernalProtocol
             ui.Text(text, x, y, color, scale, align);
         }
 
-        private void DrawButton(UiBatch ui, InfernalRect rect, string label, bool selected, Color accent, float textScale = 0.62f)
+        private void DrawButton(UiBatch ui, InfernalRect rect, string label, bool selected, float textScale = 0.68f,
+            bool enabled = true, bool overWorld = false)
         {
+            if (overWorld)
+            {
+                OverlayButton(ui, rect, label, selected, enabled, textScale);
+                return;
+            }
+
             bool hover = Hover(_mouseX, _mouseY, rect);
-            Color fill = selected ? new Color(48, 34, 28, 242) : hover ? new Color(34, 30, 34, 238) : new Color(16, 16, 22, 232);
-            Color border = selected ? Gold : hover ? new Color(230, 196, 132, 220) : accent;
-            Panel(ui, rect.X, rect.Y, rect.Width, rect.Height, fill, border, selected ? 2.2f : 1.3f);
-            if (selected) Solid(ui, rect.X + 2f, rect.Y + 4f, 4f, rect.Height - 8f, Gold);
-            DrawText(ui, label, rect.CenterX, rect.CenterY - 8f * textScale, selected ? new Color(255, 246, 220, 255) : TextMain, textScale, UiTextAlign.Center);
+            UiWidgets.Button(ui, rect.X, rect.Y, rect.Width, rect.Height, label, selected, hover,
+                IndustrialTheme, textScale, enabled);
         }
 
         private void DrawScreenEffects(UiBatch ui)

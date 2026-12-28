@@ -25,7 +25,7 @@ solution folder with both projects underneath it.
 | `alis.sample.infernal.protocol` | `Alis.Sample.InfernalProtocol.Test` | **INFERNAL PROTOCOL** - complete 2.5D billboard first-person shooter: 1280x720 logical canvas, textured DDA raycasting with fisheye correction, perspective floor/ceiling texture bands, depth-sorted billboard renderer with per-column wall occlusion, eight-orientation multi-state enemy sprites, three-phase bosses, eight original weapons with two mods each plus chainsaw and flamethrower, projectiles/explosions/particles/dynamic lighting, glory kills, health/armor/ammo/fuel loop, eight-level campaign with locked arenas and extraction gates, full HUD/menus/settings/controls remapping, versioned checkpoints/slots/progress, ALIS audio mixer and 30 tests. |
 | `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Three-level side-scrolling platformer (`Green Meadows`, `Sunset Ruins`, `Castle Rooftops`) with moving platforms, animated collectible coins, Walker/Flyer/Spiker enemies, stomping, lives, level-complete flow, final victory, HUD coin/level counters and `F11`/`F` fullscreen. Uses original king/slime art plus new coins, bats, spikers, goal flag, themed tiles and backgrounds. |
 | `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
-| `alis.sample.rogue` | `Alis.Sample.Rogue.Test` | Complete roguelike: procedural rooms and corridors across four themed floors, relic blooms, supply chests, loot drops, five enemy archetypes with a final boss, melee attacks, three active abilities, healing potions, level-up upgrades, equipment slots with rarity tiers, backpack inventory, and English/Spanish/French menus. Uses every original player/tilemap sprite plus `app.bmp` and soundtrack. |
+| `alis.sample.rogue` | `Alis.Sample.Rogue.Test` | Complete roguelike: procedural rooms and corridors across four themed floors, four themed tile sets, relic blooms, supply chests, loot drops, seven enemy archetypes with a final boss (Goblin, Skeleton, Cultist, Brute, Giant Rat, Wraith and Ashen Warden), melee attacks, three active abilities, healing potions, level-up upgrades, equipment slots with rarity tiers, backpack inventory, original hero/enemy/prop animation sheets, per-floor ambience and enemy voices, and English/Spanish/French menus. |
 | `alis.sample.rope.physics` | `Alis.Sample.RopePhysics.Test` | **ROPEBOUND - PHYSICS ADVENTURE** - complete 2D physics puzzle platformer: custom fixed-step Verlet/PBD physics engine with dynamic ropes (fixed, hanging, free, elastic, rigid, moving-anchor, attached-object, multi-anchor), distance/pin/spring/angular/rigid/grip/pulley constraints, rope/world/body/rope-rope collisions, grab/swing/climb/release inertia, pendulums, pulleys, suspended bridges, pressure plates/gates/breakable barriers, eight puzzle campaign levels, Physics Lab sandbox with seven tools and live parameters, twelve toggleable debug layers, camera, progress saves, ALIS particles/audio/UI and 47 tests. |
 | `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Dungeon-crawler action game: five themed dungeons generated with the ALIS procedural dungeon extension, room-locked enemy rounds, a discoverable exit portal, melee combo/ranged bolt/dash/whirlwind abilities, five enemy archetypes including a three-phase boss, destructible props, pickups, ALIS particle effects, an F1 input guide/asset codex, an F3 debug overlay and 37 tests. Catalogues and uses all 232 embedded sprites/tiles/UI glyphs and 16 sounds across gameplay, menus and the codex overlay. |
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
@@ -156,20 +156,26 @@ solution folder with both projects underneath it.
 
 ## Rogue sample expansion
 
-- Asset audit: the `alis.sample.rogue` project contains 16 player frames arranged as four rows
-  (down, left, up, right) of four walk frames; `tree-001.bmp` (64x64) is used for wall tiles,
-  `well-001.bmp` for the exit well, `flower-005.bmp` for relic blooms, `train-001.bmp` for
-  interactable supply chests, `app.bmp` for the menu icon and `soundtrack.wav` for looping music.
-  `font/mono.bmp` was a legacy asset because the immediate-mode UI uses the embedded bitmap
-  font; it was removed by the repository asset cleanup (see `docs/implementation/asset-cleanup.md`).
+- Owned art and audio: `docs/scripts/macos/generate_rogue_assets.py` deterministically generates
+  a complete original pack under `src/Assets/sprites/` and new `src/Assets/audio/` cues:
+  4x4 hero sheet (`Down/Left/Up/Right` walk cycles), unique 4x4 directional sheets for Goblin,
+  Skeleton, Cultist, Brute, Giant Rat, Wraith and the Ashen Warden boss, four 48x48 themed
+  tilesets (`cellar`, `flooded`, `ember`, `throne`, each with two floor and two wall variants),
+  animated exit portal, relic bloom, brazier, gold, projectiles and slash sprites, chest
+  open/closed sprites, potion/equipment drops, glow/shadow helpers, a new logo/app icon, footsteps,
+  seven enemy voices, projectile cue and four looping floor ambience tracks. The old tilemap
+  sprites remain in the pack for backwards compatibility but are no longer used as the primary
+  presentation.
 - `RogueGame` generates rooms and L-shaped corridors procedurally with a deterministic random
   source, spawning one hero, 4+floor relic blooms, 1-3 supply chests (each holding a generated
   equipment item plus gold), 6-14 enemies and a final-floor boss. Four themes change floor and
   wall tinting: `The Cellar`, `Flooded Halls`, `Ember Catacombs` and `Throne of Ash`.
 - Enemy archetypes are `Goblin` (fast melee), `Skeleton` (sturdy melee), `Cultist` (keeps
-  distance and fires shadow bolts), `Brute` (slow heavy hitter) and the `Ashen Warden` boss
-  (larger health pool and three-way projectile volleys). Defeated enemies drop gold, potions
-  and occasional equipment; the boss guarantees potions and an equipment drop.
+  distance and fires shadow bolts), `Brute` (slow heavy hitter), `Giant Rat` (very fast weak
+  pack swarmer), `Wraith` (floating ranged spectral caster) and the `Ashen Warden` boss
+  (larger health pool and three-way projectile volleys). Every archetype has its own sprite
+  sheet, drop profile and floor-weighted spawn table. Defeated enemies drop gold, potions and
+  occasional equipment; the boss guarantees potions and an equipment drop.
 - Progression systems: XP and hero levels trigger a `LevelUp` screen offering three distinct
   upgrades from a 12-entry catalog (`Vital Heart`, `Honed Edge`, `Iron Skin`, `Swift Boots`,
   `Deep Reservoir`, `Eagle Eye`, `Bloodthirst`, `Alchemist`, `Battle Focus`, `Arcane Fury`,
@@ -189,13 +195,16 @@ solution folder with both projects underneath it.
   `strings-es.json` and `strings-fr.json` tables (160 keys each). Menus, HUD, help, notifications,
   floors, enemies, items, rarities, abilities and upgrades are localized in English, Spanish and
   French, and menus rebuild immediately when switching language.
-- `RogueDirector` renders directional sprite animation, tinted enemy variants, health bars,
-  boss display, relic bobbing, chest interaction prompts, drops, projectiles, combat effects,
-  floating texts, a minimap sidebar with equipment/abilities/objective/boss status, level-up
-  cards, inventory detail panel and localized menus/help/results. `Alis.Sample.Rogue.Test`
-  covers dungeon generation, movement, combat, abilities, energy regeneration, level-ups,
-  equipment, chests, potions, drops, floor themes, boss guarding, inventory and all three
-  localization tables on both `net8.0` and `net10.0`.
+- `RogueDirector` renders the themed tile sheets, animated wall braziers with warm light pools,
+  drifting floor motes, soft character shadows, directional hero/enemy sheets, animated
+  projectiles and slash arcs, relic/portal/coin animations, chest states, enemy hit flashes,
+  health bars, boss display, floating texts, a minimap sidebar with equipment/abilities/objective/
+  boss status, level-up cards, an ornate inventory detail panel and localized menus/help/results.
+  Footsteps, roving enemy voices and a per-floor ambience track (cellar, flooded halls, ember
+  catacombs, throne of ash) make each map feel inhabited. `Alis.Sample.Rogue.Test` covers
+  dungeon generation, movement, combat, abilities, energy regeneration, level-ups, equipment,
+  chests, potions, drops, floor themes, boss guarding, inventory, all three localization tables,
+  owned sprite/audio pack integrity and the two extra enemy archetypes on both `net8.0` and `net10.0`.
 
 ## Beat 'em up sample: NEON RAMPAGE
 
@@ -953,7 +962,14 @@ solution folder with both projects underneath it.
   exploration, combat and boss industrial music loops, ambience and 26 weapon/enemy/UI/SFX
   clips) through ALIS `AudioEngine`/`AudioMixer`/`AudioLibrary`, with dynamic music switching
   between exploration, combat and boss themes and volume slider sync.
-- Tests and assets: `Alis.Sample.InfernalProtocol.Test` contains 30 deterministic tests on both
+- Visual polish: enemy and boss sheets are normalized so every 8x8 directional frame sits
+  fully inside its own cell without cross-row bleed; death rows render as ground-aligned
+  puddles with a brief collapse animation and dead corpses expire cleanly from the pool.
+  Enemy sprites preserve cell aspect ratio, get ground shadows, visibility-boosted lighting,
+  idle/walk bob and spawn hiding until portals complete; projectiles pulse subtly, kill bursts
+  emit blood/explosion feedback, and ALIS particles are projected to world positions and drawn
+  as glow/spark/smoke/debris sprites.
+- Tests and assets: `Alis.Sample.InfernalProtocol.Test` contains 37 deterministic tests on both
   `net8.0` and `net10.0` covering all eight level geometries/connectivity, DDA raycasting,
   fisheye correction, perspective projection/scaling/culling, depth sorting, eight-way enemy
   orientation, A* navigation/doors/line of sight/collision slide, FPS movement/look/sprint/
@@ -972,6 +988,25 @@ solution folder with both projects underneath it.
   12 floor/ceiling textures, 10 weapon sheets, glory arms, 8 enemy sheets, 3 boss sheets,
   22 effect/prop/pickup sprites, app/title/10 icons/8 level cards; and 31 validated WAV clips)
   with headers, dimensions and sizes.
+
+## UI polish pass
+
+All twenty samples were audited for readability, visual hierarchy, language support and visual
+clipping. The shared `UiWidgets` toolkit in `4_Operation/Graphic/src/Ui/UiWidgets.cs` provides
+opaque themed panels, hover/selection-aware buttons, sliders, toggles, progress bars, chips and
+modal scrims with five silhouette families (`Sharp`, `CutCorner`, `Beveled`, `Pixel`, `Ornate`).
+Each sample supplies its own palette, motifs and widgets so no two games share the same UI look,
+while every screen keeps English, Spanish and French text synchronized, removes or enlarges
+micro-text, and uses strong modal scrims/opaque panels so HUD text cannot bleed through or overlap
+modal dialogs. Full per-sample notes are in `docs/implementation/sample-ui-polish.md`.
+
+## Standalone sample art
+
+Every sample now owns its gameplay sprites. Pong, Snake and Empty received unique generated
+paddles/ball/court emblem, snake head/body/tail/food and base-sample emblem/app icon assets via
+`docs/scripts/macos/generate_mini_sample_sprites.py`; Rogue owns the complete generated dungeon
+pack described above. Other samples already shipped unique sprite packs under their own
+`src/Assets/` folders.
 
 ## Audio and effects pass
 

@@ -40,18 +40,18 @@ namespace Alis.Sample.CityBuilder
         public const int BuildItemRows = 2;
         public const int VisibleBuildItems = BuildItemColumns * BuildItemRows;
 
-        public static readonly CityUiRect HudBar = new CityUiRect(0f, 0f, 960f, 38f);
-        public static readonly CityUiRect BuildBar = new CityUiRect(0f, 424f, 960f, 116f);
-        public static readonly CityUiRect ModalPanel = new CityUiRect(170f, 56f, 620f, 344f);
-        public static readonly CityUiRect ModalCloseButton = new CityUiRect(738f, 64f, 42f, 24f);
-        public static readonly CityUiRect BuildingPanel = new CityUiRect(736f, 48f, 216f, 286f);
-        public static readonly CityUiRect OptionsPanel = new CityUiRect(250f, 108f, 460f, 300f);
-        public static readonly CityUiRect OptionsBackButton = new CityUiRect(360f, 366f, 240f, 28f);
-        public static readonly CityUiRect LoadPanel = new CityUiRect(280f, 112f, 400f, 290f);
-        public static readonly CityUiRect LoadBackButton = new CityUiRect(360f, 416f, 240f, 28f);
-        public static readonly CityUiRect DebugPanel = new CityUiRect(4f, 42f, 224f, 229f);
-        public static readonly CityUiRect BrushMinusButton = new CityUiRect(648f, 510f, 24f, 22f);
-        public static readonly CityUiRect BrushPlusButton = new CityUiRect(706f, 510f, 24f, 22f);
+        public static readonly CityUiRect HudBar = new CityUiRect(0f, 0f, 960f, 46f);
+        public static readonly CityUiRect BuildBar = new CityUiRect(0f, 404f, 960f, 136f);
+        public static readonly CityUiRect ModalPanel = new CityUiRect(140f, 44f, 680f, 372f);
+        public static readonly CityUiRect ModalCloseButton = new CityUiRect(780f, 52f, 32f, 28f);
+        public static readonly CityUiRect BuildingPanel = new CityUiRect(706f, 60f, 250f, 332f);
+        public static readonly CityUiRect OptionsPanel = new CityUiRect(220f, 110f, 520f, 300f);
+        public static readonly CityUiRect OptionsBackButton = new CityUiRect(370f, 330f, 220f, 34f);
+        public static readonly CityUiRect LoadPanel = new CityUiRect(230f, 84f, 500f, 384f);
+        public static readonly CityUiRect LoadBackButton = new CityUiRect(380f, 408f, 200f, 32f);
+        public static readonly CityUiRect DebugPanel = new CityUiRect(6f, 74f, 260f, 326f);
+        public static readonly CityUiRect BrushMinusButton = new CityUiRect(642f, 507f, 26f, 26f);
+        public static readonly CityUiRect BrushPlusButton = new CityUiRect(704f, 507f, 26f, 26f);
 
         private static readonly string[] CategoryLabels =
         {
@@ -63,7 +63,7 @@ namespace Alis.Sample.CityBuilder
             "ECONOMY", "POP", "STATS", "GOALS", "LAYERS", "SPEED", "MENU"
         };
 
-        private static readonly float[] HudButtonWidths = { 60f, 54f, 54f, 50f, 56f, 58f, 56f };
+        private static readonly float[] HudButtonWidths = { 58f, 46f, 68f, 58f, 52f, 62f, 52f };
 
         public static string CategoryLabel(int index)
         {
@@ -78,7 +78,7 @@ namespace Alis.Sample.CityBuilder
         /// <summary>Gets category tab rectangle.</summary>
         public static CityUiRect CategoryTab(int index)
         {
-            return new CityUiRect(8f + index * 102f, 507f, 98f, 27f);
+            return new CityUiRect(4f + index * 100f, 505f, 96f, 29f);
         }
 
         /// <summary>Gets build item button rectangle.</summary>
@@ -86,19 +86,19 @@ namespace Alis.Sample.CityBuilder
         {
             int col = index % BuildItemColumns;
             int row = index / BuildItemColumns;
-            return new CityUiRect(8f + col * 72f, 430f + row * 37f, 68f, 34f);
+            return new CityUiRect(4f + col * 73f, 408f + row * 48f, 69f, 45f);
         }
 
         /// <summary>Gets top HUD button rectangle.</summary>
         public static CityUiRect HudButtonRect(int index)
         {
-            float x = 540f;
+            float x = 536f;
             for (int i = 0; i < index && i < HudButtonWidths.Length; i++)
             {
                 x += HudButtonWidths[i] + 4f;
             }
 
-            return new CityUiRect(x, 5f, index >= 0 && index < HudButtonWidths.Length ? HudButtonWidths[index] : 50f, 28f);
+            return new CityUiRect(x, 8f, index >= 0 && index < HudButtonWidths.Length ? HudButtonWidths[index] : 50f, 30f);
         }
 
         /// <summary>Gets selected building action button rectangle (Upgrade, Toggle, Repair, Demolish, Stats).</summary>
@@ -106,25 +106,25 @@ namespace Alis.Sample.CityBuilder
         {
             int col = index % 2;
             int row = index / 2;
-            return new CityUiRect(744f + col * 104f, 266f + row * 22f, 98f, 19f);
+            return new CityUiRect(714f + col * 116f, 294f + row * 32f, 112f, 28f);
         }
 
         /// <summary>Gets tax row minus button in the economy panel.</summary>
         public static CityUiRect TaxMinusButton(int row)
         {
-            return new CityUiRect(520f, 160f + row * 38f, 24f, 22f);
+            return new CityUiRect(716f, 159f + row * 58f, 28f, 26f);
         }
 
         /// <summary>Gets tax row plus button in the economy panel.</summary>
         public static CityUiRect TaxPlusButton(int row)
         {
-            return new CityUiRect(614f, 160f + row * 38f, 24f, 22f);
+            return new CityUiRect(752f, 159f + row * 58f, 28f, 26f);
         }
 
         /// <summary>Gets tax row body rectangle.</summary>
         public static CityUiRect TaxRow(int row)
         {
-            return new CityUiRect(190f, 156f + row * 38f, 460f, 30f);
+            return new CityUiRect(164f, 148f + row * 58f, 632f, 48f);
         }
 
         /// <summary>Gets information layer button (0..8).</summary>
@@ -132,37 +132,37 @@ namespace Alis.Sample.CityBuilder
         {
             int col = index % 3;
             int row = index / 3;
-            return new CityUiRect(200f + col * 190f, 130f + row * 64f, 176f, 52f);
+            return new CityUiRect(164f + col * 212f, 96f + row * 78f, 198f, 64f);
         }
 
         /// <summary>Gets load-game slot row (0..3).</summary>
         public static CityUiRect LoadSlotRow(int index)
         {
-            return new CityUiRect(300f, 142f + index * 54f, 360f, 46f);
+            return new CityUiRect(254f, 138f + index * 64f, 452f, 54f);
         }
 
         /// <summary>Gets options minus button row (0..2 master/music/sfx).</summary>
         public static CityUiRect OptionMinusButton(int row)
         {
-            return new CityUiRect(466f, 172f + row * 44f, 24f, 24f);
+            return new CityUiRect(646f, 165f + row * 52f, 28f, 26f);
         }
 
         /// <summary>Gets options plus button row.</summary>
         public static CityUiRect OptionPlusButton(int row)
         {
-            return new CityUiRect(580f, 172f + row * 44f, 24f, 24f);
+            return new CityUiRect(680f, 165f + row * 52f, 28f, 26f);
         }
 
         /// <summary>Gets options row rectangle.</summary>
         public static CityUiRect OptionRow(int row)
         {
-            return new CityUiRect(276f, 166f + row * 44f, 344f, 32f);
+            return new CityUiRect(244f, 158f + row * 52f, 472f, 40f);
         }
 
         /// <summary>Gets debug flag toggle row.</summary>
         public static CityUiRect DebugFlagRow(int index)
         {
-            return new CityUiRect(8f, 152f + index * 17f, 180f, 15f);
+            return new CityUiRect(16f, 206f + index * 26f, 240f, 22f);
         }
 
         // Menu constants (used both for drawing and click hit testing).
