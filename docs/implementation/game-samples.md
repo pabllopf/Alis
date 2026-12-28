@@ -21,7 +21,7 @@ solution folder with both projects underneath it.
 | `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose between Classic, Double Yolk, Duck and Quail eggs, align the pan to crack the egg, move the pan on/off the burner to hit each type's perfect doneness window, score by quality, meet increasing round goals and beat the session record with three lives. Uses new `Sprites/` kitchen, egg, pan, flame, plate, heart and FX art with legacy `Assets/Player` fallbacks and audio. |
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal base sample with only a `Start` / `Exit` menu. `Start` opens a read-only system health check (ECS/Scene, Graphics, Immediate UI, Input, Audio, Physics, Time, Network, Assets) and does nothing else; `Exit` closes the sample. Uses `app.bmp` for the asset check. |
 | `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio; `F11` / `F` toggles native fullscreen. |
-| `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aiming, projectiles, three enemy types, coins, hearts, five-wave victory and menus. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
+| `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aim-aware projectiles, sub-stepped obstacle collision, dash with invulnerability, hold-to-fire, combo scoring, overcharge triple shot, Blob/Skeleton/Witch waves, final Warden boss with radial bursts, enemy projectiles, coins/hearts/powerups, animated HUD, wave banners, menus and 13 tests. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
 | `alis.sample.infernal.protocol` | `Alis.Sample.InfernalProtocol.Test` | **INFERNAL PROTOCOL** - complete 2.5D billboard first-person shooter: 1280x720 logical canvas, textured DDA raycasting with fisheye correction, perspective floor/ceiling texture bands, depth-sorted billboard renderer with per-column wall occlusion, eight-orientation multi-state enemy sprites, three-phase bosses, eight original weapons with two mods each plus chainsaw and flamethrower, projectiles/explosions/particles/dynamic lighting, glory kills, health/armor/ammo/fuel loop, eight-level campaign with locked arenas and extraction gates, full HUD/menus/settings/controls remapping, versioned checkpoints/slots/progress, ALIS audio mixer and 30 tests. |
 | `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Three-level side-scrolling platformer (`Green Meadows`, `Sunset Ruins`, `Castle Rooftops`) with moving platforms, animated collectible coins, Walker/Flyer/Spiker enemies, stomping, lives, level-complete flow, final victory, HUD coin/level counters and `F11`/`F` fullscreen. Uses original king/slime art plus new coins, bats, spikers, goal flag, themed tiles and backgrounds. |
 | `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
@@ -81,6 +81,26 @@ solution folder with both projects underneath it.
 - Existing `Assets/Player/*.bmp` and `Assets/Logo/app.bmp` artwork was reviewed and retained as
   fallback/reference art while the new 32-bit alpha sprites replace the previous stretched and
   placeholder rendering.
+
+## Inefable sample expansion
+
+- `InefableGame` runs a five-wave arena with solid columns and walls, sub-stepped
+  axis-separated player/enemy collision, projectile blocking, dash with cooldown and brief
+  invulnerability, hold-to-fire shooting, overcharge triple shot (potion pickup), combo scoring
+  and kill tracking.
+- Enemy archetypes: Blobs chase directly, Skeletons flank with a deterministic weave, Witches
+  keep distance and fire aimed projectiles, and the final wave spawns a 24-health Warden boss
+  that fires six-projectile radial bursts and drops guaranteed loot.
+- `InefableDirector` loads the dungeon, character, enemy, item, UI and projectile assets; draws
+  solid obstacles with column art, animated pickups, enemy shots, boss aura and health bars,
+  damage flash, wave/boss banners, HUD gauges for dash/overcharge/combo and stat-rich
+  pause/game-over/victory overlays. `X` dashes, holding Space auto-fires and `Esc` pauses.
+- macOS icon stability: `MacNativePlatform.SetWindowIcon` now loads icons through the shared
+  NSString helper and verifies the `NSImage` has at least one representation before calling
+  `setApplicationIconImage:`, ignoring unsupported or zero-size images instead of letting AppKit
+  throw `NSImageCacheException`. The Inefable project now points `ApplicationIcon` and its app
+  bundle icon at `Assets/Icon/app.ico`, and `Assets/Icon/app.bmp` is stored as a standard 32-bit
+  BI_RGB BMP readable by macOS AppKit as well as the engine image loader.
 
 ## Empty base sample
 

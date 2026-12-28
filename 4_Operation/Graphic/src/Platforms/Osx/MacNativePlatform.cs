@@ -1096,63 +1096,67 @@ namespace Alis.Core.Graphic.Platforms.Osx
                 return false;
             }
 
-            try
-            {
-                IntPtr nsImageClass = ObjectiveCInterop.objc_getClass("NSImage");
-                IntPtr allocSel = ObjectiveCInterop.sel_registerName("alloc");
-                IntPtr initWithContentsSel = ObjectiveCInterop.sel_registerName("initWithContentsOfFile:");
-                IntPtr nsAppClass = ObjectiveCInterop.objc_getClass("NSApplication");
-                IntPtr sharedAppSel = ObjectiveCInterop.sel_registerName("sharedApplication");
-                IntPtr setIconSel = ObjectiveCInterop.sel_registerName("setApplicationIconImage:");
-
-                IntPtr nsImageAlloc = ObjectiveCInterop.objc_msgSend(nsImageClass, allocSel);
-                IntPtr nsImage = ObjectiveCInterop.objc_msgSend(nsImageAlloc, initWithContentsSel, Marshal.StringToHGlobalAuto(iconPath));
-                IntPtr nsApp = ObjectiveCInterop.objc_msgSend(nsAppClass, sharedAppSel);
-                ObjectiveCInterop.objc_msgSend(nsApp, setIconSel, nsImage);
-            }
-            catch (Exception ex)
-            {
-                Logger.Error($"❌ Error to set window icon: {ex.Message}");
-                return false;
-            }
-
+            SetWindowIcon(iconPath);
             return true;
         }
 
         /// <summary>
-        ///     Sets the window icon from the specified BMP file path (Cocoa, safe NSString handling)
+        ///     Sets the window icon from the specified image file path (Cocoa, safe NSString handling).
+        ///     Unsupported or empty images are ignored so AppKit never receives a zero-size NSImage.
         /// </summary>
         [ExcludeFromCodeCoverage]
         public void SetWindowIcon(string iconPath)
         {
             try
             {
-                IntPtr nsImageClass = ObjectiveCInterop.objc_getClass("NSImage");
-                IntPtr allocSel = ObjectiveCInterop.sel_registerName("alloc");
-                IntPtr initWithContentsSel = ObjectiveCInterop.sel_registerName("initWithContentsOfFile:");
-                IntPtr nsAppClass = ObjectiveCInterop.objc_getClass("NSApplication");
-                IntPtr sharedAppSel = ObjectiveCInterop.sel_registerName("sharedApplication");
-                IntPtr setIconSel = ObjectiveCInterop.sel_registerName("setApplicationIconImage:");
-                IntPtr nsStringClass = ObjectiveCInterop.objc_getClass("NSString");
-                IntPtr stringWithUTF8Sel = ObjectiveCInterop.sel_registerName("stringWithUTF8String:");
+                if (string.IsNullOrWhiteSpace(iconPath) || !System.IO.File.Exists(iconPath))
+                {
+                    return;
+                }
 
-                IntPtr iconPathUtf8 = Marshal.StringToHGlobalAnsi(iconPath);
-                IntPtr nsString = ObjectiveCInterop.objc_msgSend(nsStringClass, stringWithUTF8Sel, iconPathUtf8);
-                Marshal.FreeHGlobal(iconPathUtf8);
+                IntPtr nsString = ObjectiveCInterop.NsString(iconPath);
                 if (nsString == IntPtr.Zero)
                 {
                     return;
                 }
 
-                IntPtr nsImageAlloc = ObjectiveCInterop.objc_msgSend(nsImageClass, allocSel);
-                IntPtr nsImage = ObjectiveCInterop.objc_msgSend(nsImageAlloc, initWithContentsSel, nsString);
+                IntPtr nsImageClass = ObjectiveCInterop.Class("NSImage");
+                IntPtr nsImageAlloc = ObjectiveCInterop.objc_msgSend(nsImageClass, ObjectiveCInterop.Sel("alloc"));
+                if (nsImageAlloc == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                IntPtr nsImage = ObjectiveCInterop.objc_msgSend_IntPtr(nsImageAlloc,
+                    ObjectiveCInterop.Sel("initWithContentsOfFile:"), nsString);
                 if (nsImage == IntPtr.Zero)
                 {
                     return;
                 }
 
-                IntPtr nsApp = ObjectiveCInterop.objc_msgSend(nsAppClass, sharedAppSel);
-                ObjectiveCInterop.objc_msgSend(nsApp, setIconSel, nsImage);
+                // NSImage can return a wrapper for unsupported BMP/CoreGraphics variants with no
+                // representations and size {0,0}; passing it to setApplicationIconImage: raises an
+                // uncaught NSImageCacheException in AppKit, so verify representations first.
+                IntPtr representations = ObjectiveCInterop.objc_msgSend(nsImage,
+                    ObjectiveCInterop.Sel("representations"));
+                ulong representationCount = representations != IntPtr.Zero
+                    ? ObjectiveCInterop.objc_msgSend_UL(representations, ObjectiveCInterop.Sel("count"))
+                    : 0UL;
+                if (representationCount == 0)
+                {
+                    ObjectiveCInterop.objc_msgSend_void(nsImage, ObjectiveCInterop.Sel("release"));
+                    return;
+                }
+
+                IntPtr nsApp = ObjectiveCInterop.objc_msgSend(ObjectiveCInterop.Class("NSApplication"),
+                    ObjectiveCInterop.Sel("sharedApplication"));
+                if (nsApp == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                ObjectiveCInterop.objc_msgSend_void_IntPtr(nsApp, ObjectiveCInterop.Sel("setApplicationIconImage:"),
+                    nsImage);
             }
             catch (Exception ex)
             {

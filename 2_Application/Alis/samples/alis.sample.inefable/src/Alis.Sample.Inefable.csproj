@@ -8,7 +8,7 @@
         <Nullable>disable</Nullable>
         <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
         <SonarQubeExclude>true</SonarQubeExclude>
-        <ApplicationIcon Condition="Exists('$(ProjectDir)Assets/app.ico')">Assets/app.ico</ApplicationIcon>
+        <ApplicationIcon Condition="Exists('$(ProjectDir)Assets/Icon/app.ico')">Assets/Icon/app.ico</ApplicationIcon>
     </PropertyGroup>
 
      <PropertyGroup>
@@ -428,7 +428,7 @@
             <AppResourcesDir>$(AppBundleDir)/Resources</AppResourcesDir>
             <AppPlistSource>$(AssetsTargetDir)Info.plist</AppPlistSource>
             <AppPlist>$(AppBundleDir)/Info.plist</AppPlist>
-            <AppIconIco>$(ProjectDir)Assets/app.ico</AppIconIco>
+            <AppIconIco>$(ProjectDir)Assets/Icon/app.ico</AppIconIco>
             <AppIconIcns>$(AppResourcesDir)/app.icns</AppIconIcns>
         </PropertyGroup>
 

@@ -76,17 +76,29 @@ namespace Alis.Sample.Inefable
         /// </summary>
         private Image[] _enemyFrames;
         /// <summary>
-        /// The coin
+        /// The coin image
         /// </summary>
         private Image _coin;
         /// <summary>
-        /// The heart
+        /// The heart image
         /// </summary>
         private Image _heart;
         /// <summary>
-        /// The projectile
+        /// The power image
+        /// </summary>
+        private Image _power;
+        /// <summary>
+        /// The projectile image
         /// </summary>
         private Image _projectile;
+        /// <summary>
+        /// The enemy projectile image
+        /// </summary>
+        private Image _enemyProjectile;
+        /// <summary>
+        /// The column image
+        /// </summary>
+        private Image _column;
         /// <summary>
         /// The icon
         /// </summary>
@@ -108,9 +120,25 @@ namespace Alis.Sample.Inefable
         /// </summary>
         private bool _right;
         /// <summary>
+        /// Whether the fire key is held for automatic shooting.
+        /// </summary>
+        private bool _fireHeld;
+        /// <summary>
         /// The animation time
         /// </summary>
         private float _animationTime;
+        /// <summary>
+        /// Remaining wave banner time.
+        /// </summary>
+        private float _bannerTime;
+        /// <summary>
+        /// Wave banner text.
+        /// </summary>
+        private string _bannerText = string.Empty;
+        /// <summary>
+        /// Remaining damage flash time.
+        /// </summary>
+        private float _damageFlash;
 
         /// <summary>Gets the pure game simulation.</summary>
         public InefableGame Game => _game;
@@ -131,7 +159,10 @@ namespace Alis.Sample.Inefable
             };
             _coin = TryLoadImage("Sprites/Items/Coin-001/Coin-001.bmp");
             _heart = TryLoadImage("Sprites/Items/Heart-001/Heart-001.bmp");
+            _power = TryLoadImage("Sprites/Items/Potion-004/Potion-004.bmp");
             _projectile = TryLoadImage("Sprites/Projectiles/RedBall.bmp");
+            _enemyProjectile = TryLoadImage("Sprites/Enemys/Bullets/Laser-001.bmp");
+            _column = TryLoadImage("Sprites/Dungeons/AtlanTys/Decoration/Column-001.bmp");
             _icon = TryLoadImage("Icon/app.bmp");
             _music = CreateAudioSource("Sounds/Effect/Extra/RetroUseItem.wav", true, 35f);
             try
@@ -148,14 +179,29 @@ namespace Alis.Sample.Inefable
         protected override void UpdateGame(float deltaTime)
         {
             _animationTime += deltaTime;
+            if (_bannerTime > 0f)
+            {
+                _bannerTime -= deltaTime;
+            }
+
+            if (_damageFlash > 0f)
+            {
+                _damageFlash -= deltaTime;
+            }
+
             HandlePointer();
             float moveX = (_right ? 1f : 0f) - (_left ? 1f : 0f);
             float moveY = (_down ? 1f : 0f) - (_up ? 1f : 0f);
+            if (_game.Screen == InefableScreen.Playing && _fireHeld && _game.TryShoot())
+            {
+                PlayEvent(InefableEvent.Shoot);
+            }
+
             InefableEvent before = _game.LastEvent;
             _game.Update(deltaTime, moveX, moveY);
             if (_game.LastEvent != InefableEvent.None && _game.LastEvent != before)
             {
-                PlayEvent(_game.LastEvent);
+                HandleEvent(_game.LastEvent);
             }
         }
 
@@ -181,11 +227,23 @@ namespace Alis.Sample.Inefable
                 case InefableScreen.Playing:
                     if (key == ConsoleKey.Escape)
                     {
+                        _fireHeld = false;
                         _game.Pause();
                     }
                     else if (key == ConsoleKey.Spacebar)
                     {
-                        _game.TryShoot();
+                        _fireHeld = true;
+                        if (_game.TryShoot())
+                        {
+                            PlayEvent(InefableEvent.Shoot);
+                        }
+                    }
+                    else if (key == ConsoleKey.X)
+                    {
+                        if (_game.TryDash())
+                        {
+                            HandleEvent(InefableEvent.Dash);
+                        }
                     }
 
                     break;
@@ -228,18 +286,30 @@ namespace Alis.Sample.Inefable
             }
         }
 
-        /// <summary>Keeps movement flags synchronized while keys are held.</summary>
+        /// <summary>Keeps movement flags synchronized and supports hold-to-fire.</summary>
         /// <param name="key">Held key.</param>
         protected override void OnGameKeyHeld(ConsoleKey key)
         {
             UpdateMovement(key, true);
+            if (key == ConsoleKey.Spacebar && _game.Screen == InefableScreen.Playing)
+            {
+                _fireHeld = true;
+                if (_game.TryShoot())
+                {
+                    PlayEvent(InefableEvent.Shoot);
+                }
+            }
         }
 
-        /// <summary>Clears movement flags on release.</summary>
+        /// <summary>Clears movement and firing flags on release.</summary>
         /// <param name="key">Released key.</param>
         protected override void OnGameKeyReleased(ConsoleKey key)
         {
             UpdateMovement(key, false);
+            if (key == ConsoleKey.Spacebar)
+            {
+                _fireHeld = false;
+            }
         }
 
         /// <summary>Stops music on exit.</summary>
@@ -304,7 +374,9 @@ namespace Alis.Sample.Inefable
             string item = _game.MainMenu.SelectedItem;
             if (item == "Enter Dungeon")
             {
+                _fireHeld = false;
                 _game.StartGame();
+                SetBanner("WAVE 1");
                 PlaySound("Sounds/Effect/MainMenu/Accept.wav", 60f);
             }
             else if (item == "Quit")
@@ -326,10 +398,13 @@ namespace Alis.Sample.Inefable
             }
             else if (item == "Restart")
             {
+                _fireHeld = false;
                 _game.StartGame();
+                SetBanner("WAVE 1");
             }
             else if (item == "Main Menu")
             {
+                _fireHeld = false;
                 _game.ReturnToMenu();
                 PlaySound("Sounds/Effect/PauseMenu/Cancel.wav", 55f);
             }
@@ -343,10 +418,13 @@ namespace Alis.Sample.Inefable
             string item = _game.GameOverMenu.SelectedItem;
             if (item == "Try Again")
             {
+                _fireHeld = false;
                 _game.StartGame();
+                SetBanner("WAVE 1");
             }
             else if (item == "Main Menu")
             {
+                _fireHeld = false;
                 _game.ReturnToMenu();
             }
         }
@@ -359,10 +437,13 @@ namespace Alis.Sample.Inefable
             string item = _game.VictoryMenu.SelectedItem;
             if (item == "Delve Again")
             {
+                _fireHeld = false;
                 _game.StartGame();
+                SetBanner("WAVE 1");
             }
             else if (item == "Main Menu")
             {
+                _fireHeld = false;
                 _game.ReturnToMenu();
             }
         }
@@ -413,23 +494,74 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>Sets the temporary wave banner.</summary>
+        private void SetBanner(string text)
+        {
+            _bannerText = text ?? string.Empty;
+            _bannerTime = 1.8f;
+        }
+
+        /// <summary>Applies visual feedback and audio for one gameplay event.</summary>
+        private void HandleEvent(InefableEvent gameEvent)
+        {
+            if (gameEvent == InefableEvent.Wave)
+            {
+                SetBanner("WAVE " + _game.Wave);
+            }
+            else if (gameEvent == InefableEvent.Boss)
+            {
+                SetBanner("WARDEN OF THE DEEP");
+            }
+            else if (gameEvent == InefableEvent.Damage)
+            {
+                _damageFlash = 0.24f;
+            }
+            else if (gameEvent == InefableEvent.Victory)
+            {
+                SetBanner("DUNGEON CLEARED");
+            }
+
+            PlayEvent(gameEvent);
+        }
+
         /// <summary>
         /// Plays the event using the specified game event
         /// </summary>
         /// <param name="gameEvent">The game event</param>
         private void PlayEvent(InefableEvent gameEvent)
         {
-            if (gameEvent == InefableEvent.Pickup)
+            if (gameEvent == InefableEvent.Shoot)
+            {
+                PlaySound("Sounds/Effect/Extra/RetroUseItem.wav", 22f);
+            }
+            else if (gameEvent == InefableEvent.Hit)
+            {
+                PlaySound("Sounds/Effect/Extra/HitEnemy.mp3", 32f);
+            }
+            else if (gameEvent == InefableEvent.Pickup)
             {
                 PlaySound("Sounds/Effect/Extra/TakeCoin.wav", 55f);
+            }
+            else if (gameEvent == InefableEvent.Powerup)
+            {
+                PlaySound("Sounds/Effect/Extra/ItemPickup.wav", 62f);
             }
             else if (gameEvent == InefableEvent.Damage)
             {
                 PlaySound("Sounds/Effect/Extra/TimeBomb.wav", 65f);
             }
-            else if (gameEvent == InefableEvent.Wave || gameEvent == InefableEvent.Victory)
+            else if (gameEvent == InefableEvent.Dash)
             {
-                PlaySound("Sounds/Effect/MainMenu/Accept.wav", 55f);
+                PlaySound("Sounds/Effect/Extra/Walk-002.wav", 38f);
+            }
+            else if (gameEvent == InefableEvent.EnemyShot)
+            {
+                PlaySound("Sounds/Effect/Extra/SpendCoin.wav", 24f);
+            }
+            else if (gameEvent == InefableEvent.Wave || gameEvent == InefableEvent.Boss ||
+                     gameEvent == InefableEvent.Victory)
+            {
+                PlaySound("Sounds/Effect/MainMenu/Accept.wav", 58f);
             }
         }
 
@@ -442,52 +574,57 @@ namespace Alis.Sample.Inefable
             DrawArena(ui);
             DrawPickups(ui);
             DrawShots(ui);
+            DrawEnemyShots(ui);
             DrawEnemies(ui);
             DrawPlayer(ui);
-            ui.Text("WAVE " + _game.Wave + "/" + InefableGame.TotalWaves, 24f, 18f, new Color(255, 228, 140, 255), 1.35f);
-            ui.Text("SCORE " + _game.Score, 640f, 18f, new Color(240, 244, 255, 255), 1.35f, UiTextAlign.Center);
-            ui.Text("HEALTH " + _game.Health, 1256f, 18f, new Color(255, 150, 150, 255), 1.35f, UiTextAlign.Right);
-            ui.Text("WASD / ARROWS MOVE  •  SPACE SHOOT  •  ESC PAUSE", 640f, 682f,
-                new Color(150, 174, 204, 255), 1.1f, UiTextAlign.Center);
+            DrawHud(ui);
+
+            if (_damageFlash > 0f)
+            {
+                int alpha = (int) Math.Min(110f, _damageFlash * 460f);
+                ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(200, 24, 40, alpha));
+            }
+
+            if (_bannerTime > 0f && !string.IsNullOrEmpty(_bannerText))
+            {
+                float alpha = Math.Min(1f, _bannerTime * 1.4f);
+                ui.Panel(370f, 112f, 540f, 64f, new Color(10, 14, 24, (int) (185 * alpha)),
+                    new Color(255, 206, 120, (int) (220 * alpha)), 2f);
+                ui.Text(_bannerText, 640f, 130f, new Color(255, 232, 168, (int) (255 * alpha)), 1.8f,
+                    UiTextAlign.Center);
+            }
 
             if (_game.Screen == InefableScreen.Menu)
             {
-                DrawMenuOverlay(ui, "INEFABLE", "Clear five waves in the dungeon", _game.MainMenu, 470f);
+                DrawMenuOverlay(ui, "INEFABLE", "Clear five waves. Survive the Warden.", _game.MainMenu, 470f);
             }
             else if (_game.Screen == InefableScreen.Paused)
             {
                 ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 160));
                 _game.PauseMenu.Draw(ui, 640f, 320f, "PAUSED");
+                DrawRunStats(ui, 570f);
             }
             else if (_game.Screen == InefableScreen.GameOver)
             {
                 ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 175));
                 _game.GameOverMenu.Draw(ui, 640f, 360f, "GAME OVER");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
+                DrawRunStats(ui, 570f);
             }
             else if (_game.Screen == InefableScreen.Victory)
             {
                 ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 155));
                 _game.VictoryMenu.Draw(ui, 640f, 360f, "DUNGEON CLEARED");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
+                DrawRunStats(ui, 570f);
             }
         }
 
-        /// <summary>
-        /// Draws the menu overlay using the specified ui
-        /// </summary>
-        /// <param name="ui">The ui</param>
-        /// <param name="title">The title</param>
-        /// <param name="subtitle">The subtitle</param>
-        /// <param name="menu">The menu</param>
-        /// <param name="menuTop">The menu top</param>
+        /// <summary>Draws the main menu overlay and controls hint.</summary>
         private void DrawMenuOverlay(UiBatch ui, string title, string subtitle, UiMenu menu, float menuTop)
         {
             if (_menuBackground != null)
             {
-                ui.BackgroundImage(_menuBackground, 0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(110, 110, 130, 255));
+                ui.BackgroundImage(_menuBackground, 0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight,
+                    new Color(110, 110, 130, 255));
             }
             else
             {
@@ -497,18 +634,27 @@ namespace Alis.Sample.Inefable
             ui.Rect(0f, 0f, InefableGame.DesignWidth, InefableGame.DesignHeight, new Color(0, 0, 0, 120));
             if (_icon != null)
             {
-                ui.Image(_icon, 576f, 40f, 128f, 128f);
+                ui.Image(_icon, 576f, 36f, 128f, 128f);
             }
 
-            ui.Text(title, 640f, 168f, new Color(255, 222, 146, 255), 4f, UiTextAlign.Center);
-            ui.Text(subtitle, 640f, 386f, new Color(220, 226, 240, 255), 1.4f, UiTextAlign.Center);
+            ui.Text(title, 640f, 166f, new Color(255, 222, 146, 255), 4f, UiTextAlign.Center);
+            ui.Text(subtitle, 640f, 382f, new Color(220, 226, 240, 255), 1.35f, UiTextAlign.Center);
+            ui.Text("WASD / ARROWS MOVE  •  HOLD SPACE SHOOT  •  X DASH", 640f, 414f,
+                new Color(165, 205, 255, 255), 1.08f, UiTextAlign.Center);
+            ui.Text("Blobs chase, Skeletons weave, Witches shoot. Grab potions for triple shot.",
+                640f, 438f, new Color(158, 174, 202, 255), 0.95f, UiTextAlign.Center);
             menu.Draw(ui, 640f, menuTop, "MAIN MENU");
         }
 
-        /// <summary>
-        /// Draws the arena using the specified ui
-        /// </summary>
-        /// <param name="ui">The ui</param>
+        /// <summary>Draws compact run statistics below a menu.</summary>
+        private void DrawRunStats(UiBatch ui, float y)
+        {
+            ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore + "   Kills: " + _game.Kills +
+                    "   Wave: " + _game.Wave + "/" + InefableGame.TotalWaves, 640f, y,
+                new Color(255, 232, 170, 255), 1.25f, UiTextAlign.Center);
+        }
+
+        /// <summary>Draws the arena floor, walls and solid obstacles.</summary>
         private void DrawArena(UiBatch ui)
         {
             float width = InefableGame.ArenaRight - InefableGame.ArenaLeft;
@@ -544,12 +690,52 @@ namespace Alis.Sample.Inefable
             }
 
             ui.Outline(InefableGame.ArenaLeft, InefableGame.ArenaTop, width, height, 3f, new Color(110, 142, 190, 255));
+            for (int i = 0; i < _game.Obstacles.Count; i++)
+            {
+                InefableObstacle obstacle = _game.Obstacles[i];
+                ui.Rect(obstacle.X + 4f, obstacle.Y + 6f, obstacle.Width, obstacle.Height, new Color(0, 0, 0, 90));
+                if (_column != null)
+                {
+                    ui.Image(_column, obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height,
+                        new Color(170, 180, 205, 255));
+                    ui.Outline(obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height, 2f,
+                        new Color(86, 102, 134, 255));
+                }
+                else
+                {
+                    ui.Panel(obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height,
+                        new Color(58, 66, 86, 255), new Color(120, 138, 174, 255), 2f);
+                }
+            }
         }
 
-        /// <summary>
-        /// Draws the player using the specified ui
-        /// </summary>
-        /// <param name="ui">The ui</param>
+        /// <summary>Draws animated pickups.</summary>
+        private void DrawPickups(UiBatch ui)
+        {
+            for (int i = 0; i < _game.Pickups.Count; i++)
+            {
+                InefablePickup pickup = _game.Pickups[i];
+                float bob = (float) Math.Sin(_animationTime * 5f + i) * 4f;
+                Image image = pickup.IsPower ? _power : pickup.IsHeart ? _heart : _coin;
+                Color tint = pickup.IsPower
+                    ? new Color(150, 240, 255, 255)
+                    : pickup.IsHeart ? new Color(255, 170, 190, 255) : new Color(255, 244, 190, 255);
+                if (image != null)
+                {
+                    ui.Image(image, pickup.X - 19f, pickup.Y - 19f + bob, 38f, 38f, tint,
+                        (float) Math.Sin(_animationTime * 2.5f + i) * 9f);
+                }
+                else
+                {
+                    Color color = pickup.IsPower
+                        ? new Color(120, 232, 255, 255)
+                        : pickup.IsHeart ? new Color(255, 96, 120, 255) : new Color(255, 214, 90, 255);
+                    ui.Rect(pickup.X - 12f, pickup.Y - 12f + bob, 24f, 24f, color);
+                }
+            }
+        }
+
+        /// <summary>Draws the player with movement animation and aim indicator.</summary>
         private void DrawPlayer(UiBatch ui)
         {
             if (_game.InvulnerableSeconds > 0f && ((int) (_animationTime * 12f) % 2 == 0))
@@ -560,44 +746,32 @@ namespace Alis.Sample.Inefable
             float size = 86f;
             float x = _game.PlayerX - size * 0.5f;
             float y = _game.PlayerY - size * 0.5f;
+            ui.Rect(_game.PlayerX - 28f, _game.PlayerY + 22f, 56f, 12f, new Color(0, 0, 0, 95));
             if (_player != null)
             {
-                ui.ImageRegion(_player, x, y, size, size, 0f, 0f, 32f, 48f);
+                int frame = _game.IsPowerActive || Math.Abs(_game.FacingX) + Math.Abs(_game.FacingY) > 0.01f
+                    ? (int) (_animationTime * 10f) % 4
+                    : 0;
+                ui.ImageRegion(_player, x, y, size, size, frame * 32f, 0f, 32f, 48f,
+                    _game.InvulnerableSeconds > 0f ? new Color(170, 220, 255, 255) : new Color(255, 255, 255, 255));
             }
             else
             {
                 ui.Rect(x + 16f, y + 12f, 54f, 64f, new Color(120, 220, 255, 255));
             }
-        }
 
-        /// <summary>
-        /// Draws the enemies using the specified ui
-        /// </summary>
-        /// <param name="ui">The ui</param>
-        private void DrawEnemies(UiBatch ui)
-        {
-            for (int i = 0; i < _game.Enemies.Count; i++)
+            if (_game.IsPowerActive)
             {
-                InefableEnemy enemy = _game.Enemies[i];
-                Image frame = _enemyFrames.Length > 0 ? _enemyFrames[enemy.Kind % _enemyFrames.Length] : null;
-                float size = 68f;
-                float x = enemy.X - size * 0.5f;
-                float y = enemy.Y - size * 0.5f;
-                if (frame != null)
-                {
-                    ui.Image(frame, x, y, size, size);
-                }
-                else
-                {
-                    ui.Rect(x, y, size, size, new Color(200, 90, 110, 255));
-                }
+                ui.Outline(x - 4f, y - 4f, size + 8f, size + 8f, 2f, new Color(120, 235, 255, 210));
             }
+
+            float aimX = _game.PlayerX + _game.FacingX * 44f;
+            float aimY = _game.PlayerY + _game.FacingY * 44f;
+            ui.Line(_game.PlayerX, _game.PlayerY, aimX, aimY, 2f,
+                _game.IsPowerActive ? new Color(120, 245, 255, 230) : new Color(255, 236, 172, 190));
         }
 
-        /// <summary>
-        /// Draws the shots using the specified ui
-        /// </summary>
-        /// <param name="ui">The ui</param>
+        /// <summary>Draws player shots.</summary>
         private void DrawShots(UiBatch ui)
         {
             for (int i = 0; i < _game.Shots.Count; i++)
@@ -605,7 +779,8 @@ namespace Alis.Sample.Inefable
                 InefableShot shot = _game.Shots[i];
                 if (_projectile != null)
                 {
-                    ui.Image(_projectile, shot.X - 12f, shot.Y - 12f, 24f, 24f);
+                    ui.Image(_projectile, shot.X - 12f, shot.Y - 12f, 24f, 24f,
+                        _game.IsPowerActive ? new Color(150, 240, 255, 255) : new Color(255, 255, 255, 255));
                 }
                 else
                 {
@@ -614,26 +789,106 @@ namespace Alis.Sample.Inefable
             }
         }
 
-        /// <summary>
-        /// Draws the pickups using the specified ui
-        /// </summary>
-        /// <param name="ui">The ui</param>
-        private void DrawPickups(UiBatch ui)
+        /// <summary>Draws enemy projectiles.</summary>
+        private void DrawEnemyShots(UiBatch ui)
         {
-            for (int i = 0; i < _game.Pickups.Count; i++)
+            for (int i = 0; i < _game.EnemyShots.Count; i++)
             {
-                InefablePickup pickup = _game.Pickups[i];
-                Image image = pickup.IsHeart ? _heart : _coin;
-                if (image != null)
+                InefableEnemyShot shot = _game.EnemyShots[i];
+                if (_enemyProjectile != null)
                 {
-                    ui.Image(image, pickup.X - 18f, pickup.Y - 18f, 36f, 36f);
+                    ui.Image(_enemyProjectile, shot.X - 11f, shot.Y - 11f, 22f, 22f,
+                        new Color(255, 135, 220, 255), _animationTime * 260f);
                 }
                 else
                 {
-                    Color color = pickup.IsHeart ? new Color(255, 96, 120, 255) : new Color(255, 214, 90, 255);
-                    ui.Rect(pickup.X - 12f, pickup.Y - 12f, 24f, 24f, color);
+                    ui.Rect(shot.X - 6f, shot.Y - 6f, 12f, 12f, new Color(255, 100, 220, 255));
                 }
             }
+        }
+
+        /// <summary>Draws enemies with hit flash, boss aura and health bars.</summary>
+        private void DrawEnemies(UiBatch ui)
+        {
+            for (int i = 0; i < _game.Enemies.Count; i++)
+            {
+                InefableEnemy enemy = _game.Enemies[i];
+                float size = enemy.IsBoss ? 128f : enemy.Kind == InefableEnemy.WitchKind ? 76f : 68f;
+                float x = enemy.X - size * 0.5f;
+                float y = enemy.Y - size * 0.5f;
+                ui.Rect(enemy.X - size * 0.34f, enemy.Y + size * 0.3f, size * 0.68f, size * 0.14f,
+                    new Color(0, 0, 0, 100));
+                if (enemy.IsBoss)
+                {
+                    float pulse = 0.5f + 0.5f * (float) Math.Sin(_animationTime * 4f);
+                    ui.Outline(x - 10f - pulse * 4f, y - 10f - pulse * 4f, size + 20f + pulse * 8f,
+                        size + 20f + pulse * 8f, 3f, new Color(255, 112, 122, (int) (150 + 100 * pulse)));
+                }
+
+                Image frame = _enemyFrames.Length > 0 ? _enemyFrames[enemy.Kind % _enemyFrames.Length] : null;
+                Color tint = enemy.HitFlash > 0f
+                    ? new Color(255, 255, 255, 255)
+                    : enemy.IsBoss
+                        ? new Color(255, 146, 146, 255)
+                        : enemy.Kind == InefableEnemy.WitchKind
+                            ? new Color(210, 160, 255, 255)
+                            : enemy.Kind == InefableEnemy.SkeletonKind
+                                ? new Color(220, 230, 240, 255)
+                                : new Color(150, 235, 170, 255);
+                if (frame != null)
+                {
+                    float bob = (float) Math.Sin(_animationTime * 4.5f + i * 1.1f) * (enemy.IsBoss ? 5f : 2.5f);
+                    ui.Image(frame, x, y + bob, size, size, tint);
+                }
+                else
+                {
+                    ui.Rect(x, y, size, size, tint);
+                }
+
+                if (enemy.IsBoss || enemy.Health < enemy.MaxHealth)
+                {
+                    float barWidth = enemy.IsBoss ? 120f : 44f;
+                    float barX = enemy.X - barWidth * 0.5f;
+                    float barY = enemy.IsBoss ? y - 26f : y - 12f;
+                    ui.Panel(barX, barY, barWidth, 8f, new Color(20, 22, 30, 230), new Color(90, 98, 118, 255), 1f);
+                    float ratio = enemy.MaxHealth > 0 ? Math.Max(0f, (float) enemy.Health / enemy.MaxHealth) : 0f;
+                    ui.Rect(barX + 1f, barY + 1f, (barWidth - 2f) * ratio, 6f,
+                        enemy.IsBoss ? new Color(255, 100, 120, 255) : new Color(255, 190, 92, 255));
+                }
+            }
+        }
+
+        /// <summary>Draws the HUD with health, wave, score, combo, kills and ability gauges.</summary>
+        private void DrawHud(UiBatch ui)
+        {
+            ui.Panel(20f, 12f, 1240f, 48f, new Color(8, 12, 22, 190), new Color(72, 92, 132, 180), 1f);
+            ui.Text("WAVE " + _game.Wave + "/" + InefableGame.TotalWaves, 36f, 24f,
+                new Color(255, 228, 140, 255), 1.3f);
+            ui.Text("SCORE " + _game.Score, 640f, 24f, new Color(240, 244, 255, 255), 1.3f, UiTextAlign.Center);
+            ui.Text("HEALTH " + _game.Health + "/" + InefableGame.MaxHealth, 1180f, 24f,
+                _game.Health <= 2 ? new Color(255, 118, 132, 255) : new Color(170, 246, 188, 255), 1.3f,
+                UiTextAlign.Right);
+            ui.Text("KILLS " + _game.Kills, 360f, 24f, new Color(190, 204, 232, 255), 1.1f, UiTextAlign.Right);
+            if (_game.Combo > 1)
+            {
+                ui.Text("COMBO x" + _game.Combo, 420f, 24f, new Color(255, 196, 104, 255), 1.15f);
+            }
+
+            float dashRatio = 1f - Math.Max(0f, Math.Min(1f, _game.DashCooldown / InefableGame.DashCooldownSeconds));
+            ui.Panel(36f, 72f, 150f, 10f, new Color(20, 24, 34, 220), new Color(76, 88, 112, 255), 1f);
+            ui.Rect(38f, 74f, 146f * dashRatio, 6f, new Color(120, 220, 255, 255));
+            ui.Text("X DASH", 196f, 68f, new Color(150, 190, 230, 255), 0.9f);
+
+            if (_game.PowerSeconds > 0f)
+            {
+                float powerRatio = Math.Min(1f, _game.PowerSeconds / InefableGame.PowerDuration);
+                ui.Panel(36f, 88f, 150f, 10f, new Color(20, 24, 34, 220), new Color(76, 88, 112, 255), 1f);
+                ui.Rect(38f, 90f, 146f * powerRatio, 6f, new Color(130, 245, 255, 255));
+                ui.Text("OVERCHARGE TRIPLE SHOT", 196f, 84f, new Color(150, 238, 255, 255), 0.9f);
+            }
+
+            ui.Text("WASD / ARROWS MOVE  •  SPACE SHOOT  •  X DASH  •  ESC PAUSE", 640f, 682f,
+                new Color(150, 174, 204, 255), 1.05f, UiTextAlign.Center);
         }
     }
 }
