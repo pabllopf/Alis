@@ -43,13 +43,20 @@ namespace Alis.Sample.King.Platform
     /// </summary>
     public sealed class KingDirector : ImmediateModeGame
     {
+        private const float PlayerDrawSize = 56f;
         private readonly KingGame _game = new KingGame();
+        private readonly Image[] _backgrounds = new Image[3];
+        private readonly Image[] _platformTiles = new Image[3];
+        private readonly Image[] _coinFrames = new Image[6];
+        private readonly Image[] _batFrames = new Image[4];
+        private readonly Image[] _spikerFrames = new Image[4];
         private AudioSource _music;
         private Image _tile;
         private Image _icon;
         private Image _playerSprite;
         private Image[] _playerFrames;
         private Image[] _enemyFrames;
+        private Image _goalFlag;
         private bool _left;
         private bool _right;
         private bool _jumpQueued;
@@ -72,6 +79,33 @@ namespace Alis.Sample.King.Platform
             {
                 TryLoadImage("tile069.bmp"), TryLoadImage("tile070.bmp"), TryLoadImage("tile071.bmp"), TryLoadImage("tile072.bmp")
             };
+            for (int i = 0; i < _backgrounds.Length; i++)
+            {
+                _backgrounds[i] = TryLoadImage("bg_king_" + i + ".bmp");
+            }
+
+            string[] tileNames = { "tile_grass.bmp", "tile_ruins.bmp", "tile_castle.bmp" };
+            for (int i = 0; i < _platformTiles.Length; i++)
+            {
+                _platformTiles[i] = TryLoadImage(tileNames[i]);
+            }
+
+            for (int i = 0; i < _coinFrames.Length; i++)
+            {
+                _coinFrames[i] = TryLoadImage("coin_" + i + ".bmp");
+            }
+
+            for (int i = 0; i < _batFrames.Length; i++)
+            {
+                _batFrames[i] = TryLoadImage("bat_" + i + ".bmp");
+            }
+
+            for (int i = 0; i < _spikerFrames.Length; i++)
+            {
+                _spikerFrames[i] = TryLoadImage("spiker_" + i + ".bmp");
+            }
+
+            _goalFlag = TryLoadImage("goal_flag.bmp");
             _music = CreateAudioSource("soundtrack.wav", true, 50f);
             try
             {
@@ -90,22 +124,29 @@ namespace Alis.Sample.King.Platform
             HandlePointer();
             int beforeLives = _game.Lives;
             int beforeScore = _game.Score;
+            int beforeCoins = _game.CoinsCollected;
             _game.Update(deltaTime, _left, _right, _jumpQueued);
             _jumpQueued = false;
             if (_game.Lives < beforeLives)
             {
                 PlaySound("soundtrack.wav", 40f);
             }
-            else if (_game.Score > beforeScore && _game.Screen == KingScreen.Playing)
+            else if (_game.Score > beforeScore && (_game.CoinsCollected > beforeCoins || _game.Screen == KingScreen.Playing))
             {
                 PlaySound("soundtrack.wav", 35f);
             }
         }
 
-        /// <summary>Handles keys for menus and movement.</summary>
+        /// <summary>Handles keys for menus, movement and fullscreen.</summary>
         /// <param name="key">Pressed key.</param>
         protected override void OnGameKeyPressed(ConsoleKey key)
         {
+            if (key == ConsoleKey.F11 || key == ConsoleKey.F)
+            {
+                ToggleFullscreen();
+                return;
+            }
+
             UpdateMovement(key, true);
             if (key == ConsoleKey.Spacebar || key == ConsoleKey.UpArrow || key == ConsoleKey.W)
             {
@@ -139,6 +180,14 @@ namespace Alis.Sample.King.Platform
                     break;
                 case KingScreen.GameOver:
                     NavigateOrActivate(key, _game.GameOverMenu, ActivateGameOverMenu);
+                    if (key == ConsoleKey.Escape)
+                    {
+                        _game.ReturnToMenu();
+                    }
+
+                    break;
+                case KingScreen.LevelComplete:
+                    NavigateOrActivate(key, _game.LevelCompleteMenu, ActivateLevelCompleteMenu);
                     if (key == ConsoleKey.Escape)
                     {
                         _game.ReturnToMenu();
@@ -182,6 +231,16 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        private void ToggleFullscreen()
+        {
+            if (Context?.GraphicManager == null)
+            {
+                return;
+            }
+
+            Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
+        }
+
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.A || key == ConsoleKey.LeftArrow)
@@ -215,7 +274,7 @@ namespace Alis.Sample.King.Platform
             string item = _game.MainMenu.SelectedItem;
             if (item == "Play")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Quit")
             {
@@ -232,11 +291,11 @@ namespace Alis.Sample.King.Platform
             }
             else if (item == "Restart")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Main Menu")
             {
-                _game.ReturnToMenu();
+                ReturnToMenu();
             }
         }
 
@@ -245,11 +304,25 @@ namespace Alis.Sample.King.Platform
             string item = _game.GameOverMenu.SelectedItem;
             if (item == "Try Again")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Main Menu")
             {
-                _game.ReturnToMenu();
+                ReturnToMenu();
+            }
+        }
+
+        private void ActivateLevelCompleteMenu()
+        {
+            string item = _game.LevelCompleteMenu.SelectedItem;
+            if (item == "Next Level")
+            {
+                _game.NextLevel();
+                _jumpQueued = false;
+            }
+            else if (item == "Main Menu")
+            {
+                ReturnToMenu();
             }
         }
 
@@ -258,12 +331,24 @@ namespace Alis.Sample.King.Platform
             string item = _game.VictoryMenu.SelectedItem;
             if (item == "Play Again")
             {
-                _game.StartGame();
+                StartRun();
             }
             else if (item == "Main Menu")
             {
-                _game.ReturnToMenu();
+                ReturnToMenu();
             }
+        }
+
+        private void StartRun()
+        {
+            _game.StartGame();
+            _jumpQueued = false;
+        }
+
+        private void ReturnToMenu()
+        {
+            _game.ReturnToMenu();
+            _jumpQueued = false;
         }
 
         private void HandlePointer()
@@ -286,6 +371,10 @@ namespace Alis.Sample.King.Platform
             {
                 TryPointer(_game.GameOverMenu, point, 360f, ActivateGameOverMenu);
             }
+            else if (_game.Screen == KingScreen.LevelComplete)
+            {
+                TryPointer(_game.LevelCompleteMenu, point, 420f, ActivateLevelCompleteMenu);
+            }
             else if (_game.Screen == KingScreen.Victory)
             {
                 TryPointer(_game.VictoryMenu, point, 360f, ActivateVictoryMenu);
@@ -307,18 +396,24 @@ namespace Alis.Sample.King.Platform
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
-            ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(72, 164, 210, 255));
-            DrawHills(ui);
+            int theme = (int) _game.Theme;
+            Image background = _backgrounds[Math.Max(0, Math.Min(_backgrounds.Length - 1, theme))];
+            if (background != null)
+            {
+                ui.BackgroundImage(background, 0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight);
+            }
+            else
+            {
+                DrawFallbackBackground(ui, _game.Theme);
+            }
+
             float cameraX = _game.CameraX;
             DrawPlatforms(ui, cameraX);
             DrawCoins(ui, cameraX);
             DrawGoal(ui, cameraX);
             DrawEnemies(ui, cameraX);
             DrawPlayer(ui, cameraX);
-            ui.Text("SCORE " + _game.Score, 24f, 20f, new Color(255, 248, 220, 255), 1.4f);
-            ui.Text("LIVES " + _game.Lives, 1256f, 20f, new Color(255, 190, 160, 255), 1.4f, UiTextAlign.Right);
-            ui.Text("A / D or LEFT / RIGHT MOVE  •  SPACE / UP JUMP  •  ESC PAUSE", 640f, 686f,
-                new Color(225, 240, 250, 255), 1.1f, UiTextAlign.Center);
+            DrawHud(ui);
 
             if (_game.Screen == KingScreen.Menu)
             {
@@ -329,8 +424,8 @@ namespace Alis.Sample.King.Platform
                 }
 
                 ui.Text("KING PLATFORM", 640f, 34f, new Color(255, 224, 128, 255), 4f, UiTextAlign.Center);
-                ui.Text("Run, jump, stomp enemies and reach the royal banner", 640f, 300f,
-                    new Color(210, 228, 246, 255), 1.4f, UiTextAlign.Center);
+                ui.Text("Three levels  •  collect every coin  •  stomp enemies and reach the royal banner",
+                    640f, 300f, new Color(210, 228, 246, 255), 1.25f, UiTextAlign.Center);
                 _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
             }
             else if (_game.Screen == KingScreen.Paused)
@@ -345,28 +440,48 @@ namespace Alis.Sample.King.Platform
                 ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
                     new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
             }
+            else if (_game.Screen == KingScreen.LevelComplete)
+            {
+                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(8, 20, 34, 165));
+                ui.Text("LEVEL " + _game.LevelNumber + " CLEARED!", 640f, 120f, new Color(255, 226, 138, 255), 2.8f,
+                    UiTextAlign.Center);
+                ui.Text(_game.LevelName + "  •  Coins " + _game.CoinsCollected + "/" + _game.TotalCoins + "  •  Score " +
+                        _game.Score, 640f, 200f, new Color(214, 232, 246, 255), 1.25f, UiTextAlign.Center);
+                _game.LevelCompleteMenu.Draw(ui, 640f, 420f, "NEXT STOP");
+            }
             else if (_game.Screen == KingScreen.Victory)
             {
-                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(4, 20, 14, 160));
+                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(4, 20, 14, 165));
                 _game.VictoryMenu.Draw(ui, 640f, 360f, "ROYAL VICTORY");
-                ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 570f,
-                    new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
+                ui.Text("All " + KingGame.LevelCount + " levels cleared!  Score: " + _game.Score + "   Best: " + _game.BestScore,
+                    640f, 570f, new Color(255, 232, 170, 255), 1.4f, UiTextAlign.Center);
             }
         }
 
-        private static void DrawHills(UiBatch ui)
+        private static void DrawFallbackBackground(UiBatch ui, KingTheme theme)
         {
-            ui.Rect(0f, 470f, KingGame.ViewWidth, 250f, new Color(64, 142, 112, 255));
-            ui.Rect(0f, 540f, KingGame.ViewWidth, 180f, new Color(52, 122, 96, 255));
-            for (int i = 0; i < 8; i++)
+            if (theme == KingTheme.SunsetRuins)
             {
-                float x = (i * 190f + 40f) % 1320f - 20f;
-                ui.Rect(x, 400f, 120f, 90f, new Color(86, 170, 140, 180));
+                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(214, 130, 102, 255));
+                ui.Rect(0f, 470f, KingGame.ViewWidth, 250f, new Color(111, 70, 84, 255));
+            }
+            else if (theme == KingTheme.NightCastle)
+            {
+                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(19, 24, 62, 255));
+                ui.Rect(0f, 470f, KingGame.ViewWidth, 250f, new Color(30, 34, 73, 255));
+            }
+            else
+            {
+                ui.Rect(0f, 0f, KingGame.ViewWidth, KingGame.ViewHeight, new Color(72, 164, 210, 255));
+                ui.Rect(0f, 470f, KingGame.ViewWidth, 250f, new Color(64, 142, 112, 255));
+                ui.Rect(0f, 540f, KingGame.ViewWidth, 180f, new Color(52, 122, 96, 255));
             }
         }
 
         private void DrawPlatforms(UiBatch ui, float cameraX)
         {
+            int theme = Math.Max(0, Math.Min(_platformTiles.Length - 1, (int) _game.Theme));
+            Image tile = _platformTiles[theme] ?? _tile;
             for (int i = 0; i < _game.Platforms.Count; i++)
             {
                 KingPlat platform = _game.Platforms[i];
@@ -376,24 +491,41 @@ namespace Alis.Sample.King.Platform
                     continue;
                 }
 
-                if (_tile != null)
+                if (tile != null)
                 {
+                    float sourceWidth = tile.Width;
+                    float sourceHeight = tile.Height;
                     for (float x = 0f; x < platform.Width; x += 48f)
                     {
                         float width = Math.Min(48f, platform.Width - x);
                         for (float y = 0f; y < Math.Min(platform.Height, 96f); y += 48f)
                         {
                             float height = Math.Min(48f, platform.Height - y);
-                            ui.ImageRegion(_tile, screenX + x, platform.Y + y, width, height, 0f, 0f, 16f, 16f);
+                            ui.ImageRegion(tile, screenX + x, platform.Y + y, width, height,
+                                0f, 0f, sourceWidth, sourceHeight);
                         }
                     }
                 }
                 else
                 {
-                    ui.Rect(screenX, platform.Y, platform.Width, platform.Height, new Color(108, 82, 58, 255));
+                    Color body = _game.Theme == KingTheme.NightCastle
+                        ? new Color(75, 81, 108, 255)
+                        : _game.Theme == KingTheme.SunsetRuins ? new Color(164, 132, 104, 255) : new Color(108, 82, 58, 255);
+                    ui.Rect(screenX, platform.Y, platform.Width, platform.Height, body);
                 }
 
-                ui.Rect(screenX, platform.Y, platform.Width, 6f, new Color(116, 188, 96, 255));
+                if (platform.Motion != KingPlatformMotion.Static)
+                {
+                    ui.Outline(screenX - 2f, platform.Y - 2f, platform.Width + 4f, platform.Height + 4f, 2f,
+                        new Color(255, 222, 126, 190));
+                }
+                else
+                {
+                    Color rim = _game.Theme == KingTheme.NightCastle
+                        ? new Color(155, 171, 211, 255)
+                        : _game.Theme == KingTheme.SunsetRuins ? new Color(235, 195, 138, 255) : new Color(116, 188, 96, 255);
+                    ui.Rect(screenX, platform.Y, platform.Width, 6f, rim);
+                }
             }
         }
 
@@ -408,17 +540,44 @@ namespace Alis.Sample.King.Platform
                 }
 
                 float x = coin.X - cameraX;
-                ui.Rect(x - 12f, coin.Y - 18f, 24f, 36f, new Color(255, 208, 74, 255));
-                ui.Rect(x - 6f, coin.Y - 8f, 12f, 16f, new Color(255, 240, 164, 255));
+                if (x < -40f || x > KingGame.ViewWidth + 40f)
+                {
+                    continue;
+                }
+
+                Image frame = _coinFrames.Length > 0
+                    ? _coinFrames[((int) (_animationTime * 10f) + i) % _coinFrames.Length]
+                    : null;
+                if (frame != null)
+                {
+                    ui.Image(frame, x - 15f, coin.Y - 20f, 30f, 40f);
+                }
+                else
+                {
+                    ui.Rect(x - 12f, coin.Y - 18f, 24f, 36f, new Color(255, 208, 74, 255));
+                    ui.Rect(x - 6f, coin.Y - 8f, 12f, 16f, new Color(255, 240, 164, 255));
+                }
             }
         }
 
         private void DrawGoal(UiBatch ui, float cameraX)
         {
             float x = _game.GoalX - cameraX;
-            ui.Line(x, 620f, x, 380f, 5f, new Color(246, 240, 220, 255));
-            ui.Rect(x, 380f, 74f, 44f, new Color(190, 52, 64, 255));
-            ui.Rect(x + 24f, 390f, 26f, 24f, new Color(255, 220, 120, 255));
+            if (x < -140f || x > KingGame.ViewWidth + 140f)
+            {
+                return;
+            }
+
+            if (_goalFlag != null)
+            {
+                ui.Image(_goalFlag, x - 20f, 376f, 112f, 244f);
+            }
+            else
+            {
+                ui.Line(x, 620f, x, 380f, 5f, new Color(246, 240, 220, 255));
+                ui.Rect(x, 380f, 74f, 44f, new Color(190, 52, 64, 255));
+                ui.Rect(x + 24f, 390f, 26f, 24f, new Color(255, 220, 120, 255));
+            }
         }
 
         private void DrawEnemies(UiBatch ui, float cameraX)
@@ -432,14 +591,35 @@ namespace Alis.Sample.King.Platform
                 }
 
                 float screenX = enemy.X - cameraX;
-                Image frame = _enemyFrames.Length > 0 ? _enemyFrames[((int) (_animationTime * 6f) % _enemyFrames.Length)] : null;
-                if (frame != null)
+                if (screenX < -80f || screenX > KingGame.ViewWidth + 80f)
                 {
-                    ui.Image(frame, screenX, enemy.Y, 48f, 48f);
+                    continue;
+                }
+
+                Image frame;
+                if (enemy.Kind == KingEnemyKind.Flyer)
+                {
+                    frame = _batFrames.Length > 0 ? _batFrames[((int) (_animationTime * 9f) + i) % _batFrames.Length] : null;
+                }
+                else if (enemy.Kind == KingEnemyKind.Spiker)
+                {
+                    frame = _spikerFrames.Length > 0 ? _spikerFrames[((int) (_animationTime * 8f) + i) % _spikerFrames.Length] : null;
                 }
                 else
                 {
-                    ui.Rect(screenX, enemy.Y, 48f, 48f, new Color(110, 68, 126, 255));
+                    frame = _enemyFrames.Length > 0 ? _enemyFrames[((int) (_animationTime * 6f) + i) % _enemyFrames.Length] : null;
+                }
+
+                if (frame != null)
+                {
+                    ui.Image(frame, screenX, enemy.Y, KingGame.EnemySize, KingGame.EnemySize);
+                }
+                else
+                {
+                    Color fallback = enemy.Kind == KingEnemyKind.Flyer
+                        ? new Color(94, 70, 138, 255)
+                        : enemy.Kind == KingEnemyKind.Spiker ? new Color(190, 70, 68, 255) : new Color(66, 154, 80, 255);
+                    ui.Rect(screenX, enemy.Y, KingGame.EnemySize, KingGame.EnemySize, fallback);
                 }
             }
         }
@@ -454,15 +634,35 @@ namespace Alis.Sample.King.Platform
                 frame = _playerFrames[((int) (_animationTime * 10f) % _playerFrames.Length)] ?? _playerSprite;
             }
 
+            float drawX = screenX - (PlayerDrawSize - KingGame.PlayerWidth) * 0.5f;
+            float drawY = screenY + KingGame.PlayerHeight - PlayerDrawSize;
             if (frame != null)
             {
-                ui.Image(frame, screenX, screenY, KingGame.PlayerWidth, KingGame.PlayerHeight);
+                ui.Image(frame, drawX, drawY, PlayerDrawSize, PlayerDrawSize);
             }
             else
             {
                 ui.Rect(screenX, screenY, KingGame.PlayerWidth, KingGame.PlayerHeight, new Color(245, 196, 90, 255));
                 ui.Rect(screenX + 10f, screenY + 8f, 10f, 20f, new Color(255, 232, 180, 255));
             }
+        }
+
+        private void DrawHud(UiBatch ui)
+        {
+            ui.Text("SCORE " + _game.Score, 24f, 20f, new Color(255, 248, 220, 255), 1.35f);
+            Image coin = _coinFrames.Length > 0 ? _coinFrames[0] : null;
+            if (coin != null)
+            {
+                ui.Image(coin, 196f, 12f, 24f, 32f);
+            }
+
+            ui.Text("COINS " + _game.CoinsCollected + "/" + _game.TotalCoins, 226f, 20f,
+                new Color(255, 231, 132, 255), 1.3f);
+            ui.Text("LEVEL " + _game.LevelNumber + "/" + KingGame.LevelCount + "  •  " + _game.LevelName,
+                640f, 20f, new Color(255, 248, 220, 255), 1.3f, UiTextAlign.Center);
+            ui.Text("LIVES " + _game.Lives, 1256f, 20f, new Color(255, 190, 160, 255), 1.35f, UiTextAlign.Right);
+            ui.Text("A / D or LEFT / RIGHT MOVE  •  SPACE / UP JUMP  •  STOMP ENEMIES  •  F11 FULLSCREEN  •  ESC PAUSE",
+                640f, 686f, new Color(225, 240, 250, 255), 1.0f, UiTextAlign.Center);
         }
     }
 }

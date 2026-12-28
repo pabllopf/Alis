@@ -49,7 +49,7 @@ namespace Alis.Sample.King.Platform
                     .General(general => general
                         .Name("King Platform")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Side-scrolling platformer with coins, enemies, goal and menus")
+                        .Description("Three-level side-scrolling platformer with coins, moving platforms, enemy types and menus")
                         .License("GNU General Public License v3.0")
                         .Icon("app.ico"))
                     .Audio(audio => audio

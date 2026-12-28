@@ -20,7 +20,7 @@ solution folder with both projects underneath it.
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal base sample with only a `Start` / `Exit` menu. `Start` opens a read-only system health check (ECS/Scene, Graphics, Immediate UI, Input, Audio, Physics, Time, Network, Assets) and does nothing else; `Exit` closes the sample. Uses `app.bmp` for the asset check. |
 | `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio; `F11` / `F` toggles native fullscreen. |
 | `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aiming, projectiles, three enemy types, coins, hearts, five-wave victory and menus. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
-| `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Side-scrolling platformer with platforms, coins, patrolling enemies, stomping, damage, goal/victory and menus. Uses tilemap/player/enemy sprites and audio. |
+| `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Three-level side-scrolling platformer (`Green Meadows`, `Sunset Ruins`, `Castle Rooftops`) with moving platforms, animated collectible coins, Walker/Flyer/Spiker enemies, stomping, lives, level-complete flow, final victory, HUD coin/level counters and `F11`/`F` fullscreen. Uses original king/slime art plus new coins, bats, spikers, goal flag, themed tiles and backgrounds. |
 | `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.rogue` | `Alis.Sample.Rogue.Test` | Top-down dungeon crawler with grid collision, treasure collection, exit portal, enemy pursuit, melee attacks, floors and menus. Uses player/tilemap sprites and soundtrack. |
 | `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Arena wave shooter with ruin pillars, projectiles, enemies, pickups, five waves and menus. Uses board/background/bullet/character art and sounds. |
@@ -95,6 +95,22 @@ solution folder with both projects underneath it.
   upright across BMP/PNG assets.
 - `FlappyDirector` handles `F11` and `F` to toggle fullscreen through
   `Context.GraphicManager.SetFullscreen(...)` and displays the current shortcut hint on screen.
+
+## King Platform expansion
+
+- `KingGame` is now a three-level platformer with `KingScreen.LevelComplete` between
+  `Green Meadows` (grasslands), `Sunset Ruins` and `Castle Rooftops` (night castle). The final
+  goal opens the existing `Victory` screen; `NextLevel()` preserves score/lives while reloading
+  each level's platforms, coins and enemies.
+- Added `KingPlatformMotion` (`Static`, `Horizontal`, `Vertical`) moving platforms with delta
+  tracking and player carrying, plus `KingEnemyKind` (`Walker`, `Flyer`, `Spiker`) with distinct
+  animations, patrol ranges, flight bobbing and point values.
+- Expanded each level with 20+ animated coins, multiple platform routes, 6-13 enemies, safe
+  respawn checkpoints on static platforms and per-level HUD counters (`COINS x/y`,
+  `LEVEL n/3`, `SCORE`, `LIVES`).
+- Added 21 new 32-bit alpha sprites under `Assets/Sprites/`: six coin animation frames, four bat
+  frames, four spiker frames, three themed platform tiles, three level backgrounds and the royal
+  goal flag. Existing king/slime sprites remain used for the player and walker enemies.
 
 ## Generic engine additions
 

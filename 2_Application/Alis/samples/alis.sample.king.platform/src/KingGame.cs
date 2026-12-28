@@ -34,86 +34,8 @@ using Alis.Core.Graphic.Ui;
 namespace Alis.Sample.King.Platform
 {
     /// <summary>
-    ///     Identifies which screen the King Platform sample is showing.
-    /// </summary>
-    public enum KingScreen
-    {
-        /// <summary>Main menu.</summary>
-        Menu,
-
-        /// <summary>Active level.</summary>
-        Playing,
-
-        /// <summary>Paused level.</summary>
-        Paused,
-
-        /// <summary>Failed run.</summary>
-        GameOver,
-
-        /// <summary>Completed level.</summary>
-        Victory
-    }
-
-    /// <summary>
-    ///     Axis-aligned platform rectangle in world coordinates.
-    /// </summary>
-    public sealed class KingPlat
-    {
-        /// <summary>Gets or sets left X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets top Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets width.</summary>
-        public float Width { get; set; }
-
-        /// <summary>Gets or sets height.</summary>
-        public float Height { get; set; }
-    }
-
-    /// <summary>
-    ///     Collectible coin placed in the platformer level.
-    /// </summary>
-    public sealed class KingCoin
-    {
-        /// <summary>Gets or sets center X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets center Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets whether the coin was collected.</summary>
-        public bool Collected { get; set; }
-    }
-
-    /// <summary>
-    ///     Patrolling enemy placed in the platformer level.
-    /// </summary>
-    public sealed class KingEnemy
-    {
-        /// <summary>Gets or sets left X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets top Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets patrol minimum X.</summary>
-        public float MinX { get; set; }
-
-        /// <summary>Gets or sets patrol maximum X.</summary>
-        public float MaxX { get; set; }
-
-        /// <summary>Gets or sets horizontal velocity.</summary>
-        public float Vx { get; set; }
-
-        /// <summary>Gets or sets whether the enemy is alive.</summary>
-        public bool Alive { get; set; } = true;
-    }
-
-    /// <summary>
-    ///     Pure platformer simulation with jumping, platforms, patrolling enemies, coins,
-    ///     lives, checkpoints, goal detection and menu state.
+    ///     Pure multi-level platformer simulation with running, jumping, moving platforms,
+    ///     collectible coins, multiple enemy types, lives, checkpoints, goals and menu states.
     /// </summary>
     public sealed class KingGame
     {
@@ -123,7 +45,7 @@ namespace Alis.Sample.King.Platform
         /// <summary>Logical viewport height.</summary>
         public const float ViewHeight = 720f;
 
-        /// <summary>World width.</summary>
+        /// <summary>Default compatibility world width.</summary>
         public const float WorldWidth = 2500f;
 
         /// <summary>Player collision width.</summary>
@@ -144,12 +66,23 @@ namespace Alis.Sample.King.Platform
         /// <summary>Initial lives.</summary>
         public const int InitialLives = 3;
 
+        /// <summary>Enemy collision size.</summary>
+        public const float EnemySize = 48f;
+
+        /// <summary>Points awarded for one coin.</summary>
+        public const int CoinPoints = 10;
+
+        /// <summary>Number of playable levels.</summary>
+        public const int LevelCount = 3;
+
         private readonly List<KingPlat> _platforms = new List<KingPlat>();
         private readonly List<KingCoin> _coins = new List<KingCoin>();
         private readonly List<KingEnemy> _enemies = new List<KingEnemy>();
+        private KingPlat _standingPlatform;
         private float _invulnerable;
-        private float _spawnX = 120f;
-        private float _spawnY = 500f;
+        private float _spawnX = 110f;
+        private float _spawnY = 556f;
+        private float _elapsed;
 
         /// <summary>Initializes the platformer level and menus.</summary>
         public KingGame()
@@ -157,12 +90,11 @@ namespace Alis.Sample.King.Platform
             MainMenu = new UiMenu(new[] { "Play", "Quit" });
             PauseMenu = new UiMenu(new[] { "Resume", "Restart", "Main Menu" });
             GameOverMenu = new UiMenu(new[] { "Try Again", "Main Menu" });
+            LevelCompleteMenu = new UiMenu(new[] { "Next Level", "Main Menu" });
             VictoryMenu = new UiMenu(new[] { "Play Again", "Main Menu" });
             Screen = KingScreen.Menu;
-            BuildLevel();
+            LoadLevel(0);
             ResetPlayer();
-            PlayerX = _spawnX;
-            PlayerY = _spawnY;
         }
 
         /// <summary>Gets the current screen.</summary>
@@ -177,8 +109,26 @@ namespace Alis.Sample.King.Platform
         /// <summary>Gets the game-over menu.</summary>
         public UiMenu GameOverMenu { get; }
 
+        /// <summary>Gets the level-complete menu.</summary>
+        public UiMenu LevelCompleteMenu { get; }
+
         /// <summary>Gets the victory menu.</summary>
         public UiMenu VictoryMenu { get; }
+
+        /// <summary>Gets the current zero-based level index.</summary>
+        public int LevelIndex { get; private set; }
+
+        /// <summary>Gets the current one-based level number.</summary>
+        public int LevelNumber => LevelIndex + 1;
+
+        /// <summary>Gets the display name of the current level.</summary>
+        public string LevelName { get; private set; } = "Green Meadows";
+
+        /// <summary>Gets the visual theme of the current level.</summary>
+        public KingTheme Theme { get; private set; }
+
+        /// <summary>Gets the current level width in world pixels.</summary>
+        public float LevelWidth { get; private set; } = WorldWidth;
 
         /// <summary>Gets player left X.</summary>
         public float PlayerX { get; private set; }
@@ -204,7 +154,7 @@ namespace Alis.Sample.King.Platform
         /// <summary>Gets best score this session.</summary>
         public int BestScore { get; private set; }
 
-        /// <summary>Gets camera left X clamped to the world.</summary>
+        /// <summary>Gets camera left X clamped to the level.</summary>
         public float CameraX { get; private set; }
 
         /// <summary>Gets platform rectangles.</summary>
@@ -213,32 +163,44 @@ namespace Alis.Sample.King.Platform
         /// <summary>Gets collectible coins.</summary>
         public IReadOnlyList<KingCoin> Coins => _coins;
 
-        /// <summary>Gets patrolling enemies.</summary>
+        /// <summary>Gets enemies.</summary>
         public IReadOnlyList<KingEnemy> Enemies => _enemies;
+
+        /// <summary>Gets coins collected in the current level.</summary>
+        public int CoinsCollected { get; private set; }
+
+        /// <summary>Gets total coins available in the current level.</summary>
+        public int TotalCoins => _coins.Count;
+
+        /// <summary>Gets elapsed seconds in the current level.</summary>
+        public float Elapsed => _elapsed;
 
         /// <summary>Gets or sets the goal rectangle left X.</summary>
         public float GoalX { get; private set; } = 2360f;
 
-        /// <summary>Starts a fresh run.</summary>
+        /// <summary>Starts a fresh run at the first level.</summary>
         public void StartGame()
         {
             Score = 0;
             Lives = InitialLives;
-            _invulnerable = 0f;
-            _spawnX = 120f;
-            _spawnY = 500f;
+            LoadLevel(0);
             ResetPlayer();
-            foreach (KingCoin coin in _coins)
-            {
-                coin.Collected = false;
-            }
-
-            foreach (KingEnemy enemy in _enemies)
-            {
-                enemy.Alive = true;
-            }
-
             Screen = KingScreen.Playing;
+        }
+
+        /// <summary>Advances to the next level after a completed level.</summary>
+        /// <returns>True when a next level was loaded.</returns>
+        public bool NextLevel()
+        {
+            if (Screen != KingScreen.LevelComplete || LevelIndex + 1 >= LevelCount)
+            {
+                return false;
+            }
+
+            LoadLevel(LevelIndex + 1);
+            ResetPlayer();
+            Screen = KingScreen.Playing;
+            return true;
         }
 
         /// <summary>Returns to the main menu.</summary>
@@ -279,6 +241,7 @@ namespace Alis.Sample.King.Platform
                 return;
             }
 
+            _elapsed += deltaTime;
             if (_invulnerable > 0f)
             {
                 _invulnerable -= deltaTime;
@@ -290,6 +253,15 @@ namespace Alis.Sample.King.Platform
             {
                 PlayerVy = JumpVelocity;
                 IsGrounded = false;
+                _standingPlatform = null;
+            }
+
+            bool carriedByPlatform = _standingPlatform != null && _standingPlatform.Motion != KingPlatformMotion.Static;
+            UpdatePlatforms(deltaTime);
+            if (carriedByPlatform)
+            {
+                PlayerX += _standingPlatform.DeltaX;
+                PlayerY += _standingPlatform.DeltaY;
             }
 
             float previousBottom = PlayerY + PlayerHeight;
@@ -298,14 +270,15 @@ namespace Alis.Sample.King.Platform
             {
                 PlayerX = 0f;
             }
-            else if (PlayerX + PlayerWidth > WorldWidth)
+            else if (PlayerX + PlayerWidth > LevelWidth)
             {
-                PlayerX = WorldWidth - PlayerWidth;
+                PlayerX = LevelWidth - PlayerWidth;
             }
 
             PlayerVy = Math.Min(1400f, PlayerVy + Gravity * deltaTime);
             PlayerY += PlayerVy * deltaTime;
             IsGrounded = false;
+            _standingPlatform = null;
             float newBottom = PlayerY + PlayerHeight;
             for (int i = 0; i < _platforms.Count; i++)
             {
@@ -321,8 +294,13 @@ namespace Alis.Sample.King.Platform
                     PlayerY = platform.Y - PlayerHeight;
                     PlayerVy = 0f;
                     IsGrounded = true;
-                    _spawnX = PlayerX;
-                    _spawnY = Math.Max(80f, PlayerY - 16f);
+                    _standingPlatform = platform;
+                    if (platform.Motion == KingPlatformMotion.Static)
+                    {
+                        _spawnX = PlayerX;
+                        _spawnY = Math.Max(80f, PlayerY - 16f);
+                    }
+
                     newBottom = PlayerY + PlayerHeight;
                 }
             }
@@ -351,8 +329,18 @@ namespace Alis.Sample.King.Platform
                     BestScore = Score;
                 }
 
-                Screen = KingScreen.Victory;
-                VictoryMenu.Select(0);
+                if (LevelIndex + 1 >= LevelCount)
+                {
+                    Screen = KingScreen.Victory;
+                    VictoryMenu.Select(0);
+                }
+                else
+                {
+                    Screen = KingScreen.LevelComplete;
+                    LevelCompleteMenu.Select(0);
+                }
+
+                return;
             }
 
             float targetCamera = PlayerX - ViewWidth * 0.4f;
@@ -360,9 +348,9 @@ namespace Alis.Sample.King.Platform
             {
                 targetCamera = 0f;
             }
-            else if (targetCamera > WorldWidth - ViewWidth)
+            else if (targetCamera > LevelWidth - ViewWidth)
             {
-                targetCamera = WorldWidth - ViewWidth;
+                targetCamera = LevelWidth - ViewWidth;
             }
 
             CameraX = targetCamera;
@@ -380,7 +368,16 @@ namespace Alis.Sample.King.Platform
             PlayerVx = vx;
             PlayerVy = vy;
             IsGrounded = false;
+            _standingPlatform = null;
             _invulnerable = 0f;
+        }
+
+        /// <summary>Loads a specific level for deterministic tests.</summary>
+        /// <param name="index">Zero-based level index.</param>
+        internal void LoadLevelForTest(int index)
+        {
+            LoadLevel(index);
+            ResetPlayer();
         }
 
         private void ResetPlayer()
@@ -390,6 +387,34 @@ namespace Alis.Sample.King.Platform
             PlayerVx = 0f;
             PlayerVy = 0f;
             IsGrounded = false;
+            _standingPlatform = null;
+        }
+
+        private void UpdatePlatforms(float deltaTime)
+        {
+            for (int i = 0; i < _platforms.Count; i++)
+            {
+                KingPlat platform = _platforms[i];
+                platform.PrevX = platform.X;
+                platform.PrevY = platform.Y;
+                ApplyPlatformPosition(platform, _elapsed);
+                platform.DeltaX = platform.X - platform.PrevX;
+                platform.DeltaY = platform.Y - platform.PrevY;
+            }
+        }
+
+        private static void ApplyPlatformPosition(KingPlat platform, float elapsed)
+        {
+            if (platform.Motion == KingPlatformMotion.Static)
+            {
+                platform.X = platform.BaseX;
+                platform.Y = platform.BaseY;
+                return;
+            }
+
+            float offset = (float) Math.Sin(elapsed * platform.MoveSpeed + platform.Phase) * platform.MoveRange;
+            platform.X = platform.BaseX + (platform.Motion == KingPlatformMotion.Horizontal ? offset : 0f);
+            platform.Y = platform.BaseY + (platform.Motion == KingPlatformMotion.Vertical ? offset : 0f);
         }
 
         private void UpdateEnemies(float deltaTime)
@@ -413,6 +438,11 @@ namespace Alis.Sample.King.Platform
                     enemy.X = enemy.MaxX;
                     enemy.Vx = -Math.Abs(enemy.Vx);
                 }
+
+                if (enemy.Kind == KingEnemyKind.Flyer)
+                {
+                    enemy.Y = enemy.BaseY + (float) Math.Sin(_elapsed * 3.4f + enemy.BobPhase) * 22f;
+                }
             }
         }
 
@@ -431,7 +461,8 @@ namespace Alis.Sample.King.Platform
                 if (dx <= 38f && dy <= 48f)
                 {
                     coin.Collected = true;
-                    Score += 10;
+                    CoinsCollected++;
+                    Score += CoinPoints;
                     if (Score > BestScore)
                     {
                         BestScore = Score;
@@ -456,9 +487,9 @@ namespace Alis.Sample.King.Platform
                 }
 
                 bool overlap = PlayerX + PlayerWidth > enemy.X &&
-                               PlayerX < enemy.X + 48f &&
+                               PlayerX < enemy.X + EnemySize &&
                                PlayerY + PlayerHeight > enemy.Y &&
-                               PlayerY < enemy.Y + 48f;
+                               PlayerY < enemy.Y + EnemySize;
                 if (!overlap)
                 {
                     continue;
@@ -468,8 +499,8 @@ namespace Alis.Sample.King.Platform
                 if (stomp)
                 {
                     enemy.Alive = false;
-                    PlayerVy = JumpVelocity * 0.62f;
-                    Score += 25;
+                    PlayerVy = JumpVelocity * (enemy.Kind == KingEnemyKind.Spiker ? 0.45f : 0.62f);
+                    Score += enemy.Points;
                     if (Score > BestScore)
                     {
                         BestScore = Score;
@@ -495,34 +526,240 @@ namespace Alis.Sample.King.Platform
             }
         }
 
-        private void BuildLevel()
+        private void LoadLevel(int index)
         {
-            _platforms.Add(new KingPlat { X = 0f, Y = 620f, Width = 520f, Height = 100f });
-            _platforms.Add(new KingPlat { X = 650f, Y = 620f, Width = 520f, Height = 100f });
-            _platforms.Add(new KingPlat { X = 1300f, Y = 620f, Width = 520f, Height = 100f });
-            _platforms.Add(new KingPlat { X = 1950f, Y = 620f, Width = 550f, Height = 100f });
-            _platforms.Add(new KingPlat { X = 300f, Y = 470f, Width = 220f, Height = 32f });
-            _platforms.Add(new KingPlat { X = 820f, Y = 430f, Width = 240f, Height = 32f });
-            _platforms.Add(new KingPlat { X = 1420f, Y = 450f, Width = 220f, Height = 32f });
-            _platforms.Add(new KingPlat { X = 1880f, Y = 410f, Width = 230f, Height = 32f });
+            LevelIndex = index;
+            _platforms.Clear();
+            _coins.Clear();
+            _enemies.Clear();
+            _standingPlatform = null;
+            _invulnerable = 0f;
+            CoinsCollected = 0;
+            _elapsed = 0f;
+            CameraX = 0f;
+            _spawnX = 110f;
+            _spawnY = 620f - PlayerHeight;
 
-            AddCoin(360f, 416f);
-            AddCoin(420f, 416f);
-            AddCoin(880f, 376f);
-            AddCoin(960f, 376f);
-            AddCoin(1500f, 396f);
-            AddCoin(1960f, 356f);
-            AddCoin(2040f, 356f);
-            AddCoin(2260f, 550f);
+            if (index == 0)
+            {
+                BuildLevelOne();
+            }
+            else if (index == 1)
+            {
+                BuildLevelTwo();
+            }
+            else
+            {
+                BuildLevelThree();
+            }
 
-            _enemies.Add(new KingEnemy { X = 760f, Y = 572f, MinX = 700f, MaxX = 1080f, Vx = 110f });
-            _enemies.Add(new KingEnemy { X = 1450f, Y = 572f, MinX = 1360f, MaxX = 1740f, Vx = -130f });
-            _enemies.Add(new KingEnemy { X = 2090f, Y = 572f, MinX = 1990f, MaxX = 2280f, Vx = 140f });
+            for (int i = 0; i < _platforms.Count; i++)
+            {
+                KingPlat platform = _platforms[i];
+                ApplyPlatformPosition(platform, 0f);
+                platform.PrevX = platform.X;
+                platform.PrevY = platform.Y;
+                platform.DeltaX = 0f;
+                platform.DeltaY = 0f;
+            }
+        }
+
+        private void BuildLevelOne()
+        {
+            LevelName = "Green Meadows";
+            Theme = KingTheme.Grasslands;
+            LevelWidth = 3200f;
+            GoalX = 3030f;
+
+            AddPlatform(0f, 620f, 600f, 100f);
+            AddPlatform(740f, 620f, 560f, 100f);
+            AddPlatform(1440f, 620f, 520f, 100f);
+            AddPlatform(2100f, 620f, 520f, 100f);
+            AddPlatform(2740f, 620f, 460f, 100f);
+
+            AddPlatform(300f, 470f, 220f, 32f);
+            AddPlatform(900f, 440f, 240f, 32f);
+            AddPlatform(1540f, 430f, 220f, 32f);
+            AddPlatform(2220f, 420f, 240f, 32f);
+            AddMovingPlatform(1240f, 540f, 160f, 28f, KingPlatformMotion.Horizontal, 55f, 1.4f, 0f);
+
+            AddCoinLine(335f, 412f, 3, 52f);
+            AddCoinLine(950f, 382f, 3, 52f);
+            AddCoinLine(1240f, 475f, 3, 42f);
+            AddCoinLine(1585f, 372f, 3, 52f);
+            AddCoinLine(2265f, 362f, 3, 52f);
+            AddCoinLine(2800f, 558f, 4, 55f);
+
+            AddEnemy(KingEnemyKind.Walker, 900f, 572f, 840f, 1160f, 100f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 1260f, 420f, 1100f, 1400f, 140f, 0.5f);
+            AddEnemy(KingEnemyKind.Spiker, 960f, 392f, 908f, 1090f, 82f, 0f);
+            AddEnemy(KingEnemyKind.Walker, 1620f, 572f, 1500f, 1900f, -120f, 0f);
+            AddEnemy(KingEnemyKind.Walker, 2300f, 572f, 2160f, 2560f, 130f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 2820f, 380f, 2700f, 2960f, -150f, 1.8f);
+        }
+
+        private void BuildLevelTwo()
+        {
+            LevelName = "Sunset Ruins";
+            Theme = KingTheme.SunsetRuins;
+            LevelWidth = 3800f;
+            GoalX = 3620f;
+
+            AddPlatform(0f, 620f, 500f, 100f);
+            AddPlatform(680f, 620f, 500f, 100f);
+            AddPlatform(1360f, 620f, 440f, 100f);
+            AddPlatform(1980f, 620f, 440f, 100f);
+            AddPlatform(2600f, 620f, 460f, 100f);
+            AddPlatform(3260f, 620f, 540f, 100f);
+
+            AddPlatform(260f, 470f, 220f, 28f);
+            AddPlatform(820f, 450f, 220f, 28f);
+            AddPlatform(1480f, 425f, 220f, 28f);
+            AddPlatform(2100f, 420f, 240f, 28f);
+            AddPlatform(2700f, 430f, 220f, 28f);
+            AddPlatform(3340f, 410f, 240f, 28f);
+            AddMovingPlatform(1810f, 540f, 150f, 26f, KingPlatformMotion.Horizontal, 50f, 1.2f, 0.3f);
+            AddMovingPlatform(3110f, 515f, 150f, 26f, KingPlatformMotion.Vertical, 80f, 1.4f, 0f);
+
+            AddCoinLine(300f, 412f, 3, 52f);
+            AddCoinLine(860f, 392f, 3, 52f);
+            AddCoinLine(1400f, 548f, 3, 54f);
+            AddCoinLine(1525f, 367f, 3, 52f);
+            AddCoinLine(1790f, 470f, 3, 42f);
+            AddCoinLine(2140f, 362f, 4, 52f);
+            AddCoinLine(2740f, 372f, 3, 52f);
+            AddCoinLine(3090f, 420f, 3, 42f);
+            AddCoinLine(3380f, 352f, 4, 52f);
+            AddCoinLine(3600f, 558f, 3, 54f);
+
+            AddEnemy(KingEnemyKind.Walker, 820f, 572f, 760f, 1120f, 110f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 1320f, 410f, 1220f, 1500f, 155f, 0.7f);
+            AddEnemy(KingEnemyKind.Spiker, 1450f, 572f, 1390f, 1750f, 95f, 0f);
+            AddEnemy(KingEnemyKind.Walker, 2050f, 572f, 2000f, 2360f, 130f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 2120f, 350f, 2000f, 2400f, -160f, 2.0f);
+            AddEnemy(KingEnemyKind.Spiker, 2650f, 572f, 2640f, 3000f, 100f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 3000f, 360f, 2850f, 3150f, 170f, 1.1f);
+            AddEnemy(KingEnemyKind.Walker, 3400f, 572f, 3300f, 3650f, 140f, 0f);
+            AddEnemy(KingEnemyKind.Spiker, 3420f, 362f, 3350f, 3510f, 72f, 0f);
+        }
+
+        private void BuildLevelThree()
+        {
+            LevelName = "Castle Rooftops";
+            Theme = KingTheme.NightCastle;
+            LevelWidth = 4400f;
+            GoalX = 4220f;
+
+            AddPlatform(0f, 620f, 460f, 100f);
+            AddPlatform(660f, 620f, 420f, 100f);
+            AddPlatform(1280f, 620f, 420f, 100f);
+            AddPlatform(1900f, 620f, 400f, 100f);
+            AddPlatform(2500f, 620f, 440f, 100f);
+            AddPlatform(3140f, 620f, 400f, 100f);
+            AddPlatform(3740f, 620f, 660f, 100f);
+
+            AddPlatform(240f, 470f, 200f, 28f);
+            AddPlatform(780f, 450f, 220f, 28f);
+            AddPlatform(1360f, 430f, 220f, 28f);
+            AddPlatform(1980f, 420f, 220f, 28f);
+            AddPlatform(2600f, 430f, 220f, 28f);
+            AddPlatform(3360f, 400f, 220f, 28f);
+            AddPlatform(3910f, 420f, 220f, 28f);
+            AddMovingPlatform(460f, 550f, 150f, 26f, KingPlatformMotion.Horizontal, 55f, 1.5f, 0f);
+            AddMovingPlatform(1740f, 520f, 150f, 26f, KingPlatformMotion.Vertical, 85f, 1.5f, 0.5f);
+            AddMovingPlatform(2380f, 520f, 160f, 26f, KingPlatformMotion.Vertical, 90f, 1.6f, 1.2f);
+            AddMovingPlatform(3580f, 540f, 160f, 26f, KingPlatformMotion.Horizontal, 60f, 1.7f, 0.2f);
+
+            AddCoinLine(280f, 412f, 3, 50f);
+            AddCoinLine(560f, 490f, 3, 44f);
+            AddCoinLine(820f, 392f, 3, 52f);
+            AddCoinLine(1400f, 372f, 3, 52f);
+            AddCoinLine(1680f, 470f, 3, 42f);
+            AddCoinLine(2020f, 362f, 4, 52f);
+            AddCoinLine(2340f, 465f, 3, 42f);
+            AddCoinLine(2640f, 372f, 3, 52f);
+            AddCoinLine(3040f, 548f, 4, 54f);
+            AddCoinLine(3400f, 342f, 4, 52f);
+            AddCoinLine(3560f, 485f, 3, 42f);
+            AddCoinLine(3950f, 362f, 5, 50f);
+            AddCoinLine(4120f, 558f, 3, 54f);
+
+            AddEnemy(KingEnemyKind.Walker, 760f, 572f, 700f, 1040f, 120f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 900f, 350f, 760f, 1120f, 165f, 0.4f);
+            AddEnemy(KingEnemyKind.Spiker, 1380f, 572f, 1320f, 1660f, 110f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 1700f, 340f, 1560f, 1880f, -175f, 1.3f);
+            AddEnemy(KingEnemyKind.Walker, 1960f, 572f, 1920f, 2260f, 135f, 0f);
+            AddEnemy(KingEnemyKind.Spiker, 2040f, 372f, 1988f, 2150f, 88f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 2420f, 345f, 2280f, 2600f, 180f, 2.2f);
+            AddEnemy(KingEnemyKind.Walker, 2580f, 572f, 2520f, 2900f, 145f, 0f);
+            AddEnemy(KingEnemyKind.Spiker, 2680f, 382f, 2610f, 2770f, 92f, 0f);
+            AddEnemy(KingEnemyKind.Flyer, 3200f, 355f, 3080f, 3400f, -185f, 0.9f);
+            AddEnemy(KingEnemyKind.Flyer, 3860f, 370f, 3700f, 4050f, 175f, 1.7f);
+            AddEnemy(KingEnemyKind.Walker, 3950f, 572f, 3780f, 4160f, 150f, 0f);
+            AddEnemy(KingEnemyKind.Spiker, 4000f, 372f, 3918f, 4080f, 96f, 0f);
+        }
+
+        private void AddPlatform(float x, float y, float width, float height)
+        {
+            _platforms.Add(new KingPlat
+            {
+                X = x,
+                Y = y,
+                BaseX = x,
+                BaseY = y,
+                Width = width,
+                Height = height,
+                Motion = KingPlatformMotion.Static
+            });
+        }
+
+        private void AddMovingPlatform(float x, float y, float width, float height,
+            KingPlatformMotion motion, float range, float speed, float phase)
+        {
+            _platforms.Add(new KingPlat
+            {
+                X = x,
+                Y = y,
+                BaseX = x,
+                BaseY = y,
+                Width = width,
+                Height = height,
+                Motion = motion,
+                MoveRange = range,
+                MoveSpeed = speed,
+                Phase = phase
+            });
         }
 
         private void AddCoin(float x, float y)
         {
             _coins.Add(new KingCoin { X = x, Y = y });
+        }
+
+        private void AddCoinLine(float startX, float y, int count, float spacing)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                AddCoin(startX + i * spacing, y);
+            }
+        }
+
+        private void AddEnemy(KingEnemyKind kind, float x, float y, float minX, float maxX, float vx, float phase)
+        {
+            int points = kind == KingEnemyKind.Walker ? 25 : kind == KingEnemyKind.Flyer ? 35 : 50;
+            _enemies.Add(new KingEnemy
+            {
+                Kind = kind,
+                X = x,
+                Y = y,
+                BaseY = y,
+                MinX = minX,
+                MaxX = maxX,
+                Vx = vx,
+                BobPhase = phase,
+                Points = points,
+                Alive = true
+            });
         }
     }
 }
