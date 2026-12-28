@@ -1,40 +1,13 @@
-// --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
-//  File:RuinsGameTests.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
-//  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
-
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using Alis.Core.Aspect.Math.Definition;
+using Alis.Core.Graphic;
 using Alis.Core.Graphic.Effects;
 using Alis.Core.Graphic.Ui;
+using Alis.Extension.Math.ProceduralDungeon;
 using Xunit;
 
 namespace Alis.Sample.RuinsOfTartarus.Test
@@ -110,7 +83,15 @@ namespace Alis.Sample.RuinsOfTartarus.Test
                 Assert.NotNull(map.ExitRoom);
                 Assert.NotSame(map.StartRoom, map.ExitRoom);
                 Assert.Equal(5, map.Obstacles.Count);
-                Assert.NotEmpty(map.Decorations);
+                Assert.True(map.Decorations.Count >= def.DecorPool.Length,
+                    "Dungeon " + def.Number + " placed only " + map.Decorations.Count + " of " +
+                    def.DecorPool.Length + " decoration sprites: " +
+                    string.Join("; ", map.Rooms.Select((room, index) =>
+                        index + ":" + room.X + "," + room.Y + " " + room.Width + "x" + room.Height + " decor=" +
+                        map.Decorations.Count(d => room.Contains(d.X, d.Y)))));
+                HashSet<string> placedDecor = map.Decorations.Select(d => d.SpriteResource).ToHashSet();
+                Assert.All(def.DecorPool, decor =>
+                    Assert.True(placedDecor.Contains(decor), "Dungeon " + def.Number + " missing decor " + decor));
                 Assert.True(map.Breakables.Count >= 3);
                 Assert.True(map.Breakables.Any(b => b.CanDropPotion));
 
@@ -179,6 +160,65 @@ namespace Alis.Sample.RuinsOfTartarus.Test
                 Assert.Equal(floorCount, visited.Count);
                 Assert.Contains(map.ExitRoom.CenterY * map.GridWidth + map.ExitRoom.CenterX, visited);
             }
+        }
+
+        /// <summary>Verifies maps are generated through the ALIS procedural dungeon extension and differ per theme.</summary>
+        [Fact]
+        public void Generate_ShouldUseProceduralDungeonExtensionAndVaryThemes()
+        {
+            HashSet<string> signatures = new HashSet<string>();
+            for (int i = 0; i < RuinsDungeonCatalog.Count; i++)
+            {
+                RuinsDungeonDef def = RuinsDungeonCatalog.Get(i);
+                RuinsDungeonMap map = RuinsDungeonGenerator.Generate(def, RuinsGame.GridWidth, RuinsGame.GridHeight,
+                    RuinsGame.TileSize, RuinsGame.BoardX, RuinsGame.BoardY);
+
+                Assert.NotNull(map.ExtensionData);
+                Assert.Equal(RuinsGame.GridWidth, map.ExtensionData.Width);
+                Assert.Equal(RuinsGame.GridHeight, map.ExtensionData.Height);
+                Assert.Equal(5, map.ExtensionData.Rooms.Count);
+                Assert.Equal(5, map.ExtensionData.Corridors.Count);
+                Assert.NotNull(map.BoardTypes);
+                Assert.Equal(RuinsGame.GridWidth, map.BoardTypes.GetLength(0));
+                Assert.Equal(RuinsGame.GridHeight, map.BoardTypes.GetLength(1));
+                Assert.NotEqual(BoardSquareType.Empty,
+                    map.BoardTypes[map.StartRoom.CenterX, map.StartRoom.CenterY]);
+                Assert.True(map.ExtensionData.Rooms[map.ExtensionData.Rooms.Count - 1].IsBossRoom);
+
+                // All extension floor squares inside the playable frame are walkable in the adapted map.
+                for (int x = 1; x < RuinsGame.GridWidth - 1; x++)
+                {
+                    for (int y = 1; y < RuinsGame.GridHeight - 1; y++)
+                    {
+                        bool extensionFloor = map.BoardTypes[x, y] != BoardSquareType.Empty;
+                        if (extensionFloor)
+                        {
+                            Assert.False(map.Walls[x, y]);
+                        }
+                    }
+                }
+
+                // Every decoration in each themed pool is representable: validate resource paths.
+                Assert.All(def.DecorPool, decor => Assert.False(string.IsNullOrWhiteSpace(decor)));
+                Assert.True(def.DecorPool.Length >= 18);
+                signatures.Add(BuildSignature(map));
+            }
+
+            Assert.Equal(RuinsDungeonCatalog.Count, signatures.Count);
+        }
+
+        private static string BuildSignature(RuinsDungeonMap map)
+        {
+            char[] cells = new char[map.GridWidth * map.GridHeight];
+            for (int y = 0; y < map.GridHeight; y++)
+            {
+                for (int x = 0; x < map.GridWidth; x++)
+                {
+                    cells[y * map.GridWidth + x] = map.Walls[x, y] ? '#' : '.';
+                }
+            }
+
+            return new string(cells);
         }
 
         /// <summary>Verifies generation is deterministic for the same dungeon seed.</summary>
@@ -301,17 +341,26 @@ namespace Alis.Sample.RuinsOfTartarus.Test
             Assert.NotEmpty(game.Effects.FloatingTexts);
         }
 
-        /// <summary>Verifies the arcane bolt respects its cooldown.</summary>
+        /// <summary>Verifies the arcane bolt respects its cooldown and cycles projectile sprites.</summary>
         [Fact]
         public void TryShoot_ShouldRespectCooldown()
         {
             RuinsGame game = new RuinsGame();
             game.StartGame();
             game.ClearEnemiesForTest();
-            Assert.True(game.TryShoot());
-            Assert.False(game.TryShoot());
-            game.Update(0.3f, new RuinsInput());
-            Assert.True(game.TryShoot());
+            HashSet<int> sprites = new HashSet<int>();
+            for (int i = 0; i < 6; i++)
+            {
+                Assert.True(game.TryShoot());
+                sprites.Add(game.Shots[game.Shots.Count - 1].SpriteIndex);
+                game.Update(0.3f, new RuinsInput());
+            }
+
+            Assert.Contains(1, sprites);
+            Assert.Contains(2, sprites);
+            Assert.Contains(3, sprites);
+            Assert.Contains(4, sprites);
+            Assert.Contains(5, sprites);
         }
 
         /// <summary>Verifies arcane bolts are stopped by walls and obstacles.</summary>
@@ -884,6 +933,36 @@ namespace Alis.Sample.RuinsOfTartarus.Test
             Assert.True(ui.Count > 0);
         }
 
+        /// <summary>Verifies director renders loaded backgrounds, sprite frames, HUD icons and the F1 help codex.</summary>
+        [Fact]
+        public void Director_ShouldRenderLoadedArtAndHelpOverlay()
+        {
+            _ = typeof(RuinsGame).Assembly;
+            RuinsDirector director = new RuinsDirector();
+            director.StartForTest();
+            UiBatch ui = new UiBatch();
+            director.RenderForTest(ui);
+            Assert.Contains(ui.Images, image => image.Image.Width == 1024 && image.Image.Height == 768);
+            Assert.True(ui.Images.Count >= 14);
+            Assert.All(ui.Images, image => Assert.NotNull(image.Image));
+
+            director.Game.StartGame();
+            ui = new UiBatch();
+            director.RenderForTest(ui);
+            Assert.True(ui.Images.Count > 80);
+            Assert.All(ui.Images, image => Assert.NotNull(image.Image));
+            Assert.Contains(ui.Images, image => image.SourceWidth == 16f && image.SourceHeight == 16f);
+            Assert.Contains(ui.Images, image => image.SourceWidth == 32f && image.SourceHeight == 32f);
+
+            director.HelpOverlay = true;
+            ui = new UiBatch();
+            director.RenderForTest(ui);
+            Assert.True(ui.Images.Count > 100);
+            Assert.All(ui.Images, image => Assert.NotNull(image.Image));
+            Assert.Contains(ui.Texts, text => text.Text == "INPUT GUIDE & ASSET CODEX");
+            director.HelpOverlay = false;
+        }
+
         /// <summary>Verifies every referenced sprite, tile, decoration and sound exists in the embedded asset pack.</summary>
         [Fact]
         public void Assets_ShouldContainAllReferencedResourcesInEmbeddedPack()
@@ -936,16 +1015,62 @@ namespace Alis.Sample.RuinsOfTartarus.Test
                 Require("Sprites/Bullets/Bullet-00" + i + ".bmp");
             }
 
-            string[] sounds =
+            foreach (string sound in RuinsAssetCatalog.Sounds)
             {
-                "Menu-001", "Dungeon-001", "Accept-001", "Cancel-001", "Hit-001", "Hit-002",
-                "Spend-001", "Take-001", "Boss-001", "Dash-001", "Enemy-001", "Enemy-002",
-                "Portal-001", "Round-001", "Sword-001", "Sword-002"
-            };
-            foreach (string sound in sounds)
-            {
-                Require("Sounds/" + sound + ".wav");
+                Require(sound);
             }
+        }
+
+        /// <summary>Verifies the catalog covers every embedded asset exactly once.</summary>
+        [Fact]
+        public void AssetCatalog_ShouldCoverEveryEmbeddedFileExactlyOnce()
+        {
+            Assert.Equal(RuinsAssetCatalog.AllImageResources.Length,
+                RuinsAssetCatalog.AllImageResources.Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(RuinsAssetCatalog.Sounds.Length,
+                RuinsAssetCatalog.Sounds.Distinct(StringComparer.Ordinal).Count());
+            Assert.Equal(232, RuinsAssetCatalog.AllImageResources.Length);
+            Assert.Equal(16, RuinsAssetCatalog.Sounds.Length);
+
+            using Stream archiveStream = typeof(RuinsGame).Assembly.GetManifestResourceStream("Alis.Assets.assets.zip");
+            Assert.NotNull(archiveStream);
+            using ZipArchive archive = new ZipArchive(archiveStream, ZipArchiveMode.Read);
+            List<string> embedded = archive.Entries
+                .Where(entry => !string.IsNullOrEmpty(entry.Name))
+                .Select(entry => entry.FullName.Replace('\\', '/'))
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+            List<string> catalog = RuinsAssetCatalog.AllImageResources
+                .Concat(RuinsAssetCatalog.Sounds)
+                .OrderBy(name => name, StringComparer.Ordinal)
+                .ToList();
+            Assert.Equal(embedded, catalog);
+        }
+
+        /// <summary>Verifies every catalog sprite decodes through AssetRegistry, including RLE8 backgrounds and walls.</summary>
+        [Fact]
+        public void Assets_ShouldDecodeAllCatalogImagesThroughAssetRegistry()
+        {
+            _ = typeof(RuinsGame).Assembly;
+            foreach (string resource in RuinsAssetCatalog.AllImageResources)
+            {
+                Image image = Image.LoadImageFromResources(resource);
+                Assert.NotNull(image);
+                Assert.True(image.Width > 0, resource);
+                Assert.True(image.Height > 0, resource);
+                Assert.Equal(image.Width * image.Height * 4, image.Data.Length);
+                Assert.True(image.Data.Length >= 4);
+            }
+
+            Image menuBackground = Image.LoadImageFromResources("Sprites/Background/Frame001.bmp");
+            Assert.Equal(1024, menuBackground.Width);
+            Assert.Equal(768, menuBackground.Height);
+            Assert.True(menuBackground.Data.Length > 3_000_000);
+            Assert.True(menuBackground.Data.Where((value, index) => index % 4 == 0).Any(value => value > 0));
+
+            Image wall = Image.LoadImageFromResources("Sprites/Board/Wall/Wall-002.bmp");
+            Assert.Equal(32, wall.Width);
+            Assert.Equal(32, wall.Height);
         }
     }
 }

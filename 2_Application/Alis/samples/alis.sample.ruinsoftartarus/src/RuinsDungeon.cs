@@ -7,6 +7,10 @@
 using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Math.Definition;
+using Alis.Extension.Math.ProceduralDungeon;
+using Alis.Extension.Math.ProceduralDungeon.Interfaces;
+using Alis.Extension.Math.ProceduralDungeon.Models;
+using Alis.Extension.Math.ProceduralDungeon.Services;
 
 namespace Alis.Sample.RuinsOfTartarus
 {
@@ -41,7 +45,7 @@ namespace Alis.Sample.RuinsOfTartarus
                 return minInclusive;
             }
 
-            return minInclusive + (int) (Next() % (uint) (maxExclusive - minInclusive));
+            return minInclusive + (int) ((Next() >> 16) % (uint) (maxExclusive - minInclusive));
         }
     }
 
@@ -63,9 +67,11 @@ namespace Alis.Sample.RuinsOfTartarus
                 Accent = new Color(120, 236, 190, 255),
                 DecorPool = new[]
                 {
-                    "Sprites/Decoration/Seaweed-001.bmp", "Sprites/Decoration/Seaweed-007.bmp",
-                    "Sprites/Decoration/Rock-001.bmp", "Sprites/Decoration/Rock-006.bmp",
-                    "Sprites/Decoration/Conch-001.bmp", "Sprites/Decoration/Barrel-001.bmp"
+                    "Sprites/Decoration/Anchor-002.bmp", "Sprites/Decoration/Barrel-001.bmp", "Sprites/Decoration/Coconut-003.bmp", "Sprites/Decoration/Conch-001.bmp",
+                    "Sprites/Decoration/Cup-003.bmp", "Sprites/Decoration/Plate-002.bmp", "Sprites/Decoration/Rock-001.bmp", "Sprites/Decoration/Rock-002.bmp",
+                    "Sprites/Decoration/Rock-006.bmp", "Sprites/Decoration/Rock-008.bmp", "Sprites/Decoration/Rock-014.bmp", "Sprites/Decoration/Rock-019.bmp",
+                    "Sprites/Decoration/Seaweed-001.bmp", "Sprites/Decoration/Seaweed-004.bmp", "Sprites/Decoration/Seaweed-007.bmp", "Sprites/Decoration/Seaweed-010.bmp",
+                    "Sprites/Decoration/Seaweed-017.bmp", "Sprites/Decoration/Seaweed-023.bmp"
                 },
                 EnemyPool = new[] { RuinsEnemyKind.Mushroom, RuinsEnemyKind.Bat },
                 Rounds = 2,
@@ -77,16 +83,18 @@ namespace Alis.Sample.RuinsOfTartarus
                 Name = "ROOTED HALLS",
                 Subtitle = "The roots remember every intruder.",
                 IntroText = "DUNGEON 2 - ROOTED HALLS",
-                FloorResource = "Sprites/Board/Floor/Floor-001.bmp",
+                FloorResource = "Sprites/Board/Floor/Floor-004.bmp",
                 WallResource = "Sprites/Board/Wall/Wall-001.bmp",
                 FloorTint = new Color(162, 166, 128, 255),
                 WallTint = new Color(190, 214, 196, 255),
                 Accent = new Color(178, 226, 118, 255),
                 DecorPool = new[]
                 {
-                    "Sprites/Decoration/Seaweed-012.bmp", "Sprites/Decoration/Seaweed-016.bmp",
-                    "Sprites/Decoration/Skull-001.bmp", "Sprites/Decoration/Rock-009.bmp",
-                    "Sprites/Decoration/Vase-001.bmp", "Sprites/Decoration/Barrel-002.bmp"
+                    "Sprites/Decoration/Barrel-002.bmp", "Sprites/Decoration/Barrel-003.bmp", "Sprites/Decoration/Coconut-001.bmp", "Sprites/Decoration/Coconut-005.bmp",
+                    "Sprites/Decoration/Plate-004.bmp", "Sprites/Decoration/Potatos-001.bmp", "Sprites/Decoration/Rock-007.bmp", "Sprites/Decoration/Rock-009.bmp",
+                    "Sprites/Decoration/Rock-013.bmp", "Sprites/Decoration/Rock-018.bmp", "Sprites/Decoration/Seaweed-005.bmp", "Sprites/Decoration/Seaweed-011.bmp",
+                    "Sprites/Decoration/Seaweed-012.bmp", "Sprites/Decoration/Seaweed-016.bmp", "Sprites/Decoration/Seaweed-018.bmp", "Sprites/Decoration/Seaweed-024.bmp",
+                    "Sprites/Decoration/Skull-001.bmp", "Sprites/Decoration/Tools-002.bmp", "Sprites/Decoration/Vase-001.bmp"
                 },
                 EnemyPool = new[] { RuinsEnemyKind.Mushroom, RuinsEnemyKind.Bat, RuinsEnemyKind.Slime },
                 Rounds = 2,
@@ -105,9 +113,11 @@ namespace Alis.Sample.RuinsOfTartarus
                 Accent = new Color(106, 202, 255, 255),
                 DecorPool = new[]
                 {
-                    "Sprites/Decoration/Bottle-001.bmp", "Sprites/Decoration/Bottle-003.bmp",
-                    "Sprites/Decoration/Cup-002.bmp", "Sprites/Decoration/Conch-001.bmp",
-                    "Sprites/Decoration/Anchor-001.bmp", "Sprites/Decoration/Pearl-001.bmp"
+                    "Sprites/Decoration/Anchor-001.bmp", "Sprites/Decoration/Barrel-005.bmp", "Sprites/Decoration/Bottle-001.bmp", "Sprites/Decoration/Bottle-003.bmp",
+                    "Sprites/Decoration/Bottle-004.bmp", "Sprites/Decoration/Conch-001.bmp", "Sprites/Decoration/Cup-001.bmp", "Sprites/Decoration/Cup-002.bmp",
+                    "Sprites/Decoration/Pearl-001.bmp", "Sprites/Decoration/Plate-001.bmp", "Sprites/Decoration/Plate-006.bmp", "Sprites/Decoration/Rock-011.bmp",
+                    "Sprites/Decoration/Rock-016.bmp", "Sprites/Decoration/Seaweed-002.bmp", "Sprites/Decoration/Seaweed-006.bmp", "Sprites/Decoration/Seaweed-013.bmp",
+                    "Sprites/Decoration/Seaweed-019.bmp", "Sprites/Decoration/Seaweed-025.bmp"
                 },
                 EnemyPool = new[] { RuinsEnemyKind.Bat, RuinsEnemyKind.Eye, RuinsEnemyKind.Slime },
                 Rounds = 2,
@@ -126,10 +136,11 @@ namespace Alis.Sample.RuinsOfTartarus
                 Accent = new Color(255, 150, 88, 255),
                 DecorPool = new[]
                 {
-                    "Sprites/Decoration/Skull-002.bmp", "Sprites/Decoration/Skull-003.bmp",
-                    "Sprites/Decoration/Vase-002.bmp", "Sprites/Decoration/Barrel-004.bmp",
-                    "Sprites/Decoration/Flag-001.bmp", "Sprites/Decoration/Tap-001.bmp",
-                    "Sprites/Decoration/Poster-001.bmp"
+                    "Sprites/Decoration/Barrel-004.bmp", "Sprites/Decoration/Coconut-004.bmp", "Sprites/Decoration/Cup-005.bmp", "Sprites/Decoration/Flag-001.bmp",
+                    "Sprites/Decoration/Plate-005.bmp", "Sprites/Decoration/Poster-001.bmp", "Sprites/Decoration/Poster-002.bmp", "Sprites/Decoration/Rock-012.bmp",
+                    "Sprites/Decoration/Rock-017.bmp", "Sprites/Decoration/Seaweed-003.bmp", "Sprites/Decoration/Seaweed-009.bmp", "Sprites/Decoration/Seaweed-015.bmp",
+                    "Sprites/Decoration/Seaweed-022.bmp", "Sprites/Decoration/Skull-002.bmp", "Sprites/Decoration/Skull-003.bmp", "Sprites/Decoration/Tap-001.bmp",
+                    "Sprites/Decoration/Tap-002.bmp", "Sprites/Decoration/Vase-002.bmp"
                 },
                 EnemyPool = new[] { RuinsEnemyKind.Mushroom, RuinsEnemyKind.Eye, RuinsEnemyKind.Slime, RuinsEnemyKind.Bat },
                 Rounds = 2,
@@ -148,9 +159,11 @@ namespace Alis.Sample.RuinsOfTartarus
                 Accent = new Color(255, 92, 150, 255),
                 DecorPool = new[]
                 {
-                    "Sprites/Decoration/Skull-004.bmp", "Sprites/Decoration/Cauldron-001.bmp",
-                    "Sprites/Decoration/Flag-002.bmp", "Sprites/Decoration/Window-001.bmp",
-                    "Sprites/Decoration/Vase-003.bmp", "Sprites/Decoration/Seaweed-020.bmp"
+                    "Sprites/Decoration/Bottle-002.bmp", "Sprites/Decoration/Cauldron-001.bmp", "Sprites/Decoration/Coconut-002.bmp", "Sprites/Decoration/Cup-004.bmp",
+                    "Sprites/Decoration/Flag-002.bmp", "Sprites/Decoration/Plate-003.bmp", "Sprites/Decoration/Rock-003.bmp", "Sprites/Decoration/Rock-010.bmp",
+                    "Sprites/Decoration/Rock-015.bmp", "Sprites/Decoration/Rock-020.bmp", "Sprites/Decoration/Seaweed-008.bmp", "Sprites/Decoration/Seaweed-014.bmp",
+                    "Sprites/Decoration/Seaweed-020.bmp", "Sprites/Decoration/Seaweed-021.bmp", "Sprites/Decoration/Skull-004.bmp", "Sprites/Decoration/Tools-001.bmp",
+                    "Sprites/Decoration/Vase-003.bmp", "Sprites/Decoration/Window-001.bmp", "Sprites/Decoration/Window-002.bmp"
                 },
                 EnemyPool = new[]
                 {
@@ -225,6 +238,12 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Gets or sets destructible barrels and vases.</summary>
         public List<RuinsBreakable> Breakables { get; set; } = new List<RuinsBreakable>();
 
+        /// <summary>Gets or sets the raw data produced by the ALIS procedural dungeon extension.</summary>
+        public DungeonData ExtensionData { get; set; }
+
+        /// <summary>Gets or sets the extension board square types before wall simplification.</summary>
+        public BoardSquareType[,] BoardTypes { get; set; }
+
         /// <summary>Gets the exit portal world X.</summary>
         public float ExitWorldX => ExitRoom != null ? ExitRoom.CenterWorldX : BoardX;
 
@@ -275,29 +294,70 @@ namespace Alis.Sample.RuinsOfTartarus
         }
     }
 
-    /// <summary>Generates dungeon maps from deterministic room layouts.</summary>
+    /// <summary>Deterministic xorshift random source consumed by the ALIS dungeon extension.</summary>
+    internal sealed class RuinsDungeonRandom : IRandomNumberGenerator
+    {
+        private uint _state;
+
+        /// <summary>Initializes the deterministic generator.</summary>
+        /// <param name="seed">Non-zero seed value.</param>
+        public RuinsDungeonRandom(uint seed)
+        {
+            _state = seed == 0u ? 0x9E3779B9u : seed;
+        }
+
+        /// <summary>Returns the next 32-bit xorshift value.</summary>
+        /// <returns>Random value.</returns>
+        private uint NextRaw()
+        {
+            uint x = _state;
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            _state = x;
+            return x;
+        }
+
+        /// <summary>Returns a value in the half-open range.</summary>
+        /// <param name="minValue">Inclusive lower bound.</param>
+        /// <param name="maxValue">Exclusive upper bound.</param>
+        /// <returns>Random integer.</returns>
+        public int Next(int minValue, int maxValue)
+        {
+            if (maxValue <= minValue)
+            {
+                return minValue;
+            }
+
+            return minValue + (int) (NextRaw() % (uint) (maxValue - minValue));
+        }
+
+        /// <summary>Returns a value in [0, maxValue).</summary>
+        /// <param name="maxValue">Exclusive upper bound.</param>
+        /// <returns>Random integer.</returns>
+        public int Next(int maxValue)
+        {
+            return maxValue <= 0 ? 0 : Next(0, maxValue);
+        }
+
+        /// <summary>Returns a random byte.</summary>
+        /// <returns>Random byte.</returns>
+        public byte NextByte()
+        {
+            return (byte) (NextRaw() & 0xFFu);
+        }
+    }
+
+    /// <summary>
+    ///     Generates dungeon maps by configuring the ALIS procedural dungeon extension with
+    ///     deterministic seeds and adapting its rooms, corridors and board into the sample grid.
+    /// </summary>
     public static class RuinsDungeonGenerator
     {
-        private static readonly int[][][] Layouts =
-        {
-            new[]
-            {
-                new[] { 1, 1, 6, 4 }, new[] { 8, 1, 6, 4 }, new[] { 15, 1, 5, 4 },
-                new[] { 2, 6, 7, 4 }, new[] { 12, 6, 7, 4 }
-            },
-            new[]
-            {
-                new[] { 1, 1, 5, 4 }, new[] { 7, 1, 7, 4 }, new[] { 15, 1, 5, 4 },
-                new[] { 1, 6, 6, 4 }, new[] { 9, 6, 8, 4 }
-            },
-            new[]
-            {
-                new[] { 1, 1, 7, 4 }, new[] { 10, 1, 5, 4 }, new[] { 16, 1, 5, 4 },
-                new[] { 2, 6, 6, 4 }, new[] { 10, 6, 7, 4 }
-            }
-        };
+        private const int RoomCount = 5;
+        private const int MaxAttempts = 2048;
 
-        /// <summary>Generates the complete map for a dungeon.</summary>
+        /// <summary>Generates the complete map for a dungeon using the ALIS dungeon extension.</summary>
         /// <param name="def">Dungeon definition.</param>
         /// <param name="gridWidth">Grid width in cells.</param>
         /// <param name="gridHeight">Grid height in cells.</param>
@@ -308,9 +368,280 @@ namespace Alis.Sample.RuinsOfTartarus
         public static RuinsDungeonMap Generate(RuinsDungeonDef def, int gridWidth, int gridHeight, float tileSize,
             float boardX, float boardY)
         {
+            if (def == null)
+            {
+                throw new ArgumentNullException(nameof(def));
+            }
+
+            DungeonConfiguration configuration = CreateConfiguration(def, gridWidth, gridHeight);
+            DungeonData lastData = null;
+            for (int attempt = 0; attempt < MaxAttempts; attempt++)
+            {
+                uint seed = def.Seed + (uint) attempt * 0x9E3779B1u;
+                DungeonGenerator generator = new DungeonGenerator(
+                    configuration,
+                    new RoomFactory(),
+                    new CorridorFactory(new RuinsDungeonRandom(seed)),
+                    new BoardBuilder());
+                DungeonData data;
+                try
+                {
+                    data = generator.Generate();
+                }
+                catch (InvalidOperationException)
+                {
+                    // The extension validates room positions; reject out-of-bounds layouts and retry.
+                    continue;
+                }
+
+                lastData = data;
+                RuinsDungeonMap candidate = TryBuildMap(def, data, gridWidth, gridHeight, tileSize, boardX, boardY);
+                if (candidate != null)
+                {
+                    return candidate;
+                }
+            }
+
+            if (lastData == null)
+            {
+                throw new InvalidOperationException("The dungeon extension could not produce a valid layout.");
+            }
+
+            return BuildFallbackMap(def, lastData, gridWidth, gridHeight, tileSize, boardX, boardY);
+        }
+
+        private static DungeonConfiguration CreateConfiguration(RuinsDungeonDef def, int gridWidth, int gridHeight)
+        {
+            int maxRoomWidth = Math.Max(2, gridWidth - 4);
+            int maxRoomHeight = Math.Max(2, gridHeight - 4);
+            int firstWidth = Math.Min(5, maxRoomWidth);
+            int firstHeight = Math.Min(4, maxRoomHeight);
+            int roomWidth = Math.Min(4, maxRoomWidth);
+            int roomHeight = Math.Min(4, maxRoomHeight);
+            int bossWidth = Math.Min(5, maxRoomWidth);
+            int bossHeight = Math.Min(4, maxRoomHeight);
+            int corridorWidth = 1;
+            int corridorHeight = 1;
+
+            switch (def.Number)
+            {
+                case 2:
+                    roomWidth = Math.Min(3, maxRoomWidth);
+                    roomHeight = Math.Min(3, maxRoomHeight);
+                    corridorWidth = gridWidth >= 20 ? 2 : 1;
+                    corridorHeight = gridHeight >= 12 ? 2 : 1;
+                    break;
+                case 3:
+                    firstWidth = Math.Min(4, maxRoomWidth);
+                    firstHeight = Math.Min(4, maxRoomHeight);
+                    break;
+                case 4:
+                    firstHeight = Math.Min(3, maxRoomHeight);
+                    roomWidth = Math.Min(3, maxRoomWidth);
+                    roomHeight = Math.Min(3, maxRoomHeight);
+                    break;
+                case 5:
+                    bossHeight = Math.Min(5, maxRoomHeight);
+                    break;
+            }
+
+            return new DungeonConfiguration(gridWidth, gridHeight, RoomCount,
+                firstWidth, firstHeight, roomWidth, roomHeight, bossWidth, bossHeight,
+                corridorWidth, corridorHeight);
+        }
+
+        private static RuinsDungeonMap TryBuildMap(RuinsDungeonDef def, DungeonData data, int gridWidth,
+            int gridHeight, float tileSize, float boardX, float boardY)
+        {
+            if (data == null || data.Rooms.Count != RoomCount)
+            {
+                return null;
+            }
+
+            bool[,] floor = BuildFloorMask(data, gridWidth, gridHeight);
+            List<RuinsRoom> rooms = ConvertRooms(data, gridWidth, gridHeight, tileSize, boardX, boardY);
+            if (rooms == null)
+            {
+                return null;
+            }
+
+            if (!data.Rooms[data.Rooms.Count - 1].IsBossRoom)
+            {
+                return null;
+            }
+
+            RuinsRoom start = rooms[0];
+            if ((start.X < 1) || floor[start.X - 1, start.CenterY])
+            {
+                return null;
+            }
+
+            if (!IsConnectedFloor(floor, rooms, gridWidth, gridHeight))
+            {
+                return null;
+            }
+
+            return CreateMap(def, data, rooms, floor, gridWidth, gridHeight, tileSize, boardX, boardY);
+        }
+
+        private static RuinsDungeonMap BuildFallbackMap(RuinsDungeonDef def, DungeonData data, int gridWidth,
+            int gridHeight, float tileSize, float boardX, float boardY)
+        {
+            bool[,] floor = BuildFloorMask(data, gridWidth, gridHeight);
+            List<RuinsRoom> rooms = ConvertRooms(data, gridWidth, gridHeight, tileSize, boardX, boardY);
+            if (rooms == null || rooms.Count < 2)
+            {
+                return CreateMap(def, data, new List<RuinsRoom>(), floor, gridWidth, gridHeight, tileSize, boardX, boardY);
+            }
+
+            return CreateMap(def, data, rooms, floor, gridWidth, gridHeight, tileSize, boardX, boardY);
+        }
+
+        private static bool[,] BuildFloorMask(DungeonData data, int gridWidth, int gridHeight)
+        {
+            bool[,] floor = new bool[gridWidth, gridHeight];
+            for (int x = 0; x < gridWidth; x++)
+            {
+                for (int y = 0; y < gridHeight; y++)
+                {
+                    BoardSquare square = data.Board[x, y];
+                    bool inside = x > 0 && y > 0 && x < gridWidth - 1 && y < gridHeight - 1;
+                    floor[x, y] = inside && square != null && square.Type != BoardSquareType.Empty;
+                }
+            }
+
+            return floor;
+        }
+
+        private static List<RuinsRoom> ConvertRooms(DungeonData data, int gridWidth, int gridHeight, float tileSize,
+            float boardX, float boardY)
+        {
+            List<RuinsRoom> rooms = new List<RuinsRoom>();
+            for (int i = 0; i < data.Rooms.Count; i++)
+            {
+                RoomData roomData = data.Rooms[i];
+                if (roomData.XPos < 1 || roomData.YPos < 1 ||
+                    roomData.XPos + roomData.Width > gridWidth - 1 ||
+                    roomData.YPos + roomData.Height > gridHeight - 1 ||
+                    roomData.Width < 3 || roomData.Height < 3)
+                {
+                    return null;
+                }
+
+                RuinsRoom room = new RuinsRoom
+                {
+                    X = roomData.XPos,
+                    Y = roomData.YPos,
+                    Width = roomData.Width,
+                    Height = roomData.Height,
+                    WorldX = boardX + roomData.XPos * tileSize,
+                    WorldY = boardY + roomData.YPos * tileSize,
+                    WorldWidth = roomData.Width * tileSize,
+                    WorldHeight = roomData.Height * tileSize
+                };
+                for (int r = 0; r < rooms.Count; r++)
+                {
+                    RuinsRoom other = rooms[r];
+                    bool overlaps = room.X < other.X + other.Width && other.X < room.X + room.Width &&
+                                    room.Y < other.Y + other.Height && other.Y < room.Y + room.Height;
+                    if (overlaps)
+                    {
+                        return null;
+                    }
+                }
+
+                rooms.Add(room);
+            }
+
+            return rooms;
+        }
+
+        private static bool IsConnectedFloor(bool[,] floor, List<RuinsRoom> rooms, int gridWidth, int gridHeight)
+        {
+            if (rooms.Count == 0 || !floor[rooms[0].CenterX, rooms[0].CenterY])
+            {
+                return false;
+            }
+
+            int floorCount = 0;
+            for (int y = 0; y < gridHeight; y++)
+            {
+                for (int x = 0; x < gridWidth; x++)
+                {
+                    if (floor[x, y])
+                    {
+                        floorCount++;
+                    }
+                }
+            }
+
+            if (floorCount < 40)
+            {
+                return false;
+            }
+
+            bool[,] visited = new bool[gridWidth, gridHeight];
+            Queue<(int X, int Y)> queue = new Queue<(int X, int Y)>();
+            queue.Enqueue((rooms[0].CenterX, rooms[0].CenterY));
+            visited[rooms[0].CenterX, rooms[0].CenterY] = true;
+            int visitedCount = 1;
+            int[] dx = { 1, -1, 0, 0 };
+            int[] dy = { 0, 0, 1, -1 };
+            while (queue.Count > 0)
+            {
+                (int x, int y) = queue.Dequeue();
+                for (int d = 0; d < 4; d++)
+                {
+                    int nx = x + dx[d];
+                    int ny = y + dy[d];
+                    if (nx < 0 || ny < 0 || nx >= gridWidth || ny >= gridHeight || visited[nx, ny] ||
+                        !floor[nx, ny])
+                    {
+                        continue;
+                    }
+
+                    visited[nx, ny] = true;
+                    visitedCount++;
+                    queue.Enqueue((nx, ny));
+                }
+            }
+
+            if (visitedCount != floorCount)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < rooms.Count; i++)
+            {
+                RuinsRoom room = rooms[i];
+                if (!visited[room.CenterX, room.CenterY])
+                {
+                    return false;
+                }
+
+                for (int y = room.Y; y < room.Y + room.Height; y++)
+                {
+                    for (int x = room.X; x < room.X + room.Width; x++)
+                    {
+                        if (!floor[x, y])
+                        {
+                            return false;
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        private static RuinsDungeonMap CreateMap(RuinsDungeonDef def, DungeonData data, List<RuinsRoom> rooms,
+            bool[,] floor, int gridWidth, int gridHeight, float tileSize, float boardX, float boardY)
+        {
             RuinsDungeonMap map = new RuinsDungeonMap
             {
                 Definition = def,
+                ExtensionData = data,
+                BoardTypes = new BoardSquareType[gridWidth, gridHeight],
                 GridWidth = gridWidth,
                 GridHeight = gridHeight,
                 TileSize = tileSize,
@@ -319,102 +650,39 @@ namespace Alis.Sample.RuinsOfTartarus
                 Walls = new bool[gridWidth, gridHeight]
             };
 
-            for (int y = 0; y < gridHeight; y++)
+            for (int x = 0; x < gridWidth; x++)
             {
-                for (int x = 0; x < gridWidth; x++)
+                for (int y = 0; y < gridHeight; y++)
                 {
-                    map.Walls[x, y] = true;
+                    map.Walls[x, y] = !floor[x, y];
+                    map.BoardTypes[x, y] = data != null && data.Board[x, y] != null
+                        ? data.Board[x, y].Type
+                        : BoardSquareType.Empty;
                 }
             }
 
-            int layoutIndex = Math.Abs(def.Number - 1) % Layouts.Length;
-            int[][] layout = Layouts[layoutIndex];
-            for (int i = 0; i < layout.Length; i++)
+            map.Rooms = rooms;
+            if (rooms.Count > 0)
             {
-                int[] spec = layout[i];
-                RuinsRoom room = new RuinsRoom
+                map.StartRoom = rooms[0];
+                map.ExitRoom = rooms[rooms.Count - 1];
+                int rounds = Math.Max(1, Math.Min(def.Rounds, rooms.Count - 2));
+                for (int i = 0; i < rounds; i++)
                 {
-                    X = spec[0],
-                    Y = spec[1],
-                    Width = spec[2],
-                    Height = spec[3],
-                    WorldX = boardX + spec[0] * tileSize,
-                    WorldY = boardY + spec[1] * tileSize,
-                    WorldWidth = spec[2] * tileSize,
-                    WorldHeight = spec[3] * tileSize
-                };
-                map.Rooms.Add(room);
-                for (int y = room.Y; y < room.Y + room.Height; y++)
-                {
-                    for (int x = room.X; x < room.X + room.Width; x++)
-                    {
-                        map.Walls[x, y] = false;
-                    }
+                    map.EncounterRooms.Add(rooms[i + 1]);
                 }
+
+                for (int i = 1 + rounds; i < rooms.Count - 1; i++)
+                {
+                    map.SafeRooms.Add(rooms[i]);
+                }
+
+                BuildObstacles(map);
+                BuildDecorations(map, def, new RuinsRandom(def.Seed ^ 0x9E3779B9u));
+                BuildBreakables(map, def, new RuinsRandom(def.Seed ^ 0xABCDEF01u));
             }
 
-            for (int i = 1; i < map.Rooms.Count; i++)
-            {
-                ConnectRooms(map, map.Rooms[i - 1], map.Rooms[i], i % 2 == 1);
-            }
-
-            if (map.Rooms.Count > 2)
-            {
-                // Optional loop gives an alternate route through the ruin.
-                CarveHorizontal(map, map.Rooms[0].CenterX, map.Rooms[2].CenterX, map.Rooms[0].CenterY);
-            }
-
-            map.StartRoom = map.Rooms[0];
-            int rounds = Math.Max(1, Math.Min(def.Rounds, map.Rooms.Count - 2));
-            for (int i = 0; i < rounds; i++)
-            {
-                map.EncounterRooms.Add(map.Rooms[i + 1]);
-            }
-
-            for (int i = 1 + rounds; i < map.Rooms.Count - 1; i++)
-            {
-                map.SafeRooms.Add(map.Rooms[i]);
-            }
-
-            map.ExitRoom = map.Rooms[map.Rooms.Count - 1];
-            BuildObstacles(map);
-            BuildDecorations(map, def, new RuinsRandom(def.Seed ^ 0x9E3779B9u));
-            BuildBreakables(map, def, new RuinsRandom(def.Seed ^ 0xABCDEF01u));
             return map;
-        }
-
-        private static void ConnectRooms(RuinsDungeonMap map, RuinsRoom from, RuinsRoom to, bool horizontalFirst)
-        {
-            if (horizontalFirst)
-            {
-                CarveHorizontal(map, from.CenterX, to.CenterX, from.CenterY);
-                CarveVertical(map, from.CenterY, to.CenterY, to.CenterX);
-            }
-            else
-            {
-                CarveVertical(map, from.CenterY, to.CenterY, from.CenterX);
-                CarveHorizontal(map, from.CenterX, to.CenterX, to.CenterY);
-            }
-        }
-
-        private static void CarveHorizontal(RuinsDungeonMap map, int x1, int x2, int y)
-        {
-            int min = Math.Min(x1, x2);
-            int max = Math.Max(x1, x2);
-            for (int x = Math.Max(1, min); x <= Math.Min(map.GridWidth - 2, max); x++)
-            {
-                map.Walls[x, y] = false;
-            }
-        }
-
-        private static void CarveVertical(RuinsDungeonMap map, int y1, int y2, int x)
-        {
-            int min = Math.Min(y1, y2);
-            int max = Math.Max(y1, y2);
-            for (int y = Math.Max(1, min); y <= Math.Min(map.GridHeight - 2, max); y++)
-            {
-                map.Walls[x, y] = false;
-            }
         }
 
         private static void BuildObstacles(RuinsDungeonMap map)
@@ -447,18 +715,24 @@ namespace Alis.Sample.RuinsOfTartarus
                 usedCells.Add(WorldCellKey(map, obstacle.CenterX, obstacle.CenterY));
             }
 
+            if (def.DecorPool.Length == 0)
+            {
+                return;
+            }
+
+            int decorIndex = 0;
             for (int r = 0; r < map.Rooms.Count; r++)
             {
                 RuinsRoom room = map.Rooms[r];
-                int decorCount = r == 0 || r == map.Rooms.Count - 1 ? 2 : 3;
+                int decorCount = 4;
                 for (int i = 0; i < decorCount; i++)
                 {
-                    for (int attempt = 0; attempt < 20; attempt++)
+                    for (int attempt = 0; attempt < 28; attempt++)
                     {
                         int cellX = room.X + random.Range(0, room.Width);
                         int cellY = room.Y + random.Range(0, room.Height);
                         int key = cellY * map.GridWidth + cellX;
-                        if (usedCells.Contains(key) || map.Walls[cellX, cellY] || def.DecorPool.Length == 0)
+                        if (usedCells.Contains(key) || map.Walls[cellX, cellY])
                         {
                             continue;
                         }
@@ -468,11 +742,12 @@ namespace Alis.Sample.RuinsOfTartarus
                         {
                             X = map.BoardX + (cellX + 0.5f) * map.TileSize + random.Range(-7, 8),
                             Y = map.BoardY + (cellY + 0.5f) * map.TileSize + random.Range(-7, 8),
-                            SpriteResource = def.DecorPool[random.Range(0, def.DecorPool.Length)],
-                            Scale = 1.4f + random.Range(0, 5) * 0.1f,
+                            SpriteResource = def.DecorPool[decorIndex % def.DecorPool.Length],
+                            Scale = 1.1f + random.Range(0, 4) * 0.1f,
                             Tint = new Color(255, 255, 255, 210),
                             Phase = random.Range(0, 628) / 100f
                         });
+                        decorIndex++;
                         break;
                     }
                 }

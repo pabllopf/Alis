@@ -170,5 +170,27 @@ namespace Alis.Core.Graphic.Test.Ui
             Assert.Equal(16f, clamped.SourceWidth, 4);
             Assert.Equal(16f, clamped.SourceHeight, 4);
         }
+
+        /// <summary>
+        ///     Verifies viewport scaling keeps source-rectangle and rotation metadata on image commands.
+        /// </summary>
+        [Fact]
+        public void UiViewport_Apply_ShouldPreserveImageSourceRectAndRotation()
+        {
+            byte[] pixels = new byte[16 * 16 * 4];
+            Image image = Image.FromRgba(16, 16, pixels);
+            UiBatch batch = new UiBatch();
+            batch.ImageRegion(image, 10f, 20f, 32f, 32f, 4f, 8f, 8f, 8f, null, 45f);
+            UiViewport viewport = UiViewport.Fit(2560, 1440, 1280f, 720f);
+            viewport.Apply(batch);
+            UiImage command = batch.Images[0];
+            Assert.Equal(4f, command.SourceX, 4);
+            Assert.Equal(8f, command.SourceY, 4);
+            Assert.Equal(8f, command.SourceWidth, 4);
+            Assert.Equal(8f, command.SourceHeight, 4);
+            Assert.Equal(45f, command.RotationDegrees, 4);
+            Assert.Equal(20f, command.X, 4);
+            Assert.Equal(40f, command.Y, 4);
+        }
     }
 }

@@ -13,6 +13,10 @@ uploader in top-down row order.
   compression modes (RGB/indexed, bitfields, RLE8 and RLE4) return the same top-down layout as
   PNG/JPEG.
 - BMP files with a negative height are already top-down and are not flipped again.
+- RLE8 encoded runs now repeat the packet's palette index for the full run length (instead of
+  consuming following stream bytes as palette indices), and end-of-bitmap/delta records are
+  bounds-checked. Indexed RLE8 wall tiles and menu backgrounds therefore decode to their real
+  palette colors before the top-down row normalization.
 - This fixes image thumbnails, the **Preview** window, sprite-sheet previews and scene sprites
   that use BMP textures, while keeping PNG/JPEG previews upright on macOS/OpenGL and the web
   build.

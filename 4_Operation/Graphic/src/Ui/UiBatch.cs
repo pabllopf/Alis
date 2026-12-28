@@ -537,7 +537,8 @@ namespace Alis.Core.Graphic.Ui
             {
                 UiImage im = _images[i];
                 _images[i] = new UiImage(im.Image, im.X * factor + offsetX, im.Y * factor + offsetY,
-                    im.Width * factor, im.Height * factor, im.Tint, im.Background);
+                    im.Width * factor, im.Height * factor, im.Tint, im.Background,
+                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees);
             }
         }
 

@@ -43,6 +43,7 @@ namespace Alis.Sample.RuinsOfTartarus
         private float _hitComboTimer;
         private int _hitComboHits;
         private float _dashTrailTimer;
+        private int _shotVariant;
 
         /// <summary>Gets whether the player is swinging the sword.</summary>
         public bool IsAttacking => _attackTimer > 0f;
@@ -114,6 +115,7 @@ namespace Alis.Sample.RuinsOfTartarus
             _hitComboTimer = 0f;
             _playerSpinAngle = 0f;
             PlayerMoving = false;
+            _shotVariant = 0;
         }
 
         /// <summary>Fires an arcane bolt in the facing direction.</summary>
@@ -149,7 +151,7 @@ namespace Alis.Sample.RuinsOfTartarus
                 Hostile = false,
                 Damage = 1,
                 Radius = 6f,
-                SpriteIndex = 4
+                SpriteIndex = 1 + (_shotVariant++ % 5)
             });
             _shotCooldown = 0.25f;
             QueueSound("Hit-001");

@@ -36,18 +36,11 @@ namespace Alis.Core.Graphic.Test
             int width = 4;
             int height = 1;
             int count = width;
-            int rleDataSize = 2 + count * 4 + 2;
+            int rleDataSize = 2 + 2;
             byte[] bmp = BuildRle8Header(width, height, rleDataSize, 256 * 4);
             int rleOffset = 14 + 40 + 256 * 4;
             bmp[rleOffset++] = (byte)count;
-            bmp[rleOffset++] = 0;
-            for (int p = 0; p < count; p++)
-            {
-                bmp[rleOffset++] = (byte)(p * 64 % 256);
-                bmp[rleOffset++] = (byte)(p * 64 % 256);
-                bmp[rleOffset++] = (byte)(p * 64 % 256);
-                bmp[rleOffset++] = 255;
-            }
+            bmp[rleOffset++] = 64;
             bmp[rleOffset++] = 0;
             bmp[rleOffset++] = 0;
             string path = WriteTempBmp(bmp);
@@ -55,6 +48,11 @@ namespace Alis.Core.Graphic.Test
             Assert.NotNull(image);
             Assert.Equal(width, image.Width);
             Assert.Equal(height, image.Height);
+            Assert.Equal(64, image.Data[0]);
+            Assert.Equal(64, image.Data[4]);
+            Assert.Equal(64, image.Data[8]);
+            Assert.Equal(64, image.Data[12]);
+            Assert.Equal(255, image.Data[3]);
         }
 
         /// <summary>
@@ -66,23 +64,21 @@ namespace Alis.Core.Graphic.Test
             int width = 4;
             int height = 2;
             int count = 6;
-            int rleDataSize = 2 + count * 4 + 2;
-            byte[] bmp = BuildRle8Header(width, height * 2, rleDataSize, 256 * 4);
+            int rleDataSize = 2 + 2;
+            byte[] bmp = BuildRle8Header(width, height, rleDataSize, 256 * 4);
             int rleOffset = 14 + 40 + 256 * 4;
             bmp[rleOffset++] = (byte)count;
-            bmp[rleOffset++] = 0;
-            for (int p = 0; p < count; p++)
-            {
-                bmp[rleOffset++] = (byte)(p * 40 % 256);
-                bmp[rleOffset++] = (byte)(p * 40 % 256);
-                bmp[rleOffset++] = (byte)(p * 40 % 256);
-                bmp[rleOffset++] = 255;
-            }
+            bmp[rleOffset++] = 32;
             bmp[rleOffset++] = 0;
             bmp[rleOffset++] = 0;
             string path = WriteTempBmp(bmp);
             Image image = Image.Load(path);
             Assert.NotNull(image);
+            Assert.Equal(width, image.Width);
+            Assert.Equal(height, image.Height);
+            Assert.Equal(32, image.Data[0]);
+            Assert.Equal(0, image.Data[2 * 4]);
+            Assert.Equal(32, image.Data[width * 4]);
         }
 
         /// <summary>

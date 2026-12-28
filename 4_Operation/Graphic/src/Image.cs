@@ -499,33 +499,58 @@ namespace Alis.Core.Graphic
         /// <param name="bytesPerPixel">The number of bytes per pixel</param>
         private static void LoadBmpRle8(BinaryReader reader, int width, int height, Span<byte> rawData, ReadOnlySpan<byte> palette)
         {
-            int x = 0, y = 0; // Corrected: start from the first row
-            while ((reader.BaseStream.Position < reader.BaseStream.Length) && (y < height))
+            int x = 0, y = 0; // RLE rows are stored bottom-up and flipped afterwards.
+            Stream stream = reader.BaseStream;
+            while ((y < height) && (stream.Position + 1 < stream.Length))
             {
                 byte count = reader.ReadByte();
                 byte value = reader.ReadByte();
                 if (count > 0)
                 {
-                    WriteEncodedPixels(reader, palette, rawData, width, ref x, y, count);
+                    WriteEncodedPixels(palette, rawData, width, height, ref x, ref y, count, value);
                 }
-                else
+                else if (value == 0) // End of line
                 {
-                    HandleEscapeCode(reader, palette, rawData, width, ref x, ref y, value);
+                    x = 0;
+                    y++;
+                }
+                else if (value == 1) // End of bitmap
+                {
+                    break;
+                }
+                else if (value == 2) // Delta
+                {
+                    if (stream.Position + 1 >= stream.Length)
+                    {
+                        break;
+                    }
+
+                    x += reader.ReadByte();
+                    y += reader.ReadByte();
+                }
+                else // Absolute mode
+                {
+                    WriteAbsolutePixels(reader, palette, rawData, width, height, ref x, ref y, value);
+                    if (((value & 1) == 1) && (stream.Position < stream.Length))
+                    {
+                        reader.ReadByte(); // Padding
+                    }
                 }
             }
         }
 
         /// <summary>
-        /// Writes the encoded pixels using the specified reader
+        /// Writes a run of identical palette pixels for RLE8 encoded mode.
         /// </summary>
-        /// <param name="reader">The reader</param>
         /// <param name="palette">The palette</param>
         /// <param name="rawData">The raw data</param>
         /// <param name="width">The width</param>
-        /// <param name="x">The </param>
-        /// <param name="y">The </param>
-        /// <param name="count">The count</param>
-        private static void WriteEncodedPixels(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, int y, int count)
+        /// <param name="height">The height</param>
+        /// <param name="x">The current column</param>
+        /// <param name="y">The current row</param>
+        /// <param name="count">The number of repeated pixels</param>
+        /// <param name="colorIndex">The palette index repeated by the run</param>
+        private static void WriteEncodedPixels(ReadOnlySpan<byte> palette, Span<byte> rawData, int width, int height, ref int x, ref int y, int count, byte colorIndex)
         {
             for (int i = 0; i < count; i++)
             {
@@ -535,47 +560,17 @@ namespace Alis.Core.Graphic
                     y++;
                 }
 
-                int index = (y * width + x) * 4;
-                rawData[index + 0] = palette[(reader.ReadByte()) * 4 + 0];
-                rawData[index + 1] = palette[(reader.ReadByte()) * 4 + 1];
-                rawData[index + 2] = palette[(reader.ReadByte()) * 4 + 2];
-                rawData[index + 3] = palette[(reader.ReadByte()) * 4 + 3];
-                x++;
-            }
-        }
-
-        /// <summary>
-        /// Handles the escape code using the specified reader
-        /// </summary>
-        /// <param name="reader">The reader</param>
-        /// <param name="palette">The palette</param>
-        /// <param name="rawData">The raw data</param>
-        /// <param name="width">The width</param>
-        /// <param name="x">The </param>
-        /// <param name="y">The </param>
-        /// <param name="value">The value</param>
-        private static void HandleEscapeCode(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, ref int y, byte value)
-        {
-            if (value == 0) // End of line
-            {
-                x = 0;
-                y++;
-            }
-            else if (value == 2) // Delta
-            {
-                byte dx = reader.ReadByte();
-                byte dy = reader.ReadByte();
-                x += dx;
-                y += dy;
-            }
-            else // Absolute mode
-            {
-                int absCount = value;
-                WriteAbsolutePixels(reader, palette, rawData, width, ref x, y, absCount);
-                if ((absCount & 1) == 1)
+                if (y >= height)
                 {
-                    reader.ReadByte(); // Padding
+                    return;
                 }
+
+                int index = (y * width + x) * 4;
+                rawData[index + 0] = palette[colorIndex * 4 + 0];
+                rawData[index + 1] = palette[colorIndex * 4 + 1];
+                rawData[index + 2] = palette[colorIndex * 4 + 2];
+                rawData[index + 3] = palette[colorIndex * 4 + 3];
+                x++;
             }
         }
 
@@ -589,8 +584,9 @@ namespace Alis.Core.Graphic
         /// <param name="x">The </param>
         /// <param name="y">The </param>
         /// <param name="absCount">The abs count</param>
-        private static void WriteAbsolutePixels(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, ref int x, int y, int absCount)
+        private static void WriteAbsolutePixels(BinaryReader reader, ReadOnlySpan<byte> palette, Span<byte> rawData, int width, int height, ref int x, ref int y, int absCount)
         {
+            Stream stream = reader.BaseStream;
             for (int i = 0; i < absCount; i++)
             {
                 if (x >= width)
@@ -599,12 +595,17 @@ namespace Alis.Core.Graphic
                     y++;
                 }
 
+                if ((y >= height) || (stream.Position >= stream.Length))
+                {
+                    return;
+                }
+
                 int index = (y * width + x) * 4;
                 byte absValue = reader.ReadByte();
-                rawData[index + 0] = palette[(absValue) * 4 + 0];
-                rawData[index + 1] = palette[(absValue) * 4 + 1];
-                rawData[index + 2] = palette[(absValue) * 4 + 2];
-                rawData[index + 3] = palette[(absValue) * 4 + 3];
+                rawData[index + 0] = palette[absValue * 4 + 0];
+                rawData[index + 1] = palette[absValue * 4 + 1];
+                rawData[index + 2] = palette[absValue * 4 + 2];
+                rawData[index + 3] = palette[absValue * 4 + 3];
                 x++;
             }
         }

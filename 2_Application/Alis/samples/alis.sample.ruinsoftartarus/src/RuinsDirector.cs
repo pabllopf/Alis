@@ -48,7 +48,7 @@ namespace Alis.Sample.RuinsOfTartarus
     /// </summary>
     public sealed class RuinsDirector : ImmediateModeGame
     {
-        private const float MainMenuTopY = 430f;
+        private const float MainMenuTopY = 384f;
         private const float PauseMenuTopY = 320f;
         private const float ClearMenuTopY = 400f;
         private const float GameOverMenuTopY = 360f;
@@ -64,6 +64,10 @@ namespace Alis.Sample.RuinsOfTartarus
         private string _musicTrack = string.Empty;
         private float _time;
         private bool _debug;
+        private bool _helpOpen;
+        private string _autoShotPath;
+        private int _autoShotFrame;
+        private int _frameCounter;
         private bool _up;
         private bool _down;
         private bool _left;
@@ -86,6 +90,13 @@ namespace Alis.Sample.RuinsOfTartarus
             set => _debug = value;
         }
 
+        /// <summary>Gets or sets whether the F1 input guide and asset codex overlay is visible.</summary>
+        public bool HelpOverlay
+        {
+            get => _helpOpen;
+            set => _helpOpen = value;
+        }
+
         /// <summary>Gets the logical design width.</summary>
         protected override float DesignWidth => RuinsGame.DesignWidth;
 
@@ -97,8 +108,35 @@ namespace Alis.Sample.RuinsOfTartarus
         {
             _backgroundA = TryLoadImage("Sprites/Background/Frame001.bmp");
             _backgroundB = TryLoadImage("Sprites/Background/Frame002.bmp");
-            _menuIcon = TryLoadImage("Sprites/Icons/Players/Default-Icon-Player.bmp");
+            _menuIcon = TryLoadImage("Sprites/Icons/Players/Blacksmith_M_Icon.bmp");
+            if (_menuIcon == null)
+            {
+                _menuIcon = TryLoadImage("Sprites/Icons/Players/Default-Icon-Player.bmp");
+            }
+
             _time = 0f;
+            string screen = Environment.GetEnvironmentVariable("ALIS_RUINS_SCREEN");
+            if (string.Equals(screen, "game", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(screen, "play", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(screen, "debug", StringComparison.OrdinalIgnoreCase))
+            {
+                _game.StartGame();
+                _debug = string.Equals(screen, "debug", StringComparison.OrdinalIgnoreCase);
+            }
+            else if (string.Equals(screen, "help", StringComparison.OrdinalIgnoreCase))
+            {
+                _helpOpen = true;
+            }
+
+            _autoShotPath = Environment.GetEnvironmentVariable("ALIS_RUINS_SHOT");
+            _autoShotFrame = 30;
+            string shotFrame = Environment.GetEnvironmentVariable("ALIS_RUINS_SHOT_FRAME");
+            if (!string.IsNullOrWhiteSpace(shotFrame) && int.TryParse(shotFrame, out int parsedFrame))
+            {
+                _autoShotFrame = Math.Max(1, parsedFrame);
+            }
+
+            _frameCounter = 0;
             UpdateMusic();
         }
 
@@ -107,6 +145,23 @@ namespace Alis.Sample.RuinsOfTartarus
         protected override void UpdateGame(float deltaTime)
         {
             _time += deltaTime;
+            _frameCounter++;
+            if (!string.IsNullOrEmpty(_autoShotPath) && _frameCounter == _autoShotFrame &&
+                Context != null && Context.GraphicManager != null)
+            {
+                Context.GraphicManager.CaptureFramePath = _autoShotPath;
+                Context.GraphicManager.CaptureFrameDelay = 1;
+                Context.GraphicManager.ExitAfterCapture = true;
+                _autoShotPath = null;
+            }
+
+            if (_helpOpen)
+            {
+                ClearEdges();
+                UpdateMusic();
+                return;
+            }
+
             bool pointerUsedByMenu = HandlePointer();
             if (_game.Screen == RuinsScreen.Playing)
             {
@@ -145,6 +200,23 @@ namespace Alis.Sample.RuinsOfTartarus
             if (key == ConsoleKey.F3)
             {
                 _debug = !_debug;
+                return;
+            }
+
+            if (key == ConsoleKey.F1 || (key == ConsoleKey.Tab && _game.Screen != RuinsScreen.Playing))
+            {
+                _helpOpen = !_helpOpen;
+                ClearEdges();
+                return;
+            }
+
+            if (_helpOpen)
+            {
+                if (key == ConsoleKey.Escape)
+                {
+                    _helpOpen = false;
+                }
+
                 return;
             }
 
@@ -256,6 +328,12 @@ namespace Alis.Sample.RuinsOfTartarus
         internal void RenderForTest(UiBatch ui)
         {
             DrawGame(ui, UiViewport.Fit(1280, 720, RuinsGame.DesignWidth, RuinsGame.DesignHeight));
+        }
+
+        /// <summary>Runs the persistent asset/music initialization path for headless tests.</summary>
+        internal void StartForTest()
+        {
+            OnGameStart();
         }
 
         private void UpdateMovement(ConsoleKey key, bool down)
@@ -577,51 +655,59 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <param name="viewport">Viewport transform.</param>
         protected override void DrawGame(UiBatch ui, UiViewport viewport)
         {
-            if (_game.Screen == RuinsScreen.Menu)
+            if (_helpOpen)
             {
-                DrawMainMenu(ui);
+                DrawHelpOverlay(ui);
                 return;
             }
 
-            DrawBackdrop(ui);
-            DrawWorld(ui);
-            DrawHud(ui);
-            DrawBanner(ui);
-
-            if (_debug && _game.Screen != RuinsScreen.Menu)
+            if (_game.Screen == RuinsScreen.Menu)
             {
-                DrawDebugOverlay(ui);
+                DrawMainMenu(ui);
             }
-
-            switch (_game.Screen)
+            else
             {
-                case RuinsScreen.Paused:
-                    ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight, new Color(0, 0, 0, 150));
-                    _game.PauseMenu.Draw(ui, 640f, PauseMenuTopY, "PAUSED");
-                    ui.Text("Round " + _game.Wave + "/" + _game.TotalRounds + "  •  " + _game.Dungeon.Name, 640f, 560f,
-                        new Color(220, 226, 240, 255), 1.15f, UiTextAlign.Center);
-                    break;
-                case RuinsScreen.DungeonClear:
-                    DrawDungeonClearOverlay(ui);
-                    break;
-                case RuinsScreen.GameOver:
-                    ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight, new Color(0, 0, 0, 170));
-                    DrawAnimatedPortal(ui, 640f, 160f, _time, new Color(255, 96, 110, 255), false, 1.1f);
-                    _game.GameOverMenu.Draw(ui, 640f, GameOverMenuTopY, "THE RUINS CLAIM YOU");
-                    ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 590f,
-                        new Color(255, 232, 170, 255), 1.3f, UiTextAlign.Center);
-                    ui.Text("Dungeon " + _game.DungeonNumber + "/" + _game.DungeonCount + "  •  " +
-                            _game.Dungeon.Name, 640f, 632f, new Color(200, 206, 224, 255), 1.05f, UiTextAlign.Center);
-                    break;
-                case RuinsScreen.Victory:
-                    ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight, new Color(0, 0, 0, 155));
-                    DrawAnimatedPortal(ui, 640f, 150f, _time, new Color(255, 224, 130, 255), true, 1.2f);
-                    _game.VictoryMenu.Draw(ui, 640f, VictoryMenuTopY, "TARTARUS CONQUERED");
-                    ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 590f,
-                        new Color(255, 232, 170, 255), 1.3f, UiTextAlign.Center);
-                    ui.Text("All five dungeons cleared in " + FormatTime(_game.Elapsed), 640f, 632f,
-                        new Color(200, 226, 216, 255), 1.05f, UiTextAlign.Center);
-                    break;
+                DrawBackdrop(ui);
+                DrawWorld(ui);
+                DrawHud(ui);
+                DrawBanner(ui);
+
+                if (_debug && _game.Screen != RuinsScreen.Menu)
+                {
+                    DrawDebugOverlay(ui);
+                }
+
+                switch (_game.Screen)
+                {
+                    case RuinsScreen.Paused:
+                        ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight, new Color(0, 0, 0, 150));
+                        _game.PauseMenu.Draw(ui, 640f, PauseMenuTopY, "PAUSED");
+                        ui.Text("Round " + _game.Wave + "/" + _game.TotalRounds + "  •  " + _game.Dungeon.Name, 640f,
+                            560f, new Color(220, 226, 240, 255), 1.15f, UiTextAlign.Center);
+                        break;
+                    case RuinsScreen.DungeonClear:
+                        DrawDungeonClearOverlay(ui);
+                        break;
+                    case RuinsScreen.GameOver:
+                        ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight, new Color(0, 0, 0, 170));
+                        DrawAnimatedPortal(ui, 640f, 160f, _time, new Color(255, 96, 110, 255), false, 1.1f);
+                        _game.GameOverMenu.Draw(ui, 640f, GameOverMenuTopY, "THE RUINS CLAIM YOU");
+                        ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 590f,
+                            new Color(255, 232, 170, 255), 1.3f, UiTextAlign.Center);
+                        ui.Text("Dungeon " + _game.DungeonNumber + "/" + _game.DungeonCount + "  •  " +
+                                _game.Dungeon.Name, 640f, 632f, new Color(200, 206, 224, 255), 1.05f,
+                            UiTextAlign.Center);
+                        break;
+                    case RuinsScreen.Victory:
+                        ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight, new Color(0, 0, 0, 155));
+                        DrawAnimatedPortal(ui, 640f, 150f, _time, new Color(255, 224, 130, 255), true, 1.2f);
+                        _game.VictoryMenu.Draw(ui, 640f, VictoryMenuTopY, "TARTARUS CONQUERED");
+                        ui.Text("Score: " + _game.Score + "   Best: " + _game.BestScore, 640f, 590f,
+                            new Color(255, 232, 170, 255), 1.3f, UiTextAlign.Center);
+                        ui.Text("All five dungeons cleared in " + FormatTime(_game.Elapsed), 640f, 632f,
+                            new Color(200, 226, 216, 255), 1.05f, UiTextAlign.Center);
+                        break;
+                }
             }
         }
 
@@ -661,8 +747,44 @@ namespace Alis.Sample.RuinsOfTartarus
 
             _game.MainMenu.Draw(ui, 640f, MainMenuTopY, "MAIN MENU");
 
-            ui.Text("WASD MOVE  •  J/SPACE SWORD  •  K WHIRL  •  L DASH  •  F/RIGHT CLICK BOLT  •  H POTION",
-                640f, 678f, new Color(200, 210, 230, 255), 0.95f, UiTextAlign.Center);
+            // Hero roster strip: every character portrait in the pack, with the Blacksmith highlighted.
+            ui.Text("CHAMPIONS OF THE RUINS", 640f, 588f, new Color(214, 190, 140, 235), 0.8f, UiTextAlign.Center);
+            DrawPortraitRoster(ui, 640f, 604f, 42f, 2f);
+
+            ui.Text("WASD MOVE  •  J/SPACE SWORD  •  K WHIRL  •  L DASH  •  F/RMB BOLT  •  H POTION  •  F1 GUIDE",
+                640f, 680f, new Color(200, 210, 230, 255), 0.9f, UiTextAlign.Center);
+        }
+
+        private void DrawPortraitRoster(UiBatch ui, float centerX, float y, float size, float spacing)
+        {
+            string[] portraits = RuinsAssetCatalog.HeroPortraits;
+            float total = portraits.Length * size + (portraits.Length - 1) * spacing;
+            float startX = centerX - total * 0.5f;
+            for (int i = 0; i < portraits.Length; i++)
+            {
+                Image icon = GetImage(portraits[i]);
+                float x = startX + i * (size + spacing);
+                bool selected = portraits[i] == "Sprites/Icons/Players/Blacksmith_M_Icon.bmp";
+                if (icon != null)
+                {
+                    Color tint = selected
+                        ? new Color(255, 244, 214, 255)
+                        : new Color(168, 170, 186, 190);
+                    float drawSize = icon.Width <= 8 && icon.Height <= 8 ? 22f : size;
+                    float drawX = x + (size - drawSize) * 0.5f;
+                    float drawY = y + (size - drawSize) * 0.5f;
+                    ui.ImageRegion(icon, drawX, drawY, drawSize, drawSize, 0f, 0f, icon.Width, icon.Height, tint);
+                }
+                else
+                {
+                    ui.Rect(x + 4f, y + 4f, size - 8f, size - 8f, new Color(120, 128, 150, 220));
+                }
+
+                if (selected)
+                {
+                    ui.Outline(x - 2f, y - 2f, size + 4f, size + 4f, 2f, new Color(255, 220, 140, 230));
+                }
+            }
         }
 
         private void DrawDungeonClearOverlay(UiBatch ui)
@@ -698,6 +820,19 @@ namespace Alis.Sample.RuinsOfTartarus
                 RuinsGame.GridWidth * RuinsGame.TileSize + 12f,
                 RuinsGame.GridHeight * RuinsGame.TileSize + 12f,
                 new Color(8, 10, 16, 255));
+
+            // Original box tile anchors the four corners of the playfield frame.
+            Image box = GetImage(RuinsAssetCatalog.DefaultBox);
+            if (box != null)
+            {
+                float right = RuinsGame.BoardX + RuinsGame.GridWidth * RuinsGame.TileSize - 16f;
+                float bottom = RuinsGame.BoardY + RuinsGame.GridHeight * RuinsGame.TileSize - 16f;
+                ui.ImageRegion(box, RuinsGame.BoardX - 8f, RuinsGame.BoardY - 8f, 24f, 24f, 0f, 0f, box.Width,
+                    box.Height);
+                ui.ImageRegion(box, right, RuinsGame.BoardY - 8f, 24f, 24f, 0f, 0f, box.Width, box.Height);
+                ui.ImageRegion(box, RuinsGame.BoardX - 8f, bottom, 24f, 24f, 0f, 0f, box.Width, box.Height);
+                ui.ImageRegion(box, right, bottom, 24f, 24f, 0f, 0f, box.Width, box.Height);
+            }
         }
 
         private void DrawWorld(UiBatch ui)
@@ -743,7 +878,7 @@ namespace Alis.Sample.RuinsOfTartarus
                         }
                         else
                         {
-                            ui.Rect(px, py, tile, tile, new Color(46, 48, 64, 255));
+                            DrawDefaultBoxTile(ui, px, py, tile, wallTint);
                         }
                     }
                     else
@@ -755,7 +890,7 @@ namespace Alis.Sample.RuinsOfTartarus
                         }
                         else
                         {
-                            ui.Rect(px, py, tile, tile, new Color(32, 36, 48, 255));
+                            DrawDefaultBoxTile(ui, px, py, tile, floorTint);
                         }
                     }
                 }
@@ -770,6 +905,19 @@ namespace Alis.Sample.RuinsOfTartarus
             ui.Outline(RuinsGame.BoardX - 2f + shx, RuinsGame.BoardY - 2f + shy,
                 RuinsGame.GridWidth * tile + 4f, RuinsGame.GridHeight * tile + 4f, 3f,
                 WithAlpha(def.Accent, 200));
+        }
+
+        private void DrawDefaultBoxTile(UiBatch ui, float x, float y, float size, Color tint)
+        {
+            Image box = GetImage(RuinsAssetCatalog.DefaultBox);
+            if (box != null)
+            {
+                ui.ImageRegion(box, x, y, size, size, 0f, 0f, box.Width, box.Height, tint);
+            }
+            else
+            {
+                ui.Rect(x, y, size, size, new Color((int) tint.R / 2, (int) tint.G / 2, (int) tint.B / 2, 255));
+            }
         }
 
         private void DrawRoomMarkers(UiBatch ui, float shx, float shy)
@@ -982,9 +1130,13 @@ namespace Alis.Sample.RuinsOfTartarus
                 string resource = pickup.Kind == RuinsPickupKind.Heart
                     ? "Sprites/Items/Heart-001.bmp"
                     : pickup.Kind == RuinsPickupKind.Potion
-                        ? "Sprites/Items/Potion-001.bmp"
+                        ? RuinsAssetCatalog.PotionSprite((int) (pickup.X + pickup.Y))
                         : "Sprites/Items/Coin-001.bmp";
                 Image image = GetImage(resource);
+                if (image == null)
+                {
+                    image = GetImage(RuinsAssetCatalog.ItemIcons[1]);
+                }
                 float bob = (float) Math.Sin(_time * 4.2f + pickup.X * 0.05f) * 3f;
                 float size = 30f;
                 float fade = pickup.Lifetime - pickup.Age;
@@ -1036,6 +1188,11 @@ namespace Alis.Sample.RuinsOfTartarus
                 ui.Rect(x - 9f, y - 9f, 18f, 18f, new Color((int) glowColor.R, (int) glowColor.G, (int) glowColor.B, 55));
                 string resource = "Sprites/Bullets/Bullet-00" + Math.Max(1, Math.Min(7, shot.SpriteIndex)) + ".bmp";
                 Image bullet = GetImage(resource);
+                if (bullet == null)
+                {
+                    bullet = GetImage("Sprites/Bullets/Default-Icon-Bullet.bmp");
+                }
+
                 float size = shot.Hostile ? 16f : 15f;
                 if (bullet != null)
                 {
@@ -1427,7 +1584,7 @@ namespace Alis.Sample.RuinsOfTartarus
 
             // Center panel: hearts, energy, potions.
             ui.Panel(504f, 8f, 470f, 58f, new Color(8, 10, 18, 228), WithAlpha(accent, 160), 2f);
-            Image heart = GetImage("Sprites/Items/Heart-001.bmp");
+            Image heart = GetImage(RuinsAssetCatalog.ItemIcons[2]);
             for (int i = 0; i < RuinsGame.MaxHealth; i++)
             {
                 float hx = 520f + i * 30f;
@@ -1436,7 +1593,7 @@ namespace Alis.Sample.RuinsOfTartarus
                     Color heartTint = i < _game.Health
                         ? new Color(255, 255, 255, 255)
                         : new Color(70, 70, 88, 180);
-                    ui.ImageRegion(heart, hx, 16f, 26f, 26f, 0f, 0f, 16f, 16f, heartTint);
+                    ui.ImageRegion(heart, hx, 19f, 22f, 22f, 0f, 0f, heart.Width, heart.Height, heartTint);
                 }
                 else
                 {
@@ -1452,22 +1609,40 @@ namespace Alis.Sample.RuinsOfTartarus
                 energyRatio >= 0.3f ? WithAlpha(accent, 235) : new Color(255, 120, 120, 235));
             ui.Outline(680f, 38f, 170f, 12f, 1.5f, new Color(220, 228, 244, 150));
 
-            Image potion = GetImage("Sprites/Items/Potion-001.bmp");
+            Image backpack = GetImage("Sprites/Icons/UI/Backpack.bmp");
+            if (backpack != null)
+            {
+                ui.ImageRegion(backpack, 858f, 20f, 28f, 28f, 0f, 0f, backpack.Width, backpack.Height,
+                    new Color(220, 214, 236, 230));
+            }
+
+            Image potion = GetImage(RuinsAssetCatalog.PotionIcon(_game.Potions + _game.DungeonNumber));
+            if (potion == null)
+            {
+                potion = GetImage(RuinsAssetCatalog.ItemIcons[1]);
+            }
+
             if (potion != null)
             {
-                ui.ImageRegion(potion, 870f, 22f, 28f, 28f, 0f, 0f, 16f, 16f);
+                ui.ImageRegion(potion, 878f, 22f, 24f, 24f, 0f, 0f, potion.Width, potion.Height);
             }
             else
             {
                 ui.Rect(876f, 28f, 16f, 16f, new Color(230, 120, 240, 255));
             }
 
-            ui.Text("x" + _game.Potions, 904f, 28f, new Color(255, 190, 236, 255), 1.05f);
+            ui.Text("x" + _game.Potions, 908f, 28f, new Color(255, 190, 236, 255), 1.05f);
 
             // Top-right score panel.
             ui.Panel(994f, 8f, 270f, 58f, new Color(8, 10, 18, 228), WithAlpha(accent, 190), 2f);
             ui.Text("SCORE", 1008f, 14f, new Color(190, 204, 228, 255), 0.8f);
             ui.Text(_game.Score.ToString("000000"), 1008f, 32f, new Color(255, 232, 160, 255), 1.45f);
+            Image coinIcon = GetImage(RuinsAssetCatalog.ItemIcons[0]);
+            if (coinIcon != null)
+            {
+                ui.ImageRegion(coinIcon, 1072f, 32f, 20f, 20f, 0f, 0f, coinIcon.Width, coinIcon.Height);
+            }
+
             ui.Text("WAVE " + _game.Wave + "/" + _game.TotalRounds, 1250f, 20f, new Color(230, 236, 250, 255), 1.0f,
                 UiTextAlign.Right);
             ui.Text("BEST " + _game.BestScore, 1250f, 40f, new Color(170, 184, 210, 255), 0.8f, UiTextAlign.Right);
@@ -1593,6 +1768,12 @@ namespace Alis.Sample.RuinsOfTartarus
                 new Color(230, 236, 250, 255), 0.85f);
             sectionY += 20f;
             ui.Text("EXIT", x + 8f, sectionY, WithAlpha(accent, 240), 0.9f);
+            Image keyIcon = GetImage(RuinsAssetCatalog.ItemIcons[3]);
+            if (keyIcon != null)
+            {
+                ui.ImageRegion(keyIcon, x + 36f, sectionY - 2f, 18f, 18f, 0f, 0f, keyIcon.Width, keyIcon.Height);
+            }
+
             sectionY += 18f;
             ui.Text(_game.ExitOpen ? "OPEN" : "SEALED", x + 40f, sectionY,
                 _game.ExitOpen ? new Color(160, 255, 190, 255) : new Color(255, 150, 150, 255), 0.85f);
@@ -1610,6 +1791,48 @@ namespace Alis.Sample.RuinsOfTartarus
             for (int i = 0; i < controls.Length; i++)
             {
                 ui.Text(controls[i], x + 8f, sectionY + i * 19f, new Color(194, 204, 226, 255), 0.74f);
+            }
+
+            // Bestiary strip for the current dungeon's enemy pool.
+            float bestiaryY = sectionY + controls.Length * 19f + 8f;
+            ui.Text("BESTIARY", x + 8f, bestiaryY, WithAlpha(accent, 240), 0.82f);
+            RuinsEnemyKind[] pool = _game.Dungeon.EnemyPool;
+            HashSet<RuinsEnemyKind> drawnKinds = new HashSet<RuinsEnemyKind>();
+            int iconIndex = 0;
+            for (int i = 0; i < pool.Length; i++)
+            {
+                if (!drawnKinds.Add(pool[i]))
+                {
+                    continue;
+                }
+
+                float ix = x + 8f + iconIndex * 23f;
+                float iy = bestiaryY + 16f;
+                if (pool[i] == RuinsEnemyKind.Mushroom || pool[i] == RuinsEnemyKind.Boss)
+                {
+                    Image sheet = GetImage(RuinsAssetCatalog.MushroomSheet);
+                    if (sheet != null)
+                    {
+                        Color tint = pool[i] == RuinsEnemyKind.Boss
+                            ? new Color(255, 140, 156, 255)
+                            : new Color(255, 255, 255, 255);
+                        ui.ImageRegion(sheet, ix, iy, 20f, 20f, 0f, 0f, 16f, 16f, tint);
+                    }
+                }
+                else
+                {
+                    Image icon = GetImage(RuinsAssetCatalog.EnemyIcon(pool[i]));
+                    if (icon != null)
+                    {
+                        ui.ImageRegion(icon, ix, iy, 20f, 20f, 0f, 0f, icon.Width, icon.Height);
+                    }
+                    else
+                    {
+                        ui.Rect(ix + 3f, iy + 3f, 14f, 14f, WithAlpha(accent, 200));
+                    }
+                }
+
+                iconIndex++;
             }
         }
 
@@ -1775,6 +1998,136 @@ namespace Alis.Sample.RuinsOfTartarus
             int minutes = total / 60;
             int secs = total % 60;
             return minutes.ToString("00") + ":" + secs.ToString("00");
+        }
+
+        private void DrawHelpOverlay(UiBatch ui)
+        {
+            Image background = _backgroundA ?? _backgroundB;
+            if (background != null)
+            {
+                ui.BackgroundImage(background, 0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight,
+                    new Color(80, 82, 104, 255));
+            }
+
+            ui.Rect(0f, 0f, RuinsGame.DesignWidth, RuinsGame.DesignHeight, new Color(3, 5, 10, 220));
+            ui.Panel(50f, 30f, 1180f, 660f, new Color(8, 11, 20, 246), new Color(255, 214, 128, 220), 2f);
+            ui.Text("INPUT GUIDE & ASSET CODEX", 640f, 46f, new Color(255, 224, 156, 255), 1.65f,
+                UiTextAlign.Center);
+            ui.Text("F1 / ESC CLOSE   •   EVERY EMBEDDED SPRITE AND SOUND IS PART OF THE SAMPLE PACK", 640f, 82f,
+                new Color(190, 202, 226, 255), 0.82f, UiTextAlign.Center);
+            ui.Line(82f, 106f, 1198f, 106f, 1f, new Color(255, 214, 128, 100));
+
+            // Keyboard layout with every keycap glyph in the pack.
+            ui.Text("KEYBOARD", 84f, 118f, new Color(150, 226, 255, 255), 0.9f);
+            DrawKeycapRow(ui, "0123456789", 84f, 142f, 26f, 4f);
+            DrawKeycapRow(ui, "QWERTYUIOP", 84f, 174f, 26f, 4f);
+            DrawKeycapRow(ui, "ASDFHJKL", 84f, 206f, 26f, 4f);
+            DrawKeycapRow(ui, "ZXCVBNM", 84f, 238f, 26f, 4f);
+            DrawKeycapRow(ui, new[] { "Alt", "Ctrl", "Space", "Enter", "Esc", "Tab" }, 84f, 270f, 26f, 4f);
+
+            // Both supported controller face layouts.
+            ui.Text("XBOX CONTROLLER", 84f, 318f, new Color(170, 255, 180, 255), 0.9f);
+            DrawIconGrid(ui, RuinsAssetCatalog.XboxButtons, 84f, 342f, 28f, 4f, 8);
+            ui.Text("PLAYSTATION CONTROLLER", 84f, 426f, new Color(170, 255, 180, 255), 0.9f);
+            DrawIconGrid(ui, RuinsAssetCatalog.PlayStationButtons, 84f, 450f, 28f, 4f, 8);
+
+            ui.Text("WASD MOVE   J/SPACE SWORD   K WHIRLWIND   L DASH", 84f, 536f,
+                new Color(224, 232, 246, 255), 0.78f);
+            ui.Text("F/RMB ARC BOLT   H POTION   E INTERACT   ESC PAUSE", 84f, 554f,
+                new Color(224, 232, 246, 255), 0.78f);
+            ui.Text("F1 GUIDE   F3 DEBUG OVERLAY   F11 FULLSCREEN", 84f, 572f,
+                new Color(224, 232, 246, 255), 0.78f);
+
+            ui.Line(620f, 112f, 620f, 600f, 1f, new Color(255, 214, 128, 70));
+
+            // Character roster.
+            ui.Text("CHAMPIONS", 650f, 118f, new Color(255, 196, 128, 255), 0.9f);
+            DrawIconGrid(ui, RuinsAssetCatalog.HeroPortraits, 650f, 142f, 42f, 3f, 11);
+
+            // Item and inventory icons.
+            ui.Text("ITEMS & INVENTORY", 650f, 210f, new Color(255, 196, 128, 255), 0.9f);
+            DrawIconGrid(ui, RuinsAssetCatalog.ItemIcons, 650f, 234f, 36f, 4f, 8);
+            Image backpack = GetImage("Sprites/Icons/UI/Backpack.bmp");
+            if (backpack != null)
+            {
+                ui.ImageRegion(backpack, 998f, 234f, 36f, 36f, 0f, 0f, backpack.Width, backpack.Height);
+            }
+
+            // Enemy bestiary icons.
+            ui.Text("BESTIARY", 650f, 284f, new Color(255, 196, 128, 255), 0.9f);
+            DrawIconGrid(ui, RuinsAssetCatalog.EnemyIcons, 650f, 308f, 36f, 4f, 7);
+
+            // Pickups and legacy banner flags.
+            ui.Text("PICKUPS & BANNERS", 650f, 358f, new Color(255, 196, 128, 255), 0.9f);
+            DrawIconGrid(ui, RuinsAssetCatalog.ItemSprites, 650f, 382f, 34f, 4f, 7);
+            DrawIconGrid(ui, RuinsAssetCatalog.Flags, 650f + 7f * 38f + 10f, 382f, 34f, 4f, 3);
+
+            // Legacy bitmap font atlas and default box tile.
+            ui.Text("LEGACY FONT ATLAS & DEFAULT TILE", 650f, 438f, new Color(255, 196, 128, 255), 0.9f);
+            Image font = GetImage(RuinsAssetCatalog.FontAtlas);
+            if (font != null)
+            {
+                ui.ImageRegion(font, 650f, 462f, 330f, 48f, 0f, 0f, font.Width, font.Height,
+                    new Color(255, 255, 255, 245));
+            }
+
+            Image box = GetImage(RuinsAssetCatalog.DefaultBox);
+            if (box != null)
+            {
+                ui.ImageRegion(box, 1000f, 458f, 56f, 56f, 0f, 0f, box.Width, box.Height);
+            }
+
+            ui.Text("PROCEDURAL DUNGEONS: ALIS EXTENSION MATH / PROCEDURAL DUNGEON", 650f, 540f,
+                new Color(170, 255, 190, 235), 0.82f);
+            ui.Text("232 SPRITE/TILE/UI RESOURCES  •  16 WAV CUES & LOOPS", 650f, 560f,
+                new Color(190, 202, 226, 235), 0.82f);
+            ui.Text("F1 OR ESC TO RETURN", 640f, 654f, new Color(255, 224, 156, 235), 0.9f, UiTextAlign.Center);
+        }
+
+        private void DrawKeycapRow(UiBatch ui, string tokens, float x, float y, float size, float spacing)
+        {
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                string path = "Sprites/Buttons/Computer/Keycode_" + tokens[i] + ".bmp";
+                DrawIconAt(ui, path, x + i * (size + spacing), y, size, size);
+            }
+        }
+
+        private void DrawKeycapRow(UiBatch ui, string[] tokens, float x, float y, float size, float spacing)
+        {
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                string path = "Sprites/Buttons/Computer/Keycode_" + tokens[i] + ".bmp";
+                DrawIconAt(ui, path, x + i * (size + spacing), y, size, size);
+            }
+        }
+
+        private void DrawIconGrid(UiBatch ui, string[] resources, float x, float y, float size, float spacing,
+            int columns)
+        {
+            for (int i = 0; i < resources.Length; i++)
+            {
+                int col = i % columns;
+                int row = i / columns;
+                DrawIconAt(ui, resources[i], x + col * (size + spacing), y + row * (size + spacing), size, size);
+            }
+        }
+
+        private void DrawIconAt(UiBatch ui, string resource, float x, float y, float width, float height)
+        {
+            Image image = GetImage(resource);
+            if (image != null)
+            {
+                float drawWidth = image.Width <= 8 && image.Height <= 8 && width > 24f ? 20f : width;
+                float drawHeight = image.Width <= 8 && image.Height <= 8 && height > 24f ? 20f : height;
+                float drawX = x + (width - drawWidth) * 0.5f;
+                float drawY = y + (height - drawHeight) * 0.5f;
+                ui.ImageRegion(image, drawX, drawY, drawWidth, drawHeight, 0f, 0f, image.Width, image.Height);
+            }
+            else
+            {
+                ui.Rect(x + 3f, y + 3f, width - 6f, height - 6f, new Color(90, 100, 120, 200));
+            }
         }
 
         private static void DrawCenteredSheet(UiBatch ui, Image sheet, float centerX, float centerY, float width,
