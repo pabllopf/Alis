@@ -250,5 +250,160 @@ namespace Alis.Sample.Egg.Test
             Assert.Equal(260, Image.LoadImageFromResources("plate.bmp").Width);
             Assert.Equal(32, Image.LoadImageFromResources("ui_heart.bmp").Width);
         }
+
+        /// <summary>Verifies ingredient sprites exist and decode with transparency.</summary>
+        [Fact]
+        public void IngredientSprites_ShouldDecodeWithTransparency()
+        {
+            string[] names = { "ingredient_salt.bmp", "ingredient_pepper.bmp", "ingredient_chili.bmp", "ingredient_herb.bmp" };
+            foreach (string name in names)
+            {
+                Image image = Image.LoadImageFromResources(name);
+                Assert.Equal(32, image.Width);
+                Assert.Equal(32, image.Height);
+                Assert.Contains(image.Data, value => value == 0);
+                Assert.Contains(image.Data, value => value > 0);
+            }
+        }
+
+        /// <summary>Verifies chef orders rotate and describe their modifiers.</summary>
+        [Fact]
+        public void Orders_ShouldRotateAndDescribeModifiers()
+        {
+            Assert.Equal(EggOrder.Standard, EggGame.GetOrderForRound(1));
+            Assert.Equal(EggOrder.Golden, EggGame.GetOrderForRound(2));
+            Assert.Equal(EggOrder.Rush, EggGame.GetOrderForRound(3));
+            Assert.Equal(EggOrder.Harvest, EggGame.GetOrderForRound(4));
+            Assert.Equal(EggOrder.Standard, EggGame.GetOrderForRound(5));
+            foreach (EggOrder order in Enum.GetValues(typeof(EggOrder)))
+            {
+                Assert.False(string.IsNullOrWhiteSpace(EggGame.GetOrderName(order)));
+                Assert.False(string.IsNullOrWhiteSpace(EggGame.GetOrderDescription(order)));
+            }
+
+            EggGame game = new EggGame();
+            game.StartGame();
+            Assert.Equal(EggOrder.Standard, game.Order);
+            Assert.Equal(8, game.IngredientBonusPerItem);
+            game.SetOrderForTest(EggOrder.Harvest);
+            Assert.Equal(20, game.IngredientBonusPerItem);
+            Assert.False(game.HasTimeLimit);
+            game.SetOrderForTest(EggOrder.Rush);
+            Assert.True(game.HasTimeLimit);
+            Assert.Equal(EggGame.RushTimeLimit, game.TimeRemaining);
+        }
+
+        /// <summary>Verifies perfect streaks and golden orders stack bonus points.</summary>
+        [Fact]
+        public void StreakAndGoldenOrder_ShouldStackBonusPoints()
+        {
+            EggGame game = new EggGame();
+            game.StartGame();
+            game.SelectEgg(EggType.Classic);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(game.CrackEgg());
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            game.SetDonenessForTest(game.SelectedEgg.PerfectCenter);
+            Assert.True(game.ServeEgg());
+            Assert.Equal(115, game.LastBasePoints);
+            Assert.Equal(0, game.LastBonus);
+            Assert.Equal(115, game.LastPoints);
+            Assert.Equal(1, game.Streak);
+            Assert.Equal("A", game.LastGrade);
+
+            Assert.True(game.ContinueAfterRound());
+            Assert.Equal(2, game.Round);
+            Assert.Equal(EggOrder.Golden, game.Order);
+            Assert.True(game.SelectEgg(EggType.Classic));
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(game.CrackEgg());
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            game.SetDonenessForTest(game.SelectedEgg.PerfectCenter);
+            Assert.True(game.ServeEgg());
+            Assert.Equal(115, game.LastBasePoints);
+            Assert.Equal(73, game.LastBonus);
+            Assert.Equal(188, game.LastPoints);
+            Assert.Equal(2, game.Streak);
+            Assert.Equal(2, game.BestStreak);
+            Assert.Equal("S", game.LastGrade);
+            Assert.Equal(303, game.Score);
+        }
+
+        /// <summary>Verifies collected ingredients add standard and harvest bonuses.</summary>
+        [Fact]
+        public void Ingredients_ShouldBeCollectedByPanAndAddBonusPoints()
+        {
+            EggGame game = new EggGame();
+            game.StartGame();
+            game.SelectEgg(EggType.Classic);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(game.CrackEgg());
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            game.AddIngredientForTest(EggIngredientKind.Chili);
+            game.Update(0.016f, EggGame.BurnerX, EggGame.BurnerY);
+            Assert.Equal(1, game.CollectedIngredients);
+            Assert.Equal(EggIngredientKind.Chili, game.LastCollectedIngredient);
+            Assert.Equal(1, game.CollectSerial);
+            Assert.Empty(game.Ingredients);
+            game.SetDonenessForTest(game.SelectedEgg.PerfectCenter);
+            Assert.True(game.ServeEgg());
+            Assert.Equal(8, game.LastBonus);
+            Assert.Equal(123, game.LastPoints);
+            Assert.Equal("A+", game.LastGrade);
+
+            EggGame harvest = new EggGame();
+            harvest.StartGame();
+            harvest.SelectEgg(EggType.Classic);
+            harvest.SetOrderForTest(EggOrder.Harvest);
+            harvest.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(harvest.CrackEgg());
+            harvest.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            harvest.AddIngredientForTest(EggIngredientKind.Herb);
+            harvest.Update(0.016f, EggGame.BurnerX, EggGame.BurnerY);
+            harvest.SetDonenessForTest(harvest.SelectedEgg.PerfectCenter);
+            Assert.True(harvest.ServeEgg());
+            Assert.Equal(20, harvest.LastBonus);
+            Assert.Equal(135, harvest.LastPoints);
+        }
+
+        /// <summary>Verifies the rush order awards time bonus on perfect serves and fails on timeout.</summary>
+        [Fact]
+        public void RushOrder_ShouldAwardTimeBonusAndTimeoutWhenClockRunsOut()
+        {
+            EggGame game = new EggGame();
+            game.StartGame();
+            game.SelectEgg(EggType.Classic);
+            game.SetOrderForTest(EggOrder.Rush);
+            game.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(game.CrackEgg());
+            game.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            game.Update(4f, EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(game.TimeRemaining > 0f);
+            game.SetDonenessForTest(game.SelectedEgg.PerfectCenter);
+            Assert.True(game.ServeEgg());
+            Assert.Equal(115, game.LastBasePoints);
+            Assert.Equal(65, game.LastBonus);
+            Assert.Equal(180, game.LastPoints);
+
+            EggGame timeout = new EggGame();
+            timeout.StartGame();
+            timeout.SelectEgg(EggType.Classic);
+            timeout.SetOrderForTest(EggOrder.Rush);
+            timeout.SetPanForTest(EggGame.BurnerX, EggGame.BurnerY);
+            Assert.True(timeout.CrackEgg());
+            timeout.Update(EggGame.CrackGraceDuration + 0.01f, EggGame.BurnerX, EggGame.BurnerY);
+            timeout.SetPanForTest(220f, 580f);
+            for (int i = 0; i < 40 && timeout.Screen == EggScreen.Cooking; i++)
+            {
+                timeout.Update(0.5f, 220f, 580f);
+            }
+
+            Assert.Equal(EggScreen.RoundResult, timeout.Screen);
+            Assert.True(timeout.TimedOut);
+            Assert.Equal(EggDoneness.Burnt, timeout.LastDoneness);
+            Assert.Equal(0, timeout.LastPoints);
+            Assert.Equal(2, timeout.Lives);
+            Assert.Equal(0f, timeout.TimeRemaining);
+        }
     }
 }

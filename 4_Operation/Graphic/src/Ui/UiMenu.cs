@@ -124,7 +124,7 @@ namespace Alis.Core.Graphic.Ui
         public const float DefaultPadding = 16f;
 
         /// <summary>Scale applied to centered item labels.</summary>
-        public const float ItemTextScale = 1.5f;
+        public const float ItemTextScale = 2f;
 
         /// <summary>Scale applied to the menu title.</summary>
         public const float TitleTextScale = 2f;

@@ -49,7 +49,7 @@ namespace Alis.Sample.Egg
                     .General(general => general
                         .Name("The Egg")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Choose an egg, crack it into the pan and cook it to perfect doneness")
+                        .Description("Choose an egg, cook it to perfection, collect ingredients, chain streaks and master chef orders")
                         .License("GNU General Public License v3.0")
                         .Icon("app.ico"))
                     .Audio(audio => audio

@@ -74,6 +74,12 @@ shortcuts, project lifecycle, installation manager and curated Learn/Community c
 - **Heading:** 28 px bold — hub section headings and large panel titles.
 - **Display:** 40 px bold — welcome/launcher hero titles.
 - **Icon glyphs:** 13 px with 18 px advance (20 px advance for the light icon set).
+- **Immediate-mode sample UI:** the embedded bitmap font uses a crisp 8 px monospace
+  advance and includes bullet, dash, ellipsis, multiplication, heart, star, check and diamond
+  glyphs. `UiRenderer` snaps text origins to whole pixels, draws a subtle 1–2 px drop shadow at
+  35% alpha, and menu labels use a crisp 2x scale. Game samples should use integer text scales
+  and disable shadows on light backgrounds for maximum legibility; the Egg sample follows this
+  convention across its menus, cards, HUD and result screens.
 
 ## Metrics and geometry
 

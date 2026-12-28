@@ -675,7 +675,7 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="text">The text command.</param>
         private static void AppendText(UiText text)
         {
-            float shadowOffset = CustomMathF.Max(1f, text.Scale);
+            float shadowOffset = text.Scale >= 2.5f ? 2f : 1f;
             float width = BitmapFont.MeasureWidth(text.Text, text.Scale);
             float anchorX = text.X;
             if (text.Align == UiTextAlign.Center)
@@ -687,12 +687,16 @@ namespace Alis.Core.Graphic.Ui
                 anchorX -= width;
             }
 
+            // Snap glyph origins to whole pixels so the nearest-filtered bitmap font stays crisp
+            // instead of alternating pixel widths between fractional glyph positions.
+            anchorX = (float) Math.Round(anchorX);
+            float textY = (float) Math.Round(text.Y);
             if (text.Shadow)
             {
-                AppendTextGlyphs(text.Text, anchorX + shadowOffset, text.Y + shadowOffset, text.Scale, 0, 0, 0, 0.65f);
+                AppendTextGlyphs(text.Text, anchorX + shadowOffset, textY + shadowOffset, text.Scale, 0, 0, 0, 0.35f);
             }
 
-            AppendTextGlyphs(text.Text, anchorX, text.Y, text.Scale, text.Color.R / 255f, text.Color.G / 255f, text.Color.B / 255f, text.Color.A / 255f);
+            AppendTextGlyphs(text.Text, anchorX, textY, text.Scale, text.Color.R / 255f, text.Color.G / 255f, text.Color.B / 255f, text.Color.A / 255f);
         }
 
         /// <summary>Emits glyph quads for every visible character in the text.</summary>

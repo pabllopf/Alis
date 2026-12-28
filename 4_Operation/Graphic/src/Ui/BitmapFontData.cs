@@ -42,13 +42,13 @@ namespace Alis.Core.Graphic.Ui
         public const int CellHeight = 13;
 
         /// <summary>The horizontal advance per character in pixels.</summary>
-        public const int Advance = 6;
+        public const int Advance = 8;
 
         /// <summary>The line height in pixels.</summary>
         public const int LineHeight = 14;
 
         /// <summary>The supported characters, in glyph order.</summary>
-        public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡ºªçÇ°’àâèêëîïôùûÿœÀÂÈÊËÎÏÔÙÛŸŒ";
+        public const string Characters = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~áéíóúüñÁÉÍÓÚÜÑ¿¡ºªçÇ°’àâèêëîïôùûÿœÀÂÈÊËÎÏÔÙÛŸŒ•—–…×♥★✓♦";
 
         /// <summary>Hex-encoded glyph rows (26 hex characters per glyph).</summary>
         public const string HexData =
@@ -98,6 +98,15 @@ namespace Alis.Core.Graphic.Ui
             + "04080404040a0a1f1111000000040a0404040a0a1f111100000004081f01010f0101011f000000"
             + "040a1f01010f0101011f0000000a001f01010f0101011f000000040a0e0404040404040e000000"
             + "0a000e0404040404040e000000040a0e1111111111110e0000000408111111111111110e000000"
-            + "040a111111111111110e0000000a0011110a0a0404040400000000003e13131b1313133e000000";
+            + "040a111111111111110e0000000a0011110a0a0404040400000000003e13131b1313133e000000"
+            + "00000000001c1c1c0000000000"
+            + "0000000000007f000000000000"
+            + "0000000000003e000000000000"
+            + "0000000000000000002a000000"
+            + "00000000221408142200000000"
+            + "00000000227f7f3e1c08000000"
+            + "00000000081c7f1c3622000000"
+            + "00000000002010090a04000000"
+            + "00000000081c3e1c0800000000";
     }
 }

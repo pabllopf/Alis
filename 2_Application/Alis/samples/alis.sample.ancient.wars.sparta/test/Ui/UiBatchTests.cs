@@ -192,11 +192,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
         /// </summary>
         [Theory]
         [InlineData("", 1f, 0f)]
-        [InlineData("A", 1f, 6f)]
-        [InlineData("AB", 1f, 12f)]
-        [InlineData("AB", 2f, 24f)]
-        [InlineData("AB\nABCD", 1f, 24f)]
-        [InlineData("AB\nABCD", 2f, 48f)]
+        [InlineData("A", 1f, 8f)]
+        [InlineData("AB", 1f, 16f)]
+        [InlineData("AB", 2f, 32f)]
+        [InlineData("AB\nABCD", 1f, 32f)]
+        [InlineData("AB\nABCD", 2f, 64f)]
         public void ShouldMeasureWidthWhenTextIsProvided(string text, float scale, float expected)
         {
             float width = BitmapFont.MeasureWidth(text, scale);
@@ -228,8 +228,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             BitmapFont font = BitmapFont.Default;
 
             Assert.Equal(128, font.AtlasWidth);
-            Assert.Equal(126, font.AtlasHeight);
-            Assert.Equal(128 * 126 * 4, font.AtlasImage.Data.Length);
+            Assert.Equal(140, font.AtlasHeight);
+            Assert.Equal(128 * 140 * 4, font.AtlasImage.Data.Length);
             bool hasOpaquePixel = false;
             for (int i = 3; i < font.AtlasImage.Data.Length; i += 4)
             {
@@ -265,7 +265,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Equal(question.U0, unknown.U0);
             Assert.Equal(question.V0, unknown.V0);
 
-            foreach (char extended in "°’àâèêëîïôùûÿœÀÂÈÊËÎÏÔÙÛŸŒ")
+            foreach (char extended in "°’àâèêëîïôùûÿœÀÂÈÊËÎÏÔÙÛŸŒ•—–…×♥★✓♦")
             {
                 Assert.True(font.TryGetGlyph(extended, out BitmapFont.AtlasRect glyph));
                 Assert.True(glyph.U0 != question.U0 || glyph.V0 != question.V0, $"Extended glyph {extended} (U+{(int) extended:X4}) fell back to the question mark.");
@@ -350,7 +350,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Equal(101f, text[0]);
             Assert.Equal(51f, text[1]);
             Assert.Equal(0f, text[2]);
-            Assert.Equal(0.65f, text[5], 4);
+            Assert.Equal(0.35f, text[5], 4);
             // Main pass of the first glyph starts after every shadow glyph.
             int mainOffset = 96;
             Assert.Equal(100f, text[mainOffset]);
@@ -359,7 +359,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Equal(1f, text[mainOffset + 5]);
             // The second visible glyph starts after "A " (two advances) in the shadow pass.
             int secondGlyphShadow = 48;
-            Assert.Equal(101f + 12f, text[secondGlyphShadow]);
+            Assert.Equal(101f + 16f, text[secondGlyphShadow]);
         }
 
         /// <summary>
@@ -367,8 +367,8 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
         /// </summary>
         [Theory]
         [InlineData(UiTextAlign.Left, 0f)]
-        [InlineData(UiTextAlign.Center, -6f)]
-        [InlineData(UiTextAlign.Right, -12f)]
+        [InlineData(UiTextAlign.Center, -8f)]
+        [InlineData(UiTextAlign.Right, -16f)]
         public void ShouldShiftAnchorWhenAligningText(UiTextAlign align, float expectedOffset)
         {
             UiBatch batch = new UiBatch();
@@ -380,6 +380,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Equal(2 * 6 * 8, text.Length);
             Assert.Equal(100f + expectedOffset, text[0]);
             Assert.Equal(50f, text[1]);
+        }
+
+        /// <summary>
+        ///     Verifies fractional text origins snap to whole pixels for crisp glyph quads.
+        /// </summary>
+        [Fact]
+        public void ShouldSnapTextOriginWhenRenderingFractionalCoordinates()
+        {
+            UiBatch batch = new UiBatch();
+            batch.Text("A", 10.6f, 20.4f, White, 1f, UiTextAlign.Left, false);
+
+            UiRenderer.BuildVertexData(batch, out float[] solid, out float[] text);
+
+            Assert.Empty(solid);
+            Assert.Equal(11f, text[0]);
+            Assert.Equal(20f, text[1]);
+            Assert.Equal(18f, text[8]);
+            Assert.Equal(20f, text[9]);
+            Assert.Equal(33f, text[17]);
         }
 
         /// <summary>

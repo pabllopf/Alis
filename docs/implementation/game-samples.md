@@ -18,7 +18,7 @@ solution folder with both projects underneath it.
 | `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses high-resolution `ship_fighter.bmp`, `asteroid_rock_*.bmp`, `bullet_plasma.bmp`, animated `fx_thrust_*`/`fx_explosion_*`/`fx_shield.bmp`/`fx_spark.bmp`, `star_*.bmp`, `bg_nebula.bmp`, `bg_planet.bmp`, music and SFX. |
 | `alis.sample.city.builder` | `Alis.Sample.CityBuilder.Test` | **METROPOLIS - CITY ARCHITECT** - complete 2D isometric city builder: deterministic configurable 12-96 map with 64x32 tiles, camera pan/zoom/clamp, zoning and private auto-growth, 45 buildings across residential/commercial/industrial/services/decoration, four road types with all 16 connection masks, sidewalks and variants, timed three-level upgrades, demolition refunds, electricity and water networks with pumps/towers/pipes/treatment, traffic routing/congestion and public transport, aggregate citizens with needs/health/education/happiness/employment plus visual agents, independent taxes and hourly budget with debt, education/health/security/fire/parks services, pollution heatmaps and absorption, day/night/lighting/weather, twelve events, eight goals, statistics graphs, nine information layers, versioned plain-text save/load/autosave slots, F3 debug overlay, ALIS ImmediateModeGame/UiBatch/particles/audio and 36 tests. |
 | `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses animated `dino_run_*`/`dino_jump`/`dino_hit`/`dino_duck_*` sprites, `cactus_*`, animated `bird_*`, `cloud_*`, `sun.bmp`, `ground_tile.bmp`, `bg_desert.bmp`, `fx_dust.bmp`, `app.bmp` and soundtrack. |
-| `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose between Classic, Double Yolk, Duck and Quail eggs, align the pan to crack the egg, move the pan on/off the burner to hit each type's perfect doneness window, score by quality, meet increasing round goals and beat the session record with three lives. Uses new `Sprites/` kitchen, egg, pan, flame, plate, heart and FX art with legacy `Assets/Player` fallbacks and audio. |
+| `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose Classic, Double Yolk, Duck or Quail eggs, align and crack the egg, move the pan on/off the burner to hit each egg's perfect doneness window, collect counter ingredients with the pan, chain perfect streaks, satisfy rotating chef orders (Golden, Rush and Harvest), score by quality plus bonuses, meet increasing round goals and beat the session record with three lives. Uses crisp integer-scaled bitmap typography, new `Sprites/` kitchen, egg, pan, flame, plate, heart, ingredient and FX art with legacy `Assets/Player` fallbacks and audio. |
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal base sample with only a `Start` / `Exit` menu. `Start` opens a read-only system health check (ECS/Scene, Graphics, Immediate UI, Input, Audio, Physics, Time, Network, Assets) and does nothing else; `Exit` closes the sample. Uses `app.bmp` for the asset check. |
 | `alis.sample.flappy.bird` | `Alis.Sample.Flappy.Bird.Test` | Gravity/flap physics, scrolling pipes, scoring, collisions, pause and menus. Uses the original bird, pipe, background, message/game-over art and audio; `F11` / `F` toggles native fullscreen. |
 | `alis.sample.inefable` | `Alis.Sample.Inefable.Test` | Top-down dungeon wave shooter with movement, aim-aware projectiles, sub-stepped obstacle collision, dash with invulnerability, hold-to-fire, combo scoring, overcharge triple shot, Blob/Skeleton/Witch waves, final Warden boss with radial bursts, enemy projectiles, coins/hearts/powerups, animated HUD, wave banners, menus and 13 tests. Uses dungeon tiles, characters, projectiles, UI art and sounds. |
@@ -61,9 +61,9 @@ solution folder with both projects underneath it.
 
 ## Egg sample cooking design
 
-- `EggGame` now models a full cooking loop: `Menu -> ChoosingEgg -> Cracking -> Cooking ->
-  RoundResult -> ChoosingEgg/GameOver`. Each round starts with egg type selection and shows the
-  current points goal.
+- `EggGame` models the full cooking loop: `Menu -> ChoosingEgg -> Cracking -> Cooking ->
+  RoundResult -> ChoosingEgg/GameOver`. Each round starts with egg type selection, current points
+  goal and an active chef order.
 - `EggTypeInfo` defines four cookable eggs with distinct base points, heat multipliers, perfect
   doneness windows and burn thresholds: Classic (`100`), Double Yolk (`150`), Duck (`130`) and
   Quail (`170`).
@@ -74,10 +74,26 @@ solution folder with both projects underneath it.
   their base points plus a closeness bonus, partial doneness earns reduced points, and burnt eggs
   auto-fail. Reaching the round goal advances to the next round; failing costs one of three lives
   and retries the round until game over.
-- `EggDirector` renders the new `Assets/Sprites/` set: tiled kitchen backdrop, cast-iron burner,
+- Fun systems added on top of the cooking loop:
+  - **Chef orders:** rounds rotate through `Chef's Choice`, `Golden Order` (perfect eggs pay
+    +50%), `Rush Order` (16-second countdown and perfect time bonus; timeout burns the egg) and
+    `Harvest Special` (collected ingredients are worth double).
+  - **Collectible ingredients:** salt, pepper, chili and herb sprites spawn around the counter
+    every few seconds; moving the pan over one collects it for bonus points at serve and grants a
+    sparkle burst. Ingredients expire if left too long.
+  - **Perfect streaks and grades:** consecutive perfect eggs build a streak (`+15` per streak
+    beyond the first), raising the served grade from `A` to `A+`/`S`; bad eggs reset the streak.
+  - **Richer HUD and results:** HUD shows streak, ingredients, countdown timer and order status;
+    result screens show base points, bonus breakdown, grade, best streak and collected ingredients.
+- Typography fixes: `BitmapFont` uses a clear 8 px monospace advance with added bullet, dash,
+  ellipsis, multiplication, heart, star, check and diamond glyphs; `UiRenderer` snaps text origins
+  to whole pixels, uses a subtle 1–2 px shadow at 35% alpha, and menu labels render at 2x crisp
+  scale. `EggDirector` uses integer text scales with shadows disabled on light kitchen
+  backgrounds so headings, cards, HUD counters and hints stay sharp and legible.
+- `EggDirector` renders the `Assets/Sprites/` set: tiled kitchen backdrop, cast-iron burner,
   animated gas flames, top-down pan, four raw shell types, five cooking stages for every egg type
-  (raw, undercooked, perfect, overcooked, burnt), plate, hearts, stars, steam, smoke, sparkle and
-  shell particles, plus an animated doneness meter and HUD.
+  (raw, undercooked, perfect, overcooked, burnt), plate, hearts, stars, ingredient sprites,
+  steam, smoke, sparkle and shell particles, plus an animated doneness meter and HUD.
 - Existing `Assets/Player/*.bmp` and `Assets/Logo/app.bmp` artwork was reviewed and retained as
   fallback/reference art while the new 32-bit alpha sprites replace the previous stretched and
   placeholder rendering.

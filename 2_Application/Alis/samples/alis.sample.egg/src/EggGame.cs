@@ -94,6 +94,15 @@ namespace Alis.Sample.Egg
         /// <summary>Doneness below this value is still raw.</summary>
         public const float RawThreshold = 0.30f;
 
+        /// <summary>Time limit in seconds for rush orders.</summary>
+        public const float RushTimeLimit = 16f;
+
+        /// <summary>Distance from the pan center where an ingredient is collected.</summary>
+        public const float IngredientPickupRadius = 66f;
+
+        /// <summary>Maximum ingredients present on the counter at the same time.</summary>
+        public const int MaxIngredients = 3;
+
         /// <summary>
         /// The quail
         /// </summary>
@@ -121,6 +130,18 @@ namespace Alis.Sample.Egg
         /// The target pan
         /// </summary>
         private float _targetPanY;
+        /// <summary>
+        /// The ingredients
+        /// </summary>
+        private readonly List<EggIngredient> _ingredients = new List<EggIngredient>();
+        /// <summary>
+        /// The ingredient timer
+        /// </summary>
+        private float _ingredientTimer;
+        /// <summary>
+        /// The ingredient random
+        /// </summary>
+        private uint _ingredientRandom = 0x16A11E55u;
 
         /// <summary>Initializes the game in the main menu.</summary>
         public EggGame()
@@ -222,12 +243,109 @@ namespace Alis.Sample.Egg
         /// <summary>Gets elapsed cooking/run seconds.</summary>
         public float Elapsed => _elapsed;
 
+        /// <summary>Gets the special order active in the current round.</summary>
+        public EggOrder Order { get; private set; } = EggOrder.Standard;
+
+        /// <summary>Gets active ingredient pickups on the counter.</summary>
+        public IReadOnlyList<EggIngredient> Ingredients => _ingredients;
+
+        /// <summary>Gets whether the current order has a countdown timer.</summary>
+        public bool HasTimeLimit => Order == EggOrder.Rush;
+
+        /// <summary>Gets remaining rush-order seconds, or zero when untimed.</summary>
+        public float TimeRemaining { get; private set; }
+
+        /// <summary>Gets whether the current round failed because the rush timer expired.</summary>
+        public bool TimedOut { get; private set; }
+
+        /// <summary>Gets the number of ingredients collected during the current round.</summary>
+        public int CollectedIngredients { get; private set; }
+
+        /// <summary>Gets the perfect-serving streak across rounds.</summary>
+        public int Streak { get; private set; }
+
+        /// <summary>Gets the best perfect streak achieved during the run.</summary>
+        public int BestStreak { get; private set; }
+
+        /// <summary>Gets the base points of the last served egg before bonuses.</summary>
+        public int LastBasePoints { get; private set; }
+
+        /// <summary>Gets the total bonus points awarded for the last served egg.</summary>
+        public int LastBonus { get; private set; }
+
+        /// <summary>Gets the value multiplier applied to collected ingredients.</summary>
+        public int IngredientBonusPerItem => Order == EggOrder.Harvest ? 20 : 8;
+
+        /// <summary>Gets the last ingredient collected by the pan.</summary>
+        public EggIngredientKind LastCollectedIngredient { get; private set; }
+
+        /// <summary>Gets a counter incremented each time an ingredient is collected.</summary>
+        public int CollectSerial { get; private set; }
+
+        /// <summary>Gets the letter grade awarded for the last served egg.</summary>
+        public string LastGrade { get; private set; } = "C";
+
         /// <summary>Gets the points required for a given round.</summary>
         /// <param name="round">1-based round number.</param>
         /// <returns>Points needed to pass the round.</returns>
         public static int GetRoundGoal(int round)
         {
             return 60 + Math.Max(0, round - 1) * 18;
+        }
+
+        /// <summary>Returns the order scheduled for a round.</summary>
+        /// <param name="round">1-based round number.</param>
+        /// <returns>The active order.</returns>
+        public static EggOrder GetOrderForRound(int round)
+        {
+            if (round <= 1)
+            {
+                return EggOrder.Standard;
+            }
+
+            switch ((round - 1) % 4)
+            {
+                case 1:
+                    return EggOrder.Golden;
+                case 2:
+                    return EggOrder.Rush;
+                case 3:
+                    return EggOrder.Harvest;
+                default:
+                    return EggOrder.Standard;
+            }
+        }
+
+        /// <summary>Returns the display name for an order.</summary>
+        public static string GetOrderName(EggOrder order)
+        {
+            switch (order)
+            {
+                case EggOrder.Golden:
+                    return "GOLDEN ORDER";
+                case EggOrder.Rush:
+                    return "RUSH ORDER";
+                case EggOrder.Harvest:
+                    return "HARVEST SPECIAL";
+                default:
+                    return "CHEF'S CHOICE";
+            }
+        }
+
+        /// <summary>Returns the short description for an order.</summary>
+        public static string GetOrderDescription(EggOrder order)
+        {
+            switch (order)
+            {
+                case EggOrder.Golden:
+                    return "Perfect eggs pay +50% bonus";
+                case EggOrder.Rush:
+                    return "Beat the clock, serve before time runs out";
+                case EggOrder.Harvest:
+                    return "Collected ingredients are worth double";
+                default:
+                    return "Cook to the perfect window for top points";
+            }
         }
 
         /// <summary>Starts a new run at the egg selection screen.</summary>
@@ -239,6 +357,10 @@ namespace Alis.Sample.Egg
             Round = 1;
             SelectedType = EggType.Classic;
             _elapsed = 0f;
+            Streak = 0;
+            BestStreak = 0;
+            Order = GetOrderForRound(Round);
+            _ingredientRandom = 0x16A11E55u;
             PanX = BurnerX;
             PanY = BurnerY;
             _targetPanX = PanX;
@@ -332,6 +454,7 @@ namespace Alis.Sample.Egg
                 Round++;
             }
 
+            Order = GetOrderForRound(Round);
             PanX = BurnerX;
             PanY = BurnerY;
             _targetPanX = PanX;
@@ -381,6 +504,18 @@ namespace Alis.Sample.Egg
                 return;
             }
 
+            if (Order == EggOrder.Rush)
+            {
+                TimeRemaining = Math.Max(0f, TimeRemaining - deltaTime);
+                if (TimeRemaining <= 0f)
+                {
+                    TimedOut = true;
+                    CompleteCooking(EggDoneness.Burnt);
+                    return;
+                }
+            }
+
+            UpdateIngredients(deltaTime);
             float heat = Heat;
             if (heat > 0.001f)
             {
@@ -468,6 +603,20 @@ namespace Alis.Sample.Egg
             Doneness = Math.Max(0f, doneness);
         }
 
+        /// <summary>Sets the active order for deterministic tests.</summary>
+        internal void SetOrderForTest(EggOrder order)
+        {
+            Order = order;
+            TimeRemaining = order == EggOrder.Rush ? RushTimeLimit : 0f;
+            _ingredientTimer = order == EggOrder.Harvest ? 1.1f : 2.2f;
+        }
+
+        /// <summary>Adds an ingredient at the pan for deterministic tests.</summary>
+        internal void AddIngredientForTest(EggIngredientKind kind)
+        {
+            _ingredients.Add(new EggIngredient { Kind = kind, X = PanX, Y = PanY, Lifetime = 5.8f });
+        }
+
         /// <summary>
         /// Resets the round state
         /// </summary>
@@ -476,8 +625,88 @@ namespace Alis.Sample.Egg
             Doneness = 0f;
             CrackGrace = 0f;
             LastDoneness = EggDoneness.Raw;
+            LastBasePoints = 0;
             LastPoints = 0;
+            LastBonus = 0;
             LastRoundSuccess = false;
+            LastGrade = "C";
+            TimedOut = false;
+            CollectedIngredients = 0;
+            CollectSerial = 0;
+            LastCollectedIngredient = EggIngredientKind.Salt;
+            _ingredients.Clear();
+            _ingredientTimer = Order == EggOrder.Harvest ? 1.1f : 2.2f;
+            TimeRemaining = Order == EggOrder.Rush ? RushTimeLimit : 0f;
+        }
+
+        /// <summary>Spawns ingredients and collects any touched by the pan.</summary>
+        private void UpdateIngredients(float deltaTime)
+        {
+            _ingredientTimer -= deltaTime;
+            if (_ingredientTimer <= 0f && _ingredients.Count < MaxIngredients)
+            {
+                SpawnIngredient();
+                _ingredientTimer = Order == EggOrder.Harvest ? 1.35f : 2.4f;
+            }
+
+            for (int i = _ingredients.Count - 1; i >= 0; i--)
+            {
+                EggIngredient ingredient = _ingredients[i];
+                ingredient.Age += deltaTime;
+                if (ingredient.Age >= ingredient.Lifetime)
+                {
+                    _ingredients.RemoveAt(i);
+                    continue;
+                }
+
+                float dx = PanX - ingredient.X;
+                float dy = PanY - ingredient.Y;
+                if (dx * dx + dy * dy <= IngredientPickupRadius * IngredientPickupRadius)
+                {
+                    _ingredients.RemoveAt(i);
+                    CollectedIngredients++;
+                    LastCollectedIngredient = ingredient.Kind;
+                    CollectSerial++;
+                }
+            }
+        }
+
+        /// <summary>Spawns one deterministic ingredient around the counter edges.</summary>
+        private void SpawnIngredient()
+        {
+            _ingredientRandom = _ingredientRandom * 1664525u + 1013904223u;
+            int lane = (int) (_ingredientRandom % 4u);
+            float x;
+            float y;
+            if (lane == 0)
+            {
+                x = 214f + (_ingredientRandom >> 8 & 127u);
+                y = 410f + (_ingredientRandom >> 16 & 127u);
+            }
+            else if (lane == 1)
+            {
+                x = 940f + (_ingredientRandom >> 8 & 127u);
+                y = 410f + (_ingredientRandom >> 16 & 127u);
+            }
+            else if (lane == 2)
+            {
+                x = 240f + (_ingredientRandom >> 8 & 159u);
+                y = 548f + (_ingredientRandom >> 16 & 31u);
+            }
+            else
+            {
+                x = 880f + (_ingredientRandom >> 8 & 159u);
+                y = 548f + (_ingredientRandom >> 16 & 31u);
+            }
+
+            EggIngredientKind kind = (EggIngredientKind) (_ingredientRandom >> 24 & 3u);
+            _ingredients.Add(new EggIngredient
+            {
+                Kind = kind,
+                X = Clamp(x, PanMinX, PanMaxX),
+                Y = Clamp(y, PanMinY, PanMaxY),
+                Lifetime = 5.8f
+            });
         }
 
         /// <summary>
@@ -487,7 +716,45 @@ namespace Alis.Sample.Egg
         private void CompleteCooking(EggDoneness doneness)
         {
             LastDoneness = doneness;
-            LastPoints = CalculatePoints(SelectedEgg, doneness, Doneness);
+            LastBasePoints = CalculatePoints(SelectedEgg, doneness, Doneness);
+            int bonus = 0;
+            if (doneness == EggDoneness.Perfect)
+            {
+                Streak++;
+                if (Streak > BestStreak)
+                {
+                    BestStreak = Streak;
+                }
+
+                if (Streak > 1)
+                {
+                    bonus += (Streak - 1) * 15;
+                }
+
+                if (Order == EggOrder.Golden)
+                {
+                    bonus += (int) Math.Round(LastBasePoints * 0.5f, MidpointRounding.AwayFromZero);
+                }
+                else if (Order == EggOrder.Rush)
+                {
+                    bonus += (int) Math.Round(LastBasePoints * 0.25f + TimeRemaining * 3f,
+                        MidpointRounding.AwayFromZero);
+                }
+            }
+            else
+            {
+                Streak = 0;
+            }
+
+            if (doneness == EggDoneness.Undercooked || doneness == EggDoneness.Perfect ||
+                doneness == EggDoneness.Overcooked)
+            {
+                bonus += CollectedIngredients * IngredientBonusPerItem;
+            }
+
+            LastBonus = bonus;
+            LastPoints = LastBasePoints + LastBonus;
+            LastGrade = CalculateGrade(doneness, LastBonus);
             Score += LastPoints;
             if (Score > BestScore)
             {
@@ -497,6 +764,8 @@ namespace Alis.Sample.Egg
 
             LastRoundSuccess = LastPoints >= RoundGoal;
             CrackGrace = 0f;
+            TimeRemaining = 0f;
+            _ingredients.Clear();
             if (!LastRoundSuccess)
             {
                 Lives--;
@@ -510,6 +779,22 @@ namespace Alis.Sample.Egg
             }
 
             Screen = EggScreen.RoundResult;
+        }
+
+        /// <summary>Returns the letter grade for a cooked egg and its bonus.</summary>
+        private static string CalculateGrade(EggDoneness doneness, int bonus)
+        {
+            if (doneness == EggDoneness.Perfect)
+            {
+                return bonus >= 40 ? "S" : bonus > 0 ? "A+" : "A";
+            }
+
+            if (doneness == EggDoneness.Overcooked || doneness == EggDoneness.Undercooked)
+            {
+                return "B";
+            }
+
+            return "C";
         }
 
         /// <summary>
