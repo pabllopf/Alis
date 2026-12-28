@@ -154,6 +154,7 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         private int _framebufferWidth;
         private int _framebufferHeight;
         private bool _viewportMetricsValid;
+        private int _lastWebGLRestoreSerial;
 
         private int FallbackWindowWidth()
         {
@@ -378,6 +379,11 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             platform.MakeContextCurrent();
 
             Gl.Initialize(platform.GetProcAddress);
+            if (platform is WebAssemblyPlatform browserPlatform)
+            {
+                _lastWebGLRestoreSerial = browserPlatform.WebGLContextRestoreSerial;
+            }
+
             if (platform is ISwapIntervalPlatform swapIntervalPlatform)
             {
                 try
@@ -434,6 +440,25 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             {
                 RenderPreview();
                 return;
+            }
+
+            if (platform is WebAssemblyPlatform browserPlatform)
+            {
+                if (browserPlatform.IsWebGLContextLost)
+                {
+                    return;
+                }
+
+                int restoreSerial = browserPlatform.WebGLContextRestoreSerial;
+                if (restoreSerial != _lastWebGLRestoreSerial)
+                {
+                    _lastWebGLRestoreSerial = restoreSerial;
+                    browserPlatform.MakeContextCurrent();
+                    Gl.Initialize(platform.GetProcAddress);
+                    Gl.WebGLMode = true;
+                    ApplyViewport();
+                    Logger.Info("WebGL context restored; graphics resources will be recreated lazily.");
+                }
             }
 
 

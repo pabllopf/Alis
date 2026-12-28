@@ -44,6 +44,22 @@ red error overlays or aborting the WebAssembly runtime.
   consecutive failures instead of letting an exception escape into Emscripten as a fatal
   runtime abort.
 
+## WebGL2 graphics operation
+
+- `web/native/alis_web.c` registers WebGL context loss/restore listeners and
+  prevents default on loss so the browser can restore the GPU context.
+- `Engine` recreates the ImGui shader, buffers and font texture from the saved font
+  atlas, then reinitializes `SceneGlRenderer` and drops stale `TextureLibrary` handles.
+- `GraphicManager` and the shared renderers (`Sprite`, `WorldEffectsRenderer`,
+  `UiRenderer`, `BoxCollider`, `TextureUploader`, `ImageLoader`) detect the new GL
+  resolver generation and rebuild their GPU resources lazily.
+- Gamepad polling now reads `navigator.getGamepads()` (indices, axes and buttons)
+  instead of returning empty arrays.
+- The Ancient Wars sample web bridge includes the same context and gamepad functions.
+- Browser verification covers Editor, Game View FBO, Play mode, WebGL context loss
+  and restore, and the Ancient Wars main menu/recovery after context loss; see
+  `docs/implementation/web-graphics.md`.
+
 ## Verification
 
 - `node --check 1_Presentation/Engine/src/web/main.js`.

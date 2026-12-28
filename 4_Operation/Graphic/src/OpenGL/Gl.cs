@@ -464,7 +464,7 @@ namespace Alis.Core.Graphic.OpenGL
         ///     Caches that own GPU objects (such as shared sprite textures) can use it to discard
         ///     stale handles after a context reset.
         /// </summary>
-        internal static int ResolverGeneration => _commandGeneration;
+        public static int ResolverGeneration => _commandGeneration;
 
         /// <summary>
         ///     Gets the value of glGetError

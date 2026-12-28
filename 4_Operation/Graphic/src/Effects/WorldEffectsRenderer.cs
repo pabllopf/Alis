@@ -140,6 +140,7 @@ namespace Alis.Core.Graphic.Effects
         private static uint particleVao;
         private static uint particleVbo;
         private static bool initialized;
+        private static int resourceGeneration = -1;
         private static float[] shadowVertexBuffer = new float[ShadowFloatsPerVertex * 6 * 64];
         private static float[] particleVertexBuffer = new float[ParticleFloatsPerVertex * 6 * 256];
         private static int shadowContrastLocation = -1;
@@ -377,11 +378,13 @@ namespace Alis.Core.Graphic.Effects
 
         private static void EnsureInitialized()
         {
-            if (initialized)
+            int generation = Gl.ResolverGeneration;
+            if (initialized && resourceGeneration == generation)
             {
                 return;
             }
 
+            initialized = false;
             shadowProgram = CreateProgram(ShadowVertexShader, ShadowFragmentShader);
             shadowContrastLocation = Gl.GlGetUniformLocation(shadowProgram, "contrast");
             shadowVao = Gl.GenVertexArray();
@@ -393,6 +396,7 @@ namespace Alis.Core.Graphic.Effects
             particleVbo = Gl.GenBuffer();
             ConfigureParticleLayout();
             initialized = true;
+            resourceGeneration = generation;
         }
 
         private static void ConfigureShadowLayout()

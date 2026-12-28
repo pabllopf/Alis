@@ -183,6 +183,9 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Whether GPU resources have been created.</summary>
         private static bool _initialized;
 
+        /// <summary>GL resolver generation for which UI GPU resources were created.</summary>
+        private static int _resourceGeneration = -1;
+
         /// <summary>Reusable vertex staging buffer for solid geometry.</summary>
         private static float[] _solidVertices = new float[SolidFloatsPerVertex * 6 * 64];
 
@@ -331,11 +334,14 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Creates shader programs, vertex buffers and the font texture once.</summary>
         private static void EnsureInitialized()
         {
-            if (_initialized)
+            int generation = Gl.ResolverGeneration;
+            if (_initialized && _resourceGeneration == generation)
             {
                 return;
             }
 
+            _initialized = false;
+            _imageTextures.Clear();
             _solidProgram = CreateProgram(SolidVertexShader, SolidFragmentShader);
             _solidViewportLocation = Gl.GlGetUniformLocation(_solidProgram, "uViewport");
             _solidVao = Gl.GenVertexArray();
@@ -358,6 +364,7 @@ namespace Alis.Core.Graphic.Ui
 
             _fontTexture = TextureUploader.CreateTexture(BitmapFont.Default.AtlasImage);
             _initialized = true;
+            _resourceGeneration = generation;
         }
 
         /// <summary>Compiles and links a shader program, logging failures.</summary>

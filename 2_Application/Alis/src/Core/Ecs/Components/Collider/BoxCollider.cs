@@ -74,6 +74,9 @@ namespace Alis.Core.Ecs.Components.Collider
         /// </summary>
         private uint vbo;
 
+        /// <summary>GL resolver generation for which collider GPU resources were created.</summary>
+        private int shaderGeneration = -1;
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="BoxCollider" /> class
         /// </summary>
@@ -434,10 +437,12 @@ namespace Alis.Core.Ecs.Components.Collider
         /// <param name="pixelsPerMeter">The pixels per meter</param>
         public void Render(GameObject gameobject, Vector2F cameraPosition, Vector2F cameraResolution, float pixelsPerMeter)
         {
-            if (!IsInit)
+            int generation = Gl.ResolverGeneration;
+            if (!IsInit || shaderGeneration != generation)
             {
                 InitializeShaders();
                 IsInit = true;
+                shaderGeneration = generation;
             }
 
             RenderBoxCollider(gameobject, cameraPosition, cameraResolution, pixelsPerMeter);

@@ -595,6 +595,18 @@ namespace Alis.Core.Graphic.Test.Platforms.Web
         }
 
         /// <summary>
+        ///     Verifies that WebGL context state queries fall back safely on non-browser hosts.
+        /// </summary>
+        [Fact]
+        public void WebGLContextState_OnDesktop_ReportsNoLostContext()
+        {
+            WebAssemblyPlatform platform = new WebAssemblyPlatform();
+
+            Assert.False(platform.IsWebGLContextLost);
+            Assert.Equal(0, platform.WebGLContextRestoreSerial);
+        }
+
+        /// <summary>
         ///     Verifies that the EGL guard branch executes when the private handles are set
         ///     and tolerates the missing native EGL library on desktop hosts.
         /// </summary>

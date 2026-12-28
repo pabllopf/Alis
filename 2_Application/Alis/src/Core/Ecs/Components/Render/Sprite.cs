@@ -64,6 +64,9 @@ namespace Alis.Core.Ecs.Components.Render
         /// </summary>
         private static bool SharedInitialized = false;
 
+        /// <summary>GL resolver generation for which shared sprite resources were created.</summary>
+        private static int SharedGeneration = -1;
+
         /// <summary>
         ///     The offset location
         /// </summary>
@@ -121,6 +124,9 @@ namespace Alis.Core.Ecs.Components.Render
 
         /// <summary>True when the texture handle is owned by <see cref="TextureUploader" />'s shared cache.</summary>
         private bool TextureShared;
+
+        /// <summary>GL resolver generation that produced the cached sprite texture handle.</summary>
+        private int TextureGeneration = -1;
 
         /// <summary>True while <see cref="GraphicManager" /> draws a contiguous sprite pass.</summary>
         private static bool InRenderPass;
@@ -342,7 +348,7 @@ namespace Alis.Core.Ecs.Components.Render
             {
                 if (Texture != 0)
                 {
-                    if (!TextureShared)
+                    if (!TextureShared && (TextureGeneration < 0 || TextureGeneration == Gl.ResolverGeneration))
                     {
                         Gl.DeleteTexture(Texture);
                     }
@@ -358,6 +364,7 @@ namespace Alis.Core.Ecs.Components.Render
             Path = string.Empty;
             TextureLoaded = false;
             TextureShared = false;
+            TextureGeneration = -1;
             Logger.Info("Sprite instance resources have been released.");
         }
 
@@ -366,9 +373,18 @@ namespace Alis.Core.Ecs.Components.Render
         /// </summary>
         private static void InitializeSharedResources(Context context)
         {
-            if (SharedInitialized)
+            int generation = Gl.ResolverGeneration;
+            if (SharedInitialized && SharedGeneration == generation)
             {
                 return;
+            }
+
+            if (SharedGeneration != generation)
+            {
+                SharedInitialized = false;
+                SharedGeneration = generation;
+                LastBoundTexture = 0;
+                PassStateReady = false;
             }
 
             bool esShaders = context.Setting.Graphic.PreviewMode || Gl.WebGLMode;
@@ -493,6 +509,7 @@ namespace Alis.Core.Ecs.Components.Render
             Gl.GlBindVertexArray(0);
 
             SharedInitialized = true;
+            SharedGeneration = generation;
         }
 
         /// <summary>
@@ -534,6 +551,7 @@ namespace Alis.Core.Ecs.Components.Render
             bool hasTexture = Texture != 0;
             bool hasResource = !string.IsNullOrEmpty(resourceName);
             TextureShared = hasTexture && hasResource;
+            TextureGeneration = Gl.ResolverGeneration;
         }
 
         /// <summary>
@@ -544,7 +562,7 @@ namespace Alis.Core.Ecs.Components.Render
         {
             if (Texture != 0)
             {
-                if (!TextureShared)
+                if (!TextureShared && (TextureGeneration < 0 || TextureGeneration == Gl.ResolverGeneration))
                 {
                     try
                     {
@@ -561,6 +579,7 @@ namespace Alis.Core.Ecs.Components.Render
 
             TextureLoaded = false;
             TextureShared = false;
+            TextureGeneration = -1;
             Path = string.Empty;
         }
 
@@ -624,6 +643,15 @@ namespace Alis.Core.Ecs.Components.Render
 
         private bool EnsureTextureLoaded()
         {
+            int generation = Gl.ResolverGeneration;
+            if (TextureGeneration >= 0 && TextureGeneration != generation)
+            {
+                Texture = 0;
+                TextureLoaded = false;
+                TextureShared = false;
+                TextureGeneration = generation;
+            }
+
             if (string.IsNullOrEmpty(NameFile) || TextureLoaded)
             {
                 return false;
@@ -633,6 +661,7 @@ namespace Alis.Core.Ecs.Components.Render
             LoadTexture(NameFile);
             Path = NameFile;
             TextureLoaded = true;
+            TextureGeneration = generation;
             return true;
         }
 

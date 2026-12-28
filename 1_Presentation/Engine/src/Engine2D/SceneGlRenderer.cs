@@ -436,6 +436,15 @@ namespace Alis.App.Engine.Engine2D
         }
 
         /// <summary>
+        ///     Drops GPU handles invalidated by a WebGL context loss without issuing delete calls
+        ///     against the restored context. Call <see cref="Initialize" /> afterwards to recreate them.
+        /// </summary>
+        internal static void ResetForContextRestore()
+        {
+            ResetState();
+        }
+
+        /// <summary>
         ///     Releases GL objects owned by the renderer. Must be called while the context is current.
         /// </summary>
         public static void Dispose()
@@ -477,6 +486,12 @@ namespace Alis.App.Engine.Engine2D
                 // No active context.
             }
 
+            ResetState();
+        }
+
+        private static void ResetState()
+        {
+            IsAvailable = false;
             for (int i = 0; i < BatchPool.Count; i++)
             {
                 BatchPool[i].Release();
@@ -485,6 +500,13 @@ namespace Alis.App.Engine.Engine2D
             BatchPool.Clear();
             _batchCount = 0;
             _program = 0;
+            _viewportLocation = 0;
+            _samplerLocation = 0;
+            _brightnessLocation = 0;
+            _contrastLocation = 0;
+            _saturationLocation = 0;
+            _gammaLocation = 0;
+            _vignetteLocation = 0;
             _vao = 0;
             _vbo = 0;
             _whiteTexture = 0;

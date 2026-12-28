@@ -57,6 +57,9 @@ namespace Alis.Core.Graphic
         /// </summary>
         private static readonly TimeSpan DefaultExpiration = TimeSpan.FromMinutes(5);
 
+        /// <summary>GL resolver generation associated with the cached texture ids.</summary>
+        private static int s_cacheGeneration = -1;
+
         /// <summary>
         ///     Loads the texture from file using the specified file path
         /// </summary>
@@ -69,6 +72,13 @@ namespace Alis.Core.Graphic
 
             lock (s_lock)
             {
+                int generation = Gl.ResolverGeneration;
+                if (s_cacheGeneration != generation)
+                {
+                    s_cache.Clear();
+                    s_cacheGeneration = generation;
+                }
+
                 if (s_cache.TryGetValue(key, out CachedTexture cached))
                 {
                     cached.RefCount++;
@@ -129,6 +139,13 @@ namespace Alis.Core.Graphic
 
             lock (s_lock)
             {
+                int generation = Gl.ResolverGeneration;
+                if (s_cacheGeneration != generation)
+                {
+                    s_cache.Clear();
+                    s_cacheGeneration = generation;
+                }
+
                 if (s_cache.TryGetValue(key, out CachedTexture existing))
                 {
                     Gl.DeleteTexture(texture);
@@ -154,6 +171,13 @@ namespace Alis.Core.Graphic
 
             lock (s_lock)
             {
+                if (s_cacheGeneration != Gl.ResolverGeneration)
+                {
+                    s_cache.Clear();
+                    s_cacheGeneration = Gl.ResolverGeneration;
+                    return;
+                }
+
                 if (!s_cache.TryGetValue(key, out CachedTexture cached))
                 {
                     return;
@@ -190,6 +214,14 @@ namespace Alis.Core.Graphic
 
             lock (s_lock)
             {
+                int generation = Gl.ResolverGeneration;
+                if (s_cacheGeneration != generation)
+                {
+                    s_cache.Clear();
+                    s_cacheGeneration = generation;
+                    return;
+                }
+
                 foreach (KeyValuePair<string, CachedTexture> kv in s_cache)
                 {
                     CachedTexture cached = kv.Value;

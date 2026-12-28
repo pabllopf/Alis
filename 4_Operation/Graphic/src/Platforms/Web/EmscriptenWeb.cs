@@ -106,6 +106,24 @@ namespace Alis.Core.Graphic.Platforms.Web
             IntPtr onWindowCloseCallback,
             IntPtr onWindowFocusCallback);
 
+        /// <summary>Installs JavaScript listeners for WebGL context loss and restoration.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "installWebGLContextCallbacks", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern void InstallWebGLContextCallbacksNative();
+
+        /// <summary>Returns non-zero when the canvas WebGL context is currently lost.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "isWebGLContextLost", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int IsWebGLContextLostNative();
+
+        /// <summary>Returns how many times the canvas WebGL context has been restored.</summary>
+        [ExcludeFromCodeCoverage]
+        [DllImport(EmscriptenLib, EntryPoint = "getWebGLContextRestoreCount", CallingConvention = CallingConvention.Cdecl),
+         DefaultDllImportSearchPaths(DllImportSearchPath.SafeDirectories)]
+        private static extern int GetWebGLContextRestoreCountNative();
+
         /// <summary>
         /// Gets the connected gamepads native
         /// </summary>
@@ -792,6 +810,24 @@ namespace Alis.Core.Graphic.Platforms.Web
 
             FreeArray(nativeArray);
             return length;
+        }
+
+        /// <summary>Installs WebGL context loss/restore listeners on the canvas.</summary>
+        public static void InstallWebGLContextCallbacks()
+        {
+            InstallWebGLContextCallbacksNative();
+        }
+
+        /// <summary>Gets whether the canvas WebGL context is currently lost.</summary>
+        public static bool IsWebGLContextLost()
+        {
+            return IsWebGLContextLostNative() != 0;
+        }
+
+        /// <summary>Gets the number of completed WebGL context restorations.</summary>
+        public static int GetWebGLContextRestoreCount()
+        {
+            return GetWebGLContextRestoreCountNative();
         }
 
         /// <summary>

@@ -141,6 +141,14 @@ namespace Alis.Core.Graphic.OpenGL
         /// </summary>
         public static void ClearSpriteTextureCache()
         {
+            int generation = Gl.ResolverGeneration;
+            if (_spriteCacheGeneration != generation)
+            {
+                SpriteTextures.Clear();
+                _spriteCacheGeneration = generation;
+                return;
+            }
+
             foreach (CachedSpriteTexture cached in SpriteTextures.Values)
             {
                 if (cached.Texture == 0)

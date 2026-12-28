@@ -28,6 +28,101 @@ static int g_modifierFlags = 0;
 static int g_windowWidth = 1280;
 static int g_windowHeight = 720;
 
+// Track WebGL context loss/restore on the game canvas. Calling preventDefault() on
+// webglcontextlost is required for the browser to deliver webglcontextrestored.
+EM_JS(void, alis_install_webgl_context_callbacks_js, (), {
+    if (window.__alisWebGLContextHooksInstalled) return;
+    window.__alisWebGLContextHooksInstalled = true;
+    window.__alisWebGLContextLost = 0;
+    window.__alisWebGLContextRestoreCount = 0;
+    const attach = function (canvas) {
+        if (!canvas) return false;
+        if (canvas.__alisWebGLContextHooks) return true;
+        canvas.__alisWebGLContextHooks = true;
+        canvas.addEventListener('webglcontextlost', function (event) {
+            if (event && event.preventDefault) event.preventDefault();
+            window.__alisWebGLContextLost = 1;
+        }, false);
+        canvas.addEventListener('webglcontextrestored', function () {
+            window.__alisWebGLContextLost = 0;
+            window.__alisWebGLContextRestoreCount = (window.__alisWebGLContextRestoreCount || 0) + 1;
+        }, false);
+        return true;
+    };
+    if (!attach(document.getElementById('canvas')) && typeof MutationObserver !== 'undefined') {
+        const observer = new MutationObserver(function () {
+            if (attach(document.getElementById('canvas'))) observer.disconnect();
+        });
+        observer.observe(document.documentElement || document, { childList: true, subtree: true });
+    }
+});
+
+EM_JS(int, alis_webgl_context_lost_js, (), {
+    return window.__alisWebGLContextLost ? 1 : 0;
+});
+
+EM_JS(int, alis_webgl_context_restore_count_js, (), {
+    return window.__alisWebGLContextRestoreCount || 0;
+});
+
+EM_JS(int, alis_get_connected_gamepads_js, (), {
+    try {
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        let count = 0;
+        for (let i = 0; i < pads.length; i++) {
+            if (pads[i] && pads[i].connected) count++;
+        }
+        const ptr = _malloc(4 + count * 4);
+        if (!ptr) return 0;
+        HEAP32[ptr >> 2] = count;
+        let slot = 1;
+        for (let i = 0; i < pads.length; i++) {
+            if (pads[i] && pads[i].connected) HEAP32[(ptr >> 2) + slot++] = i;
+        }
+        return ptr;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_get_gamepad_axes_js, (int gamepadIndex), {
+    try {
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const pad = pads[gamepadIndex];
+        if (!pad || !pad.connected) return 0;
+        const axes = pad.axes || [];
+        const count = Math.min(axes.length, 32);
+        const ptr = _malloc(4 + count * 4);
+        if (!ptr) return 0;
+        HEAP32[ptr >> 2] = count;
+        for (let i = 0; i < count; i++) HEAPF32[(ptr >> 2) + 1 + i] = axes[i] || 0;
+        return ptr;
+    } catch (e) {
+        return 0;
+    }
+});
+
+EM_JS(int, alis_get_gamepad_buttons_js, (int gamepadIndex), {
+    try {
+        const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+        const pad = pads[gamepadIndex];
+        if (!pad || !pad.connected) return 0;
+        const buttons = pad.buttons || [];
+        const count = Math.min(buttons.length, 64);
+        const ptr = _malloc(4 + count * 4);
+        if (!ptr) return 0;
+        HEAP32[ptr >> 2] = count;
+        for (let i = 0; i < count; i++) {
+            const button = buttons[i];
+            const pressed = typeof button === 'number' ? button > 0.5 : !!(button && button.pressed);
+            HEAP32[(ptr >> 2) + 1 + i] = pressed ? 1 : 0;
+        }
+        return ptr;
+    } catch (e) {
+        return 0;
+    }
+});
+
 EM_JS(void, alis_console_log, (const char* msg), {
     console.log(UTF8ToString(msg));
 });
@@ -764,53 +859,77 @@ int getModifierFlags(void)
     return g_modifierFlags;
 }
 
+void installWebGLContextCallbacks(void)
+{
+    alis_install_webgl_context_callbacks_js();
+}
+
+int isWebGLContextLost(void)
+{
+    return alis_webgl_context_lost_js();
+}
+
+int getWebGLContextRestoreCount(void)
+{
+    return alis_webgl_context_restore_count_js();
+}
+
 void* getConnectedGamepads(void)
 {
-    return NULL;
+    return (void*) (uintptr_t) alis_get_connected_gamepads_js();
 }
 
 void* getGamepadAxes(int gamepadIndex)
 {
-    (void) gamepadIndex;
-    return NULL;
+    return (void*) (uintptr_t) alis_get_gamepad_axes_js(gamepadIndex);
 }
 
 void* getGamepadButtons(int gamepadIndex)
 {
-    (void) gamepadIndex;
-    return NULL;
+    return (void*) (uintptr_t) alis_get_gamepad_buttons_js(gamepadIndex);
 }
 
 int getArrayLength(void* arrayPtr)
 {
-    (void) arrayPtr;
-    return 0;
+    if (!arrayPtr)
+    {
+        return 0;
+    }
+
+    return ((int*) arrayPtr)[0];
 }
 
 int getArrayIntElement(void* arrayPtr, int index)
 {
-    (void) arrayPtr;
-    (void) index;
-    return 0;
+    if (!arrayPtr || index < 0 || index >= getArrayLength(arrayPtr))
+    {
+        return 0;
+    }
+
+    return ((int*) arrayPtr)[1 + index];
 }
 
 float getArrayFloatElement(void* arrayPtr, int index)
 {
-    (void) arrayPtr;
-    (void) index;
-    return 0.0f;
+    if (!arrayPtr || index < 0 || index >= getArrayLength(arrayPtr))
+    {
+        return 0.0f;
+    }
+
+    return ((float*) (((int*) arrayPtr) + 1))[index];
 }
 
 int getArrayBoolElement(void* arrayPtr, int index)
 {
-    (void) arrayPtr;
-    (void) index;
-    return 0;
+    return getArrayIntElement(arrayPtr, index) != 0 ? 1 : 0;
 }
 
 void freeArray(void* arrayPtr)
 {
-    (void) arrayPtr;
+    if (arrayPtr)
+    {
+        free(arrayPtr);
+    }
 }
 
 void showCanvas(void)

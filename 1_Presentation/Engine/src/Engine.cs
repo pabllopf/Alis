@@ -249,6 +249,18 @@ namespace Alis.App.Engine
         ///     Consecutive unhandled exceptions raised while running browser frames.
         /// </summary>
         private int _webFrameExceptionCount;
+
+        /// <summary>Last observed browser WebGL context restore serial handled by this host.</summary>
+        private int _webContextRestoreSerial;
+
+        /// <summary>CPU copy of the ImGui font atlas used to re-upload the texture after context loss.</summary>
+        private byte[] _fontAtlasPixels;
+
+        /// <summary>Width in pixels of the stored ImGui font atlas.</summary>
+        private int _fontAtlasWidth;
+
+        /// <summary>Height in pixels of the stored ImGui font atlas.</summary>
+        private int _fontAtlasHeight;
 #endif
 
         /// <summary>
@@ -363,66 +375,7 @@ namespace Alis.App.Engine
             _spaceWork.Viewport = ImGui.GetMainViewport();
             
 
-            const string vertexShaderSource = "#version 330 core\n" +
-                                              "layout (location = 0) in vec2 Position;\n" +
-                                              "layout (location = 1) in vec2 UV;\n" +
-                                              "layout (location = 2) in vec4 Color;\n" +
-                                              "out vec2 Frag_UV;\n" +
-                                              "out vec4 Frag_Color;\n" +
-                                              "uniform mat4 ProjMtx;\n" +
-                                              "void main() { Frag_UV = UV; Frag_Color = Color; gl_Position = ProjMtx * vec4(Position.xy, 0, 1); }\n";
-
-            const string fragmentShaderSource = "#version 330 core\n" +
-                                                "in vec2 Frag_UV;\n" +
-                                                "in vec4 Frag_Color;\n" +
-                                                "uniform sampler2D Texture;\n" +
-                                                "out vec4 Out_Color;\n" +
-                                                "void main() { Out_Color = Frag_Color * texture(Texture, Frag_UV.st); }\n";
-
-            uint vert = graphics.CreateShader(GraphicsShaderStage.Vertex, vertexShaderSource, out bool vertexOk, out string vertexLog);
-            if (!vertexOk)
-            {
-                Logger.Info("Vertex shader compile error: " + vertexLog);
-                EngineDiagnostics.Error("Graphics", "SHADER_VERTEX_COMPILE_FAILED", vertexLog);
-            }
-
-            uint frag = graphics.CreateShader(GraphicsShaderStage.Fragment, fragmentShaderSource, out bool fragmentOk, out string fragmentLog);
-            if (!fragmentOk)
-            {
-                Logger.Info("Fragment shader compile error: " + fragmentLog);
-                EngineDiagnostics.Error("Graphics", "SHADER_FRAGMENT_COMPILE_FAILED", fragmentLog);
-            }
-
-            _shaderProgram = graphics.CreateProgram();
-            graphics.AttachShader(_shaderProgram, vert);
-            graphics.AttachShader(_shaderProgram, frag);
-            if (!graphics.LinkProgram(_shaderProgram, out string linkLog))
-            {
-                Logger.Info("Shader link error: " + linkLog);
-                EngineDiagnostics.Error("Graphics", "SHADER_LINK_FAILED", linkLog);
-            }
-
-            graphics.DeleteShader(vert);
-            graphics.DeleteShader(frag);
-
-            _vao = graphics.GenVertexArray();
-            _vbo = graphics.GenBuffer();
-            _ebo = graphics.GenBuffer();
-
-            graphics.BindVertexArray(_vao);
-            graphics.BindBuffer(GraphicsBufferTarget.ArrayBuffer, _vbo);
-            graphics.BindBuffer(GraphicsBufferTarget.ElementArrayBuffer, _ebo);
-
-            int stride = Marshal.SizeOf<ImDrawVert>();
-            graphics.DefineVertexAttribute(0, 2, GraphicsAttributeType.Float, false, stride, 0);
-            graphics.EnableVertexAttribute(0);
-            graphics.DefineVertexAttribute(1, 2, GraphicsAttributeType.Float, false, stride, 8);
-            graphics.EnableVertexAttribute(1);
-            graphics.DefineVertexAttribute(2, 4, GraphicsAttributeType.UnsignedByte, true, stride, 16);
-            graphics.EnableVertexAttribute(2);
-
-            graphics.BindBuffer(GraphicsBufferTarget.ArrayBuffer, 0);
-            graphics.BindVertexArray(0);
+            CreateImGuiGraphicsResources();
 
             platform.ShowWindow();
             platform.SetTitle(EngineBuildInfo.DecorateTitle(HostWindowTitle));
@@ -447,6 +400,12 @@ namespace Alis.App.Engine
             ImGui.SetCurrentContext(imguiContext);
 
             LoadFonts();
+#if browserwasm
+            if (platform is WebAssemblyPlatform webPlatform)
+            {
+                _webContextRestoreSerial = webPlatform.WebGLContextRestoreSerial;
+            }
+#endif
 
             SetStyle();
             lastWindowWidth = 0;
@@ -605,6 +564,78 @@ namespace Alis.App.Engine
         }
 
         /// <summary>
+        ///     Creates the ImGui shader program and vertex buffers for the current GL context.
+        /// </summary>
+        private void CreateImGuiGraphicsResources()
+        {
+            if (graphics == null)
+            {
+                return;
+            }
+
+            const string vertexShaderSource = "#version 330 core\n" +
+                                              "layout (location = 0) in vec2 Position;\n" +
+                                              "layout (location = 1) in vec2 UV;\n" +
+                                              "layout (location = 2) in vec4 Color;\n" +
+                                              "out vec2 Frag_UV;\n" +
+                                              "out vec4 Frag_Color;\n" +
+                                              "uniform mat4 ProjMtx;\n" +
+                                              "void main() { Frag_UV = UV; Frag_Color = Color; gl_Position = ProjMtx * vec4(Position.xy, 0, 1); }\n";
+
+            const string fragmentShaderSource = "#version 330 core\n" +
+                                                "in vec2 Frag_UV;\n" +
+                                                "in vec4 Frag_Color;\n" +
+                                                "uniform sampler2D Texture;\n" +
+                                                "out vec4 Out_Color;\n" +
+                                                "void main() { Out_Color = Frag_Color * texture(Texture, Frag_UV.st); }\n";
+
+            uint vert = graphics.CreateShader(GraphicsShaderStage.Vertex, vertexShaderSource, out bool vertexOk, out string vertexLog);
+            if (!vertexOk)
+            {
+                Logger.Info("Vertex shader compile error: " + vertexLog);
+                EngineDiagnostics.Error("Graphics", "SHADER_VERTEX_COMPILE_FAILED", vertexLog);
+            }
+
+            uint frag = graphics.CreateShader(GraphicsShaderStage.Fragment, fragmentShaderSource, out bool fragmentOk, out string fragmentLog);
+            if (!fragmentOk)
+            {
+                Logger.Info("Fragment shader compile error: " + fragmentLog);
+                EngineDiagnostics.Error("Graphics", "SHADER_FRAGMENT_COMPILE_FAILED", fragmentLog);
+            }
+
+            _shaderProgram = graphics.CreateProgram();
+            graphics.AttachShader(_shaderProgram, vert);
+            graphics.AttachShader(_shaderProgram, frag);
+            if (!graphics.LinkProgram(_shaderProgram, out string linkLog))
+            {
+                Logger.Info("Shader link error: " + linkLog);
+                EngineDiagnostics.Error("Graphics", "SHADER_LINK_FAILED", linkLog);
+            }
+
+            graphics.DeleteShader(vert);
+            graphics.DeleteShader(frag);
+
+            _vao = graphics.GenVertexArray();
+            _vbo = graphics.GenBuffer();
+            _ebo = graphics.GenBuffer();
+
+            graphics.BindVertexArray(_vao);
+            graphics.BindBuffer(GraphicsBufferTarget.ArrayBuffer, _vbo);
+            graphics.BindBuffer(GraphicsBufferTarget.ElementArrayBuffer, _ebo);
+
+            int stride = Marshal.SizeOf<ImDrawVert>();
+            graphics.DefineVertexAttribute(0, 2, GraphicsAttributeType.Float, false, stride, 0);
+            graphics.EnableVertexAttribute(0);
+            graphics.DefineVertexAttribute(1, 2, GraphicsAttributeType.Float, false, stride, 8);
+            graphics.EnableVertexAttribute(1);
+            graphics.DefineVertexAttribute(2, 4, GraphicsAttributeType.UnsignedByte, true, stride, 16);
+            graphics.EnableVertexAttribute(2);
+
+            graphics.BindBuffer(GraphicsBufferTarget.ArrayBuffer, 0);
+            graphics.BindVertexArray(0);
+        }
+
+        /// <summary>
         ///     Runs the game loop
         /// </summary>
         internal void RunGameLoop(Stopwatch frameTimer, ref double lastTime, double targetFrameTime, ImGuiIoPtr io)
@@ -757,6 +788,16 @@ namespace Alis.App.Engine
                 return;
             }
 
+            if (platform is WebAssemblyPlatform browserPlatform)
+            {
+                if (browserPlatform.IsWebGLContextLost)
+                {
+                    return;
+                }
+
+                RefreshWebGLContext(browserPlatform);
+            }
+
             double targetFrameTime = EngineRuntimeSettings.TargetFrameTime;
             _webTargetFrameTime = targetFrameTime > 0.0 ? targetFrameTime : 0.0;
             long nowTimestamp = Stopwatch.GetTimestamp();
@@ -794,6 +835,71 @@ namespace Alis.App.Engine
             {
                 StopBrowserLoop();
             }
+        }
+
+        /// <summary>
+        ///     Recreates host GPU resources after the browser restores a lost WebGL context.
+        /// </summary>
+        private void RefreshWebGLContext(WebAssemblyPlatform webPlatform)
+        {
+            int serial = webPlatform.WebGLContextRestoreSerial;
+            if (serial == _webContextRestoreSerial)
+            {
+                return;
+            }
+
+            _webContextRestoreSerial = serial;
+            Logger.Info("WebGL context restored; recreating GPU resources.");
+            EngineDiagnostics.Warning("Graphics", "WEBGL_CONTEXT_RESTORED",
+                "WebGL context restored; recreating GPU resources.");
+            webPlatform.MakeContextCurrent();
+            Alis.Core.Graphic.OpenGL.Gl.Initialize(platform.GetProcAddress);
+            Alis.Core.Graphic.OpenGL.Gl.WebGLMode = true;
+            _shaderProgram = 0;
+            _vao = 0;
+            _vbo = 0;
+            _ebo = 0;
+            _fontTexture = 0;
+            if (graphics == null)
+            {
+                return;
+            }
+
+            CreateImGuiGraphicsResources();
+            RestoreFontTexture();
+            TextureLibrary.ResetForContextRestore();
+            SceneGlRenderer.ResetForContextRestore();
+            SceneGlRenderer.Initialize();
+            lastWindowWidth = 0;
+            lastWindowHeight = 0;
+            lastFramebufferWidth = 0;
+            lastFramebufferHeight = 0;
+            UpdateWindowMetrics();
+        }
+
+        /// <summary>
+        ///     Re-uploads the stored ImGui font atlas after a WebGL context restoration.
+        /// </summary>
+        private void RestoreFontTexture()
+        {
+            if (_fontAtlasPixels == null || _fontAtlasWidth <= 0 || _fontAtlasHeight <= 0)
+            {
+                return;
+            }
+
+            GCHandle handle = GCHandle.Alloc(_fontAtlasPixels, GCHandleType.Pinned);
+            try
+            {
+                _fontTexture = LoadTexture(handle.AddrOfPinnedObject(), _fontAtlasWidth, _fontAtlasHeight);
+            }
+            finally
+            {
+                handle.Free();
+            }
+
+            _spaceWork.FontTextureId = _fontTexture;
+            ImFontAtlasPtr fonts = ImGui.GetIo().Fonts;
+            fonts.TexId = (IntPtr) _fontTexture;
         }
 
         /// <summary>
@@ -1507,7 +1613,16 @@ namespace Alis.App.Engine
                 return;
             }
 
-            fonts.GetTexDataAsRgba32(out IntPtr pixelData, out int texWidth, out int texHeight, out int _);
+            fonts.GetTexDataAsRgba32(out IntPtr pixelData, out int texWidth, out int texHeight, out int bytesPerPixel);
+#if browserwasm
+            if (OperatingSystem.IsBrowser())
+            {
+                _fontAtlasPixels = new byte[texWidth * texHeight * bytesPerPixel];
+                Marshal.Copy(pixelData, _fontAtlasPixels, 0, _fontAtlasPixels.Length);
+                _fontAtlasWidth = texWidth;
+                _fontAtlasHeight = texHeight;
+            }
+#endif
             _fontTexture = LoadTexture(pixelData, texWidth, texHeight);
             _spaceWork.FontTextureId = _fontTexture;
             fonts.TexId = (IntPtr) _fontTexture;

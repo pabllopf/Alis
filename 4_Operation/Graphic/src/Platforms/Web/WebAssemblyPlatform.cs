@@ -201,6 +201,7 @@ namespace Alis.Core.Graphic.Platforms.Web
 
             if (IsBrowserRuntime())
             {
+                EmscriptenWeb.InstallWebGLContextCallbacks();
                 EmscriptenWeb.SyncCanvasToViewport();
                 _windowWidth = Math.Max(1, EmscriptenWeb.GetViewportWidth());
                 _windowHeight = Math.Max(1, EmscriptenWeb.GetViewportHeight());
@@ -644,6 +645,10 @@ namespace Alis.Core.Graphic.Platforms.Web
         {
             Span<int> gamepadIndices = stackalloc int[16];
             int count = EmscriptenWeb.GetConnectedGamepads(gamepadIndices);
+            foreach (GamepadState state in _gamepadStates.Values)
+            {
+                state.Connected = false;
+            }
             if (count == 0)
             {
                 return;
@@ -679,6 +684,7 @@ namespace Alis.Core.Graphic.Platforms.Web
                 _gamepadStates[index] = state;
             }
 
+            state.Connected = true;
             Span<float> axes = stackalloc float[16];
             Span<bool> buttons = stackalloc bool[32];
             int axisCount = EmscriptenWeb.GetGamepadAxes(index, axes);
@@ -903,6 +909,12 @@ namespace Alis.Core.Graphic.Platforms.Web
                 return KeyModifiers.None;
             }
         }
+
+        /// <summary>Gets whether the browser WebGL context is currently lost.</summary>
+        public bool IsWebGLContextLost => IsBrowserRuntime() && EmscriptenWeb.IsWebGLContextLost();
+
+        /// <summary>Gets a monotonic counter incremented after each browser WebGL context restoration.</summary>
+        public int WebGLContextRestoreSerial => IsBrowserRuntime() ? EmscriptenWeb.GetWebGLContextRestoreCount() : 0;
 
         /// <summary>
         /// Cleanups this instance

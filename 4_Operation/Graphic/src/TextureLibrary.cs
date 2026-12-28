@@ -186,6 +186,18 @@ namespace Alis.Core.Graphic
         }
 
         /// <summary>
+        ///     Drops cached texture handles after a browser context loss without issuing GL deletes;
+        ///     the next render reloads and re-uploads each texture into the restored context.
+        /// </summary>
+        public static void ResetForContextRestore()
+        {
+            lock (Gate)
+            {
+                Entries.Clear();
+            }
+        }
+
+        /// <summary>
         ///     Deletes every cached texture that is currently owned by the GL context.
         /// </summary>
         public static void Clear()
