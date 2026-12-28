@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic;
@@ -118,6 +119,33 @@ namespace Alis.Core.Graphic.Test.Ui
             Assert.Contains(batch.Texts, text => text.Text == "Main Menu");
             Assert.Contains(batch.Texts, text => text.Text == "Start");
             Assert.Contains(batch.Texts, text => text.Text == "Quit");
+        }
+
+        /// <summary>
+        ///     Verifies top-down image data maps its top edge to texture V=0 and its bottom edge to V=1.
+        /// </summary>
+        [Fact]
+        public void UiRenderer_BuildImageVertexData_ShouldMapTopDownRowsToAscendingV()
+        {
+            byte[] pixels = new byte[8 * 4 * 4];
+            Image image = Image.FromRgba(8, 4, pixels);
+            UiBatch batch = new UiBatch();
+            batch.Image(image, 0f, 0f, 8f, 4f);
+            UiRenderer.BuildImageVertexData(batch, out float[] vertices);
+            Assert.Equal(48, vertices.Length);
+            float topV = vertices[7];
+            bool foundBottomV = false;
+            for (int i = 0; i + 7 < vertices.Length; i += 8)
+            {
+                if (Math.Abs(vertices[i + 1] - 4f) < 0.001f)
+                {
+                    Assert.Equal(1f, vertices[i + 7], 4);
+                    foundBottomV = true;
+                }
+            }
+
+            Assert.Equal(0f, topV, 4);
+            Assert.True(foundBottomV);
         }
 
         /// <summary>

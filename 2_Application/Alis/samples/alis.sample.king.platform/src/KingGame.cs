@@ -584,6 +584,7 @@ namespace Alis.Sample.King.Platform
             AddMovingPlatform(1240f, 540f, 160f, 28f, KingPlatformMotion.Horizontal, 55f, 1.4f, 0f);
 
             AddCoinLine(335f, 412f, 3, 52f);
+            AddCoinLine(590f, 470f, 3, 42f);
             AddCoinLine(950f, 382f, 3, 52f);
             AddCoinLine(1240f, 475f, 3, 42f);
             AddCoinLine(1585f, 372f, 3, 52f);

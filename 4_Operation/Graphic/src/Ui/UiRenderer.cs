@@ -331,6 +331,27 @@ namespace Alis.Core.Graphic.Ui
             Array.Copy(_textVertices, textVertices, _textCount);
         }
 
+        /// <summary>
+        ///     Builds interleaved textured image vertex data without touching OpenGL. Used by tests
+        ///     to verify image orientation and atlas UV mapping.
+        /// </summary>
+        /// <param name="batch">Batch to convert.</param>
+        /// <param name="imageVertices">Receives vertices in (x, y, r, g, b, a, u, v) layout.</param>
+        public static void BuildImageVertexData(UiBatch batch, out float[] imageVertices)
+        {
+            _imageCount = 0;
+            if (batch != null)
+            {
+                for (int i = 0; i < batch.Images.Count; i++)
+                {
+                    AppendImage(batch.Images[i]);
+                }
+            }
+
+            imageVertices = new float[_imageCount];
+            Array.Copy(_imageVertices, imageVertices, _imageCount);
+        }
+
         /// <summary>Creates shader programs, vertex buffers and the font texture once.</summary>
         private static void EnsureInitialized()
         {
