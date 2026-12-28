@@ -28,6 +28,7 @@ solution folder with both projects underneath it.
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | Zero-gravity flight with rotation/thrust/fuel, crystal collection, station docking, deliveries, asteroid damage, victory and menus. Uses `app.bmp`, soundtrack and generated ship/asteroid/crystal/station sprites. |
 | `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | Two-player split-screen duel with independent cameras, dashing, star race and menus. Uses player/tilemap sprites and soundtrack. |
+| `alis.sample.tower.defense` | `Alis.Sample.TowerDefense.Test` | **LAST BASTION** - complete 2D strategy tower defense: 32x13 terrain grid with buildable plots and bridges, weighted A* pathfinding for two enemy gates, five tower archetypes (Archer, Cannon, Magic, Ice, Lightning) with three upgrade levels, four targeting priorities, seven enemy types including flying bats, dark mages and a boss, ten progressive waves with preparation phases, gold economy, build previews with route-blocking validation, fortress health, particle effects, medieval pixel-art assets, ALIS AudioEngine mixer, F3 debug overlay and 29 tests. |
 
 ## Asteroids sample visual presentation
 
@@ -293,6 +294,86 @@ solution folder with both projects underneath it.
   dungeon clear/advancement, final victory, eye/mushroom/bat/slime behaviors and splitting,
   boss phases and defeat, pickup magnetism/effects, potions, destructibles, particle effects,
   menus, all screens rendering including the debug overlay, and the embedded asset pack.
+
+## Tower Defense sample: LAST BASTION
+
+- `alis.sample.tower.defense` (logical solution folder `Tower_Defense`, projects
+  `Alis.Sample.TowerDefense` and `Alis.Sample.TowerDefense.Test`) is a complete 2D strategy
+  tower defense sample built on ALIS `ImmediateModeGame`/`UiBatch`, `UiMenu`, the deterministic
+  ALIS `ParticleSystem`, and the ALIS `AudioEngine`/`AudioLibrary`/`AudioMixer` stack. It uses a
+  640x360 logical pixel-art canvas that scales to the 1280x720 host window and lives under the
+  standard `src/` + `test/` + `src/Assets/` sample layout.
+- World and map: a 32x13 grid (20 px cells, configurable in `TowerGridMap`) contains all seven
+  terrain types: grass, winding dirt paths, animated water lakes, rocks, buildable dirt plots,
+  blocked forest/cliffs and the 4x4 Last Bastion footprint. The map has two enemy gates (west
+  road and north pass), wooden bridges over the lake, deterministic trees/bushes/flowers/reeds/
+  lilypads/rocks, animated spawn portals, torches, a pulsing fortress core, cracks and critical
+  state. Every cell exposes position, terrain, occupancy, tower id, buildability, navigation
+  block and bridge metadata.
+- Navigation: `TowerPathfinder` implements deterministic four-neighbour weighted A* (path cost
+  1, empty buildable plot cost 4, occupied/blocked cells impassable) with corner-collapsed world
+  waypoints. Ground enemies spawn with a cached path and only recompute it when towers are
+  placed or sold; flying enemies ignore terrain and fly directly to the core. The north pass has
+  a two-cell buildable gate at `(16,3)`/`(17,3)`: placing one tower reroutes enemies through the
+  other gate, while blocking both is rejected because `TowerGridMap.CanAllSpawnsReachBase`
+  verifies every spawn still has a route before construction. Enemy movement uses delta-time
+  waypoint following, arrival detection, smooth corners, boss/gate handling and deterministic
+  pairwise separation for stacked units.
+- Towers and combat: five archetypes with three upgrade levels and distinct roles:
+  `Archer Tower` (fast physical arrows, anti-air), `Cannon Tower` (slow explosive splash,
+  ground only), `Magic Tower` (long-range homing arcane orbs that bypass physical armor),
+  `Ice Tower` (frost shards with capped, non-stacking slow refreshes), and `Lightning Tower`
+  (instant chain lightning hitting 3/4/5 targets). Each tower supports First, Last, Closest and
+  Strongest target priorities; arrows/cannonballs/magic orbs/ice shards track stable enemy ids
+  and disappear when their target dies or life expires; lightning stores an arc polyline as a
+  projectile visual. `DamageSystem` centralizes Physical/Magical/Explosive/Electric/Ice
+  resistance math, Tank light-projectile resistance, minimum 1 damage, hit flash and death
+  resolution. Towers use attack windup/release animation sync, recoil, upgrade pulses, stun
+  disable, build/sell dust, and floating damage/heal text.
+- Enemies and fortress: Goblin, Runner, Orc, Tank, Flying Bat, Dark Mage and Boss archetypes
+  have differentiated health, speed, armor/resistances, rewards, fortress damage and behavior.
+  Six-frame sprite sheets cover idle, two walk frames, attack, hurt and death states. Dark
+  Mages apply a 6-second curse on reaching the core (+50% fortress damage), the Boss periodically
+  roars to disable towers within 72 px for 1.5 seconds, and every enemy attacks the fortress
+  before leaking. The Last Bastion starts with 20 HP, flashes/cracks at low health, shows a
+  critical state and ends the run in Game Over at zero; surviving all ten waves triggers
+  Victory with run statistics.
+- Waves, economy and UI: ten data-driven waves increase enemy mixes, counts, stats and rewards,
+  including a mini boss in wave 5 and two bosses in the final siege. The wave manager runs a
+  preparation countdown between waves (auto-start or manual Start Wave button / Space), tracks
+  pending and living enemies, awards wave-clear bonuses and never overlaps waves incorrectly.
+  Starting gold is 300 with per-kill rewards and bonuses, configurable sell refund ratio, level
+  1->2->3 upgrade costs, and no negative gold. The top HUD shows gold, total earned, fortress
+  health, wave/enemy counts, preparation timer, Start Wave, 1x/2x/3x speed and pause buttons;
+  the bottom bar shows five build buttons with icons/costs/affordability states, a selected
+  tower panel (stats, Upgrade, Sell, target priority) or placement/help info; left-click builds
+  with a green/red ghost preview and range ring, right-click/Esc cancels. Main menu (PLAY, HOW
+  TO PLAY, OPTIONS, EXIT), How To Play guide, Options (independent Master/Music/SFX sliders with
+  pointer/keyboard controls), Pause (Resume, Restart, Options, Main Menu), Game Over and Victory
+  menus are all clickable and keyboard driven. Speed 1x/2x/3x scales simulation delta time for
+  movement, projectiles, cooldowns, wave/prep timers and particle/text lifetimes.
+- Presentation and audio: original 32-bit pixel-art BMP assets were generated for tiles
+  (grass variants, forest, buildable plots, 16 path masks, animated water, bridges, base floor),
+  decorations, 30 tower sheets (5 kinds x 3 levels x idle/attack), 7 enemy sheets, projectiles,
+  UI icons, title panorama and fortress/core/cracks/projectiles, plus 25 WAV assets: two looping
+  fantasy tracks (`music_menu`, `music_battle`) and 23 SFX covering UI, building, upgrading,
+  selling, each tower attack, impacts/explosions, enemy deaths, wave start/clear, fortress hit/
+  critical, boss roar, curse, victory and defeat. `TowerAudio` applies master/music/SFX volumes
+  through ALIS `AudioMixer`; `TowerEffects` reuses ALIS `ParticleSystem` with reusable emitters
+  and capped capacity for explosions, magic, ice, lightning, dust, smoke, curses, fortress hits,
+  projectile trails, water sparkles, torch embers and fireflies.
+- Debug and tests: `F3` toggles an overlay with smoothed FPS, delta time, enemy/tower/projectile/
+  particle counts, wave/gold/speed state, cost table, hovered cell terrain/walkability/
+  occupancy, route validity, full grid, terrain washes, spawn A* routes and waypoints, enemy
+  current paths/colliders/states, tower ranges/colliders/current target lines, projectile
+  colliders and the fortress destination markers. `F11` toggles fullscreen. The sample has 29
+  deterministic tests on both `net8.0` and `net10.0` covering catalogs, grid metadata,
+  pathfinding/route blocking/recalculation, build validation, economy/upgrades/selling, target
+  priorities and air rules, damage resistances, all five towers and their signature mechanics,
+  enemy movement/separation/base attacks/curse/boss stun/rewards, wave preparation/spawning/
+  clearing/auto-advance/victory, game speed scaling, menus/options/pause, audio mixer/buses,
+  particle limits, full UI rendering with debug and asset-pack completeness, plus a scripted
+  wave-one defense integration test.
 
 ## Generic engine additions
 
