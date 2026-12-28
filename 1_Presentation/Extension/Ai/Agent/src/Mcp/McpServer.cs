@@ -65,6 +65,153 @@ namespace Alis.Extension.Ai.Agent
         }
     }
 
+    /// <summary>Content returned when reading an MCP resource.</summary>
+    public sealed class McpResourceContent
+    {
+        /// <summary>Gets or sets the resource URI.</summary>
+        public string Uri { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the MIME type.</summary>
+        public string MimeType { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the text content for text resources.</summary>
+        public string Text { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the base64 content for binary resources.</summary>
+        public string Blob { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets whether the content is binary and serialized as base64.</summary>
+        public bool IsBinary { get; set; }
+
+        /// <summary>Creates a text resource content object.</summary>
+        public static McpResourceContent FromText(string text, string mimeType = "text/plain")
+        {
+            return new McpResourceContent
+            {
+                Text = text ?? string.Empty,
+                MimeType = mimeType ?? string.Empty,
+                IsBinary = false
+            };
+        }
+
+        /// <summary>Creates a binary resource content object from base64 data.</summary>
+        public static McpResourceContent FromBase64(string base64, string mimeType = "application/octet-stream")
+        {
+            return new McpResourceContent
+            {
+                Blob = base64 ?? string.Empty,
+                MimeType = mimeType ?? string.Empty,
+                IsBinary = true
+            };
+        }
+    }
+
+    /// <summary>Describes one MCP resource and its content handler.</summary>
+    public sealed class McpResourceDefinition
+    {
+        /// <summary>Initializes a resource definition.</summary>
+        public McpResourceDefinition(string uri, string name, string description, string mimeType,
+            Func<McpResourceContent> handler)
+        {
+            Uri = uri ?? string.Empty;
+            Name = name ?? string.Empty;
+            Description = description ?? string.Empty;
+            MimeType = mimeType ?? string.Empty;
+            Handler = handler ?? throw new ArgumentNullException(nameof(handler));
+        }
+
+        /// <summary>Gets the stable resource URI.</summary>
+        public string Uri { get; }
+
+        /// <summary>Gets the resource display name.</summary>
+        public string Name { get; }
+
+        /// <summary>Gets the resource description shown to clients.</summary>
+        public string Description { get; }
+
+        /// <summary>Gets the default MIME type advertised to clients.</summary>
+        public string MimeType { get; }
+
+        /// <summary>Gets the handler that loads the resource content.</summary>
+        public Func<McpResourceContent> Handler { get; }
+    }
+
+    /// <summary>One argument accepted by an MCP prompt.</summary>
+    public sealed class McpPromptArgument
+    {
+        /// <summary>Initializes a prompt argument.</summary>
+        public McpPromptArgument(string name, string description, bool required = false)
+        {
+            Name = name ?? string.Empty;
+            Description = description ?? string.Empty;
+            Required = required;
+        }
+
+        /// <summary>Gets the argument name.</summary>
+        public string Name { get; }
+
+        /// <summary>Gets the argument description.</summary>
+        public string Description { get; }
+
+        /// <summary>Gets whether the argument is required.</summary>
+        public bool Required { get; }
+    }
+
+    /// <summary>One message returned by an MCP prompt.</summary>
+    public sealed class McpPromptMessage
+    {
+        /// <summary>Initializes a prompt message.</summary>
+        public McpPromptMessage(string role, string content)
+        {
+            Role = string.IsNullOrWhiteSpace(role) ? "user" : role.Trim();
+            Content = content ?? string.Empty;
+        }
+
+        /// <summary>Gets the message role, typically user or assistant.</summary>
+        public string Role { get; }
+
+        /// <summary>Gets the text content.</summary>
+        public string Content { get; }
+    }
+
+    /// <summary>Result returned when expanding an MCP prompt.</summary>
+    public sealed class McpPromptResult
+    {
+        /// <summary>Gets or sets the optional prompt description.</summary>
+        public string Description { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the ordered prompt messages.</summary>
+        public List<McpPromptMessage> Messages { get; set; } = new List<McpPromptMessage>();
+    }
+
+    /// <summary>Describes one reusable MCP prompt and its expansion handler.</summary>
+    public sealed class McpPromptDefinition
+    {
+        /// <summary>Initializes a prompt definition.</summary>
+        public McpPromptDefinition(string name, string description, IReadOnlyList<McpPromptArgument> arguments,
+            Func<Dictionary<string, string>, McpPromptResult> handler)
+        {
+            Name = name ?? string.Empty;
+            Description = description ?? string.Empty;
+            Arguments = arguments != null
+                ? new List<McpPromptArgument>(arguments)
+                : new List<McpPromptArgument>();
+            Handler = handler ?? throw new ArgumentNullException(nameof(handler));
+        }
+
+        /// <summary>Gets the stable prompt name.</summary>
+        public string Name { get; }
+
+        /// <summary>Gets the prompt description.</summary>
+        public string Description { get; }
+
+        /// <summary>Gets the declared prompt arguments.</summary>
+        public IReadOnlyList<McpPromptArgument> Arguments { get; }
+
+        /// <summary>Gets the handler that expands the prompt with named arguments.</summary>
+        public Func<Dictionary<string, string>, McpPromptResult> Handler { get; }
+    }
+
     /// <summary>Registry of MCP tools exposed by the engine.</summary>
     public sealed class McpToolRegistry
     {
@@ -162,6 +309,24 @@ namespace Alis.Extension.Ai.Agent
         /// The registry
         /// </summary>
         private readonly McpToolRegistry _registry;
+        /// <summary>
+        /// The resources
+        /// </summary>
+        private readonly List<McpResourceDefinition> _resources = new List<McpResourceDefinition>();
+        /// <summary>
+        /// The resources by uri
+        /// </summary>
+        private readonly Dictionary<string, McpResourceDefinition> _resourcesByUri =
+            new Dictionary<string, McpResourceDefinition>(StringComparer.Ordinal);
+        /// <summary>
+        /// The prompts
+        /// </summary>
+        private readonly List<McpPromptDefinition> _prompts = new List<McpPromptDefinition>();
+        /// <summary>
+        /// The prompts by name
+        /// </summary>
+        private readonly Dictionary<string, McpPromptDefinition> _promptsByName =
+            new Dictionary<string, McpPromptDefinition>(StringComparer.Ordinal);
 
         /// <summary>Initializes an MCP server around a tool registry.</summary>
         public McpServer(McpToolRegistry registry, string instructions = null)
@@ -181,6 +346,56 @@ namespace Alis.Extension.Ai.Agent
 
         /// <summary>Gets the tool registry served by this instance.</summary>
         public McpToolRegistry Tools => _registry;
+
+        /// <summary>Gets the number of registered resources.</summary>
+        public int ResourceCount => _resources.Count;
+
+        /// <summary>Gets the number of registered prompts.</summary>
+        public int PromptCount => _prompts.Count;
+
+        /// <summary>Registers or replaces an MCP resource served by this instance.</summary>
+        public void RegisterResource(McpResourceDefinition resource)
+        {
+            if (resource == null)
+            {
+                throw new ArgumentNullException(nameof(resource));
+            }
+
+            if (string.IsNullOrWhiteSpace(resource.Uri))
+            {
+                throw new ArgumentException("Resource URI is required.", nameof(resource));
+            }
+
+            if (_resourcesByUri.TryGetValue(resource.Uri, out McpResourceDefinition existing))
+            {
+                _resources.Remove(existing);
+            }
+
+            _resourcesByUri[resource.Uri] = resource;
+            _resources.Add(resource);
+        }
+
+        /// <summary>Registers or replaces an MCP prompt served by this instance.</summary>
+        public void RegisterPrompt(McpPromptDefinition prompt)
+        {
+            if (prompt == null)
+            {
+                throw new ArgumentNullException(nameof(prompt));
+            }
+
+            if (string.IsNullOrWhiteSpace(prompt.Name))
+            {
+                throw new ArgumentException("Prompt name is required.", nameof(prompt));
+            }
+
+            if (_promptsByName.TryGetValue(prompt.Name, out McpPromptDefinition existing))
+            {
+                _prompts.Remove(existing);
+            }
+
+            _promptsByName[prompt.Name] = prompt;
+            _prompts.Add(prompt);
+        }
 
         /// <summary>
         ///     Handles one JSON-RPC message. Returns true when a response should be written;
@@ -236,10 +451,7 @@ namespace Alis.Extension.Ai.Agent
                     responseJson = BuildResult(id, HandleToolsCall(parameters));
                     return true;
                 case "resources/list":
-                    responseJson = BuildResult(id, new Dictionary<string, object>(StringComparer.Ordinal)
-                    {
-                        ["resources"] = new List<object>()
-                    });
+                    responseJson = BuildResult(id, HandleResourcesList());
                     return true;
                 case "resources/templates/list":
                     responseJson = BuildResult(id, new Dictionary<string, object>(StringComparer.Ordinal)
@@ -247,11 +459,14 @@ namespace Alis.Extension.Ai.Agent
                         ["resourceTemplates"] = new List<object>()
                     });
                     return true;
+                case "resources/read":
+                    responseJson = HandleResourcesRead(id, parameters);
+                    return true;
                 case "prompts/list":
-                    responseJson = BuildResult(id, new Dictionary<string, object>(StringComparer.Ordinal)
-                    {
-                        ["prompts"] = new List<object>()
-                    });
+                    responseJson = BuildResult(id, HandlePromptsList());
+                    return true;
+                case "prompts/get":
+                    responseJson = HandlePromptsGet(id, parameters);
                     return true;
                 case "logging/setLevel":
                     responseJson = BuildResult(id, new Dictionary<string, object>(StringComparer.Ordinal));
@@ -271,16 +486,33 @@ namespace Alis.Extension.Ai.Agent
         {
             string requested = AgentJson.GetString(parameters, "protocolVersion", string.Empty);
             string version = NegotiateProtocolVersion(requested);
+            Dictionary<string, object> capabilities = new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["tools"] = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["listChanged"] = false
+                }
+            };
+            if (_resources.Count > 0)
+            {
+                capabilities["resources"] = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["listChanged"] = false
+                };
+            }
+
+            if (_prompts.Count > 0)
+            {
+                capabilities["prompts"] = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["listChanged"] = false
+                };
+            }
+
             Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal)
             {
                 ["protocolVersion"] = version,
-                ["capabilities"] = new Dictionary<string, object>(StringComparer.Ordinal)
-                {
-                    ["tools"] = new Dictionary<string, object>(StringComparer.Ordinal)
-                    {
-                        ["listChanged"] = false
-                    }
-                },
+                ["capabilities"] = capabilities,
                 ["serverInfo"] = new Dictionary<string, object>(StringComparer.Ordinal)
                 {
                     ["name"] = Name,
@@ -345,6 +577,164 @@ namespace Alis.Extension.Ai.Agent
             }
 
             return result;
+        }
+
+        /// <summary>Builds the resources/list result.</summary>
+        private Dictionary<string, object> HandleResourcesList()
+        {
+            List<object> resources = new List<object>();
+            for (int i = 0; i < _resources.Count; i++)
+            {
+                McpResourceDefinition resource = _resources[i];
+                Dictionary<string, object> item = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["uri"] = resource.Uri,
+                    ["name"] = resource.Name,
+                    ["description"] = resource.Description
+                };
+                if (!string.IsNullOrEmpty(resource.MimeType))
+                {
+                    item["mimeType"] = resource.MimeType;
+                }
+
+                resources.Add(item);
+            }
+
+            return new Dictionary<string, object>(StringComparer.Ordinal) {["resources"] = resources};
+        }
+
+        /// <summary>Handles resources/read and returns either the content result or a JSON-RPC error.</summary>
+        private string HandleResourcesRead(object id, Dictionary<string, object> parameters)
+        {
+            string uri = AgentJson.GetString(parameters, "uri", string.Empty);
+            if (string.IsNullOrWhiteSpace(uri) || !_resourcesByUri.TryGetValue(uri, out McpResourceDefinition resource))
+            {
+                return BuildError(id, -32602, "Unknown resource: " + uri);
+            }
+
+            try
+            {
+                McpResourceContent content = resource.Handler();
+                if (content == null)
+                {
+                    content = McpResourceContent.FromText(string.Empty, resource.MimeType);
+                }
+
+                Dictionary<string, object> item = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["uri"] = resource.Uri
+                };
+                string mimeType = string.IsNullOrEmpty(content.MimeType) ? resource.MimeType : content.MimeType;
+                if (!string.IsNullOrEmpty(mimeType))
+                {
+                    item["mimeType"] = mimeType;
+                }
+
+                if (content.IsBinary)
+                {
+                    item["blob"] = content.Blob ?? string.Empty;
+                }
+                else
+                {
+                    item["text"] = content.Text ?? string.Empty;
+                }
+
+                Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["contents"] = new List<object> {item}
+                };
+                return BuildResult(id, result);
+            }
+            catch (Exception exception)
+            {
+                return BuildError(id, -32603, "Resource read failed: " + exception.Message);
+            }
+        }
+
+        /// <summary>Builds the prompts/list result.</summary>
+        private Dictionary<string, object> HandlePromptsList()
+        {
+            List<object> prompts = new List<object>();
+            for (int i = 0; i < _prompts.Count; i++)
+            {
+                McpPromptDefinition prompt = _prompts[i];
+                List<object> arguments = new List<object>();
+                for (int j = 0; j < prompt.Arguments.Count; j++)
+                {
+                    McpPromptArgument argument = prompt.Arguments[j];
+                    arguments.Add(new Dictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["name"] = argument.Name,
+                        ["description"] = argument.Description,
+                        ["required"] = argument.Required
+                    });
+                }
+
+                Dictionary<string, object> item = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["name"] = prompt.Name,
+                    ["description"] = prompt.Description,
+                    ["arguments"] = arguments
+                };
+                prompts.Add(item);
+            }
+
+            return new Dictionary<string, object>(StringComparer.Ordinal) {["prompts"] = prompts};
+        }
+
+        /// <summary>Handles prompts/get and returns either the expanded prompt or a JSON-RPC error.</summary>
+        private string HandlePromptsGet(object id, Dictionary<string, object> parameters)
+        {
+            string name = AgentJson.GetString(parameters, "name", string.Empty);
+            if (string.IsNullOrWhiteSpace(name) || !_promptsByName.TryGetValue(name, out McpPromptDefinition prompt))
+            {
+                return BuildError(id, -32602, "Unknown prompt: " + name);
+            }
+
+            try
+            {
+                Dictionary<string, string> arguments = new Dictionary<string, string>(StringComparer.Ordinal);
+                Dictionary<string, object> raw = AgentJson.GetObject(parameters, "arguments");
+                if (raw != null)
+                {
+                    foreach (KeyValuePair<string, object> pair in raw)
+                    {
+                        arguments[pair.Key] = AgentJson.GetString(raw, pair.Key, string.Empty);
+                    }
+                }
+
+                McpPromptResult expanded = prompt.Handler(arguments) ?? new McpPromptResult();
+                List<object> messages = new List<object>();
+                for (int i = 0; i < expanded.Messages.Count; i++)
+                {
+                    McpPromptMessage message = expanded.Messages[i];
+                    if (message == null)
+                    {
+                        continue;
+                    }
+
+                    messages.Add(new Dictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["role"] = message.Role,
+                        ["content"] = new Dictionary<string, object>(StringComparer.Ordinal)
+                        {
+                            ["type"] = "text",
+                            ["text"] = message.Content
+                        }
+                    });
+                }
+
+                Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["description"] = string.IsNullOrEmpty(expanded.Description) ? prompt.Description : expanded.Description,
+                    ["messages"] = messages
+                };
+                return BuildResult(id, result);
+            }
+            catch (Exception exception)
+            {
+                return BuildError(id, -32603, "Prompt expansion failed: " + exception.Message);
+            }
         }
 
         /// <summary>

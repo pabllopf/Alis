@@ -46,19 +46,27 @@ menu aliases. The window has three tabs:
 
 ## In-engine model runner
 
-`OpenAiCompatibleAgentRunner` calls the configured OpenAI-compatible
+The model chat and tool-loop implementation lives in the AI extension itself:
+`OpenAiCompatibleChatClient` (`Chat/AgentChat.cs`) and `OpenAiCompatibleAgentRunner`
+(`Chat/AgentRunner.cs`). The runner calls the configured OpenAI-compatible
 `<baseUrl>/chat/completions` endpoint with the active agent's system prompt, the transcript
 history and the complete Alis MCP tool catalog converted to function tools.
 
 - Supports Ollama, LM Studio, vLLM and custom OpenAI-compatible endpoints (optional bearer
   API key).
+- Lists provider models through the OpenAI-compatible `<baseUrl>/models` endpoint.
 - Executes tool calls in-process against the same `McpToolRegistry` served by the MCP
   transport, so the assistant and external OpenCode agents share identical project tools.
 - Strips the optional `alis_` prefix used by OpenCode from tool names.
+- Applies `AgentToolPolicy` per mode: Ask and Plan block mutating project/editor tools, while
+  Build allows every registered tool. Custom policies can allow or deny named tools.
 - Supports up to 16 tool rounds, cancellation, structured error reporting and tool-call
   transcript logging.
+- Accepts any `IAgentChatClient` implementation for custom providers and deterministic tests.
 - Runs tasks on a background thread so the editor remains responsive; UI updates are queued
   to the render loop when needed.
+- `AgentSession` can export/import transcripts as JSON and save/load them to disk through
+  `AgentTranscriptCodec`.
 
 ## Editor automation tools
 
@@ -104,10 +112,18 @@ natural-language prompt:
 - The agent or assistant can then refine the scene/scripts with existing MCP file, script and
   scene tools, validate scenes, load them and enter play mode.
 
-## Tests
+## Tests and sample
 
+- `1_Presentation/Extension/Ai/Agent/test/Alis.Extension.Ai.Agent.Test.csproj`: extension unit
+  tests for JSON, settings, provider presets, profiles, sessions, transcripts, OpenCode config,
+  MCP server/client/transports, resources, prompts, chat requests, model listing, runner tool
+  loops, tool policies and error handling.
+- `1_Presentation/Extension/Ai/Agent/sample/Alis.Extension.Ai.Agent.Sample.csproj`: standalone
+  deterministic demo of MCP server/client, resources, prompts, chat and agent sessions.
 - `1_Presentation/Engine/test/Agent/AgentAssistantTests.cs`: agent settings codec, profile
-  catalog/session management, session lifecycle and system prompts, OpenAI runner tool-call
-  loop and error handling, window/layout/menu/play automation, prompt-to-game genres and file
-  output, MCP editor/game tools, runtime task execution with live window movement, and native
-  ImGui rendering of the assistant panel.
+  catalog/session management, session lifecycle and system prompts, runner tool-call loop and
+  error handling, window/layout/menu/play automation, prompt-to-game genres and file output,
+  MCP editor/game tools, runtime task execution with live window movement, and native ImGui
+  rendering of the assistant panel.
+- `1_Presentation/Engine/test/Agent/AgentTests.cs`: MCP protocol, stdio/HTTP transports,
+  project tools, permissions, OpenCode config, runtime lifecycle and Agents window rendering.

@@ -323,6 +323,7 @@ namespace Alis.App.Engine.Agent
             AgentSettings snapshot = _settings.Clone();
             string projectRoot = ResolveProjectRoot();
             string systemPrompt = _session.BuildSystemPrompt(projectRoot, ServerUrl);
+            string mode = _session.Mode;
             List<AgentChatMessage> history = _session.GetMessages();
             AlisMcpToolProvider provider = new AlisMcpToolProvider(projectRoot, snapshot, OnProjectChanged, _editorAutomation);
             McpToolRegistry registry = provider.CreateRegistry();
@@ -332,7 +333,7 @@ namespace Alis.App.Engine.Agent
                 _taskCancellation = cancellation;
             }
 
-            Task.Run(() => RunTaskCore(systemPrompt, snapshot, history, registry, cancellation));
+            Task.Run(() => RunTaskCore(systemPrompt, snapshot, mode, history, registry, cancellation));
             return true;
         }
 
@@ -398,8 +399,8 @@ namespace Alis.App.Engine.Agent
             return true;
         }
 
-        private void RunTaskCore(string systemPrompt, AgentSettings settings, List<AgentChatMessage> history,
-            McpToolRegistry registry, CancellationTokenSource cancellation)
+        private void RunTaskCore(string systemPrompt, AgentSettings settings, string mode,
+            List<AgentChatMessage> history, McpToolRegistry registry, CancellationTokenSource cancellation)
         {
             CancellationToken token = cancellation.Token;
             string finalStatus;
@@ -408,6 +409,7 @@ namespace Alis.App.Engine.Agent
                 using OpenAiCompatibleAgentRunner runner = RunnerFactory != null
                     ? RunnerFactory(settings)
                     : new OpenAiCompatibleAgentRunner(settings);
+                runner.ToolPolicy = AgentToolPolicy.ForMode(mode);
                 AgentRunResult result = runner.Run(systemPrompt, history, registry, OnToolInvoked, token);
                 if (token.IsCancellationRequested)
                 {

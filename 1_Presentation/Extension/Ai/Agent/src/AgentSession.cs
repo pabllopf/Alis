@@ -97,6 +97,24 @@ namespace Alis.Extension.Ai.Agent
                 IsError = IsError
             };
         }
+
+        /// <summary>Restores a transcript message from persisted fields.</summary>
+        internal static AgentChatMessage Restore(string id, AgentMessageKind kind, string content, string agentId,
+            string toolName, string timestampUtc, bool isError)
+        {
+            return new AgentChatMessage
+            {
+                Id = string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString("N") : id,
+                Kind = kind,
+                Content = content ?? string.Empty,
+                AgentId = agentId ?? string.Empty,
+                ToolName = toolName ?? string.Empty,
+                TimestampUtc = string.IsNullOrWhiteSpace(timestampUtc)
+                    ? DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)
+                    : timestampUtc,
+                IsError = isError
+            };
+        }
     }
 
     /// <summary>
@@ -495,7 +513,7 @@ namespace Alis.Extension.Ai.Agent
         {
             lock (_gate)
             {
-                _lastError = (error ?? "Task failed.").Trim();
+                _lastError = string.IsNullOrWhiteSpace(error) ? "Task failed." : error.Trim();
                 _state = AgentTaskState.Failed;
                 _statusMessage = "Task failed.";
                 AppendLocked(AgentChatMessage.Create(AgentMessageKind.Error, Trim(_lastError), _activeAgentId,
@@ -533,6 +551,83 @@ namespace Alis.Extension.Ai.Agent
                 _activePrompt = string.Empty;
                 return true;
             }
+        }
+
+        /// <summary>Serializes the current transcript as JSON.</summary>
+        public string ExportTranscript()
+        {
+            return AgentTranscriptCodec.Serialize(GetMessages());
+        }
+
+        /// <summary>Replaces the transcript with messages parsed from a JSON transcript document.</summary>
+        public bool ImportTranscript(string json, out string error)
+        {
+            error = string.Empty;
+            if (!AgentTranscriptCodec.TryDeserialize(json, out List<AgentChatMessage> messages, out error))
+            {
+                return false;
+            }
+
+            lock (_gate)
+            {
+                if (_state == AgentTaskState.Running)
+                {
+                    error = "Cannot load a transcript while an agent task is running.";
+                    return false;
+                }
+
+                _messages.Clear();
+                int start = messages.Count > MaxMessages ? messages.Count - MaxMessages : 0;
+                for (int i = start; i < messages.Count; i++)
+                {
+                    _messages.Add(messages[i].Clone());
+                }
+
+                _state = AgentTaskState.Idle;
+                _statusMessage = messages.Count == 0 ? "Ready" : "Transcript loaded.";
+                _lastError = string.Empty;
+                _activePrompt = string.Empty;
+            }
+
+            return true;
+        }
+
+        /// <summary>Writes the current transcript to a JSON file.</summary>
+        public bool SaveTranscript(string path, out string error)
+        {
+            return AgentTranscriptCodec.Save(path, GetMessages(), out error);
+        }
+
+        /// <summary>Loads a transcript from a JSON file when no task is running.</summary>
+        public bool LoadTranscript(string path, out string error)
+        {
+            if (!AgentTranscriptCodec.TryLoad(path, out List<AgentChatMessage> messages, out error))
+            {
+                return false;
+            }
+
+            lock (_gate)
+            {
+                if (_state == AgentTaskState.Running)
+                {
+                    error = "Cannot load a transcript while an agent task is running.";
+                    return false;
+                }
+
+                _messages.Clear();
+                int start = messages.Count > MaxMessages ? messages.Count - MaxMessages : 0;
+                for (int i = start; i < messages.Count; i++)
+                {
+                    _messages.Add(messages[i].Clone());
+                }
+
+                _state = AgentTaskState.Idle;
+                _statusMessage = messages.Count == 0 ? "Ready" : "Transcript loaded.";
+                _lastError = string.Empty;
+                _activePrompt = string.Empty;
+            }
+
+            return true;
         }
 
         /// <summary>

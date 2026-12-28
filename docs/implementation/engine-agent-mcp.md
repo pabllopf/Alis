@@ -5,6 +5,12 @@ the `ai.agent` extension (`1_Presentation/Extension/Ai/Agent`). It provides:
 
 - An embedded Model Context Protocol (MCP) server owned by the engine.
 - Project-editing MCP tools for files, assets, C# scripts, scenes and extension selections.
+- MCP resources and prompts support (`resources/list`, `resources/read`, `prompts/list`,
+  `prompts/get`) in addition to tools.
+- An MCP client with local, Streamable HTTP and stdio transports, tool proxy import,
+  resource reading and prompt expansion.
+- OpenAI-compatible model chat client and tool-calling agent runner with model listing,
+  provider presets, tool policies and transcript persistence.
 - OpenCode-compatible local (stdio) and remote (Streamable HTTP) transports.
 - OpenCode configuration generation with local model provider presets (Ollama, LM Studio,
   vLLM and custom OpenAI-compatible endpoints).
@@ -90,13 +96,27 @@ The CLI also accepts `--host` and `--token` overrides.
 ### Protocol compatibility
 
 - Implements the MCP `initialize` handshake for protocol revisions `2024-11-05` through
-  `2025-11-25`, `ping`, `tools/list`, `tools/call`, empty `resources/*` and `prompts/list`
-  discovery responses, and `logging/setLevel`.
+  `2025-11-25`, `ping`, `tools/list`, `tools/call`, `resources/list`, `resources/read`,
+  `resources/templates/list`, `prompts/list`, `prompts/get` and `logging/setLevel`.
 - `server/discover` returns `-32601 Method not found`, so OpenCode V2 probes fall back to the
   legacy initialize handshake. Generated OpenCode configurations set `"protocol": "legacy"`
   to skip the probe.
 - Tools are returned on `tools/list` with JSON input schemas and called through `tools/call`
   with standard text/structured content results and `isError` on failures.
+- Registered resources advertise `resources` capability and return text or base64 blob content;
+  registered prompts advertise `prompts` capability, argument metadata and expanded messages.
+  Existing unregistered servers keep returning empty discovery lists.
+
+### MCP client
+
+`McpClient` in `1_Presentation/Extension/Ai/Agent/src/Mcp/McpClient.cs` consumes any MCP server:
+
+- Local in-process transport (`new McpClient(server)`), HTTP Streamable transport
+  (`new McpClient(url, authToken)` or `McpHttpClientTransport`) and stdio process transport
+  (`McpStdioClientTransport`).
+- Performs `initialize` / `notifications/initialized`, `ping`, tool listing/calling,
+  provider tool import (`ImportTools(registry, prefix)`) and resource/prompt calls.
+- Tracks `Mcp-Session-Id`, bearer tokens and protocol errors deterministically.
 
 ## MCP tools
 
@@ -209,18 +229,33 @@ so agents are expected to edit only through the provided project-relative tools.
 - `1_Presentation/Extension/Ai/Agent/src/Json/AgentJson.cs`: dependency-free JSON/JSONC parser
   and writer used by MCP, settings and OpenCode config.
 - `1_Presentation/Extension/Ai/Agent/src/Mcp/McpServer.cs`: MCP JSON-RPC dispatcher, tool
-  registry, stdio transport and Streamable HTTP listener.
+  registry, resource/prompt registry, stdio transport and Streamable HTTP listener.
+- `1_Presentation/Extension/Ai/Agent/src/Mcp/McpClient.cs`: MCP client, local/HTTP/stdio
+  transports, proxy tool import and resource/prompt access.
 - `1_Presentation/Extension/Ai/Agent/src/AgentSettings.cs`: `project.agent.json` model, codec
   and provider presets.
+- `1_Presentation/Extension/Ai/Agent/src/AgentProfile.cs`: agent modes, built-in/custom
+  profiles, merge rules and quick prompts.
+- `1_Presentation/Extension/Ai/Agent/src/AgentSession.cs`: agent roster, transcript, task
+  lifecycle, system prompts and transcript export/import helpers.
+- `1_Presentation/Extension/Ai/Agent/src/Chat/AgentChat.cs`: provider catalog, model info and
+  OpenAI-compatible chat-completions client with model listing.
+- `1_Presentation/Extension/Ai/Agent/src/Chat/AgentRunner.cs`: tool policies and the
+  OpenAI-compatible agent runner that executes MCP tool calls in-process.
+- `1_Presentation/Extension/Ai/Agent/src/Chat/AgentTranscriptCodec.cs`: transcript JSON codec
+  and file storage.
 - `1_Presentation/Extension/Ai/Agent/src/OpenCodeConfigBuilder.cs`: OpenCode config
   generation, recursive merge and file writing.
 - `1_Presentation/Engine/src/Agent/AlisMcpToolProvider.cs`: Alis project editing tools.
 - `1_Presentation/Engine/src/Agent/AgentProjectSettingsStore.cs`: project file/browser storage.
 - `1_Presentation/Engine/src/Agent/AgentRuntime.cs`: server lifecycle, automatic start/stop,
-  extension gating and editor refresh.
+  extension gating, editor refresh and assistant task execution.
 - `1_Presentation/Engine/src/Agent/AgentCli.cs`: `--mcp-server` / `--mcp-http` CLI commands.
 - `1_Presentation/Engine/src/Windows/AgentsWindow.cs`: Agents tool window UI.
 - `1_Presentation/Engine/src/Extensions/EngineExtensionCatalog.cs`: `ai.agent` extension entry
   and `AlisExtensionAiAgent` MSBuild flag.
 
-Tests live in `1_Presentation/Engine/test/Agent/AgentTests.cs`.
+Tests live in `1_Presentation/Extension/Ai/Agent/test/Alis.Extension.Ai.Agent.Test.csproj` and
+`1_Presentation/Engine/test/Agent/AgentTests.cs`. The standalone extension sample is
+`1_Presentation/Extension/Ai/Agent/sample/Alis.Extension.Ai.Agent.Sample.csproj`, and the
+extension reference documentation is `1_Presentation/Extension/Ai/Agent/src/.docs/Alis.Extension.Ai.Agent.md`.

@@ -31,7 +31,7 @@ namespace Alis.App.Engine.Extensions
             {
                 Id = "ai.agent",
                 DisplayName = "AI Agents & MCP Server",
-                Description = "Embedded MCP server, project editing tools and OpenCode local-model integration for agents.",
+                Description = "Embedded MCP server/client, project tools, model chat runner, agents and OpenCode integration.",
                 Category = EngineExtensionCategory.AI,
                 AssemblyName = "Alis.Extension.Ai.Agent",
                 ProjectPath = "1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj",

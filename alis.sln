@@ -234,6 +234,15 @@
         <Project Path="1_Presentation/Extension/Ads/GoogleAds/sample/Alis.Extension.Ads.GoogleAds.Sample.csproj" />
     </Folder>
 
+
+    <Folder Name="/1_Presentation/Extension/Ai/" />
+
+    <Folder Name="/1_Presentation/Extension/Ai/Agent/">
+        <Project Path="1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj" />
+        <Project Path="1_Presentation/Extension/Ai/Agent/test/Alis.Extension.Ai.Agent.Test.csproj" />
+        <Project Path="1_Presentation/Extension/Ai/Agent/sample/Alis.Extension.Ai.Agent.Sample.csproj" />
+    </Folder>
+
     <Folder Name="/1_Presentation/Extension/Security/">
         <Project Path="1_Presentation/Extension/Security/src/Alis.Extension.Security.csproj" />
         <Project Path="1_Presentation/Extension/Security/test/Alis.Extension.Security.Test.csproj" />

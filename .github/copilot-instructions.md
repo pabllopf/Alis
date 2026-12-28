@@ -153,6 +153,9 @@ The following project files are included in `alis.slnx` and should be referenced
 1_Presentation/Extension/Ads/GoogleAds/test/Alis.Extension.Ads.GoogleAds.Test.csproj
 1_Presentation/Extension/Ads/GoogleAds/src/Alis.Extension.Ads.GoogleAds.csproj
 1_Presentation/Extension/Ads/GoogleAds/sample/Alis.Extension.Ads.GoogleAds.Sample.csproj
+1_Presentation/Extension/Ai/Agent/test/Alis.Extension.Ai.Agent.Test.csproj
+1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj
+1_Presentation/Extension/Ai/Agent/sample/Alis.Extension.Ai.Agent.Sample.csproj
 1_Presentation/Extension/Security/test/Alis.Extension.Security.Test.csproj
 1_Presentation/Extension/Security/src/Alis.Extension.Security.csproj
 1_Presentation/Extension/Security/sample/Alis.Extension.Security.Sample.csproj
