@@ -59,6 +59,24 @@ namespace Alis.App.Engine.Engine2D
             AppendFloat(builder, ref first, "CameraMinZoom", camera.MinZoom);
             AppendFloat(builder, ref first, "CameraMaxZoom", camera.MaxZoom);
             AppendBool(builder, ref first, "CameraPixelSnap", camera.PixelSnap);
+            AppendName(builder, ref first, "SortingLayers");
+            builder.Append('[');
+            if (scene.SortingLayers != null)
+            {
+                for (int i = 0; i < scene.SortingLayers.Count; i++)
+                {
+                    if (i > 0)
+                    {
+                        builder.Append(',');
+                    }
+
+                    SerializeSortingLayer(builder, scene.SortingLayers[i]);
+                }
+            }
+
+            builder.Append(']');
+            AppendName(builder, ref first, "Materials");
+            builder.Append(SceneMaterialLibraryCodec.SerializeArray(scene.MaterialLibrary));
             AppendName(builder, ref first, "Objects");
             builder.Append('[');
 
@@ -211,11 +229,35 @@ namespace Alis.App.Engine.Engine2D
                         MaxZoom = EngineMathF.Max(0.001f, GetFloat(root, "CameraMaxZoom", 16f)),
                         PixelSnap = GetBool(root, "CameraPixelSnap", false)
                     },
+                    SortingLayers = SceneSortingLayer.CreateDefaultList(),
+                    MaterialLibrary = SceneMaterialLibrary.CreateDefault(),
                     Objects = new List<SceneObject>(),
                     Joints = new List<SceneJoint>(),
                     AnimationClips = new List<SceneAnimationClip>(),
                     AudioClips = new List<SceneAudioClip>()
                 };
+
+                if (root.TryGetValue("SortingLayers", out string sortingLayersRaw) &&
+                    !string.IsNullOrWhiteSpace(sortingLayersRaw))
+                {
+                    List<string> layerJson = SplitObjectArray(sortingLayersRaw);
+                    if (layerJson.Count > 0)
+                    {
+                        document.SortingLayers = new List<SceneSortingLayer>();
+                        for (int i = 0; i < layerJson.Count; i++)
+                        {
+                            document.SortingLayers.Add(DeserializeSortingLayer(layerJson[i]));
+                        }
+
+                        SceneSortingLayerUtility.Normalize(document.SortingLayers);
+                    }
+                }
+
+                if (root.TryGetValue("Materials", out string materialsRaw) && !string.IsNullOrWhiteSpace(materialsRaw) &&
+                    SceneMaterialLibraryCodec.TryDeserializeArray(materialsRaw, out SceneMaterialLibrary parsedMaterials, out _))
+                {
+                    document.MaterialLibrary = parsedMaterials;
+                }
 
                 if (root.TryGetValue("Objects", out string objectsRaw) && !string.IsNullOrWhiteSpace(objectsRaw))
                 {
@@ -292,6 +334,33 @@ namespace Alis.App.Engine.Engine2D
             return TryDeserialize(json, out SceneDocument scene) ? scene : new SceneDocument();
         }
 
+        private static void SerializeSortingLayer(StringBuilder builder, SceneSortingLayer layer)
+        {
+            if (layer == null)
+            {
+                builder.Append("{}");
+                return;
+            }
+
+            builder.Append('{');
+            bool first = true;
+            AppendInt(builder, ref first, "Id", layer.Id);
+            AppendString(builder, ref first, "Name", layer.Name ?? "Default");
+            AppendInt(builder, ref first, "Order", layer.Order);
+            builder.Append('}');
+        }
+
+        private static SceneSortingLayer DeserializeSortingLayer(string json)
+        {
+            Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
+            return new SceneSortingLayer
+            {
+                Id = GetInt(values, "Id", SceneSortingLayer.DefaultId),
+                Name = GetString(values, "Name", "Default"),
+                Order = GetInt(values, "Order", 0)
+            };
+        }
+
         private static void SerializeObject(StringBuilder builder, SceneObject sceneObject)
         {
             builder.Append('{');
@@ -302,7 +371,9 @@ namespace Alis.App.Engine.Engine2D
             AppendBool(builder, ref first, "Visible", sceneObject.Visible);
             AppendBool(builder, ref first, "Locked", sceneObject.Locked);
             AppendInt(builder, ref first, "Layer", sceneObject.Layer);
+            AppendInt(builder, ref first, "SortingLayerId", sceneObject.SortingLayerId);
             AppendInt(builder, ref first, "Order", sceneObject.Order);
+            AppendInt(builder, ref first, "MaterialId", sceneObject.MaterialId);
             AppendString(builder, ref first, "Shape", sceneObject.Shape.ToString());
             AppendFloat(builder, ref first, "PosX", sceneObject.Position.X);
             AppendFloat(builder, ref first, "PosY", sceneObject.Position.Y);
@@ -597,7 +668,9 @@ namespace Alis.App.Engine.Engine2D
                 Visible = GetBool(values, "Visible", true),
                 Locked = GetBool(values, "Locked", false),
                 Layer = GetInt(values, "Layer", 0),
+                SortingLayerId = GetInt(values, "SortingLayerId", SceneSortingLayer.DefaultId),
                 Order = GetInt(values, "Order", 0),
+                MaterialId = GetInt(values, "MaterialId", 0),
                 Shape = shape,
                 Position = new Vector2F(GetFloat(values, "PosX", 0f), GetFloat(values, "PosY", 0f)),
                 Rotation = GetFloat(values, "Rotation", 0f),

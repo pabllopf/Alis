@@ -1381,12 +1381,12 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets the canonical supported field names.</summary>
         public static readonly string[] FieldNames =
         {
-            "Name", "Active", "Visible", "Locked", "Layer", "Order", "Shape", "Position", "Rotation", "Scale",
-            "Size", "Color", "CornerRadius", "PhysicsEnabled", "Static", "IsTrigger", "Density", "FixedRotation",
-            "Velocity", "AngularVelocity", "GravityScale", "Restitution", "Friction", "Tag", "TexturePath",
-            "SpriteColumns", "SpriteRows", "SpriteFrame", "FlipX", "FlipY", "LineThickness", "PolygonSides",
-            "Text", "FontSize", "AnimationClipId", "AnimationAutoPlay", "AnimationSpeed", "AudioClipId",
-            "AudioEnabled", "AudioSpatial", "AudioPlayOnStart", "AudioVolume", "AudioMaxDistance"
+            "Name", "Active", "Visible", "Locked", "Layer", "SortingLayerId", "Order", "MaterialId", "Shape", "Position",
+            "Rotation", "Scale", "Size", "Color", "CornerRadius", "PhysicsEnabled", "Static", "IsTrigger", "Density",
+            "FixedRotation", "Velocity", "AngularVelocity", "GravityScale", "Restitution", "Friction", "Tag",
+            "TexturePath", "SpriteColumns", "SpriteRows", "SpriteFrame", "FlipX", "FlipY", "LineThickness",
+            "PolygonSides", "Text", "FontSize", "AnimationClipId", "AnimationAutoPlay", "AnimationSpeed",
+            "AudioClipId", "AudioEnabled", "AudioSpatial", "AudioPlayOnStart", "AudioVolume", "AudioMaxDistance"
         };
 
         /// <summary>Applies a typed override to a scene object, returning false for unknown or invalid fields.</summary>
@@ -1416,8 +1416,14 @@ namespace Alis.App.Engine.Engine2D
                 case "Layer":
                     target.Layer = value.IntValue;
                     return true;
+                case "SortingLayerId":
+                    target.SortingLayerId = value.IntValue;
+                    return true;
                 case "Order":
                     target.Order = value.IntValue;
+                    return true;
+                case "MaterialId":
+                    target.MaterialId = value.IntValue;
                     return true;
                 case "Shape":
                     if (!Enum.TryParse(value.StringValue, true, out SceneShapeKind shape))
@@ -1564,7 +1570,9 @@ namespace Alis.App.Engine.Engine2D
                 case "Visible": return PrefabOverride.SetBool(source.Id, field, source.Visible);
                 case "Locked": return PrefabOverride.SetBool(source.Id, field, source.Locked);
                 case "Layer": return PrefabOverride.SetInt(source.Id, field, source.Layer);
+                case "SortingLayerId": return PrefabOverride.SetInt(source.Id, field, source.SortingLayerId);
                 case "Order": return PrefabOverride.SetInt(source.Id, field, source.Order);
+                case "MaterialId": return PrefabOverride.SetInt(source.Id, field, source.MaterialId);
                 case "Shape": return PrefabOverride.SetString(source.Id, field, source.Shape.ToString());
                 case "Position": return PrefabOverride.SetVector2(source.Id, field, source.Position);
                 case "Rotation": return PrefabOverride.SetFloat(source.Id, field, source.Rotation);
@@ -1629,7 +1637,8 @@ namespace Alis.App.Engine.Engine2D
 
         private static string DescribeValue(PrefabOverride value)
         {
-            if (value.Field == "Layer" || value.Field == "Order" || value.Field == "SpriteColumns" ||
+            if (value.Field == "Layer" || value.Field == "SortingLayerId" || value.Field == "Order" ||
+                value.Field == "MaterialId" || value.Field == "SpriteColumns" ||
                 value.Field == "SpriteRows" || value.Field == "SpriteFrame" || value.Field == "PolygonSides" ||
                 value.Field == "AnimationClipId" || value.Field == "AudioClipId")
             {

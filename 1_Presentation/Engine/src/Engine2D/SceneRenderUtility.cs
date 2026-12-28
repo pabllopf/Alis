@@ -41,6 +41,19 @@ namespace Alis.App.Engine.Engine2D
 
             destination.Sort((a, b) =>
             {
+                int sortingLayerOrder = scene.GetSortingLayerOrder(a.SortingLayerId)
+                    .CompareTo(scene.GetSortingLayerOrder(b.SortingLayerId));
+                if (sortingLayerOrder != 0)
+                {
+                    return sortingLayerOrder;
+                }
+
+                int sortingLayerId = a.SortingLayerId.CompareTo(b.SortingLayerId);
+                if (sortingLayerId != 0)
+                {
+                    return sortingLayerId;
+                }
+
                 int layer = a.Layer.CompareTo(b.Layer);
                 if (layer != 0)
                 {

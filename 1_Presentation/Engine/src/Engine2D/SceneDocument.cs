@@ -59,6 +59,102 @@ namespace Alis.App.Engine.Engine2D
         public SceneCamera2D Camera { get; set; } = new SceneCamera2D();
 
         /// <summary>
+        ///     Gets or sets the named render sorting layers.
+        /// </summary>
+        public List<SceneSortingLayer> SortingLayers { get; set; } = SceneSortingLayer.CreateDefaultList();
+
+        /// <summary>
+        ///     Gets or sets the scene material library.
+        /// </summary>
+        public SceneMaterialLibrary MaterialLibrary { get; set; } = SceneMaterialLibrary.CreateDefault();
+
+        /// <summary>Finds a sorting layer by identifier, or null when absent.</summary>
+        public SceneSortingLayer FindSortingLayer(int id)
+        {
+            if (SortingLayers == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < SortingLayers.Count; i++)
+            {
+                if (SortingLayers[i] != null && SortingLayers[i].Id == id)
+                {
+                    return SortingLayers[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Gets the sorting order for a layer id, falling back to the default layer order.</summary>
+        public int GetSortingLayerOrder(int id)
+        {
+            SceneSortingLayer layer = FindSortingLayer(id);
+            if (layer != null)
+            {
+                return layer.Order;
+            }
+
+            SceneSortingLayer fallback = FindSortingLayer(SceneSortingLayer.DefaultId);
+            return fallback != null ? fallback.Order : 0;
+        }
+
+        /// <summary>Adds a named sorting layer and returns its generated identifier.</summary>
+        public int AddSortingLayer(string name, int order)
+        {
+            if (SortingLayers == null)
+            {
+                SortingLayers = SceneSortingLayer.CreateDefaultList();
+            }
+
+            SceneSortingLayer layer = new SceneSortingLayer
+            {
+                Id = SceneSortingLayerUtility.NextId(SortingLayers),
+                Name = string.IsNullOrWhiteSpace(name) ? "Layer" + (SortingLayers.Count + 1) : name.Trim(),
+                Order = order
+            };
+            SortingLayers.Add(layer);
+            SceneSortingLayerUtility.Normalize(SortingLayers);
+            return layer.Id;
+        }
+
+        /// <summary>Removes a non-default sorting layer and moves its objects back to Default.</summary>
+        public bool RemoveSortingLayer(int id)
+        {
+            if (id == SceneSortingLayer.DefaultId || SortingLayers == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < SortingLayers.Count; i++)
+            {
+                if (SortingLayers[i] != null && SortingLayers[i].Id == id)
+                {
+                    SortingLayers.RemoveAt(i);
+                    for (int o = 0; o < Objects.Count; o++)
+                    {
+                        if (Objects[o] != null && Objects[o].SortingLayerId == id)
+                        {
+                            Objects[o].SortingLayerId = SceneSortingLayer.DefaultId;
+                        }
+                    }
+
+                    SceneSortingLayerUtility.Normalize(SortingLayers);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Finds a scene material by identifier, or null when absent.</summary>
+        public SceneMaterial2D FindMaterial(int id)
+        {
+            return MaterialLibrary != null ? MaterialLibrary.Find(id) : null;
+        }
+
+        /// <summary>
         ///     Gets or sets the scene objects.
         /// </summary>
         public List<SceneObject> Objects { get; set; } = new List<SceneObject>();
@@ -176,6 +272,8 @@ namespace Alis.App.Engine.Engine2D
                 NextAudioClipId = NextAudioClipId,
                 AudioListenerPosition = AudioListenerPosition,
                 Camera = Camera != null ? Camera.Clone() : new SceneCamera2D(),
+                SortingLayers = CloneSortingLayers(SortingLayers),
+                MaterialLibrary = MaterialLibrary != null ? MaterialLibrary.Clone() : SceneMaterialLibrary.CreateDefault(),
                 Objects = new List<SceneObject>(Objects.Count),
                 Joints = new List<SceneJoint>(Joints.Count),
                 AnimationClips = new List<SceneAnimationClip>(AnimationClips.Count),
@@ -648,6 +746,29 @@ namespace Alis.App.Engine.Engine2D
             graph.Connect(reached.Id, SceneNodePins.ExecOutput, celebrate.Id, SceneNodePins.ExecInput);
             graph.Connect(branch.Id, SceneNodePins.BranchFalseOutput, missed.Id, SceneNodePins.ExecInput);
             return graph;
+        }
+
+        private static List<SceneSortingLayer> CloneSortingLayers(List<SceneSortingLayer> source)
+        {
+            List<SceneSortingLayer> copy = new List<SceneSortingLayer>();
+            if (source != null)
+            {
+                for (int i = 0; i < source.Count; i++)
+                {
+                    if (source[i] != null)
+                    {
+                        copy.Add(source[i].Clone());
+                    }
+                }
+            }
+
+            if (copy.Count == 0)
+            {
+                copy = SceneSortingLayer.CreateDefaultList();
+            }
+
+            SceneSortingLayerUtility.Normalize(copy);
+            return copy;
         }
     }
 }

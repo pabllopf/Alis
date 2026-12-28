@@ -1200,5 +1200,7 @@
   "{0} resource(s)": "{0} resource(s)",
   "AI Agents & MCP extension is not compiled into this engine build.": "AI Agents & MCP extension is not compiled into this engine build.",
   "AI Agents & MCP extension is disabled for this project. Enable it in Extensions.": "AI Agents & MCP extension is disabled for this project. Enable it in Extensions.",
-  "Not compiled in engine build": "Not compiled in engine build"
+  "Not compiled in engine build": "Not compiled in engine build",
+  "Sorting Layer": "Sorting Layer",
+  "Material": "Material"
 }

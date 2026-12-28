@@ -489,3 +489,16 @@ asset metadata/import chain and standalone asset serialization debt.
   invalidation, transactional failure preservation, batch/corrupt/oversized/traversal cases,
   duplicate/orphan/cycle diagnostics, relinking, moves, schema rejection and complex object
   roundtrips.
+
+
+## 2D render pipeline foundation (28/12/2026)
+
+- **Render graph** (`SceneRenderGraph2D`): explicit resources/passes, read/write validation,
+  deterministic hazard-based execution plans, optional lighting/post/UI stages and thread-local
+  debugger snapshots exposed by `SoftwareSceneRenderer`.
+- **Sorting layers** (`SceneSortingLayer`): named layers with stable ids/order, normalization,
+  scene/codec/prefab/Inspector integration and legacy-compatible render sorting.
+- **Materials** (`SceneMaterial2D`, `SceneMaterialLibrary`, `SceneMaterialLibraryCodec`): built-in
+  project materials, tint/opacity/alpha cutoff/texture override/scalar properties, validation,
+  deterministic JSON codec, scene/prefab/Inspector integration and software/GL color resolution.
+- **Tests:** `SceneRenderPipeline2DTests` added (7 tests); full `Engine.Test` **2384 passed / 0 failed**.

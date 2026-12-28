@@ -594,6 +594,66 @@ namespace Alis.App.Engine.Windows
             }
 
             EditorUi.Section(Loc.T("Order"));
+            SceneSortingLayer currentSortingLayer = editor.Scene.FindSortingLayer(selected.SortingLayerId);
+            string sortingLayerLabel = currentSortingLayer != null
+                ? currentSortingLayer.Name
+                : Loc.T("Default") + " (" + selected.SortingLayerId + ")";
+            if (ImGui.BeginCombo(Loc.T("Sorting Layer"), sortingLayerLabel))
+            {
+                if (editor.Scene.SortingLayers != null)
+                {
+                    for (int i = 0; i < editor.Scene.SortingLayers.Count; i++)
+                    {
+                        SceneSortingLayer sortingLayer = editor.Scene.SortingLayers[i];
+                        if (sortingLayer == null)
+                        {
+                            continue;
+                        }
+
+                        if (ImGui.Selectable(sortingLayer.Name + "##SortingLayer" + sortingLayer.Id,
+                                sortingLayer.Id == selected.SortingLayerId))
+                        {
+                            editor.BeforeChange();
+                            selected.SortingLayerId = sortingLayer.Id;
+                        }
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            SceneMaterial2D currentMaterial = editor.Scene.FindMaterial(selected.MaterialId);
+            string materialLabel = currentMaterial != null ? currentMaterial.Name : Loc.T("None");
+            if (ImGui.BeginCombo(Loc.T("Material"), materialLabel))
+            {
+                if (ImGui.Selectable(Loc.T("None") + "##MaterialNone", selected.MaterialId == 0))
+                {
+                    editor.BeforeChange();
+                    selected.MaterialId = 0;
+                }
+
+                if (editor.Scene.MaterialLibrary != null)
+                {
+                    for (int i = 0; i < editor.Scene.MaterialLibrary.Materials.Count; i++)
+                    {
+                        SceneMaterial2D material = editor.Scene.MaterialLibrary.Materials[i];
+                        if (material == null)
+                        {
+                            continue;
+                        }
+
+                        if (ImGui.Selectable(material.Name + "##Material" + material.Id,
+                                material.Id == selected.MaterialId))
+                        {
+                            editor.BeforeChange();
+                            selected.MaterialId = material.Id;
+                        }
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
             int layer = selected.Layer;
             if (ImGui.DragInt(Loc.T("Layer"), ref layer, 0.1f, -1000, 1000))
             {

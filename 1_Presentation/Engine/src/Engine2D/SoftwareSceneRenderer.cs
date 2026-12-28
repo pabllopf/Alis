@@ -29,6 +29,12 @@ namespace Alis.App.Engine.Engine2D
         [ThreadStatic]
         private static GraphicsRenderOptions _optionsScratch;
 
+        [ThreadStatic]
+        private static SceneRenderGraph2D _renderGraphScratch;
+
+        [ThreadStatic]
+        private static SceneRenderExecutionPlan2D _executionPlanScratch;
+
         /// <summary>Gets the number of scene objects drawn during the last software render.</summary>
         public static int LastObjectsDrawn { get; private set; }
 
@@ -40,6 +46,12 @@ namespace Alis.App.Engine.Engine2D
 
         /// <summary>Gets the supersampling factor actually used by the last software render.</summary>
         public static int LastAntiAliasingFactor { get; private set; } = 1;
+
+        /// <summary>Gets the 2D render graph describing the last software render frame.</summary>
+        public static SceneRenderGraph2D LastRenderGraph => _renderGraphScratch;
+
+        /// <summary>Gets the validated execution plan used by the last software render frame.</summary>
+        public static SceneRenderExecutionPlan2D LastExecutionPlan => _executionPlanScratch;
 
         /// <summary>
         ///     Renders a scene into a newly allocated software framebuffer using the active
@@ -84,6 +96,7 @@ namespace Alis.App.Engine.Engine2D
             }
 
             effective.Normalize();
+            EnsureRenderPlan(framebuffer.Width, framebuffer.Height, effective.HasPostProcessing);
 
             int factor = effective.AntiAliasingFactor;
             while (factor > 1 &&
@@ -187,15 +200,32 @@ namespace Alis.App.Engine.Engine2D
                     color.W *= 0.35f;
                 }
 
+                SceneMaterial2D material = scene.FindMaterial(sceneObject.MaterialId);
+                string texturePath = sceneObject.TexturePath;
+                if (material != null)
+                {
+                    color = material.ApplyToColor(color);
+                    if (material.AlphaCutoff > 0f && color.W <= material.AlphaCutoff)
+                    {
+                        LastCulledObjects++;
+                        continue;
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(material.TexturePath))
+                    {
+                        texturePath = material.TexturePath;
+                    }
+                }
+
                 if (sceneObject.Shape == SceneShapeKind.Text)
                 {
                     LastCulledObjects++;
                     continue;
                 }
 
-                if (!string.IsNullOrWhiteSpace(sceneObject.TexturePath) && sceneObject.Shape != SceneShapeKind.Line)
+                if (!string.IsNullOrWhiteSpace(texturePath) && sceneObject.Shape != SceneShapeKind.Line)
                 {
-                    SoftwareTexture texture = GetTexture(sceneObject.TexturePath, projectRoot);
+                    SoftwareTexture texture = GetTexture(texturePath, projectRoot);
                     if (texture != null)
                     {
                         framebuffer.DrawSprite(texture, screenCenter, screenSize, sceneObject.Rotation, color,
@@ -242,6 +272,26 @@ namespace Alis.App.Engine.Engine2D
             {
                 framebuffer.ApplyColorGrading(options.Brightness, options.Contrast, options.Saturation,
                     options.Gamma, options.Vignette);
+            }
+        }
+
+        private static void EnsureRenderPlan(int width, int height, bool postProcessing)
+        {
+            SceneRenderGraph2D graph = _renderGraphScratch;
+            SceneRenderPass2D postPass = graph != null ? graph.FindPass("PostProcess") : null;
+            bool hasPostPass = postPass != null && postPass.Enabled;
+            if (graph == null || graph.Width != width || graph.Height != height ||
+                hasPostPass != postProcessing)
+            {
+                graph = SceneRenderGraph2D.CreateDefaultPipeline(width, height, postProcessing);
+                _renderGraphScratch = graph;
+                _executionPlanScratch = graph.BuildExecutionPlan();
+                return;
+            }
+
+            if (_executionPlanScratch == null || !_executionPlanScratch.IsValid)
+            {
+                _executionPlanScratch = graph.BuildExecutionPlan();
             }
         }
 

@@ -329,9 +329,26 @@ namespace Alis.App.Engine.Engine2D
                         color = new Vector4F(color.X, color.Y, color.Z, color.W * 0.35f);
                     }
 
-                    if (!string.IsNullOrWhiteSpace(sceneObject.TexturePath) && sceneObject.Shape != SceneShapeKind.Line)
+                    SceneMaterial2D material = scene.FindMaterial(sceneObject.MaterialId);
+                    string texturePath = sceneObject.TexturePath;
+                    if (material != null)
                     {
-                        IntPtr texture = TextureLibrary.GetOrLoad(sceneObject.TexturePath, projectRoot);
+                        color = material.ApplyToColor(color);
+                        if (material.AlphaCutoff > 0f && color.W <= material.AlphaCutoff)
+                        {
+                            LastCulledObjects++;
+                            continue;
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(material.TexturePath))
+                        {
+                            texturePath = material.TexturePath;
+                        }
+                    }
+
+                    if (!string.IsNullOrWhiteSpace(texturePath) && sceneObject.Shape != SceneShapeKind.Line)
+                    {
+                        IntPtr texture = TextureLibrary.GetOrLoad(texturePath, projectRoot);
                         if (texture != IntPtr.Zero)
                         {
                             AddSprite(sceneObject, view, texture, color, options.PixelPerfect);

@@ -40,9 +40,19 @@ namespace Alis.App.Engine.Engine2D
         public int Layer { get; set; }
 
         /// <summary>
+        ///     Gets or sets the named sorting layer identifier.
+        /// </summary>
+        public int SortingLayerId { get; set; }
+
+        /// <summary>
         ///     Gets or sets the sort order.
         /// </summary>
         public int Order { get; set; }
+
+        /// <summary>
+        ///     Gets or sets the optional scene material identifier (0 uses the object color directly).
+        /// </summary>
+        public int MaterialId { get; set; }
 
         /// <summary>
         ///     Gets or sets the shape kind.
@@ -414,7 +424,9 @@ namespace Alis.App.Engine.Engine2D
             Visible = Visible,
             Locked = Locked,
             Layer = Layer,
+            SortingLayerId = SortingLayerId,
             Order = Order,
+            MaterialId = MaterialId,
             Shape = Shape,
             Position = Position,
             Rotation = Rotation,
