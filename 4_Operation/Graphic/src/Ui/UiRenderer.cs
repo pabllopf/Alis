@@ -325,9 +325,14 @@ namespace Alis.Core.Graphic.Ui
                 }
             }
 
+#if NET8_0_OR_GREATER
+            solidVertices = GC.AllocateUninitializedArray<float>(_solidCount);
+            textVertices = GC.AllocateUninitializedArray<float>(_textCount);
+#else
             solidVertices = new float[_solidCount];
-            Array.Copy(_solidVertices, solidVertices, _solidCount);
             textVertices = new float[_textCount];
+#endif
+            Array.Copy(_solidVertices, solidVertices, _solidCount);
             Array.Copy(_textVertices, textVertices, _textCount);
         }
 
@@ -348,7 +353,11 @@ namespace Alis.Core.Graphic.Ui
                 }
             }
 
+#if NET8_0_OR_GREATER
+            imageVertices = GC.AllocateUninitializedArray<float>(_imageCount);
+#else
             imageVertices = new float[_imageCount];
+#endif
             Array.Copy(_imageVertices, imageVertices, _imageCount);
         }
 
@@ -676,27 +685,34 @@ namespace Alis.Core.Graphic.Ui
         private static void AppendText(UiText text)
         {
             float shadowOffset = text.Scale >= 2.5f ? 2f : 1f;
-            float width = BitmapFont.MeasureWidth(text.Text, text.Scale);
+            string content = text.Text;
             float anchorX = text.X;
-            if (text.Align == UiTextAlign.Center)
+            if (text.Align != UiTextAlign.Left)
             {
-                anchorX -= width * 0.5f;
-            }
-            else if (text.Align == UiTextAlign.Right)
-            {
-                anchorX -= width;
+                float width = BitmapFont.MeasureWidth(content, text.Scale);
+                if (text.Align == UiTextAlign.Center)
+                {
+                    anchorX -= width * 0.5f;
+                }
+                else
+                {
+                    anchorX -= width;
+                }
             }
 
             // Snap glyph origins to whole pixels so the nearest-filtered bitmap font stays crisp
             // instead of alternating pixel widths between fractional glyph positions.
             anchorX = (float) Math.Round(anchorX);
             float textY = (float) Math.Round(text.Y);
+            int glyphCapacity = content.Length * TextFloatsPerVertex * 6;
             if (text.Shadow)
             {
-                AppendTextGlyphs(text.Text, anchorX + shadowOffset, textY + shadowOffset, text.Scale, 0, 0, 0, 0.35f);
+                EnsureTextCapacity(glyphCapacity);
+                AppendTextGlyphs(content, anchorX + shadowOffset, textY + shadowOffset, text.Scale, 0, 0, 0, 0.35f);
             }
 
-            AppendTextGlyphs(text.Text, anchorX, textY, text.Scale, text.Color.R / 255f, text.Color.G / 255f, text.Color.B / 255f, text.Color.A / 255f);
+            EnsureTextCapacity(glyphCapacity);
+            AppendTextGlyphs(content, anchorX, textY, text.Scale, text.Color.R / 255f, text.Color.G / 255f, text.Color.B / 255f, text.Color.A / 255f);
         }
 
         /// <summary>Emits glyph quads for every visible character in the text.</summary>
@@ -716,6 +732,9 @@ namespace Alis.Core.Graphic.Ui
             float lineHeight = BitmapFont.LineHeight * scale;
             float cursorX = x;
             float cursorY = y;
+            BitmapFont font = BitmapFont.Default;
+            float[] vertices = _textVertices;
+            int write = _textCount;
 
             for (int i = 0; i < text.Length; i++)
             {
@@ -727,34 +746,74 @@ namespace Alis.Core.Graphic.Ui
                     continue;
                 }
 
-                if (c != ' ' && BitmapFont.Default.TryGetGlyph(c, out BitmapFont.AtlasRect rect))
+                if (c != ' ' && font.TryGetGlyph(c, out BitmapFont.AtlasRect rect))
                 {
-                    AppendTexturedQuad(cursorX, cursorY, cursorX + glyphW, cursorY + glyphH, r, g, b, a, rect);
+                    float x1 = cursorX + glyphW;
+                    float y1 = cursorY + glyphH;
+                    float u0 = rect.U0;
+                    float v0 = rect.V0;
+                    float u1 = rect.U1;
+                    float v1 = rect.V1;
+
+                    vertices[write++] = cursorX;
+                    vertices[write++] = cursorY;
+                    vertices[write++] = r;
+                    vertices[write++] = g;
+                    vertices[write++] = b;
+                    vertices[write++] = a;
+                    vertices[write++] = u0;
+                    vertices[write++] = v0;
+
+                    vertices[write++] = x1;
+                    vertices[write++] = cursorY;
+                    vertices[write++] = r;
+                    vertices[write++] = g;
+                    vertices[write++] = b;
+                    vertices[write++] = a;
+                    vertices[write++] = u1;
+                    vertices[write++] = v0;
+
+                    vertices[write++] = x1;
+                    vertices[write++] = y1;
+                    vertices[write++] = r;
+                    vertices[write++] = g;
+                    vertices[write++] = b;
+                    vertices[write++] = a;
+                    vertices[write++] = u1;
+                    vertices[write++] = v1;
+
+                    vertices[write++] = cursorX;
+                    vertices[write++] = cursorY;
+                    vertices[write++] = r;
+                    vertices[write++] = g;
+                    vertices[write++] = b;
+                    vertices[write++] = a;
+                    vertices[write++] = u0;
+                    vertices[write++] = v0;
+
+                    vertices[write++] = x1;
+                    vertices[write++] = y1;
+                    vertices[write++] = r;
+                    vertices[write++] = g;
+                    vertices[write++] = b;
+                    vertices[write++] = a;
+                    vertices[write++] = u1;
+                    vertices[write++] = v1;
+
+                    vertices[write++] = cursorX;
+                    vertices[write++] = y1;
+                    vertices[write++] = r;
+                    vertices[write++] = g;
+                    vertices[write++] = b;
+                    vertices[write++] = a;
+                    vertices[write++] = u0;
+                    vertices[write++] = v1;
                 }
 
                 cursorX += advance;
             }
-        }
 
-        /// <summary>Appends a textured quad using the bitmap font atlas coordinates.</summary>
-        /// <param name="x0">Left pixel coordinate.</param>
-        /// <param name="y0">Top pixel coordinate.</param>
-        /// <param name="x1">Right pixel coordinate.</param>
-        /// <param name="y1">Bottom pixel coordinate.</param>
-        /// <param name="r">Red component in [0, 1].</param>
-        /// <param name="g">Green component in [0, 1].</param>
-        /// <param name="b">Blue component in [0, 1].</param>
-        /// <param name="a">Alpha component in [0, 1].</param>
-        /// <param name="rect">Normalized atlas rectangle of the glyph.</param>
-        private static void AppendTexturedQuad(float x0, float y0, float x1, float y1, float r, float g, float b, float a, BitmapFont.AtlasRect rect)
-        {
-            EnsureTextCapacity(TextFloatsPerVertex * 6);
-            AddTextVertex(x0, y0, r, g, b, a, rect.U0, rect.V0);
-            AddTextVertex(x1, y0, r, g, b, a, rect.U1, rect.V0);
-            AddTextVertex(x1, y1, r, g, b, a, rect.U1, rect.V1);
-            AddTextVertex(x0, y0, r, g, b, a, rect.U0, rect.V0);
-            AddTextVertex(x1, y1, r, g, b, a, rect.U1, rect.V1);
-            AddTextVertex(x0, y1, r, g, b, a, rect.U0, rect.V1);
+            _textCount = write;
         }
 
         /// <summary>Ensures the solid staging buffer can hold the requested number of extra floats.</summary>

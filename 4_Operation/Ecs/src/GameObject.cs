@@ -1059,14 +1059,13 @@ namespace Alis.Core.Ecs
             where TEdge : struct, IArchetypeGraphEdge
         {
             GameObjectType archetypeFromId = currentLookup.ArchetypeId;
-            int index = cache.Traverse(archetypeFromId.RawIndex);
-
-            if (index == 32)
+            Archetype cached = cache.TraverseArchetype(archetypeFromId.RawIndex);
+            if (cached is not null && ReferenceEquals(cached.OwnerScene, scene))
             {
-                return NotInCache(scene, ref cache, archetypeFromId, add);
+                return cached;
             }
 
-            return Archetype.CreateOrGetExistingArchetype(new GameObjectType(cache.Lookup(index)), scene);
+            return NotInCache(scene, ref cache, archetypeFromId, add);
 
             static Archetype NotInCache(Scene scene, ref ArchetypeNeighborCache cache, GameObjectType archetypeFromId,
                 bool add)
@@ -1080,7 +1079,7 @@ namespace Alis.Core.Ecs
                     scene,
                     componentIDs);
 
-                cache.Set(archetypeFromId.RawIndex, archetype.Id.RawIndex);
+                cache.Set(archetypeFromId.RawIndex, archetype);
 
                 return archetype;
             }

@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Globalization;
 using Alis.Benchmark.ClassVsStruct;
 using Alis.Benchmark.CustomCollections.Arrays;
@@ -43,6 +44,7 @@ using Alis.Benchmark.InterfaceVsAbstract;
 using Alis.Benchmark.Iterators;
 using Alis.Benchmark.Loop;
 using Alis.Benchmark.Memory;
+using Alis.Benchmark.Performance;
 using Alis.Benchmark.RemoveAtVsRemoveUnnorderAt;
 using Alis.Benchmark.Strings;
 using BenchmarkDotNet.Configs;
@@ -104,10 +106,18 @@ namespace Alis.Benchmark
 
                 typeof(AlisEcsBenchmark),
                 typeof(CustomNeighborCacheBenchmark),
-                typeof(MemoryBenchmarks)
+                typeof(MemoryBenchmarks),
+                typeof(AlisPerformanceBenchmarks)
             });
 
-            IConfig configuration = DefaultConfig.Instance;
+            bool quick = string.Equals(Environment.GetEnvironmentVariable("ALIS_BENCH_QUICK"), "1", StringComparison.Ordinal);
+            if (args.Length > 0 && string.Equals(args[0], "--quick", StringComparison.Ordinal))
+            {
+                quick = true;
+                args = args[1..];
+            }
+
+            IConfig configuration = quick ? new QuickConfig() : DefaultConfig.Instance;
 
             if (args.Length > 0)
             {

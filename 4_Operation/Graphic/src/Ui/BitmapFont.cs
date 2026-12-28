@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace Alis.Core.Graphic.Ui
 {
@@ -162,6 +163,7 @@ namespace Alis.Core.Graphic.Ui
         /// <param name="c">Character to look up.</param>
         /// <param name="rect">Receives the normalized atlas rectangle.</param>
         /// <returns>True when the character has a drawable glyph.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool TryGetGlyph(char c, out AtlasRect rect)
         {
             if (c < 128)
@@ -201,9 +203,9 @@ namespace Alis.Core.Graphic.Ui
 
             int widest = 0;
             int current = 0;
-            foreach (char c in text)
+            for (int i = 0; i < text.Length; i++)
             {
-                if (c == '\n')
+                if (text[i] == '\n')
                 {
                     if (current > widest)
                     {
@@ -239,9 +241,9 @@ namespace Alis.Core.Graphic.Ui
             }
 
             int lines = 1;
-            foreach (char c in text)
+            for (int i = 0; i < text.Length; i++)
             {
-                if (c == '\n')
+                if (text[i] == '\n')
                 {
                     lines++;
                 }

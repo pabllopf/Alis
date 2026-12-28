@@ -6,6 +6,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Aspect.Math.Vector;
@@ -341,31 +342,74 @@ namespace Alis.Core.Graphic.Effects
             }
 
             bool emitted = false;
-            for (int i = 0; i < requested; i++)
+            bool fullSpread = emitter.SpreadDegrees >= 359.999f;
+            float halfSpread = fullSpread ? 0f : CustomMathF.Max(0f, emitter.SpreadDegrees) * 0.5f;
+            float directionDegrees = emitter.DirectionDegrees;
+            float minSpeed = emitter.SpeedMin;
+            float maxSpeed = emitter.SpeedMax;
+            float spawnRadius = CustomMathF.Max(0f, emitter.SpawnRadius);
+            Vector2F emitterPosition = emitter.Position;
+            Vector2F acceleration = emitter.Acceleration;
+            float drag = CustomMathF.Max(0f, emitter.Drag);
+            float rotationMin = emitter.RotationMin;
+            float rotationMax = emitter.RotationMax;
+            float angularVelocityMin = emitter.AngularVelocityMin;
+            float angularVelocityMax = emitter.AngularVelocityMax;
+            float sizeStartMin = emitter.SizeStartMin;
+            float sizeStartMax = emitter.SizeStartMax;
+            float sizeEndMin = emitter.SizeEndMin;
+            float sizeEndMax = emitter.SizeEndMax;
+            float stretch = CustomMathF.Max(0.05f, emitter.Stretch);
+            float lifeMin = emitter.LifeMin;
+            float lifeMax = emitter.LifeMax;
+            Color startColor = ScaleAlpha(emitter.StartColor, opacityScale);
+            Color endColor = ScaleAlpha(emitter.EndColor, opacityScale);
+            ParticleShape shape = emitter.Shape;
+            int depth = emitter.Depth;
+
+            int emitCount = requested;
+#if NET8_0_OR_GREATER
+            int startCount = particles.Count;
+            emitCount = Math.Min(requested, Math.Max(0, limit - startCount));
+            if (emitCount <= 0)
             {
+                DroppedCount += requested;
+                return false;
+            }
+
+            particles.EnsureCapacity(startCount + emitCount);
+            CollectionsMarshal.SetCount(particles, startCount + emitCount);
+            Span<Particle> destination = CollectionsMarshal.AsSpan(particles).Slice(startCount, emitCount);
+            if (emitCount < requested)
+            {
+                DroppedCount += requested - emitCount;
+            }
+#endif
+
+            for (int i = 0; i < emitCount; i++)
+            {
+#if !NET8_0_OR_GREATER
                 if (particles.Count >= limit)
                 {
                     DroppedCount += requested - i;
                     break;
                 }
-
+#endif
                 float angleDegrees;
-                if (emitter.SpreadDegrees >= 359.999f)
+                if (fullSpread)
                 {
                     angleDegrees = NextFloat() * 360f;
                 }
                 else
                 {
-                    float half = CustomMathF.Max(0f, emitter.SpreadDegrees) * 0.5f;
-                    angleDegrees = emitter.DirectionDegrees + (NextFloat() * 2f - 1f) * half;
+                    angleDegrees = directionDegrees + (NextFloat() * 2f - 1f) * halfSpread;
                 }
 
                 float angle = angleDegrees * (CustomMathF.Pi / 180f);
-                float speed = Range(emitter.SpeedMin, emitter.SpeedMax) * speedScale;
+                float speed = Range(minSpeed, maxSpeed) * speedScale;
                 Vector2F velocity = new Vector2F(CustomMathF.Cos(angle) * speed, CustomMathF.Sin(angle) * speed);
 
-                float spawnRadius = CustomMathF.Max(0f, emitter.SpawnRadius);
-                Vector2F position = emitter.Position;
+                Vector2F position = emitterPosition;
                 if (spawnRadius > 0f)
                 {
                     float spawnAngle = NextFloat() * CustomMathF.Pi * 2f;
@@ -373,27 +417,31 @@ namespace Alis.Core.Graphic.Effects
                     position += new Vector2F(CustomMathF.Cos(spawnAngle) * radius, CustomMathF.Sin(spawnAngle) * radius);
                 }
 
-                float life = CustomMathF.Max(0.0001f, Range(emitter.LifeMin, emitter.LifeMax) * lifeScale);
+                float life = CustomMathF.Max(0.0001f, Range(lifeMin, lifeMax) * lifeScale);
                 Particle particle = new Particle
                 {
                     Position = position,
                     Velocity = velocity,
-                    Acceleration = emitter.Acceleration,
-                    Drag = CustomMathF.Max(0f, emitter.Drag),
-                    Rotation = Range(emitter.RotationMin, emitter.RotationMax),
-                    AngularVelocity = Range(emitter.AngularVelocityMin, emitter.AngularVelocityMax),
-                    SizeStart = CustomMathF.Max(0f, Range(emitter.SizeStartMin, emitter.SizeStartMax) * sizeScale),
-                    SizeEnd = CustomMathF.Max(0f, Range(emitter.SizeEndMin, emitter.SizeEndMax) * sizeScale),
-                    Stretch = CustomMathF.Max(0.05f, emitter.Stretch),
+                    Acceleration = acceleration,
+                    Drag = drag,
+                    Rotation = Range(rotationMin, rotationMax),
+                    AngularVelocity = Range(angularVelocityMin, angularVelocityMax),
+                    SizeStart = CustomMathF.Max(0f, Range(sizeStartMin, sizeStartMax) * sizeScale),
+                    SizeEnd = CustomMathF.Max(0f, Range(sizeEndMin, sizeEndMax) * sizeScale),
+                    Stretch = stretch,
                     Life = life,
                     MaxLife = life,
-                    StartColor = ScaleAlpha(emitter.StartColor, opacityScale),
-                    EndColor = ScaleAlpha(emitter.EndColor, opacityScale),
-                    Shape = emitter.Shape,
+                    StartColor = startColor,
+                    EndColor = endColor,
+                    Shape = shape,
                     Seed = NextFloat(),
-                    Depth = emitter.Depth
+                    Depth = depth
                 };
+#if NET8_0_OR_GREATER
+                destination[i] = particle;
+#else
                 particles.Add(particle);
+#endif
                 EmittedCount++;
                 emitted = true;
             }
@@ -411,6 +459,40 @@ namespace Alis.Core.Graphic.Effects
             }
 
             int write = 0;
+#if NET8_0_OR_GREATER
+            Span<Particle> live = CollectionsMarshal.AsSpan(particles);
+            int count = live.Length;
+            for (int i = 0; i < count; i++)
+            {
+                ref Particle particle = ref live[i];
+                particle.Life -= dt;
+                if (particle.Life <= 0f)
+                {
+                    continue;
+                }
+
+                Vector2F velocity = particle.Velocity + particle.Acceleration * dt;
+                if (particle.Drag > 0f)
+                {
+                    velocity = velocity * CustomMathF.Exp(-particle.Drag * dt);
+                }
+
+                particle.Velocity = velocity;
+                particle.Position = particle.Position + velocity * dt;
+                particle.Rotation += particle.AngularVelocity * dt;
+                if (write != i)
+                {
+                    live[write] = particle;
+                }
+
+                write++;
+            }
+
+            if (write < count)
+            {
+                particles.RemoveRange(write, count - write);
+            }
+#else
             for (int i = 0; i < particles.Count; i++)
             {
                 Particle particle = particles[i];
@@ -436,6 +518,7 @@ namespace Alis.Core.Graphic.Effects
             {
                 particles.RemoveRange(write, particles.Count - write);
             }
+#endif
         }
 
         /// <summary>

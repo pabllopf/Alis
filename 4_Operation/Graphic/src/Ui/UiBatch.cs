@@ -29,6 +29,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Alis.Core.Aspect.Math;
 using Alis.Core.Aspect.Math.Definition;
 using GameImage = Alis.Core.Graphic.Image;
@@ -514,6 +515,38 @@ namespace Alis.Core.Graphic.Ui
                 return;
             }
 
+#if NET8_0_OR_GREATER
+            Span<UiRect> rects = CollectionsMarshal.AsSpan(_rects);
+            for (int i = 0; i < rects.Length; i++)
+            {
+                UiRect r = rects[i];
+                rects[i] = new UiRect(r.X * factor + offsetX, r.Y * factor + offsetY, r.Width * factor, r.Height * factor, r.Color);
+            }
+
+            Span<UiLine> lines = CollectionsMarshal.AsSpan(_lines);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                UiLine l = lines[i];
+                lines[i] = new UiLine(l.X1 * factor + offsetX, l.Y1 * factor + offsetY,
+                    l.X2 * factor + offsetX, l.Y2 * factor + offsetY, l.Thickness * factor, l.Color);
+            }
+
+            Span<UiText> texts = CollectionsMarshal.AsSpan(_texts);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                UiText t = texts[i];
+                texts[i] = new UiText(t.Text, t.X * factor + offsetX, t.Y * factor + offsetY, t.Scale * factor, t.Color, t.Align, t.Shadow);
+            }
+
+            Span<UiImage> images = CollectionsMarshal.AsSpan(_images);
+            for (int i = 0; i < images.Length; i++)
+            {
+                UiImage im = images[i];
+                images[i] = new UiImage(im.Image, im.X * factor + offsetX, im.Y * factor + offsetY,
+                    im.Width * factor, im.Height * factor, im.Tint, im.Background,
+                    im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees);
+            }
+#else
             for (int i = 0; i < _rects.Count; i++)
             {
                 UiRect r = _rects[i];
@@ -540,6 +573,7 @@ namespace Alis.Core.Graphic.Ui
                     im.Width * factor, im.Height * factor, im.Tint, im.Background,
                     im.SourceX, im.SourceY, im.SourceWidth, im.SourceHeight, im.RotationDegrees);
             }
+#endif
         }
 
         /// <summary>Removes every queued command.</summary>

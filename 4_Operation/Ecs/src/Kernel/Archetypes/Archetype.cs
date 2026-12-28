@@ -50,6 +50,11 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
     public class Archetype(GameObjectType archetypeId, ComponentStorageBase[] components, bool isTempCreateArchetype)
     {
         /// <summary>
+        ///     Scene that owns this archetype instance; null only for detached test archetypes.
+        /// </summary>
+        internal Scene OwnerScene { get; init; }
+
+        /// <summary>
         ///     The null
         /// </summary>
         internal static readonly GameObjectType Null;
@@ -564,8 +569,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
                 tmpRunners[i] = fact.Create(0);
             }
 
-            Archetype normal = new Archetype(id, componentRunners, false);
-            Archetype tmpCreateArchetype = new Archetype(id, tmpRunners, true);
+            Archetype normal = new Archetype(id, componentRunners, false) { OwnerScene = scene };
+            Archetype tmpCreateArchetype = new Archetype(id, tmpRunners, true) { OwnerScene = scene };
 
             archetype = new WorldArchetypeTableItem(normal, tmpCreateArchetype);
             scene.ArchetypeAdded(normal, tmpCreateArchetype);
@@ -778,8 +783,8 @@ namespace Alis.Core.Ecs.Kernel.Archetypes
                     tmpStorages[targetIndex] = factory.Create(0);
                 }
 
-                Archetype archetype = new Archetype(id, runners, false);
-                Archetype tempCreateArchetype = new Archetype(id, tmpStorages, true);
+                Archetype archetype = new Archetype(id, runners, false) { OwnerScene = scene };
+                Archetype tempCreateArchetype = new Archetype(id, tmpStorages, true) { OwnerScene = scene };
 
                 scene.ArchetypeAdded(archetype, tempCreateArchetype);
                 return new WorldArchetypeTableItem(archetype, tempCreateArchetype);
