@@ -44,7 +44,8 @@ The Hub **Projects** section contains a **LOCAL COMPUTER PROJECTS** panel:
 - Double-clicking a local project in the project table opens it; if permission is not yet
   granted, the engine waits for the permission request before switching to the editor.
 - The context menu for a local project offers **Forget local folder**, removing its handle from
-  IndexedDB. The embedded sample project remains available as a fallback.
+  IndexedDB. In Debug builds, the embedded sample project remains available as a fallback;
+  Release builds hide the embedded sample entry.
 
 ## File integration
 
@@ -87,7 +88,7 @@ opens for the current session and the persistence warning is reported as a statu
 
 - The File System Access API requires a secure context (HTTPS or localhost) and a
   Chromium-based browser; unsupported browsers show a clear status message and keep the
-  embedded sample/localStorage fallback.
+  Debug-only embedded sample or localStorage fallback.
 - Permissions can be revoked or reset by the browser; the Hub always exposes the current
   state and a button to request access again.
 - Async writes finish in the background; status `busy`, errors and notices are surfaced in the

@@ -42,6 +42,7 @@ using Alis.App.Engine.Entity;
 using Alis.App.Engine.Extensions;
 using Alis.App.Engine.Hub;
 using Alis.App.Engine.Hub.Entities;
+using Alis.App.Engine.Hub.Sections;
 using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
@@ -229,12 +230,13 @@ namespace Alis.App.Engine.Core
                 }
                 else if (string.IsNullOrEmpty(browserProjectConfig))
                 {
-                    Project = new Project("Browser Project (latest)", "/alis/Engine/sample/alis.app.engine.sample", "NOT CONNECTED", "now", "v0.8.6");
+                    Project = CreateDefaultProject(true);
                     browserProjectConfig = JsonNativeAot.Serialize(Project);
                 }
                 else
                 {
-                    Project = JsonNativeAot.Deserialize<Project>(browserProjectConfig);
+                    Project = NormalizeProjectForBuild(JsonNativeAot.Deserialize<Project>(browserProjectConfig), true);
+                    browserProjectConfig = JsonNativeAot.Serialize(Project);
                 }
 
                 return;
@@ -243,14 +245,40 @@ namespace Alis.App.Engine.Core
             string filetoread = Path.Combine(Path.GetTempPath(), "projectConfig.json");
             if (!File.Exists(filetoread))
             {
-                Project = new Project("MacOS Project (latest)", "/Users/pabllopf/Repositorios/Alis/1_Presentation/Engine/sample/alis.app.engine.sample", "NOT CONNECTED", "3 days ago", "v0.8.6");
+                Project = CreateDefaultProject(false);
                 string jsonDefaultValue = JsonNativeAot.Serialize(Project);
                 File.WriteAllText(filetoread, jsonDefaultValue);
             }
 
             string projectPath = File.ReadAllText(filetoread);
             Project projectToLoad = JsonNativeAot.Deserialize<Project>(projectPath);
+            if (!EngineBuildInfo.IsDebugBuild && ProjectsSection.IsEmbeddedSamplePath(projectToLoad.Path))
+            {
+                Project = CreateDefaultProject(false);
+                File.WriteAllText(filetoread, JsonNativeAot.Serialize(Project));
+                return;
+            }
+
             Project = projectToLoad;
+        }
+
+        private static Project CreateDefaultProject(bool browser)
+        {
+            if (EngineBuildInfo.IsDebugBuild)
+            {
+                return new Project(browser ? "Browser Project (latest)" : "MacOS Project (latest)",
+                    ProjectsSection.GetSamplePath(), "NOT CONNECTED", browser ? "now" : "3 days ago", "v0.8.6");
+            }
+
+            return new Project(browser ? "Browser Project" : "Alis Project", string.Empty, "NOT CONNECTED",
+                browser ? "now" : "Never", "v0.8.6");
+        }
+
+        private static Project NormalizeProjectForBuild(Project project, bool browser)
+        {
+            return !EngineBuildInfo.IsDebugBuild && ProjectsSection.IsEmbeddedSamplePath(project.Path)
+                ? CreateDefaultProject(browser)
+                : project;
         }
 
         /// <summary>
@@ -330,6 +358,11 @@ namespace Alis.App.Engine.Core
         /// <param name="project">The selected project.</param>
         public void OpenProjectInEditor(Project project)
         {
+            if (!EngineBuildInfo.IsDebugBuild && ProjectsSection.IsEmbeddedSamplePath(project.Path))
+            {
+                return;
+            }
+
             Project = project;
             if (OperatingSystem.IsBrowser() && BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId) &&
                 BrowserLocalFileSystem.Current.CanUseFiles &&

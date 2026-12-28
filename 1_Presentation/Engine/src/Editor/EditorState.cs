@@ -34,9 +34,20 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public EditorState()
         {
-            Scene = SceneDocument.CreateSampleScene();
+            Scene = CreateInitialScene(EngineBuildInfo.IsDebugBuild);
             ResetView();
             FrameSceneRequested = true;
+        }
+
+        /// <summary>
+        ///     Creates the first scene used when the editor starts. The bundled sample scene is a
+        ///     Debug-only showcase; Release builds start with an empty project scene.
+        /// </summary>
+        internal static SceneDocument CreateInitialScene(bool includeSample)
+        {
+            return includeSample
+                ? SceneDocument.CreateSampleScene()
+                : new SceneDocument { Name = "New Scene" };
         }
 
         /// <summary>
@@ -2070,8 +2081,14 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void LoadSampleScene()
         {
+            if (!EngineBuildInfo.IsDebugBuild)
+            {
+                SetStatus(Loc.T("Sample scenes are only available in Debug builds."));
+                return;
+            }
+
             Stop();
-            Scene = SceneDocument.CreateSampleScene();
+            Scene = CreateInitialScene(true);
             DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();

@@ -18,7 +18,8 @@ and saved from inside the editor without switching to an external IDE or text ed
   `SceneScriptBehaviour` template.
 - Every `.cs` file inside the active project can be listed and opened from the project script
   panel. Files under `bin`, `obj`, `.git` and `node_modules` are skipped.
-- The default sample project includes `Assets/Scripts/PlayerController.cs`.
+- The Debug-only embedded sample project includes `Assets/Scripts/PlayerController.cs`.
+  Release builds do not expose the sample project or sample scene.
 - Desktop projects read and write files directly in the project folder. Browser hosts persist the
   same project-relative script paths in `localStorage` through the Engine2D storage bridge.
 

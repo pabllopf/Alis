@@ -127,10 +127,13 @@ namespace Alis.App.Engine.Windows
                 editor.NewScene();
             }
 
-            ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Sample Scene")))
+            if (EngineBuildInfo.IsDebugBuild)
             {
-                editor.LoadSampleScene();
+                ImGui.SameLine();
+                if (ImGui.Button(Loc.T("Sample Scene")))
+                {
+                    editor.LoadSampleScene();
+                }
             }
 
             ImGui.SameLine();

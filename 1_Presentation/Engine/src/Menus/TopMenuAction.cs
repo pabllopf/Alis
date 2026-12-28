@@ -58,7 +58,11 @@ namespace Alis.App.Engine.Menus
 
             MenuActions["New Scene"] = NewScene;
             MenuActions["Open Scene"] = OpenScene;
-            MenuActions["Load Sample Scene"] = LoadSampleScene;
+            if (EngineBuildInfo.IsDebugBuild)
+            {
+                MenuActions["Load Sample Scene"] = LoadSampleScene;
+            }
+
             MenuActions["Revert Scene"] = RevertScene;
             MenuActions["Save"] = Save;
             MenuActions["Save As"] = Save;
@@ -652,6 +656,12 @@ namespace Alis.App.Engine.Menus
 
         private static void LoadSampleScene()
         {
+            if (!EngineBuildInfo.IsDebugBuild)
+            {
+                Status(Loc.T("Sample scenes are only available in Debug builds."));
+                return;
+            }
+
             if (_spaceWork?.Editor == null)
             {
                 Status(Loc.T("No editor is available."));

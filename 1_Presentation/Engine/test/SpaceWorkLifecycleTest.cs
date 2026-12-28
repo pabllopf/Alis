@@ -76,7 +76,17 @@ namespace Alis.App.Engine.Test
                 SpaceWork spaceWork = new SpaceWork();
 
                 Assert.NotNull(spaceWork.Project);
-                Assert.Equal("MacOS Project (latest)", spaceWork.Project.Name);
+                if (Alis.App.Engine.Engine2D.EngineBuildInfo.IsDebugBuild)
+                {
+                    Assert.Equal("MacOS Project (latest)", spaceWork.Project.Name);
+                    Assert.Contains("alis.app.engine.sample", spaceWork.Project.Path);
+                }
+                else
+                {
+                    Assert.Equal("Alis Project", spaceWork.Project.Name);
+                    Assert.DoesNotContain("sample", spaceWork.Project.Path, StringComparison.OrdinalIgnoreCase);
+                }
+
                 Assert.True(File.Exists(ConfigFilePath));
             }
             finally

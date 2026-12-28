@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Shortcut;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Graphic.Platforms;
@@ -32,7 +33,11 @@ namespace Alis.App.Engine.Menus
             AppMenuGroup file = Group("File");
             Add(file, "New Scene", "New Scene", Shortcuts.NewScene);
             Add(file, "Open Scene...", "Open Scene", Shortcuts.OpenScene);
-            Add(file, "Load Sample Scene", "Load Sample Scene");
+            if (EngineBuildInfo.IsDebugBuild)
+            {
+                Add(file, "Load Sample Scene", "Load Sample Scene");
+            }
+
             Add(file, "Revert Scene", "Revert Scene");
             Separator(file);
             Add(file, "Save", "Save", Shortcuts.Save);

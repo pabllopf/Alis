@@ -243,7 +243,9 @@ namespace Alis.App.Engine.Windows
             switch (verb)
             {
                 case "help":
-                    WriteInfo(Loc.T("Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, aspect, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info"));
+                    WriteInfo(Loc.T(EngineBuildInfo.IsDebugBuild
+                        ? "Commands: help, clear, play, pause, stop, step, save, load, sample, new, scene, modules, aspect, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info"
+                        : "Commands: help, clear, play, pause, stop, step, save, load, new, scene, modules, aspect, spawn <shape>, select <id>, delete, duplicate, copy, paste, frame, reset layout, graphics [id], nodes, node new|delete|add <kind>|remove <id>|link <from> <to>|link <from> <fromPin> <to> <toPin>|info"));
                     break;
                 case "clear":
                     ClearOutput();
@@ -311,8 +313,16 @@ namespace Alis.App.Engine.Windows
 
                     break;
                 case "sample":
-                    editor?.LoadSampleScene();
-                    WriteInfo(Loc.T("Sample scene loaded."));
+                    if (EngineBuildInfo.IsDebugBuild)
+                    {
+                        editor?.LoadSampleScene();
+                        WriteInfo(Loc.T("Sample scene loaded."));
+                    }
+                    else
+                    {
+                        WriteWarning(Loc.T("Sample scenes are only available in Debug builds."));
+                    }
+
                     break;
                 case "new":
                     editor?.NewScene();

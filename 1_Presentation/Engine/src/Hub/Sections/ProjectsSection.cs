@@ -60,7 +60,13 @@ namespace Alis.App.Engine.Hub.Sections
         private const string NotConnectedStatus = "NOT CONNECTED";
         private const string EmbeddedSampleName = "Embedded sample project";
 
-        private static string GetSamplePath()
+        /// <summary>
+        ///     Gets whether the embedded sample project is available in this build. Samples are a
+        ///     Debug-only authoring aid and must not be exposed by Release builds.
+        /// </summary>
+        internal static bool IsEmbeddedSampleAvailable => EngineBuildInfo.IsDebugBuild;
+
+        internal static string GetSamplePath()
         {
             if (OperatingSystem.IsBrowser())
             {
@@ -87,6 +93,18 @@ namespace Alis.App.Engine.Hub.Sections
             }
 
             return "/alis/Engine/sample/alis.app.engine.sample";
+        }
+
+        /// <summary>Returns whether a project path points at the embedded sample project.</summary>
+        internal static bool IsEmbeddedSamplePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return false;
+            }
+
+            string normalized = path.TrimEnd('/', '\\').Replace('\\', '/');
+            return normalized.EndsWith("/Engine/sample/alis.app.engine.sample", StringComparison.OrdinalIgnoreCase);
         }
 
         private readonly HubProjectCatalog _catalog;
@@ -185,6 +203,12 @@ namespace Alis.App.Engine.Hub.Sections
         /// <summary>Opens the embedded sample project in the editor.</summary>
         internal void OpenEmbeddedSample()
         {
+            if (!IsEmbeddedSampleAvailable)
+            {
+                SetFeedback("The embedded sample project is only available in Debug builds.", true);
+                return;
+            }
+
             string samplePath = GetSamplePath();
             Project sample = new Project(EmbeddedSampleName, samplePath, "Embedded", "now", EngineCli.Version);
             OpenProject(sample);
@@ -193,6 +217,12 @@ namespace Alis.App.Engine.Hub.Sections
         /// <summary>Opens the project using the specified project.</summary>
         internal void OpenProject(Project project)
         {
+            if (!IsEmbeddedSampleAvailable && IsEmbeddedSamplePath(project.Path))
+            {
+                SetFeedback("The embedded sample project is only available in Debug builds.", true);
+                return;
+            }
+
             if (BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId))
             {
                 BrowserLocalFileSystemStatus status = BrowserLocalFileSystem.RefreshStatus();
@@ -1164,7 +1194,11 @@ namespace Alis.App.Engine.Hub.Sections
                         "Local folder (active)", "now", EngineCli.Version));
                 }
 
-                AddUnique(_allProjects, new Project(EmbeddedSampleName, GetSamplePath(), "Embedded", "now", EngineCli.Version));
+                if (IsEmbeddedSampleAvailable)
+                {
+                    AddUnique(_allProjects, new Project(EmbeddedSampleName, GetSamplePath(), "Embedded", "now", EngineCli.Version));
+                }
+
                 ApplyBrowserFilterAndSort();
                 selectedProjectIndex = -1;
             }
@@ -1232,13 +1266,21 @@ namespace Alis.App.Engine.Hub.Sections
             for (int i = 0; i < records.Count; i++)
             {
                 Project project = records[i].ToProject();
+                if (!IsEmbeddedSampleAvailable && IsEmbeddedSamplePath(project.Path))
+                {
+                    continue;
+                }
+
                 AddUnique(projects, project);
             }
 
-            string samplePath = GetSamplePath();
-            if (SampleMatchesSearch(samplePath))
+            if (IsEmbeddedSampleAvailable)
             {
-                AddUnique(projects, new Project(EmbeddedSampleName, samplePath, "Embedded", "now", EngineCli.Version));
+                string samplePath = GetSamplePath();
+                if (SampleMatchesSearch(samplePath))
+                {
+                    AddUnique(projects, new Project(EmbeddedSampleName, samplePath, "Embedded", "now", EngineCli.Version));
+                }
             }
 
             UpdateSelectedIndex();
@@ -1246,6 +1288,11 @@ namespace Alis.App.Engine.Hub.Sections
 
         private bool SampleMatchesSearch(string samplePath)
         {
+            if (!IsEmbeddedSampleAvailable)
+            {
+                return false;
+            }
+
             string needle = (searchQuery ?? string.Empty).Trim();
             if (needle.Length == 0)
             {
@@ -1393,7 +1440,9 @@ namespace Alis.App.Engine.Hub.Sections
             }
             else if (!status.HasProject)
             {
-                ImGui.TextDisabled("No local project folder is active. The embedded sample remains available.");
+                ImGui.TextDisabled(IsEmbeddedSampleAvailable
+                    ? "No local project folder is active. The embedded sample remains available."
+                    : "No local project folder is active. Choose a folder to open a project.");
             }
             else
             {
