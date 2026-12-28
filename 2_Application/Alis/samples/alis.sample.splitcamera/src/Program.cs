@@ -47,9 +47,9 @@ namespace Alis.Sample.SplitCamera
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
-                        .Name("Split Camera")
+                        .Name("Split Camera - Shared Garden")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Local two-player split-screen star duel with menus")
+                        .Description("Two-player split-screen shared arena with animations, co-op enemies and boss waves")
                         .License("GNU General Public License v3.0")
                         .Icon("icon/app.bmp"))
                     .Audio(audio => audio

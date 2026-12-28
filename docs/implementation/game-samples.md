@@ -30,7 +30,7 @@ solution folder with both projects underneath it.
 | `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Dungeon-crawler action game: five themed dungeons generated with the ALIS procedural dungeon extension, room-locked enemy rounds, a discoverable exit portal, melee combo/ranged bolt/dash/whirlwind abilities, five enemy archetypes including a three-phase boss, destructible props, pickups, ALIS particle effects, an F1 input guide/asset codex, an F3 debug overlay and 37 tests. Catalogues and uses all 232 embedded sprites/tiles/UI glyphs and 16 sounds across gameplay, menus and the codex overlay. |
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | **PLANETARY SYSTEM SIMULATOR** - interactive simulator of Earth's solar system: eight real planets plus Sun and Moon on Keplerian elliptical orbits, editable star/planet/moon properties, add/remove planets, time controls, compressed/true distance views, live derived telemetry, help field guide, generated planetary sprites/SFX and 16 tests. |
-| `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | Two-player split-screen duel with independent cameras, dashing, star race and menus. Uses player/tilemap sprites and soundtrack. |
+| `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | **SPLIT CAMERA - SHARED GARDEN** - two-player split-screen shared arena: independent 640x720 cameras, both heroes always drawn with distinct 4-direction animations and visible to each other, edge teammate markers, minimap, dash, 3-hit sword combo, arcane bolts, stars/hearts, downed/revive flow, shared Slime/Bat/Eye/Garden Warden boss waves, clipped tiled arena, HUD/banners/help/result screens, 52 sprites, 7 audio clips and 17 tests. |
 | `alis.sample.survival` | `Alis.Sample.Survival.Test` | **WILDERNESS - THE LAST SURVIVOR** - complete 2D survival sandbox: 192x192 seeded procedural island with five biomes (Green Forest, Sandy Beach, Rocky Mountains, Dark Swamp, Ancient Ruins), 16x16 streaming chunks, resource gathering with tools/durability/repair, hunger/thirst/health/energy/temperature and poison, 24-slot inventory with 8-slot hotbar, 31 recipes with crafting/smelting/cooking and four progression tiers, ten buildable structures including chests/doors/beds/furnaces/spike traps, wildlife and five hostile AI archetypes with line-of-sight and bounded A* navigation, day/night cycle, dynamic weather and lighting, cooking, save/load plus autosave, HUD/minimap/panels, F3 debug overlay, ALIS particle effects, mixer-driven audio and 25 tests. |
 | `alis.sample.tower.defense` | `Alis.Sample.TowerDefense.Test` | **LAST BASTION** - complete 2D strategy tower defense: 32x13 terrain grid with buildable plots and bridges, weighted A* pathfinding for two enemy gates, five tower archetypes (Archer, Cannon, Magic, Ice, Lightning) with three upgrade levels, four targeting priorities, seven enemy types including flying bats, dark mages and a boss, ten progressive waves with preparation phases, gold economy, build previews with route-blocking validation, fortress health, particle effects, medieval pixel-art assets, ALIS AudioEngine mixer, F3 debug overlay and 29 tests. |
 
@@ -356,6 +356,59 @@ solution folder with both projects underneath it.
   property, clamping, derived Earth/Sun metrics, perihelion/aphelion vis-viva speed, Moon orbit,
   add/remove limits, selection/events, menus, director rendering/help, sprite decoding and the
   14-image/5-sound asset pack.
+
+## Split Camera sample: SHARED GARDEN
+
+- `alis.sample.splitcamera` (projects `Alis.Sample.SplitCamera` and
+  `Alis.Sample.SplitCamera.Test`) is a complete two-player split-screen shared arena built on
+  ALIS `ImmediateModeGame`/`UiBatch`, `UiMenu` and embedded assets. The logical canvas is
+  `1280x720` with two independent `640x720` camera views over one shared `1600x1100` garden
+  arena (plaza/path/grass tiles, trees, wells, carts and flowers), followed by a menu, pause
+  overlay, result screen and `F1` field guide.
+- Visual fixes and animations: the original 16 player frames are now used as four directions
+  (down/right/up/left) by four walk frames with preserved `1:2` aspect (`36x72`), idle/attack/
+  dash/hurt/downed states, shadows, walk-cycle timing and dash afterimages. Player 2 uses a
+  blue/azure 16-frame recolour set so both heroes are distinguishable in both cameras. Every
+  view fully crops/cleans world sprites at its boundaries so nothing spills over the divider;
+  grassy/stone/path tiles are tiled instead of flat checkers; HUD/minimap/boss/banner panels are
+  drawn as foreground pixel layers above the world; the menu icon was regenerated; enemies,
+  pickups, projectiles and particles use dedicated visible 4-frame/alpha sprites with bobbing,
+  hit flashes, windup telegraph rings and floating damage text.
+- Shared world, enemies and visibility: both players exist in the same world and both actors are
+  rendered in both views with name tags and health/respawn states. The cameras start overlapping
+  so P1 and P2 see each other immediately; an edge marker points to the partner with distance
+  and a shared minimap tracks both players, pickups, blocking props and every enemy. Enemies are
+  truly shared: the same enemy objects, positions, health bars and projectiles appear in both
+  cameras, target the nearest living player, and can be damaged by either hero. Archetypes:
+  Slime (windup hop lunge), Bat (fast erratic chase + dart), Eye (range-keeping strafing +
+  hostile orb volleys), and the final Garden Warden `Brute` boss (three health phases,
+  telegraphed charge, radial slam ring and add summoning).
+- Gameplay: five shared waves ending with the boss. Each player has five hearts, dash with
+  invulnerability/cooldown, a three-hit sword combo with wider/heavier third hit, and an arcane
+  bolt with cooldown; sword strikes also destroy hostile projectiles. Stars score points and
+  hearts heal; downed heroes auto-revive after four seconds and standing near the partner
+  speeds it up; losing both heroes ends the run. Waves clear into a short breather and advance
+  to victory after the Garden Warden falls. Controls: P1 `WASD` move, `Space` sword, `F` dash,
+  `Q` bolt; P2 arrows move, `Enter` sword, `M` dash, `P` bolt; `Esc` pause, `F1` guide, `F11`
+  fullscreen, mouse menus.
+- UI and audio: per-view top HUD shows player label, hearts, stars, kills, wave/enemies or boss
+  phase, map panel and timer/banner; bottom strip shows sword/bolt/dash cooldowns and combo;
+  boss phase bar, wave banners, teammate edge markers and floating text complete the HUD. Menus
+  include colour-coded control cards with animated hero portraits, a two-column field guide with
+  bestiary artwork, and result cards. Audio uses the existing `audio/soundtrack.wav` loop plus
+  generated `audio/sfx/attack.wav`, `hit.wav`, `hurt.wav`, `pickup.wav`, `wave.wav` and
+  `boss.wav`. Assets total 52 BMPs and 7 WAVs; all required images decode through
+  `AssetRegistry`.
+- Automation and tests: `ALIS_SPLIT_SCREEN=menu|game|boss|paused|help` selects the startup screen
+  and `ALIS_SPLIT_SHOT=<file.bmp>` (with optional `ALIS_SPLIT_SHOT_FRAME`) captures a frame and
+  exits. `Alis.Sample.SplitCamera.Test` contains 17 deterministic tests (both `net8.0` and
+  `net10.0`) covering startup visibility/cameras, directional animation/movement/camera clamps,
+  prop/projectile collision, dash speed/invulnerability/cooldown, sword arc/combo, bolts and
+  kills, shared nearest-player targeting, slime/bat/eye attacks and contact damage, boss phases
+  and all three patterns, boss defeat rewards/victory, wave composition/clearing/progression,
+  stars/hearts/top-up/expiry, damage/down/revive/defeat, enemy projectile/dash interactions,
+  pause/restart/menu flows, both-view rendering of shared enemies and every screen/help overlay,
+  and the embedded sprite/sound pack.
 
 ## Tower Defense sample: LAST BASTION
 
