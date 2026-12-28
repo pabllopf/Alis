@@ -49,7 +49,7 @@ namespace Alis.Sample.Rogue
                     .General(general => general
                         .Name("Rogue")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Top-down dungeon crawler with treasure, enemies, attacks and floors")
+                        .Description("Complete roguelike dungeon crawler with procedural floors, equipment, upgrades, abilities and English, Spanish and French localization")
                         .License("GNU General Public License v3.0")
                         .Icon("app.bmp"))
                     .Audio(audio => audio
