@@ -49,7 +49,7 @@ namespace Alis.Sample.RuinsOfTartarus
                     .General(general => general
                         .Name("Ruins of Tartarus")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Arena wave shooter set in the ruins of Tartarus")
+                        .Description("Dungeon-crawler action game: survive room-locked rounds and find the exit portal across five ruins")
                         .License("GNU General Public License v3.0")
                         .Icon("Sprites/Icons/Players/Default-Icon-Player.bmp"))
                     .Audio(audio => audio

@@ -1,222 +1,123 @@
 // --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
 //  File:RuinsGame.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
+//  Alis: Ruins of Tartarus - dungeon enter core flow, dungeon state and physics helpers
 //  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Definition;
 using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.RuinsOfTartarus
 {
     /// <summary>
-    ///     Identifies which screen the Ruins of Tartarus sample is showing.
+    ///     Dungeon-enter action roguelike: explore procedural ruins, survive room-locked enemy
+    ///     rounds, fight melee/ranged archetypes and a three-phase boss, then find the portal to
+    ///     descend into the next dungeon. Split across partial files for flow, player, enemies and
+    ///     combat resolution.
     /// </summary>
-    public enum RuinsScreen
+    public sealed partial class RuinsGame
     {
-        /// <summary>Main menu.</summary>
-        Menu,
-
-        /// <summary>Active arena wave.</summary>
-        Playing,
-
-        /// <summary>Paused wave.</summary>
-        Paused,
-
-        /// <summary>Finished run.</summary>
-        GameOver,
-
-        /// <summary>All waves cleared.</summary>
-        Victory
-    }
-
-    /// <summary>
-    ///     One static ruin pillar in the arena.
-    /// </summary>
-    public sealed class RuinsObstacle
-    {
-        /// <summary>Gets or sets left X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets top Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets width.</summary>
-        public float Width { get; set; } = 96f;
-
-        /// <summary>Gets or sets height.</summary>
-        public float Height { get; set; } = 96f;
-    }
-
-    /// <summary>
-    ///     One enemy in the ruins arena.
-    /// </summary>
-    public sealed class RuinsEnemy
-    {
-        /// <summary>Gets or sets center X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets center Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets health.</summary>
-        public int Health { get; set; } = 2;
-
-        /// <summary>Gets or sets chase speed.</summary>
-        public float Speed { get; set; } = 95f;
-    }
-
-    /// <summary>
-    ///     One player bullet in the ruins arena.
-    /// </summary>
-    public sealed class RuinsShot
-    {
-        /// <summary>Gets or sets center X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets center Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets velocity X.</summary>
-        public float Vx { get; set; }
-
-        /// <summary>Gets or sets velocity Y.</summary>
-        public float Vy { get; set; }
-
-        /// <summary>Gets or sets remaining lifetime.</summary>
-        public float Life { get; set; } = 1.25f;
-    }
-
-    /// <summary>
-    ///     One collectible pickup in the ruins arena.
-    /// </summary>
-    public sealed class RuinsPickup
-    {
-        /// <summary>Gets or sets center X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets center Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets whether the pickup is a heart.</summary>
-        public bool IsHeart { get; set; }
-    }
-
-    /// <summary>
-    ///     Deterministic arena shooter: move through ruin pillars, shoot waves of enemies,
-    ///     avoid contact damage, collect coins and hearts, and clear five waves.
-    /// </summary>
-    public sealed class RuinsGame
-    {
-        /// <summary>Logical width.</summary>
+        /// <summary>Logical design width.</summary>
         public const float DesignWidth = 1280f;
 
-        /// <summary>Logical height.</summary>
+        /// <summary>Logical design height.</summary>
         public const float DesignHeight = 720f;
 
-        /// <summary>Arena left boundary.</summary>
-        public const float ArenaLeft = 74f;
+        /// <summary>Grid width in cells.</summary>
+        public const int GridWidth = 22;
 
-        /// <summary>Arena right boundary.</summary>
-        public const float ArenaRight = 1206f;
+        /// <summary>Grid height in cells.</summary>
+        public const int GridHeight = 12;
 
-        /// <summary>Arena top boundary.</summary>
-        public const float ArenaTop = 76f;
+        /// <summary>Tile size in pixels.</summary>
+        public const float TileSize = 48f;
 
-        /// <summary>Arena bottom boundary.</summary>
-        public const float ArenaBottom = 646f;
+        /// <summary>Board left offset.</summary>
+        public const float BoardX = 56f;
+
+        /// <summary>Board top offset.</summary>
+        public const float BoardY = 78f;
+
+        /// <summary>Board right boundary (compatibility constant).</summary>
+        public const float ArenaLeft = BoardX;
+
+        /// <summary>Board right boundary (compatibility constant).</summary>
+        public const float ArenaRight = BoardX + GridWidth * TileSize;
+
+        /// <summary>Board top boundary (compatibility constant).</summary>
+        public const float ArenaTop = BoardY;
+
+        /// <summary>Board bottom boundary (compatibility constant).</summary>
+        public const float ArenaBottom = BoardY + GridHeight * TileSize;
+
+        /// <summary>Sidebar left offset.</summary>
+        public const float SidebarX = 1124f;
 
         /// <summary>Player movement speed.</summary>
-        public const float PlayerSpeed = 275f;
+        public const float PlayerSpeed = 235f;
 
-        /// <summary>Bullet speed.</summary>
+        /// <summary>Arcane bolt speed.</summary>
         public const float ShotSpeed = 690f;
 
-        /// <summary>Maximum health.</summary>
+        /// <summary>Maximum health points (hearts).</summary>
         public const int MaxHealth = 5;
 
-        /// <summary>Final wave number.</summary>
-        public const int FinalWave = 5;
+        /// <summary>Maximum energy for abilities.</summary>
+        public const int MaxEnergy = 100;
+
+        /// <summary>Rounds in the final dungeon (compatibility constant).</summary>
+        public const int FinalWave = 3;
 
         /// <summary>Player collision radius.</summary>
-        public const float PlayerRadius = 22f;
+        public const float PlayerRadius = 16f;
 
-        /// <summary>
-        /// The ruins obstacle
-        /// </summary>
-        private readonly List<RuinsObstacle> _obstacles = new List<RuinsObstacle>();
-        /// <summary>
-        /// The ruins enemy
-        /// </summary>
         private readonly List<RuinsEnemy> _enemies = new List<RuinsEnemy>();
-        /// <summary>
-        /// The ruins shot
-        /// </summary>
         private readonly List<RuinsShot> _shots = new List<RuinsShot>();
-        /// <summary>
-        /// The ruins pickup
-        /// </summary>
         private readonly List<RuinsPickup> _pickups = new List<RuinsPickup>();
-        /// <summary>
-        /// The shot cooldown
-        /// </summary>
-        private float _shotCooldown;
-        /// <summary>
-        /// The invulnerable
-        /// </summary>
-        private float _invulnerable;
-        /// <summary>
-        /// The wave delay
-        /// </summary>
-        private float _waveDelay;
-        /// <summary>
-        /// The facing
-        /// </summary>
-        private float _facingX = 1f;
-        /// <summary>
-        /// The facing
-        /// </summary>
-        private float _facingY;
-        /// <summary>
-        /// The random state
-        /// </summary>
-        private uint _randomState = 0x7A272025;
+        private readonly List<RuinsPendingSpawn> _pendingSpawns = new List<RuinsPendingSpawn>();
+        private readonly List<string> _soundEvents = new List<string>();
+        private readonly RuinsEffects _effects = new RuinsEffects();
+        private RuinsDungeonMap _map;
+        private RuinsDungeonDef _dungeonDef;
+        private RuinsRandom _random;
+        private int _dungeonIndex;
+        private int _nextEnemyId = 1;
+        private int _clearedRounds;
+        private bool _roundActive;
+        private RuinsRoom _activeRoom;
+        private bool _exitOpen;
+        private float _exitNoticeTimer;
+        private string _bannerText = string.Empty;
+        private float _bannerTimer;
+        private float _hitstop;
+        private float _shakeIntensity;
+        private float _shakeTime;
+        private float _shakeDuration;
+        private float _shakeX;
+        private float _shakeY;
+        private float _ambientTimer;
+        private uint _shakeState = 0x13579BDFu;
+        private int _lastClearBonus;
 
-        /// <summary>Initializes the arena in the main menu.</summary>
+        /// <summary>Initializes menus and a preview dungeon map.</summary>
         public RuinsGame()
         {
-            MainMenu = new UiMenu(new[] { "Enter Ruins", "Quit" });
+            MainMenu = new UiMenu(new[] { "Enter Dungeon", "Quit" });
             PauseMenu = new UiMenu(new[] { "Resume", "Restart", "Main Menu" });
+            DungeonClearMenu = new UiMenu(new[] { "Descend Deeper", "Main Menu" });
             GameOverMenu = new UiMenu(new[] { "Try Again", "Main Menu" });
             VictoryMenu = new UiMenu(new[] { "Enter Again", "Main Menu" });
             Screen = RuinsScreen.Menu;
-            PlayerX = DesignWidth * 0.5f;
-            PlayerY = DesignHeight * 0.5f;
-            BuildObstacles();
+            _dungeonIndex = 0;
+            _dungeonDef = RuinsDungeonCatalog.Get(0);
+            _map = RuinsDungeonGenerator.Generate(_dungeonDef, GridWidth, GridHeight, TileSize, BoardX, BoardY);
+            PlayerX = _map.StartWorldX;
+            PlayerY = _map.StartWorldY;
+            Health = MaxHealth;
+            Energy = MaxEnergy;
+            Potions = 1;
         }
 
         /// <summary>Gets the current screen.</summary>
@@ -227,6 +128,9 @@ namespace Alis.Sample.RuinsOfTartarus
 
         /// <summary>Gets the pause menu.</summary>
         public UiMenu PauseMenu { get; }
+
+        /// <summary>Gets the dungeon-clear menu.</summary>
+        public UiMenu DungeonClearMenu { get; }
 
         /// <summary>Gets the game-over menu.</summary>
         public UiMenu GameOverMenu { get; }
@@ -249,14 +153,56 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Gets health.</summary>
         public int Health { get; private set; } = MaxHealth;
 
+        /// <summary>Gets current energy.</summary>
+        public float Energy { get; private set; } = MaxEnergy;
+
+        /// <summary>Gets potion count.</summary>
+        public int Potions { get; private set; } = 1;
+
         /// <summary>Gets current score.</summary>
         public int Score { get; private set; }
 
         /// <summary>Gets best score this session.</summary>
         public int BestScore { get; private set; }
 
-        /// <summary>Gets current wave number.</summary>
+        /// <summary>Gets current round number (one-based).</summary>
         public int Wave { get; private set; } = 1;
+
+        /// <summary>Gets total rounds in the current dungeon.</summary>
+        public int TotalRounds => Math.Max(1, _dungeonDef.Rounds);
+
+        /// <summary>Gets cleared rounds in the current dungeon.</summary>
+        public int ClearedRounds => _clearedRounds;
+
+        /// <summary>Gets zero-based dungeon index.</summary>
+        public int DungeonIndex => _dungeonIndex;
+
+        /// <summary>Gets one-based dungeon number.</summary>
+        public int DungeonNumber => _dungeonIndex + 1;
+
+        /// <summary>Gets the number of dungeons.</summary>
+        public int DungeonCount => RuinsDungeonCatalog.Count;
+
+        /// <summary>Gets the current dungeon definition.</summary>
+        public RuinsDungeonDef Dungeon => _dungeonDef;
+
+        /// <summary>Gets the generated map.</summary>
+        public RuinsDungeonMap Map => _map;
+
+        /// <summary>Gets whether an enemy round is currently locking a room.</summary>
+        public bool RoundActive => _roundActive;
+
+        /// <summary>Gets the locked active room, or null.</summary>
+        public RuinsRoom ActiveRoom => _activeRoom;
+
+        /// <summary>Gets whether the exit portal is open.</summary>
+        public bool ExitOpen => _exitOpen;
+
+        /// <summary>Gets exit portal world X.</summary>
+        public float ExitX => _map.ExitWorldX;
+
+        /// <summary>Gets exit portal world Y.</summary>
+        public float ExitY => _map.ExitWorldY;
 
         /// <summary>Gets elapsed seconds.</summary>
         public float Elapsed { get; private set; }
@@ -264,8 +210,8 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Gets remaining invulnerability seconds.</summary>
         public float InvulnerableSeconds => _invulnerable;
 
-        /// <summary>Gets arena pillars.</summary>
-        public IReadOnlyList<RuinsObstacle> Obstacles => _obstacles;
+        /// <summary>Gets arena pillars for the current dungeon.</summary>
+        public IReadOnlyList<RuinsObstacle> Obstacles => _map.Obstacles;
 
         /// <summary>Gets active enemies.</summary>
         public IReadOnlyList<RuinsEnemy> Enemies => _enemies;
@@ -276,25 +222,81 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Gets active pickups.</summary>
         public IReadOnlyList<RuinsPickup> Pickups => _pickups;
 
-        /// <summary>Starts a fresh run.</summary>
+        /// <summary>Gets destructible barrels and vases.</summary>
+        public IReadOnlyList<RuinsBreakable> Breakables => _map.Breakables;
+
+        /// <summary>Gets decorative sprites.</summary>
+        public IReadOnlyList<RuinsDecor> Decorations => _map.Decorations;
+
+        /// <summary>Gets pending portal spawns.</summary>
+        public IReadOnlyList<RuinsPendingSpawn> PendingSpawns => _pendingSpawns;
+
+        /// <summary>Gets the active boss, or null.</summary>
+        public RuinsEnemy Boss
+        {
+            get
+            {
+                for (int i = 0; i < _enemies.Count; i++)
+                {
+                    if (_enemies[i].IsBoss && _enemies[i].IsAlive)
+                    {
+                        return _enemies[i];
+                    }
+                }
+
+                return null;
+            }
+        }
+
+        /// <summary>Gets the effects layer.</summary>
+        public RuinsEffects Effects => _effects;
+
+        /// <summary>Gets the current banner text.</summary>
+        public string BannerText => _bannerText;
+
+        /// <summary>Gets remaining banner seconds.</summary>
+        public float BannerTimer => _bannerTimer;
+
+        /// <summary>Gets the last dungeon-clear score bonus.</summary>
+        public int LastClearBonus => _lastClearBonus;
+
+        /// <summary>Gets remaining hitstop seconds.</summary>
+        public float HitstopRemaining => _hitstop;
+
+        /// <summary>Gets current camera shake X offset.</summary>
+        public float ShakeX => _shakeX;
+
+        /// <summary>Gets current camera shake Y offset.</summary>
+        public float ShakeY => _shakeY;
+
+        /// <summary>Gets active screen-shake intensity.</summary>
+        public float ShakeIntensity => _shakeIntensity;
+
+        /// <summary>Gets pending sound cue names.</summary>
+        public IReadOnlyList<string> SoundEvents => _soundEvents;
+
+        /// <summary>Drains pending sound cues for the presenter.</summary>
+        /// <returns>Snapshotted sound cue names.</returns>
+        public List<string> DrainSoundEvents()
+        {
+            List<string> copy = new List<string>(_soundEvents);
+            _soundEvents.Clear();
+            return copy;
+        }
+
+        /// <summary>Starts a fresh run at dungeon one.</summary>
         public void StartGame()
         {
-            _enemies.Clear();
-            _shots.Clear();
-            _pickups.Clear();
-            _shotCooldown = 0f;
-            _invulnerable = 1.2f;
-            _waveDelay = 0f;
-            Health = MaxHealth;
             Score = 0;
-            Wave = 1;
             Elapsed = 0f;
-            PlayerX = DesignWidth * 0.5f;
-            PlayerY = DesignHeight * 0.5f;
-            _facingX = 1f;
-            _facingY = 0f;
+            _clearedRounds = 0;
+            _lastClearBonus = 0;
+            _dungeonIndex = 0;
+            Health = MaxHealth;
+            Potions = 1;
+            Energy = MaxEnergy;
+            StartDungeon(0, true);
             Screen = RuinsScreen.Playing;
-            SpawnWave(1);
         }
 
         /// <summary>Returns to the main menu.</summary>
@@ -302,6 +304,11 @@ namespace Alis.Sample.RuinsOfTartarus
         {
             Screen = RuinsScreen.Menu;
             MainMenu.Select(0);
+            _effects.Clear();
+            _enemies.Clear();
+            _shots.Clear();
+            _pickups.Clear();
+            _pendingSpawns.Clear();
         }
 
         /// <summary>Pauses an active run.</summary>
@@ -323,31 +330,40 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
-        /// <summary>Fires a bullet in the facing direction.</summary>
-        /// <returns>True when a bullet was spawned.</returns>
-        public bool TryShoot()
+        /// <summary>Advances from the dungeon-clear screen into the next dungeon.</summary>
+        public void AdvanceDungeon()
         {
-            if (Screen != RuinsScreen.Playing || _shotCooldown > 0f)
+            if (Screen != RuinsScreen.DungeonClear)
             {
-                return false;
+                return;
             }
 
-            _shots.Add(new RuinsShot
+            int next = _dungeonIndex + 1;
+            if (next >= RuinsDungeonCatalog.Count)
             {
-                X = PlayerX + _facingX * 28f,
-                Y = PlayerY + _facingY * 28f,
-                Vx = _facingX * ShotSpeed,
-                Vy = _facingY * ShotSpeed
-            });
-            _shotCooldown = 0.25f;
-            return true;
+                Screen = RuinsScreen.Victory;
+                return;
+            }
+
+            Health = Math.Min(MaxHealth, Health + 1);
+            StartDungeon(next, false);
+            Screen = RuinsScreen.Playing;
+            QueueSound("Accept-001");
         }
 
-        /// <summary>Advances the arena by one frame.</summary>
+        /// <summary>Advances the simulation by one frame using the compatibility input signature.</summary>
         /// <param name="deltaTime">Frame seconds.</param>
         /// <param name="moveX">Horizontal input in [-1, 1].</param>
         /// <param name="moveY">Vertical input in [-1, 1].</param>
         public void Update(float deltaTime, float moveX, float moveY)
+        {
+            Update(deltaTime, new RuinsInput { MoveX = moveX, MoveY = moveY });
+        }
+
+        /// <summary>Advances the simulation by one frame.</summary>
+        /// <param name="deltaTime">Frame seconds.</param>
+        /// <param name="input">Frame input snapshot.</param>
+        public void Update(float deltaTime, RuinsInput input)
         {
             if (Screen != RuinsScreen.Playing || deltaTime <= 0f)
             {
@@ -355,85 +371,44 @@ namespace Alis.Sample.RuinsOfTartarus
             }
 
             Elapsed += deltaTime;
-            if (_shotCooldown > 0f)
+            UpdateUiTimers(deltaTime);
+            _effects.Update(deltaTime);
+            if (_hitstop > 0f)
             {
-                _shotCooldown -= deltaTime;
+                _hitstop = Math.Max(0f, _hitstop - deltaTime);
+                return;
             }
 
-            if (_invulnerable > 0f)
+            UpdatePendingSpawns(deltaTime);
+            UpdatePlayer(deltaTime, input);
+            if (Screen != RuinsScreen.Playing)
             {
-                _invulnerable -= deltaTime;
+                return;
             }
 
-            float length = (float) Math.Sqrt(moveX * moveX + moveY * moveY);
-            if (length > 0.001f)
-            {
-                moveX /= length;
-                moveY /= length;
-                _facingX = moveX;
-                _facingY = moveY;
-                MovePlayer(moveX * PlayerSpeed * deltaTime, 0f);
-                MovePlayer(0f, moveY * PlayerSpeed * deltaTime);
-            }
-
-            UpdateShots(deltaTime);
             UpdateEnemies(deltaTime);
             if (Screen != RuinsScreen.Playing)
             {
                 return;
             }
 
-            UpdatePickups();
-            if (_enemies.Count == 0)
+            UpdateShots(deltaTime);
+            if (Screen != RuinsScreen.Playing)
             {
-                if (_waveDelay <= 0f)
-                {
-                    _waveDelay = 1.2f;
-                }
-                else
-                {
-                    _waveDelay -= deltaTime;
-                    if (_waveDelay <= 0f)
-                    {
-                        if (Wave >= FinalWave)
-                        {
-                            if (Score > BestScore)
-                            {
-                                BestScore = Score;
-                            }
-
-                            Screen = RuinsScreen.Victory;
-                            VictoryMenu.Select(0);
-                            return;
-                        }
-
-                        Wave++;
-                        SpawnWave(Wave);
-                    }
-                }
+                return;
             }
-        }
 
-        /// <summary>Adds an enemy for deterministic tests.</summary>
-        internal void AddEnemy(float x, float y, int health = 2, float speed = 95f)
-        {
-            _enemies.Add(new RuinsEnemy { X = x, Y = y, Health = health, Speed = speed });
-        }
-
-        /// <summary>Removes all enemies for deterministic tests.</summary>
-        internal void ClearEnemiesForTest()
-        {
-            _enemies.Clear();
-        }
-
-        /// <summary>Sets the wave counter for deterministic tests.</summary>
-        /// <param name="wave">Wave number.</param>
-        internal void SetWaveForTest(int wave)
-        {
-            Wave = wave;
+            UpdatePickups(deltaTime);
+            UpdateBreakables(deltaTime);
+            UpdateRoundFlow(deltaTime);
+            UpdateAmbient(deltaTime);
         }
 
         /// <summary>Sets player state for deterministic tests.</summary>
+        /// <param name="x">World X.</param>
+        /// <param name="y">World Y.</param>
+        /// <param name="facingX">Facing X.</param>
+        /// <param name="facingY">Facing Y.</param>
         internal void SetPlayerForTest(float x, float y, float facingX = 1f, float facingY = 0f)
         {
             PlayerX = x;
@@ -442,258 +417,411 @@ namespace Alis.Sample.RuinsOfTartarus
             _facingY = facingY;
             _shotCooldown = 0f;
             _invulnerable = 0f;
+            _velocityX = 0f;
+            _velocityY = 0f;
         }
 
-        /// <summary>
-        /// Moves the player using the specified dx
-        /// </summary>
-        /// <param name="dx">The dx</param>
-        /// <param name="dy">The dy</param>
-        private void MovePlayer(float dx, float dy)
+        /// <summary>Sets the wave/round counter for deterministic tests.</summary>
+        /// <param name="wave">Wave number.</param>
+        internal void SetWaveForTest(int wave)
         {
-            float nextX = Clamp(PlayerX + dx, ArenaLeft + PlayerRadius, ArenaRight - PlayerRadius);
-            float nextY = Clamp(PlayerY + dy, ArenaTop + PlayerRadius, ArenaBottom - PlayerRadius);
-            if (!CollidesWithObstacle(nextX, PlayerY))
-            {
-                PlayerX = nextX;
-            }
-
-            if (!CollidesWithObstacle(PlayerX, nextY))
-            {
-                PlayerY = nextY;
-            }
+            Wave = Math.Max(1, wave);
+            _clearedRounds = Wave - 1;
         }
 
-        /// <summary>
-        /// Collideses the with obstacle using the specified x
-        /// </summary>
-        /// <param name="x">The </param>
-        /// <param name="y">The </param>
-        /// <returns>The bool</returns>
-        private bool CollidesWithObstacle(float x, float y)
+        /// <summary>Forces the exit portal open for deterministic tests.</summary>
+        internal void OpenExitForTest()
         {
-            for (int i = 0; i < _obstacles.Count; i++)
+            _exitOpen = true;
+        }
+
+        /// <summary>Loads a dungeon directly for deterministic tests.</summary>
+        /// <param name="index">Zero-based dungeon index.</param>
+        internal void LoadDungeonForTest(int index)
+        {
+            StartDungeon(index, true);
+            Screen = RuinsScreen.Playing;
+        }
+
+        /// <summary>Starts a specific encounter directly for deterministic tests.</summary>
+        /// <param name="roundIndex">Zero-based round index.</param>
+        internal void StartRoundForTest(int roundIndex)
+        {
+            _clearedRounds = Math.Max(0, roundIndex);
+            if (_clearedRounds >= TotalRounds)
             {
-                RuinsObstacle obstacle = _obstacles[i];
-                if (x + PlayerRadius > obstacle.X &&
-                    x - PlayerRadius < obstacle.X + obstacle.Width &&
-                    y + PlayerRadius > obstacle.Y &&
-                    y - PlayerRadius < obstacle.Y + obstacle.Height)
+                _clearedRounds = TotalRounds - 1;
+            }
+
+            StartEncounter();
+        }
+
+        /// <summary>Clears enemies and pending spawns for deterministic tests.</summary>
+        internal void ClearEnemiesForTest()
+        {
+            _enemies.Clear();
+            _pendingSpawns.Clear();
+        }
+
+        /// <summary>Clears shots for deterministic tests.</summary>
+        internal void ClearShotsForTest()
+        {
+            _shots.Clear();
+        }
+
+        /// <summary>Clears pickups for deterministic tests.</summary>
+        internal void ClearPickupsForTest()
+        {
+            _pickups.Clear();
+        }
+
+        private void StartDungeon(int index, bool newRun)
+        {
+            _dungeonIndex = Math.Max(0, Math.Min(RuinsDungeonCatalog.Count - 1, index));
+            _dungeonDef = RuinsDungeonCatalog.Get(_dungeonIndex);
+            _map = RuinsDungeonGenerator.Generate(_dungeonDef, GridWidth, GridHeight, TileSize, BoardX, BoardY);
+            _enemies.Clear();
+            _shots.Clear();
+            _pickups.Clear();
+            _pendingSpawns.Clear();
+            _effects.Clear();
+            _random = new RuinsRandom(_dungeonDef.Seed ^ 0xC0FFEE01u);
+            _nextEnemyId = 1;
+            _clearedRounds = 0;
+            _roundActive = false;
+            _activeRoom = null;
+            _exitOpen = false;
+            _exitNoticeTimer = 0f;
+            _hitstop = 0f;
+            _shakeTime = 0f;
+            _shakeIntensity = 0f;
+            _shakeX = 0f;
+            _shakeY = 0f;
+            _bannerText = _dungeonDef.IntroText;
+            _bannerTimer = 2.4f;
+            Wave = 1;
+            PlayerX = _map.StartWorldX;
+            PlayerY = _map.StartWorldY;
+            _velocityX = 0f;
+            _velocityY = 0f;
+            _facingX = 1f;
+            _facingY = 0f;
+            _invulnerable = 1.1f;
+            ResetPlayerCombatState();
+            if (newRun)
+            {
+                Health = MaxHealth;
+                Energy = MaxEnergy;
+                Potions = 1;
+            }
+            else
+            {
+                Energy = MaxEnergy;
+            }
+
+            QueueSound("Portal-001");
+        }
+
+        private void UpdateUiTimers(float deltaTime)
+        {
+            if (_bannerTimer > 0f)
+            {
+                _bannerTimer = Math.Max(0f, _bannerTimer - deltaTime);
+            }
+
+            if (_exitNoticeTimer > 0f)
+            {
+                _exitNoticeTimer = Math.Max(0f, _exitNoticeTimer - deltaTime);
+            }
+
+            if (_shakeTime > 0f)
+            {
+                _shakeTime -= deltaTime;
+                float factor = _shakeDuration > 0f ? Math.Max(0f, _shakeTime / _shakeDuration) : 0f;
+                float amp = _shakeIntensity * factor;
+                _shakeState = _shakeState * 1664525u + 1013904223u;
+                float rx = ((_shakeState & 0xFFFFu) / 65535f) * 2f - 1f;
+                _shakeState = _shakeState * 1664525u + 1013904223u;
+                float ry = ((_shakeState & 0xFFFFu) / 65535f) * 2f - 1f;
+                _shakeX = rx * amp;
+                _shakeY = ry * amp * 0.65f;
+                if (_shakeTime <= 0f)
                 {
-                    return true;
+                    _shakeIntensity = 0f;
+                    _shakeX = 0f;
+                    _shakeY = 0f;
+                }
+            }
+            else
+            {
+                _shakeX = 0f;
+                _shakeY = 0f;
+            }
+        }
+
+        private void UpdateAmbient(float deltaTime)
+        {
+            _ambientTimer -= deltaTime;
+            if (_ambientTimer > 0f)
+            {
+                return;
+            }
+
+            _ambientTimer = 0.14f;
+            float x = BoardX + NextRandomFloat() * (GridWidth * TileSize);
+            float y = BoardY + NextRandomFloat() * (GridHeight * TileSize);
+            if (_map.IsFloorWorld(x, y))
+            {
+                _effects.AmbientMote(x, y, _dungeonDef.Accent);
+            }
+
+            if (_exitOpen)
+            {
+                _effects.PortalSparkle(_map.ExitWorldX, _map.ExitWorldY, new Color(255, 228, 146, 255), 0.35f);
+            }
+        }
+
+        private void UpdateRoundFlow(float deltaTime)
+        {
+            if (_roundActive)
+            {
+                if (_pendingSpawns.Count == 0 && CountAliveEnemies() == 0)
+                {
+                    ClearEncounter();
+                }
+
+                return;
+            }
+
+            if (_clearedRounds < TotalRounds && _clearedRounds < _map.EncounterRooms.Count)
+            {
+                RuinsRoom nextRoom = _map.EncounterRooms[_clearedRounds];
+                if (nextRoom.Contains(PlayerX, PlayerY))
+                {
+                    StartEncounter();
+                    return;
+                }
+            }
+
+            float dx = PlayerX - _map.ExitWorldX;
+            float dy = PlayerY - _map.ExitWorldY;
+            bool touchingExit = dx * dx + dy * dy <= 34f * 34f;
+            if (!touchingExit)
+            {
+                return;
+            }
+
+            if (_exitOpen)
+            {
+                CompleteDungeon();
+                return;
+            }
+
+            if (_exitNoticeTimer <= 0f)
+            {
+                _exitNoticeTimer = 2.0f;
+                _bannerText = "THE PORTAL IS SEALED - CLEAR ROUNDS " + _clearedRounds + "/" + TotalRounds;
+                _bannerTimer = 1.6f;
+                QueueSound("Cancel-001");
+            }
+        }
+
+        private int CountAliveEnemies()
+        {
+            int count = 0;
+            for (int i = 0; i < _enemies.Count; i++)
+            {
+                if (_enemies[i].IsAlive)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private void CompleteDungeon()
+        {
+            int bonus = 150 + _dungeonDef.Number * 60;
+            _lastClearBonus = bonus;
+            Score += bonus;
+            if (Score > BestScore)
+            {
+                BestScore = Score;
+            }
+
+            _effects.Shockwave(_map.ExitWorldX, _map.ExitWorldY, 90f, _dungeonDef.Accent);
+            _effects.PortalSparkle(_map.ExitWorldX, _map.ExitWorldY, new Color(255, 232, 156, 255), 2.5f);
+            QueueSound("Portal-001");
+            if (_dungeonIndex >= RuinsDungeonCatalog.Count - 1)
+            {
+                Screen = RuinsScreen.Victory;
+                VictoryMenu.Select(0);
+            }
+            else
+            {
+                Screen = RuinsScreen.DungeonClear;
+                DungeonClearMenu.Select(0);
+            }
+        }
+
+        private void QueueSound(string name)
+        {
+            if (!string.IsNullOrEmpty(name))
+            {
+                _soundEvents.Add(name);
+            }
+        }
+
+        private float NextRandomFloat()
+        {
+            _random = new RuinsRandom(_random.Next() ^ 0x9E3779B9u);
+            return (_random.Next() & 0x00FFFFFFu) / 16777215f;
+        }
+
+        private uint NextRandomUInt()
+        {
+            return _random.Next();
+        }
+
+        private void AddScore(int amount)
+        {
+            if (amount <= 0)
+            {
+                return;
+            }
+
+            Score += amount;
+            if (Score > BestScore)
+            {
+                BestScore = Score;
+            }
+        }
+
+        private void Shake(float intensity, float duration)
+        {
+            if (intensity <= 0f || duration <= 0f)
+            {
+                return;
+            }
+
+            if (intensity >= _shakeIntensity || _shakeTime <= 0f)
+            {
+                _shakeIntensity = intensity;
+                _shakeTime = duration;
+                _shakeDuration = duration;
+            }
+        }
+
+        private void TriggerHitstop(float duration)
+        {
+            if (duration > _hitstop)
+            {
+                _hitstop = duration;
+            }
+        }
+
+        /// <summary>Tests whether a circle at a position collides with walls/obstacles.</summary>
+        /// <param name="x">Center X.</param>
+        /// <param name="y">Center Y.</param>
+        /// <param name="radius">Circle radius.</param>
+        /// <param name="includeObstacles">Whether ruin pillars block.</param>
+        /// <returns>True when colliding.</returns>
+        public bool IsColliding(float x, float y, float radius, bool includeObstacles = true)
+        {
+            float minX = x - radius;
+            float maxX = x + radius;
+            float minY = y - radius;
+            float maxY = y + radius;
+            int cellMinX = (int) Math.Floor((minX - BoardX) / TileSize);
+            int cellMaxX = (int) Math.Floor((maxX - BoardX) / TileSize);
+            int cellMinY = (int) Math.Floor((minY - BoardY) / TileSize);
+            int cellMaxY = (int) Math.Floor((maxY - BoardY) / TileSize);
+            for (int cy = cellMinY; cy <= cellMaxY; cy++)
+            {
+                for (int cx = cellMinX; cx <= cellMaxX; cx++)
+                {
+                    if (!_map.IsWall(cx, cy))
+                    {
+                        continue;
+                    }
+
+                    float rx = BoardX + cx * TileSize;
+                    float ry = BoardY + cy * TileSize;
+                    if (CircleIntersectsRect(x, y, radius, rx, ry, TileSize, TileSize))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            if (includeObstacles)
+            {
+                for (int i = 0; i < _map.Obstacles.Count; i++)
+                {
+                    RuinsObstacle obstacle = _map.Obstacles[i];
+                    if (CircleIntersectsRect(x, y, radius, obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height))
+                    {
+                        return true;
+                    }
                 }
             }
 
             return false;
         }
 
-        /// <summary>
-        /// Updates the shots using the specified delta time
-        /// </summary>
-        /// <param name="deltaTime">The delta time</param>
-        private void UpdateShots(float deltaTime)
+        /// <summary>Moves a circle with wall sliding, sub-stepping and optional room lock.</summary>
+        /// <param name="x">Position X (updated).</param>
+        /// <param name="y">Position Y (updated).</param>
+        /// <param name="dx">Delta X.</param>
+        /// <param name="dy">Delta Y.</param>
+        /// <param name="radius">Circle radius.</param>
+        /// <param name="includeObstacles">Whether obstacles block.</param>
+        /// <param name="clampRoom">Optional room lock.</param>
+        public void MoveCircle(ref float x, ref float y, float dx, float dy, float radius, bool includeObstacles,
+            RuinsRoom clampRoom)
         {
-            for (int i = _shots.Count - 1; i >= 0; i--)
+            float maxStep = Math.Max(Math.Abs(dx), Math.Abs(dy));
+            if (maxStep <= 0.0001f)
             {
-                RuinsShot shot = _shots[i];
-                shot.X += shot.Vx * deltaTime;
-                shot.Y += shot.Vy * deltaTime;
-                shot.Life -= deltaTime;
-                bool blocked = shot.Life <= 0f ||
-                               shot.X < ArenaLeft || shot.X > ArenaRight ||
-                               shot.Y < ArenaTop || shot.Y > ArenaBottom;
-                if (!blocked)
+                return;
+            }
+
+            int steps = Math.Max(1, (int) Math.Ceiling(maxStep / 7f));
+            float stepX = dx / steps;
+            float stepY = dy / steps;
+            for (int i = 0; i < steps; i++)
+            {
+                float nx = x + stepX;
+                float ny = y + stepY;
+                if (clampRoom != null)
                 {
-                    for (int o = 0; o < _obstacles.Count; o++)
-                    {
-                        RuinsObstacle obstacle = _obstacles[o];
-                        if (shot.X >= obstacle.X && shot.X <= obstacle.X + obstacle.Width &&
-                            shot.Y >= obstacle.Y && shot.Y <= obstacle.Y + obstacle.Height)
-                        {
-                            blocked = true;
-                            break;
-                        }
-                    }
+                    nx = BeatClamp(nx, clampRoom.WorldX + radius + 2f, clampRoom.WorldRight - radius - 2f);
+                    ny = BeatClamp(ny, clampRoom.WorldY + radius + 2f, clampRoom.WorldBottom - radius - 2f);
                 }
 
-                if (blocked)
+                if (stepX != 0f && !IsColliding(nx, y, radius, includeObstacles))
                 {
-                    _shots.RemoveAt(i);
-                    continue;
+                    x = nx;
                 }
 
-                for (int e = 0; e < _enemies.Count; e++)
+                if (stepY != 0f && !IsColliding(x, ny, radius, includeObstacles))
                 {
-                    RuinsEnemy enemy = _enemies[e];
-                    float dx = enemy.X - shot.X;
-                    float dy = enemy.Y - shot.Y;
-                    if (dx * dx + dy * dy > 38f * 38f)
-                    {
-                        continue;
-                    }
-
-                    enemy.Health--;
-                    _shots.RemoveAt(i);
-                    if (enemy.Health <= 0)
-                    {
-                        _enemies.RemoveAt(e);
-                        Score += 15;
-                        if (Score > BestScore)
-                        {
-                            BestScore = Score;
-                        }
-
-                        _pickups.Add(new RuinsPickup { X = enemy.X, Y = enemy.Y, IsHeart = false });
-                        if (Health < MaxHealth && NextRandom() % 100 < 23)
-                        {
-                            _pickups.Add(new RuinsPickup { X = enemy.X + 18f, Y = enemy.Y, IsHeart = true });
-                        }
-                    }
-
-                    break;
+                    y = ny;
                 }
             }
         }
 
-        /// <summary>
-        /// Updates the enemies using the specified delta time
-        /// </summary>
-        /// <param name="deltaTime">The delta time</param>
-        private void UpdateEnemies(float deltaTime)
+        private static bool CircleIntersectsRect(float cx, float cy, float radius, float rx, float ry, float rw, float rh)
         {
-            for (int i = 0; i < _enemies.Count; i++)
-            {
-                RuinsEnemy enemy = _enemies[i];
-                float dx = PlayerX - enemy.X;
-                float dy = PlayerY - enemy.Y;
-                float distance = (float) Math.Sqrt(dx * dx + dy * dy);
-                if (distance > 0.01f)
-                {
-                    enemy.X += dx / distance * enemy.Speed * deltaTime;
-                    enemy.Y += dy / distance * enemy.Speed * deltaTime;
-                }
-
-                enemy.X = Clamp(enemy.X, ArenaLeft + 22f, ArenaRight - 22f);
-                enemy.Y = Clamp(enemy.Y, ArenaTop + 22f, ArenaBottom - 22f);
-                if (_invulnerable <= 0f && distance <= PlayerRadius + 26f)
-                {
-                    Health--;
-                    _invulnerable = 1.05f;
-                    if (Health <= 0)
-                    {
-                        Health = 0;
-                        if (Score > BestScore)
-                        {
-                            BestScore = Score;
-                        }
-
-                        Screen = RuinsScreen.GameOver;
-                        GameOverMenu.Select(0);
-                        return;
-                    }
-                }
-            }
+            float nearestX = Math.Max(rx, Math.Min(cx, rx + rw));
+            float nearestY = Math.Max(ry, Math.Min(cy, ry + rh));
+            float dx = cx - nearestX;
+            float dy = cy - nearestY;
+            return dx * dx + dy * dy < radius * radius;
         }
 
-        /// <summary>
-        /// Updates the pickups
-        /// </summary>
-        private void UpdatePickups()
-        {
-            for (int i = _pickups.Count - 1; i >= 0; i--)
-            {
-                RuinsPickup pickup = _pickups[i];
-                float dx = pickup.X - PlayerX;
-                float dy = pickup.Y - PlayerY;
-                if (dx * dx + dy * dy > 54f * 54f)
-                {
-                    continue;
-                }
-
-                if (pickup.IsHeart)
-                {
-                    Health = Math.Min(MaxHealth, Health + 1);
-                }
-                else
-                {
-                    Score += 10;
-                    if (Score > BestScore)
-                    {
-                        BestScore = Score;
-                    }
-                }
-
-                _pickups.RemoveAt(i);
-            }
-        }
-
-        /// <summary>
-        /// Builds the obstacles
-        /// </summary>
-        private void BuildObstacles()
-        {
-            _obstacles.Add(new RuinsObstacle { X = 270f, Y = 250f, Width = 96f, Height = 96f });
-            _obstacles.Add(new RuinsObstacle { X = 914f, Y = 250f, Width = 96f, Height = 96f });
-            _obstacles.Add(new RuinsObstacle { X = 270f, Y = 430f, Width = 96f, Height = 96f });
-            _obstacles.Add(new RuinsObstacle { X = 914f, Y = 430f, Width = 96f, Height = 96f });
-            _obstacles.Add(new RuinsObstacle { X = 592f, Y = 330f, Width = 96f, Height = 96f });
-        }
-
-        /// <summary>
-        /// Spawns the wave using the specified wave
-        /// </summary>
-        /// <param name="wave">The wave</param>
-        private void SpawnWave(int wave)
-        {
-            int count = 2 + wave * 2;
-            for (int i = 0; i < count; i++)
-            {
-                int edge = (int) (NextRandom() % 4);
-                float x;
-                float y;
-                if (edge == 0)
-                {
-                    x = ArenaLeft + 30f;
-                    y = ArenaTop + 30f + NextRandom() % (int) (ArenaBottom - ArenaTop - 60f);
-                }
-                else if (edge == 1)
-                {
-                    x = ArenaRight - 30f;
-                    y = ArenaTop + 30f + NextRandom() % (int) (ArenaBottom - ArenaTop - 60f);
-                }
-                else if (edge == 2)
-                {
-                    x = ArenaLeft + 30f + NextRandom() % (int) (ArenaRight - ArenaLeft - 60f);
-                    y = ArenaTop + 30f;
-                }
-                else
-                {
-                    x = ArenaLeft + 30f + NextRandom() % (int) (ArenaRight - ArenaLeft - 60f);
-                    y = ArenaBottom - 30f;
-                }
-
-                AddEnemy(x, y, wave >= 3 ? 3 : 2, 85f + wave * 9f);
-            }
-        }
-
-        /// <summary>
-        /// Nexts the random
-        /// </summary>
-        /// <returns>The random state</returns>
-        private uint NextRandom()
-        {
-            _randomState = _randomState * 1664525u + 1013904223u;
-            return _randomState;
-        }
-
-        /// <summary>
-        /// Clamps the value
-        /// </summary>
-        /// <param name="value">The value</param>
-        /// <param name="min">The min</param>
-        /// <param name="max">The max</param>
-        /// <returns>The float</returns>
-        private static float Clamp(float value, float min, float max)
+        private static float BeatClamp(float value, float min, float max)
         {
             if (value < min)
             {

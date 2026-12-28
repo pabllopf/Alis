@@ -24,7 +24,7 @@ solution folder with both projects underneath it.
 | `alis.sample.king.platform` | `Alis.Sample.King.Platform.Test` | Three-level side-scrolling platformer (`Green Meadows`, `Sunset Ruins`, `Castle Rooftops`) with moving platforms, animated collectible coins, Walker/Flyer/Spiker enemies, stomping, lives, level-complete flow, final victory, HUD coin/level counters and `F11`/`F` fullscreen. Uses original king/slime art plus new coins, bats, spikers, goal flag, themed tiles and backgrounds. |
 | `alis.sample.pong` | `Alis.Sample.Pong.Test` | Two-player and CPU Pong with movable paddles, ball physics, scoring to five, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.rogue` | `Alis.Sample.Rogue.Test` | Complete roguelike: procedural rooms and corridors across four themed floors, relic blooms, supply chests, loot drops, five enemy archetypes with a final boss, melee attacks, three active abilities, healing potions, level-up upgrades, equipment slots with rarity tiers, backpack inventory, and English/Spanish/French menus. Uses every original player/tilemap sprite plus `app.bmp` and soundtrack. |
-| `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Arena wave shooter with ruin pillars, projectiles, enemies, pickups, five waves and menus. Uses board/background/bullet/character art and sounds. |
+| `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Dungeon-crawler action game: five themed dungeons, room-locked enemy rounds, a discoverable exit portal, melee combo/ranged bolt/dash/whirlwind abilities, five enemy archetypes including a three-phase boss, destructible props, pickups, ALIS particle effects, an F3 debug overlay and 33 tests. Reuses existing ruin tiles, characters, pets, weapons, bullets, items, decorations, backgrounds and sounds plus generated dungeon music/SFX. |
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | Zero-gravity flight with rotation/thrust/fuel, crystal collection, station docking, deliveries, asteroid damage, victory and menus. Uses `app.bmp`, soundtrack and generated ship/asteroid/crystal/station sprites. |
 | `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | Two-player split-screen duel with independent cameras, dashing, star race and menus. Uses player/tilemap sprites and soundtrack. |
@@ -231,6 +231,68 @@ solution folder with both projects underneath it.
   arena waves/locks/zone transition, boss intro/phases/telegraphs/combat victory, props/
   pickups, lives/respawn/game over, animation priorities/events, attack/animation catalogs,
   camera, depth sorting, particles, audio mixer, embedded asset completeness and debug toggle.
+
+## Ruins of Tartarus sample: dungeon crawler
+
+- `alis.sample.ruinsoftartarus` is now a complete top-down dungeon-enter action game built on
+  `ImmediateModeGame`/`UiBatch`, `UiMenu`, the ALIS deterministic `ParticleSystem` and the
+  existing `Assets/` pack. The logical playfield is a `22x12` tile grid (`48 px` tiles, board at
+  `56,78`) with a HUD bar, a sidebar holding a minimap/objective/controls panel and a footer for
+  the objective text or boss health bar.
+- Five themed dungeons rotate floor tiles, wall tiles, tints, decoration pools and enemy pools:
+  `Sunken Courtyard` (mushrooms/bats), `Rooted Halls` (mushrooms/bats/slimes), `Flooded Vault`
+  (bats/eyes/slimes), `Catacombs of Ash` (all regular archetypes) and `Throne of Tartarus`
+  (three rounds ending with the Ruin Warden boss). Each dungeon is generated deterministically
+  from a fixed room layout with L-shaped corridors, five ruin pillars, non-blocking floor
+  decorations and destructible barrels/vases. Every layout contains a start room, 2-3 encounter
+  rooms and an exit room.
+- Flow and progression: entering an encounter room seals it with a glowing barrier and clamps
+  the player inside until the spawned round is defeated (enemies arrive through animated portal
+  markers). Cleared rooms reward a heart and coins. After every round is cleared the exit portal
+  unlocks (`SEALED` becomes `EXIT OPEN`); touching it completes the dungeon, awards a clear
+  bonus and transitions to the `DungeonClear` menu. The fifth dungeon ends on the `Victory`
+  screen. Health, potions, score and total time carry between dungeons, with +1 health restored
+  on descent.
+- Player combat and physics: accelerated top-down movement with circle-vs-tile/pillar collision
+  and wall sliding; three-step sword combo (`J`/`Space`/left click) with input buffering,
+  distinct arcs/ranges, lunges, knockback and combo counter; `K` whirlwind area strike (energy
+  cost, 360-degree hits); `L` dash with energy cost, cooldown and invulnerability frames;
+  `F`/right click arcane bolt preserved through `TryShoot`; `H` potion healing; `E` interaction;
+  damage grants invulnerability frames and knockback. Hitstop and screen shake trigger on heavy
+  hits, abilities, boss slams and defeats.
+- Enemy archetypes: `Mushroom` telegraphs and lunges, `Bat` orbits erratically and darts,
+  `Eye` keeps distance and fires telegraphed hostile spores, `Slime` hops and splits into two
+  smaller `Slime-002` slimes when defeated, and the `Ruin Warden` boss uses an intro, three
+  health-based phases, telegraphed charge/radial volley/ground slam/summon patterns, a boss
+  health bar and a multi-part defeat burst. Enemies use per-activation separation, wall
+  collision, knockback physics, spawn portals and state timers.
+- Assets and audio: all rendering reuses or adapts existing art: `Board/Floor-001..005`,
+  `Board/Wall-001..005`, `Decoration/*` (including `Start-001/002` as rotating portals and
+  barrels/vases), `Blacksmith-001` (2x2 sheet), `Mushroom-001` (2x2 sheet), `Bat-001`,
+  `Eye-001`, `Slime-001/002`, `Sword-001`, `Bullet-001..007`, `Coin/Heart/Potion-001`,
+  `Frame001/002` backgrounds and player/menu icons. New original WAVs were generated under
+  `Assets/Sounds/`: `Dungeon-001.wav` (ambient dungeon loop) plus `Sword-001/002`,
+  `Enemy-001/002`, `Dash-001`, `Portal-001`, `Boss-001` and `Round-001` sound effects, while
+  retaining the original `Menu-001`, `Accept-001`, `Cancel-001`, `Hit-001/002`, `Spend-001`
+  and `Take-001` cues.
+- Presentation: `RuinsDirector` animates the backgrounds, sprite sheets, bobbing pickups,
+  rotating portals with orbiting motes, dash echoes, sword arcs, spinning whirlwind blades,
+  enemy telegraph markers, boss aura/name labels, spawn portals, minimap dots/exit blinker,
+  hearts/energy/potions HUD, score/best score, banners, boss bar, menus and results screens.
+  `RuinsEffects` wraps ALIS `ParticleSystem` with hit sparks, slash arcs, dust, dash trails,
+  death bursts, shockwaves, portal sparkle, ambient motes and floating combat text.
+- Controls and debug: `WASD`/arrows move, `J`/`Space`/left click sword, `K` whirlwind,
+  `L` dash, `F`/right click bolt, `H` potion, `E` interact, `Esc`/`P` pause, `F3` toggles a
+  debug overlay (room bounds, pillar/entity/shoot colliders, enemy states, counters) and `F11`
+  toggles fullscreen. Pointer clicks navigate every menu.
+- Tests: `Alis.Sample.RuinsOfTartarus.Test` contains 33 deterministic tests (run on both
+  `net8.0` and `net10.0`) covering the dungeon catalog, deterministic generation and full
+  connectivity, start state, movement/wall/pillar collisions, bolts and cooldowns, sword arcs,
+  three-step combo chaining, whirlwind, dash invulnerability, contact damage/i-frames/game
+  over, encounter sealing and room lock, round clearing and exit unlock, sealed exit notice,
+  dungeon clear/advancement, final victory, eye/mushroom/bat/slime behaviors and splitting,
+  boss phases and defeat, pickup magnetism/effects, potions, destructibles, particle effects,
+  menus, all screens rendering including the debug overlay, and the embedded asset pack.
 
 ## Generic engine additions
 
