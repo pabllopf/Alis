@@ -170,7 +170,8 @@
         <ProjectReference Include="$(SolutionDir)1_Presentation/Extension/Graphic/Ui/src/Alis.Extension.Graphic.Ui.csproj"/>
         <ProjectReference Condition="'$(AlisExtensionUpdater)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Updater/src/Alis.Extension.Updater.csproj"/>
         <ProjectReference Condition="'$(AlisExtensionFileDialog)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Io/FileDialog/src/Alis.Extension.Io.FileDialog.csproj"/>
-        <ProjectReference Condition="'$(AlisExtensionAiAgent)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj"/>
+        <!-- The AI agent extension is a managed library; strip the RID so IDE and browser builds use its normal net8.0 target instead of stale RID-specific obj reference assemblies. -->
+        <ProjectReference Condition="'$(AlisExtensionAiAgent)' == 'true' AND Exists('$(SolutionDir)1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj')" Include="$(SolutionDir)1_Presentation/Extension/Ai/Agent/src/Alis.Extension.Ai.Agent.csproj" GlobalPropertiesToRemove="RuntimeIdentifier"/>
     </ItemGroup>
 
 
