@@ -45,6 +45,14 @@ Debug/
 
 *coverage.opencover.xml
 /**/coverage.opencover.xml
+**/coverage.cobertura.xml
+**/coverage_coverlet.xml
+**/TestResults*/
+**/CoverageResults*/
+**/coverage-results*/
+**/cov2/
+**/cov3/
+**/cov-final/
 
 /**/_/**
 

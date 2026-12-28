@@ -268,8 +268,8 @@ so there is no need to duplicate sprites for feedback.
 - **Fonts:** the HUD uses the engine-embedded `BitmapFont` (7×13 glyphs, **141 characters**:
   ASCII, Spanish and French accents, `ñÑ¿¡`, `œŒ` ligatures, typographic apostrophe `’` and `°`);
   `BitmapFontData` was extended so French renders without replacement signs. The
-  `Assets/font/mono.bmp` file inherited from the engine is no longer used by the game (it can be kept for
-  compatibility or removed).
+  `Assets/font/mono.bmp` file inherited from the engine was removed by the repository asset
+  cleanup because the game uses the engine-embedded `BitmapFont` and no runtime reference uses it.
 - **Audio:** **289 original WAVs (~68 MB) in `Assets/Audio/{Music,Ambience,Sfx,Voice}`**
   (166 from the base catalog + 123 EN/ES/FR cinematic narrations in `Voice/Cinematics`, 24 kHz),
   with `edge-tts` neural voices for the latter,

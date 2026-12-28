@@ -1,1 +1,0 @@
-Content in nested subfolder for path testing.

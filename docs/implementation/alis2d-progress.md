@@ -279,7 +279,8 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 - **Data and assets**: the existing `Project` is reused instead of duplicating `HubProject`; Hub resources and
   icons (`Hub_logo.bmp`, `Resources/Hub_*.bmp`, logos, `Info.plist`) were moved to
   `Engine/src/Assets` and the 66 Hub texts were merged into the 6 `Engine` catalogs (996 keys per
-  language), without duplicating catalogs.
+  language), without duplicating catalogs. The legacy `Hub_logo.bmp` and `Resources/Hub_*.bmp`
+  bitmaps were later removed as unused by `docs/implementation/asset-cleanup.md`.
 - **Projects and packaging**: `alis.slnx` and the publish workflow no longer reference `Alis.App.Hub`;
   `Engine.csproj` packages the single app (dmg on macOS, zip on Linux/Windows, `Installer/` folder if
   present) and dead `Installer` targets and the `default_app_csproj.props` template were cleaned up.

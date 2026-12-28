@@ -160,8 +160,8 @@ solution folder with both projects underneath it.
   (down, left, up, right) of four walk frames; `tree-001.bmp` (64x64) is used for wall tiles,
   `well-001.bmp` for the exit well, `flower-005.bmp` for relic blooms, `train-001.bmp` for
   interactable supply chests, `app.bmp` for the menu icon and `soundtrack.wav` for looping music.
-  `font/mono.bmp` remains a legacy asset because the immediate-mode UI uses the embedded bitmap
-  font.
+  `font/mono.bmp` was a legacy asset because the immediate-mode UI uses the embedded bitmap
+  font; it was removed by the repository asset cleanup (see `docs/implementation/asset-cleanup.md`).
 - `RogueGame` generates rooms and L-shaped corridors procedurally with a deterministic random
   source, spawning one hero, 4+floor relic blooms, 1-3 supply chests (each holding a generated
   equipment item plus gold), 6-14 enemies and a final-floor boss. Four themes change floor and
