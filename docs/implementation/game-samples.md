@@ -16,6 +16,7 @@ solution folder with both projects underneath it.
 | `alis.sample.ancient.wars.sparta` | `Alis.Sample.Ancient.Wars.Sparta.Test` | Existing complete RTS sample; verified and included in the solution. |
 | `alis.sample.beatemup` | `Alis.Sample.BeatEmUp.Test` | **NEON RAMPAGE** - complete 2D side-scrolling beat 'em up: Ryan, five zones (Downtown Streets, Underground Subway, Industrial District, Black Veil HQ, Rooftop Showdown), arena-locked waves, five enemy archetypes, three-phase boss The Executioner, combo chain with input buffer, heavy/uppercut/dash/jump attacks, block, blockable grabs, hitstop, screen shake, depth sorting, destructible/throwable props, pickups, HUD, title/story/character/options/pause/game-over/victory screens, five music loops, SFX, debug overlay and 42 tests. |
 | `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses high-resolution `ship_fighter.bmp`, `asteroid_rock_*.bmp`, `bullet_plasma.bmp`, animated `fx_thrust_*`/`fx_explosion_*`/`fx_shield.bmp`/`fx_spark.bmp`, `star_*.bmp`, `bg_nebula.bmp`, `bg_planet.bmp`, music and SFX. |
+| `alis.sample.city.builder` | `Alis.Sample.CityBuilder.Test` | **METROPOLIS - CITY ARCHITECT** - complete 2D isometric city builder: deterministic configurable 12-96 map with 64x32 tiles, camera pan/zoom/clamp, zoning and private auto-growth, 45 buildings across residential/commercial/industrial/services/decoration, four road types with all 16 connection masks, sidewalks and variants, timed three-level upgrades, demolition refunds, electricity and water networks with pumps/towers/pipes/treatment, traffic routing/congestion and public transport, aggregate citizens with needs/health/education/happiness/employment plus visual agents, independent taxes and hourly budget with debt, education/health/security/fire/parks services, pollution heatmaps and absorption, day/night/lighting/weather, twelve events, eight goals, statistics graphs, nine information layers, versioned plain-text save/load/autosave slots, F3 debug overlay, ALIS ImmediateModeGame/UiBatch/particles/audio and 36 tests. |
 | `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses animated `dino_run_*`/`dino_jump`/`dino_hit`/`dino_duck_*` sprites, `cactus_*`, animated `bird_*`, `cloud_*`, `sun.bmp`, `ground_tile.bmp`, `bg_desert.bmp`, `fx_dust.bmp`, `app.bmp` and soundtrack. |
 | `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose between Classic, Double Yolk, Duck and Quail eggs, align the pan to crack the egg, move the pan on/off the burner to hit each type's perfect doneness window, score by quality, meet increasing round goals and beat the session record with three lives. Uses new `Sprites/` kitchen, egg, pan, flame, plate, heart and FX art with legacy `Assets/Player` fallbacks and audio. |
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal base sample with only a `Start` / `Exit` menu. `Start` opens a read-only system health check (ECS/Scene, Graphics, Immediate UI, Input, Audio, Physics, Time, Network, Assets) and does nothing else; `Exit` closes the sample. Uses `app.bmp` for the asset check. |
@@ -555,6 +556,124 @@ solution folder with both projects underneath it.
   and effects) and 22 mono 22 kHz 16-bit WAV clips (three looping music tracks and nineteen
   rope/mechanic/gameplay/UI SFX), generated as original sample assets and embedded in
   `Alis.Assets.assets.zip`.
+
+## City builder sample: METROPOLIS - CITY ARCHITECT
+
+- `alis.sample.city.builder` (logical solution folder `City_Builder`, projects
+  `Alis.Sample.CityBuilder` and `Alis.Sample.CityBuilder.Test`) is a complete 2D isometric
+  city builder built on ALIS `ImmediateModeGame`/`UiBatch`, `UiMenu`, `ParticleSystem`,
+  `AudioEngine`/`AudioLibrary`/`AudioMixer` and `Alis.Core.Aspect.Math.Vector.Vector2F`.
+  It uses the 960x540 logical pixel-art canvas in a 1280x720 host window, the standard
+  `src/` + `test/` + `src/Assets/` layout with embedded assets and no external simulation
+  dependencies or alternate renderer.
+- World and camera: `CityMap`/`TerrainManager` generate a deterministic seeded map (default
+  40x40, configurable 12-96) with Grass, Dirt, Sand, Water, Rock, Forest, Sidewalk and Road
+  tiles, forest clusters, lakes and a central founder clearing; `IsoMath` maps grid cells to
+  and from 64x32 isometric world/screen coordinates with diamond rounding, footprint gaps,
+  Manhattan/Chebyshev helpers and depth sorting. `CityCamera` pans with W/A/S/D or arrows,
+  middle-mouse drag and wheel zoom, clamps to map bounds and converts pointer coordinates back
+  to grid cells for hover, placement and selection.
+- Construction and zoning: `BuildingDatabase` is an extensible registry of 45 definitions
+  covering five residential homes, six commercial businesses, five industrial buildings,
+  twenty-three services/utilities (police, fire, hospital, clinic, medical center, primary/high
+  school, university, parks, playground, plaza, botanical garden, sports center, bus/train
+  stations, water towers/pumps/treatment/pipe, substations, solar and wind power) and six
+  decorations, with all requested costs, capacities and service values. `ZoningSystem` paints
+  residential/commercial/industrial zones with variable brushes; `BuildingPlacement` validates
+  terrain, bounds, occupancy, roads, zoning, funds and utility connections (green/yellow/red
+  preview) and `TryAutoGrow` develops road-connected zoned land privately for free based on
+  demand. Buildings support timed three-level upgrades with cost/time scaling, enabling or
+  disabling, damage/burning/destroyed states, repair and demolition refunds of 50% invested
+  value.
+- Roads, traffic and transit: `RoadSystem`/`RoadCatalog` provide Dirt Road, Small Road, Main
+  Road and Highway, each with 16 exact connection-mask sprites and Isolated/DeadEnd/Straight/
+  Curve/Intersection/Cross variants, automatic sidewalk borders, removal/upgrade handling and
+  BFS road/walkable pathfinding. `TrafficSystem` caches vehicle routes over roads for cars,
+  buses, trucks and emergency vehicles, interpolates movement, recalculates per-cell route
+  load and Low/Medium/High/Jammed congestion with speed slowdowns, periodically spawns
+  traffic, dispatches emergency vehicles to fires and buses from active bus stations.
+  `PublicTransport` computes bus/train coverage and exposes it to happiness and information
+  layers.
+- Utilities: `ElectricitySystem` links generators and substations within six cells into
+  components, distributes power within a five-cell service range, detects component overload
+  with supply ratios and reports Powered/Unpowered/Overloaded/Inactive states; solar output
+  follows daylight and weather, wind follows weather, and blackout events cut generation.
+  `WaterSystem` BFS-connects pipes and pump/tower/treatment footprints, requires pumps to be
+  near a water body and powered, adds treatment production bonuses and tower storage buffers,
+  applies drought (40% output) and serves buildings within three cells with
+  Connected/Disconnected/LowSupply/NoWater states and stored-water dynamics.
+- Services, population and happiness: `EducationSystem`, `HealthcareSystem`, `PoliceSystem`,
+  `FireSystem` and `ParkSystem` assign students/patients, measure saturation and compute
+  population-weighted geographic coverage used by overlays and happiness; fire stations
+  dispatch emergency crews, suppress fires over time and leave normal or damaged buildings,
+  while uncovered fires burn buildings to destruction. `PopulationManager` aggregates up to
+  5000 citizen records (age, home/job, income, health, education, happiness, satisfaction and
+  six needs) with hourly growth/outflow, housing assignment, R/C/I demand, employment
+  matching and wages, age brackets, and up to 40 visible citizen agents that walk valid
+  road/sidewalk routes with work/shop/park/school schedules. `HappinessSystem` computes
+  district and city happiness from jobs, coverage, utilities, taxes, pollution, traffic,
+  crime, housing deficits and event modifiers.
+- Economy, time and events: `TaxSystem` exposes independent residential/commercial/industrial
+  rates (0-45%, default 10%); `BudgetSystem`/`EconomyManager` produce hourly revenue by tax
+  class plus tourism/event income and expense breakdowns for maintenance, services, salaries,
+  infrastructure (roads and utilities), repairs and transport, applying balances to the
+  treasury and deriving debt from negative funds. `TimeManager` tracks minute/hour/day/week/
+  month/year (360-day calendar) and Paused/Normal/Fast/VeryFast speeds (0x/1x/3x/8x at 12 game
+  minutes per real second), while `DayNightCycle`/`LightingSystem` drive dawn/day/dusk/night
+  ambient darkness, lit windows and street lamps. `WeatherSystem` provides deterministic
+  Sunny/Cloudy/Rainy/Storm/Foggy states with solar/wind/traffic/fire modifiers, fog alpha and
+  rain; `PollutionSystem` propagates air/noise/water pollution with building emissions, road
+  traffic, park absorption, weather wash, lake diffusion and heatmaps. `EventSystem` defines
+  twelve city events (festivals, fairs, tourism, investment, growth/crisis, blackout, drought,
+  fire, traffic accident, epidemic and storm) with durations, modifiers, immediate effects,
+  notifications and deterministic six-hour automatic rolls; `GoalSystem` tracks eight
+  progressive objectives with cash rewards and `StatisticsManager` keeps 168 bounded history
+  snapshots for graphs.
+- Time scheduling, persistence and debug: `SimulationManager` advances in 5-game-minute
+  chunks and separately schedules power/water/lighting every 10 minutes, services/private
+  growth every 30, traffic every 15, pollution every 30, population/economy/statistics every
+  60, happiness/goals every 30 and event rolls every 360, keeping simulation work off the
+  per-frame path. `CitySerializer` writes versioned plain-text `METROPOLIS_CITY_SAVE_V1` files
+  containing map cells, pollution grids, buildings, citizens, events and RNG/counters, vehicles
+  and routes, goals, statistics, economy report and time/weather/fire/traffic state,
+  validated and restored without object references; `CitySaveManager` manages autosave slot 0
+  and manual slots 1-3 under a configurable directory, with summaries, deletion and safe
+  rejection of corrupt/truncated saves. F3 toggles a debug overlay with grid, building bounds,
+  influence radii, vehicle routes, power/water networks and zones, live FPS/entity/utility/
+  budget/time statistics and clickable layer rows.
+- UI, controls and presentation: `CityDirector` renders the isometric world with depth-sorted
+  buildings, vehicles and citizens, particles, placement previews with cost/status labels,
+  selection outlines, zoning and nine information map layers (Normal, Electricity, Water,
+  Traffic, Pollution, Happiness, Security, Health, Education), night glows, rain/fog and
+  weather; HUD buttons open economy/tax, population/demand, statistics graphs, objectives and
+  information-layer panels, a building panel offers upgrade/enable/repair/demolish/statistics
+  actions, a bottom build bar selects categories, roads, zones, buildings and demolish with
+  brush controls, and main/load/options/pause screens use `UiMenu` and logical hitboxes.
+  Controls: LMB build/select, RMB cancel/clear, mouse wheel/middle drag camera, WASD/arrows
+  pan, Space pause, T speed, F1/F2/F4/F6 speeds, F5 save, F3 debug, F11 fullscreen, Tab layers,
+  E/P/S/G/I panels, U upgrade, H enable/disable, Y repair, X/Delete demolish, +/- zoom, Esc
+  back/close/pause. `CityAudio` wires 19 original clips (menu/city/night music, city ambience
+  and 15 gameplay/UI effects) through ALIS `AudioEngine`/`AudioMixer`/`AudioLibrary` with
+  master/music/SFX volume options, `CityEffects` emits smoke, fire, construction dust, rain and
+  celebration particles through ALIS `ParticleSystem`, and `CitySettings` persists volume
+  options in-session.
+- Tests and assets: `Alis.Sample.CityBuilder.Test` contains 36 deterministic tests on both
+  `net8.0` and `net10.0` covering isometric conversion/picking, determinism and terrain, camera
+  pan/zoom/clamp, road types/masks/variants/sidewalks/pathfinding, the 45-building catalog,
+  placement validation and colored previews, demolition/refunds, upgrades/states, electricity
+  generation/connectivity/overload/blackout/solar-weather, water pumping/pipes/towers/
+  treatment/drought/states, traffic routes/congestion/emergency/transit, population growth/
+  outflow/needs/employment/demand/auto-growth, taxes/budget categories/debt/goals, calendar/
+  speeds/weather, events/modifiers/expiry/automatic rolls, statistics history, multi-rate
+  scheduling, day/night/lighting, pollution diffusion/absorption/wash/lake spread, education/
+  healthcare/police/parks/fire coverage/saturation, district happiness factors, complete
+  save/load round-trip, slots/corruption/autosave, large-city 96x96 simulation and 60 FPS frame
+  budget, UI layout hitboxes, audio mixer/catalog, particle families/limits, debug flags and
+  notifications, full director rendering of every screen/panel/layer/building state/preview/
+  weather/debug overlay, click and key routing, and validation of the complete 152-file
+  embedded asset pack (133 32-bit BMPs and 19 mono 22 kHz 16-bit WAVs, including 45 building
+  sprites, 64 road masks, 7 terrain tiles, 4 vehicles, 5 citizens, UI title/app/icons and 2
+  effect sprites) with headers, dimensions and sizes.
 
 ## Generic engine additions
 
