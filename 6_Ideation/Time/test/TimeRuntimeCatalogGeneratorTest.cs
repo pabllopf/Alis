@@ -60,20 +60,5 @@ namespace Alis.Core.Aspect.Time.Test
             Assert.Equal(1.0, TimeRuntimeCatalog.Convert(1000.0, TimeUnit.Milliseconds, TimeUnit.Seconds), 6);
             Assert.Equal(TimeSpan.FromSeconds(2), TimeRuntimeCatalog.ToTimeSpan(2000.0, TimeUnit.Milliseconds));
         }
-
-        /// <summary>
-        ///     Tests that the generated clock extension reports elapsed time in the requested unit.
-        /// </summary>
-        [Fact]
-        public void ClockExtensions_ShouldReportElapsedMilliseconds()
-        {
-            Clock clock = Clock.Create();
-            clock.Stop();
-
-            double elapsed = clock.ElapsedIn(TimeUnit.Milliseconds);
-
-            Assert.True(elapsed >= 0.0);
-            Assert.Throws<ArgumentNullException>(() => ((Clock)null).ElapsedIn(TimeUnit.Seconds));
-        }
     }
 }

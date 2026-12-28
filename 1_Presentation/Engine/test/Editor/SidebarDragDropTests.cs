@@ -8,7 +8,7 @@ using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
 using Xunit;
 
-namespace Alis.App.Engine.Test
+namespace Alis.App.Engine.Test.Editor
 {
     /// <summary>
     ///     Verifies Rider-style drag and drop ordering of sidebar tool window buttons on a real ImGui context.

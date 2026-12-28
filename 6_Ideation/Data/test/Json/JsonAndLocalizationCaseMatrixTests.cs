@@ -1,11 +1,10 @@
-using System;
 using System.Collections.Generic;
 using Alis.Core.Aspect.Data.Json;
 using Alis.Core.Aspect.Data.Json.Helpers;
 using Alis.Core.Aspect.Data.Localization;
 using Xunit;
 
-namespace Alis.Core.Aspect.Data.Test.CaseMatrices
+namespace Alis.Core.Aspect.Data.Test.Json
 {
     /// <summary>Explicit parser, escaping and localization edge-case matrices.</summary>
     public class JsonAndLocalizationCaseMatrixTests

@@ -31,7 +31,7 @@ using System;
 using Alis.Core.Audio.Generator;
 using Xunit;
 
-namespace Alis.Core.Audio.Test
+namespace Alis.Core.Audio.Test.Generator
 {
     /// <summary>
     ///     Verifies the audio catalog generated at compile time.

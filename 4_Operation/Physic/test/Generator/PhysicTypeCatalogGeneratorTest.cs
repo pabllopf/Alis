@@ -31,7 +31,7 @@ using System;
 using Alis.Core.Physic.Generator;
 using Xunit;
 
-namespace Alis.Core.Physic.Test
+namespace Alis.Core.Physic.Test.Generator
 {
     /// <summary>
     ///     Verifies the physics catalog generated at compile time.

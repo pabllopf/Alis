@@ -30,7 +30,7 @@
 using Alis.Core.Generator;
 using Xunit;
 
-namespace Alis.Core.Test
+namespace Alis.Core.Test.Generator
 {
     /// <summary>
     ///     Verifies the module manifest generated at compile time.

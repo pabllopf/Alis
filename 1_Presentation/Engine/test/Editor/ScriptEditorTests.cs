@@ -9,7 +9,7 @@ using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Xunit;
 
-namespace Alis.App.Engine.Test
+namespace Alis.App.Engine.Test.Editor
 {
     /// <summary>
     ///     Tests for the in-engine C# code editor model, syntax highlighter, script storage and

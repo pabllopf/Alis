@@ -31,7 +31,7 @@ using System;
 using Alis.Core.Aspect.Logging.Generator;
 using Xunit;
 
-namespace Alis.Core.Aspect.Logging.Test
+namespace Alis.Core.Aspect.Logging.Test.Generator
 {
     /// <summary>
     ///     Verifies the logging catalog generated at compile time.

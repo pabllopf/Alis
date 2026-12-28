@@ -32,7 +32,7 @@ using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Generator;
 using Xunit;
 
-namespace Alis.Core.Graphic.Test
+namespace Alis.Core.Graphic.Test.Generator
 {
     /// <summary>
     ///     Verifies the graphics catalog generated at compile time.

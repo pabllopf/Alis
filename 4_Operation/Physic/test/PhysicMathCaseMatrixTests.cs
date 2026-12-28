@@ -5,7 +5,7 @@ using Alis.Core.Physic.Collisions;
 using Alis.Core.Physic.Common;
 using Xunit;
 
-namespace Alis.Core.Physic.Test.CaseMatrices
+namespace Alis.Core.Physic.Test
 {
     /// <summary>Explicit geometric, matrix and utility edge cases not covered by basic smoke tests.</summary>
     public class PhysicMathCaseMatrixTests

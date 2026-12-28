@@ -31,7 +31,7 @@ using Alis.Core.Aspect.Math.Generator;
 using Alis.Core.Aspect.Math.Shapes;
 using Xunit;
 
-namespace Alis.Core.Aspect.Math.Test
+namespace Alis.Core.Aspect.Math.Test.Generator
 {
     /// <summary>
     ///     Verifies the shape catalog generated at compile time.

@@ -32,7 +32,7 @@ using Alis.Core.Ecs.Systems;
 using Alis.Generator;
 using Xunit;
 
-namespace Alis.Test
+namespace Alis.Test.Generator
 {
     /// <summary>
     ///     Verifies the application catalog generated at compile time.

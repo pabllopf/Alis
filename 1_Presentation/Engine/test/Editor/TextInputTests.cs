@@ -40,7 +40,7 @@ using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
 using Xunit;
 
-namespace Alis.App.Engine.Test
+namespace Alis.App.Engine.Test.Editor
 {
     /// <summary>
     ///     Verifies text input widgets accept typed characters, backspace and clicks against a

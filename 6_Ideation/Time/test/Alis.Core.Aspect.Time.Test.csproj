@@ -302,6 +302,9 @@
                              LogicalName="Alis.Assets.assets.zip"
                              Visible="false" />
        </ItemGroup>
+       <ItemGroup>
+         <Folder Include="Generator\" />
+       </ItemGroup>
 
 
 </Project>
