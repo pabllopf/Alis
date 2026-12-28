@@ -29,7 +29,7 @@ solution folder with both projects underneath it.
 | `alis.sample.rope.physics` | `Alis.Sample.RopePhysics.Test` | **ROPEBOUND - PHYSICS ADVENTURE** - complete 2D physics puzzle platformer: custom fixed-step Verlet/PBD physics engine with dynamic ropes (fixed, hanging, free, elastic, rigid, moving-anchor, attached-object, multi-anchor), distance/pin/spring/angular/rigid/grip/pulley constraints, rope/world/body/rope-rope collisions, grab/swing/climb/release inertia, pendulums, pulleys, suspended bridges, pressure plates/gates/breakable barriers, eight puzzle campaign levels, Physics Lab sandbox with seven tools and live parameters, twelve toggleable debug layers, camera, progress saves, ALIS particles/audio/UI and 47 tests. |
 | `alis.sample.ruinsoftartarus` | `Alis.Sample.RuinsOfTartarus.Test` | Dungeon-crawler action game: five themed dungeons generated with the ALIS procedural dungeon extension, room-locked enemy rounds, a discoverable exit portal, melee combo/ranged bolt/dash/whirlwind abilities, five enemy archetypes including a three-phase boss, destructible props, pickups, ALIS particle effects, an F1 input guide/asset codex, an F3 debug overlay and 37 tests. Catalogues and uses all 232 embedded sprites/tiles/UI glyphs and 16 sounds across gameplay, menus and the codex overlay. |
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
-| `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | Zero-gravity flight with rotation/thrust/fuel, crystal collection, station docking, deliveries, asteroid damage, victory and menus. Uses `app.bmp`, soundtrack and generated ship/asteroid/crystal/station sprites. |
+| `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | **PLANETARY SYSTEM SIMULATOR** - interactive simulator of Earth's solar system: eight real planets plus Sun and Moon on Keplerian elliptical orbits, editable star/planet/moon properties, add/remove planets, time controls, compressed/true distance views, live derived telemetry, help field guide, generated planetary sprites/SFX and 16 tests. |
 | `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | Two-player split-screen duel with independent cameras, dashing, star race and menus. Uses player/tilemap sprites and soundtrack. |
 | `alis.sample.survival` | `Alis.Sample.Survival.Test` | **WILDERNESS - THE LAST SURVIVOR** - complete 2D survival sandbox: 192x192 seeded procedural island with five biomes (Green Forest, Sandy Beach, Rocky Mountains, Dark Swamp, Ancient Ruins), 16x16 streaming chunks, resource gathering with tools/durability/repair, hunger/thirst/health/energy/temperature and poison, 24-slot inventory with 8-slot hotbar, 31 recipes with crafting/smelting/cooking and four progression tiers, ten buildable structures including chests/doors/beds/furnaces/spike traps, wildlife and five hostile AI archetypes with line-of-sight and bounded A* navigation, day/night cycle, dynamic weather and lighting, cooking, save/load plus autosave, HUD/minimap/panels, F3 debug overlay, ALIS particle effects, mixer-driven audio and 25 tests. |
 | `alis.sample.tower.defense` | `Alis.Sample.TowerDefense.Test` | **LAST BASTION** - complete 2D strategy tower defense: 32x13 terrain grid with buildable plots and bridges, weighted A* pathfinding for two enemy gates, five tower archetypes (Archer, Cannon, Magic, Ice, Lightning) with three upgrade levels, four targeting priorities, seven enemy types including flying bats, dark mages and a boss, ten progressive waves with preparation phases, gold economy, build previews with route-blocking validation, fortress health, particle effects, medieval pixel-art assets, ALIS AudioEngine mixer, F3 debug overlay and 29 tests. |
@@ -314,6 +314,48 @@ solution folder with both projects underneath it.
   effects, potions, destructibles, particle effects, menus, all screens rendering including the
   debug overlay and `F1` codex, loaded-art rendering, exact asset catalog coverage, and decoding
   every catalog image (including RLE8 backgrounds and walls) through `AssetRegistry`.
+
+## Planetary System Simulator sample: EARTH'S SOLAR SYSTEM
+
+- `alis.sample.space.simulator` (projects `Alis.Sample.Space.Simulator` and
+  `Alis.Sample.Space.Simulator.Test`) is a complete interactive simulator of Earth's planetary
+  system built on ALIS `ImmediateModeGame`/`UiBatch`, `UiMenu` and embedded assets. The logical
+  canvas is `1280x720` with a central orrery, left inspector, right live-system telemetry panel,
+  top clock/status bar, bottom toolbar and `F1` field guide.
+- Baseline system and orbital mechanics: the Sun (`1.00 Msun`, `1.00 Rsun`, `5778 K`) plus
+  Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus and Neptune use real semi-major axes,
+  eccentricities, masses, radii, axial tilts, perihelion orientations and J2000 phases; Earth
+  carries the Moon (`384400 km`, `27.322 d`, `0.2727 RE`). `SpaceGame` solves Kepler's equation
+  for elliptical positions, applies Kepler's third law when coupling is enabled (`T^2 = a^3 / M`),
+  computes vis-viva orbital speed, surface gravity, escape velocity, equilibrium temperature,
+  stellar luminosity, habitable-zone limits and spectral class, and advances simulated days/years
+  deterministically.
+- Editing and interaction: the inspector exposes per-body rows (distance, eccentricity, orbital
+  period, mass, radius, axial tilt, orbit rotation, phase, tint, and for Earth Moon distance,
+  period, radius and visibility) and global rows (time speed, Kepler coupling, compressed/true
+  orbit spacing, orbits, trails, labels, asteroid belt). Use `Tab`/`PageUp`/`PageDown` or click a
+  planet to select, `Up`/`Down` or `W`/`S` and clicks to choose rows, `Left`/`Right` or `A`/`D`
+  and the row arrows to edit/toggle values, `Space` to run/pause, `N`/`Insert` to add a planet up
+  to 12, `Delete` to remove a selected planet, `0`/`1`-`8`/`E` for quick selection, `F5` to reset
+  Earth's baseline, `Esc` to pause and `F1` to open the guide. Toolbar buttons mirror play/pause,
+  reset, add, remove, Earth focus and help.
+- Presentation: `SpaceDirector` renders a deterministic starfield and nebula band, radial
+  compressed or linear true-distance orbits, orbit trails, asteroid belt rocks, the Sun with
+  corona, shaded planet sprites (Mercury through Neptune plus generic added planets), Earth's
+  orbiting Moon, collision-avoiding labels, selection brackets, the editable inspector, live
+  telemetry, toolbar, menu, pause screen and the two-column field guide with controls, formulas,
+  suggestions and live system table. Assets: generated `app.bmp`, `sun.bmp`, nine 64×64 planet
+  sprites, `moon.bmp`, reused `space_asteroid.bmp` for the belt, `font/mono.bmp`, `soundtrack.wav`
+  loop and four short generated UI sounds (`sfx_select`, `sfx_adjust`, `sfx_confirm`,
+  `sfx_reset`). Obsolete asteroid-era ship/station/crystal sprites were removed.
+- Automation and tests: `ALIS_SPACE_SCREEN=menu|sim|simulator|paused|help` selects the startup
+  screen and `ALIS_SPACE_SHOT=<file.bmp>` (with optional `ALIS_SPACE_SHOT_FRAME`) captures a
+  frame and exits. `Alis.Sample.Space.Simulator.Test` contains 16 deterministic tests (both
+  `net8.0` and `net10.0`) covering the real baseline, Kepler coupling, elliptical Kepler
+  positions, determinism, time controls/reset, inspector rows and navigation, every editable
+  property, clamping, derived Earth/Sun metrics, perihelion/aphelion vis-viva speed, Moon orbit,
+  add/remove limits, selection/events, menus, director rendering/help, sprite decoding and the
+  14-image/5-sound asset pack.
 
 ## Tower Defense sample: LAST BASTION
 

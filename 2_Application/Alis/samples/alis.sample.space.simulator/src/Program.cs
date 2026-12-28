@@ -33,7 +33,7 @@ using Alis.Core.Ecs.Systems;
 namespace Alis.Sample.Space.Simulator
 {
     /// <summary>
-    ///     Entry point for the playable Space Simulator sample.
+    ///     Entry point for the Planetary System Simulator sample.
     /// </summary>
     public static class Program
     {
@@ -47,9 +47,9 @@ namespace Alis.Sample.Space.Simulator
                 .Create()
                 .Settings(setting => setting
                     .General(general => general
-                        .Name("Space Simulator")
+                        .Name("Planetary System Simulator")
                         .Author("Pablo Perdomo Falcón")
-                        .Description("Zero-gravity cargo delivery space simulation with menus")
+                        .Description("Interactive simulator of Earth's planetary system with editable orbits, star, moons and time")
                         .License("GNU General Public License v3.0")
                         .Icon("app.bmp"))
                     .Audio(audio => audio
@@ -62,7 +62,7 @@ namespace Alis.Sample.Space.Simulator
                 )
                 .World(sceneManager => sceneManager
                     .Add<Scene>(gameScene => gameScene
-                        .Name("Space Simulator")
+                        .Name("Planetary System Simulator")
                         .Add<GameObject>(director => director
                             .Name("Space Director")
                             .Tag("Director")

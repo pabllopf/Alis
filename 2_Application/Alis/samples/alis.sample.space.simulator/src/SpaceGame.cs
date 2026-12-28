@@ -1,129 +1,20 @@
 // --------------------------------------------------------------------------
-// 
-//                               █▀▀█ ░█─── ▀█▀ ░█▀▀▀█
-//                              ░█▄▄█ ░█─── ░█─ ─▀▀▀▄▄
-//                              ░█─░█ ░█▄▄█ ▄█▄ ░█▄▄▄█
-// 
-//  --------------------------------------------------------------------------
 //  File:SpaceGame.cs
-// 
-//  Author:Pablo Perdomo Falcón
-//  Web:https://www.pabllopf.dev/
-// 
+//  Alis: Planetary System Simulator - orbital simulation, editable bodies and derived data
 //  Copyright (c) 2021 GNU General Public License v3.0
-// 
-//  This program is free software:you can redistribute it and/or modify
-//  it under the terms of the GNU General Public License as published by
-//  the Free Software Foundation, either version 3 of the License, or
-//  (at your option) any later version.
-// 
-//  This program is distributed in the hope that it will be useful,
-//  but WITHOUT ANY WARRANTY without even the implied warranty of
-//  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
-//  GNU General Public License for more details.
-// 
-//  You should have received a copy of the GNU General Public License
-//  along with this program.If not, see <http://www.gnu.org/licenses/>.
-// 
-//  --------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Space.Simulator
 {
     /// <summary>
-    ///     Identifies which screen the Space Simulator sample is showing.
-    /// </summary>
-    public enum SpaceScreen
-    {
-        /// <summary>Main menu.</summary>
-        Menu,
-
-        /// <summary>Active flight.</summary>
-        Playing,
-
-        /// <summary>Paused flight.</summary>
-        Paused,
-
-        /// <summary>Failed mission.</summary>
-        GameOver,
-
-        /// <summary>Completed deliveries.</summary>
-        Victory
-    }
-
-    /// <summary>
-    ///     Identifies a simulation event used for feedback and sound.
-    /// </summary>
-    public enum SpaceEvent
-    {
-        /// <summary>No event.</summary>
-        None,
-
-        /// <summary>Thrust was applied.</summary>
-        Thrust,
-
-        /// <summary>A crystal was collected.</summary>
-        Pickup,
-
-        /// <summary>Cargo was delivered at the station.</summary>
-        Dock,
-
-        /// <summary>The ship took asteroid damage.</summary>
-        Damage,
-
-        /// <summary>The mission target was reached.</summary>
-        Victory
-    }
-
-    /// <summary>
-    ///     One drifting asteroid in the space simulator.
-    /// </summary>
-    public sealed class SpaceAsteroid
-    {
-        /// <summary>Gets or sets center X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets center Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets horizontal velocity.</summary>
-        public float Vx { get; set; }
-
-        /// <summary>Gets or sets vertical velocity.</summary>
-        public float Vy { get; set; }
-
-        /// <summary>Gets or sets diameter.</summary>
-        public float Size { get; set; }
-
-        /// <summary>Gets or sets rotation in degrees.</summary>
-        public float Rotation { get; set; }
-
-        /// <summary>Gets or sets angular velocity.</summary>
-        public float RotationSpeed { get; set; }
-    }
-
-    /// <summary>
-    ///     One collectible energy crystal.
-    /// </summary>
-    public sealed class SpaceCrystal
-    {
-        /// <summary>Gets or sets center X.</summary>
-        public float X { get; set; }
-
-        /// <summary>Gets or sets center Y.</summary>
-        public float Y { get; set; }
-
-        /// <summary>Gets or sets rotation in degrees.</summary>
-        public float Rotation { get; set; }
-    }
-
-    /// <summary>
-    ///     Deterministic zero-gravity space simulator: fly with rotation and thrust, collect
-    ///     energy crystals, dock at the station to deliver cargo and refuel, avoid asteroids,
-    ///     and complete the delivery objective before shields fail.
+    ///     Deterministic interactive simulator of Earth's planetary system. The Sun and eight
+    ///     planets orbit under Keplerian mechanics, every orbital/body property is editable,
+    ///     planets can be added or removed, and Earth's Moon can be configured independently.
     /// </summary>
     public sealed class SpaceGame
     {
@@ -133,69 +24,35 @@ namespace Alis.Sample.Space.Simulator
         /// <summary>Logical design height.</summary>
         public const float DesignHeight = 720f;
 
-        /// <summary>Ship radius.</summary>
-        public const float ShipRadius = 22f;
+        /// <summary>Earth masses in one solar mass.</summary>
+        public const float EarthsPerSolarMass = 332946.0487f;
 
-        /// <summary>Rotation speed in degrees per second.</summary>
-        public const float TurnSpeed = 200f;
+        /// <summary>Earth radii in one solar radius.</summary>
+        public const float EarthsPerSolarRadius = 109.2f;
 
-        /// <summary>Thrust acceleration in pixels per second squared.</summary>
-        public const float ThrustAcceleration = 380f;
+        /// <summary>Julian year length in days.</summary>
+        public const float DaysPerJulianYear = 365.256f;
 
-        /// <summary>Maximum ship speed.</summary>
-        public const float MaxSpeed = 430f;
+        /// <summary>Default simulation speed in simulated days per real second.</summary>
+        public const float DefaultTimeScale = 20f;
 
-        /// <summary>Maximum cargo capacity.</summary>
-        public const int MaxCargo = 4;
+        /// <summary>Maximum number of editable planets.</summary>
+        public const int MaxPlanets = 12;
 
-        /// <summary>Deliveries required to win.</summary>
-        public const int TargetDeliveries = 5;
+        private readonly List<SpaceBody> _planets = new List<SpaceBody>();
+        private SpaceBody _sun;
+        private SpaceBody _selectedBody;
+        private SpaceEvent _lastEvent;
+        private int _nextPlanetNumber = 9;
+        private int _nextBodyId = 1;
 
-        /// <summary>Station center X.</summary>
-        public const float StationX = 1060f;
-
-        /// <summary>Station center Y.</summary>
-        public const float StationY = 180f;
-
-        /// <summary>Station docking radius.</summary>
-        public const float StationRadius = 78f;
-
-        /// <summary>
-        /// The space asteroid
-        /// </summary>
-        private readonly List<SpaceAsteroid> _asteroids = new List<SpaceAsteroid>();
-        /// <summary>
-        /// The space crystal
-        /// </summary>
-        private readonly List<SpaceCrystal> _crystals = new List<SpaceCrystal>();
-        /// <summary>
-        /// The invulnerable
-        /// </summary>
-        private float _invulnerable;
-        /// <summary>
-        /// The elapsed
-        /// </summary>
-        private float _elapsed;
-        /// <summary>
-        /// The random state
-        /// </summary>
-        private uint _randomState = 0x5FACE026u;
-        /// <summary>
-        /// The holding cargo
-        /// </summary>
-        private bool _holdingCargo;
-
-        /// <summary>Initializes the simulator in the main menu.</summary>
+        /// <summary>Initializes the simulator menu and the real Earth-system baseline.</summary>
         public SpaceGame()
         {
-            MainMenu = new UiMenu(new[] { "Start Mission", "Quit" });
-            PauseMenu = new UiMenu(new[] { "Resume", "Restart", "Main Menu" });
-            GameOverMenu = new UiMenu(new[] { "Try Again", "Main Menu" });
-            VictoryMenu = new UiMenu(new[] { "Fly Again", "Main Menu" });
+            MainMenu = new UiMenu(new[] { "Start Simulation", "Quit" });
+            PauseMenu = new UiMenu(new[] { "Resume", "Reset System", "Main Menu" });
             Screen = SpaceScreen.Menu;
-            ShipX = 360f;
-            ShipY = 500f;
-            ShipRotation = -35f;
+            BuildBaselineSystem();
         }
 
         /// <summary>Gets the current screen.</summary>
@@ -207,90 +64,115 @@ namespace Alis.Sample.Space.Simulator
         /// <summary>Gets the pause menu.</summary>
         public UiMenu PauseMenu { get; }
 
-        /// <summary>Gets the game-over menu.</summary>
-        public UiMenu GameOverMenu { get; }
+        /// <summary>Gets the central star.</summary>
+        public SpaceBody Sun => _sun;
 
-        /// <summary>Gets the victory menu.</summary>
-        public UiMenu VictoryMenu { get; }
+        /// <summary>Gets all orbiting planets in order.</summary>
+        public IReadOnlyList<SpaceBody> Planets => _planets;
 
-        /// <summary>Gets ship center X.</summary>
-        public float ShipX { get; private set; }
+        /// <summary>Gets the selected body (Sun or a planet).</summary>
+        public SpaceBody SelectedBody => _selectedBody;
 
-        /// <summary>Gets ship center Y.</summary>
-        public float ShipY { get; private set; }
-
-        /// <summary>Gets ship velocity X.</summary>
-        public float ShipVx { get; private set; }
-
-        /// <summary>Gets ship velocity Y.</summary>
-        public float ShipVy { get; private set; }
-
-        /// <summary>Gets ship rotation in degrees.</summary>
-        public float ShipRotation { get; private set; }
-
-        /// <summary>Gets shield points (0..3).</summary>
-        public int Shields { get; private set; } = 3;
-
-        /// <summary>Gets remaining fuel (0..100).</summary>
-        public float Fuel { get; private set; } = 100f;
-
-        /// <summary>Gets current carried crystal count.</summary>
-        public int Cargo { get; private set; }
-
-        /// <summary>Gets completed deliveries.</summary>
-        public int Deliveries { get; private set; }
-
-        /// <summary>Gets total score.</summary>
-        public int Score { get; private set; }
-
-        /// <summary>Gets best score this session.</summary>
-        public int BestScore { get; private set; }
-
-        /// <summary>Gets elapsed seconds.</summary>
-        public float Elapsed => _elapsed;
-
-        /// <summary>Gets remaining invulnerability seconds.</summary>
-        public float InvulnerableSeconds => _invulnerable;
-
-        /// <summary>Gets active asteroids.</summary>
-        public IReadOnlyList<SpaceAsteroid> Asteroids => _asteroids;
-
-        /// <summary>Gets active crystals.</summary>
-        public IReadOnlyList<SpaceCrystal> Crystals => _crystals;
-
-        /// <summary>Gets the latest event.</summary>
-        public SpaceEvent LastEvent { get; private set; }
-
-        /// <summary>Starts a fresh mission.</summary>
-        public void StartGame()
+        /// <summary>Gets the Earth body, or null when Earth has been removed.</summary>
+        public SpaceBody Earth
         {
-            _asteroids.Clear();
-            _crystals.Clear();
-            _elapsed = 0f;
-            _invulnerable = 1.2f;
-            _holdingCargo = false;
-            ShipX = 360f;
-            ShipY = 500f;
-            ShipVx = 0f;
-            ShipVy = 0f;
-            ShipRotation = -35f;
-            Shields = 3;
-            Fuel = 100f;
-            Cargo = 0;
-            Deliveries = 0;
-            Score = 0;
-            LastEvent = SpaceEvent.None;
-            for (int i = 0; i < 5; i++)
+            get
             {
-                SpawnCrystal();
-            }
+                for (int i = 0; i < _planets.Count; i++)
+                {
+                    if (string.Equals(_planets[i].Name, "Earth", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return _planets[i];
+                    }
+                }
 
-            for (int i = 0; i < 7; i++)
+                return null;
+            }
+        }
+
+        /// <summary>Gets the selected inspector row index.</summary>
+        public int SelectedRowIndex { get; private set; }
+
+        /// <summary>Gets simulated elapsed time in Earth days.</summary>
+        public double SimulatedDays { get; private set; }
+
+        /// <summary>Gets simulated elapsed Earth years.</summary>
+        public double SimulatedYears => SimulatedDays / DaysPerJulianYear;
+
+        /// <summary>Gets simulation speed in simulated days per real second.</summary>
+        public float TimeScaleDaysPerSecond { get; private set; } = DefaultTimeScale;
+
+        /// <summary>Gets whether the simulation clock is currently advancing.</summary>
+        public bool IsRunning { get; private set; } = true;
+
+        /// <summary>Gets whether distance and period are coupled through Kepler's third law.</summary>
+        public bool KeplerLawEnabled { get; private set; } = true;
+
+        /// <summary>Gets whether orbital distances use compressed or true linear spacing.</summary>
+        public bool CompressedScale { get; private set; } = true;
+
+        /// <summary>Gets whether orbit ellipses are drawn.</summary>
+        public bool ShowOrbits { get; private set; } = true;
+
+        /// <summary>Gets whether fading orbital trails are drawn.</summary>
+        public bool ShowTrails { get; private set; } = true;
+
+        /// <summary>Gets whether labels are drawn beside bodies.</summary>
+        public bool ShowLabels { get; private set; } = true;
+
+        /// <summary>Gets whether the asteroid belt is drawn.</summary>
+        public bool ShowAsteroidBelt { get; private set; } = true;
+
+        /// <summary>Gets stellar mass in solar masses.</summary>
+        public float StarMassSolar => _sun != null ? _sun.MassEarths / EarthsPerSolarMass : 1f;
+
+        /// <summary>Gets stellar radius in solar radii.</summary>
+        public float StarRadiusSolar => _sun != null ? _sun.RadiusEarths / EarthsPerSolarRadius : 1f;
+
+        /// <summary>Gets stellar luminosity in solar luminosities.</summary>
+        public float StarLuminositySolar
+        {
+            get
             {
-                SpawnAsteroid();
-            }
+                if (_sun == null)
+                {
+                    return 1f;
+                }
 
-            Screen = SpaceScreen.Playing;
+                double r = Math.Max(0.01, StarRadiusSolar);
+                double t = Math.Max(1000.0, _sun.TemperatureKelvin) / 5778.0;
+                return (float) (r * r * Math.Pow(t, 4.0));
+            }
+        }
+
+        /// <summary>Gets the inner edge of the circumstellar habitable zone in AU.</summary>
+        public float HabitableZoneInnerAu => (float) Math.Sqrt(StarLuminositySolar / 1.1f);
+
+        /// <summary>Gets the outer edge of the circumstellar habitable zone in AU.</summary>
+        public float HabitableZoneOuterAu => (float) Math.Sqrt(StarLuminositySolar / 0.53f);
+
+        /// <summary>Gets Earth's current Moon orbital angle in degrees.</summary>
+        public float MoonAngleDegrees
+        {
+            get
+            {
+                SpaceBody earth = Earth;
+                if (earth == null || !earth.ShowMoon || earth.MoonPeriodDays <= 0.001f)
+                {
+                    return 0f;
+                }
+
+                return (float) WrapDegrees(SimulatedDays / earth.MoonPeriodDays * 360.0);
+            }
+        }
+
+        /// <summary>Starts a fresh simulation with Earth's real baseline.</summary>
+        public void StartSimulation()
+        {
+            BuildBaselineSystem();
+            Screen = SpaceScreen.Simulator;
+            IsRunning = true;
+            _lastEvent = SpaceEvent.None;
         }
 
         /// <summary>Returns to the main menu.</summary>
@@ -300,322 +182,1028 @@ namespace Alis.Sample.Space.Simulator
             MainMenu.Select(0);
         }
 
-        /// <summary>Pauses an active mission.</summary>
+        /// <summary>Opens the pause overlay.</summary>
         public void Pause()
         {
-            if (Screen == SpaceScreen.Playing)
+            if (Screen == SpaceScreen.Simulator)
             {
                 Screen = SpaceScreen.Paused;
                 PauseMenu.Select(0);
             }
         }
 
-        /// <summary>Resumes a paused mission.</summary>
+        /// <summary>Closes the pause overlay.</summary>
         public void Resume()
         {
             if (Screen == SpaceScreen.Paused)
             {
-                Screen = SpaceScreen.Playing;
+                Screen = SpaceScreen.Simulator;
             }
         }
 
-        /// <summary>Advances the simulation.</summary>
+        /// <summary>Resets the whole system to the real Earth-system baseline.</summary>
+        public void ResetSystem()
+        {
+            BuildBaselineSystem();
+            IsRunning = true;
+            _lastEvent = SpaceEvent.Reset;
+        }
+
+        /// <summary>Toggles the simulation clock.</summary>
+        /// <returns>The new running state.</returns>
+        public bool ToggleRunning()
+        {
+            if (Screen != SpaceScreen.Simulator)
+            {
+                return IsRunning;
+            }
+
+            IsRunning = !IsRunning;
+            _lastEvent = SpaceEvent.RunState;
+            return IsRunning;
+        }
+
+        /// <summary>Advances the orbital simulation by a real-time delta.</summary>
         /// <param name="deltaTime">Frame seconds.</param>
-        /// <param name="turnLeft">True to rotate left.</param>
-        /// <param name="turnRight">True to rotate right.</param>
-        /// <param name="thrust">True to apply thrust.</param>
-        public void Update(float deltaTime, bool turnLeft, bool turnRight, bool thrust)
+        public void Update(float deltaTime)
         {
-            if (Screen != SpaceScreen.Playing || deltaTime <= 0f)
+            if (Screen != SpaceScreen.Simulator || !IsRunning || deltaTime <= 0f)
             {
                 return;
             }
 
-            _elapsed += deltaTime;
-            LastEvent = SpaceEvent.None;
-            if (_invulnerable > 0f)
-            {
-                _invulnerable -= deltaTime;
-            }
-
-            float turn = (turnRight ? 1f : 0f) - (turnLeft ? 1f : 0f);
-            ShipRotation = Wrap(ShipRotation + turn * TurnSpeed * deltaTime, 0f, 360f);
-            if (thrust && Fuel > 0f)
-            {
-                float radians = ShipRotation * (float) Math.PI / 180f;
-                ShipVx += (float) Math.Cos(radians) * ThrustAcceleration * deltaTime;
-                ShipVy += (float) Math.Sin(radians) * ThrustAcceleration * deltaTime;
-                Fuel = Math.Max(0f, Fuel - 9f * deltaTime);
-                LastEvent = SpaceEvent.Thrust;
-            }
-
-            float drag = Math.Max(0f, 1f - 0.06f * deltaTime);
-            ShipVx *= drag;
-            ShipVy *= drag;
-            float speed = (float) Math.Sqrt(ShipVx * ShipVx + ShipVy * ShipVy);
-            if (speed > MaxSpeed)
-            {
-                float scale = MaxSpeed / speed;
-                ShipVx *= scale;
-                ShipVy *= scale;
-            }
-
-            ShipX = Wrap(ShipX + ShipVx * deltaTime, 0f, DesignWidth);
-            ShipY = Wrap(ShipY + ShipVy * deltaTime, 0f, DesignHeight);
-
-            for (int i = 0; i < _asteroids.Count; i++)
-            {
-                SpaceAsteroid asteroid = _asteroids[i];
-                asteroid.X = Wrap(asteroid.X + asteroid.Vx * deltaTime, 0f, DesignWidth);
-                asteroid.Y = Wrap(asteroid.Y + asteroid.Vy * deltaTime, 0f, DesignHeight);
-                asteroid.Rotation = Wrap(asteroid.Rotation + asteroid.RotationSpeed * deltaTime, 0f, 360f);
-            }
-
-            for (int i = _crystals.Count - 1; i >= 0; i--)
-            {
-                SpaceCrystal crystal = _crystals[i];
-                crystal.Rotation = Wrap(crystal.Rotation + 55f * deltaTime, 0f, 360f);
-                float dx = crystal.X - ShipX;
-                float dy = crystal.Y - ShipY;
-                if (dx * dx + dy * dy <= 44f * 44f && Cargo < MaxCargo)
-                {
-                    _crystals.RemoveAt(i);
-                    Cargo++;
-                    Score += 25;
-                    LastEvent = SpaceEvent.Pickup;
-                }
-            }
-
-            ResolveStationDocking();
-            if (Screen != SpaceScreen.Playing)
-            {
-                return;
-            }
-
-            ResolveAsteroidDamage();
-            while (_crystals.Count < MaxCargo + 1 && Screen == SpaceScreen.Playing)
-            {
-                SpawnCrystal();
-            }
+            SimulatedDays += deltaTime * TimeScaleDaysPerSecond;
+            UpdateOrbitalPositions();
         }
 
-        /// <summary>Adds a deterministic asteroid for tests.</summary>
-        /// <param name="x">Center X.</param>
-        /// <param name="y">Center Y.</param>
-        /// <param name="size">Diameter.</param>
-        internal void AddAsteroid(float x, float y, float size)
+        /// <summary>Consumes the latest UI event.</summary>
+        /// <returns>The pending event or <see cref="SpaceEvent.None" />.</returns>
+        public SpaceEvent ConsumeEvent()
         {
-            _asteroids.Add(new SpaceAsteroid
-            {
-                X = x,
-                Y = y,
-                Size = size,
-                Rotation = NextRandom() % 360,
-                RotationSpeed = -45f + NextRandom() % 90
-            });
-        }
-
-        /// <summary>Adds a deterministic crystal for tests.</summary>
-        /// <param name="x">Center X.</param>
-        /// <param name="y">Center Y.</param>
-        internal void AddCrystal(float x, float y)
-        {
-            _crystals.Add(new SpaceCrystal { X = x, Y = y });
-        }
-
-        /// <summary>Sets ship state for deterministic tests.</summary>
-        /// <param name="x">Center X.</param>
-        /// <param name="y">Center Y.</param>
-        /// <param name="rotation">Rotation in degrees.</param>
-        internal void SetShipForTest(float x, float y, float rotation)
-        {
-            ShipX = x;
-            ShipY = y;
-            ShipRotation = rotation;
-            ShipVx = 0f;
-            ShipVy = 0f;
-            _invulnerable = 0f;
-        }
-
-        /// <summary>Clears asteroids and crystals for deterministic tests.</summary>
-        internal void ClearFieldForTest()
-        {
-            _asteroids.Clear();
-            _crystals.Clear();
-        }
-
-        /// <summary>
-        /// Resolves the station docking
-        /// </summary>
-        private void ResolveStationDocking()
-        {
-            float dx = ShipX - StationX;
-            float dy = ShipY - StationY;
-            bool insideStation = dx * dx + dy * dy <= StationRadius * StationRadius;
-            if (insideStation && Cargo > 0 && !_holdingCargo)
-            {
-                Deliveries += Cargo;
-                Score += Cargo * 100;
-                Cargo = 0;
-                Fuel = 100f;
-                Shields = Math.Min(3, Shields + 1);
-                LastEvent = SpaceEvent.Dock;
-                _holdingCargo = true;
-                if (Deliveries >= TargetDeliveries)
-                {
-                    if (Score > BestScore)
-                    {
-                        BestScore = Score;
-                    }
-
-                    Screen = SpaceScreen.Victory;
-                    VictoryMenu.Select(0);
-                }
-
-                return;
-            }
-
-            if (insideStation)
-            {
-                Fuel = 100f;
-                return;
-            }
-
-            _holdingCargo = false;
-        }
-
-        /// <summary>
-        /// Resolves the asteroid damage
-        /// </summary>
-        private void ResolveAsteroidDamage()
-        {
-            if (_invulnerable > 0f)
-            {
-                return;
-            }
-
-            for (int i = 0; i < _asteroids.Count; i++)
-            {
-                SpaceAsteroid asteroid = _asteroids[i];
-                float dx = asteroid.X - ShipX;
-                float dy = asteroid.Y - ShipY;
-                float reach = ShipRadius + asteroid.Size * 0.36f;
-                if (dx * dx + dy * dy > reach * reach)
-                {
-                    continue;
-                }
-
-                Shields--;
-                _invulnerable = 2f;
-                ShipX = 360f;
-                ShipY = 500f;
-                ShipVx = 0f;
-                ShipVy = 0f;
-                LastEvent = SpaceEvent.Damage;
-                if (Shields <= 0)
-                {
-                    Shields = 0;
-                    if (Score > BestScore)
-                    {
-                        BestScore = Score;
-                    }
-
-                    Screen = SpaceScreen.GameOver;
-                    GameOverMenu.Select(0);
-                }
-
-                return;
-            }
-        }
-
-        /// <summary>
-        /// Spawns the crystal
-        /// </summary>
-        private void SpawnCrystal()
-        {
-            for (int attempt = 0; attempt < 20; attempt++)
-            {
-                float x = 80f + (float) (NextRandom() % 10000) / 10000f * (DesignWidth - 160f);
-                float y = 100f + (float) (NextRandom() % 10000) / 10000f * (DesignHeight - 200f);
-                float dx = x - StationX;
-                float dy = y - StationY;
-                if (dx * dx + dy * dy < 150f * 150f)
-                {
-                    continue;
-                }
-
-                dx = x - ShipX;
-                dy = y - ShipY;
-                if (dx * dx + dy * dy < 110f * 110f)
-                {
-                    continue;
-                }
-
-                _crystals.Add(new SpaceCrystal { X = x, Y = y, Rotation = NextRandom() % 360 });
-                return;
-            }
-        }
-
-        /// <summary>
-        /// Spawns the asteroid
-        /// </summary>
-        private void SpawnAsteroid()
-        {
-            float x = NextRandom() % 1280;
-            float y = NextRandom() % 720;
-            float dx = x - StationX;
-            float dy = y - StationY;
-            if (dx * dx + dy * dy < 180f * 180f)
-            {
-                x = 200f;
-                y = 360f;
-            }
-
-            float angle = (float) (NextRandom() % 360) * (float) Math.PI / 180f;
-            float speed = 40f + NextRandom() % 65;
-            _asteroids.Add(new SpaceAsteroid
-            {
-                X = x,
-                Y = y,
-                Vx = (float) Math.Cos(angle) * speed,
-                Vy = (float) Math.Sin(angle) * speed,
-                Size = 46f + NextRandom() % 42,
-                Rotation = NextRandom() % 360,
-                RotationSpeed = -55f + NextRandom() % 110
-            });
-        }
-
-        /// <summary>
-        /// Nexts the random
-        /// </summary>
-        /// <returns>The random state</returns>
-        private uint NextRandom()
-        {
-            _randomState = _randomState * 1664525u + 1013904223u;
-            return _randomState;
-        }
-
-        /// <summary>
-        /// Wraps the value
-        /// </summary>
-        /// <param name="value">The value</param>
-        /// <param name="min">The min</param>
-        /// <param name="max">The max</param>
-        /// <returns>The value</returns>
-        private static float Wrap(float value, float min, float max)
-        {
-            float span = max - min;
-            while (value < min)
-            {
-                value += span;
-            }
-
-            while (value >= max)
-            {
-                value -= span;
-            }
-
+            SpaceEvent value = _lastEvent;
+            _lastEvent = SpaceEvent.None;
             return value;
+        }
+
+        /// <summary>Selects the Sun.</summary>
+        /// <returns>True when selection changed.</returns>
+        public bool SelectSun()
+        {
+            return SelectBodyInternal(_sun);
+        }
+
+        /// <summary>Selects a planet by zero-based index in <see cref="Planets" />.</summary>
+        /// <param name="index">Planet index.</param>
+        /// <returns>True when the index is valid and selection changed.</returns>
+        public bool SelectPlanet(int index)
+        {
+            if (index < 0 || index >= _planets.Count)
+            {
+                return false;
+            }
+
+            return SelectBodyInternal(_planets[index]);
+        }
+
+        /// <summary>Selects a body by display name (case-insensitive).</summary>
+        /// <param name="name">Body name, including "Sun".</param>
+        /// <returns>True when found and selected.</returns>
+        public bool SelectBodyByName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return false;
+            }
+
+            if (string.Equals(name, "Sun", StringComparison.OrdinalIgnoreCase))
+            {
+                return SelectBodyInternal(_sun);
+            }
+
+            for (int i = 0; i < _planets.Count; i++)
+            {
+                if (string.Equals(_planets[i].Name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return SelectBodyInternal(_planets[i]);
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Cycles selection through the Sun and planets.</summary>
+        /// <param name="direction">+1 for next, -1 for previous.</param>
+        /// <returns>The newly selected body.</returns>
+        public SpaceBody CycleSelection(int direction)
+        {
+            int count = _planets.Count + 1;
+            int current = 0;
+            if (_selectedBody != null && !_selectedBody.IsStar)
+            {
+                for (int i = 0; i < _planets.Count; i++)
+                {
+                    if (ReferenceEquals(_planets[i], _selectedBody))
+                    {
+                        current = i + 1;
+                        break;
+                    }
+                }
+            }
+
+            int next = ((current + (direction >= 0 ? 1 : -1)) % count + count) % count;
+            SpaceBody target = next == 0 ? _sun : _planets[next - 1];
+            SelectBodyInternal(target);
+            return target;
+        }
+
+        /// <summary>Finds a planet by name.</summary>
+        /// <param name="name">Planet name.</param>
+        /// <returns>The planet or null.</returns>
+        public SpaceBody FindPlanet(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return null;
+            }
+
+            for (int i = 0; i < _planets.Count; i++)
+            {
+                if (string.Equals(_planets[i].Name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return _planets[i];
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Moves the inspector selection by row delta with wrapping.</summary>
+        /// <param name="delta">Row delta.</param>
+        /// <returns>The newly selected row index.</returns>
+        public int MoveSelectedRow(int delta)
+        {
+            List<SpaceInspectorRow> rows = GetInspectorRows();
+            if (rows.Count == 0)
+            {
+                SelectedRowIndex = 0;
+                return 0;
+            }
+
+            SelectedRowIndex = ((SelectedRowIndex + delta) % rows.Count + rows.Count) % rows.Count;
+            _lastEvent = SpaceEvent.Select;
+            return SelectedRowIndex;
+        }
+
+        /// <summary>Selects an inspector row directly.</summary>
+        /// <param name="index">Zero-based row index.</param>
+        /// <returns>True when the row exists.</returns>
+        public bool SelectRow(int index)
+        {
+            int count = GetInspectorRows().Count;
+            if (index < 0 || index >= count)
+            {
+                return false;
+            }
+
+            if (SelectedRowIndex != index)
+            {
+                SelectedRowIndex = index;
+                _lastEvent = SpaceEvent.Select;
+            }
+
+            return true;
+        }
+
+        /// <summary>Gets the currently selected inspector row.</summary>
+        /// <returns>Selected row or null.</returns>
+        public SpaceInspectorRow GetSelectedRow()
+        {
+            List<SpaceInspectorRow> rows = GetInspectorRows();
+            if (rows.Count == 0)
+            {
+                return null;
+            }
+
+            int index = Math.Max(0, Math.Min(rows.Count - 1, SelectedRowIndex));
+            return rows[index];
+        }
+
+        /// <summary>Builds the editable inspector rows for the selected body and global settings.</summary>
+        /// <returns>Inspector rows in display order.</returns>
+        public List<SpaceInspectorRow> GetInspectorRows()
+        {
+            List<SpaceInspectorRow> rows = new List<SpaceInspectorRow>();
+            if (_selectedBody == null)
+            {
+                return rows;
+            }
+
+            if (_selectedBody.IsStar)
+            {
+                AddRow(rows, SpacePropertyId.StarMass, "Star Mass", F(StarMassSolar, "0.00") + " Msun", false);
+                AddRow(rows, SpacePropertyId.StarRadius, "Star Radius", F(StarRadiusSolar, "0.00") + " Rsun", false);
+                AddRow(rows, SpacePropertyId.StarTemperature, "Temperature",
+                    F(_selectedBody.TemperatureKelvin, "0") + " K", false);
+            }
+            else
+            {
+                SpaceBody body = _selectedBody;
+                AddRow(rows, SpacePropertyId.Distance, "Distance", F(body.SemiMajorAxisAu, "0.000") + " AU", false);
+                AddRow(rows, SpacePropertyId.Eccentricity, "Eccentricity", F(body.Eccentricity, "0.000"), false);
+                AddRow(rows, SpacePropertyId.OrbitalPeriod, "Orbital Period",
+                    F(body.OrbitalPeriodDays, "0.0") + " d", false);
+                AddRow(rows, SpacePropertyId.Mass, "Mass", F(body.MassEarths, "0.###") + " ME", false);
+                AddRow(rows, SpacePropertyId.Radius, "Radius", F(body.RadiusEarths, "0.###") + " RE", false);
+                AddRow(rows, SpacePropertyId.AxialTilt, "Axial Tilt", F(body.AxialTiltDegrees, "0.0") + " deg", false);
+                AddRow(rows, SpacePropertyId.OrbitRotation, "Orbit Rotation",
+                    F(body.OrbitRotationDegrees, "0") + " deg", false);
+                AddRow(rows, SpacePropertyId.Phase, "Phase", F(body.InitialPhaseDegrees, "0") + " deg", false);
+                AddRow(rows, SpacePropertyId.Tint, "Surface Tint",
+                    "Tint " + (body.TintIndex + 1) + "/" + SpaceTints.Palette.Length, false);
+                if (body.HasMoon)
+                {
+                    AddRow(rows, SpacePropertyId.MoonDistance, "Moon Distance",
+                        F(body.MoonDistanceKm, "0") + " km", false);
+                    AddRow(rows, SpacePropertyId.MoonPeriod, "Moon Period",
+                        F(body.MoonPeriodDays, "0.00") + " d", false);
+                    AddRow(rows, SpacePropertyId.MoonRadius, "Moon Radius",
+                        F(body.MoonRadiusEarths, "0.00") + " RE", false);
+                    AddRow(rows, SpacePropertyId.ShowMoon, "Show Moon", body.ShowMoon ? "ON" : "OFF", false);
+                }
+            }
+
+            AddRow(rows, SpacePropertyId.TimeSpeed, "Time Speed",
+                F(TimeScaleDaysPerSecond, "0.0") + " d/s", true);
+            AddRow(rows, SpacePropertyId.KeplerLaw, "Kepler Coupling", KeplerLawEnabled ? "ON" : "OFF", true);
+            AddRow(rows, SpacePropertyId.CompressedScale, "Compressed Orbits",
+                CompressedScale ? "ON" : "OFF", true);
+            AddRow(rows, SpacePropertyId.ShowOrbits, "Show Orbits", ShowOrbits ? "ON" : "OFF", true);
+            AddRow(rows, SpacePropertyId.ShowTrails, "Show Trails", ShowTrails ? "ON" : "OFF", true);
+            AddRow(rows, SpacePropertyId.ShowLabels, "Show Labels", ShowLabels ? "ON" : "OFF", true);
+            AddRow(rows, SpacePropertyId.ShowAsteroidBelt, "Asteroid Belt", ShowAsteroidBelt ? "ON" : "OFF", true);
+            return rows;
+        }
+
+        /// <summary>Adjusts the currently selected inspector row.</summary>
+        /// <param name="direction">-1 to decrease, +1 to increase/toggle.</param>
+        /// <returns>True when a property changed.</returns>
+        public bool AdjustSelectedProperty(int direction)
+        {
+            if (direction == 0)
+            {
+                return false;
+            }
+
+            SpaceInspectorRow row = GetSelectedRow();
+            return row != null && AdjustProperty(row.Id, direction);
+        }
+
+        /// <summary>Adjusts a specific property of the selected body or global system.</summary>
+        /// <param name="id">Property identifier.</param>
+        /// <param name="direction">-1 to decrease, +1 to increase/toggle.</param>
+        /// <returns>True when a property changed.</returns>
+        public bool AdjustProperty(SpacePropertyId id, int direction)
+        {
+            if (direction == 0 || _selectedBody == null)
+            {
+                return false;
+            }
+
+            switch (id)
+            {
+                case SpacePropertyId.StarMass:
+                {
+                    if (!_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    float solar = Clamp(StarMassSolar + direction * 0.05f, 0.2f, 3f);
+                    _sun.MassEarths = solar * EarthsPerSolarMass;
+                    ApplyKeplerLawIfEnabled();
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.StarRadius:
+                {
+                    if (!_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    float solar = Clamp(StarRadiusSolar + direction * 0.05f, 0.2f, 3f);
+                    _sun.RadiusEarths = solar * EarthsPerSolarRadius;
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.StarTemperature:
+                {
+                    if (!_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _sun.TemperatureKelvin = Clamp(_sun.TemperatureKelvin + direction * 250f, 2500f, 12000f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.Distance:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    float value = ScaleValue(_selectedBody.SemiMajorAxisAu, direction, 1.05f, 0.05f, 100f);
+                    _selectedBody.SemiMajorAxisAu = value;
+                    ApplyKeplerLawIfEnabled();
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.Eccentricity:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.Eccentricity = Clamp(_selectedBody.Eccentricity + direction * 0.01f, 0f, 0.85f);
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.OrbitalPeriod:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    float period = ScaleValue(_selectedBody.OrbitalPeriodDays, direction, 1.05f, 0.5f, 1000000f);
+                    if (KeplerLawEnabled)
+                    {
+                        float axis = ComputeSemiMajorAxisAu(period, StarMassSolar);
+                        axis = Clamp(axis, 0.05f, 100f);
+                        _selectedBody.SemiMajorAxisAu = axis;
+                        _selectedBody.OrbitalPeriodDays = ComputeOrbitalPeriodDays(axis, StarMassSolar);
+                    }
+                    else
+                    {
+                        _selectedBody.OrbitalPeriodDays = period;
+                    }
+
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.Mass:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MassEarths = ScaleValue(_selectedBody.MassEarths, direction, 1.1f, 0.001f, 100000f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.Radius:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.RadiusEarths = ScaleValue(_selectedBody.RadiusEarths, direction, 1.05f, 0.05f, 40f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.AxialTilt:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.AxialTiltDegrees = Clamp(_selectedBody.AxialTiltDegrees + direction * 2f, 0f, 180f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.OrbitRotation:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.OrbitRotationDegrees = WrapDegrees(_selectedBody.OrbitRotationDegrees + direction * 15f);
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.Phase:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.InitialPhaseDegrees = WrapDegrees(_selectedBody.InitialPhaseDegrees + direction * 15f);
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.Tint:
+                {
+                    if (_selectedBody.IsStar)
+                    {
+                        return false;
+                    }
+
+                    int count = SpaceTints.Palette.Length;
+                    _selectedBody.TintIndex = ((_selectedBody.TintIndex + direction) % count + count) % count;
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.MoonDistance:
+                {
+                    if (_selectedBody.IsStar || !_selectedBody.HasMoon)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MoonDistanceKm = ScaleValue(_selectedBody.MoonDistanceKm, direction, 1.05f,
+                        10000f, 5000000f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.MoonPeriod:
+                {
+                    if (_selectedBody.IsStar || !_selectedBody.HasMoon)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MoonPeriodDays = ScaleValue(_selectedBody.MoonPeriodDays, direction, 1.05f, 1f, 500f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.MoonRadius:
+                {
+                    if (_selectedBody.IsStar || !_selectedBody.HasMoon)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.MoonRadiusEarths = ScaleValue(_selectedBody.MoonRadiusEarths, direction, 1.05f,
+                        0.05f, 2f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.ShowMoon:
+                {
+                    if (_selectedBody.IsStar || !_selectedBody.HasMoon)
+                    {
+                        return false;
+                    }
+
+                    _selectedBody.ShowMoon = !_selectedBody.ShowMoon;
+                    _lastEvent = SpaceEvent.Toggle;
+                    return true;
+                }
+                case SpacePropertyId.TimeSpeed:
+                {
+                    TimeScaleDaysPerSecond = ScaleValue(TimeScaleDaysPerSecond, direction, 1.25f, 0.05f, 5000f);
+                    _lastEvent = SpaceEvent.Adjust;
+                    return true;
+                }
+                case SpacePropertyId.KeplerLaw:
+                {
+                    KeplerLawEnabled = !KeplerLawEnabled;
+                    ApplyKeplerLawIfEnabled();
+                    UpdateOrbitalPositions();
+                    _lastEvent = SpaceEvent.Toggle;
+                    return true;
+                }
+                case SpacePropertyId.CompressedScale:
+                {
+                    CompressedScale = !CompressedScale;
+                    _lastEvent = SpaceEvent.Toggle;
+                    return true;
+                }
+                case SpacePropertyId.ShowOrbits:
+                {
+                    ShowOrbits = !ShowOrbits;
+                    _lastEvent = SpaceEvent.Toggle;
+                    return true;
+                }
+                case SpacePropertyId.ShowTrails:
+                {
+                    ShowTrails = !ShowTrails;
+                    _lastEvent = SpaceEvent.Toggle;
+                    return true;
+                }
+                case SpacePropertyId.ShowLabels:
+                {
+                    ShowLabels = !ShowLabels;
+                    _lastEvent = SpaceEvent.Toggle;
+                    return true;
+                }
+                case SpacePropertyId.ShowAsteroidBelt:
+                {
+                    ShowAsteroidBelt = !ShowAsteroidBelt;
+                    _lastEvent = SpaceEvent.Toggle;
+                    return true;
+                }
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>Adds a new editable planet just outside the current outermost orbit.</summary>
+        /// <returns>The new planet, or null when the planet limit is reached.</returns>
+        public SpaceBody AddPlanet()
+        {
+            if (_planets.Count >= MaxPlanets)
+            {
+                return null;
+            }
+
+            float outermost = 1.5f;
+            for (int i = 0; i < _planets.Count; i++)
+            {
+                SpaceBody planet = _planets[i];
+                outermost = Math.Max(outermost, planet.SemiMajorAxisAu * (1f + planet.Eccentricity));
+            }
+
+            float axis = Clamp(outermost * 1.22f, 0.4f, 95f);
+            SpaceBody added = new SpaceBody
+            {
+                Id = _nextBodyId++,
+                Name = "Planet " + _nextPlanetNumber++,
+                Kind = SpaceBodyKind.Planet,
+                SpriteResource = "planet_generic.bmp",
+                SemiMajorAxisAu = axis,
+                Eccentricity = 0.05f,
+                OrbitRotationDegrees = (_planets.Count * 37f) % 360f,
+                InitialPhaseDegrees = (_planets.Count * 53f) % 360f,
+                OrbitalPeriodDays = ComputeOrbitalPeriodDays(axis, StarMassSolar),
+                MassEarths = 1f,
+                RadiusEarths = 1f,
+                AxialTiltDegrees = 15f,
+                TemperatureKelvin = 0f,
+                TintIndex = 1 + (_planets.Count % (SpaceTints.Palette.Length - 1)),
+                HasMoon = false,
+                ShowMoon = false
+            };
+            _planets.Add(added);
+            SelectBodyInternal(added);
+            UpdateOrbitalPositions();
+            _lastEvent = SpaceEvent.AddPlanet;
+            return added;
+        }
+
+        /// <summary>Removes the selected planet (the Sun cannot be removed).</summary>
+        /// <returns>True when a planet was removed.</returns>
+        public bool RemoveSelectedPlanet()
+        {
+            if (_selectedBody == null || _selectedBody.IsStar)
+            {
+                return false;
+            }
+
+            int index = _planets.IndexOf(_selectedBody);
+            if (index < 0)
+            {
+                return false;
+            }
+
+            _planets.RemoveAt(index);
+            SpaceBody next = _planets.Count > 0
+                ? _planets[Math.Min(index, _planets.Count - 1)]
+                : _sun;
+            SelectBodyInternal(next);
+            UpdateOrbitalPositions();
+            _lastEvent = SpaceEvent.RemovePlanet;
+            return true;
+        }
+
+        /// <summary>Applies Kepler's third law to every planet when coupling is enabled.</summary>
+        private void ApplyKeplerLawIfEnabled()
+        {
+            if (!KeplerLawEnabled)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _planets.Count; i++)
+            {
+                _planets[i].OrbitalPeriodDays = ComputeOrbitalPeriodDays(
+                    _planets[i].SemiMajorAxisAu, StarMassSolar);
+            }
+        }
+
+        private void BuildBaselineSystem()
+        {
+            _planets.Clear();
+            _nextPlanetNumber = 9;
+            _nextBodyId = 1;
+            SimulatedDays = 0.0;
+            TimeScaleDaysPerSecond = DefaultTimeScale;
+            KeplerLawEnabled = true;
+            CompressedScale = true;
+            ShowOrbits = true;
+            ShowTrails = true;
+            ShowLabels = true;
+            ShowAsteroidBelt = true;
+            SelectedRowIndex = 0;
+
+            _sun = new SpaceBody
+            {
+                Id = _nextBodyId++,
+                Name = "Sun",
+                Kind = SpaceBodyKind.Star,
+                SpriteResource = "sun.bmp",
+                MassEarths = EarthsPerSolarMass,
+                RadiusEarths = EarthsPerSolarRadius,
+                AxialTiltDegrees = 7.25f,
+                TemperatureKelvin = 5778f
+            };
+
+            AddBaselinePlanet("Mercury", "planet_mercury.bmp", 0.387098f, 0.20563f,
+                0.0553f, 0.383f, 0.034f, 77.46f, 252.25f, 87.969f);
+            AddBaselinePlanet("Venus", "planet_venus.bmp", 0.723332f, 0.00677f,
+                0.815f, 0.949f, 177.36f, 131.6f, 181.98f, 224.701f);
+            SpaceBody earth = AddBaselinePlanet("Earth", "planet_earth.bmp", 1.0f, 0.0167f,
+                1.0f, 1.0f, 23.44f, 102.94f, 100.46f, 365.256f);
+            earth.HasMoon = true;
+            earth.ShowMoon = true;
+            earth.MoonDistanceKm = 384400f;
+            earth.MoonPeriodDays = 27.322f;
+            earth.MoonRadiusEarths = 0.2727f;
+            AddBaselinePlanet("Mars", "planet_mars.bmp", 1.523679f, 0.0934f,
+                0.107f, 0.532f, 25.19f, 336.04f, 355.45f, 686.98f);
+            AddBaselinePlanet("Jupiter", "planet_jupiter.bmp", 5.2026f, 0.0489f,
+                317.8f, 11.209f, 3.13f, 14.75f, 34.4f, 4332.59f);
+            AddBaselinePlanet("Saturn", "planet_saturn.bmp", 9.5549f, 0.0565f,
+                95.16f, 9.449f, 26.73f, 92.43f, 49.94f, 10759.22f);
+            AddBaselinePlanet("Uranus", "planet_uranus.bmp", 19.2184f, 0.0457f,
+                14.54f, 4.007f, 97.77f, 170.96f, 313.23f, 30688.5f);
+            AddBaselinePlanet("Neptune", "planet_neptune.bmp", 30.11f, 0.0113f,
+                17.15f, 3.883f, 28.32f, 44.97f, 304.88f, 60182f);
+
+            ApplyKeplerLawIfEnabled();
+            UpdateOrbitalPositions();
+            SetSelectedBody(earth ?? _sun);
+        }
+
+        private SpaceBody AddBaselinePlanet(string name, string sprite, float axisAu, float eccentricity,
+            float massEarths, float radiusEarths, float axialTilt, float orbitRotation, float phase,
+            float periodDays)
+        {
+            SpaceBody body = new SpaceBody
+            {
+                Id = _nextBodyId++,
+                Name = name,
+                Kind = SpaceBodyKind.Planet,
+                SpriteResource = sprite,
+                SemiMajorAxisAu = axisAu,
+                Eccentricity = eccentricity,
+                MassEarths = massEarths,
+                RadiusEarths = radiusEarths,
+                AxialTiltDegrees = axialTilt,
+                OrbitRotationDegrees = orbitRotation,
+                InitialPhaseDegrees = phase,
+                OrbitalPeriodDays = periodDays,
+                TintIndex = 0
+            };
+            _planets.Add(body);
+            return body;
+        }
+
+        private bool SelectBodyInternal(SpaceBody body)
+        {
+            if (body == null)
+            {
+                return false;
+            }
+
+            bool changed = !ReferenceEquals(_selectedBody, body);
+            SetSelectedBody(body);
+            if (changed)
+            {
+                _lastEvent = SpaceEvent.Select;
+            }
+
+            return changed;
+        }
+
+        private void SetSelectedBody(SpaceBody body)
+        {
+            _selectedBody = body;
+            SelectedRowIndex = 0;
+        }
+
+        /// <summary>Recomputes the current position of every planet at <see cref="SimulatedDays" />.</summary>
+        private void UpdateOrbitalPositions()
+        {
+            if (_sun != null)
+            {
+                _sun.CurrentDistanceAu = 0f;
+                _sun.CurrentXAu = 0f;
+                _sun.CurrentYAu = 0f;
+                _sun.CurrentTrueAnomalyDegrees = 0f;
+                _sun.CurrentAngleDegrees = 0f;
+            }
+
+            for (int i = 0; i < _planets.Count; i++)
+            {
+                SpaceBody planet = _planets[i];
+                if (KeplerLawEnabled)
+                {
+                    planet.OrbitalPeriodDays = ComputeOrbitalPeriodDays(planet.SemiMajorAxisAu, StarMassSolar);
+                }
+
+                (float x, float y, float distance, float trueAnomaly, float angle) =
+                    ComputeOrbitalPosition(planet, SimulatedDays, StarMassSolar);
+                planet.CurrentXAu = x;
+                planet.CurrentYAu = y;
+                planet.CurrentDistanceAu = distance;
+                planet.CurrentTrueAnomalyDegrees = trueAnomaly;
+                planet.CurrentAngleDegrees = angle;
+            }
+        }
+
+        /// <summary>Computes the Keplerian orbital period in Earth days.</summary>
+        /// <param name="semiMajorAxisAu">Semi-major axis in AU.</param>
+        /// <param name="starMassSolar">Stellar mass in solar masses.</param>
+        /// <returns>Orbital period in days.</returns>
+        public static float ComputeOrbitalPeriodDays(float semiMajorAxisAu, float starMassSolar)
+        {
+            double a = Math.Max(0.0001, semiMajorAxisAu);
+            double mass = Math.Max(0.0001, starMassSolar);
+            return (float) (DaysPerJulianYear * Math.Sqrt(a * a * a / mass));
+        }
+
+        /// <summary>Computes semi-major axis from period using Kepler's third law.</summary>
+        /// <param name="periodDays">Orbital period in Earth days.</param>
+        /// <param name="starMassSolar">Stellar mass in solar masses.</param>
+        /// <returns>Semi-major axis in AU.</returns>
+        public static float ComputeSemiMajorAxisAu(float periodDays, float starMassSolar)
+        {
+            double years = Math.Max(1e-6, periodDays) / DaysPerJulianYear;
+            double cube = years * years * Math.Max(0.0001, starMassSolar);
+            return (float) Math.Cbrt(Math.Max(1e-9, cube));
+        }
+
+        /// <summary>Computes a body's Keplerian state at the supplied simulated time.</summary>
+        /// <param name="body">Planet body.</param>
+        /// <param name="days">Simulated days from baseline epoch.</param>
+        /// <param name="starMassSolar">Stellar mass in solar masses.</param>
+        /// <returns>X/Y in AU, heliocentric distance, true anomaly and orbital angle.</returns>
+        public static (float XAu, float YAu, float DistanceAu, float TrueAnomalyDegrees, float AngleDegrees)
+            ComputeOrbitalPosition(SpaceBody body, double days, float starMassSolar)
+        {
+            if (body == null || body.IsStar)
+            {
+                return (0f, 0f, 0f, 0f, 0f);
+            }
+
+            double period = body.OrbitalPeriodDays > 0.0001
+                ? body.OrbitalPeriodDays
+                : ComputeOrbitalPeriodDays(body.SemiMajorAxisAu, starMassSolar);
+            double meanDegrees = WrapDegrees(body.InitialPhaseDegrees + 360.0 * (days / period));
+            double meanRadians = meanDegrees * Math.PI / 180.0;
+            double eccentricity = Math.Max(0.0, Math.Min(0.9, body.Eccentricity));
+            double eccentricAnomaly = meanRadians;
+            for (int i = 0; i < 8; i++)
+            {
+                double f = eccentricAnomaly - eccentricity * Math.Sin(eccentricAnomaly) - meanRadians;
+                double derivative = 1.0 - eccentricity * Math.Cos(eccentricAnomaly);
+                eccentricAnomaly -= f / derivative;
+            }
+
+            double cosE = Math.Cos(eccentricAnomaly);
+            double sinE = Math.Sin(eccentricAnomaly);
+            double trueAnomaly = Math.Atan2(Math.Sqrt(Math.Max(0.0, 1.0 - eccentricity * eccentricity)) * sinE,
+                cosE - eccentricity);
+            double distance = Math.Max(0.0001, body.SemiMajorAxisAu * (1.0 - eccentricity * cosE));
+            double orbitalAngle = body.OrbitRotationDegrees * Math.PI / 180.0 + trueAnomaly;
+            float x = (float) (distance * Math.Cos(orbitalAngle));
+            float y = (float) (distance * Math.Sin(orbitalAngle));
+            float trueDegrees = (float) WrapDegrees(trueAnomaly * 180.0 / Math.PI);
+            float angleDegrees = (float) WrapDegrees(body.OrbitRotationDegrees + trueDegrees);
+            return (x, y, (float) distance, trueDegrees, angleDegrees);
+        }
+
+        /// <summary>Computes current orbital speed with the vis-viva equation.</summary>
+        /// <param name="body">Planet body.</param>
+        /// <returns>Speed in km/s.</returns>
+        public float GetOrbitalSpeedKmPerSecond(SpaceBody body)
+        {
+            if (body == null || body.IsStar)
+            {
+                return 0f;
+            }
+
+            double a = Math.Max(0.0001, body.SemiMajorAxisAu);
+            double r = Math.Max(0.0001, body.CurrentDistanceAu);
+            double term = 2.0 / r - 1.0 / a;
+            if (term <= 0.0)
+            {
+                term = 1.0 / a;
+            }
+
+            return (float) (29.7847 * Math.Sqrt(StarMassSolar * term));
+        }
+
+        /// <summary>Computes surface gravity relative to Earth gravity.</summary>
+        /// <param name="body">Planet or star.</param>
+        /// <returns>Surface gravity in g.</returns>
+        public static float GetSurfaceGravityG(SpaceBody body)
+        {
+            if (body == null)
+            {
+                return 0f;
+            }
+
+            double radius = Math.Max(0.01, body.RadiusEarths);
+            return (float) (body.MassEarths / (radius * radius));
+        }
+
+        /// <summary>Computes escape velocity in km/s.</summary>
+        /// <param name="body">Planet or star.</param>
+        /// <returns>Escape velocity.</returns>
+        public static float GetEscapeVelocityKmPerSecond(SpaceBody body)
+        {
+            if (body == null)
+            {
+                return 0f;
+            }
+
+            double radius = Math.Max(0.01, body.RadiusEarths);
+            return (float) (11.186 * Math.Sqrt(Math.Max(0.0, body.MassEarths) / radius));
+        }
+
+        /// <summary>Computes equilibrium temperature in kelvin from stellar luminosity and distance.</summary>
+        /// <param name="body">Planet body.</param>
+        /// <returns>Estimated equilibrium temperature.</returns>
+        public float GetEquilibriumTemperatureK(SpaceBody body)
+        {
+            if (body == null || body.IsStar)
+            {
+                return 0f;
+            }
+
+            double distance = Math.Max(0.01, body.CurrentDistanceAu);
+            double luminance = Math.Max(0.0001, StarLuminositySolar);
+            return (float) (255.0 * Math.Pow(luminance, 0.25) / Math.Sqrt(distance));
+        }
+
+        /// <summary>Returns whether the planet is inside the circumstellar habitable zone.</summary>
+        /// <param name="body">Planet body.</param>
+        /// <returns>True when inside the habitable zone.</returns>
+        public bool IsInHabitableZone(SpaceBody body)
+        {
+            if (body == null || body.IsStar)
+            {
+                return false;
+            }
+
+            return body.CurrentDistanceAu >= HabitableZoneInnerAu &&
+                   body.CurrentDistanceAu <= HabitableZoneOuterAu;
+        }
+
+        /// <summary>Gets a qualitative spectral class for the central star.</summary>
+        /// <returns>Spectral class label.</returns>
+        public string GetSpectralClass()
+        {
+            float temperature = _sun != null ? _sun.TemperatureKelvin : 5778f;
+            if (temperature >= 7500f)
+            {
+                return "A-type";
+            }
+
+            if (temperature >= 6000f)
+            {
+                return "F-type";
+            }
+
+            if (temperature >= 5200f)
+            {
+                return "G-type";
+            }
+
+            if (temperature >= 3700f)
+            {
+                return "K-type";
+            }
+
+            return "M-type";
+        }
+
+        /// <summary>Builds derived readouts for the selected body.</summary>
+        /// <returns>Info rows for the system data panel.</returns>
+        public List<SpaceInfoRow> GetInfoRows()
+        {
+            List<SpaceInfoRow> rows = new List<SpaceInfoRow>();
+            if (_selectedBody == null)
+            {
+                return rows;
+            }
+
+            if (_selectedBody.IsStar)
+            {
+                double totalSolar = _sun.MassEarths;
+                for (int i = 0; i < _planets.Count; i++)
+                {
+                    totalSolar += _planets[i].MassEarths;
+                }
+
+                AddInfo(rows, "CLASS", GetSpectralClass());
+                AddInfo(rows, "MASS", F(StarMassSolar, "0.00") + " Msun");
+                AddInfo(rows, "RADIUS", F(StarRadiusSolar, "0.00") + " Rsun");
+                AddInfo(rows, "TEMPERATURE", F(_sun.TemperatureKelvin, "0") + " K");
+                AddInfo(rows, "LUMINOSITY", F(StarLuminositySolar, "0.00") + " Lsun");
+                AddInfo(rows, "PLANETS", _planets.Count.ToString(CultureInfo.InvariantCulture));
+                AddInfo(rows, "SYSTEM MASS", F((float) (totalSolar / EarthsPerSolarMass), "0.000") + " Msun");
+                AddInfo(rows, "HABITABLE ZONE",
+                    F(HabitableZoneInnerAu, "0.00") + " - " + F(HabitableZoneOuterAu, "0.00") + " AU");
+                AddInfo(rows, "ASTEROID BELT", ShowAsteroidBelt ? "ON" : "OFF");
+                return rows;
+            }
+
+            SpaceBody body = _selectedBody;
+            float period = body.OrbitalPeriodDays;
+            AddInfo(rows, "TYPE", "PLANET");
+            AddInfo(rows, "DISTANCE NOW", F(body.CurrentDistanceAu, "0.000") + " AU");
+            AddInfo(rows, "POSITION", F(body.CurrentXAu, "0.00") + ", " + F(body.CurrentYAu, "0.00") + " AU");
+            AddInfo(rows, "ORBIT SPEED", F(GetOrbitalSpeedKmPerSecond(body), "0.00") + " km/s");
+            AddInfo(rows, "PERIOD", F(period, "0.0") + " d");
+            AddInfo(rows, "PERIOD (YR)", F(period / DaysPerJulianYear, "0.000") + " yr");
+            AddInfo(rows, "PERIHELION", F(body.SemiMajorAxisAu * (1f - body.Eccentricity), "0.000") + " AU");
+            AddInfo(rows, "APHELION", F(body.SemiMajorAxisAu * (1f + body.Eccentricity), "0.000") + " AU");
+            AddInfo(rows, "MASS", F(body.MassEarths, "0.###") + " ME");
+            AddInfo(rows, "RADIUS", F(body.RadiusEarths, "0.###") + " RE");
+            AddInfo(rows, "GRAVITY", F(GetSurfaceGravityG(body), "0.00") + " g");
+            AddInfo(rows, "ESCAPE VEL.", F(GetEscapeVelocityKmPerSecond(body), "0.00") + " km/s");
+            AddInfo(rows, "EQ. TEMP", F(GetEquilibriumTemperatureK(body), "0.0") + " K");
+            AddInfo(rows, "AXIAL TILT", F(body.AxialTiltDegrees, "0.0") + " deg");
+            AddInfo(rows, "HABITABLE", IsInHabitableZone(body) ? "YES" : "NO");
+            if (body.HasMoon)
+            {
+                AddInfo(rows, "MOON ORBIT", body.ShowMoon ? F(body.MoonDistanceKm, "0") + " km" : "HIDDEN");
+                AddInfo(rows, "MOON PERIOD", body.ShowMoon ? F(body.MoonPeriodDays, "0.00") + " d" : "HIDDEN");
+                AddInfo(rows, "MOON RADIUS", body.ShowMoon ? F(body.MoonRadiusEarths, "0.00") + " RE" : "HIDDEN");
+            }
+
+            return rows;
+        }
+
+        private static void AddRow(List<SpaceInspectorRow> rows, SpacePropertyId id, string label, string value,
+            bool global)
+        {
+            rows.Add(new SpaceInspectorRow { Id = id, Label = label, Value = value, IsGlobal = global });
+        }
+
+        private static void AddInfo(List<SpaceInfoRow> rows, string label, string value)
+        {
+            rows.Add(new SpaceInfoRow { Label = label, Value = value });
+        }
+
+        private static string F(float value, string format)
+        {
+            return value.ToString(format, CultureInfo.InvariantCulture);
+        }
+
+        private static float Clamp(float value, float min, float max)
+        {
+            if (value < min)
+            {
+                return min;
+            }
+
+            return value > max ? max : value;
+        }
+
+        private static float ScaleValue(float value, int direction, float factor, float min, float max)
+        {
+            float scaled = direction > 0 ? value * factor : value / factor;
+            return Clamp(scaled, min, max);
+        }
+
+        private static float WrapDegrees(float degrees)
+        {
+            float wrapped = degrees % 360f;
+            return wrapped < 0f ? wrapped + 360f : wrapped;
+        }
+
+        private static double WrapDegrees(double degrees)
+        {
+            double wrapped = degrees % 360.0;
+            return wrapped < 0.0 ? wrapped + 360.0 : wrapped;
         }
     }
 }
