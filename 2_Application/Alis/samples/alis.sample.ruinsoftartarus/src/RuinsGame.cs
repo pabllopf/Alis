@@ -165,15 +165,45 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Player collision radius.</summary>
         public const float PlayerRadius = 22f;
 
+        /// <summary>
+        /// The ruins obstacle
+        /// </summary>
         private readonly List<RuinsObstacle> _obstacles = new List<RuinsObstacle>();
+        /// <summary>
+        /// The ruins enemy
+        /// </summary>
         private readonly List<RuinsEnemy> _enemies = new List<RuinsEnemy>();
+        /// <summary>
+        /// The ruins shot
+        /// </summary>
         private readonly List<RuinsShot> _shots = new List<RuinsShot>();
+        /// <summary>
+        /// The ruins pickup
+        /// </summary>
         private readonly List<RuinsPickup> _pickups = new List<RuinsPickup>();
+        /// <summary>
+        /// The shot cooldown
+        /// </summary>
         private float _shotCooldown;
+        /// <summary>
+        /// The invulnerable
+        /// </summary>
         private float _invulnerable;
+        /// <summary>
+        /// The wave delay
+        /// </summary>
         private float _waveDelay;
+        /// <summary>
+        /// The facing
+        /// </summary>
         private float _facingX = 1f;
+        /// <summary>
+        /// The facing
+        /// </summary>
         private float _facingY;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x7A272025;
 
         /// <summary>Initializes the arena in the main menu.</summary>
@@ -414,6 +444,11 @@ namespace Alis.Sample.RuinsOfTartarus
             _invulnerable = 0f;
         }
 
+        /// <summary>
+        /// Moves the player using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         private void MovePlayer(float dx, float dy)
         {
             float nextX = Clamp(PlayerX + dx, ArenaLeft + PlayerRadius, ArenaRight - PlayerRadius);
@@ -429,6 +464,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Collideses the with obstacle using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private bool CollidesWithObstacle(float x, float y)
         {
             for (int i = 0; i < _obstacles.Count; i++)
@@ -446,6 +487,10 @@ namespace Alis.Sample.RuinsOfTartarus
             return false;
         }
 
+        /// <summary>
+        /// Updates the shots using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateShots(float deltaTime)
         {
             for (int i = _shots.Count - 1; i >= 0; i--)
@@ -510,6 +555,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -546,6 +595,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the pickups
+        /// </summary>
         private void UpdatePickups()
         {
             for (int i = _pickups.Count - 1; i >= 0; i--)
@@ -575,6 +627,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Builds the obstacles
+        /// </summary>
         private void BuildObstacles()
         {
             _obstacles.Add(new RuinsObstacle { X = 270f, Y = 250f, Width = 96f, Height = 96f });
@@ -584,6 +639,10 @@ namespace Alis.Sample.RuinsOfTartarus
             _obstacles.Add(new RuinsObstacle { X = 592f, Y = 330f, Width = 96f, Height = 96f });
         }
 
+        /// <summary>
+        /// Spawns the wave using the specified wave
+        /// </summary>
+        /// <param name="wave">The wave</param>
         private void SpawnWave(int wave)
         {
             int count = 2 + wave * 2;
@@ -617,12 +676,23 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
             return _randomState;
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float Clamp(float value, float min, float max)
         {
             if (value < min)

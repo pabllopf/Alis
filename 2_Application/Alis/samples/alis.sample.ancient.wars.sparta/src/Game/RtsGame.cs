@@ -199,14 +199,41 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Short feedback line shown in the tactical pause menu after saving.</summary>
         public string SaveStatus { get; private set; } = string.Empty;
 
+        /// <summary>
+        /// The default id
+        /// </summary>
         private string _skirmishTemplate = MissionCatalog.DefaultId;
+        /// <summary>
+        /// The skirmish faction
+        /// </summary>
         private string _skirmishFaction = "lacedaemonians";
+        /// <summary>
+        /// The skirmish difficulty
+        /// </summary>
         private string _skirmishDifficulty = "normal";
+        /// <summary>
+        /// The skirmish opponents
+        /// </summary>
         private int _skirmishOpponents;
+        /// <summary>
+        /// The skirmish open slots
+        /// </summary>
         private int _skirmishOpenSlots;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _skirmishOpponentFactions = string.Empty;
+        /// <summary>
+        /// The custom opponent factions
+        /// </summary>
         private readonly int[] _customOpponentFactions = { 1, 2, 0, 1, 2, 0, 1 };
+        /// <summary>
+        /// The custom opponent colours
+        /// </summary>
         private readonly int[] _customOpponentColours = { 1, 2, 0, 1, 2, 0, 1 };
+        /// <summary>
+        /// The custom opponent teams
+        /// </summary>
         private readonly int[] _customOpponentTeams = { 2, 2, 2, 2, 2, 2, 2 };
 
         /// <summary>Custom game team index (1-4).</summary>
@@ -230,27 +257,87 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Zero-based page of the contextual building command grid.</summary>
         public int BuildingCommandPage { get; private set; }
 
+        /// <summary>
+        /// The campaign opened from game
+        /// </summary>
         private bool _campaignOpenedFromGame;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _optionsReturnScreen = GameScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _loadReturnScreen = GameScreen.MainMenu;
+        /// <summary>
+        /// The main menu
+        /// </summary>
         private GameScreen _wikiReturnScreen = GameScreen.MainMenu;
+        /// <summary>
+        /// The wiki opened from game
+        /// </summary>
         private bool _wikiOpenedFromGame;
+        /// <summary>
+        /// The confirm title key
+        /// </summary>
         private string _confirmTitleKey;
+        /// <summary>
+        /// The confirm message key
+        /// </summary>
         private string _confirmMessageKey;
+        /// <summary>
+        /// The confirm accept key
+        /// </summary>
         private string _confirmAcceptKey;
+        /// <summary>
+        /// The confirm args
+        /// </summary>
         private object[] _confirmArgs;
+        /// <summary>
+        /// The confirm action
+        /// </summary>
         private Action _confirmAction;
+        /// <summary>
+        /// The wiki entry
+        /// </summary>
         private readonly List<WikiEntry> _wikiEntries = new List<WikiEntry>();
+        /// <summary>
+        /// The wiki location
+        /// </summary>
         private readonly List<WikiLocation> _wikiBackStack = new List<WikiLocation>();
+        /// <summary>
+        /// The wiki location
+        /// </summary>
         private readonly List<WikiLocation> _wikiForwardStack = new List<WikiLocation>();
+        /// <summary>
+        /// The wiki history limit
+        /// </summary>
         private const int WikiHistoryLimit = 64;
+        /// <summary>
+        /// The wiki cached category
+        /// </summary>
         private int _wikiCachedCategory = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _wikiCachedLanguage = string.Empty;
 
+        /// <summary>
+        /// The wiki location class
+        /// </summary>
         private sealed class WikiLocation
         {
+            /// <summary>
+            /// The category
+            /// </summary>
             public int Category;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string EntryId = string.Empty;
+            /// <summary>
+            /// The scroll
+            /// </summary>
             public int Scroll;
         }
 
@@ -293,6 +380,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         /// <summary>Rotation counters for deterministic sound variants.</summary>
         private int _sfxVariant;
+        /// <summary>
+        /// The work sound cursor
+        /// </summary>
         private int _workSoundCursor;
 
         /// <summary>Timer for periodic proximity threat checks.</summary>
@@ -337,10 +427,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// <summary>Editable lobby chat buffer on the multiplayer screen.</summary>
         public Core.TextInputBuffer MultiplayerChatInput { get; } = new Core.TextInputBuffer(48);
 
+        /// <summary>
+        /// The network
+        /// </summary>
         private NetworkMultiplayerSession _network;
+        /// <summary>
+        /// The network match config
+        /// </summary>
         private NetworkMatchConfig _networkMatchConfig;
+        /// <summary>
+        /// The network local owner id
+        /// </summary>
         private int _networkLocalOwnerId = -1;
+        /// <summary>
+        /// The network attach pending
+        /// </summary>
         private bool _networkAttachPending;
+        /// <summary>
+        /// The network lost handled
+        /// </summary>
         private bool _networkLostHandled;
 
         /// <summary>Editable in-game chat line buffer.</summary>
@@ -375,9 +480,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
 
         /// <summary>Local chat history shown by the in-game chat panel.</summary>
         private readonly List<string> _chatLog = new List<string>();
+        /// <summary>
+        /// The diplomacy target index
+        /// </summary>
         private int _diplomacyTargetIndex;
+        /// <summary>
+        /// The diplomacy gold
+        /// </summary>
         private int _diplomacyGold;
+        /// <summary>
+        /// The diplomacy wood
+        /// </summary>
         private int _diplomacyWood;
+        /// <summary>
+        /// The diplomacy food
+        /// </summary>
         private int _diplomacyFood;
 
         /// <summary>In-game chat history.</summary>
@@ -426,6 +543,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<int> _designerRetrainUnitIds = new List<int>();
 
         /// <summary>True when idle workers automatically salvage nearby corpses.</summary>
@@ -497,10 +617,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The logical viewport height used by the HUD and camera.
         /// </summary>
         private int _viewportH = 720;
+        /// <summary>
+        /// The screen layout
+        /// </summary>
         private ScreenLayout _layout = new ScreenLayout(1f, 0f, 0f, 1280, 720);
+        /// <summary>
+        /// The window logical width
+        /// </summary>
         private int _windowLogicalWidth = 1280;
+        /// <summary>
+        /// The window logical height
+        /// </summary>
         private int _windowLogicalHeight = 720;
+        /// <summary>
+        /// The pending windowed width
+        /// </summary>
         private int _pendingWindowedWidth;
+        /// <summary>
+        /// The pending windowed height
+        /// </summary>
         private int _pendingWindowedHeight;
         /// <summary>
         /// The map height
@@ -510,8 +645,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The initialized
         /// </summary>
         private bool _initialized;
+        /// <summary>
+        /// The cinematic shot revision
+        /// </summary>
         private int _cinematicShotRevision = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _cinematicLanguage = string.Empty;
+        /// <summary>
+        /// The cinematic clock
+        /// </summary>
         private float _cinematicClock;
         /// <summary>
         /// The last real dt
@@ -537,7 +681,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The debug timer
         /// </summary>
         private float _debugTimer;
+        /// <summary>
+        /// The debug check result
+        /// </summary>
         private readonly List<DebugCheckResult> _debugChecks = new List<DebugCheckResult>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _debugStatus = string.Empty;
 #if DEBUG
         private float _debugTraceTimer;
@@ -548,8 +698,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The console key
         /// </summary>
         private readonly List<KeyEventInfo> _pressedQueue = new List<KeyEventInfo>();
+        /// <summary>
+        /// The selection groups
+        /// </summary>
         private readonly SelectionGroups _groups = new SelectionGroups();
+        /// <summary>
+        /// The idle worker cursor
+        /// </summary>
         private int _idleWorkerCursor;
+        /// <summary>
+        /// The select voice counter
+        /// </summary>
         private int _selectVoiceCounter;
         /// <summary>
         /// The console key
@@ -575,13 +734,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         private Vector2 _pointerSim;
 
         // Right-button formation drag state used for ground move preview and orientation.
+        /// <summary>
+        /// The formation drag active
+        /// </summary>
         private bool _formationDragActive;
+        /// <summary>
+        /// The formation drag destination
+        /// </summary>
         private Vector2 _formationDragDestination;
+        /// <summary>
+        /// The formation drag facing
+        /// </summary>
         private Vector2 _formationDragFacing;
+        /// <summary>
+        /// The formation drag preview facing
+        /// </summary>
         private Vector2 _formationDragPreviewFacing;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private int[] _formationDragUnitIds = Array.Empty<int>();
+        /// <summary>
+        /// The line
+        /// </summary>
         private Formation _formationDragFormation = Formation.Line;
+        /// <summary>
+        /// The formation drag queue
+        /// </summary>
         private bool _formationDragQueue;
+        /// <summary>
+        /// The vector
+        /// </summary>
         private Vector2[] _formationDragSlots = Array.Empty<Vector2>();
 
         /// <summary>True while a right-button ground drag is previewing a formation.</summary>
@@ -640,9 +823,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         /// The frame counter
         /// </summary>
         private int _frameCounter;
+        /// <summary>
+        /// The demo mode
+        /// </summary>
         private bool _demoMode;
+        /// <summary>
+        /// The trailer mode
+        /// </summary>
         private bool _trailerMode;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _trailerScene = string.Empty;
+        /// <summary>
+        /// The trailer reveal all
+        /// </summary>
         private bool _trailerRevealAll;
 
         // ------------------------------------------------------------------
@@ -949,6 +1144,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Spawns the trailer unit using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="defId">The def id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The unit</returns>
         private Unit SpawnTrailerUnit(int ownerId, string defId, float x, float y)
         {
             if (!Database.TryUnit(defId, out UnitDef def) || ownerId < 0 || ownerId >= World.Players.Count)
@@ -959,6 +1162,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return World.SpawnUnit(def, ownerId, new Vector2(x, y), false, World.DefaultLoadout(def, null, World.Player(ownerId)));
         }
 
+        /// <summary>
+        /// Runs the trailer battle script using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
         private void RunTrailerBattleScript(int f)
         {
             int humanId = World.LocalPlayerId;
@@ -1175,6 +1382,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             else if (f == 1700) ResumeFromPauseMenu();
         }
 
+        /// <summary>
+        /// Updates the trailer camera using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
         private void UpdateTrailerCamera(int f)
         {
             if (f < 630)
@@ -1199,6 +1410,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Lerps the trailer camera using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
+        /// <param name="startFrame">The start frame</param>
+        /// <param name="endFrame">The end frame</param>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="z0">The </param>
+        /// <param name="x1">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="z1">The </param>
         private void LerpTrailerCamera(int f, int startFrame, int endFrame, float x0, float y0, float z0,
             float x1, float y1, float z1)
         {
@@ -1211,6 +1434,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         // ------------------------------------------------------------------
         // Marketing trailer capture scenes (ALIS_RTS_TRAILER_SCENE)
         // ------------------------------------------------------------------
+        /// <summary>
+        /// Begins the trailer scene using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
         private void BeginTrailerScene(string scene)
         {
             _trailerScene = scene;
@@ -1256,6 +1483,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Builds the trailer mission using the specified template mission id
+        /// </summary>
+        /// <param name="templateMissionId">The template mission id</param>
+        /// <returns>The mission</returns>
         private MissionDef BuildTrailerMission(string templateMissionId)
         {
             MissionDef template = GameDatabase.LoadMission(string.IsNullOrWhiteSpace(templateMissionId) ? MissionCatalog.DefaultId : templateMissionId);
@@ -1299,6 +1531,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return mission;
         }
 
+        /// <summary>
+        /// Activates the trailer mission using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="zoom">The zoom</param>
+        /// <param name="hideHud">The hide hud</param>
         private void ActivateTrailerMission(MissionDef mission, float cameraX, float cameraY, float zoom, bool hideHud)
         {
             _missionDef = mission;
@@ -1324,6 +1564,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _views.SetCameraView(Camera);
         }
 
+        /// <summary>
+        /// Reveals the trailer field
+        /// </summary>
         private void RevealTrailerField()
         {
             if (_trailerRevealAll && World != null)
@@ -1332,6 +1575,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Trailers the worker id using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private string TrailerWorkerId(string faction)
         {
             foreach (UnitDef def in Database.Units)
@@ -1345,6 +1593,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return "helot";
         }
 
+        /// <summary>
+        /// Spawns the trailer ship using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="defId">The def id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The ship</returns>
         private Unit SpawnTrailerShip(int ownerId, string defId, float x, float y)
         {
             Unit ship = SpawnTrailerUnit(ownerId, defId, x, y);
@@ -1383,6 +1639,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return ship;
         }
 
+        /// <summary>
+        /// Spawns the trailer squad using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="defs">The defs</param>
+        /// <param name="startX">The start</param>
+        /// <param name="startY">The start</param>
+        /// <param name="columns">The columns</param>
+        /// <param name="stepX">The step</param>
+        /// <param name="stepY">The step</param>
+        /// <param name="facing">The facing</param>
+        /// <param name="crewed">The crewed</param>
+        /// <returns>The int array</returns>
         private int[] SpawnTrailerSquad(int ownerId, string[] defs, float startX, float startY, int columns, float stepX, float stepY, float facing, bool crewed)
         {
             List<int> ids = new List<int>();
@@ -1427,6 +1696,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return ids.ToArray();
         }
 
+        /// <summary>
+        /// Trailers the attack move using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="ids">The ids</param>
+        /// <param name="destination">The destination</param>
         private void TrailerAttackMove(int ownerId, int[] ids, Vector2 destination)
         {
             if (ids == null || ids.Length == 0)
@@ -1444,6 +1719,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             });
         }
 
+        /// <summary>
+        /// Trailers the footprint free using the specified occupied
+        /// </summary>
+        /// <param name="occupied">The occupied</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="bw">The bw</param>
+        /// <param name="bh">The bh</param>
+        /// <returns>The bool</returns>
         private bool TrailerFootprintFree(bool[,] occupied, int w, int h, int x, int y, int bw, int bh)
         {
             if (x < 1 || y < 1 || x + bw > w - 1 || y + bh > h - 1)
@@ -1465,6 +1751,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return true;
         }
 
+        /// <summary>
+        /// Builds the trailer city using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="originX">The origin</param>
+        /// <param name="originY">The origin</param>
         private void BuildTrailerCity(string faction, int ownerId, int originX, int originY)
         {
             const int width = 35;
@@ -1597,6 +1890,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Starts the trailer city scene using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
         private void StartTrailerCityScene(string faction)
         {
             MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
@@ -1642,6 +1939,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _trailerRevealAll = true;
         }
 
+        /// <summary>
+        /// Starts the trailer units land scene
+        /// </summary>
         private void StartTrailerUnitsLandScene()
         {
             MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
@@ -1683,6 +1983,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _trailerRevealAll = true;
         }
 
+        /// <summary>
+        /// Starts the trailer units naval scene
+        /// </summary>
         private void StartTrailerUnitsNavalScene()
         {
             MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
@@ -1712,6 +2015,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _trailerRevealAll = true;
         }
 
+        /// <summary>
+        /// Starts the trailer battle land scene
+        /// </summary>
         private void StartTrailerBattleLandScene()
         {
             MissionDef mission = BuildTrailerMission(MissionCatalog.TestingGroundsId);
@@ -1750,6 +2056,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _trailerRevealAll = true;
         }
 
+        /// <summary>
+        /// Starts the trailer battle naval scene
+        /// </summary>
         private void StartTrailerBattleNavalScene()
         {
             MissionDef mission = BuildTrailerMission("sparta_coast");
@@ -1791,6 +2100,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _trailerRevealAll = true;
         }
 
+        /// <summary>
+        /// Runs the trailer scene script
+        /// </summary>
         private void RunTrailerSceneScript()
         {
             int f = _frameCounter;
@@ -1852,6 +2164,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Runs the trailer ui scene using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
         private void RunTrailerUiScene(int f)
         {
             if (f == 70) OpenCampaignSelect();
@@ -1884,6 +2200,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             else if (f == 695) LobbyCycleFaction(2, 1);
         }
 
+        /// <summary>
+        /// Runs the trailer battle land scene using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
         private void RunTrailerBattleLandScene(int f)
         {
             if (f == 90)
@@ -1931,6 +2251,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Runs the trailer battle naval scene using the specified f
+        /// </summary>
+        /// <param name="f">The </param>
         private void RunTrailerBattleNavalScene(int f)
         {
             if (f == 120)
@@ -2194,6 +2518,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             GameBuild.Trace($"startup mode={GameBuild.ModeLabel} unlockAll={GameBuild.UnlockAllContent} profile={Profile.ProfileName} language={Loc.CurrentCode} difficulty={Profile.Difficulty} resolution={Profile.Resolution} window={_windowLogicalWidth}x{_windowLogicalHeight} framebuffer={FramebufferWidth}x{FramebufferHeight} mission={CurrentMissionId} screen={Screen} demo={_demoMode} autoshot={!string.IsNullOrEmpty(_autoShotPath)}");
         }
 
+        /// <summary>
+        /// Updates the layout using the specified force
+        /// </summary>
+        /// <param name="force">The force</param>
         private void UpdateLayout(bool force = false)
         {
             int windowWidth = 1280;
@@ -2369,11 +2697,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
+        /// <summary>
+        /// Resolves the texture scale using the specified resource name
+        /// </summary>
+        /// <param name="resourceName">The resource name</param>
+        /// <returns>The float</returns>
         private float ResolveTextureScale(string resourceName)
         {
             return GraphicsOptions.TextureScaleForResource(resourceName, Profile);
         }
 
+        /// <summary>
+        /// Qualities the preset label using the specified quality
+        /// </summary>
+        /// <param name="quality">The quality</param>
+        /// <returns>The string</returns>
         private static string QualityPresetLabel(string quality)
         {
             switch (quality)
@@ -2384,6 +2722,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Marks the custom quality
+        /// </summary>
         private void MarkCustomQuality()
         {
             if (Profile != null)
@@ -2392,6 +2733,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Applies the startup screen using the specified screen
+        /// </summary>
+        /// <param name="screen">The screen</param>
         private void ApplyStartupScreen(string screen)
         {
             GameBuild.Trace($"startup_screen requested={screen}");
@@ -2660,6 +3005,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             Screen = GameScreen.InGame;
         }
 
+        /// <summary>
+        /// Focuses the camera on home
+        /// </summary>
         private void FocusCameraOnHome()
         {
             if (World == null || Camera == null)
@@ -2716,6 +3064,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             ApplyCinematicCamera();
         }
 
+        /// <summary>
+        /// Applies the cinematic camera
+        /// </summary>
         private void ApplyCinematicCamera()
         {
             if (World == null || Camera == null || Cinematic == null || Cinematic.CurrentShot == null)
@@ -2726,6 +3077,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             CinematicCamera.Apply(Camera, Cinematic.CurrentShot, World, World.LocalPlayerId, Cinematic.ShotElapsed, _cinematicClock);
         }
 
+        /// <summary>
+        /// Plays the cinematic voice for current shot
+        /// </summary>
         private void PlayCinematicVoiceForCurrentShot()
         {
             if (Cinematic == null || Cinematic.CurrentShot == null)
@@ -2738,6 +3092,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayNarration(Cinematic.CurrentVoiceClipId, 0.95f);
         }
 
+        /// <summary>
+        /// Updates the cinematic using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
         private void UpdateCinematic(float dt)
         {
             if (Cinematic == null || !Cinematic.HasSequence)
@@ -3969,6 +4327,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Counts the pending crew using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="machineId">The machine id</param>
+        /// <returns>The pending</returns>
         private static int CountPendingCrew(SimWorld world, int ownerId, int machineId)
         {
             int pending = 0;
@@ -4909,6 +5274,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Updates the music band
+        /// </summary>
         private void UpdateMusicBand()
         {
             if (_audioMusicBand == 0)
@@ -4926,6 +5294,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Resolves the music state
+        /// </summary>
+        /// <returns>The string</returns>
         private string ResolveMusicState()
         {
             if (Screen == GameScreen.Loading)
@@ -4963,6 +5335,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return AudioCatalog.StateMenu;
         }
 
+        /// <summary>
+        /// Ins the game music state
+        /// </summary>
+        /// <returns>The string</returns>
         private string InGameMusicState()
         {
             if (World != null && World.Mission != null && World.Mission.IsFinished)
@@ -4974,6 +5350,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return _audioMusicBand == 1 ? AudioCatalog.StateTense : AudioCatalog.StateCalm;
         }
 
+        /// <summary>
+        /// Updates the ambience state
+        /// </summary>
         private void UpdateAmbienceState()
         {
             string desired = null;
@@ -4989,6 +5368,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio.SetAmbience(desired);
         }
 
+        /// <summary>
+        /// Hases the enemy near own buildings using the specified threat
+        /// </summary>
+        /// <param name="threat">The threat</param>
+        /// <returns>The bool</returns>
         private bool HasEnemyNearOwnBuildings(out float threat)
         {
             threat = 0f;
@@ -5172,6 +5556,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Plays the select sound using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <param name="withVoice">The with voice</param>
         private void PlaySelectSound(Unit unit, bool withVoice = true)
         {
             if (_audio == null || unit == null)
@@ -5251,6 +5640,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Applies the profile campaign unlocks
+        /// </summary>
         private void ApplyProfileCampaignUnlocks()
         {
             if (World == null || Profile == null || IsNetworkMatch)
@@ -5274,6 +5666,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Announces the campaign unlocks using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
         private void AnnounceCampaignUnlocks(CampaignUnlockResult result)
         {
             if (result == null || _hud == null)
@@ -6025,6 +6421,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
+        /// <summary>
+        /// Finds the next diplomacy target using the specified human id
+        /// </summary>
+        /// <param name="humanId">The human id</param>
+        /// <param name="current">The current</param>
+        /// <returns>The int</returns>
         private int FindNextDiplomacyTarget(int humanId, int current)
         {
             if (World == null || World.Players.Count == 0)
@@ -6177,6 +6579,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.open", 0.8f);
         }
 
+        /// <summary>
+        /// Clears the confirmation
+        /// </summary>
         private void ClearConfirmation()
         {
             _confirmTitleKey = null;
@@ -6328,6 +6733,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 ResetProfileProgressNow, name);
         }
 
+        /// <summary>
+        /// Resets the profile progress now
+        /// </summary>
         private void ResetProfileProgressNow()
         {
             if (Profile == null)
@@ -6401,6 +6809,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return false;
         }
 
+        /// <summary>
+        /// Deletes the profile by name now using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         private bool DeleteProfileByNameNow(string name)
         {
             bool removed = Persistence.ProfileStore.DeleteProfile(name);
@@ -6419,6 +6832,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return true;
         }
 
+        /// <summary>
+        /// Applies the active profile using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
         private void ApplyActiveProfile(Persistence.PlayerProfile profile)
         {
             Profile = profile ?? new Persistence.PlayerProfile();
@@ -6468,6 +6885,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             CloseWiki(true);
         }
 
+        /// <summary>
+        /// Closes the wiki using the specified sound
+        /// </summary>
+        /// <param name="sound">The sound</param>
         private void CloseWiki(bool sound)
         {
             if (Screen != GameScreen.Wiki)
@@ -6507,6 +6928,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Captures the wiki location
+        /// </summary>
+        /// <returns>The wiki location</returns>
         private WikiLocation CaptureWikiLocation()
         {
             string entryId = string.Empty;
@@ -6519,6 +6944,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return new WikiLocation { Category = WikiCategoryIndex, EntryId = entryId, Scroll = WikiScroll };
         }
 
+        /// <summary>
+        /// Pushes the wiki history
+        /// </summary>
         private void PushWikiHistory()
         {
             if (Screen != GameScreen.Wiki)
@@ -6535,6 +6963,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Applies the wiki location using the specified location
+        /// </summary>
+        /// <param name="location">The location</param>
         private void ApplyWikiLocation(WikiLocation location)
         {
             int categoryCount = WikiCatalog.CategoryCount;
@@ -6754,6 +7186,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Ensures the wiki entries
+        /// </summary>
         private void EnsureWikiEntries()
         {
             if (_wikiCachedCategory == WikiCategoryIndex && _wikiCachedLanguage == Loc.CurrentCode)
@@ -6802,6 +7237,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             OpenCampaignSelectFromGameNow();
         }
 
+        /// <summary>
+        /// Opens the campaign select from game now
+        /// </summary>
         private void OpenCampaignSelectFromGameNow()
         {
             _campaignOpenedFromGame = true;
@@ -7087,6 +7525,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Resets the custom opponent slots
+        /// </summary>
         private void ResetCustomOpponentSlots()
         {
             int[] defaultFactions = { 1, 2, 0, 1, 2, 0, 1 };
@@ -7584,6 +8025,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _audio?.PlayUi("ui.toggle");
         }
 
+        /// <summary>
+        /// Commits the effect option using the specified changed
+        /// </summary>
+        /// <param name="changed">The changed</param>
         private void CommitEffectOption(bool changed)
         {
             if (!changed)
@@ -7997,6 +8442,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return SaveGameToSlotNow(index);
         }
 
+        /// <summary>
+        /// Saves the game to slot now using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The ok</returns>
         private bool SaveGameToSlotNow(int index)
         {
             if (World == null)
@@ -8031,6 +8481,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             SaveGameToSlot(SaveSlotIndex);
         }
 
+        /// <summary>
+        /// Currents the mission display name
+        /// </summary>
+        /// <returns>The string</returns>
         private string CurrentMissionDisplayName()
         {
             if (CurrentIsSkirmish)
@@ -8042,6 +8496,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return info != null ? Loc.T(info.Name) : Loc.T("custom.title");
         }
 
+        /// <summary>
+        /// Creates the save metadata
+        /// </summary>
+        /// <returns>The save metadata</returns>
         private SaveMetadata CreateSaveMetadata()
         {
             return new SaveMetadata
@@ -8071,6 +8529,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 () => DeleteSaveSlotNow(index), index);
         }
 
+        /// <summary>
+        /// Deletes the save slot now using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
         private void DeleteSaveSlotNow(int slot)
         {
             bool deleted = SaveStore.DeleteSlot(slot);
@@ -8094,6 +8556,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             return LoadGameSlotNow(slot);
         }
 
+        /// <summary>
+        /// Loads the game slot now using the specified slot
+        /// </summary>
+        /// <param name="slot">The slot</param>
+        /// <returns>The bool</returns>
         private bool LoadGameSlotNow(int slot)
         {
             LoadedSave loaded = SaveStore.LoadSlot(slot, Database);
@@ -8259,6 +8726,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             StartLobbyProbe();
         }
 
+        /// <summary>
+        /// Starts the lobby probe
+        /// </summary>
         private void StartLobbyProbe()
         {
             if (OperatingSystem.IsBrowser())
@@ -8617,6 +9087,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
         // Network session lifecycle and match bootstrap
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Ensures the network session
+        /// </summary>
         private void EnsureNetworkSession()
         {
             if (_network != null)
@@ -8630,6 +9103,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             _networkLostHandled = false;
         }
 
+        /// <summary>
+        /// Closes the network session
+        /// </summary>
         private void CloseNetworkSession()
         {
             NetworkMultiplayerSession session = _network;
@@ -8646,6 +9122,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Ons the network status using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="arg">The arg</param>
         private void OnNetworkStatus(string key, string arg)
         {
             if (string.IsNullOrEmpty(key))
@@ -8661,6 +9142,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             }
         }
 
+        /// <summary>
+        /// Ons the network match chat using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void OnNetworkMatchChat(NetworkChatMessage message)
         {
             if (World == null || message == null)
@@ -9286,6 +9771,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
             RestartMissionNow();
         }
 
+        /// <summary>
+        /// Restarts the mission now
+        /// </summary>
         private void RestartMissionNow()
         {
             StartMission();
@@ -9301,6 +9789,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game
                 "confirm.exit_accept", ExitGameNow);
         }
 
+        /// <summary>
+        /// Exits the game now
+        /// </summary>
         private void ExitGameNow()
         {
             if (_audio != null)

@@ -301,6 +301,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Maps the key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="players">The players</param>
+        /// <param name="missionId">The mission id</param>
+        /// <param name="art">The art</param>
+        /// <param name="suggestedFaction">The suggested faction</param>
+        /// <returns>The custom map info</returns>
         private static CustomMapInfo Map(string key, int players, string missionId, string art, int suggestedFaction)
         {
             return new CustomMapInfo
@@ -314,6 +323,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             };
         }
 
+        /// <summary>
+        /// Specials the map using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="players">The players</param>
+        /// <param name="art">The art</param>
+        /// <param name="suggestedFaction">The suggested faction</param>
+        /// <param name="unlockCampaign">The unlock campaign</param>
+        /// <returns>The custom map info</returns>
         private static CustomMapInfo SpecialMap(string key, int players, string art, int suggestedFaction, int unlockCampaign)
         {
             return new CustomMapInfo
@@ -329,6 +347,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             };
         }
 
+        /// <summary>
+        /// Builds the all maps
+        /// </summary>
+        /// <returns>The all</returns>
         private static CustomMapInfo[] BuildAllMaps()
         {
             CustomMapInfo[] all = new CustomMapInfo[Maps.Length + SpecialMaps.Length + DebugMaps.Length];
@@ -338,6 +360,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return all;
         }
 
+        /// <summary>
+        /// Builds the debug maps
+        /// </summary>
+        /// <returns>The custom map info array</returns>
         private static CustomMapInfo[] BuildDebugMaps()
         {
 #if DEBUG

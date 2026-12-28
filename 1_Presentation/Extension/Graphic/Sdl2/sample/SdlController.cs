@@ -17,7 +17,13 @@ namespace Alis.Extension.Graphic.Sdl2.Sample
     /// </summary>
     public static class SdlController
     {
+        /// <summary>
+        /// The width
+        /// </summary>
         private const int Width = 800;
+        /// <summary>
+        /// The height
+        /// </summary>
         private const int Height = 600;
 
         /// <summary>Runs the SDL2 triangle sample until the window is closed or Escape is pressed.</summary>
@@ -89,6 +95,15 @@ namespace Alis.Extension.Graphic.Sdl2.Sample
             }
         }
 
+        /// <summary>
+        /// Draws the filled triangle using the specified renderer
+        /// </summary>
+        /// <param name="renderer">The renderer</param>
+        /// <param name="topX">The top</param>
+        /// <param name="topY">The top</param>
+        /// <param name="leftX">The left</param>
+        /// <param name="bottomY">The bottom</param>
+        /// <param name="rightX">The right</param>
         private static void DrawFilledTriangle(IntPtr renderer, float topX, float topY, float leftX, float bottomY,
             float rightX)
         {

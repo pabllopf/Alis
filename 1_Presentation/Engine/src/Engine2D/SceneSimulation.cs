@@ -7,6 +7,9 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public static class SceneSimulation
     {
+        /// <summary>
+        /// The scene physics world
+        /// </summary>
         private static readonly ConditionalWeakTable<SceneDocument, ScenePhysicsWorld> Worlds =
             new ConditionalWeakTable<SceneDocument, ScenePhysicsWorld>();
 
@@ -67,6 +70,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the world using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <returns>The scene physics world</returns>
         private static ScenePhysicsWorld CreateWorld(SceneDocument scene) => new ScenePhysicsWorld(scene);
     }
 }

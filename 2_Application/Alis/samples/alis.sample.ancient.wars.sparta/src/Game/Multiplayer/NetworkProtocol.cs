@@ -19,51 +19,129 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
     /// <summary>Request sent by a guest to join a room.</summary>
     public sealed class LobbyJoinRequest
     {
+        /// <summary>
+        /// Gets or sets the value of the session id
+        /// </summary>
         public string SessionId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the player name
+        /// </summary>
         public string PlayerName { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the faction index
+        /// </summary>
         public int FactionIndex { get; set; } = -1;
     }
 
     /// <summary>Participant-local lobby mutation relayed to the host.</summary>
     public sealed class LobbyPlayerAction
     {
+        /// <summary>
+        /// Gets or sets the value of the player id
+        /// </summary>
         public string PlayerId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the kind
+        /// </summary>
         public string Kind { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the delta
+        /// </summary>
         public int Delta { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the value
+        /// </summary>
         public bool Value { get; set; }
     }
 
     /// <summary>Lobby chat line synchronized between peers.</summary>
     public sealed class LobbyChatMessage
     {
+        /// <summary>
+        /// Gets or sets the value of the sender id
+        /// </summary>
         public string SenderId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the sender name
+        /// </summary>
         public string SenderName { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the text
+        /// </summary>
         public string Text { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the is system
+        /// </summary>
         public bool IsSystem { get; set; }
     }
 
     /// <summary>One participant in a networked skirmish.</summary>
     public sealed class NetworkMatchPlayer
     {
+        /// <summary>
+        /// Gets or sets the value of the owner id
+        /// </summary>
         public int OwnerId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the player id
+        /// </summary>
         public string PlayerId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the faction index
+        /// </summary>
         public int FactionIndex { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the faction id
+        /// </summary>
         public string FactionId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the colour index
+        /// </summary>
         public int ColourIndex { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the team
+        /// </summary>
         public int Team { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is human
+        /// </summary>
         public bool IsHuman { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is ai
+        /// </summary>
         public bool IsAi { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is host
+        /// </summary>
         public bool IsHost { get; set; }
     }
 
     /// <summary>Complete deterministic battle setup sent by the host at match start.</summary>
     public sealed class NetworkMatchConfig
     {
+        /// <summary>
+        /// Gets or sets the value of the session id
+        /// </summary>
         public string SessionId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the game name
+        /// </summary>
         public string GameName { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the map index
+        /// </summary>
         public int MapIndex { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the difficulty
+        /// </summary>
         public string Difficulty { get; set; } = "normal";
+        /// <summary>
+        /// Gets the value of the players
+        /// </summary>
         public List<NetworkMatchPlayer> Players { get; } = new List<NetworkMatchPlayer>();
 
         /// <summary>Finds the participant bound to a network player identifier.</summary>
@@ -103,17 +181,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
     /// <summary>One lockstep turn containing commands tagged for a simulation tick.</summary>
     public sealed class NetworkGameTurn
     {
+        /// <summary>
+        /// Gets or sets the value of the tick
+        /// </summary>
         public int Tick { get; set; }
+        /// <summary>
+        /// Gets the value of the commands
+        /// </summary>
         public List<SimCommand> Commands { get; } = new List<SimCommand>();
     }
 
     /// <summary>In-game chat relayed by the host.</summary>
     public sealed class NetworkChatMessage
     {
+        /// <summary>
+        /// Gets or sets the value of the sender id
+        /// </summary>
         public string SenderId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the sender owner id
+        /// </summary>
         public int SenderOwnerId { get; set; } = -1;
+        /// <summary>
+        /// Gets or sets the value of the sender name
+        /// </summary>
         public string SenderName { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the text
+        /// </summary>
         public string Text { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the allies only
+        /// </summary>
         public bool AlliesOnly { get; set; }
     }
 
@@ -541,6 +640,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             writer.WriteEndObject();
         }
 
+        /// <summary>
+        /// Writes the commands using the specified writer
+        /// </summary>
+        /// <param name="writer">The writer</param>
+        /// <param name="commands">The commands</param>
         private static void WriteCommands(JsonWriter writer, IReadOnlyList<SimCommand> commands)
         {
             writer.WriteStartArray("commands");
@@ -559,6 +663,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             writer.WriteEndArray();
         }
 
+        /// <summary>
+        /// Writes the command using the specified writer
+        /// </summary>
+        /// <param name="writer">The writer</param>
+        /// <param name="command">The command</param>
         private static void WriteCommand(JsonWriter writer, SimCommand command)
         {
             writer.WriteStartObject();
@@ -719,6 +828,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             writer.WriteEndObject();
         }
 
+        /// <summary>
+        /// Kinds the of using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        /// <returns>The string</returns>
         private static string KindOf(SimCommand command)
         {
             switch (command)
@@ -761,6 +875,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Writes the ints using the specified writer
+        /// </summary>
+        /// <param name="writer">The writer</param>
+        /// <param name="name">The name</param>
+        /// <param name="values">The values</param>
         private static void WriteInts(JsonWriter writer, string name, int[] values)
         {
             writer.WriteStartArray(name);
@@ -775,12 +895,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             writer.WriteEndArray();
         }
 
+        /// <summary>
+        /// Writes the vector using the specified writer
+        /// </summary>
+        /// <param name="writer">The writer</param>
+        /// <param name="value">The value</param>
         private static void WriteVector(JsonWriter writer, Vector2 value)
         {
             writer.WriteNumber("x", value.X);
             writer.WriteNumber("y", value.Y);
         }
 
+        /// <summary>
+        /// Reads the commands using the specified array
+        /// </summary>
+        /// <param name="array">The array</param>
+        /// <param name="output">The output</param>
         private static void ReadCommands(JsonElement array, List<SimCommand> output)
         {
             foreach (JsonElement item in array.EnumerateArray())
@@ -798,6 +928,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Reads the command using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <returns>The command</returns>
         private static SimCommand ReadCommand(JsonElement item)
         {
             SimCommand command;
@@ -944,6 +1079,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return command;
         }
 
+        /// <summary>
+        /// Reads the ints using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="name">The name</param>
+        /// <returns>The int array</returns>
         private static int[] ReadInts(JsonElement item, string name)
         {
             if (!item.TryGetProperty(name, out JsonElement array) || array.ValueKind != JsonValueKind.Array)
@@ -963,11 +1104,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return values.Count == 0 ? Array.Empty<int>() : values.ToArray();
         }
 
+        /// <summary>
+        /// Reads the vector using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <returns>The vector</returns>
         private static Vector2 ReadVector(JsonElement item)
         {
             return new Vector2(ReadFloat(item, "x", 0f), ReadFloat(item, "y", 0f));
         }
 
+        /// <summary>
+        /// Tries the parse object using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
+        /// <param name="document">The document</param>
+        /// <returns>The bool</returns>
         private static bool TryParseObject(string payload, out JsonDocument document)
         {
             document = null;
@@ -994,6 +1146,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Reads the string using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         private static string ReadString(JsonElement element, string name)
         {
             if (element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String)
@@ -1004,6 +1162,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return string.Empty;
         }
 
+        /// <summary>
+        /// Reads the int using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static int ReadInt(JsonElement element, string name, int fallback)
         {
             if (element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int result))
@@ -1014,6 +1179,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return fallback;
         }
 
+        /// <summary>
+        /// Reads the float using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static float ReadFloat(JsonElement element, string name, float fallback)
         {
             if (element.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetSingle(out float result))
@@ -1024,6 +1196,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return fallback;
         }
 
+        /// <summary>
+        /// Reads the bool using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static bool ReadBool(JsonElement element, string name, bool fallback)
         {
             if (element.TryGetProperty(name, out JsonElement value) &&
@@ -1035,6 +1214,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return fallback;
         }
 
+        /// <summary>
+        /// Writes the write
+        /// </summary>
+        /// <param name="write">The write</param>
+        /// <returns>The string</returns>
         private static string Write(Action<JsonWriter> write)
         {
             using MemoryStream stream = new MemoryStream();

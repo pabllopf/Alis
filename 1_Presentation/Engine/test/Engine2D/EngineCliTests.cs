@@ -12,6 +12,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for the headless CLI, scene validation, export, simulation, rendering and profiler.</summary>
     public class EngineCliTests
     {
+        /// <summary>
+        /// Creates the scene
+        /// </summary>
+        /// <returns>The scene</returns>
         private static SceneDocument CreateScene()
         {
             SceneDocument scene = new SceneDocument
@@ -35,6 +39,13 @@ namespace Alis.App.Engine.Test.Engine2D
             return scene;
         }
 
+        /// <summary>
+        /// Writes the scene using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="scene">The scene</param>
+        /// <param name="name">The name</param>
+        /// <returns>The path</returns>
         private static string WriteScene(string directory, SceneDocument scene, string name = "scene.json")
         {
             string path = Path.Combine(directory, name);
@@ -42,6 +53,11 @@ namespace Alis.App.Engine.Test.Engine2D
             return path;
         }
 
+        /// <summary>
+        /// Runs the args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <returns>The int code string out string err</returns>
         private static (int Code, string Out, string Err) Run(params string[] args)
         {
             StringWriter output = new StringWriter();
@@ -50,6 +66,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return (code, output.ToString(), error.ToString());
         }
 
+        /// <summary>
+        /// Tests that commands help version info and usage errors
+        /// </summary>
         [Fact]
         public void Commands_HelpVersionInfoAndUsageErrors()
         {
@@ -83,6 +102,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, code);
         }
 
+        /// <summary>
+        /// Tests that validate and export report errors and write canonical scene
+        /// </summary>
         [Fact]
         public void ValidateAndExport_ReportErrorsAndWriteCanonicalScene()
         {
@@ -152,6 +174,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that run headless advances simulation and saves without window
+        /// </summary>
         [Fact]
         public void RunHeadless_AdvancesSimulationAndSavesWithoutWindow()
         {
@@ -193,6 +218,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that render headless writes bmp without graphics context
+        /// </summary>
         [Fact]
         public void RenderHeadless_WritesBmpWithoutGraphicsContext()
         {
@@ -234,6 +262,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that frame profiler sections percentiles ring and json
+        /// </summary>
         [Fact]
         public void FrameProfiler_SectionsPercentilesRingAndJson()
         {

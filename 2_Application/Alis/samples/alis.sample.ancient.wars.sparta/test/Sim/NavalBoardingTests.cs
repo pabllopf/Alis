@@ -13,6 +13,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
     /// <summary>Tests naval grappling, marine superiority, prize crews and boarding alerts.</summary>
     public class NavalBoardingTests
     {
+        /// <summary>
+        /// Coastals the mission
+        /// </summary>
+        /// <returns>The mission</returns>
         private static MissionDef CoastalMission()
         {
             MissionDef mission = TestWorld.FlatMission(20, 14);

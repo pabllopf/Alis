@@ -15,7 +15,13 @@ namespace Alis.App.Engine.Editor
         /// <summary>Folder name used for newly created project scripts.</summary>
         public const string ScriptsFolder = "Scripts";
 
+        /// <summary>
+        /// The browser prefix
+        /// </summary>
         private const string BrowserPrefix = "script.";
+        /// <summary>
+        /// The utf encoding
+        /// </summary>
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
         /// <summary>Resolves the project script directory on disk.</summary>
@@ -366,6 +372,13 @@ namespace Alis.App.Engine.Editor
                    "}\n";
         }
 
+        /// <summary>
+        /// Collects the scripts using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
+        /// <param name="directory">The directory</param>
+        /// <param name="scripts">The scripts</param>
+        /// <param name="depth">The depth</param>
         private static void CollectScripts(string root, string directory, List<string> scripts, int depth)
         {
             if (depth > 24 || scripts.Count >= 2048)
@@ -411,6 +424,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Resolves the project root using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The project root</returns>
         private static string ResolveProjectRoot(string projectRoot)
         {
             if (string.IsNullOrWhiteSpace(projectRoot) ||
@@ -422,6 +440,13 @@ namespace Alis.App.Engine.Editor
             return projectRoot;
         }
 
+        /// <summary>
+        /// Resolves the full path using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The string</returns>
         private static string ResolveFullPath(string projectRoot, string relativePath, out string error)
         {
             error = string.Empty;
@@ -445,6 +470,12 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Tries the normalize relative path using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="normalized">The normalized</param>
+        /// <returns>The bool</returns>
         private static bool TryNormalizeRelativePath(string path, out string normalized)
         {
             normalized = string.Empty;

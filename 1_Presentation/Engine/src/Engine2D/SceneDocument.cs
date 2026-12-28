@@ -717,6 +717,10 @@ namespace Alis.App.Engine.Engine2D
             return scene;
         }
 
+        /// <summary>
+        /// Creates the sample goal graph
+        /// </summary>
+        /// <returns>The graph</returns>
         private static SceneNodeGraph CreateSampleGoalGraph()
         {
             SceneNodeGraph graph = new SceneNodeGraph {Name = "Goal Blueprint"};
@@ -748,6 +752,11 @@ namespace Alis.App.Engine.Engine2D
             return graph;
         }
 
+        /// <summary>
+        /// Clones the sorting layers using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <returns>The copy</returns>
         private static List<SceneSortingLayer> CloneSortingLayers(List<SceneSortingLayer> source)
         {
             List<SceneSortingLayer> copy = new List<SceneSortingLayer>();

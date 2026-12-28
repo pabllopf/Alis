@@ -13,6 +13,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// </summary>
     public class SceneAssetCodecTests
     {
+        /// <summary>
+        /// Creates the prefab
+        /// </summary>
+        /// <returns>The prefab</returns>
         private static ScenePrefab CreatePrefab()
         {
             ScenePrefab prefab = new ScenePrefab
@@ -54,6 +58,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return prefab;
         }
 
+        /// <summary>
+        /// Tests that prefab codec round trips objects overrides nesting and library
+        /// </summary>
         [Fact]
         public void PrefabCodec_RoundTripsObjectsOverridesNestingAndLibrary()
         {
@@ -134,6 +141,9 @@ namespace Alis.App.Engine.Test.Engine2D
                 ScenePrefabCodec.Serialize(basePrefab) + "]}", out _, out _));
         }
 
+        /// <summary>
+        /// Tests that timeline codec round trips tracks events interpolation and libraries
+        /// </summary>
         [Fact]
         public void TimelineCodec_RoundTripsTracksEventsInterpolationAndLibraries()
         {
@@ -224,6 +234,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(SceneAnimationTimelineCodec.TryDeserializeLibrary("{bad", out _, out _));
         }
 
+        /// <summary>
+        /// Tests that animator codec round trips parameters states transitions and rejects invalid graphs
+        /// </summary>
         [Fact]
         public void AnimatorCodec_RoundTripsParametersStatesTransitionsAndRejectsInvalidGraphs()
         {
@@ -279,6 +292,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("Missing", error, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that skeleton codec round trips hierarchy slots bind pose and rejects invalid data
+        /// </summary>
         [Fact]
         public void SkeletonCodec_RoundTripsHierarchySlotsBindPoseAndRejectsInvalidData()
         {
@@ -335,6 +351,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(SceneSkeletonCodec.TryDeserialize(badBind, out _, out _));
         }
 
+        /// <summary>
+        /// Tests that scene document codec object json round trips complex object
+        /// </summary>
         [Fact]
         public void SceneDocumentCodec_ObjectJsonRoundTripsComplexObject()
         {

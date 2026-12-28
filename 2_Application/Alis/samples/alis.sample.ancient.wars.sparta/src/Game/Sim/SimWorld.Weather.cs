@@ -9,8 +9,14 @@ using System.Numerics;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
+        /// <summary>
+        /// The fire spread timer
+        /// </summary>
         private float _fireSpreadTimer;
 
         /// <summary>Active mission weather: clear, rain, snow or dust.</summary>
@@ -117,6 +123,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Ignites the neighbours using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
         private void IgniteNeighbours(Building source)
         {
             float windLength = MathF.Sqrt(WindX * WindX + WindY * WindY);

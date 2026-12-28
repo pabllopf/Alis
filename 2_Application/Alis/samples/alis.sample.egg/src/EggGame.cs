@@ -104,6 +104,17 @@ namespace Alis.Sample.Egg
     /// </summary>
     public sealed class EggTypeInfo
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="EggTypeInfo"/> class
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="name">The name</param>
+        /// <param name="description">The description</param>
+        /// <param name="basePoints">The base points</param>
+        /// <param name="perfectMin">The perfect min</param>
+        /// <param name="perfectMax">The perfect max</param>
+        /// <param name="burnAt">The burn at</param>
+        /// <param name="heatRate">The heat rate</param>
         internal EggTypeInfo(EggType type, string name, string description, int basePoints,
             float perfectMin, float perfectMax, float burnAt, float heatRate)
         {
@@ -206,6 +217,9 @@ namespace Alis.Sample.Egg
         /// <summary>Doneness below this value is still raw.</summary>
         public const float RawThreshold = 0.30f;
 
+        /// <summary>
+        /// The quail
+        /// </summary>
         private static readonly EggTypeInfo[] Definitions =
         {
             new EggTypeInfo(EggType.Classic, "CLASSIC", "Golden yolk, balanced heat", 100, 0.90f, 1.16f, 1.78f, 1.00f),
@@ -214,9 +228,21 @@ namespace Alis.Sample.Egg
             new EggTypeInfo(EggType.Quail, "QUAIL EGG", "Small, delicate, narrow window", 170, 0.78f, 0.98f, 1.58f, 1.28f)
         };
 
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
+        /// <summary>
+        /// The cooking
+        /// </summary>
         private EggScreen _screenBeforePause = EggScreen.Cooking;
+        /// <summary>
+        /// The target pan
+        /// </summary>
         private float _targetPanX;
+        /// <summary>
+        /// The target pan
+        /// </summary>
         private float _targetPanY;
 
         /// <summary>Initializes the game in the main menu.</summary>
@@ -565,6 +591,9 @@ namespace Alis.Sample.Egg
             Doneness = Math.Max(0f, doneness);
         }
 
+        /// <summary>
+        /// Resets the round state
+        /// </summary>
         private void ResetRoundState()
         {
             Doneness = 0f;
@@ -574,6 +603,10 @@ namespace Alis.Sample.Egg
             LastRoundSuccess = false;
         }
 
+        /// <summary>
+        /// Completes the cooking using the specified doneness
+        /// </summary>
+        /// <param name="doneness">The doneness</param>
         private void CompleteCooking(EggDoneness doneness)
         {
             LastDoneness = doneness;
@@ -602,6 +635,13 @@ namespace Alis.Sample.Egg
             Screen = EggScreen.RoundResult;
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float Clamp(float value, float min, float max)
         {
             return value < min ? min : value > max ? max : value;

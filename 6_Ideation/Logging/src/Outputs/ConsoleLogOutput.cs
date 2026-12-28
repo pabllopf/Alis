@@ -116,6 +116,11 @@ namespace Alis.Core.Aspect.Logging.Outputs
             }
         }
 
+        /// <summary>
+        /// Gets the color using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
+        /// <returns>The console color</returns>
         private static ConsoleColor GetColor(LogLevel level) => level switch
         {
             LogLevel.Trace => ConsoleColor.Gray,

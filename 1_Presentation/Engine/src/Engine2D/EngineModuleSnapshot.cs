@@ -229,6 +229,11 @@ namespace Alis.App.Engine.Engine2D
             return missing.Length == 0;
         }
 
+        /// <summary>
+        /// Appends the missing using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="name">The name</param>
         private static void AppendMissing(StringBuilder builder, string name)
         {
             if (builder.Length > 0)

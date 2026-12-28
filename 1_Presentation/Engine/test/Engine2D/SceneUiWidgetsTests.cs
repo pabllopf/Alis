@@ -8,6 +8,13 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for built-in UI widgets, RTL layout, scrolling and world-space canvas mapping.</summary>
     public class SceneUiWidgetsTests
     {
+        /// <summary>
+        /// Places the node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The node</returns>
         private static SceneUiNode Place(SceneUiNode node, float x, float y)
         {
             node.AnchorMin = new Vector2F(0f, 0f);
@@ -17,6 +24,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return node;
         }
 
+        /// <summary>
+        /// Tests that toggle dropdown and button activate with pointer and submit
+        /// </summary>
         [Fact]
         public void Toggle_Dropdown_And_Button_ActivateWithPointerAndSubmit()
         {
@@ -61,6 +71,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, selectionChanges);
         }
 
+        /// <summary>
+        /// Tests that slider tracks pointer drag and quantizes value
+        /// </summary>
         [Fact]
         public void Slider_TracksPointerDragAndQuantizesValue()
         {
@@ -91,6 +104,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(100f, slider.Value, 3);
         }
 
+        /// <summary>
+        /// Tests that text input types backspaces and honors max length
+        /// </summary>
         [Fact]
         public void TextInput_TypesBackspacesAndHonorsMaxLength()
         {
@@ -115,6 +131,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("x", input.Text);
         }
 
+        /// <summary>
+        /// Tests that scroll view computes clamps and applies wheel offset
+        /// </summary>
         [Fact]
         public void ScrollView_ComputesClampsAndAppliesWheelOffset()
         {
@@ -142,6 +161,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, scroll.ScrollOffset, 3);
         }
 
+        /// <summary>
+        /// Tests that right to left container places first child on right
+        /// </summary>
         [Fact]
         public void RightToLeftContainer_PlacesFirstChildOnRight()
         {
@@ -159,6 +181,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(210f, second.Bounds.Max.X, 2);
         }
 
+        /// <summary>
+        /// Tests that world canvas maps coordinates and routes pointer
+        /// </summary>
         [Fact]
         public void WorldCanvas_MapsCoordinatesAndRoutesPointer()
         {

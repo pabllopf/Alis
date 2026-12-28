@@ -167,8 +167,17 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class UiTextBuffer : IDisposable
     {
+        /// <summary>
+        /// The buffer
+        /// </summary>
         private readonly IntPtr _buffer;
+        /// <summary>
+        /// The capacity
+        /// </summary>
         private readonly int _capacity;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>

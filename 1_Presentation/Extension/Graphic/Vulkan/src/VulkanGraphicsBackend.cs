@@ -14,6 +14,9 @@ namespace Alis.Extension.Graphic.Vulkan
         /// <summary>Stable backend identifier.</summary>
         public const string BackendId = "vulkan";
 
+        /// <summary>
+        /// The vulkan graphics backend
+        /// </summary>
         private static readonly VulkanGraphicsBackend Instance = new VulkanGraphicsBackend();
 
         /// <summary>Registers this backend module. Safe to call multiple times.</summary>
@@ -24,6 +27,9 @@ namespace Alis.Extension.Graphic.Vulkan
         }
 
 #pragma warning disable CA2255 // Graphics backend modules intentionally auto-register when their assembly is loaded.
+        /// <summary>
+        /// Autoes the register
+        /// </summary>
         [ModuleInitializer]
         internal static void AutoRegister()
         {
@@ -72,6 +78,10 @@ namespace Alis.Extension.Graphic.Vulkan
             throw new NotSupportedException(StatusMessage);
         }
 
+        /// <summary>
+        /// Probes the loader
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool ProbeLoader()
         {
             string[] candidates =

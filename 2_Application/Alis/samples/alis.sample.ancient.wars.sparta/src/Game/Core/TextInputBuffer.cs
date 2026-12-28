@@ -16,6 +16,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
     /// </summary>
     public sealed class TextInputBuffer
     {
+        /// <summary>
+        /// The string builder
+        /// </summary>
         private readonly StringBuilder _builder = new StringBuilder();
 
         /// <summary>Creates a buffer limiting the stored text length.</summary>

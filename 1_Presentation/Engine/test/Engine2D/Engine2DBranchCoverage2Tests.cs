@@ -11,12 +11,23 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Additional branch coverage for prefabs, scripting, UI, runtime and gameplay.</summary>
     public class Engine2DBranchCoverage2Tests
     {
+        /// <summary>
+        /// The empty script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class EmptyScript : SceneScriptBehaviour
         {
         }
 
+        /// <summary>
+        /// The script registry factory class
+        /// </summary>
         private sealed class ScriptRegistryFactory
         {
+            /// <summary>
+            /// Creates
+            /// </summary>
+            /// <returns>The registry</returns>
             public static SceneScriptRegistry Create()
             {
                 SceneScriptRegistry registry = new SceneScriptRegistry();
@@ -25,6 +36,12 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Builds the target prefab using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="rootLocalId">The root local id</param>
+        /// <returns>The scene prefab</returns>
         private static ScenePrefab BuildTargetPrefab(string id, int rootLocalId = 1)
         {
             SceneBehavior behavior = new SceneBehavior
@@ -79,6 +96,9 @@ namespace Alis.App.Engine.Test.Engine2D
             };
         }
 
+        /// <summary>
+        /// Tests that prefab branches nested reuse revert create and describe
+        /// </summary>
         [Fact]
         public void PrefabBranches_NestedReuseRevertCreateAndDescribe()
         {
@@ -189,6 +209,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }));
         }
 
+        /// <summary>
+        /// Tests that scripting branches defaults nullable fields errors sort and scheduler
+        /// </summary>
         [Fact]
         public void ScriptingBranches_DefaultsNullableFieldsErrorsSortAndScheduler()
         {
@@ -292,6 +315,9 @@ namespace Alis.App.Engine.Test.Engine2D
             scriptSystem.Dispose();
         }
 
+        /// <summary>
+        /// Tests that skeleton branches add set parent finite skin scale and weights
+        /// </summary>
         [Fact]
         public void SkeletonBranches_AddSetParentFiniteSkinScaleAndWeights()
         {
@@ -344,6 +370,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(result.IsFinite);
         }
 
+        /// <summary>
+        /// Tests that scene runtime and node script guard branches
+        /// </summary>
         [Fact]
         public void SceneRuntimeAndNodeScriptGuardBranches()
         {
@@ -423,12 +452,20 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(enabledRuntime.Scripts.LastTimersCompleted >= 1);
         }
 
+        /// <summary>
+        /// Runtimes the step viewport using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="viewport">The viewport</param>
         private static void RuntimeStepViewport(SceneRuntime runtime, Vector2F viewport)
         {
             runtime.ViewportSize = viewport;
             Assert.Throws<EngineValidationException>(() => runtime.Step(0.016f));
         }
 
+        /// <summary>
+        /// Tests that ui branches events bindings focus modal layout and hover
+        /// </summary>
         [Fact]
         public void UiBranches_EventsBindingsFocusModalLayoutAndHover()
         {
@@ -588,13 +625,23 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True((bool) enabled.Invoke(null, new object[] { new SceneUiNode(51) }));
         }
 
+        /// <summary>
+        /// The noop disposable class
+        /// </summary>
+        /// <seealso cref="IDisposable"/>
         private sealed class NoopDisposable : IDisposable
         {
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
             }
         }
 
+        /// <summary>
+        /// Tests that scene input and animator branch edges
+        /// </summary>
         [Fact]
         public void SceneInputAndAnimatorBranchEdges()
         {

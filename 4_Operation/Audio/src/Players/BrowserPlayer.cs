@@ -49,6 +49,9 @@ namespace Alis.Core.Audio.Players
         ///     Shared OpenAL device and context used by every browser voice.
         /// </summary>
         private static readonly object ContextLock = new object();
+        /// <summary>
+        /// The zero
+        /// </summary>
         private static IntPtr _context = IntPtr.Zero;
 
         /// <summary>

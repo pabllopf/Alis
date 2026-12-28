@@ -11,52 +11,193 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public enum EditorIconKind
     {
+        /// <summary>
+        /// The folder editor icon kind
+        /// </summary>
         Folder,
+        /// <summary>
+        /// The folder open editor icon kind
+        /// </summary>
         FolderOpen,
+        /// <summary>
+        /// The file editor icon kind
+        /// </summary>
         File,
+        /// <summary>
+        /// The image editor icon kind
+        /// </summary>
         Image,
+        /// <summary>
+        /// The sprite editor icon kind
+        /// </summary>
         Sprite,
+        /// <summary>
+        /// The sprite sheet editor icon kind
+        /// </summary>
         SpriteSheet,
+        /// <summary>
+        /// The photo editor icon kind
+        /// </summary>
         Photo,
+        /// <summary>
+        /// The audio editor icon kind
+        /// </summary>
         Audio,
+        /// <summary>
+        /// The video editor icon kind
+        /// </summary>
         Video,
+        /// <summary>
+        /// The text editor icon kind
+        /// </summary>
         Text,
+        /// <summary>
+        /// The code editor icon kind
+        /// </summary>
         Code,
+        /// <summary>
+        /// The config editor icon kind
+        /// </summary>
         Config,
+        /// <summary>
+        /// The font editor icon kind
+        /// </summary>
         Font,
+        /// <summary>
+        /// The archive editor icon kind
+        /// </summary>
         Archive,
+        /// <summary>
+        /// The scene editor icon kind
+        /// </summary>
         Scene,
+        /// <summary>
+        /// The shader editor icon kind
+        /// </summary>
         Shader,
+        /// <summary>
+        /// The binary editor icon kind
+        /// </summary>
         Binary,
+        /// <summary>
+        /// The unknown editor icon kind
+        /// </summary>
         Unknown,
+        /// <summary>
+        /// The up editor icon kind
+        /// </summary>
         Up,
+        /// <summary>
+        /// The refresh editor icon kind
+        /// </summary>
         Refresh,
+        /// <summary>
+        /// The search editor icon kind
+        /// </summary>
         Search,
+        /// <summary>
+        /// The clear editor icon kind
+        /// </summary>
         Clear,
+        /// <summary>
+        /// The grid editor icon kind
+        /// </summary>
         Grid,
+        /// <summary>
+        /// The list editor icon kind
+        /// </summary>
         List,
+        /// <summary>
+        /// The plus editor icon kind
+        /// </summary>
         Plus,
+        /// <summary>
+        /// The folder plus editor icon kind
+        /// </summary>
         FolderPlus,
+        /// <summary>
+        /// The save editor icon kind
+        /// </summary>
         Save,
+        /// <summary>
+        /// The play editor icon kind
+        /// </summary>
         Play,
+        /// <summary>
+        /// The pause editor icon kind
+        /// </summary>
         Pause,
+        /// <summary>
+        /// The stop editor icon kind
+        /// </summary>
         Stop,
+        /// <summary>
+        /// The previous editor icon kind
+        /// </summary>
         Previous,
+        /// <summary>
+        /// The next editor icon kind
+        /// </summary>
         Next,
+        /// <summary>
+        /// The volume editor icon kind
+        /// </summary>
         Volume,
+        /// <summary>
+        /// The mute editor icon kind
+        /// </summary>
         Mute,
+        /// <summary>
+        /// The loop editor icon kind
+        /// </summary>
         Loop,
+        /// <summary>
+        /// The zoom in editor icon kind
+        /// </summary>
         ZoomIn,
+        /// <summary>
+        /// The zoom out editor icon kind
+        /// </summary>
         ZoomOut,
+        /// <summary>
+        /// The fit editor icon kind
+        /// </summary>
         Fit,
+        /// <summary>
+        /// The checker editor icon kind
+        /// </summary>
         Checker,
+        /// <summary>
+        /// The assign editor icon kind
+        /// </summary>
         Assign,
+        /// <summary>
+        /// The trash editor icon kind
+        /// </summary>
         Trash,
+        /// <summary>
+        /// The info editor icon kind
+        /// </summary>
         Info,
+        /// <summary>
+        /// The warning editor icon kind
+        /// </summary>
         Warning,
+        /// <summary>
+        /// The error editor icon kind
+        /// </summary>
         Error,
+        /// <summary>
+        /// The check editor icon kind
+        /// </summary>
         Check,
+        /// <summary>
+        /// The close editor icon kind
+        /// </summary>
         Close,
+        /// <summary>
+        /// The camera editor icon kind
+        /// </summary>
         Camera
     }
 
@@ -66,15 +207,45 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public static class EditorIcons
     {
+        /// <summary>
+        /// The text primary
+        /// </summary>
         private static readonly Vector4F Neutral = EditorTheme.TextPrimary;
+        /// <summary>
+        /// The text muted
+        /// </summary>
         private static readonly Vector4F Muted = EditorTheme.TextMuted;
+        /// <summary>
+        /// The accent
+        /// </summary>
         private static readonly Vector4F Blue = EditorTheme.Accent;
+        /// <summary>
+        /// The cyan
+        /// </summary>
         private static readonly Vector4F Cyan = EditorTheme.Cyan;
+        /// <summary>
+        /// The success
+        /// </summary>
         private static readonly Vector4F Green = EditorTheme.Success;
+        /// <summary>
+        /// The warning
+        /// </summary>
         private static readonly Vector4F Amber = EditorTheme.Warning;
+        /// <summary>
+        /// The orange
+        /// </summary>
         private static readonly Vector4F Orange = EditorTheme.Orange;
+        /// <summary>
+        /// The purple
+        /// </summary>
         private static readonly Vector4F Purple = EditorTheme.Purple;
+        /// <summary>
+        /// The pink
+        /// </summary>
         private static readonly Vector4F Pink = EditorTheme.Pink;
+        /// <summary>
+        /// The error
+        /// </summary>
         private static readonly Vector4F Red = EditorTheme.Error;
 
         /// <summary>
@@ -576,6 +747,11 @@ namespace Alis.App.Engine.Editor
             return clicked;
         }
 
+        /// <summary>
+        /// Ises the audio extension using the specified extension
+        /// </summary>
+        /// <param name="extension">The extension</param>
+        /// <returns>The bool</returns>
         private static bool IsAudioExtension(string extension)
         {
             return extension == ".wav" || extension == ".mp3" || extension == ".ogg" || extension == ".flac" ||
@@ -583,6 +759,11 @@ namespace Alis.App.Engine.Editor
                    extension == ".wma" || extension == ".midi" || extension == ".mid";
         }
 
+        /// <summary>
+        /// Draws the folder using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="open">The open</param>
         private static void DrawFolder(IconCanvas c, bool open)
         {
             Vector2F[] body = open
@@ -605,6 +786,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the image using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="photo">The photo</param>
         private static void DrawImage(IconCanvas c, bool photo)
         {
             c.RoundRect(3f, 4.5f, 21f, 19.5f, 2.2f, true);
@@ -617,6 +803,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the sprite sheet using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawSpriteSheet(IconCanvas c)
         {
             c.RoundRect(3f, 3f, 21f, 21f, 2f, true);
@@ -629,6 +819,10 @@ namespace Alis.App.Engine.Editor
             c.FillCircle(16f, 16f, 2.1f);
         }
 
+        /// <summary>
+        /// Draws the audio using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawAudio(IconCanvas c)
         {
             c.FillEllipse(7.5f, 18f, 3.2f, 2.3f);
@@ -638,6 +832,10 @@ namespace Alis.App.Engine.Editor
             c.StrokePoly(new[] {c.P(10f, 6.5f), c.P(14f, 7.8f), c.P(19f, 4.5f), c.P(19f, 8.2f), c.P(14f, 11.3f), c.P(10f, 10.2f)}, true);
         }
 
+        /// <summary>
+        /// Draws the video using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawVideo(IconCanvas c)
         {
             c.RoundRect(2.5f, 5f, 21.5f, 19f, 2.4f, true);
@@ -646,6 +844,11 @@ namespace Alis.App.Engine.Editor
             c.FillTriangle(c.P(9.8f, 8.6f), c.P(15.8f, 12f), c.P(9.8f, 15.4f));
         }
 
+        /// <summary>
+        /// Draws the document using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="lines">The lines</param>
         private static void DrawDocument(IconCanvas c, int lines)
         {
             Vector2F[] page = new[]
@@ -661,6 +864,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the code using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawCode(IconCanvas c)
         {
             c.StrokePoly(new[] {c.P(8.5f, 7f), c.P(3.5f, 12f), c.P(8.5f, 17f)}, false);
@@ -668,6 +875,10 @@ namespace Alis.App.Engine.Editor
             c.StrokeLine(13.5f, 5.5f, 10.5f, 18.5f);
         }
 
+        /// <summary>
+        /// Draws the gear using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawGear(IconCanvas c)
         {
             c.StrokeCircle(12f, 12f, 4.3f, 12);
@@ -681,6 +892,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the font using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawFont(IconCanvas c)
         {
             c.StrokePoly(new[] {c.P(5f, 20f), c.P(12f, 4f), c.P(19f, 20f)}, false);
@@ -689,6 +904,10 @@ namespace Alis.App.Engine.Editor
             c.StrokeLine(16f, 20f, 20f, 20f);
         }
 
+        /// <summary>
+        /// Draws the archive using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawArchive(IconCanvas c)
         {
             c.RoundRect(3f, 5f, 21f, 20f, 2f, true);
@@ -698,6 +917,10 @@ namespace Alis.App.Engine.Editor
             c.FillRect(10.5f, 13.5f, 13.5f, 17f, 0.8f, 0.55f);
         }
 
+        /// <summary>
+        /// Draws the scene using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawScene(IconCanvas c)
         {
             c.FillTriangle(c.P(4f, 18f), c.P(9f, 8f), c.P(14f, 18f), 0.25f);
@@ -706,6 +929,10 @@ namespace Alis.App.Engine.Editor
             c.StrokeLine(14f, 18f, 21f, 18f);
         }
 
+        /// <summary>
+        /// Draws the shader using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawShader(IconCanvas c)
         {
             c.RoundRect(2.5f, 4f, 21.5f, 20f, 2f, true);
@@ -718,6 +945,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the chip using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawChip(IconCanvas c)
         {
             c.RoundRect(6f, 6f, 18f, 18f, 1.5f, true);
@@ -732,6 +963,13 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the chevron using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
+        /// <param name="direction">The direction</param>
         private static void DrawChevron(IconCanvas c, float dx, float dy, float direction)
         {
             _ = dx;
@@ -748,24 +986,41 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the refresh using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawRefresh(IconCanvas c)
         {
             c.DrawArc(12f, 12f, 7.2f, -55f, 255f, 18);
             c.FillTriangle(c.P(17.8f, 4.5f), c.P(21.5f, 8.5f), c.P(16f, 9.6f));
         }
 
+        /// <summary>
+        /// Draws the search using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawSearch(IconCanvas c)
         {
             c.StrokeCircle(10f, 10f, 6f, 20);
             c.StrokeLine(14.5f, 14.5f, 20.5f, 20.5f);
         }
 
+        /// <summary>
+        /// Draws the cross using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="radius">The radius</param>
         private static void DrawCross(IconCanvas c, float radius)
         {
             c.StrokeLine(12f - radius, 12f - radius, 12f + radius, 12f + radius);
             c.StrokeLine(12f + radius, 12f - radius, 12f - radius, 12f + radius);
         }
 
+        /// <summary>
+        /// Draws the grid using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawGrid(IconCanvas c)
         {
             c.RoundRect(4f, 4f, 10.5f, 10.5f, 1f, true);
@@ -774,6 +1029,10 @@ namespace Alis.App.Engine.Editor
             c.RoundRect(13.5f, 13.5f, 20f, 20f, 1f, true);
         }
 
+        /// <summary>
+        /// Draws the list icon using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawListIcon(IconCanvas c)
         {
             for (int i = 0; i < 3; i++)
@@ -784,12 +1043,23 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the plus using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="radius">The radius</param>
         private static void DrawPlus(IconCanvas c, float x, float y, float radius)
         {
             c.StrokeLine(x - radius, y, x + radius, y);
             c.StrokeLine(x, y - radius, x, y + radius);
         }
 
+        /// <summary>
+        /// Draws the save using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawSave(IconCanvas c)
         {
             c.RoundRect(3.5f, 3.5f, 20.5f, 20.5f, 2f, true);
@@ -798,11 +1068,20 @@ namespace Alis.App.Engine.Editor
             c.FillRect(9f, 15.2f, 15f, 16.6f, 0.5f, 0.6f);
         }
 
+        /// <summary>
+        /// Draws the play using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawPlay(IconCanvas c)
         {
             c.FillTriangle(c.P(8f, 5f), c.P(19.5f, 12f), c.P(8f, 19f));
         }
 
+        /// <summary>
+        /// Draws the speaker using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="withWaves">The with waves</param>
         private static void DrawSpeaker(IconCanvas c, bool withWaves)
         {
             c.FillPoly(new[] {c.P(3f, 9.5f), c.P(6.5f, 9.5f), c.P(11.5f, 5f), c.P(11.5f, 19f), c.P(6.5f, 14.5f), c.P(3f, 14.5f)});
@@ -818,6 +1097,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the loop using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawLoop(IconCanvas c)
         {
             c.StrokePoly(new[] {c.P(6f, 8f), c.P(17f, 8f), c.P(20f, 11f), c.P(20f, 14f)}, false);
@@ -826,6 +1109,11 @@ namespace Alis.App.Engine.Editor
             c.FillTriangle(c.P(19.5f, 16f), c.P(15.5f, 13.5f), c.P(15.5f, 18.5f));
         }
 
+        /// <summary>
+        /// Draws the zoom using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="plus">The plus</param>
         private static void DrawZoom(IconCanvas c, bool plus)
         {
             c.StrokeCircle(10f, 10f, 5.6f, 20);
@@ -837,6 +1125,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the fit using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawFit(IconCanvas c)
         {
             c.StrokePoly(new[] {c.P(4f, 9f), c.P(4f, 4f), c.P(9f, 4f)}, false);
@@ -846,6 +1138,10 @@ namespace Alis.App.Engine.Editor
             c.StrokeRect(8.5f, 8.5f, 15.5f, 15.5f);
         }
 
+        /// <summary>
+        /// Draws the checker using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawChecker(IconCanvas c)
         {
             c.StrokeRect(3.5f, 3.5f, 20.5f, 20.5f);
@@ -855,6 +1151,10 @@ namespace Alis.App.Engine.Editor
             c.FillRect(3.5f, 12f, 12f, 20.5f, 0f, 0.16f);
         }
 
+        /// <summary>
+        /// Draws the assign using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawAssign(IconCanvas c)
         {
             c.RoundRect(3.5f, 4f, 14f, 20f, 2f, true);
@@ -862,6 +1162,10 @@ namespace Alis.App.Engine.Editor
             c.FillTriangle(c.P(21.5f, 12f), c.P(16.5f, 8.5f), c.P(16.5f, 15.5f));
         }
 
+        /// <summary>
+        /// Draws the trash using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawTrash(IconCanvas c)
         {
             c.StrokeLine(4.5f, 7f, 19.5f, 7f);
@@ -871,6 +1175,11 @@ namespace Alis.App.Engine.Editor
             c.StrokeLine(14f, 10.5f, 13.5f, 17.5f);
         }
 
+        /// <summary>
+        /// Draws the circle symbol using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
+        /// <param name="info">The info</param>
         private static void DrawCircleSymbol(IconCanvas c, bool info)
         {
             c.StrokeCircle(12f, 12f, 8.5f, 24);
@@ -886,6 +1195,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the warning using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawWarning(IconCanvas c)
         {
             c.StrokePoly(new[] {c.P(12f, 3.5f), c.P(21.5f, 20f), c.P(2.5f, 20f)}, true);
@@ -893,11 +1206,19 @@ namespace Alis.App.Engine.Editor
             c.FillCircle(12f, 17.2f, 1.2f);
         }
 
+        /// <summary>
+        /// Draws the check using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawCheck(IconCanvas c)
         {
             c.StrokePoly(new[] {c.P(4.5f, 12.5f), c.P(9.5f, 17.5f), c.P(19.5f, 6.5f)}, false);
         }
 
+        /// <summary>
+        /// Draws the camera using the specified c
+        /// </summary>
+        /// <param name="c">The </param>
         private static void DrawCamera(IconCanvas c)
         {
             c.RoundRect(3f, 7f, 21f, 19f, 2f, true);
@@ -906,15 +1227,45 @@ namespace Alis.App.Engine.Editor
             c.FillCircle(12f, 13f, 1.4f);
         }
 
+        /// <summary>
+        /// The icon canvas
+        /// </summary>
         private readonly struct IconCanvas
         {
+            /// <summary>
+            /// The draw list
+            /// </summary>
             private readonly ImDrawListPtr _drawList;
+            /// <summary>
+            /// The origin
+            /// </summary>
             private readonly float _originX;
+            /// <summary>
+            /// The origin
+            /// </summary>
             private readonly float _originY;
+            /// <summary>
+            /// The unit
+            /// </summary>
             private readonly float _unit;
+            /// <summary>
+            /// The thickness
+            /// </summary>
             private readonly float _thickness;
+            /// <summary>
+            /// Gets the value of the color
+            /// </summary>
             public uint Color { get; }
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="IconCanvas"/> class
+            /// </summary>
+            /// <param name="drawList">The draw list</param>
+            /// <param name="originX">The origin</param>
+            /// <param name="originY">The origin</param>
+            /// <param name="unit">The unit</param>
+            /// <param name="color">The color</param>
+            /// <param name="thickness">The thickness</param>
             public IconCanvas(ImDrawListPtr drawList, float originX, float originY, float unit, uint color, float thickness)
             {
                 _drawList = drawList;
@@ -925,8 +1276,19 @@ namespace Alis.App.Engine.Editor
                 Color = color;
             }
 
+            /// <summary>
+            /// Ps the x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <returns>The vector</returns>
             public Vector2F P(float x, float y) => new Vector2F(_originX + (x * _unit), _originY + (y * _unit));
 
+            /// <summary>
+            /// Colors the with alpha using the specified alpha
+            /// </summary>
+            /// <param name="alpha">The alpha</param>
+            /// <returns>The uint</returns>
             public uint ColorWithAlpha(float alpha)
             {
                 uint baseColor = Color;
@@ -934,21 +1296,54 @@ namespace Alis.App.Engine.Editor
                 return (baseColor & 0x00FFFFFF) | ((uint) Math.Clamp((int) (a * alpha), 0, 255) << 24);
             }
 
+            /// <summary>
+            /// Strokes the line using the specified x 1
+            /// </summary>
+            /// <param name="x1">The </param>
+            /// <param name="y1">The </param>
+            /// <param name="x2">The </param>
+            /// <param name="y2">The </param>
             public void StrokeLine(float x1, float y1, float x2, float y2)
             {
                 _drawList.AddLine(P(x1, y1), P(x2, y2), Color, _thickness);
             }
 
+            /// <summary>
+            /// Fills the rect using the specified x 1
+            /// </summary>
+            /// <param name="x1">The </param>
+            /// <param name="y1">The </param>
+            /// <param name="x2">The </param>
+            /// <param name="y2">The </param>
+            /// <param name="rounding">The rounding</param>
+            /// <param name="alpha">The alpha</param>
             public void FillRect(float x1, float y1, float x2, float y2, float rounding = 0f, float alpha = 1f)
             {
                 _drawList.AddRectFilled(P(x1, y1), P(x2, y2), alpha >= 1f ? Color : ColorWithAlpha(alpha), rounding * _unit);
             }
 
+            /// <summary>
+            /// Strokes the rect using the specified x 1
+            /// </summary>
+            /// <param name="x1">The </param>
+            /// <param name="y1">The </param>
+            /// <param name="x2">The </param>
+            /// <param name="y2">The </param>
+            /// <param name="rounding">The rounding</param>
             public void StrokeRect(float x1, float y1, float x2, float y2, float rounding = 0f)
             {
                 _drawList.AddRect(P(x1, y1), P(x2, y2), Color, rounding * _unit, ImDrawFlags.None, _thickness);
             }
 
+            /// <summary>
+            /// Rounds the rect using the specified x 1
+            /// </summary>
+            /// <param name="x1">The </param>
+            /// <param name="y1">The </param>
+            /// <param name="x2">The </param>
+            /// <param name="y2">The </param>
+            /// <param name="rounding">The rounding</param>
+            /// <param name="stroke">The stroke</param>
             public void RoundRect(float x1, float y1, float x2, float y2, float rounding, bool stroke)
             {
                 Vector2F[] points =
@@ -962,16 +1357,36 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
+            /// <summary>
+            /// Fills the circle using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="radius">The radius</param>
             public void FillCircle(float x, float y, float radius)
             {
                 _drawList.AddCircleFilled(P(x, y), radius * _unit, Color, 16);
             }
 
+            /// <summary>
+            /// Strokes the circle using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="radius">The radius</param>
+            /// <param name="segments">The segments</param>
             public void StrokeCircle(float x, float y, float radius, int segments = 16)
             {
                 _drawList.AddCircle(P(x, y), radius * _unit, Color, segments, _thickness);
             }
 
+            /// <summary>
+            /// Fills the ellipse using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="radiusX">The radius</param>
+            /// <param name="radiusY">The radius</param>
             public void FillEllipse(float x, float y, float radiusX, float radiusY)
             {
                 Vector2F center = P(x, y);
@@ -986,16 +1401,37 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
+            /// <summary>
+            /// Fills the triangle using the specified a
+            /// </summary>
+            /// <param name="a">The </param>
+            /// <param name="b">The </param>
+            /// <param name="c">The </param>
+            /// <param name="alpha">The alpha</param>
             public void FillTriangle(Vector2F a, Vector2F b, Vector2F c, float alpha = 1f)
             {
                 _drawList.AddTriangleFilled(a, b, c, alpha >= 1f ? Color : ColorWithAlpha(alpha));
             }
 
+            /// <summary>
+            /// Fills the triangle using the specified ax
+            /// </summary>
+            /// <param name="ax">The ax</param>
+            /// <param name="ay">The ay</param>
+            /// <param name="bx">The bx</param>
+            /// <param name="by">The by</param>
+            /// <param name="cx">The cx</param>
+            /// <param name="cy">The cy</param>
             public void FillTriangle(float ax, float ay, float bx, float by, float cx, float cy)
             {
                 _drawList.AddTriangleFilled(P(ax, ay), P(bx, by), P(cx, cy), Color);
             }
 
+            /// <summary>
+            /// Fills the poly using the specified points
+            /// </summary>
+            /// <param name="points">The points</param>
+            /// <param name="alpha">The alpha</param>
             public void FillPoly(Vector2F[] points, float alpha = 1f)
             {
                 if (points.Length < 3)
@@ -1010,6 +1446,11 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
+            /// <summary>
+            /// Strokes the poly using the specified points
+            /// </summary>
+            /// <param name="points">The points</param>
+            /// <param name="closed">The closed</param>
             public void StrokePoly(Vector2F[] points, bool closed)
             {
                 if (points.Length < 2)
@@ -1028,6 +1469,15 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
+            /// <summary>
+            /// Draws the arc using the specified center x
+            /// </summary>
+            /// <param name="centerX">The center</param>
+            /// <param name="centerY">The center</param>
+            /// <param name="radius">The radius</param>
+            /// <param name="startDegrees">The start degrees</param>
+            /// <param name="endDegrees">The end degrees</param>
+            /// <param name="segments">The segments</param>
             public void DrawArc(float centerX, float centerY, float radius, float startDegrees, float endDegrees, int segments)
             {
                 Vector2F previous = new Vector2F();

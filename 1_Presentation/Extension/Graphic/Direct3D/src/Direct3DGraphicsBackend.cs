@@ -14,6 +14,9 @@ namespace Alis.Extension.Graphic.Direct3D
         /// <summary>Stable backend identifier.</summary>
         public const string BackendId = "direct3d11";
 
+        /// <summary>
+        /// The direct graphics backend
+        /// </summary>
         private static readonly Direct3DGraphicsBackend Instance = new Direct3DGraphicsBackend();
 
         /// <summary>Registers this backend module. Safe to call multiple times.</summary>
@@ -24,6 +27,9 @@ namespace Alis.Extension.Graphic.Direct3D
         }
 
 #pragma warning disable CA2255 // Graphics backend modules intentionally auto-register when their assembly is loaded.
+        /// <summary>
+        /// Autoes the register
+        /// </summary>
         [ModuleInitializer]
         internal static void AutoRegister()
         {
@@ -72,6 +78,10 @@ namespace Alis.Extension.Graphic.Direct3D
             throw new NotSupportedException(StatusMessage);
         }
 
+        /// <summary>
+        /// Probes the runtime
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool ProbeRuntime()
         {
             return NativeLibrary.TryLoad("d3d11.dll", out IntPtr _) ||

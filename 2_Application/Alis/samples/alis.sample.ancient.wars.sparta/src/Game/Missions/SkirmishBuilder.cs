@@ -34,13 +34,38 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// <summary>Maximum number of players in a custom battle (one human plus seven opponent/open slots).</summary>
         public const int MaxPlayers = 8;
 
+        /// <summary>
+        /// The testing camp min col
+        /// </summary>
         private const int TestingCampMinCol = 8;
+        /// <summary>
+        /// The testing camp min row
+        /// </summary>
         private const int TestingCampMinRow = 8;
+        /// <summary>
+        /// The testing camp max col exclusive
+        /// </summary>
         private const int TestingCampMaxColExclusive = 37;
+        /// <summary>
+        /// The testing camp max row exclusive
+        /// </summary>
         private const int TestingCampMaxRowExclusive = 31;
+        /// <summary>
+        /// The testing anchor margin
+        /// </summary>
         private const int TestingAnchorMargin = 8;
+        /// <summary>
+        /// The base border margin
+        /// </summary>
         private const int BaseBorderMargin = 4;
 
+        /// <summary>
+        /// Bases the anchors using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="testingGrounds">The testing grounds</param>
+        /// <returns>A list of int col and int row</returns>
         private static List<(int Col, int Row)> BaseAnchors(int width, int height, bool testingGrounds)
         {
             if (testingGrounds)
@@ -740,6 +765,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             };
         }
 
+        /// <summary>
+        /// Fortifies the base using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="faction">The faction</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="mainCol">The main col</param>
+        /// <param name="mainRow">The main row</param>
+        /// <param name="used">The used</param>
         private static void FortifyBase(MissionDef mission, string faction, int owner, int mainCol, int mainRow, bool[,] used)
         {
             int width = mission.Map.Width;
@@ -854,6 +888,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Main the building using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string MainBuilding(string faction)
         {
             switch (faction)
@@ -864,6 +903,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Barrackses the faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string Barracks(string faction)
         {
             switch (faction)
@@ -874,6 +918,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Workers the faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string Worker(string faction)
         {
             switch (faction)
@@ -884,6 +933,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Armies the faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string array</returns>
         private static string[] Army(string faction)
         {
             switch (faction)
@@ -894,6 +948,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Horses the faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string Horse(string faction)
         {
             switch (faction)
@@ -904,6 +963,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Specials the mount using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string SpecialMount(string faction)
         {
             switch (faction)
@@ -914,6 +978,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Sieges the machine using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string SiegeMachine(string faction)
         {
             switch (faction)
@@ -924,6 +993,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Supports the building for using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string SupportBuildingFor(string faction)
         {
             switch (faction)
@@ -934,6 +1008,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Supports the units for using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>A list of string</returns>
         private static List<string> SupportUnitsFor(string faction)
         {
             switch (faction)
@@ -944,6 +1023,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Sieges the building for using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The string</returns>
         private static string SiegeBuildingFor(string faction)
         {
             switch (faction)
@@ -954,6 +1038,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Sieges the units for using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>A list of string</returns>
         private static List<string> SiegeUnitsFor(string faction)
         {
             switch (faction)
@@ -964,6 +1053,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Compositions the for using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>A list of string</returns>
         private static List<string> CompositionFor(string faction)
         {
             switch (faction)
@@ -974,6 +1068,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Terrains the ok using the specified tile row
+        /// </summary>
+        /// <param name="tileRow">The tile row</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private static bool TerrainOk(string tileRow, int col, int row, int x, int y)
         {
             if (x < 0 || y < 0 || x >= tileRow.Length || y >= 1)
@@ -984,6 +1087,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return true;
         }
 
+        /// <summary>
+        /// Cells the land using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The bool</returns>
         private static bool CellLand(List<string> tiles, int width, int height, int col, int row)
         {
             if (col < 0 || row < 0 || col >= width || row >= height)
@@ -995,6 +1107,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return c == '.' || c == ',' || c == 'f';
         }
 
+        /// <summary>
+        /// Rects the free using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="nodes">The nodes</param>
+        /// <param name="used">The used</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <param name="sizeW">The size</param>
+        /// <param name="sizeH">The size</param>
+        /// <returns>The bool</returns>
         private static bool RectFree(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
             int col, int row, int sizeW, int sizeH)
         {
@@ -1020,23 +1145,77 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return true;
         }
 
+        /// <summary>
+        /// Distances the to corner using the specified col
+        /// </summary>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <param name="prefCol">The pref col</param>
+        /// <param name="prefRow">The pref row</param>
+        /// <returns>The int</returns>
         private static int DistanceToCorner(int col, int row, int prefCol, int prefRow)
         {
             return Math.Abs(col - prefCol) + Math.Abs(row - prefRow);
         }
 
+        /// <summary>
+        /// Tries the place base using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="used">The used</param>
+        /// <param name="prefCol">The pref col</param>
+        /// <param name="prefRow">The pref row</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The bool</returns>
         private static bool TryPlaceBase(List<string> tiles, int width, int height, bool[,] used, int prefCol, int prefRow,
             out int col, out int row)
         {
             return TryPlaceRect(tiles, width, height, new List<NodeDef>(), used, 4, 4, prefCol, prefRow, 1000, out col, out row, true, BaseBorderMargin);
         }
 
+        /// <summary>
+        /// Tries the place building using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="nodes">The nodes</param>
+        /// <param name="used">The used</param>
+        /// <param name="baseCol">The base col</param>
+        /// <param name="baseRow">The base row</param>
+        /// <param name="sizeW">The size</param>
+        /// <param name="sizeH">The size</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The bool</returns>
         private static bool TryPlaceBuilding(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
             int baseCol, int baseRow, int sizeW, int sizeH, int radius, out int col, out int row)
         {
             return TryPlaceRect(tiles, width, height, nodes, used, sizeW, sizeH, baseCol + 2, baseRow + 5, radius, out col, out row, false);
         }
 
+        /// <summary>
+        /// Tries the place rect using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="nodes">The nodes</param>
+        /// <param name="used">The used</param>
+        /// <param name="sizeW">The size</param>
+        /// <param name="sizeH">The size</param>
+        /// <param name="prefCol">The pref col</param>
+        /// <param name="prefRow">The pref row</param>
+        /// <param name="maxDistance">The max distance</param>
+        /// <param name="bestCol">The best col</param>
+        /// <param name="bestRow">The best row</param>
+        /// <param name="reserveMargin">The reserve margin</param>
+        /// <param name="borderMargin">The border margin</param>
+        /// <returns>The bool</returns>
         private static bool TryPlaceRect(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
             int sizeW, int sizeH, int prefCol, int prefRow, int maxDistance, out int bestCol, out int bestRow, bool reserveMargin,
             int borderMargin = 0)
@@ -1082,6 +1261,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return true;
         }
 
+        /// <summary>
+        /// Adds the starting units using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="db">The db</param>
+        /// <param name="factionId">The faction id</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="baseCol">The base col</param>
+        /// <param name="baseRow">The base row</param>
+        /// <param name="used">The used</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="workers">The workers</param>
+        /// <param name="soldiers">The soldiers</param>
         private static void AddStartingUnits(MissionDef mission, GameDatabase db, string factionId, int owner,
             int baseCol, int baseRow, bool[,] used, int width, int height, int workers, int soldiers)
         {
@@ -1109,6 +1302,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             AddShowcaseGroup(mission, db, factionId, owner, SiegeMachine(factionId), 0, baseCol, baseRow, used, width, height, ref index);
         }
 
+        /// <summary>
+        /// Ensures the base gold nodes using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="bases">The bases</param>
+        /// <param name="used">The used</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void EnsureBaseGoldNodes(MissionDef mission, List<(int Owner, int Col, int Row)> bases,
             bool[,] used, int width, int height)
         {
@@ -1212,6 +1413,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Adds the showcase group using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="db">The db</param>
+        /// <param name="factionId">The faction id</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="carrierDefId">The carrier def id</param>
+        /// <param name="riderOffset">The rider offset</param>
+        /// <param name="baseCol">The base col</param>
+        /// <param name="baseRow">The base row</param>
+        /// <param name="used">The used</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="index">The index</param>
         private static void AddShowcaseGroup(MissionDef mission, GameDatabase db, string factionId, int owner, string carrierDefId,
             int riderOffset, int baseCol, int baseRow, bool[,] used, int width, int height, ref int index)
         {
@@ -1256,6 +1472,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Finds the unit spot using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="nodes">The nodes</param>
+        /// <param name="used">The used</param>
+        /// <param name="baseCol">The base col</param>
+        /// <param name="baseRow">The base row</param>
+        /// <param name="index">The index</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private static bool FindUnitSpot(List<string> tiles, int width, int height, List<NodeDef> nodes, bool[,] used,
             int baseCol, int baseRow, ref int index, out float x, out float y)
         {
@@ -1325,6 +1555,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return false;
         }
 
+        /// <summary>
+        /// Adds the testing grounds buildings using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="db">The db</param>
+        /// <param name="factionId">The faction id</param>
+        /// <param name="mainCol">The main col</param>
+        /// <param name="mainRow">The main row</param>
+        /// <param name="used">The used</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <exception cref="InvalidOperationException"></exception>
         private static void AddTestingGroundsBuildings(MissionDef mission, GameDatabase db, string factionId,
             int mainCol, int mainRow, bool[,] used, int width, int height)
         {
@@ -1370,6 +1612,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Tries the place testing building using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="nodes">The nodes</param>
+        /// <param name="used">The used</param>
+        /// <param name="sizeW">The size</param>
+        /// <param name="sizeH">The size</param>
+        /// <param name="coastal">The coastal</param>
+        /// <param name="prefCol">The pref col</param>
+        /// <param name="prefRow">The pref row</param>
+        /// <param name="bestCol">The best col</param>
+        /// <param name="bestRow">The best row</param>
+        /// <returns>The bool</returns>
         private static bool TryPlaceTestingBuilding(List<string> tiles, int width, int height, List<NodeDef> nodes,
             bool[,] used, int sizeW, int sizeH, bool coastal, int prefCol, int prefRow, out int bestCol, out int bestRow)
         {
@@ -1422,6 +1680,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return true;
         }
 
+        /// <summary>
+        /// Rings the has water using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <param name="sizeW">The size</param>
+        /// <param name="sizeH">The size</param>
+        /// <returns>The bool</returns>
         private static bool RingHasWater(List<string> tiles, int width, int height, int col, int row, int sizeW, int sizeH)
         {
             for (int y = row - 1; y <= row + sizeH; y++)
@@ -1439,6 +1708,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return false;
         }
 
+        /// <summary>
+        /// Adds the testing grounds units using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="db">The db</param>
+        /// <param name="factionId">The faction id</param>
+        /// <param name="mainCol">The main col</param>
+        /// <param name="mainRow">The main row</param>
+        /// <param name="used">The used</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
         private static void AddTestingGroundsUnits(MissionDef mission, GameDatabase db, string factionId,
             int mainCol, int mainRow, bool[,] used, int width, int height)
         {
@@ -1486,6 +1768,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Tries the find testing unit spot using the specified tiles
+        /// </summary>
+        /// <param name="tiles">The tiles</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="nodes">The nodes</param>
+        /// <param name="used">The used</param>
+        /// <param name="naval">The naval</param>
+        /// <param name="prefX">The pref</param>
+        /// <param name="prefY">The pref</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The bool</returns>
         private static bool TryFindTestingUnitSpot(List<string> tiles, int width, int height, List<NodeDef> nodes,
             bool[,] used, bool naval, float prefX, float prefY, out float x, out float y)
         {

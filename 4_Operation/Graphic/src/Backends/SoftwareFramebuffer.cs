@@ -58,6 +58,11 @@ namespace Alis.Core.Graphic.Backends
         /// <summary>Compares two pixels for inequality.</summary>
         public static bool operator !=(Rgba32 left, Rgba32 right) => !left.Equals(right);
 
+        /// <summary>
+        /// Returns the byte using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The byte</returns>
         private static byte ToByte(float value)
         {
             float clamped = value < 0f ? 0f : value > 1f ? 1f : value;
@@ -140,6 +145,9 @@ namespace Alis.Core.Graphic.Backends
         /// <summary>Hard maximum supported dimension to keep allocation bounded on 32-bit hosts.</summary>
         public const int MaxDimension = 4096;
 
+        /// <summary>
+        /// The pixels
+        /// </summary>
         private byte[] _pixels;
 
         /// <summary>Initializes an RGBA framebuffer of the given size.</summary>
@@ -541,6 +549,13 @@ namespace Alis.Core.Graphic.Backends
             FillRotatedRect(center, new Vector2F(length, thickness), angle, color);
         }
 
+        /// <summary>
+        /// Samples the bilinear using the specified texture
+        /// </summary>
+        /// <param name="texture">The texture</param>
+        /// <param name="u">The </param>
+        /// <param name="v">The </param>
+        /// <returns>The rgba 32</returns>
         private static Rgba32 SampleBilinear(SoftwareTexture texture, float u, float v)
         {
             float fx = u * texture.Width - 0.5f;
@@ -564,6 +579,16 @@ namespace Alis.Core.Graphic.Backends
                 BlendBilinear(p00.A, p10.A, p01.A, p11.A, tx, ty));
         }
 
+        /// <summary>
+        /// Blends the bilinear using the specified c 00
+        /// </summary>
+        /// <param name="c00">The 00</param>
+        /// <param name="c10">The 10</param>
+        /// <param name="c01">The 01</param>
+        /// <param name="c11">The 11</param>
+        /// <param name="tx">The tx</param>
+        /// <param name="ty">The ty</param>
+        /// <returns>The byte</returns>
         private static byte BlendBilinear(byte c00, byte c10, byte c01, byte c11, float tx, float ty)
         {
             float top = c00 + (c10 - c00) * tx;
@@ -571,16 +596,41 @@ namespace Alis.Core.Graphic.Backends
             return ToByte((top + (bottom - top) * ty) / 255f);
         }
 
+        /// <summary>
+        /// Returns the byte using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The byte</returns>
         private static byte ToByte(float value) => (byte)Math.Round(Clamp01(value) * 255f);
 
+        /// <summary>
+        /// Blends the channel using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="sa">The sa</param>
+        /// <param name="da">The da</param>
+        /// <param name="outAlpha">The out alpha</param>
+        /// <returns>The byte</returns>
         private static byte BlendChannel(byte source, byte destination, float sa, float da, float outAlpha)
         {
             float value = (source / 255f * sa + destination / 255f * da * (1f - sa)) / outAlpha;
             return (byte)Math.Round(Clamp01(value) * 255f);
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float Clamp01(float value) => value < 0f ? 0f : value > 1f ? 1f : value;
 
+        /// <summary>
+        /// Validates the dimensions using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <exception cref="ArgumentOutOfRangeException"></exception>
         private static void ValidateDimensions(int width, int height)
         {
             if (width <= 0 || height <= 0 || width > MaxDimension || height > MaxDimension)
@@ -590,6 +640,12 @@ namespace Alis.Core.Graphic.Backends
             }
         }
 
+        /// <summary>
+        /// Validates the coordinate using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <exception cref="ArgumentOutOfRangeException">Pixel coordinate is outside the framebuffer.</exception>
         private void ValidateCoordinate(int x, int y)
         {
             if (x < 0 || y < 0 || x >= Width || y >= Height)

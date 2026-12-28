@@ -6,9 +6,21 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Primitive kinds supported by the formal debug draw layer.</summary>
     public enum SceneDebugShapeKind
     {
+        /// <summary>
+        /// The line scene debug shape kind
+        /// </summary>
         Line,
+        /// <summary>
+        /// The rect scene debug shape kind
+        /// </summary>
         Rect,
+        /// <summary>
+        /// The circle scene debug shape kind
+        /// </summary>
         Circle,
+        /// <summary>
+        /// The text scene debug shape kind
+        /// </summary>
         Text
     }
 
@@ -43,6 +55,9 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneDebugDraw
     {
+        /// <summary>
+        /// The scene debug command
+        /// </summary>
         private readonly List<SceneDebugCommand> _commands = new List<SceneDebugCommand>();
 
         /// <summary>Gets or sets whether debug drawing is enabled.</summary>
@@ -152,6 +167,11 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Acceptses the point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private bool Accepts(Vector2F point)
         {
             if (!IsActive)
@@ -163,6 +183,11 @@ namespace Alis.App.Engine.Engine2D
                    !float.IsInfinity(point.X) && !float.IsInfinity(point.Y);
         }
 
+        /// <summary>
+        /// Safes the thickness using the specified thickness
+        /// </summary>
+        /// <param name="thickness">The thickness</param>
+        /// <returns>The float</returns>
         private static float SafeThickness(float thickness) =>
             float.IsNaN(thickness) || float.IsInfinity(thickness) || thickness <= 0f
                 ? 1f

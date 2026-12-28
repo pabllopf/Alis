@@ -183,6 +183,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             Assert.True(HudController.CinematicFadeAlpha(6f, 6f) > 100);
         }
 
+        /// <summary>
+        /// Dialogues the speaker narrator
+        /// </summary>
+        /// <returns>The string</returns>
         private static string DialogueSpeakerNarrator()
         {
             return Loc.T("dialogue.speaker.narrator");

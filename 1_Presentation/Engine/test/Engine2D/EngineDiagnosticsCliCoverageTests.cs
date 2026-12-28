@@ -11,64 +11,314 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual coverage for diagnostics, profiler, module snapshots and CLI error paths.</summary>
     public class EngineDiagnosticsCliCoverageTests
     {
+        /// <summary>
+        /// The minimal backend class
+        /// </summary>
+        /// <seealso cref="IGraphicsBackend"/>
         private sealed class MinimalBackend : IGraphicsBackend
         {
+            /// <summary>
+            /// Gets or sets the value of the id
+            /// </summary>
             public string Id { get; set; } = "fake";
+            /// <summary>
+            /// Gets the value of the display name
+            /// </summary>
             public string DisplayName => "Fake";
+            /// <summary>
+            /// Gets the value of the kind
+            /// </summary>
             public GraphicsBackendKind Kind => GraphicsBackendKind.OpenGl;
+            /// <summary>
+            /// Gets the value of the description
+            /// </summary>
             public string Description => "Fake backend";
+            /// <summary>
+            /// Gets the value of the is available
+            /// </summary>
             public bool IsAvailable => true;
+            /// <summary>
+            /// Gets the value of the status message
+            /// </summary>
             public string StatusMessage => string.Empty;
+            /// <summary>
+            /// Gets the value of the priority
+            /// </summary>
             public int Priority => 0;
+            /// <summary>
+            /// Creates the session
+            /// </summary>
+            /// <returns>The graphics session</returns>
             public IGraphicsSession CreateSession() => null;
         }
 
+        /// <summary>
+        /// The minimal device class
+        /// </summary>
+        /// <seealso cref="IGraphicsDevice"/>
         private sealed class MinimalDevice : IGraphicsDevice
         {
+            /// <summary>
+            /// Gets or sets the value of the api name
+            /// </summary>
             public string ApiName { get; set; } = "FakeApi";
+            /// <summary>
+            /// Gets the value of the renderer name
+            /// </summary>
             public string RendererName => "Fake";
+            /// <summary>
+            /// Creates the shader using the specified stage
+            /// </summary>
+            /// <param name="stage">The stage</param>
+            /// <param name="source">The source</param>
+            /// <param name="success">The success</param>
+            /// <param name="infoLog">The info log</param>
+            /// <returns>The uint</returns>
             public uint CreateShader(GraphicsShaderStage stage, string source, out bool success, out string infoLog) { success = true; infoLog = string.Empty; return 1; }
+            /// <summary>
+            /// Deletes the shader using the specified shader
+            /// </summary>
+            /// <param name="shader">The shader</param>
             public void DeleteShader(uint shader) { }
+            /// <summary>
+            /// Creates the program
+            /// </summary>
+            /// <returns>The uint</returns>
             public uint CreateProgram() => 1;
+            /// <summary>
+            /// Attaches the shader using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
+            /// <param name="shader">The shader</param>
             public void AttachShader(uint program, uint shader) { }
+            /// <summary>
+            /// Links the program using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
+            /// <param name="infoLog">The info log</param>
+            /// <returns>The bool</returns>
             public bool LinkProgram(uint program, out string infoLog) { infoLog = string.Empty; return true; }
+            /// <summary>
+            /// Deletes the program using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
             public void DeleteProgram(uint program) { }
+            /// <summary>
+            /// Gets the uniform location using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
+            /// <param name="name">The name</param>
+            /// <returns>The int</returns>
             public int GetUniformLocation(uint program, string name) => 0;
+            /// <summary>
+            /// Sets the uniform 1 using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
+            /// <param name="location">The location</param>
+            /// <param name="value">The value</param>
             public void SetUniform1(uint program, int location, int value) { }
+            /// <summary>
+            /// Sets the uniform 1 using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
+            /// <param name="location">The location</param>
+            /// <param name="value">The value</param>
             public void SetUniform1(uint program, int location, float value) { }
+            /// <summary>
+            /// Sets the uniform 2 using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
+            /// <param name="location">The location</param>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
             public void SetUniform2(uint program, int location, float x, float y) { }
+            /// <summary>
+            /// Sets the uniform matrix 4 using the specified location
+            /// </summary>
+            /// <param name="location">The location</param>
+            /// <param name="matrix">The matrix</param>
             public void SetUniformMatrix4(int location, ReadOnlySpan<float> matrix) { }
+            /// <summary>
+            /// Gens the vertex array
+            /// </summary>
+            /// <returns>The uint</returns>
             public uint GenVertexArray() => 1;
+            /// <summary>
+            /// Binds the vertex array using the specified vertex array
+            /// </summary>
+            /// <param name="vertexArray">The vertex array</param>
             public void BindVertexArray(uint vertexArray) { }
+            /// <summary>
+            /// Deletes the vertex array using the specified vertex array
+            /// </summary>
+            /// <param name="vertexArray">The vertex array</param>
             public void DeleteVertexArray(uint vertexArray) { }
+            /// <summary>
+            /// Gens the buffer
+            /// </summary>
+            /// <returns>The uint</returns>
             public uint GenBuffer() => 1;
+            /// <summary>
+            /// Binds the buffer using the specified target
+            /// </summary>
+            /// <param name="target">The target</param>
+            /// <param name="buffer">The buffer</param>
             public void BindBuffer(GraphicsBufferTarget target, uint buffer) { }
+            /// <summary>
+            /// Uploads the buffer using the specified target
+            /// </summary>
+            /// <param name="target">The target</param>
+            /// <param name="data">The data</param>
+            /// <param name="usage">The usage</param>
             public void UploadBuffer(GraphicsBufferTarget target, ReadOnlySpan<byte> data, GraphicsBufferUsage usage) { }
+            /// <summary>
+            /// Uploads the buffer using the specified target
+            /// </summary>
+            /// <param name="target">The target</param>
+            /// <param name="data">The data</param>
+            /// <param name="byteLength">The byte length</param>
+            /// <param name="usage">The usage</param>
             public void UploadBuffer(GraphicsBufferTarget target, IntPtr data, int byteLength, GraphicsBufferUsage usage) { }
+            /// <summary>
+            /// Deletes the buffer using the specified buffer
+            /// </summary>
+            /// <param name="buffer">The buffer</param>
             public void DeleteBuffer(uint buffer) { }
+            /// <summary>
+            /// Defines the vertex attribute using the specified index
+            /// </summary>
+            /// <param name="index">The index</param>
+            /// <param name="components">The components</param>
+            /// <param name="type">The type</param>
+            /// <param name="normalized">The normalized</param>
+            /// <param name="stride">The stride</param>
+            /// <param name="offset">The offset</param>
             public void DefineVertexAttribute(int index, int components, GraphicsAttributeType type, bool normalized, int stride, int offset) { }
+            /// <summary>
+            /// Enables the vertex attribute using the specified index
+            /// </summary>
+            /// <param name="index">The index</param>
             public void EnableVertexAttribute(int index) { }
+            /// <summary>
+            /// Gens the texture
+            /// </summary>
+            /// <returns>The uint</returns>
             public uint GenTexture() => 1;
+            /// <summary>
+            /// Deletes the texture using the specified texture
+            /// </summary>
+            /// <param name="texture">The texture</param>
             public void DeleteTexture(uint texture) { }
+            /// <summary>
+            /// Actives the texture using the specified unit
+            /// </summary>
+            /// <param name="unit">The unit</param>
             public void ActiveTexture(int unit) { }
+            /// <summary>
+            /// Binds the texture using the specified texture
+            /// </summary>
+            /// <param name="texture">The texture</param>
             public void BindTexture(uint texture) { }
+            /// <summary>
+            /// Uploads the texture 2 d using the specified width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <param name="rgbaPixels">The rgba pixels</param>
+            /// <param name="filter">The filter</param>
+            /// <param name="wrap">The wrap</param>
             public void UploadTexture2D(int width, int height, IntPtr rgbaPixels, GraphicsTextureFilter filter, GraphicsTextureWrap wrap) { }
+            /// <summary>
+            /// Gens the framebuffer
+            /// </summary>
+            /// <returns>The uint</returns>
             public uint GenFramebuffer() => 1;
+            /// <summary>
+            /// Binds the framebuffer using the specified framebuffer
+            /// </summary>
+            /// <param name="framebuffer">The framebuffer</param>
             public void BindFramebuffer(uint framebuffer) { }
+            /// <summary>
+            /// Attaches the color texture using the specified texture
+            /// </summary>
+            /// <param name="texture">The texture</param>
             public void AttachColorTexture(uint texture) { }
+            /// <summary>
+            /// Sets the viewport using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
             public void SetViewport(int x, int y, int width, int height) { }
+            /// <summary>
+            /// Sets the scissor using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
             public void SetScissor(int x, int y, int width, int height) { }
+            /// <summary>
+            /// Sets the capability using the specified capability
+            /// </summary>
+            /// <param name="capability">The capability</param>
+            /// <param name="enabled">The enabled</param>
             public void SetCapability(GraphicsCapability capability, bool enabled) { }
+            /// <summary>
+            /// Sets the blend equation using the specified equation
+            /// </summary>
+            /// <param name="equation">The equation</param>
             public void SetBlendEquation(GraphicsBlendEquation equation) { }
+            /// <summary>
+            /// Sets the blend function using the specified source
+            /// </summary>
+            /// <param name="source">The source</param>
+            /// <param name="destination">The destination</param>
             public void SetBlendFunction(GraphicsBlendFactor source, GraphicsBlendFactor destination) { }
+            /// <summary>
+            /// Sets the clear color using the specified red
+            /// </summary>
+            /// <param name="red">The red</param>
+            /// <param name="green">The green</param>
+            /// <param name="blue">The blue</param>
+            /// <param name="alpha">The alpha</param>
             public void SetClearColor(float red, float green, float blue, float alpha) { }
+            /// <summary>
+            /// Clears the mask
+            /// </summary>
+            /// <param name="mask">The mask</param>
             public void Clear(GraphicsClearMask mask) { }
+            /// <summary>
+            /// Uses the program using the specified program
+            /// </summary>
+            /// <param name="program">The program</param>
             public void UseProgram(uint program) { }
+            /// <summary>
+            /// Draws the arrays using the specified mode
+            /// </summary>
+            /// <param name="mode">The mode</param>
+            /// <param name="first">The first</param>
+            /// <param name="count">The count</param>
             public void DrawArrays(GraphicsPrimitiveType mode, int first, int count) { }
+            /// <summary>
+            /// Draws the elements using the specified mode
+            /// </summary>
+            /// <param name="mode">The mode</param>
+            /// <param name="count">The count</param>
+            /// <param name="type">The type</param>
+            /// <param name="offsetBytes">The offset bytes</param>
             public void DrawElements(GraphicsPrimitiveType mode, int count, GraphicsIndexType type, int offsetBytes) { }
+            /// <summary>
+            /// Gets the error
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetError() => 0;
         }
 
+        /// <summary>
+        /// Tests that diagnostics options exception properties levels preferences and banner
+        /// </summary>
         [Fact]
         public void DiagnosticsOptionsExceptionPropertiesLevelsPreferencesAndBanner()
         {
@@ -150,6 +400,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that diagnostics file sinks default path and browser skip
+        /// </summary>
         [Fact]
         public void DiagnosticsFileSinksDefaultPathAndBrowserSkip()
         {
@@ -210,6 +463,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that frame profiler covers guards capacity last sample empty snapshot and multi json
+        /// </summary>
         [Fact]
         public void FrameProfiler_CoversGuardsCapacityLastSampleEmptySnapshotAndMultiJson()
         {
@@ -266,6 +522,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, profiler.SampleCount);
         }
 
+        /// <summary>
+        /// Tests that module snapshot covers graphic branches inventory and missing modules
+        /// </summary>
         [Fact]
         public void ModuleSnapshot_CoversGraphicBranchesInventoryAndMissingModules()
         {
@@ -343,6 +602,12 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Gets the runtime module using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="propertyName">The property name</param>
+        /// <returns>The object</returns>
         private static object GetRuntimeModule(SceneRuntime runtime, string propertyName)
         {
             FieldInfo field = typeof(SceneRuntime).GetField("<" + propertyName + ">k__BackingField",
@@ -351,6 +616,12 @@ namespace Alis.App.Engine.Test.Engine2D
             return field.GetValue(runtime);
         }
 
+        /// <summary>
+        /// Sets the runtime module using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="propertyName">The property name</param>
+        /// <param name="value">The value</param>
         private static void SetRuntimeModule(SceneRuntime runtime, string propertyName, object value)
         {
             FieldInfo field = typeof(SceneRuntime).GetField("<" + propertyName + ">k__BackingField",
@@ -359,6 +630,9 @@ namespace Alis.App.Engine.Test.Engine2D
             field.SetValue(runtime, value);
         }
 
+        /// <summary>
+        /// Tests that cli covers usage load read save render error and padding branches
+        /// </summary>
         [Fact]
         public void Cli_CoversUsageLoadReadSaveRenderErrorAndPaddingBranches()
         {

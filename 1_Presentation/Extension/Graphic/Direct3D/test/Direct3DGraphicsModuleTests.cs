@@ -8,6 +8,9 @@ namespace Alis.Extension.Graphic.Direct3D.Test
     /// <summary>Standalone validation tests for the Direct3D graphics extension module.</summary>
     public class Direct3DGraphicsModuleTests
     {
+        /// <summary>
+        /// Tests that backend registers with catalog metadata
+        /// </summary>
         [Fact]
         public void Backend_RegistersWithCatalogMetadata()
         {
@@ -22,6 +25,9 @@ namespace Alis.Extension.Graphic.Direct3D.Test
             Assert.True(backend.Priority > 0);
         }
 
+        /// <summary>
+        /// Tests that backend availability and session match platform support
+        /// </summary>
         [Fact]
         public void Backend_AvailabilityAndSessionMatchPlatformSupport()
         {
@@ -43,6 +49,9 @@ namespace Alis.Extension.Graphic.Direct3D.Test
             }
         }
 
+        /// <summary>
+        /// Tests that sample contains triangle window entry point
+        /// </summary>
         [Fact]
         public void Sample_ContainsTriangleWindowEntryPoint()
         {
@@ -57,6 +66,11 @@ namespace Alis.Extension.Graphic.Direct3D.Test
             Assert.Contains("Window", triangleText);
         }
 
+        /// <summary>
+        /// Finds the sample program
+        /// </summary>
+        /// <exception cref="System.IO.FileNotFoundException">Could not locate sample Program.cs for Direct3D.</exception>
+        /// <returns>The string</returns>
         private static string FindSampleProgram()
         {
             string directory = AppContext.BaseDirectory;

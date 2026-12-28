@@ -104,6 +104,11 @@ namespace Alis.App.Engine.Test
             Assert.Equal(0.25f, faded.W);
         }
 
+        /// <summary>
+        /// Luminances the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The float</returns>
         private static float Luminance(Vector4F color)
         {
             return (color.X * 0.2126f) + (color.Y * 0.7152f) + (color.Z * 0.0722f);

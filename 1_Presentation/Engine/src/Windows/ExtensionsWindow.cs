@@ -19,11 +19,29 @@ namespace Alis.App.Engine.Windows
         /// <summary>Window title.</summary>
         public static string WindowName => $"{FontAwesome5.PuzzlePiece} {Loc.T("Extensions")}###ExtensionsWindow";
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _filterBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The create default
+        /// </summary>
         private ProjectExtensionSettings _settings = ProjectExtensionSettings.CreateDefault();
+        /// <summary>
+        /// The loaded root
+        /// </summary>
         private string _loadedRoot = "\0";
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _feedback = string.Empty;
+        /// <summary>
+        /// The feedback is error
+        /// </summary>
         private bool _feedbackIsError;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes the extension manager for a host space work.</summary>
@@ -149,6 +167,9 @@ namespace Alis.App.Engine.Windows
             _filterBuffer.Dispose();
         }
 
+        /// <summary>
+        /// Ensures the project
+        /// </summary>
         private void EnsureProject()
         {
             string root = ProjectRoot;
@@ -158,6 +179,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the header
+        /// </summary>
         private void RenderHeader()
         {
             ImGui.TextUnformatted(Loc.T("Extensions"));
@@ -202,6 +226,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the list
+        /// </summary>
         private void RenderList()
         {
             float height = MathF.Max(120f, ImGui.GetContentRegionAvail().Y);
@@ -240,6 +267,10 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the extension using the specified definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
         private void RenderExtension(EngineExtensionDefinition definition)
         {
             ImGui.PushId(definition.Id);
@@ -288,6 +319,11 @@ namespace Alis.App.Engine.Windows
             ImGui.PopId();
         }
 
+        /// <summary>
+        /// Saves the selection using the specified success message
+        /// </summary>
+        /// <param name="successMessage">The success message</param>
+        /// <returns>The bool</returns>
         private bool SaveSelection(string successMessage)
         {
             if (ProjectExtensionStore.Save(ProjectRoot, _settings, out string error))
@@ -303,12 +339,23 @@ namespace Alis.App.Engine.Windows
             return false;
         }
 
+        /// <summary>
+        /// Sets the feedback using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <param name="isError">The is error</param>
         private void SetFeedback(string message, bool isError)
         {
             _feedback = message ?? string.Empty;
             _feedbackIsError = isError;
         }
 
+        /// <summary>
+        /// Hases the category match using the specified category
+        /// </summary>
+        /// <param name="category">The category</param>
+        /// <param name="filter">The filter</param>
+        /// <returns>The bool</returns>
         private static bool HasCategoryMatch(EngineExtensionCategory category, string filter)
         {
             IReadOnlyList<EngineExtensionDefinition> all = EngineExtensionCatalog.All;
@@ -323,6 +370,12 @@ namespace Alis.App.Engine.Windows
             return false;
         }
 
+        /// <summary>
+        /// Matcheses the definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
+        /// <param name="filter">The filter</param>
+        /// <returns>The bool</returns>
         private static bool Matches(EngineExtensionDefinition definition, string filter)
         {
             if (string.IsNullOrEmpty(filter))

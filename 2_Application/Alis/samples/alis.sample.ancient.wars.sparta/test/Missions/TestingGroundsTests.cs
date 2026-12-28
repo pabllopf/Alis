@@ -21,6 +21,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
     /// <summary>Verifies the Debug-only testing grounds map and its full faction rosters.</summary>
     public class TestingGroundsTests
     {
+        /// <summary>
+        /// The factions
+        /// </summary>
         private static readonly string[] Factions = { "lacedaemonians", "persians", "egyptians" };
 
         /// <summary>The testing grounds are listed and loadable only when compiled in Debug.</summary>

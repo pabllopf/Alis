@@ -23,28 +23,91 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Default maximum profile-configurable particle budget.</summary>
         public const int DefaultParticleBudget = 1800;
 
+        /// <summary>
+        /// The system
+        /// </summary>
         private readonly ParticleSystem _system;
 
+        /// <summary>
+        /// The foot dust
+        /// </summary>
         private readonly ParticleEmitter _footDust;
+        /// <summary>
+        /// The ship wake
+        /// </summary>
         private readonly ParticleEmitter _shipWake;
+        /// <summary>
+        /// The dust
+        /// </summary>
         private readonly ParticleEmitter _dust;
+        /// <summary>
+        /// The smoke
+        /// </summary>
         private readonly ParticleEmitter _smoke;
+        /// <summary>
+        /// The ember
+        /// </summary>
         private readonly ParticleEmitter _ember;
+        /// <summary>
+        /// The spark
+        /// </summary>
         private readonly ParticleEmitter _spark;
+        /// <summary>
+        /// The debris
+        /// </summary>
         private readonly ParticleEmitter _debris;
+        /// <summary>
+        /// The wood chip
+        /// </summary>
         private readonly ParticleEmitter _woodChip;
+        /// <summary>
+        /// The gold spark
+        /// </summary>
         private readonly ParticleEmitter _goldSpark;
+        /// <summary>
+        /// The leaf
+        /// </summary>
         private readonly ParticleEmitter _leaf;
+        /// <summary>
+        /// The blood
+        /// </summary>
         private readonly ParticleEmitter _blood;
+        /// <summary>
+        /// The heal
+        /// </summary>
         private readonly ParticleEmitter _heal;
+        /// <summary>
+        /// The poison
+        /// </summary>
         private readonly ParticleEmitter _poison;
+        /// <summary>
+        /// The stun
+        /// </summary>
         private readonly ParticleEmitter _stun;
+        /// <summary>
+        /// The buff
+        /// </summary>
         private readonly ParticleEmitter _buff;
+        /// <summary>
+        /// The water splash
+        /// </summary>
         private readonly ParticleEmitter _waterSplash;
+        /// <summary>
+        /// The trail
+        /// </summary>
         private readonly ParticleEmitter _trail;
 
+        /// <summary>
+        /// The map height
+        /// </summary>
         private float _mapHeight;
+        /// <summary>
+        /// The wind
+        /// </summary>
         private float _windX;
+        /// <summary>
+        /// The wind
+        /// </summary>
         private float _windY;
 
         /// <summary>Creates the particle effects helper.</summary>
@@ -866,6 +929,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _system.Emit(ring);
         }
 
+        /// <summary>
+        /// Returns the engine using the specified sim
+        /// </summary>
+        /// <param name="sim">The sim</param>
+        /// <param name="heightOffset">The height offset</param>
+        /// <returns>The vector</returns>
         private Vector2F ToEngine(Vector2 sim, float heightOffset)
         {
             return new Vector2F(sim.X, _mapHeight - sim.Y + heightOffset);

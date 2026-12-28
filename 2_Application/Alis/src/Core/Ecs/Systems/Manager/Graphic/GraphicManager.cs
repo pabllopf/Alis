@@ -149,19 +149,45 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <summary>Increments whenever the window/framebuffer size changes; useful for layout caches.</summary>
         public int ViewportChangeSerial { get; private set; }
 
+        /// <summary>
+        /// The window width
+        /// </summary>
         private int _windowWidth;
+        /// <summary>
+        /// The window height
+        /// </summary>
         private int _windowHeight;
+        /// <summary>
+        /// The framebuffer width
+        /// </summary>
         private int _framebufferWidth;
+        /// <summary>
+        /// The framebuffer height
+        /// </summary>
         private int _framebufferHeight;
+        /// <summary>
+        /// The viewport metrics valid
+        /// </summary>
         private bool _viewportMetricsValid;
+        /// <summary>
+        /// The last web gl restore serial
+        /// </summary>
         private int _lastWebGLRestoreSerial;
 
+        /// <summary>
+        /// Fallbacks the window width
+        /// </summary>
+        /// <returns>The int</returns>
         private int FallbackWindowWidth()
         {
             float configured = Context?.Setting.Graphic.WindowSize.X ?? 0f;
             return configured > 0f ? (int) configured : 800;
         }
 
+        /// <summary>
+        /// Fallbacks the window height
+        /// </summary>
+        /// <returns>The int</returns>
         private int FallbackWindowHeight()
         {
             float configured = Context?.Setting.Graphic.WindowSize.Y ?? 0f;
@@ -318,6 +344,9 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             RefreshViewportMetrics();
         }
 
+        /// <summary>
+        /// Applies the viewport
+        /// </summary>
         private void ApplyViewport()
         {
             if (_framebufferWidth <= 0 || _framebufferHeight <= 0)
@@ -505,6 +534,9 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// </summary>
         private KeyModifiers ReadModifiers() => platform is IModifierKeySource source ? source.GetModifiers() : KeyModifiers.None;
 
+        /// <summary>
+        /// Updates the pointer state
+        /// </summary>
         public void UpdatePointerState()
         {
             if (platform == null)
@@ -563,9 +595,21 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <summary>When true the game loop exits once <see cref="RecordFrameLimit" /> frames are written.</summary>
         public bool ExitAfterRecord { get; set; }
 
+        /// <summary>
+        /// The record stream
+        /// </summary>
         private FileStream _recordStream;
+        /// <summary>
+        /// The record pixels
+        /// </summary>
         private byte[] _recordPixels;
+        /// <summary>
+        /// The recorded frames
+        /// </summary>
         private int _recordedFrames;
+        /// <summary>
+        /// The record completed
+        /// </summary>
         private bool _recordCompleted;
 
         /// <summary>
@@ -1019,6 +1063,13 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             WorldEffectsRenderer.RenderParticles(effects, cameraPosition, cameraResolution, pixelsPerMeter);
         }
 
+        /// <summary>
+        /// Renders the sprite range using the specified start
+        /// </summary>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="pixelsPerMeter">The pixels per meter</param>
         private static void RenderSpriteRange(int start, int end, RefTuple<Camera> camera, float pixelsPerMeter)
         {
             Vector2F cameraPosition = camera.Item1.Value.Position;
@@ -1060,6 +1111,10 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             SortSpritesByMerge(sprites);
         }
 
+        /// <summary>
+        /// Sorts the sprites by insertion using the specified sprites
+        /// </summary>
+        /// <param name="sprites">The sprites</param>
         private static void SortSpritesByInsertion(List<GameObject> sprites)
         {
             int count = sprites.Count;
@@ -1078,6 +1133,10 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
         }
 
+        /// <summary>
+        /// Sorts the sprites by merge using the specified sprites
+        /// </summary>
+        /// <param name="sprites">The sprites</param>
         private static void SortSpritesByMerge(List<GameObject> sprites)
         {
             // Bottom-up stable merge sort keeps equal depths in insertion order while avoiding the
@@ -1104,6 +1163,13 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
         }
 
+        /// <summary>
+        /// Merges the sprite range using the specified sprites
+        /// </summary>
+        /// <param name="sprites">The sprites</param>
+        /// <param name="left">The left</param>
+        /// <param name="mid">The mid</param>
+        /// <param name="right">The right</param>
         private static void MergeSpriteRange(List<GameObject> sprites, int left, int mid, int right)
         {
             int i = left;
@@ -1136,6 +1202,10 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
         /// <summary>Browser detector kept replaceable so the browser icon path can be unit tested without WebAssembly.</summary>
         private static Func<bool> browserDetector = DetectBrowser;
 
+        /// <summary>
+        /// Detects the browser
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool DetectBrowser()
         {
 #if NET5_0_OR_GREATER
@@ -1145,6 +1215,11 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
 #endif
         }
 
+        /// <summary>
+        /// Applies the platform window icon using the specified platform
+        /// </summary>
+        /// <param name="platform">The platform</param>
+        /// <param name="iconPath">The icon path</param>
         private static void ApplyPlatformWindowIcon(INativePlatform platform, string iconPath)
         {
             if (string.IsNullOrEmpty(iconPath))
@@ -1160,12 +1235,19 @@ namespace Alis.Core.Ecs.Systems.Manager.Graphic
             }
         }
 
+        /// <summary>
+        /// Disposes this instance
+        /// </summary>
         public void Dispose()
         {
             Dispose(true);
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>
+        /// Disposes the disposing
+        /// </summary>
+        /// <param name="disposing">The disposing</param>
         protected virtual void Dispose(bool disposing)
         {
             if (disposing)

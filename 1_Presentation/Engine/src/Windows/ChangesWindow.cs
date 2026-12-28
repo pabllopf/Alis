@@ -20,16 +20,49 @@ namespace Alis.App.Engine.Windows
         /// <summary>Window title.</summary>
         public static string WindowName => $"{FontAwesome5.FileAlt} {Loc.T("Changes")}###ChangesWindow";
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _commitMessage = new UiTextBuffer(256);
+        /// <summary>
+        /// The git status result
+        /// </summary>
         private GitStatusResult _status = new GitStatusResult();
+        /// <summary>
+        /// The loaded root
+        /// </summary>
         private string _loadedRoot = "\0";
+        /// <summary>
+        /// The loaded revision
+        /// </summary>
         private int _loadedRevision = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _selectedPath = string.Empty;
+        /// <summary>
+        /// The selected staged
+        /// </summary>
         private bool _selectedStaged;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _diffText = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _message = string.Empty;
+        /// <summary>
+        /// The message is error
+        /// </summary>
         private bool _messageIsError;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _pendingDiscardPath = string.Empty;
+        /// <summary>
+        /// The open discard popup
+        /// </summary>
         private bool _openDiscardPopup;
 
         /// <summary>Initializes the changes window for a space work.</summary>
@@ -73,8 +106,14 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Gets the value of the project path
+        /// </summary>
         private string ProjectPath => SpaceWork?.Project.Path ?? string.Empty;
 
+        /// <summary>
+        /// Ensures the loaded
+        /// </summary>
         private void EnsureLoaded()
         {
             string path = ProjectPath;
@@ -120,6 +159,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the header
+        /// </summary>
         private void RenderHeader()
         {
             if (!_status.IsRepository)
@@ -162,6 +204,9 @@ namespace Alis.App.Engine.Windows
                 Loc.F("{0} staged, {1} unstaged", _status.StagedCount, _status.UnstagedCount));
         }
 
+        /// <summary>
+        /// Renders the toolbar
+        /// </summary>
         private void RenderToolbar()
         {
             bool disabled = !_status.IsRepository;
@@ -229,6 +274,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the commit row
+        /// </summary>
         private void RenderCommitRow()
         {
             ImGui.BeginDisabled(!_status.IsRepository);
@@ -260,6 +308,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
         }
 
+        /// <summary>
+        /// Renders the body
+        /// </summary>
         private void RenderBody()
         {
             float availableWidth = MathF.Max(320f, ImGui.GetContentRegionAvail().X);
@@ -377,6 +428,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the feedback
+        /// </summary>
         private void RenderFeedback()
         {
             if (string.IsNullOrEmpty(_message))
@@ -396,6 +450,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the discard modal
+        /// </summary>
         private void RenderDiscardModal()
         {
             if (_openDiscardPopup)
@@ -429,6 +486,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Refreshes the diff
+        /// </summary>
         private void RefreshDiff()
         {
             if (!_status.IsRepository || string.IsNullOrEmpty(_selectedPath))
@@ -480,6 +540,11 @@ namespace Alis.App.Engine.Windows
             _diffText = GitService.GetDiff(_status.RepositoryRoot, selected.Path, _selectedStaged, out _);
         }
 
+        /// <summary>
+        /// Runs the action using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="action">The action</param>
         private void RunAction(string label, Func<GitCommandResult> action)
         {
             GitCommandResult result;
@@ -501,6 +566,9 @@ namespace Alis.App.Engine.Windows
             Reload();
         }
 
+        /// <summary>
+        /// Opens the git hub
+        /// </summary>
         private void OpenGitHub()
         {
             if (!_status.IsRepository)
@@ -522,6 +590,9 @@ namespace Alis.App.Engine.Windows
             _messageIsError = false;
         }
 
+        /// <summary>
+        /// Creates the pull request
+        /// </summary>
         private void CreatePullRequest()
         {
             if (!_status.IsRepository)
@@ -559,6 +630,11 @@ namespace Alis.App.Engine.Windows
             _messageIsError = false;
         }
 
+        /// <summary>
+        /// Statuses the color using the specified change
+        /// </summary>
+        /// <param name="change">The change</param>
+        /// <returns>The vector</returns>
         private static Vector4F StatusColor(GitFileChange change)
         {
             if (change.State == GitFileState.Conflicted)

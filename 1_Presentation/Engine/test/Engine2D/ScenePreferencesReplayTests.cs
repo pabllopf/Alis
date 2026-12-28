@@ -8,6 +8,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for typed user preferences and deterministic scene input replays.</summary>
     public class ScenePreferencesReplayTests
     {
+        /// <summary>
+        /// Tests that preferences normalize codec and selective reset
+        /// </summary>
         [Fact]
         public void Preferences_NormalizeCodecAndSelectiveReset()
         {
@@ -74,6 +77,9 @@ namespace Alis.App.Engine.Test.Engine2D
                 "{\"SchemaVersion\":1,\"MasterVolume\":\"loud\"}", out _, out error));
         }
 
+        /// <summary>
+        /// Tests that preferences store saves loads and falls back to defaults
+        /// </summary>
         [Fact]
         public void PreferencesStore_SavesLoadsAndFallsBackToDefaults()
         {
@@ -105,6 +111,10 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(store.Save(null, out error));
         }
 
+        /// <summary>
+        /// Creates the replay scene
+        /// </summary>
+        /// <returns>The scene</returns>
         private static SceneDocument CreateReplayScene()
         {
             SceneDocument scene = new SceneDocument { Name = "Replay", WorldSize = new Vector2F(500f, 500f), Gravity = 0f, NextId = 2 };
@@ -121,6 +131,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return scene;
         }
 
+        /// <summary>
+        /// Tests that replay records serializes and replays checkpoints and checksum
+        /// </summary>
         [Fact]
         public void Replay_RecordsSerializesAndReplaysCheckpointsAndChecksum()
         {

@@ -15,17 +15,46 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class SceneAnimationAudioTests
     {
+        /// <summary>
+        /// The fake player class
+        /// </summary>
+        /// <seealso cref="IPlayer"/>
         private sealed class FakePlayer : IPlayer
         {
+            /// <summary>
+            /// Gets or sets the value of the playing
+            /// </summary>
             public bool Playing { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the paused
+            /// </summary>
             public bool Paused { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the last play
+            /// </summary>
             public string LastPlay { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the last was loop
+            /// </summary>
             public bool LastWasLoop { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the play calls
+            /// </summary>
             public int PlayCalls { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the stop calls
+            /// </summary>
             public int StopCalls { get; private set; }
+            /// <summary>
+            /// Gets the value of the volumes
+            /// </summary>
             public List<byte> Volumes { get; } = new List<byte>();
             public event EventHandler PlaybackFinished;
 
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName)
             {
                 LastPlay = fileName;
@@ -36,6 +65,11 @@ namespace Alis.App.Engine.Test.Editor
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop)
             {
                 LastPlay = fileName;
@@ -46,6 +80,9 @@ namespace Alis.App.Engine.Test.Editor
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause()
             {
                 Paused = true;
@@ -53,6 +90,9 @@ namespace Alis.App.Engine.Test.Editor
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume()
             {
                 Paused = false;
@@ -60,6 +100,9 @@ namespace Alis.App.Engine.Test.Editor
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop()
             {
                 StopCalls++;
@@ -68,12 +111,19 @@ namespace Alis.App.Engine.Test.Editor
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent)
             {
                 Volumes.Add(percent);
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Finishes this instance
+            /// </summary>
             public void Finish()
             {
                 Playing = false;
@@ -81,10 +131,20 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// The fake backend class
+        /// </summary>
         private sealed class FakeBackend
         {
+            /// <summary>
+            /// Gets the value of the players
+            /// </summary>
             public List<FakePlayer> Players { get; } = new List<FakePlayer>();
 
+            /// <summary>
+            /// Creates this instance
+            /// </summary>
+            /// <returns>The player</returns>
             public IPlayer Create()
             {
                 FakePlayer player = new FakePlayer();
@@ -93,6 +153,13 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Adds the animated object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="clipId">The clip id</param>
+        /// <returns>The scene object</returns>
         private static SceneObject AddAnimatedObject(SceneDocument scene, int id, int clipId)
         {
             SceneObject sceneObject = new SceneObject
@@ -460,6 +527,12 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Null(editor.Scene.FindAudioClip(audioClip.Id));
         }
 
+        /// <summary>
+        /// Containses the event using the specified events
+        /// </summary>
+        /// <param name="events">The events</param>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         private static bool ContainsEvent(IReadOnlyList<SceneAnimationEventInstance> events, string name)
         {
             for (int i = 0; i < events.Count; i++)

@@ -9,20 +9,60 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for precompiled C# scripts, lifecycle, error policy, events, scheduler and service scope.</summary>
     public class SceneScriptingTests
     {
+        /// <summary>
+        /// The lifecycle script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class LifecycleScript : SceneScriptBehaviour
         {
+            /// <summary>
+            /// Ons the create
+            /// </summary>
             public override void OnCreate() => Context.SetInt("Creates", Context.GetInt("Creates") + 1);
+            /// <summary>
+            /// Ons the enable
+            /// </summary>
             public override void OnEnable() => Context.SetInt("Enables", Context.GetInt("Enables") + 1);
+            /// <summary>
+            /// Ons the start
+            /// </summary>
             public override void OnStart() => Context.SetInt("Starts", Context.GetInt("Starts") + 1);
+            /// <summary>
+            /// Ons the disable
+            /// </summary>
             public override void OnDisable() => Context.SetInt("Disables", Context.GetInt("Disables") + 1);
+            /// <summary>
+            /// Ons the destroy
+            /// </summary>
             public override void OnDestroy() => Context.SetInt("Destroys", Context.GetInt("Destroys") + 1);
+            /// <summary>
+            /// Ons the fixed update using the specified dt
+            /// </summary>
+            /// <param name="dt">The dt</param>
             public override void OnFixedUpdate(float dt) => Context.SetInt("Fixed", Context.GetInt("Fixed") + 1);
+            /// <summary>
+            /// Ons the update using the specified dt
+            /// </summary>
+            /// <param name="dt">The dt</param>
             public override void OnUpdate(float dt) => Context.SetInt("Updates", Context.GetInt("Updates") + 1);
+            /// <summary>
+            /// Ons the late update using the specified dt
+            /// </summary>
+            /// <param name="dt">The dt</param>
             public override void OnLateUpdate(float dt) => Context.SetInt("Late", Context.GetInt("Late") + 1);
         }
 
+        /// <summary>
+        /// The throw script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class ThrowScript : SceneScriptBehaviour
         {
+            /// <summary>
+            /// Ons the update using the specified dt
+            /// </summary>
+            /// <param name="dt">The dt</param>
+            /// <exception cref="InvalidOperationException">boom from script</exception>
             public override void OnUpdate(float dt)
             {
                 Context.SetInt("Runs", Context.GetInt("Runs") + 1);
@@ -30,8 +70,16 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// The destroy script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class DestroyScript : SceneScriptBehaviour
         {
+            /// <summary>
+            /// Ons the update using the specified dt
+            /// </summary>
+            /// <param name="dt">The dt</param>
             public override void OnUpdate(float dt)
             {
                 int runs = Context.GetInt("Runs") + 1;
@@ -42,11 +90,25 @@ namespace Alis.App.Engine.Test.Engine2D
                 }
             }
 
+            /// <summary>
+            /// Ons the late update using the specified dt
+            /// </summary>
+            /// <param name="dt">The dt</param>
             public override void OnLateUpdate(float dt) => Context.SetInt("LateRuns", Context.GetInt("LateRuns") + 1);
+            /// <summary>
+            /// Ons the disable
+            /// </summary>
             public override void OnDisable() => Context.SetInt("Disables", Context.GetInt("Disables") + 1);
+            /// <summary>
+            /// Ons the destroy
+            /// </summary>
             public override void OnDestroy() => Context.SetInt("Destroys", Context.GetInt("Destroys") + 1);
         }
 
+        /// <summary>
+        /// Creates the registry
+        /// </summary>
+        /// <returns>The registry</returns>
         private static SceneScriptRegistry CreateRegistry()
         {
             SceneScriptRegistry registry = new SceneScriptRegistry();
@@ -91,6 +153,13 @@ namespace Alis.App.Engine.Test.Engine2D
             return registry;
         }
 
+        /// <summary>
+        /// Adds the object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <returns>The obj</returns>
         private static SceneObject AddObject(SceneDocument scene, int id, string name)
         {
             SceneObject obj = new SceneObject { Id = id, Name = name, Position = new Vector2F(id * 10f, 0f) };
@@ -99,6 +168,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return obj;
         }
 
+        /// <summary>
+        /// Tests that registry defaults validation and duplicate registration
+        /// </summary>
         [Fact]
         public void Registry_DefaultsValidationAndDuplicateRegistration()
         {
@@ -135,6 +207,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(registry.Remove(owner, 99));
         }
 
+        /// <summary>
+        /// Tests that lifecycle create enable start update disable reenable destroy
+        /// </summary>
         [Fact]
         public void Lifecycle_CreateEnableStartUpdateDisableReenableDestroy()
         {
@@ -175,6 +250,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(3, attachment.Fields["Updates"].AsInt());
         }
 
+        /// <summary>
+        /// Tests that error policy attributes errors and disables or continues
+        /// </summary>
         [Fact]
         public void ErrorPolicy_AttributesErrorsAndDisablesOrContinues()
         {
@@ -230,6 +308,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, attach3.Fields["Runs"].AsInt());
         }
 
+        /// <summary>
+        /// Tests that deferred destroy removes at barrier and runs disable destroy once
+        /// </summary>
         [Fact]
         public void DeferredDestroy_RemovesAtBarrierAndRunsDisableDestroyOnce()
         {
@@ -256,6 +337,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, survivorAttach.Fields["Updates"].AsInt());
         }
 
+        /// <summary>
+        /// Tests that event bus typed order deferred and owner cleanup
+        /// </summary>
         [Fact]
         public void EventBus_TypedOrderDeferredAndOwnerCleanup()
         {
@@ -290,6 +374,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, bus.PendingDeferredCount);
         }
 
+        /// <summary>
+        /// Tests that scheduler respects ticks seconds and cancellation
+        /// </summary>
         [Fact]
         public void Scheduler_RespectsTicksSecondsAndCancellation()
         {
@@ -322,6 +409,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, runtime.Scheduler.PendingCount);
         }
 
+        /// <summary>
+        /// Tests that services are singleton per runtime
+        /// </summary>
         [Fact]
         public void Services_AreSingletonPerRuntime()
         {
@@ -338,6 +428,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(runtime.Services.TryGet(out object _));
         }
 
+        /// <summary>
+        /// Tests that scripts round trip through scene document codec
+        /// </summary>
         [Fact]
         public void Scripts_RoundTripThroughSceneDocumentCodec()
         {

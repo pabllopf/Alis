@@ -93,6 +93,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Applies the top menu styling
+        /// </summary>
         private static void ApplyTopMenuStyling()
         {
             ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);

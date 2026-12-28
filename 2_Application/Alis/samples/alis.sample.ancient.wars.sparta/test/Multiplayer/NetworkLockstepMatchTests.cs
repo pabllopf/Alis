@@ -168,6 +168,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Runs the lockstep using the specified sessions
+        /// </summary>
+        /// <param name="sessions">The sessions</param>
+        /// <param name="worlds">The worlds</param>
+        /// <param name="targetTick">The target tick</param>
         private static async Task RunLockstepAsync(NetworkMultiplayerSession[] sessions, List<SimWorld> worlds, int targetTick)
         {
             int guard = 0;

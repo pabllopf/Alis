@@ -43,17 +43,53 @@ namespace Alis.Sample.Flappy.Bird
     /// </summary>
     public sealed class FlappyDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The flappy game
+        /// </summary>
         private readonly FlappyGame _game = new FlappyGame();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The background
+        /// </summary>
         private Image _background;
+        /// <summary>
+        /// The base
+        /// </summary>
         private Image _base;
+        /// <summary>
+        /// The bird down
+        /// </summary>
         private Image _birdDown;
+        /// <summary>
+        /// The bird mid
+        /// </summary>
         private Image _birdMid;
+        /// <summary>
+        /// The bird up
+        /// </summary>
         private Image _birdUp;
+        /// <summary>
+        /// The pipe
+        /// </summary>
         private Image _pipe;
+        /// <summary>
+        /// The message
+        /// </summary>
         private Image _message;
+        /// <summary>
+        /// The game over art
+        /// </summary>
         private Image _gameOverArt;
+        /// <summary>
+        /// The animation time
+        /// </summary>
         private float _animationTime;
+        /// <summary>
+        /// The death sound played
+        /// </summary>
         private bool _deathSoundPlayed;
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -219,6 +255,9 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -229,6 +268,9 @@ namespace Alis.Sample.Flappy.Bird
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Flaps this instance
+        /// </summary>
         private void Flap()
         {
             if (_game.Flap())
@@ -237,6 +279,9 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>
+        /// Triggers the death sound
+        /// </summary>
         private void TriggerDeathSound()
         {
             if (_deathSoundPlayed)
@@ -248,6 +293,10 @@ namespace Alis.Sample.Flappy.Bird
             PlaySound("die.wav", 80f);
         }
 
+        /// <summary>
+        /// Activates the menu item using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
         private void ActivateMenuItem(string item)
         {
             if (item == "Play")
@@ -261,6 +310,10 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>
+        /// Activates the pause item using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
         private void ActivatePauseItem(string item)
         {
             if (item == "Resume")
@@ -278,6 +331,10 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>
+        /// Activates the game over item using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
         private void ActivateGameOverItem(string item)
         {
             if (item == "Try Again")
@@ -291,6 +348,10 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>
+        /// Handles the pointer click using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
         private void HandlePointerClick(Vector2F point)
         {
             if (_game.Screen == FlappyScreen.Menu)
@@ -379,6 +440,10 @@ namespace Alis.Sample.Flappy.Bird
                 FlappyGame.DesignWidth * 0.5f, 962f, new Color(74, 50, 24, 235), 1.05f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the pipes using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPipes(UiBatch ui)
         {
             for (int i = 0; i < _game.Pipes.Count; i++)
@@ -409,6 +474,10 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>
+        /// Draws the ground using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGround(UiBatch ui)
         {
             float scroll = (float) ((_animationTime * 155f) % 336f);
@@ -424,6 +493,10 @@ namespace Alis.Sample.Flappy.Bird
             }
         }
 
+        /// <summary>
+        /// Draws the bird using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBird(UiBatch ui)
         {
             Image frame = _birdDown;

@@ -240,8 +240,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
         /// <summary>In-memory backend recording players for tests.</summary>
         private sealed class FakeBackend
         {
+            /// <summary>
+            /// The fake player
+            /// </summary>
             public readonly List<FakePlayer> Players = new List<FakePlayer>();
 
+            /// <summary>
+            /// Creates this instance
+            /// </summary>
+            /// <returns>The player</returns>
             public IPlayer Create()
             {
                 FakePlayer player = new FakePlayer();
@@ -253,14 +260,36 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
         /// <summary>Minimal IPlayer implementation for tests.</summary>
         private sealed class FakePlayer : IPlayer
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string LastPlay = string.Empty;
+            /// <summary>
+            /// The last was loop
+            /// </summary>
             public bool LastWasLoop;
+            /// <summary>
+            /// The list
+            /// </summary>
             public readonly List<byte> Volumes = new List<byte>();
+            /// <summary>
+            /// The stop calls
+            /// </summary>
             public int StopCalls;
+            /// <summary>
+            /// Gets or sets the value of the playing
+            /// </summary>
             public bool Playing { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the paused
+            /// </summary>
             public bool Paused { get; private set; }
             public event EventHandler PlaybackFinished;
 
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName)
             {
                 LastPlay = fileName;
@@ -269,6 +298,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop)
             {
                 LastPlay = fileName;
@@ -277,18 +311,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause()
             {
                 Paused = true;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume()
             {
                 Paused = false;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop()
             {
                 StopCalls++;
@@ -298,6 +341,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Audio
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent)
             {
                 Volumes.Add(percent);

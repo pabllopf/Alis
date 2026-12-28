@@ -11,6 +11,9 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
         /// <summary>Connection bit for a wall/gate/tower neighbour above the current cell.</summary>
@@ -65,6 +68,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return mask;
         }
 
+        /// <summary>
+        /// Hases the connected fortification using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The bool</returns>
         private bool HasConnectedFortification(Building source, int col, int row)
         {
             int neighbourId = Map.BuildingAt(col, row);
@@ -105,6 +115,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return true;
         }
 
+        /// <summary>
+        /// Handles the toggle gate using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
         private void HandleToggleGate(ToggleGateCommand command)
         {
             if (command == null || !TryGetBuilding(command.BuildingId, out Building gate) ||
@@ -121,6 +135,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Handles the garrison using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
         private void HandleGarrison(GarrisonCommand command)
         {
             if (command == null || !TryGetBuilding(command.BuildingId, out Building tower) ||
@@ -178,6 +196,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Releases the garrison using the specified tower
+        /// </summary>
+        /// <param name="tower">The tower</param>
         private void ReleaseGarrison(Building tower)
         {
             if (tower == null || tower.Garrison == null || tower.Garrison.Count == 0)
@@ -217,6 +239,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Finds the garrison release spot using the specified tower
+        /// </summary>
+        /// <param name="tower">The tower</param>
+        /// <param name="releasing">The releasing</param>
+        /// <returns>The vector</returns>
         private Vector2 FindGarrisonReleaseSpot(Building tower, Unit releasing)
         {
             for (int radius = 1; radius <= 5; radius++)
@@ -254,6 +282,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return tower.Center;
         }
 
+        /// <summary>
+        /// Ises the release spot free using the specified spot
+        /// </summary>
+        /// <param name="spot">The spot</param>
+        /// <param name="ignoreUnitId">The ignore unit id</param>
+        /// <returns>The bool</returns>
         private bool IsReleaseSpotFree(Vector2 spot, int ignoreUnitId)
         {
             foreach (Unit unit in Units)
@@ -326,6 +360,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Finds the tower target using the specified tower
+        /// </summary>
+        /// <param name="tower">The tower</param>
+        /// <returns>The best</returns>
         private Unit FindTowerTarget(Building tower)
         {
             float range = MathF.Max(0.5f, tower.Def.TowerRange);

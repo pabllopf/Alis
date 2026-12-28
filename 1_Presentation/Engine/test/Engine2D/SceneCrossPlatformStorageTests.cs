@@ -8,6 +8,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Cross-platform tests overriding browser detection/storage to cover desktop and browser branches.</summary>
     public class SceneCrossPlatformStorageTests
     {
+        /// <summary>
+        /// Tests that engine 2 d platform default detection and overrides work
+        /// </summary>
         [Fact]
         public void Engine2DPlatform_DefaultDetectionAndOverridesWork()
         {
@@ -27,6 +30,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that scene storage browser branches save load list and delete
+        /// </summary>
         [Fact]
         public void SceneStorage_BrowserBranchesSaveLoadListAndDelete()
         {
@@ -88,6 +94,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that save system browser backend and default backend use platform bridge
+        /// </summary>
         [Fact]
         public void SaveSystem_BrowserBackendAndDefaultBackendUsePlatformBridge()
         {

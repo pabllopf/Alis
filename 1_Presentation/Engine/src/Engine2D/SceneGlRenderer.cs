@@ -16,8 +16,14 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public static class SceneGlRenderer
     {
+        /// <summary>
+        /// The floats per vertex
+        /// </summary>
         private const int FloatsPerVertex = 8;
 
+        /// <summary>
+        /// The vertex shader source
+        /// </summary>
         private const string VertexShaderSource = @"
             #version 330 core
             layout (location = 0) in vec2 aPos;
@@ -34,6 +40,9 @@ namespace Alis.App.Engine.Engine2D
                 vColor = aColor;
             }";
 
+        /// <summary>
+        /// The fragment shader source
+        /// </summary>
         private const string FragmentShaderSource = @"
             #version 330 core
             uniform sampler2D uTexture;
@@ -59,24 +68,60 @@ namespace Alis.App.Engine.Engine2D
                 FragColor = vec4(clamp(rgb, vec3(0.0), vec3(1.0)), color.a);
             }";
 
+        /// <summary>
+        /// The gl batch class
+        /// </summary>
         private sealed class GlBatch
         {
+            /// <summary>
+            /// The vertices
+            /// </summary>
             private float[] _vertices = new float[256];
+            /// <summary>
+            /// The count
+            /// </summary>
             private int _count;
+            /// <summary>
+            /// The pinned
+            /// </summary>
             private GCHandle _pinned;
 
+            /// <summary>
+            /// The texture
+            /// </summary>
             public IntPtr Texture;
 
+            /// <summary>
+            /// Gets the value of the count
+            /// </summary>
             public int Count => _count;
 
+            /// <summary>
+            /// Gets the value of the byte length
+            /// </summary>
             public int ByteLength => _count * sizeof(float);
 
+            /// <summary>
+            /// Resets the texture
+            /// </summary>
+            /// <param name="texture">The texture</param>
             public void Reset(IntPtr texture)
             {
                 Texture = texture;
                 _count = 0;
             }
 
+            /// <summary>
+            /// Adds the vertex using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="u">The </param>
+            /// <param name="v">The </param>
+            /// <param name="r">The </param>
+            /// <param name="g">The </param>
+            /// <param name="b">The </param>
+            /// <param name="a">The </param>
             public void AddVertex(float x, float y, float u, float v, float r, float g, float b, float a)
             {
                 EnsureCapacity(_count + FloatsPerVertex);
@@ -90,6 +135,10 @@ namespace Alis.App.Engine.Engine2D
                 _vertices[_count++] = a;
             }
 
+            /// <summary>
+            /// Gets the pointer
+            /// </summary>
+            /// <returns>The int ptr</returns>
             public IntPtr GetPointer()
             {
                 if (!_pinned.IsAllocated)
@@ -100,6 +149,9 @@ namespace Alis.App.Engine.Engine2D
                 return _pinned.AddrOfPinnedObject();
             }
 
+            /// <summary>
+            /// Releases this instance
+            /// </summary>
             public void Release()
             {
                 if (_pinned.IsAllocated)
@@ -108,6 +160,10 @@ namespace Alis.App.Engine.Engine2D
                 }
             }
 
+            /// <summary>
+            /// Ensures the capacity using the specified required
+            /// </summary>
+            /// <param name="required">The required</param>
             private void EnsureCapacity(int required)
             {
                 if (required <= _vertices.Length)
@@ -132,27 +188,93 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// The program
+        /// </summary>
         private static uint _program;
+        /// <summary>
+        /// The viewport location
+        /// </summary>
         private static int _viewportLocation;
+        /// <summary>
+        /// The sampler location
+        /// </summary>
         private static int _samplerLocation;
+        /// <summary>
+        /// The brightness location
+        /// </summary>
         private static int _brightnessLocation;
+        /// <summary>
+        /// The contrast location
+        /// </summary>
         private static int _contrastLocation;
+        /// <summary>
+        /// The saturation location
+        /// </summary>
         private static int _saturationLocation;
+        /// <summary>
+        /// The gamma location
+        /// </summary>
         private static int _gammaLocation;
+        /// <summary>
+        /// The vignette location
+        /// </summary>
         private static int _vignetteLocation;
+        /// <summary>
+        /// The vao
+        /// </summary>
         private static uint _vao;
+        /// <summary>
+        /// The vbo
+        /// </summary>
         private static uint _vbo;
+        /// <summary>
+        /// The white texture
+        /// </summary>
         private static uint _whiteTexture;
+        /// <summary>
+        /// The white texture pointer
+        /// </summary>
         private static IntPtr _whiteTexturePointer;
+        /// <summary>
+        /// The framebuffer
+        /// </summary>
         private static uint _framebuffer;
+        /// <summary>
+        /// The color texture
+        /// </summary>
         private static uint _colorTexture;
+        /// <summary>
+        /// The target width
+        /// </summary>
         private static int _targetWidth;
+        /// <summary>
+        /// The target height
+        /// </summary>
         private static int _targetHeight;
+        /// <summary>
+        /// The gl batch
+        /// </summary>
         private static readonly List<GlBatch> BatchPool = new List<GlBatch>(16);
+        /// <summary>
+        /// The batch count
+        /// </summary>
         private static int _batchCount;
+        /// <summary>
+        /// The batch draw calls
+        /// </summary>
         private static bool _batchDrawCalls = true;
+        /// <summary>
+        /// The scene object
+        /// </summary>
         private static readonly List<SceneObject> SortedScratch = new List<SceneObject>(64);
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly Vector2F[] CornerScratch = new Vector2F[4];
+        /// <summary>
+        /// The options scratch
+        /// </summary>
         [ThreadStatic]
         private static GraphicsRenderOptions _optionsScratch;
 
@@ -489,6 +611,9 @@ namespace Alis.App.Engine.Engine2D
             ResetState();
         }
 
+        /// <summary>
+        /// Resets the state
+        /// </summary>
         private static void ResetState()
         {
             IsAvailable = false;
@@ -517,12 +642,21 @@ namespace Alis.App.Engine.Engine2D
             _targetHeight = 0;
         }
 
+        /// <summary>
+        /// Begins the frame using the specified batch draw calls
+        /// </summary>
+        /// <param name="batchDrawCalls">The batch draw calls</param>
         private static void BeginFrame(bool batchDrawCalls)
         {
             _batchDrawCalls = batchDrawCalls;
             _batchCount = 0;
         }
 
+        /// <summary>
+        /// Gets the batch using the specified texture
+        /// </summary>
+        /// <param name="texture">The texture</param>
+        /// <returns>The batch</returns>
         private static GlBatch GetBatch(IntPtr texture)
         {
             if (_batchDrawCalls && _batchCount > 0 && BatchPool[_batchCount - 1].Texture == texture)
@@ -546,6 +680,11 @@ namespace Alis.App.Engine.Engine2D
             return batch;
         }
 
+        /// <summary>
+        /// Creates the white texture using the specified device
+        /// </summary>
+        /// <param name="device">The device</param>
+        /// <returns>The uint</returns>
         private static uint CreateWhiteTexture(IGraphicsDevice device)
         {
             byte[] pixel = {255, 255, 255, 255};
@@ -566,6 +705,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Ensures the target using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="device">The device</param>
+        /// <returns>The bool</returns>
         private static bool EnsureTarget(int width, int height, IGraphicsDevice device)
         {
             if (_framebuffer == 0)
@@ -604,11 +750,27 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Adds the vertex using the specified batch
+        /// </summary>
+        /// <param name="batch">The batch</param>
+        /// <param name="position">The position</param>
+        /// <param name="uv">The uv</param>
+        /// <param name="color">The color</param>
         private static void AddVertex(GlBatch batch, Vector2F position, Vector2F uv, Vector4F color)
         {
             batch.AddVertex(position.X, position.Y, uv.X, uv.Y, color.X, color.Y, color.Z, color.W);
         }
 
+        /// <summary>
+        /// Adds the colored quad using the specified texture
+        /// </summary>
+        /// <param name="texture">The texture</param>
+        /// <param name="p1">The </param>
+        /// <param name="p2">The </param>
+        /// <param name="p3">The </param>
+        /// <param name="p4">The </param>
+        /// <param name="color">The color</param>
         private static void AddColoredQuad(IntPtr texture, Vector2F p1, Vector2F p2, Vector2F p3, Vector2F p4, Vector4F color)
         {
             GlBatch batch = GetBatch(texture);
@@ -620,6 +782,12 @@ namespace Alis.App.Engine.Engine2D
             AddVertex(batch, p4, new Vector2F(0f, 0f), color);
         }
 
+        /// <summary>
+        /// Adds the convex polygon using the specified texture
+        /// </summary>
+        /// <param name="texture">The texture</param>
+        /// <param name="points">The points</param>
+        /// <param name="color">The color</param>
         private static void AddConvexPolygon(IntPtr texture, Vector2F[] points, Vector4F color)
         {
             GlBatch batch = GetBatch(texture);
@@ -631,6 +799,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Adds the polygon outline using the specified texture
+        /// </summary>
+        /// <param name="texture">The texture</param>
+        /// <param name="points">The points</param>
+        /// <param name="color">The color</param>
+        /// <param name="thickness">The thickness</param>
         private static void AddPolygonOutline(IntPtr texture, Vector2F[] points, Vector4F color, float thickness)
         {
             for (int i = 0; i < points.Length; i++)
@@ -641,6 +816,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Adds the segment quad using the specified texture
+        /// </summary>
+        /// <param name="texture">The texture</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="thickness">The thickness</param>
         private static void AddSegmentQuad(IntPtr texture, Vector2F a, Vector2F b, Vector4F color, float thickness)
         {
             float dx = b.X - a.X;
@@ -661,6 +844,13 @@ namespace Alis.App.Engine.Engine2D
             AddColoredQuad(texture, p1, p2, p3, p4, color);
         }
 
+        /// <summary>
+        /// Adds the line using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="view">The view</param>
+        /// <param name="color">The color</param>
+        /// <param name="pixelPerfect">The pixel perfect</param>
         private static void AddLine(SceneObject sceneObject, SceneView view, Vector4F color, bool pixelPerfect)
         {
             SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd);
@@ -677,6 +867,14 @@ namespace Alis.App.Engine.Engine2D
             AddSegmentQuad(_whiteTexturePointer, start, end, color, thickness);
         }
 
+        /// <summary>
+        /// Adds the sprite using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="view">The view</param>
+        /// <param name="texture">The texture</param>
+        /// <param name="color">The color</param>
+        /// <param name="pixelPerfect">The pixel perfect</param>
         private static void AddSprite(SceneObject sceneObject, SceneView view, IntPtr texture, Vector4F color, bool pixelPerfect)
         {
             SceneGeometry.FillWorldCorners(sceneObject, CornerScratch);
@@ -702,6 +900,11 @@ namespace Alis.App.Engine.Engine2D
             AddVertex(batch, p4, new Vector2F(u0, v1), color);
         }
 
+        /// <summary>
+        /// Snaps the point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <returns>The vector</returns>
         private static Vector2F Snap(Vector2F point) =>
             new Vector2F(EngineMathF.Round(point.X), EngineMathF.Round(point.Y));
     }

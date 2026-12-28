@@ -12,6 +12,15 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class SceneNodeGraphTests
     {
+        /// <summary>
+        /// Adds the script object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="physicsEnabled">The physics enabled</param>
+        /// <param name="active">The active</param>
+        /// <returns>The scene object</returns>
         private static SceneObject AddScriptObject(SceneDocument scene, int id, string name, bool physicsEnabled = false,
             bool active = true)
         {
@@ -31,6 +40,9 @@ namespace Alis.App.Engine.Test.Editor
             return sceneObject;
         }
 
+        /// <summary>
+        /// Tests that node graph connects validates cycles removes and clones
+        /// </summary>
         [Fact]
         public void NodeGraph_ConnectsValidatesCyclesRemovesAndClones()
         {
@@ -104,6 +116,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(graph.Validate(out error), error);
         }
 
+        /// <summary>
+        /// Tests that node graph serialization round trips and clones scene object
+        /// </summary>
         [Fact]
         public void NodeGraph_SerializationRoundTripsAndClonesSceneObject()
         {
@@ -176,6 +191,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal("Action: Play Audio", SceneNodeGraph.CreateStarterGraph().FindNode(2).GetDisplayTitle());
         }
 
+        /// <summary>
+        /// Tests that sample scene contains valid goal blueprint
+        /// </summary>
         [Fact]
         public void SampleScene_ContainsValidGoalBlueprint()
         {
@@ -193,6 +211,9 @@ namespace Alis.App.Engine.Test.Editor
                                                          node.ActionKind == SceneActionKind.PlayAnimation);
         }
 
+        /// <summary>
+        /// Tests that node script runtime executes events branches fanout and delays
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_ExecutesEventsBranchesFanoutAndDelays()
         {
@@ -275,6 +296,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(1, runtime.Scripts.LastTimersCompleted);
         }
 
+        /// <summary>
+        /// Tests that node script runtime trigger event targets triggering object
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_TriggerEventTargetsTriggeringObject()
         {
@@ -321,6 +345,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(fired);
         }
 
+        /// <summary>
+        /// Tests that node script runtime ignores disabled graphs and nodes
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_IgnoresDisabledGraphsAndNodes()
         {
@@ -358,6 +385,9 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Tests that editor state creates etches edits undoes and blocks graphs while playing
+        /// </summary>
         [Fact]
         public void EditorState_CreatesEtchesEditsUndoesAndBlocksGraphsWhilePlaying()
         {

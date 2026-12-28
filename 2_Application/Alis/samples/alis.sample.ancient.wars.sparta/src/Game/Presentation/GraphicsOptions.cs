@@ -318,6 +318,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             profile.NightDarkness = NormalizeEffect(profile.NightDarkness, NightDarknessMin, NightDarknessMax, 1f);
         }
 
+        /// <summary>
+        /// Normalizes the effect using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float NormalizeEffect(float value, float min, float max, float fallback)
         {
             if (float.IsNaN(value) || float.IsInfinity(value))

@@ -13,7 +13,13 @@ namespace Alis.Extension.Graphic.OpenGL
     /// </summary>
     public sealed class OpenGlGraphicsSession : IGraphicsSession
     {
+        /// <summary>
+        /// The backend
+        /// </summary>
         private readonly OpenGlGraphicsBackend _backend;
+        /// <summary>
+        /// The initialized
+        /// </summary>
         private bool _initialized;
 
         /// <summary>
@@ -93,6 +99,10 @@ namespace Alis.Extension.Graphic.OpenGL
             _initialized = false;
         }
 
+        /// <summary>
+        /// Creates the platform
+        /// </summary>
+        /// <returns>The native platform</returns>
         private static INativePlatform CreatePlatform()
         {
 #if browserwasm

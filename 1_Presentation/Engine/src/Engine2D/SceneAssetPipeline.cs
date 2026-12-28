@@ -12,8 +12,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Severity of an asset pipeline or catalog diagnostic.</summary>
     public enum AssetDiagnosticSeverity
     {
+        /// <summary>
+        /// The info asset diagnostic severity
+        /// </summary>
         Info,
+        /// <summary>
+        /// The warning asset diagnostic severity
+        /// </summary>
         Warning,
+        /// <summary>
+        /// The error asset diagnostic severity
+        /// </summary>
         Error
     }
 
@@ -51,9 +60,21 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Type of an importer setting consumed by tools or metadata UI.</summary>
     public enum AssetImportSettingKind
     {
+        /// <summary>
+        /// The string asset import setting kind
+        /// </summary>
         String,
+        /// <summary>
+        /// The int asset import setting kind
+        /// </summary>
         Int,
+        /// <summary>
+        /// The float asset import setting kind
+        /// </summary>
         Float,
+        /// <summary>
+        /// The bool asset import setting kind
+        /// </summary>
         Bool
     }
 
@@ -568,6 +589,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Appends the string array using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="values">The values</param>
         private static void AppendStringArray(StringBuilder builder, ref bool first, string name, List<string> values)
         {
             AssetJsonUtil.AppendName(builder, ref first, name);
@@ -585,6 +613,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append(']');
         }
 
+        /// <summary>
+        /// Unquotes the raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The string</returns>
         private static string Unquote(string raw)
         {
             string text = (raw ?? string.Empty).Trim();
@@ -703,6 +736,10 @@ namespace Alis.App.Engine.Engine2D
             return SaveToMetaPath(metaPath, metadata, out error);
         }
 
+        /// <summary>
+        /// Tries the delete using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         internal static void TryDelete(string path)
         {
             try
@@ -718,6 +755,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Normalizes the relative path using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The string</returns>
         internal static string NormalizeRelativePath(string relativePath)
         {
             if (string.IsNullOrWhiteSpace(relativePath))
@@ -1013,17 +1055,35 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Ises the png using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The bool</returns>
         private static bool IsPng(byte[] bytes) =>
             bytes.Length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47;
 
+        /// <summary>
+        /// Ises the jpeg using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The bool</returns>
         private static bool IsJpeg(byte[] bytes) => bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xD8;
 
+        /// <summary>
+        /// Ises the bmp using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The bool</returns>
         private static bool IsBmp(byte[] bytes) => bytes.Length >= 2 && bytes[0] == (byte) 'B' && bytes[1] == (byte) 'M';
     }
 
     /// <summary>Built-in importer for UTF-8 text/data sources.</summary>
     public sealed class DataAssetImporter : IAssetImporter
     {
+        /// <summary>
+        /// The extensions
+        /// </summary>
         private static readonly string[] Extensions = {".json", ".txt", ".csv", ".xml", ".yaml", ".yml"};
 
         /// <summary>Gets the importer identifier.</summary>
@@ -1143,9 +1203,21 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Status of one asset import operation.</summary>
     public enum AssetImportStatus
     {
+        /// <summary>
+        /// The imported asset import status
+        /// </summary>
         Imported,
+        /// <summary>
+        /// The up to date asset import status
+        /// </summary>
         UpToDate,
+        /// <summary>
+        /// The failed asset import status
+        /// </summary>
         Failed,
+        /// <summary>
+        /// The unsupported asset import status
+        /// </summary>
         Unsupported
     }
 
@@ -1262,8 +1334,17 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class AssetImportPipeline
     {
+        /// <summary>
+        /// The max artifacts per import
+        /// </summary>
         private const int MaxArtifactsPerImport = 128;
+        /// <summary>
+        /// The asset importer
+        /// </summary>
         private readonly List<IAssetImporter> _importers = new List<IAssetImporter>();
+        /// <summary>
+        /// The asset id factory
+        /// </summary>
         private readonly Func<string> _assetIdFactory;
 
         /// <summary>Initializes a pipeline for a project root.</summary>
@@ -1822,6 +1903,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Fails the record
+        /// </summary>
+        /// <param name="record">The record</param>
+        /// <param name="message">The message</param>
+        /// <returns>The record</returns>
         private static AssetImportRecord Fail(AssetImportRecord record, string message)
         {
             record.Status = AssetImportStatus.Failed;
@@ -1832,6 +1919,12 @@ namespace Alis.App.Engine.Engine2D
             return record;
         }
 
+        /// <summary>
+        /// Resolves the full path using the specified relative
+        /// </summary>
+        /// <param name="relative">The relative</param>
+        /// <param name="error">The error</param>
+        /// <returns>The full</returns>
         private string ResolveFullPath(string relative, out string error)
         {
             error = string.Empty;
@@ -1854,6 +1947,11 @@ namespace Alis.App.Engine.Engine2D
             return full;
         }
 
+        /// <summary>
+        /// Makes the project relative using the specified full path
+        /// </summary>
+        /// <param name="fullPath">The full path</param>
+        /// <returns>The string</returns>
         private string MakeProjectRelative(string fullPath)
         {
             try
@@ -1874,6 +1972,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the unique asset id
+        /// </summary>
+        /// <returns>The string</returns>
         private string CreateUniqueAssetId()
         {
             for (int attempt = 0; attempt < 8; attempt++)
@@ -1897,6 +1999,11 @@ namespace Alis.App.Engine.Engine2D
             return Guid.NewGuid().ToString("N");
         }
 
+        /// <summary>
+        /// Assets the id exists in project using the specified asset id
+        /// </summary>
+        /// <param name="assetId">The asset id</param>
+        /// <returns>The bool</returns>
         private bool AssetIdExistsInProject(string assetId)
         {
             string assetsRoot = Path.Combine(ProjectRoot, "Assets");
@@ -1925,6 +2032,13 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Normalizes the dependencies using the specified dependencies
+        /// </summary>
+        /// <param name="dependencies">The dependencies</param>
+        /// <param name="record">The record</param>
+        /// <param name="sourcePath">The source path</param>
+        /// <returns>The result</returns>
         private static List<string> NormalizeDependencies(List<string> dependencies, AssetImportRecord record,
             string sourcePath)
         {
@@ -1960,6 +2074,12 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Hashes the dependencies using the specified dependencies
+        /// </summary>
+        /// <param name="dependencies">The dependencies</param>
+        /// <param name="diagnostics">The diagnostics</param>
+        /// <returns>The hashes</returns>
         private Dictionary<string, string> HashDependencies(List<string> dependencies, List<AssetDiagnostic> diagnostics)
         {
             Dictionary<string, string> hashes = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -2000,6 +2120,16 @@ namespace Alis.App.Engine.Engine2D
             return hashes;
         }
 
+        /// <summary>
+        /// Computes the import key using the specified source hash
+        /// </summary>
+        /// <param name="sourceHash">The source hash</param>
+        /// <param name="settingsJson">The settings json</param>
+        /// <param name="importerId">The importer id</param>
+        /// <param name="importerVersion">The importer version</param>
+        /// <param name="target">The target</param>
+        /// <param name="dependencyHashes">The dependency hashes</param>
+        /// <returns>The string</returns>
         private static string ComputeImportKey(string sourceHash, string settingsJson, string importerId,
             int importerVersion, string target, Dictionary<string, string> dependencyHashes)
         {
@@ -2016,6 +2146,12 @@ namespace Alis.App.Engine.Engine2D
             return ComputeHash(Encoding.UTF8.GetBytes(canonical.ToString()));
         }
 
+        /// <summary>
+        /// Artifactses the are valid using the specified metadata
+        /// </summary>
+        /// <param name="metadata">The metadata</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool ArtifactsAreValid(AssetMetadata metadata, out string error)
         {
             error = string.Empty;
@@ -2053,6 +2189,13 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Validates the artifacts using the specified artifacts
+        /// </summary>
+        /// <param name="artifacts">The artifacts</param>
+        /// <param name="sourceRelativePath">The source relative path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The result</returns>
         private List<AssetArtifactRecord> ValidateArtifacts(List<AssetDerivedArtifact> artifacts,
             string sourceRelativePath, out string error)
         {
@@ -2109,6 +2252,14 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Resolves the sub assets using the specified sub assets
+        /// </summary>
+        /// <param name="subAssets">The sub assets</param>
+        /// <param name="existing">The existing</param>
+        /// <param name="assetId">The asset id</param>
+        /// <param name="error">The error</param>
+        /// <returns>The result</returns>
         private List<AssetSubAsset> ResolveSubAssets(List<AssetSubAsset> subAssets, AssetMetadata existing,
             string assetId, out string error)
         {
@@ -2184,6 +2335,14 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Commits the import using the specified metadata
+        /// </summary>
+        /// <param name="metadata">The metadata</param>
+        /// <param name="artifacts">The artifacts</param>
+        /// <param name="metaPath">The meta path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool CommitImport(AssetMetadata metadata, List<AssetDerivedArtifact> artifacts, string metaPath,
             out string error)
         {
@@ -2304,6 +2463,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Computes the deterministic guid using the specified seed
+        /// </summary>
+        /// <param name="seed">The seed</param>
+        /// <returns>The string</returns>
         private static string ComputeDeterministicGuid(string seed)
         {
             using (SHA256 sha = SHA256.Create())
@@ -2335,8 +2499,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Resolved asset reference result used to diagnose missing or ambiguous GUIDs.</summary>
     public enum AssetResolutionStatus
     {
+        /// <summary>
+        /// The found asset resolution status
+        /// </summary>
         Found,
+        /// <summary>
+        /// The missing asset resolution status
+        /// </summary>
         Missing,
+        /// <summary>
+        /// The ambiguous asset resolution status
+        /// </summary>
         Ambiguous
     }
 
@@ -2365,9 +2538,15 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets asset identifiers that appear more than once.</summary>
         public List<string> DuplicateAssetIds { get; } = new List<string>();
 
+        /// <summary>
+        /// Gets or sets the value of the asset ids
+        /// </summary>
         internal Dictionary<string, AssetCatalogEntry> AssetIds { get; set; } =
             new Dictionary<string, AssetCatalogEntry>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Gets or sets the value of the paths
+        /// </summary>
         internal Dictionary<string, List<AssetCatalogEntry>> Paths { get; set; } =
             new Dictionary<string, List<AssetCatalogEntry>>(StringComparer.OrdinalIgnoreCase);
 
@@ -2584,6 +2763,15 @@ namespace Alis.App.Engine.Engine2D
             return ordered;
         }
 
+        /// <summary>
+        /// Visits the dependencies using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="byPath">The by path</param>
+        /// <param name="state">The state</param>
+        /// <param name="ordered">The ordered</param>
+        /// <param name="stack">The stack</param>
+        /// <param name="diagnostics">The diagnostics</param>
         private static void VisitDependencies(AssetCatalogEntry entry, Dictionary<string, AssetCatalogEntry> byPath,
             Dictionary<string, int> state, List<AssetCatalogEntry> ordered, List<string> stack,
             List<AssetDiagnostic> diagnostics)

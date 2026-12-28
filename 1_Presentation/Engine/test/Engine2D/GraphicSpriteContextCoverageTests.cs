@@ -55,60 +55,117 @@ namespace Alis.App.Engine.Test.Engine2D
         // Reflection helpers
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// The static
+        /// </summary>
         private static readonly FieldInfo GlResolverField =
             typeof(Gl).GetField("_getProcAddress", BindingFlags.NonPublic | BindingFlags.Static);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo GraphicManagerPlatformField =
             typeof(GraphicManager).GetField("platform", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly MethodInfo GraphicManagerApplyViewportMethod =
             typeof(GraphicManager).GetMethod("ApplyViewport", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo RecordStreamField =
             typeof(GraphicManager).GetField("_recordStream", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo RecordedFramesField =
             typeof(GraphicManager).GetField("_recordedFrames", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo RecordCompletedField =
             typeof(GraphicManager).GetField("_recordCompleted", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo FramebufferWidthField =
             typeof(GraphicManager).GetField("_framebufferWidth", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo FramebufferHeightField =
             typeof(GraphicManager).GetField("_framebufferHeight", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteSharedInitializedField =
             typeof(Sprite).GetField("SharedInitialized", BindingFlags.Static | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteInRenderPassField =
             typeof(Sprite).GetField("InRenderPass", BindingFlags.Static | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpritePassStateReadyField =
             typeof(Sprite).GetField("PassStateReady", BindingFlags.Static | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteLastBoundTextureField =
             typeof(Sprite).GetField("LastBoundTexture", BindingFlags.Static | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteTextureField =
             typeof(Sprite).GetField("<Texture>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteSizeField =
             typeof(Sprite).GetField("<Size>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteFlipField =
             typeof(Sprite).GetField("<Flip>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpritePathField =
             typeof(Sprite).GetField("<Path>k__BackingField", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteTextureLoadedField =
             typeof(Sprite).GetField("TextureLoaded", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly FieldInfo SpriteTextureSharedField =
             typeof(Sprite).GetField("TextureShared", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        /// <summary>
+        /// The non public
+        /// </summary>
         private static readonly MethodInfo SpriteInitializeSharedResourcesMethod =
             typeof(Sprite).GetMethod("InitializeSharedResources", BindingFlags.Static | BindingFlags.NonPublic);
 
@@ -116,58 +173,214 @@ namespace Alis.App.Engine.Test.Engine2D
         // Fake OpenGL table
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// The fake viewport width
+        /// </summary>
         private static int FakeViewportWidth = 2;
+        /// <summary>
+        /// The fake viewport height
+        /// </summary>
         private static int FakeViewportHeight = 2;
+        /// <summary>
+        /// The fake viewport calls
+        /// </summary>
         private static int FakeViewportCalls;
+        /// <summary>
+        /// The fake last viewport
+        /// </summary>
         private static int FakeLastViewportX = -1;
+        /// <summary>
+        /// The fake last viewport
+        /// </summary>
         private static int FakeLastViewportY = -1;
+        /// <summary>
+        /// The fake last viewport width
+        /// </summary>
         private static int FakeLastViewportWidth = -1;
+        /// <summary>
+        /// The fake last viewport height
+        /// </summary>
         private static int FakeLastViewportHeight = -1;
+        /// <summary>
+        /// The fake read pixels calls
+        /// </summary>
         private static int FakeReadPixelsCalls;
+        /// <summary>
+        /// The fake draw elements calls
+        /// </summary>
         private static int FakeDrawElementsCalls;
+        /// <summary>
+        /// The fake draw arrays calls
+        /// </summary>
         private static int FakeDrawArraysCalls;
+        /// <summary>
+        /// The fake delete texture calls
+        /// </summary>
         private static int FakeDeleteTextureCalls;
+        /// <summary>
+        /// The fake bind texture calls
+        /// </summary>
         private static int FakeBindTextureCalls;
+        /// <summary>
+        /// The fake disable calls
+        /// </summary>
         private static int FakeDisableCalls;
+        /// <summary>
+        /// The fake enable calls
+        /// </summary>
         private static int FakeEnableCalls;
+        /// <summary>
+        /// The fake use program calls
+        /// </summary>
         private static int FakeUseProgramCalls;
+        /// <summary>
+        /// The fake bind vertex array calls
+        /// </summary>
         private static int FakeBindVertexArrayCalls;
+        /// <summary>
+        /// The fake clear color calls
+        /// </summary>
         private static int FakeClearColorCalls;
+        /// <summary>
+        /// The fake clear calls
+        /// </summary>
         private static int FakeClearCalls;
 
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly Gl.ActiveTexture FakeActiveTexture = _ => { };
+        /// <summary>
+        /// The fake bind texture calls
+        /// </summary>
         private static readonly BindTexture FakeBindTexture = (_, _) => { FakeBindTextureCalls++; };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly CreateShader FakeCreateShader = _ => 1u;
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly ShaderSourceDel FakeShaderSource = (_, _, _, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly CompileShader FakeCompileShader = _ => { };
+        /// <summary>
+        /// The fake create program
+        /// </summary>
         private static readonly CreateProgram FakeCreateProgram = () => 1u;
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly AttachShader FakeAttachShader = (_, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly LinkProgram FakeLinkProgram = _ => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly DeleteShader FakeDeleteShader = _ => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly GetUniformLocation FakeGetUniformLocation = (_, _) => 0;
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly Uniform1I FakeUniform1I = (_, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly Uniform1F FakeUniform1F = (_, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly Uniform2F FakeUniform2F = (_, _, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly Uniform4F FakeUniform4F = (_, _, _, _, _) => { };
+        /// <summary>
+        /// The arrays
+        /// </summary>
         private static readonly GenVertexArrays FakeGenVertexArrays = (_, arrays) => { if (arrays.Length > 0) arrays[0] = 7u; };
+        /// <summary>
+        /// The buffers
+        /// </summary>
         private static readonly GenBuffers FakeGenBuffers = (_, buffers) => { if (buffers.Length > 0) buffers[0] = 8u; };
+        /// <summary>
+        /// The fake bind vertex array calls
+        /// </summary>
         private static readonly BindVertexArray FakeBindVertexArray = _ => { FakeBindVertexArrayCalls++; };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly BindBuffer FakeBindBuffer = (_, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly BufferData FakeBufferData = (_, _, _, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly VertexAttribPointerDel FakeVertexAttribPointer = (_, _, _, _, _, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly EnableVertexAttribArrayDel FakeEnableVertexAttribArray = _ => { };
+        /// <summary>
+        /// The textures
+        /// </summary>
         private static readonly GenTextures FakeGenTextures = (_, textures) => { if (textures.Length > 0) textures[0] = 9u; };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly TexParameteri FakeTexParameteri = (_, _, _) => { };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly TexImage2D FakeTexImage2D = (_, _, _, _, _, _, _, _, _) => { };
+        /// <summary>
+        /// The fake delete texture calls
+        /// </summary>
         private static readonly DeleteTextures FakeDeleteTextures = (_, _) => { FakeDeleteTextureCalls++; };
+        /// <summary>
+        /// The fake use program calls
+        /// </summary>
         private static readonly UseProgram FakeUseProgram = _ => { FakeUseProgramCalls++; };
+        /// <summary>
+        /// The fake enable calls
+        /// </summary>
         private static readonly Enable FakeEnable = _ => { FakeEnableCalls++; };
+        /// <summary>
+        /// The fake disable calls
+        /// </summary>
         private static readonly Disable FakeDisable = _ => { FakeDisableCalls++; };
+        /// <summary>
+        /// The 
+        /// </summary>
         private static readonly BlendFunc FakeBlendFunc = (_, _) => { };
+        /// <summary>
+        /// The fake draw elements calls
+        /// </summary>
         private static readonly DrawElements FakeDrawElements = (_, _, _, _) => { FakeDrawElementsCalls++; };
+        /// <summary>
+        /// The fake draw arrays calls
+        /// </summary>
         private static readonly DrawArrays FakeDrawArrays = (_, _, _) => { FakeDrawArraysCalls++; };
+        /// <summary>
+        /// The fake clear color calls
+        /// </summary>
         private static readonly ClearColor FakeClearColor = (_, _, _, _) => { FakeClearColorCalls++; };
+        /// <summary>
+        /// The fake clear calls
+        /// </summary>
         private static readonly Clear FakeClear = _ => { FakeClearCalls++; };
+        /// <summary>
+        /// The height
+        /// </summary>
         private static readonly Viewport FakeViewport = (x, y, width, height) =>
         {
             FakeViewportCalls++;
@@ -176,6 +389,9 @@ namespace Alis.App.Engine.Test.Engine2D
             FakeLastViewportWidth = width;
             FakeLastViewportHeight = height;
         };
+        /// <summary>
+        /// The fake viewport height
+        /// </summary>
         private static readonly Gl.GetIntegerv FakeGetIntegerv = (pname, data) =>
         {
             if (data != null && data.Length >= 4 && pname == 0x0BA2)
@@ -186,7 +402,13 @@ namespace Alis.App.Engine.Test.Engine2D
                 data[3] = FakeViewportHeight;
             }
         };
+        /// <summary>
+        /// The fake read pixels calls
+        /// </summary>
         private static readonly Gl.ReadPixels FakeReadPixels = (_, _, _, _, _, _, _) => { FakeReadPixelsCalls++; };
+        /// <summary>
+        /// The compile status
+        /// </summary>
         private static readonly GetShaderiv FakeGetShaderiv = (_, pname, p) =>
         {
             if (p != null && p.Length > 0)
@@ -194,6 +416,9 @@ namespace Alis.App.Engine.Test.Engine2D
                 p[0] = pname == ShaderParameter.CompileStatus ? 1 : 0;
             }
         };
+        /// <summary>
+        /// The link status
+        /// </summary>
         private static readonly GetProgramiv FakeGetProgramiv = (_, pname, p) =>
         {
             if (p != null && p.Length > 0)
@@ -201,6 +426,9 @@ namespace Alis.App.Engine.Test.Engine2D
                 p[0] = pname == ProgramParameter.LinkStatus ? 1 : 0;
             }
         };
+        /// <summary>
+        /// The length
+        /// </summary>
         private static readonly GetShaderInfoLogDel FakeGetShaderInfoLog = (_, _, length, _) =>
         {
             if (length != null && length.Length > 0)
@@ -208,6 +436,9 @@ namespace Alis.App.Engine.Test.Engine2D
                 length[0] = 0;
             }
         };
+        /// <summary>
+        /// The length
+        /// </summary>
         private static readonly GetProgramInfoLogDel FakeGetProgramInfoLog = (_, _, length, _) =>
         {
             if (length != null && length.Length > 0)
@@ -216,8 +447,18 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         };
 
+        /// <summary>
+        /// Pointers the of using the specified handler
+        /// </summary>
+        /// <param name="handler">The handler</param>
+        /// <returns>The int ptr</returns>
         private static IntPtr PointerOf(Delegate handler) => Marshal.GetFunctionPointerForDelegate(handler);
 
+        /// <summary>
+        /// Fakes the proc address using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The int ptr</returns>
         private static IntPtr FakeProcAddress(string name)
         {
             switch (name)
@@ -266,6 +507,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Resets the fake gl state
+        /// </summary>
         private static void ResetFakeGlState()
         {
             FakeViewportWidth = 2;
@@ -288,6 +532,11 @@ namespace Alis.App.Engine.Test.Engine2D
             FakeClearCalls = 0;
         }
 
+        /// <summary>
+        /// Adds the gl using the specified resolver
+        /// </summary>
+        /// <param name="resolver">The resolver</param>
+        /// <param name="action">The action</param>
         private static void WithGl(Gl.GetProcAddressDelegate resolver, Action action)
         {
             object saved = GlResolverField.GetValue(null);
@@ -302,6 +551,10 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Adds the sprite global state using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
         private static void WithSpriteGlobalState(Action action)
         {
             FieldInfo[] fields = typeof(Sprite).GetFields(BindingFlags.Static | BindingFlags.NonPublic);
@@ -332,6 +585,13 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Sets the sprite instance field using the specified sprite
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="sprite">The sprite</param>
+        /// <param name="field">The field</param>
+        /// <param name="value">The value</param>
         private static void SetSpriteInstanceField<T>(ref Sprite sprite, FieldInfo field, T value)
         {
             object boxed = sprite;
@@ -339,23 +599,44 @@ namespace Alis.App.Engine.Test.Engine2D
             sprite = (Sprite)boxed;
         }
 
+        /// <summary>
+        /// Gets the sprite instance field using the specified sprite
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="sprite">The sprite</param>
+        /// <param name="field">The field</param>
+        /// <returns>The</returns>
         private static T GetSpriteInstanceField<T>(Sprite sprite, FieldInfo field)
         {
             object boxed = sprite;
             return (T)field.GetValue(boxed);
         }
 
+        /// <summary>
+        /// Invokes the graphic manager private using the specified manager
+        /// </summary>
+        /// <param name="manager">The manager</param>
+        /// <param name="methodName">The method name</param>
         private static void InvokeGraphicManagerPrivate(GraphicManager manager, string methodName)
         {
             MethodInfo method = typeof(GraphicManager).GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic);
             method.Invoke(manager, null);
         }
 
+        /// <summary>
+        /// Creates the temp path using the specified prefix
+        /// </summary>
+        /// <param name="prefix">The prefix</param>
+        /// <returns>The string</returns>
         private static string CreateTempPath(string prefix)
         {
             return Path.Combine(Path.GetTempPath(), "alis-cov-" + prefix + "-" + Guid.NewGuid().ToString("N") + ".bmp");
         }
 
+        /// <summary>
+        /// Safes the delete using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void SafeDelete(string path)
         {
             try
@@ -375,6 +656,9 @@ namespace Alis.App.Engine.Test.Engine2D
         // ContextHandler coverage
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that context handler resolve target frame duration handles invalid and clamped values
+        /// </summary>
         [Fact]
         public void ContextHandler_ResolveTargetFrameDuration_HandlesInvalidAndClampedValues()
         {
@@ -387,6 +671,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1.0 / 1000.0, ContextHandler.ResolveTargetFrameDuration(5000.0), 10);
         }
 
+        /// <summary>
+        /// Tests that context handler wait for frame deadline handles disabled past and future deadlines
+        /// </summary>
         [Fact]
         public void ContextHandler_WaitForFrameDeadline_HandlesDisabledPastAndFutureDeadlines()
         {
@@ -412,6 +699,9 @@ namespace Alis.App.Engine.Test.Engine2D
         // GraphicManager viewport, cursor, fullscreen and resize coverage
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that graphic manager viewport fallbacks and exception paths are handled
+        /// </summary>
         [Fact]
         public void GraphicManager_ViewportFallbacksAndExceptionPaths_AreHandled()
         {
@@ -490,6 +780,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that graphic manager refresh viewport metrics applies gl viewport and ignores failure
+        /// </summary>
         [Fact]
         public void GraphicManager_RefreshViewportMetrics_AppliesGlViewportAndIgnoresFailure()
         {
@@ -541,6 +834,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that graphic manager cursor fullscreen resize and dispose handle support and failures
+        /// </summary>
         [Fact]
         public void GraphicManager_CursorFullscreenResizeAndDispose_HandleSupportAndFailures()
         {
@@ -597,6 +893,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that graphic manager on init handles swap interval success and failure
+        /// </summary>
         [Fact]
         public void GraphicManager_OnInit_HandlesSwapIntervalSuccessAndFailure()
         {
@@ -655,6 +954,9 @@ namespace Alis.App.Engine.Test.Engine2D
         // GraphicManager pointer, OnDraw, RenderSprites, sorting coverage
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that graphic manager update pointer state handles null short button arrays and web platform
+        /// </summary>
         [Fact]
         public void GraphicManager_UpdatePointerState_HandlesNullShortButtonArraysAndWebPlatform()
         {
@@ -701,6 +1003,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(600, webContext.Pointer.ViewportHeight);
         }
 
+        /// <summary>
+        /// Tests that graphic manager on draw with ui modifiers and camera renders scene and overlay
+        /// </summary>
         [Fact]
         public void GraphicManager_OnDraw_WithUiModifiersAndCamera_RendersSceneAndOverlay()
         {
@@ -758,6 +1063,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that graphic manager render sprites with effects and negative depth split covers effect pass
+        /// </summary>
         [Fact]
         public void GraphicManager_RenderSprites_WithEffectsAndNegativeDepthSplit_CoversEffectPass()
         {
@@ -799,6 +1107,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that graphic manager sort sprites by depth with more than 32 uses stable merge sort
+        /// </summary>
         [Fact]
         public void GraphicManager_SortSpritesByDepth_WithMoreThan32_UsesStableMergeSort()
         {
@@ -833,6 +1144,9 @@ namespace Alis.App.Engine.Test.Engine2D
         // GraphicManager capture and raw recording coverage
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that graphic manager capture back buffer and frame capture write bmp and handle errors
+        /// </summary>
         [Fact]
         public void GraphicManager_CaptureBackBufferAndFrameCapture_WriteBmpAndHandleErrors()
         {
@@ -904,6 +1218,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that graphic manager process raw recording records frames and handles failures
+        /// </summary>
         [Fact]
         public void GraphicManager_ProcessRawRecording_RecordsFramesAndHandlesFailures()
         {
@@ -998,6 +1315,9 @@ namespace Alis.App.Engine.Test.Engine2D
         // Sprite coverage
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Tests that sprite end render pass restores state only when pass ready
+        /// </summary>
         [Fact]
         public void Sprite_EndRenderPass_RestoresStateOnlyWhenPassReady()
         {
@@ -1029,6 +1349,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that sprite render inside pass binds texture only when changed
+        /// </summary>
         [Fact]
         public void Sprite_RenderInsidePass_BindsTextureOnlyWhenChanged()
         {
@@ -1065,6 +1388,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that sprite invalidate texture covers shared unshared and error paths
+        /// </summary>
         [Fact]
         public void Sprite_InvalidateTexture_CoversSharedUnsharedAndErrorPaths()
         {
@@ -1120,6 +1446,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that sprite on exit shared texture skips delete and resets state
+        /// </summary>
         [Fact]
         public void Sprite_OnExit_SharedTextureSkipsDeleteAndResetsState()
         {
@@ -1145,6 +1474,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that sprite load texture missing file with same name file covers resource name branch
+        /// </summary>
         [Fact]
         public void Sprite_LoadTexture_MissingFileWithSameNameFile_CoversResourceNameBranch()
         {
@@ -1155,6 +1487,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("alis-cov-same-name.bmp", sprite.NameFile);
         }
 
+        /// <summary>
+        /// Tests that sprite initialize shared resources web gl mode uses es shader variant
+        /// </summary>
         [Fact]
         public void Sprite_InitializeSharedResources_WebGlMode_UsesEsShaderVariant()
         {
@@ -1179,71 +1514,218 @@ namespace Alis.App.Engine.Test.Engine2D
         // Test doubles
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// The injected graphic manager class
+        /// </summary>
+        /// <seealso cref="GraphicManager"/>
         private sealed class InjectedGraphicManager : GraphicManager
         {
+            /// <summary>
+            /// The platform
+            /// </summary>
             private readonly INativePlatform _platform;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="InjectedGraphicManager"/> class
+            /// </summary>
+            /// <param name="context">The context</param>
+            /// <param name="platform">The platform</param>
             public InjectedGraphicManager(Context context, INativePlatform platform) : base(context)
             {
                 _platform = platform;
             }
 
+            /// <summary>
+            /// Creates the native platform
+            /// </summary>
+            /// <returns>The native platform</returns>
             protected override INativePlatform CreateNativePlatform() => _platform;
 
+            /// <summary>
+            /// Attaches the platform
+            /// </summary>
             public void AttachPlatform()
             {
                 GraphicManagerPlatformField.SetValue(this, _platform);
             }
         }
 
+        /// <summary>
+        /// The fake native platform class
+        /// </summary>
+        /// <seealso cref="INativePlatform"/>
+        /// <seealso cref="ICursorVisibilityPlatform"/>
+        /// <seealso cref="ISwapIntervalPlatform"/>
+        /// <seealso cref="IWindowModePlatform"/>
+        /// <seealso cref="IModifierKeySource"/>
         private sealed class FakeNativePlatform : INativePlatform, ICursorVisibilityPlatform, ISwapIntervalPlatform,
             IWindowModePlatform, IModifierKeySource
         {
+            /// <summary>
+            /// The title
+            /// </summary>
             public readonly List<(int Width, int Height, string Title)> Initializations =
                 new List<(int Width, int Height, string Title)>();
+            /// <summary>
+            /// The list
+            /// </summary>
             public readonly List<string> Titles = new List<string>();
+            /// <summary>
+            /// The list
+            /// </summary>
             public readonly List<string> IconPaths = new List<string>();
+            /// <summary>
+            /// The height
+            /// </summary>
             public readonly List<(int Width, int Height)> SizeRequests = new List<(int Width, int Height)>();
+            /// <summary>
+            /// The list
+            /// </summary>
             public readonly List<int> SwapIntervalCalls = new List<int>();
+            /// <summary>
+            /// The console key
+            /// </summary>
             public readonly HashSet<ConsoleKey> PressedKeys = new HashSet<ConsoleKey>();
 
+            /// <summary>
+            /// The proc address provider
+            /// </summary>
             public Func<string, IntPtr> ProcAddressProvider;
+            /// <summary>
+            /// The poll result
+            /// </summary>
             public bool PollResult = true;
+            /// <summary>
+            /// The throw on get window metrics
+            /// </summary>
             public bool ThrowOnGetWindowMetrics;
+            /// <summary>
+            /// The throw on get window width
+            /// </summary>
             public bool ThrowOnGetWindowWidth;
+            /// <summary>
+            /// The throw on get window height
+            /// </summary>
             public bool ThrowOnGetWindowHeight;
+            /// <summary>
+            /// The throw on set size
+            /// </summary>
             public bool ThrowOnSetSize;
+            /// <summary>
+            /// The throw on set cursor visible
+            /// </summary>
             public bool ThrowOnSetCursorVisible;
+            /// <summary>
+            /// The throw on set fullscreen
+            /// </summary>
             public bool ThrowOnSetFullscreen;
+            /// <summary>
+            /// The throw on set swap interval
+            /// </summary>
             public bool ThrowOnSetSwapInterval;
 
+            /// <summary>
+            /// The show window count
+            /// </summary>
             public int ShowWindowCount;
+            /// <summary>
+            /// The make context current count
+            /// </summary>
             public int MakeContextCurrentCount;
+            /// <summary>
+            /// The swap buffers count
+            /// </summary>
             public int SwapBuffersCount;
+            /// <summary>
+            /// The set fullscreen calls
+            /// </summary>
             public int SetFullscreenCalls;
+            /// <summary>
+            /// The cursor visibility calls
+            /// </summary>
             public int CursorVisibilityCalls;
+            /// <summary>
+            /// Gets or sets the value of the is fullscreen
+            /// </summary>
             public bool IsFullscreen { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the cursor visible
+            /// </summary>
             public bool CursorVisible { get; private set; }
+            /// <summary>
+            /// The window position
+            /// </summary>
             public int WindowPositionX;
+            /// <summary>
+            /// The window position
+            /// </summary>
             public int WindowPositionY;
+            /// <summary>
+            /// The metrics window width
+            /// </summary>
             public int MetricsWindowWidth = 800;
+            /// <summary>
+            /// The metrics window height
+            /// </summary>
             public int MetricsWindowHeight = 600;
+            /// <summary>
+            /// The metrics framebuffer width
+            /// </summary>
             public int MetricsFramebufferWidth = 1600;
+            /// <summary>
+            /// The metrics framebuffer height
+            /// </summary>
             public int MetricsFramebufferHeight = 1200;
+            /// <summary>
+            /// The window width
+            /// </summary>
             public int WindowWidth = 800;
+            /// <summary>
+            /// The window height
+            /// </summary>
             public int WindowHeight = 600;
+            /// <summary>
+            /// The mouse
+            /// </summary>
             public int MouseX;
+            /// <summary>
+            /// The mouse
+            /// </summary>
             public int MouseY;
+            /// <summary>
+            /// The mouse buttons
+            /// </summary>
             public bool[] MouseButtons = new bool[5];
+            /// <summary>
+            /// The wheel
+            /// </summary>
             public float Wheel;
+            /// <summary>
+            /// The modifiers
+            /// </summary>
             public KeyModifiers Modifiers;
 
+            /// <summary>
+            /// Initializes the width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <param name="title">The title</param>
+            /// <returns>The bool</returns>
             public bool Initialize(int width, int height, string title)
             {
                 Initializations.Add((width, height, title));
                 return true;
             }
 
+            /// <summary>
+            /// Initializes the width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <param name="title">The title</param>
+            /// <param name="iconPath">The icon path</param>
+            /// <returns>The bool</returns>
             public bool Initialize(int width, int height, string title, string iconPath)
             {
                 Initializations.Add((width, height, title));
@@ -1251,9 +1733,25 @@ namespace Alis.App.Engine.Test.Engine2D
                 return true;
             }
 
+            /// <summary>
+            /// Shows the window
+            /// </summary>
             public void ShowWindow() => ShowWindowCount++;
+            /// <summary>
+            /// Hides the window
+            /// </summary>
             public void HideWindow() { }
+            /// <summary>
+            /// Sets the title using the specified title
+            /// </summary>
+            /// <param name="title">The title</param>
             public void SetTitle(string title) => Titles.Add(title);
+            /// <summary>
+            /// Sets the size using the specified width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <exception cref="InvalidOperationException">set size failure</exception>
             public void SetSize(int width, int height)
             {
                 SizeRequests.Add((width, height));
@@ -1266,12 +1764,34 @@ namespace Alis.App.Engine.Test.Engine2D
                 WindowHeight = height;
             }
 
+            /// <summary>
+            /// Makes the context current
+            /// </summary>
             public void MakeContextCurrent() => MakeContextCurrentCount++;
+            /// <summary>
+            /// Swaps the buffers
+            /// </summary>
             public void SwapBuffers() => SwapBuffersCount++;
+            /// <summary>
+            /// Ises the window visible
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool IsWindowVisible() => true;
+            /// <summary>
+            /// Polls the events
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool PollEvents() => PollResult;
+            /// <summary>
+            /// Cleanups this instance
+            /// </summary>
             public void Cleanup() { }
 
+            /// <summary>
+            /// Gets the window width
+            /// </summary>
+            /// <exception cref="InvalidOperationException">window width failure</exception>
+            /// <returns>The window width</returns>
             public int GetWindowWidth()
             {
                 if (ThrowOnGetWindowWidth)
@@ -1282,6 +1802,11 @@ namespace Alis.App.Engine.Test.Engine2D
                 return WindowWidth;
             }
 
+            /// <summary>
+            /// Gets the window height
+            /// </summary>
+            /// <exception cref="InvalidOperationException">window height failure</exception>
+            /// <returns>The window height</returns>
             public int GetWindowHeight()
             {
                 if (ThrowOnGetWindowHeight)
@@ -1292,18 +1817,43 @@ namespace Alis.App.Engine.Test.Engine2D
                 return WindowHeight;
             }
 
+            /// <summary>
+            /// Gets the proc address using the specified proc name
+            /// </summary>
+            /// <param name="procName">The proc name</param>
+            /// <returns>The int ptr</returns>
             public IntPtr GetProcAddress(string procName) =>
                 ProcAddressProvider != null ? ProcAddressProvider(procName) : IntPtr.Zero;
 
+            /// <summary>
+            /// Tries the get last key pressed using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <returns>The bool</returns>
             public bool TryGetLastKeyPressed(out ConsoleKey key)
             {
                 key = default;
                 return false;
             }
 
+            /// <summary>
+            /// Ises the key down using the specified console key
+            /// </summary>
+            /// <param name="consoleKey">The console key</param>
+            /// <returns>The bool</returns>
             public bool IsKeyDown(ConsoleKey consoleKey) => PressedKeys.Contains(consoleKey);
+            /// <summary>
+            /// Sets the window icon using the specified icon path
+            /// </summary>
+            /// <param name="iconPath">The icon path</param>
             public void SetWindowIcon(string iconPath) => IconPaths.Add(iconPath);
 
+            /// <summary>
+            /// Gets the mouse state using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="buttons">The buttons</param>
             public void GetMouseState(out int x, out int y, out bool[] buttons)
             {
                 x = MouseX;
@@ -1311,17 +1861,44 @@ namespace Alis.App.Engine.Test.Engine2D
                 buttons = MouseButtons;
             }
 
+            /// <summary>
+            /// Gets the mouse wheel
+            /// </summary>
+            /// <returns>The float</returns>
             public float GetMouseWheel() => Wheel;
 
+            /// <summary>
+            /// Tries the get last input characters using the specified chars
+            /// </summary>
+            /// <param name="chars">The chars</param>
+            /// <returns>The bool</returns>
             public bool TryGetLastInputCharacters(out string chars)
             {
                 chars = string.Empty;
                 return false;
             }
 
+            /// <summary>
+            /// Gets the window position x
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowPositionX() => WindowPositionX;
+            /// <summary>
+            /// Gets the window position y
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowPositionY() => WindowPositionY;
 
+            /// <summary>
+            /// Gets the window metrics using the specified win x
+            /// </summary>
+            /// <param name="winX">The win</param>
+            /// <param name="winY">The win</param>
+            /// <param name="winW">The win</param>
+            /// <param name="winH">The win</param>
+            /// <param name="fbW">The fb</param>
+            /// <param name="fbH">The fb</param>
+            /// <exception cref="InvalidOperationException">metrics failure</exception>
             public void GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH)
             {
                 if (ThrowOnGetWindowMetrics)
@@ -1337,12 +1914,22 @@ namespace Alis.App.Engine.Test.Engine2D
                 fbH = MetricsFramebufferHeight;
             }
 
+            /// <summary>
+            /// Gets the mouse position in view using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
             public void GetMousePositionInView(out float x, out float y)
             {
                 x = MouseX;
                 y = MouseY;
             }
 
+            /// <summary>
+            /// Sets the cursor visible using the specified visible
+            /// </summary>
+            /// <param name="visible">The visible</param>
+            /// <exception cref="InvalidOperationException">cursor visibility failure</exception>
             public void SetCursorVisible(bool visible)
             {
                 CursorVisibilityCalls++;
@@ -1354,6 +1941,11 @@ namespace Alis.App.Engine.Test.Engine2D
                 CursorVisible = visible;
             }
 
+            /// <summary>
+            /// Sets the swap interval using the specified interval
+            /// </summary>
+            /// <param name="interval">The interval</param>
+            /// <exception cref="InvalidOperationException">swap interval failure</exception>
             public void SetSwapInterval(int interval)
             {
                 SwapIntervalCalls.Add(interval);
@@ -1363,6 +1955,11 @@ namespace Alis.App.Engine.Test.Engine2D
                 }
             }
 
+            /// <summary>
+            /// Sets the fullscreen using the specified fullscreen
+            /// </summary>
+            /// <param name="fullscreen">The fullscreen</param>
+            /// <exception cref="InvalidOperationException">fullscreen failure</exception>
             public void SetFullscreen(bool fullscreen)
             {
                 SetFullscreenCalls++;
@@ -1374,21 +1971,45 @@ namespace Alis.App.Engine.Test.Engine2D
                 IsFullscreen = fullscreen;
             }
 
+            /// <summary>
+            /// Gets the modifiers
+            /// </summary>
+            /// <returns>The key modifiers</returns>
             public KeyModifiers GetModifiers() => Modifiers;
         }
 
+        /// <summary>
+        /// The throwing file stream class
+        /// </summary>
+        /// <seealso cref="FileStream"/>
         private sealed class ThrowingFileStream : FileStream
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="ThrowingFileStream"/> class
+            /// </summary>
+            /// <param name="path">The path</param>
             public ThrowingFileStream(string path)
                 : base(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite, 1, FileOptions.None)
             {
             }
 
+            /// <summary>
+            /// Writes the buffer
+            /// </summary>
+            /// <param name="buffer">The buffer</param>
+            /// <param name="offset">The offset</param>
+            /// <param name="count">The count</param>
+            /// <exception cref="IOException">broken pipe</exception>
             public override void Write(byte[] buffer, int offset, int count)
             {
                 throw new IOException("broken pipe");
             }
 
+            /// <summary>
+            /// Disposes the disposing
+            /// </summary>
+            /// <param name="disposing">The disposing</param>
+            /// <exception cref="InvalidOperationException">dispose failure</exception>
             protected override void Dispose(bool disposing)
             {
                 base.Dispose(disposing);
@@ -1399,6 +2020,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that graphic manager render sprites skips non sprites and invisible sprites
+        /// </summary>
         [Fact]
         public void GraphicManager_RenderSpritesSkipsNonSpritesAndInvisibleSprites()
         {
@@ -1429,6 +2053,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that graphic manager process raw recording cleans up after dispose failure
+        /// </summary>
         [Fact]
         public void GraphicManager_ProcessRawRecording_CleansUpAfterDisposeFailure()
         {
@@ -1453,6 +2080,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that sprite render returns immediately when invisible
+        /// </summary>
         [Fact]
         public void Sprite_RenderReturnsImmediatelyWhenInvisible()
         {
@@ -1466,6 +2096,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(stored.Visible);
         }
 
+        /// <summary>
+        /// Tests that graphic and sprite remaining branches
+        /// </summary>
         [Fact]
         public void GraphicAndSprite_RemainingBranches()
         {

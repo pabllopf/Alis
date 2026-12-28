@@ -5,12 +5,33 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public struct SceneInputState
     {
+        /// <summary>
+        /// The move left
+        /// </summary>
         public bool MoveLeft;
+        /// <summary>
+        /// The move right
+        /// </summary>
         public bool MoveRight;
+        /// <summary>
+        /// The move up
+        /// </summary>
         public bool MoveUp;
+        /// <summary>
+        /// The move down
+        /// </summary>
         public bool MoveDown;
+        /// <summary>
+        /// The jump
+        /// </summary>
         public bool Jump;
+        /// <summary>
+        /// The action
+        /// </summary>
         public bool Action;
+        /// <summary>
+        /// The fire
+        /// </summary>
         public bool Fire;
 
         /// <summary>Gets the horizontal move axis in -1..1.</summary>
@@ -25,8 +46,17 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneInputSystem
     {
+        /// <summary>
+        /// The pending
+        /// </summary>
         private SceneInputState _pending;
+        /// <summary>
+        /// The has pending
+        /// </summary>
         private bool _hasPending;
+        /// <summary>
+        /// The pending raw
+        /// </summary>
         private InputRawState _pendingRaw;
 
         /// <summary>Initializes a legacy input tracker with its own action map runtime.</summary>

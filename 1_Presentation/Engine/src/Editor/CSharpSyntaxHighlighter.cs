@@ -6,15 +6,45 @@ namespace Alis.App.Engine.Editor
     /// <summary>Semantic categories used by the C# syntax highlighter.</summary>
     public enum CodeTokenKind
     {
+        /// <summary>
+        /// The plain code token kind
+        /// </summary>
         Plain,
+        /// <summary>
+        /// The identifier code token kind
+        /// </summary>
         Identifier,
+        /// <summary>
+        /// The keyword code token kind
+        /// </summary>
         Keyword,
+        /// <summary>
+        /// The type name code token kind
+        /// </summary>
         TypeName,
+        /// <summary>
+        /// The method code token kind
+        /// </summary>
         Method,
+        /// <summary>
+        /// The string code token kind
+        /// </summary>
         String,
+        /// <summary>
+        /// The comment code token kind
+        /// </summary>
         Comment,
+        /// <summary>
+        /// The number code token kind
+        /// </summary>
         Number,
+        /// <summary>
+        /// The preprocessor code token kind
+        /// </summary>
         Preprocessor,
+        /// <summary>
+        /// The punctuation code token kind
+        /// </summary>
         Punctuation
     }
 
@@ -45,6 +75,9 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public static class CSharpSyntaxHighlighter
     {
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private static readonly HashSet<string> Keywords = new HashSet<string>(StringComparer.Ordinal)
         {
             "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked",
@@ -200,6 +233,13 @@ namespace Alis.App.Engine.Editor
             return tokens;
         }
 
+        /// <summary>
+        /// Adds the plain using the specified tokens
+        /// </summary>
+        /// <param name="tokens">The tokens</param>
+        /// <param name="text">The text</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
         private static void AddPlain(List<CodeToken> tokens, string text, int start, int end)
         {
             if (end > start)
@@ -208,6 +248,12 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Ises the first non whitespace on line using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         private static bool IsFirstNonWhitespaceOnLine(string text, int index)
         {
             int lineStart = index;
@@ -227,6 +273,13 @@ namespace Alis.App.Engine.Editor
             return true;
         }
 
+        /// <summary>
+        /// Tries the scan string or char using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="index">The index</param>
+        /// <param name="end">The end</param>
+        /// <returns>The bool</returns>
         private static bool TryScanStringOrChar(string text, int index, out int end)
         {
             end = index;
@@ -338,6 +391,12 @@ namespace Alis.App.Engine.Editor
             return true;
         }
 
+        /// <summary>
+        /// Ises the call using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="end">The end</param>
+        /// <returns>The bool</returns>
         private static bool IsCall(string text, int end)
         {
             int index = end;
@@ -349,6 +408,11 @@ namespace Alis.App.Engine.Editor
             return index < text.Length && text[index] == '(';
         }
 
+        /// <summary>
+        /// Ises the punctuation using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool IsPunctuation(char value)
         {
             return "{}()[];,.:+-*/%=<>!&|^~?".IndexOf(value) >= 0;

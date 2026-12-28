@@ -43,11 +43,26 @@ namespace Alis.Sample.Snake
     /// </summary>
     public sealed class SnakeDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The board
+        /// </summary>
         private const float BoardX = 128f;
+        /// <summary>
+        /// The board
+        /// </summary>
         private const float BoardY = 72f;
 
+        /// <summary>
+        /// The snake game
+        /// </summary>
         private readonly SnakeGame _game = new SnakeGame();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The logo
+        /// </summary>
         private Image _logo;
 
         /// <summary>Gets the pure simulation instance.</summary>
@@ -155,6 +170,12 @@ namespace Alis.Sample.Snake
             }
         }
 
+        /// <summary>
+        /// Handles the menu key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="topY">The top</param>
         private static void HandleMenuKey(ConsoleKey key, UiMenu menu, float topY)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -167,6 +188,9 @@ namespace Alis.Sample.Snake
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -180,6 +204,9 @@ namespace Alis.Sample.Snake
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -197,6 +224,9 @@ namespace Alis.Sample.Snake
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -210,6 +240,9 @@ namespace Alis.Sample.Snake
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -299,6 +332,10 @@ namespace Alis.Sample.Snake
             }
         }
 
+        /// <summary>
+        /// Draws the food using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawFood(UiBatch ui)
         {
             float x = BoardX + _game.Food.X * SnakeGame.CellSize;
@@ -307,6 +344,10 @@ namespace Alis.Sample.Snake
             ui.Rect(x + 9f, y + 9f, 6f, 6f, new Color(255, 214, 140, 255));
         }
 
+        /// <summary>
+        /// Draws the snake using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSnake(UiBatch ui)
         {
             for (int i = 0; i < _game.Snake.Count; i++)

@@ -19,16 +19,49 @@ namespace Alis.App.Engine.Windows
         /// <summary>Window title.</summary>
         public static string WindowName => $"{FontAwesome5.History} {Loc.T("History & Branches")}###HistoryWindow";
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _newBranchName = new UiTextBuffer(128);
+        /// <summary>
+        /// The git status result
+        /// </summary>
         private GitStatusResult _status = new GitStatusResult();
+        /// <summary>
+        /// The git branch info
+        /// </summary>
         private readonly List<GitBranchInfo> _branches = new List<GitBranchInfo>();
+        /// <summary>
+        /// The git commit info
+        /// </summary>
         private readonly List<GitCommitInfo> _commits = new List<GitCommitInfo>();
+        /// <summary>
+        /// The loaded root
+        /// </summary>
         private string _loadedRoot = "\0";
+        /// <summary>
+        /// The loaded revision
+        /// </summary>
         private int _loadedRevision = -1;
+        /// <summary>
+        /// The all branches
+        /// </summary>
         private bool _allBranches;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _selectedBranch = string.Empty;
+        /// <summary>
+        /// The selected commit
+        /// </summary>
         private GitCommitInfo _selectedCommit;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _message = string.Empty;
+        /// <summary>
+        /// The message is error
+        /// </summary>
         private bool _messageIsError;
 
         /// <summary>Initializes the history window for a space work.</summary>
@@ -76,8 +109,14 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Gets the value of the project path
+        /// </summary>
         private string ProjectPath => SpaceWork?.Project.Path ?? string.Empty;
 
+        /// <summary>
+        /// Ensures the loaded
+        /// </summary>
         private void EnsureLoaded()
         {
             string path = ProjectPath;
@@ -130,6 +169,9 @@ namespace Alis.App.Engine.Windows
             ReloadCommits();
         }
 
+        /// <summary>
+        /// Reloads the commits
+        /// </summary>
         private void ReloadCommits()
         {
             _commits.Clear();
@@ -156,6 +198,10 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Currents the branch name
+        /// </summary>
+        /// <returns>The string</returns>
         private string CurrentBranchName()
         {
             for (int i = 0; i < _branches.Count; i++)
@@ -169,6 +215,9 @@ namespace Alis.App.Engine.Windows
             return string.Empty;
         }
 
+        /// <summary>
+        /// Renders the header
+        /// </summary>
         private void RenderHeader()
         {
             if (!_status.IsRepository)
@@ -194,6 +243,9 @@ namespace Alis.App.Engine.Windows
                 Loc.F("{0} staged, {1} unstaged", _status.StagedCount, _status.UnstagedCount));
         }
 
+        /// <summary>
+        /// Renders the toolbar
+        /// </summary>
         private void RenderToolbar()
         {
             bool disabled = !_status.IsRepository;
@@ -250,6 +302,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the content
+        /// </summary>
         private void RenderContent()
         {
             Vector2F available = ImGui.GetContentRegionAvail();
@@ -269,6 +324,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the branches
+        /// </summary>
         private void RenderBranches()
         {
             ImGui.TextDisabled(Loc.T("Branches"));
@@ -374,6 +432,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the branch row using the specified branch
+        /// </summary>
+        /// <param name="branch">The branch</param>
+        /// <param name="index">The index</param>
         private void RenderBranchRow(GitBranchInfo branch, int index)
         {
             bool selected = string.Equals(branch.Name, _selectedBranch, StringComparison.Ordinal);
@@ -397,6 +460,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the history
+        /// </summary>
         private void RenderHistory()
         {
             ImGui.TextDisabled(Loc.T("History"));
@@ -478,6 +544,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the feedback
+        /// </summary>
         private void RenderFeedback()
         {
             if (string.IsNullOrEmpty(_message))
@@ -497,6 +566,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Finds the branch using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The git branch info</returns>
         private GitBranchInfo FindBranch(string name)
         {
             for (int i = 0; i < _branches.Count; i++)
@@ -510,6 +584,11 @@ namespace Alis.App.Engine.Windows
             return null;
         }
 
+        /// <summary>
+        /// Branches the checkout name using the specified branch
+        /// </summary>
+        /// <param name="branch">The branch</param>
+        /// <returns>The string</returns>
         private static string BranchCheckoutName(GitBranchInfo branch)
         {
             if (!branch.IsRemote)
@@ -521,6 +600,11 @@ namespace Alis.App.Engine.Windows
             return slash >= 0 && slash + 1 < branch.Name.Length ? branch.Name.Substring(slash + 1) : branch.Name;
         }
 
+        /// <summary>
+        /// Runs the action using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="action">The action</param>
         private void RunAction(string label, Func<GitCommandResult> action)
         {
             GitCommandResult result;
@@ -542,6 +626,9 @@ namespace Alis.App.Engine.Windows
             Reload();
         }
 
+        /// <summary>
+        /// Opens the git hub
+        /// </summary>
         private void OpenGitHub()
         {
             if (!_status.IsRepository)
@@ -560,6 +647,9 @@ namespace Alis.App.Engine.Windows
             SetMessage(Loc.F("Opened {0}", url), false);
         }
 
+        /// <summary>
+        /// Creates the pull request
+        /// </summary>
         private void CreatePullRequest()
         {
             if (!_status.IsRepository)
@@ -592,6 +682,11 @@ namespace Alis.App.Engine.Windows
             SetMessage(Loc.F("Opened pull request page for {0}.", _status.Branch), false);
         }
 
+        /// <summary>
+        /// Sets the message using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <param name="error">The error</param>
         private void SetMessage(string message, bool error)
         {
             _message = message ?? string.Empty;

@@ -95,9 +95,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         /// <summary>Maximum team number.</summary>
         public const int MaxTeams = 4;
 
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _chat = new List<string>();
+        /// <summary>
+        /// The lobby session info
+        /// </summary>
         private readonly List<LobbySessionInfo> _sessions = new List<LobbySessionInfo>();
+        /// <summary>
+        /// The local name
+        /// </summary>
         private string _localName = "Player";
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _localPlayerId = string.Empty;
 
         /// <summary>Creates the lobby for a local profile name.</summary>
@@ -710,6 +722,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return Mod(SelectedMap, mapCount);
         }
 
+        /// <summary>
+        /// Ises the colour taken using the specified colour
+        /// </summary>
+        /// <param name="colour">The colour</param>
+        /// <returns>The bool</returns>
         private bool IsColourTaken(int colour)
         {
             for (int i = 0; i < Players.Count; i++)
@@ -723,6 +740,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             return false;
         }
 
+        /// <summary>
+        /// Clones the player using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <returns>The lobby player</returns>
         private static LobbyPlayer ClonePlayer(LobbyPlayer player)
         {
             return new LobbyPlayer
@@ -739,6 +761,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             };
         }
 
+        /// <summary>
+        /// Adds the chat line using the specified line
+        /// </summary>
+        /// <param name="line">The line</param>
         private void AddChatLine(string line)
         {
             _chat.Add(line ?? string.Empty);
@@ -748,6 +774,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Mods the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="modulo">The modulo</param>
+        /// <returns>The int</returns>
         private static int Mod(int value, int modulo)
         {
             return ((value % modulo) + modulo) % modulo;

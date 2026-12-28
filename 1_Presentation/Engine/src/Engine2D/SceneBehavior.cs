@@ -8,11 +8,29 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public enum SceneBehaviorKind
     {
+        /// <summary>
+        /// The player controller scene behavior kind
+        /// </summary>
         PlayerController,
+        /// <summary>
+        /// The patrol scene behavior kind
+        /// </summary>
         Patrol,
+        /// <summary>
+        /// The rotator scene behavior kind
+        /// </summary>
         Rotator,
+        /// <summary>
+        /// The follow target scene behavior kind
+        /// </summary>
         FollowTarget,
+        /// <summary>
+        /// The oscillator scene behavior kind
+        /// </summary>
         Oscillator,
+        /// <summary>
+        /// The trigger actions scene behavior kind
+        /// </summary>
         TriggerActions
     }
 
@@ -21,11 +39,29 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public enum SceneActionKind
     {
+        /// <summary>
+        /// The play audio scene action kind
+        /// </summary>
         PlayAudio,
+        /// <summary>
+        /// The play animation scene action kind
+        /// </summary>
         PlayAnimation,
+        /// <summary>
+        /// The set velocity scene action kind
+        /// </summary>
         SetVelocity,
+        /// <summary>
+        /// The apply impulse scene action kind
+        /// </summary>
         ApplyImpulse,
+        /// <summary>
+        /// The set active scene action kind
+        /// </summary>
         SetActive,
+        /// <summary>
+        /// The destroy scene action kind
+        /// </summary>
         Destroy
     }
 

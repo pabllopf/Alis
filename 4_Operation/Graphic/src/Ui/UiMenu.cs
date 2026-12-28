@@ -129,6 +129,9 @@ namespace Alis.Core.Graphic.Ui
         /// <summary>Scale applied to the menu title.</summary>
         public const float TitleTextScale = 2f;
 
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _items = new List<string>();
 
         /// <summary>Initializes an empty menu.</summary>

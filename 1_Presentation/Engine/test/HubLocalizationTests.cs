@@ -13,6 +13,9 @@ namespace Alis.App.Engine.Test
     [Collection("Localization")]
     public class HubLocalizationTests
     {
+        /// <summary>
+        /// Tests that hub locales register all languages with complete catalogs
+        /// </summary>
         [Fact]
         public void HubLocales_RegisterAllLanguagesWithCompleteCatalogs()
         {
@@ -43,6 +46,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that hub menu catalog labels follow active language
+        /// </summary>
         [Fact]
         public void HubMenuCatalog_LabelsFollowActiveLanguage()
         {
@@ -60,6 +66,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that program resolves startup workspace flags
+        /// </summary>
         [Fact]
         public void Program_ResolvesStartupWorkspaceFlags()
         {

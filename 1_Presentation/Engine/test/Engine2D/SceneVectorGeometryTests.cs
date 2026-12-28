@@ -8,6 +8,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for Bezier sampling, tessellation with holes, strokes, dashing and path following.</summary>
     public class SceneVectorGeometryTests
     {
+        /// <summary>
+        /// Tests that path adaptive sampling and circle area
+        /// </summary>
         [Fact]
         public void Path_AdaptiveSamplingAndCircleArea()
         {
@@ -42,6 +45,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, new SceneVectorMesh().ComputeArea());
         }
 
+        /// <summary>
+        /// Tests that tessellator concave and hole areas and diagnostics
+        /// </summary>
         [Fact]
         public void Tessellator_ConcaveAndHoleAreas_AndDiagnostics()
         {
@@ -98,6 +104,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("range", error);
         }
 
+        /// <summary>
+        /// Tests that stroke miter limit joins caps and dash phase
+        /// </summary>
         [Fact]
         public void Stroke_MiterLimitJoinsCapsAndDashPhase()
         {
@@ -151,6 +160,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Empty(SceneVectorStroke.BuildDashRuns(null, false, new List<float> { 1f }, 0f));
         }
 
+        /// <summary>
+        /// Tests that path sampler and follower move at constant speed and loop
+        /// </summary>
         [Fact]
         public void PathSamplerAndFollower_MoveAtConstantSpeedAndLoop()
         {
@@ -193,8 +205,16 @@ namespace Alis.App.Engine.Test.Engine2D
         }
     }
 
+    /// <summary>
+    /// The scene vector follower test extensions class
+    /// </summary>
     internal static class SceneVectorFollowerTestExtensions
     {
+        /// <summary>
+        /// Tries the sample if any using the specified follower
+        /// </summary>
+        /// <param name="follower">The follower</param>
+        /// <returns>The bool</returns>
         public static bool TrySampleIfAny(this SceneVectorPathFollower follower)
         {
             follower.Advance(1f);

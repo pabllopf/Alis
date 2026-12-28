@@ -18,10 +18,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Data
     /// <summary>Exercises every rule family in <see cref="GameDatabase.Validate" /> and <see cref="GameDatabase.ValidateMission" />.</summary>
     public class GameDataValidationTests
     {
+        /// <summary>
+        /// Databases
+        /// </summary>
+        /// <returns>The game database</returns>
         private static GameDatabase Database() => GameDatabase.LoadDefault();
 
+        /// <summary>
+        /// Valids the mission
+        /// </summary>
+        /// <returns>The mission def</returns>
         private static MissionDef ValidMission() => TestWorld.FlatMission(20, 14);
 
+        /// <summary>
+        /// Hases the error using the specified errors
+        /// </summary>
+        /// <param name="errors">The errors</param>
+        /// <param name="fragment">The fragment</param>
+        /// <returns>The bool</returns>
         private static bool HasError(List<string> errors, string fragment)
         {
             return errors.Any(e => e.Contains(fragment, StringComparison.Ordinal));

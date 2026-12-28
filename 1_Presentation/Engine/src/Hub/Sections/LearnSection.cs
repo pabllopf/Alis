@@ -70,10 +70,25 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         private readonly UiTextBuffer _documentationSearchBuffer = new UiTextBuffer(100);
 
+        /// <summary>
+        /// The create learning resources
+        /// </summary>
         private readonly List<HubContentResource> _resources = HubContentCatalog.CreateLearningResources();
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _categoryFilter = string.Empty;
+        /// <summary>
+        /// The selected resource
+        /// </summary>
         private HubContentResource _selectedResource;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _feedback = string.Empty;
+        /// <summary>
+        /// The feedback is error
+        /// </summary>
         private bool _feedbackIsError;
 
         /// <summary>
@@ -173,6 +188,12 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Tabs the button using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The clicked</returns>
         private static bool TabButton(string label, bool selected)
         {
             if (selected)
@@ -189,6 +210,13 @@ namespace Alis.App.Engine.Hub.Sections
             return clicked;
         }
 
+        /// <summary>
+        /// Selects the tab using the specified show tutorials
+        /// </summary>
+        /// <param name="showTutorials">The show tutorials</param>
+        /// <param name="showDocumentation">The show documentation</param>
+        /// <param name="showVideos">The show videos</param>
+        /// <param name="showTips">The show tips</param>
         private void SelectTab(bool showTutorials = false, bool showDocumentation = false, bool showVideos = false,
             bool showTips = false)
         {
@@ -240,6 +268,11 @@ namespace Alis.App.Engine.Hub.Sections
             DisplayResources(HubContentKind.Tip, Loc.T("Quick Tips"));
         }
 
+        /// <summary>
+        /// Displays the resources using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="heading">The heading</param>
         private void DisplayResources(HubContentKind kind, string heading)
         {
             ImGui.Text(heading);
@@ -320,6 +353,10 @@ namespace Alis.App.Engine.Hub.Sections
             RenderFeedback();
         }
 
+        /// <summary>
+        /// Renders the resource table using the specified resources
+        /// </summary>
+        /// <param name="resources">The resources</param>
         private void RenderResourceTable(List<HubContentResource> resources)
         {
             string tableId = "LearnResourcesTable##" + resources.Count + "##" + _documentationSearchBuffer.Text;
@@ -380,6 +417,10 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.EndTable();
         }
 
+        /// <summary>
+        /// Renders the preview using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
         private void RenderPreview(HubContentResource resource)
         {
             ImGui.Spacing();
@@ -439,6 +480,9 @@ namespace Alis.App.Engine.Hub.Sections
             return true;
         }
 
+        /// <summary>
+        /// Renders the feedback
+        /// </summary>
         private void RenderFeedback()
         {
             if (string.IsNullOrEmpty(_feedback))

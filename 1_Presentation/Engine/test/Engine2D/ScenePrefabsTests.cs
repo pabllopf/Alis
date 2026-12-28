@@ -8,6 +8,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for prefab templates, variants, overrides, nesting, instantiation and pooling.</summary>
     public class ScenePrefabsTests
     {
+        /// <summary>
+        /// Creates the root prefab
+        /// </summary>
+        /// <returns>The scene prefab</returns>
         private static ScenePrefab CreateRootPrefab()
         {
             SceneObject root = new SceneObject
@@ -49,6 +53,9 @@ namespace Alis.App.Engine.Test.Engine2D
             };
         }
 
+        /// <summary>
+        /// Tests that instantiate remaps fresh ids and internal references independently
+        /// </summary>
         [Fact]
         public void Instantiate_RemapsFreshIdsAndInternalReferences_Independently()
         {
@@ -80,6 +87,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(new Vector4F(1f, 0.2f, 0.2f, 1f), library.Get("enemy").Objects[0].Color);
         }
 
+        /// <summary>
+        /// Tests that variant inherits base changes and preserves overrides
+        /// </summary>
         [Fact]
         public void Variant_InheritsBaseChanges_AndPreservesOverrides()
         {
@@ -113,6 +123,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("Boss", resolved.Find(1).Name);
         }
 
+        /// <summary>
+        /// Tests that orphan override is preserved and recovers when target returns
+        /// </summary>
         [Fact]
         public void OrphanOverride_IsPreservedAndRecoversWhenTargetReturns()
         {
@@ -139,6 +152,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(45f, resolved.Find(2).Rotation);
         }
 
+        /// <summary>
+        /// Tests that nested prefabs remap scope and cycles are rejected with causal chain
+        /// </summary>
         [Fact]
         public void NestedPrefabs_RemapScope_AndCyclesAreRejectedWithCausalChain()
         {
@@ -179,6 +195,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("a -> b -> a", error);
         }
 
+        /// <summary>
+        /// Tests that instance overrides survive base update and revert
+        /// </summary>
         [Fact]
         public void InstanceOverridesSurviveBaseUpdate_AndRevert()
         {
@@ -207,6 +226,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(new Vector4F(0.5f, 0.5f, 0f, 1f), root.Color);
         }
 
+        /// <summary>
+        /// Tests that reapply all adds and removes structurally remapped entities
+        /// </summary>
         [Fact]
         public void ReapplyAll_AddsAndRemovesStructurallyRemappedEntities()
         {
@@ -238,6 +260,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(instance.RootObjectId, shield.Behaviors[0].TargetObjectId);
         }
 
+        /// <summary>
+        /// Tests that validation diff and pool diagnostics behave deterministically
+        /// </summary>
         [Fact]
         public void Validation_DiffAndPoolDiagnostics_BehaveDeterministically()
         {

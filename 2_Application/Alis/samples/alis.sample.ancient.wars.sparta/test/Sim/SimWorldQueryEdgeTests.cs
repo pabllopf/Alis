@@ -16,6 +16,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
     /// <summary>Tests defensive branches and query helpers on <see cref="SimWorld" />.</summary>
     public class SimWorldQueryEdgeTests
     {
+        /// <summary>
+        /// Teams the mission
+        /// </summary>
+        /// <returns>The mission</returns>
         private static MissionDef TeamMission()
         {
             MissionDef mission = TestWorld.FlatMission(40, 30);

@@ -7,8 +7,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Vector path segment kind.</summary>
     public enum SceneVectorSegmentKind
     {
+        /// <summary>
+        /// The line scene vector segment kind
+        /// </summary>
         Line,
+        /// <summary>
+        /// The quadratic scene vector segment kind
+        /// </summary>
         Quadratic,
+        /// <summary>
+        /// The cubic scene vector segment kind
+        /// </summary>
         Cubic
     }
 
@@ -155,6 +164,16 @@ namespace Alis.App.Engine.Engine2D
             return clone;
         }
 
+        /// <summary>
+        /// Subdivides the quadratic using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <param name="p0">The </param>
+        /// <param name="p1">The </param>
+        /// <param name="p2">The </param>
+        /// <param name="tolerance">The tolerance</param>
+        /// <param name="maxDepth">The max depth</param>
+        /// <param name="depth">The depth</param>
         private static void SubdivideQuadratic(List<Vector2F> points, Vector2F p0, Vector2F p1, Vector2F p2,
             float tolerance, int maxDepth, int depth)
         {
@@ -171,6 +190,17 @@ namespace Alis.App.Engine.Engine2D
             SubdivideQuadratic(points, mid, b, p2, tolerance, maxDepth, depth + 1);
         }
 
+        /// <summary>
+        /// Subdivides the cubic using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <param name="p0">The </param>
+        /// <param name="p1">The </param>
+        /// <param name="p2">The </param>
+        /// <param name="p3">The </param>
+        /// <param name="tolerance">The tolerance</param>
+        /// <param name="maxDepth">The max depth</param>
+        /// <param name="depth">The depth</param>
         private static void SubdivideCubic(List<Vector2F> points, Vector2F p0, Vector2F p1, Vector2F p2, Vector2F p3,
             float tolerance, int maxDepth, int depth)
         {
@@ -190,6 +220,11 @@ namespace Alis.App.Engine.Engine2D
             SubdivideCubic(points, mid, e, c, p3, tolerance, maxDepth, depth + 1);
         }
 
+        /// <summary>
+        /// Adds the if distinct using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <param name="point">The point</param>
         private static void AddIfDistinct(List<Vector2F> points, Vector2F point)
         {
             if (DistanceSquared(points[points.Count - 1], point) > 0.0000000001f)
@@ -198,8 +233,21 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Midpoints the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The vector</returns>
         private static Vector2F Midpoint(Vector2F a, Vector2F b) => new Vector2F((a.X + b.X) * 0.5f, (a.Y + b.Y) * 0.5f);
 
+        /// <summary>
+        /// Distances the point to line using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float DistancePointToLine(Vector2F point, Vector2F a, Vector2F b)
         {
             float dx = b.X - a.X;
@@ -213,8 +261,20 @@ namespace Alis.App.Engine.Engine2D
             return EngineMathF.Abs(dy * point.X - dx * point.Y + b.X * a.Y - b.Y * a.X) / length;
         }
 
+        /// <summary>
+        /// Distances the squared using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSquared(Vector2F a, Vector2F b) => DistanceSquaredStatic(a, b);
 
+        /// <summary>
+        /// Distances the squared static using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSquaredStatic(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -419,6 +479,10 @@ namespace Alis.App.Engine.Engine2D
             return sum * 0.5f;
         }
 
+        /// <summary>
+        /// Removes the duplicate closing point using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
         private static void RemoveDuplicateClosingPoint(List<Vector2F> points)
         {
             while (points.Count > 1 && DistanceSquared(points[0], points[points.Count - 1]) < 0.00000001f)
@@ -427,6 +491,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Hases the self intersection using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <returns>The bool</returns>
         private static bool HasSelfIntersection(List<Vector2F> points)
         {
             int count = points.Count;
@@ -453,6 +522,14 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Propers the segments intersect using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <param name="d">The </param>
+        /// <returns>The bool</returns>
         private static bool ProperSegmentsIntersect(Vector2F a, Vector2F b, Vector2F c, Vector2F d)
         {
             if (SamePoint(a, c) || SamePoint(a, d) || SamePoint(b, c) || SamePoint(b, d))
@@ -468,6 +545,11 @@ namespace Alis.App.Engine.Engine2D
                    ((d3 > 0.000001f && d4 < -0.000001f) || (d3 < -0.000001f && d4 > 0.000001f));
         }
 
+        /// <summary>
+        /// Maxes the x using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <returns>The max</returns>
         private static float MaxX(List<Vector2F> points)
         {
             float max = points[0].X;
@@ -479,6 +561,13 @@ namespace Alis.App.Engine.Engine2D
             return max;
         }
 
+        /// <summary>
+        /// Bridges the hole using the specified outer
+        /// </summary>
+        /// <param name="outer">The outer</param>
+        /// <param name="hole">The hole</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool BridgeHole(List<Vector2F> outer, List<Vector2F> hole, out string error)
         {
             error = string.Empty;
@@ -557,6 +646,12 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Ears the clip using the specified polygon
+        /// </summary>
+        /// <param name="polygon">The polygon</param>
+        /// <param name="error">The error</param>
+        /// <returns>The triangles</returns>
         private static List<int> EarClip(List<Vector2F> polygon, out string error)
         {
             error = string.Empty;
@@ -643,9 +738,24 @@ namespace Alis.App.Engine.Engine2D
             return triangles;
         }
 
+        /// <summary>
+        /// Crosses the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         private static float Cross(Vector2F a, Vector2F b, Vector2F c) =>
             (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
 
+        /// <summary>
+        /// Points the in triangle using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         private static bool PointInTriangle(Vector2F p, Vector2F a, Vector2F b, Vector2F c)
         {
             float d1 = Cross(a, b, p);
@@ -656,10 +766,28 @@ namespace Alis.App.Engine.Engine2D
             return !(hasNegative && hasPositive);
         }
 
+        /// <summary>
+        /// Distances the squared using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSquared(Vector2F a, Vector2F b) => DistanceSquaredStatic(a, b);
 
+        /// <summary>
+        /// Sames the point using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The bool</returns>
         private static bool SamePoint(Vector2F a, Vector2F b) => DistanceSquaredStatic(a, b) < 0.00000001f;
 
+        /// <summary>
+        /// Distances the squared static using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSquaredStatic(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -671,16 +799,34 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Stroke join and cap styles.</summary>
     public enum SceneStrokeJoin
     {
+        /// <summary>
+        /// The miter scene stroke join
+        /// </summary>
         Miter,
+        /// <summary>
+        /// The bevel scene stroke join
+        /// </summary>
         Bevel,
+        /// <summary>
+        /// The round scene stroke join
+        /// </summary>
         Round
     }
 
     /// <summary>Stroke cap style.</summary>
     public enum SceneStrokeCap
     {
+        /// <summary>
+        /// The butt scene stroke cap
+        /// </summary>
         Butt,
+        /// <summary>
+        /// The square scene stroke cap
+        /// </summary>
         Square,
+        /// <summary>
+        /// The round scene stroke cap
+        /// </summary>
         Round
     }
 
@@ -871,6 +1017,14 @@ namespace Alis.App.Engine.Engine2D
             return miter;
         }
 
+        /// <summary>
+        /// Appends the polyline using the specified mesh
+        /// </summary>
+        /// <param name="mesh">The mesh</param>
+        /// <param name="points">The points</param>
+        /// <param name="closed">The closed</param>
+        /// <param name="half">The half</param>
+        /// <param name="style">The style</param>
         private static void AppendPolyline(SceneVectorMesh mesh, IReadOnlyList<Vector2F> points, bool closed,
             float half, SceneStrokeStyle style)
         {
@@ -969,6 +1123,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Directions the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The vector</returns>
         private static Vector2F Direction(Vector2F a, Vector2F b)
         {
             float dx = b.X - a.X;
@@ -977,8 +1137,21 @@ namespace Alis.App.Engine.Engine2D
             return length <= 0.00001f ? default : new Vector2F(dx / length, dy / length);
         }
 
+        /// <summary>
+        /// Lefts the normal using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
+        /// <returns>The vector</returns>
         private static Vector2F LeftNormal(Vector2F direction) => new Vector2F(-direction.Y, direction.X);
 
+        /// <summary>
+        /// Adds the quad using the specified mesh
+        /// </summary>
+        /// <param name="mesh">The mesh</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <param name="d">The </param>
         private static void AddQuad(SceneVectorMesh mesh, Vector2F a, Vector2F b, Vector2F c, Vector2F d)
         {
             int start = mesh.Vertices.Count;
@@ -994,6 +1167,13 @@ namespace Alis.App.Engine.Engine2D
             mesh.Indices.Add(start + 3);
         }
 
+        /// <summary>
+        /// Adds the triangle using the specified mesh
+        /// </summary>
+        /// <param name="mesh">The mesh</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
         private static void AddTriangle(SceneVectorMesh mesh, Vector2F a, Vector2F b, Vector2F c)
         {
             int start = mesh.Vertices.Count;
@@ -1005,6 +1185,13 @@ namespace Alis.App.Engine.Engine2D
             mesh.Indices.Add(start + 2);
         }
 
+        /// <summary>
+        /// Adds the circle using the specified mesh
+        /// </summary>
+        /// <param name="mesh">The mesh</param>
+        /// <param name="center">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="segments">The segments</param>
         private static void AddCircle(SceneVectorMesh mesh, Vector2F center, float radius, int segments)
         {
             int start = mesh.Vertices.Count;
@@ -1028,8 +1215,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Arc-length sampler and constant-speed follower for sampled paths.</summary>
     public sealed class SceneVectorPathSampler
     {
+        /// <summary>
+        /// The points
+        /// </summary>
         private readonly List<Vector2F> _points;
+        /// <summary>
+        /// The cumulative
+        /// </summary>
         private readonly List<float> _cumulative;
+        /// <summary>
+        /// The closed
+        /// </summary>
         private readonly bool _closed;
 
         /// <summary>Builds a sampler from a sampled polyline.</summary>
@@ -1115,12 +1311,23 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Normalizes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The vector</returns>
         private static Vector2F Normalize(Vector2F value)
         {
             float length = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);
             return length <= 0.00001f ? default : new Vector2F(value.X / length, value.Y / length);
         }
 
+        /// <summary>
+        /// Distances the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float Distance(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -1132,6 +1339,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Constant-speed follower along a path sampler.</summary>
     public sealed class SceneVectorPathFollower
     {
+        /// <summary>
+        /// The sampler
+        /// </summary>
         private readonly SceneVectorPathSampler _sampler;
 
         /// <summary>Initializes a follower for a sampler.</summary>

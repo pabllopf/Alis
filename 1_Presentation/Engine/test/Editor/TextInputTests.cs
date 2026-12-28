@@ -48,6 +48,10 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class TextInputTests
     {
+        /// <summary>
+        /// Renders the field window using the specified render
+        /// </summary>
+        /// <param name="render">The render</param>
         private static void RenderFieldWindow(Action render)
         {
             ImGui.SetNextWindowPos(new Vector2F(0, 0));
@@ -57,6 +61,12 @@ namespace Alis.App.Engine.Test
             ImGui.End();
         }
 
+        /// <summary>
+        /// Clicks the focus field using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="io">The io</param>
+        /// <param name="renderField">The render field</param>
         private static void ClickFocusField(NativeImGuiSession session, ImGuiIoPtr io, Action renderField)
         {
             Vector2F center = default;
@@ -75,6 +85,9 @@ namespace Alis.App.Engine.Test
             session.RenderWindow(() => RenderFieldWindow(renderField));
         }
 
+        /// <summary>
+        /// Uis the text buffer input text accepts characters and backspace
+        /// </summary>
         [NativeImGuiFact]
         public void UiTextBuffer_InputText_AcceptsCharactersAndBackspace()
         {
@@ -95,6 +108,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("Hell", buffer.Text);
         }
 
+        /// <summary>
+        /// Uis the text buffer input text click focus accepts typing
+        /// </summary>
         [NativeImGuiFact]
         public void UiTextBuffer_InputText_ClickFocus_AcceptsTyping()
         {
@@ -109,6 +125,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("abc", buffer.Text);
         }
 
+        /// <summary>
+        /// Ims the gui input text ref string persists typed characters
+        /// </summary>
         [NativeImGuiFact]
         public void ImGui_InputTextRefString_PersistsTypedCharacters()
         {
@@ -123,6 +142,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("Alis", value);
         }
 
+        /// <summary>
+        /// Ims the gui input text byte array persists typed characters
+        /// </summary>
         [NativeImGuiFact]
         public void ImGui_InputTextByteArray_PersistsTypedCharacters()
         {
@@ -137,6 +159,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("Utf8", Encoding.UTF8.GetString(buffer).TrimEnd('\0'));
         }
 
+        /// <summary>
+        /// Ims the gui input text multiline ref string persists typed characters
+        /// </summary>
         [NativeImGuiFact]
         public void ImGui_InputTextMultilineRefString_PersistsTypedCharacters()
         {
@@ -150,6 +175,9 @@ namespace Alis.App.Engine.Test
             session.RenderWindow(() => RenderFieldWindow(() => ImGui.InputTextMultiline("##MultiField", ref value, 64, new Vector2F(200, 50))));
             Assert.Equal("line!", value);
         }
+        /// <summary>
+        /// Ims the gui input text with hint ref string persists typed characters
+        /// </summary>
         [NativeImGuiFact]
         public void ImGui_InputTextWithHintRefString_PersistsTypedCharacters()
         {
@@ -164,6 +192,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("Hinted", value);
         }
 
+        /// <summary>
+        /// Ims the gui io add input characters utf 8 empty or null is no op
+        /// </summary>
         [NativeImGuiFact]
         public void ImGuiIo_AddInputCharactersUtf8_EmptyOrNull_IsNoOp()
         {
@@ -174,6 +205,9 @@ namespace Alis.App.Engine.Test
             session.RenderWindow(() => RenderFieldWindow(() => { }));
         }
 
+        /// <summary>
+        /// Projectses the section search field syncs search query into buffer
+        /// </summary>
         [NativeImGuiFact]
         public void ProjectsSection_SearchField_SyncsSearchQueryIntoBuffer()
         {
@@ -212,6 +246,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("xyz", searchBuffer.Text);
         }
 
+        /// <summary>
+        /// Learns the section documentation search persists query buffer
+        /// </summary>
         [NativeImGuiFact]
         public void LearnSection_DocumentationSearch_PersistsQueryBuffer()
         {
@@ -241,6 +278,11 @@ namespace Alis.App.Engine.Test
             Assert.Equal("docs", searchBuffer.Text);
         }
 
+        /// <summary>
+        /// Sets the engine platform using the specified engine
+        /// </summary>
+        /// <param name="engine">The engine</param>
+        /// <param name="platform">The platform</param>
         private static void SetEnginePlatform(Engine engine, INativePlatform platform)
         {
             FieldInfo field = typeof(Engine).GetField("platform", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -248,6 +290,9 @@ namespace Alis.App.Engine.Test
             field.SetValue(engine, platform);
         }
 
+        /// <summary>
+        /// Engines the process key with imgui sends current keys and modifiers
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_ProcessKeyWithImgui_SendsCurrentKeysAndModifiers()
         {
@@ -275,6 +320,9 @@ namespace Alis.App.Engine.Test
             session.RenderFrame();
         }
 
+        /// <summary>
+        /// Engines the process key with imgui without modifier source leaves modifiers released
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_ProcessKeyWithImgui_WithoutModifierSource_LeavesModifiersReleased()
         {
@@ -296,6 +344,9 @@ namespace Alis.App.Engine.Test
             session.RenderFrame();
         }
 
+        /// <summary>
+        /// Engines the process pending input sends characters to focused field
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_ProcessPendingInput_SendsCharactersToFocusedField()
         {
@@ -319,32 +370,119 @@ namespace Alis.App.Engine.Test
             Assert.Equal("Hello", buffer.Text);
         }
 
+        /// <summary>
+        /// The plain platform class
+        /// </summary>
+        /// <seealso cref="INativePlatform"/>
         private class PlainPlatform : INativePlatform
         {
+            /// <summary>
+            /// Gets the value of the pressed keys
+            /// </summary>
             public HashSet<ConsoleKey> PressedKeys { get; } = new HashSet<ConsoleKey>();
 
+            /// <summary>
+            /// Initializes the width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <param name="title">The title</param>
+            /// <returns>The bool</returns>
             public bool Initialize(int width, int height, string title) => true;
+            /// <summary>
+            /// Initializes the width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <param name="title">The title</param>
+            /// <param name="iconPath">The icon path</param>
+            /// <returns>The bool</returns>
             public bool Initialize(int width, int height, string title, string iconPath) => true;
+            /// <summary>
+            /// Shows the window
+            /// </summary>
             public void ShowWindow() { }
+            /// <summary>
+            /// Hides the window
+            /// </summary>
             public void HideWindow() { }
+            /// <summary>
+            /// Sets the title using the specified title
+            /// </summary>
+            /// <param name="title">The title</param>
             public void SetTitle(string title) { }
+            /// <summary>
+            /// Sets the size using the specified width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
             public void SetSize(int width, int height) { }
+            /// <summary>
+            /// Makes the context current
+            /// </summary>
             public void MakeContextCurrent() { }
+            /// <summary>
+            /// Swaps the buffers
+            /// </summary>
             public void SwapBuffers() { }
+            /// <summary>
+            /// Ises the window visible
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool IsWindowVisible() => true;
+            /// <summary>
+            /// Polls the events
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool PollEvents() => true;
+            /// <summary>
+            /// Cleanups this instance
+            /// </summary>
             public void Cleanup() { }
+            /// <summary>
+            /// Gets the window width
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowWidth() => 800;
+            /// <summary>
+            /// Gets the window height
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowHeight() => 600;
+            /// <summary>
+            /// Gets the proc address using the specified proc name
+            /// </summary>
+            /// <param name="procName">The proc name</param>
+            /// <returns>The int ptr</returns>
             public IntPtr GetProcAddress(string procName) => IntPtr.Zero;
+            /// <summary>
+            /// Tries the get last key pressed using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <returns>The bool</returns>
             public bool TryGetLastKeyPressed(out ConsoleKey key)
             {
                 key = default;
                 return false;
             }
 
+            /// <summary>
+            /// Ises the key down using the specified console key
+            /// </summary>
+            /// <param name="consoleKey">The console key</param>
+            /// <returns>The bool</returns>
             public bool IsKeyDown(ConsoleKey consoleKey) => PressedKeys.Contains(consoleKey);
+            /// <summary>
+            /// Sets the window icon using the specified icon path
+            /// </summary>
+            /// <param name="iconPath">The icon path</param>
             public void SetWindowIcon(string iconPath) { }
+            /// <summary>
+            /// Gets the mouse state using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="buttons">The buttons</param>
             public void GetMouseState(out int x, out int y, out bool[] buttons)
             {
                 x = 0;
@@ -352,15 +490,41 @@ namespace Alis.App.Engine.Test
                 buttons = new bool[5];
             }
 
+            /// <summary>
+            /// Gets the mouse wheel
+            /// </summary>
+            /// <returns>The float</returns>
             public float GetMouseWheel() => 0f;
+            /// <summary>
+            /// Tries the get last input characters using the specified chars
+            /// </summary>
+            /// <param name="chars">The chars</param>
+            /// <returns>The bool</returns>
             public virtual bool TryGetLastInputCharacters(out string chars)
             {
                 chars = string.Empty;
                 return false;
             }
 
+            /// <summary>
+            /// Gets the window position x
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowPositionX() => 0;
+            /// <summary>
+            /// Gets the window position y
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowPositionY() => 0;
+            /// <summary>
+            /// Gets the window metrics using the specified win x
+            /// </summary>
+            /// <param name="winX">The win</param>
+            /// <param name="winY">The win</param>
+            /// <param name="winW">The win</param>
+            /// <param name="winH">The win</param>
+            /// <param name="fbW">The fb</param>
+            /// <param name="fbH">The fb</param>
             public void GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH)
             {
                 winX = 0;
@@ -371,6 +535,11 @@ namespace Alis.App.Engine.Test
                 fbH = 600;
             }
 
+            /// <summary>
+            /// Gets the mouse position in view using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
             public void GetMousePositionInView(out float x, out float y)
             {
                 x = 0;
@@ -378,12 +547,32 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// The stub platform class
+        /// </summary>
+        /// <seealso cref="PlainPlatform"/>
+        /// <seealso cref="IModifierKeySource"/>
         private class StubPlatform : PlainPlatform, IModifierKeySource
         {
+            /// <summary>
+            /// Gets or sets the value of the modifiers
+            /// </summary>
             public KeyModifiers Modifiers { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the next input characters
+            /// </summary>
             public string NextInputCharacters { get; set; }
+            /// <summary>
+            /// Gets the modifiers
+            /// </summary>
+            /// <returns>The key modifiers</returns>
             public KeyModifiers GetModifiers() => Modifiers;
 
+            /// <summary>
+            /// Tries the get last input characters using the specified chars
+            /// </summary>
+            /// <param name="chars">The chars</param>
+            /// <returns>The bool</returns>
             public override bool TryGetLastInputCharacters(out string chars)
             {
                 if (NextInputCharacters != null)
@@ -398,16 +587,50 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// The transition platform class
+        /// </summary>
+        /// <seealso cref="StubPlatform"/>
+        /// <seealso cref="IKeyTransitionSource"/>
+        /// <seealso cref="IMouseButtonTransitionSource"/>
         private sealed class TransitionPlatform : StubPlatform, IKeyTransitionSource, IMouseButtonTransitionSource
         {
+            /// <summary>
+            /// The console key
+            /// </summary>
             private readonly Queue<KeyValuePair<ConsoleKey, bool>> _keys = new Queue<KeyValuePair<ConsoleKey, bool>>();
+            /// <summary>
+            /// The key value pair
+            /// </summary>
             private readonly Queue<KeyValuePair<int, bool>> _buttons = new Queue<KeyValuePair<int, bool>>();
 
+            /// <summary>
+            /// Enqueues the key using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="down">The down</param>
             public void EnqueueKey(ConsoleKey key, bool down) => _keys.Enqueue(new KeyValuePair<ConsoleKey, bool>(key, down));
+            /// <summary>
+            /// Enqueues the button using the specified button
+            /// </summary>
+            /// <param name="button">The button</param>
+            /// <param name="down">The down</param>
             public void EnqueueButton(int button, bool down) => _buttons.Enqueue(new KeyValuePair<int, bool>(button, down));
+            /// <summary>
+            /// Gets the value of the pending keys
+            /// </summary>
             public int PendingKeys => _keys.Count;
+            /// <summary>
+            /// Gets the value of the pending buttons
+            /// </summary>
             public int PendingButtons => _buttons.Count;
 
+            /// <summary>
+            /// Tries the dequeue key transition using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="down">The down</param>
+            /// <returns>The bool</returns>
             public bool TryDequeueKeyTransition(out ConsoleKey key, out bool down)
             {
                 if (_keys.Count > 0)
@@ -423,6 +646,12 @@ namespace Alis.App.Engine.Test
                 return false;
             }
 
+            /// <summary>
+            /// Tries the dequeue mouse button transition using the specified button
+            /// </summary>
+            /// <param name="button">The button</param>
+            /// <param name="down">The down</param>
+            /// <returns>The bool</returns>
             public bool TryDequeueMouseButtonTransition(out int button, out bool down)
             {
                 if (_buttons.Count > 0)
@@ -439,6 +668,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Engines the process key transitions deletes and releases focused text
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_ProcessKeyTransitions_DeletesAndReleasesFocusedText()
         {
@@ -462,6 +694,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("ab", buffer.Text);
         }
 
+        /// <summary>
+        /// Engines the update mouse buttons dequeues transitions between frames
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_UpdateMouseButtons_DequeuesTransitionsBetweenFrames()
         {

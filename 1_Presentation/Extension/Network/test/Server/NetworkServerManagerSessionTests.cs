@@ -19,6 +19,12 @@ namespace Alis.Extension.Network.Test.Server
     /// <summary>Tests the generic session routing and payload broadcast additions.</summary>
     public class NetworkServerManagerSessionTests
     {
+        /// <summary>
+        /// Sets the field using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void SetField(object target, string name, object value)
         {
             FieldInfo field = target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
@@ -26,6 +32,12 @@ namespace Alis.Extension.Network.Test.Server
             field.SetValue(target, value);
         }
 
+        /// <summary>
+        /// News the session using the specified server
+        /// </summary>
+        /// <param name="server">The server</param>
+        /// <param name="maxPlayers">The max players</param>
+        /// <returns>A task containing the network session</returns>
         private static async Task<NetworkSession> NewSessionAsync(NetworkServerManager server, int maxPlayers = 4)
         {
             await server.InitializeAsync(new NetworkConfig { MaxPlayers = maxPlayers });
@@ -283,17 +295,33 @@ namespace Alis.Extension.Network.Test.Server
             await processTask.WaitAsync(TimeSpan.FromSeconds(5));
         }
 
+        /// <summary>
+        /// Delays the forever using the specified token
+        /// </summary>
+        /// <param name="token">The token</param>
+        /// <returns>A task containing the string client id network message envelope message</returns>
         private static Task<(string ClientId, NetworkMessageEnvelope Message)> DelayForever(CancellationToken token)
         {
             return WaitAsync(token);
         }
 
+        /// <summary>
+        /// Waits the token
+        /// </summary>
+        /// <param name="token">The token</param>
+        /// <returns>A task containing the string client id network message envelope message</returns>
         private static async Task<(string ClientId, NetworkMessageEnvelope Message)> WaitAsync(CancellationToken token)
         {
             await Task.Delay(Timeout.Infinite, token);
             return (null, null);
         }
 
+        /// <summary>
+        /// Gets the field using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="name">The name</param>
+        /// <returns>The object</returns>
         private static object GetField(object target, string name)
         {
             return target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(target);

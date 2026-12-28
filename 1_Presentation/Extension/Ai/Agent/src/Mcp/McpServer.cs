@@ -68,7 +68,13 @@ namespace Alis.Extension.Ai.Agent
     /// <summary>Registry of MCP tools exposed by the engine.</summary>
     public sealed class McpToolRegistry
     {
+        /// <summary>
+        /// The mcp tool definition
+        /// </summary>
         private readonly List<McpToolDefinition> _definitions = new List<McpToolDefinition>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, McpToolDefinition> _byName =
             new Dictionary<string, McpToolDefinition>(StringComparer.Ordinal);
 
@@ -144,11 +150,17 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class McpServer
     {
+        /// <summary>
+        /// The supported versions
+        /// </summary>
         private static readonly string[] SupportedVersions =
         {
             "2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"
         };
 
+        /// <summary>
+        /// The registry
+        /// </summary>
         private readonly McpToolRegistry _registry;
 
         /// <summary>Initializes an MCP server around a tool registry.</summary>
@@ -250,6 +262,11 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Handles the initialize using the specified parameters
+        /// </summary>
+        /// <param name="parameters">The parameters</param>
+        /// <returns>The result</returns>
         private Dictionary<string, object> HandleInitialize(Dictionary<string, object> parameters)
         {
             string requested = AgentJson.GetString(parameters, "protocolVersion", string.Empty);
@@ -278,6 +295,10 @@ namespace Alis.Extension.Ai.Agent
             return result;
         }
 
+        /// <summary>
+        /// Handles the tools list
+        /// </summary>
+        /// <returns>A dictionary of string and object</returns>
         private Dictionary<string, object> HandleToolsList()
         {
             List<object> tools = new List<object>();
@@ -295,6 +316,11 @@ namespace Alis.Extension.Ai.Agent
             return new Dictionary<string, object>(StringComparer.Ordinal) {["tools"] = tools};
         }
 
+        /// <summary>
+        /// Handles the tools call using the specified parameters
+        /// </summary>
+        /// <param name="parameters">The parameters</param>
+        /// <returns>The result</returns>
         private Dictionary<string, object> HandleToolsCall(Dictionary<string, object> parameters)
         {
             string name = AgentJson.GetString(parameters, "name", string.Empty);
@@ -321,6 +347,11 @@ namespace Alis.Extension.Ai.Agent
             return result;
         }
 
+        /// <summary>
+        /// Negotiates the protocol version using the specified requested
+        /// </summary>
+        /// <param name="requested">The requested</param>
+        /// <returns>The string</returns>
         private static string NegotiateProtocolVersion(string requested)
         {
             for (int i = 0; i < SupportedVersions.Length; i++)
@@ -334,6 +365,12 @@ namespace Alis.Extension.Ai.Agent
             return SupportedVersions[0];
         }
 
+        /// <summary>
+        /// Builds the result using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="result">The result</param>
+        /// <returns>The string</returns>
         private static string BuildResult(object id, object result)
         {
             Dictionary<string, object> response = new Dictionary<string, object>(StringComparer.Ordinal)
@@ -345,6 +382,13 @@ namespace Alis.Extension.Ai.Agent
             return AgentJson.Serialize(response, false);
         }
 
+        /// <summary>
+        /// Builds the error using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="code">The code</param>
+        /// <param name="message">The message</param>
+        /// <returns>The string</returns>
         private static string BuildError(object id, int code, string message)
         {
             Dictionary<string, object> response = new Dictionary<string, object>(StringComparer.Ordinal)

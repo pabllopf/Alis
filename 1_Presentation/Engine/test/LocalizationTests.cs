@@ -17,6 +17,9 @@ namespace Alis.App.Engine.Test
     [Collection("Localization")]
     public class LocalizationTests
     {
+        /// <summary>
+        /// Tests that loc normalizes formats and falls back to source text
+        /// </summary>
         [Fact]
         public void Loc_NormalizesFormatsAndFallsBackToSourceText()
         {
@@ -25,6 +28,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(string.Empty, Loc.NormalizeLanguage(null));
         }
 
+        /// <summary>
+        /// Tests that engine locales register all languages with complete catalogs
+        /// </summary>
         [Fact]
         public void EngineLocales_RegisterAllLanguagesWithCompleteCatalogs()
         {
@@ -84,6 +90,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that loc register entries overrides individual translations
+        /// </summary>
         [Fact]
         public void Loc_RegisterEntriesOverridesIndividualTranslations()
         {
@@ -101,6 +110,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Settingses the window renders in spanish without errors
+        /// </summary>
         [NativeImGuiFact]
         public void SettingsWindow_RendersInSpanishWithoutErrors()
         {

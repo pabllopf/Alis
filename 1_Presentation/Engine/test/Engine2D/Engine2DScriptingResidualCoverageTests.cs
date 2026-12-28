@@ -9,20 +9,59 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual coverage for precompiled scripts, scheduler, destruction and event bus.</summary>
     public class Engine2DScriptingResidualCoverageTests
     {
+        /// <summary>
+        /// The flag script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class FlagScript : SceneScriptBehaviour
         {
+            /// <summary>
+            /// The create
+            /// </summary>
             public Action Create;
+            /// <summary>
+            /// The enable
+            /// </summary>
             public Action Enable;
+            /// <summary>
+            /// The start
+            /// </summary>
             public Action Start;
+            /// <summary>
+            /// The disable
+            /// </summary>
             public Action Disable;
+            /// <summary>
+            /// The destroy
+            /// </summary>
             public Action Destroy;
+            /// <summary>
+            /// Ons the create
+            /// </summary>
             public override void OnCreate() => Create?.Invoke();
+            /// <summary>
+            /// Ons the enable
+            /// </summary>
             public override void OnEnable() => Enable?.Invoke();
+            /// <summary>
+            /// Ons the start
+            /// </summary>
             public override void OnStart() => Start?.Invoke();
+            /// <summary>
+            /// Ons the disable
+            /// </summary>
             public override void OnDisable() => Disable?.Invoke();
+            /// <summary>
+            /// Ons the destroy
+            /// </summary>
             public override void OnDestroy() => Destroy?.Invoke();
         }
 
+        /// <summary>
+        /// Registries the configure
+        /// </summary>
+        /// <param name="configure">The configure</param>
+        /// <returns>The registry</returns>
         private static SceneScriptRegistry Registry(Action<FlagScript> configure)
         {
             SceneScriptRegistry registry = new SceneScriptRegistry();
@@ -40,6 +79,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return registry;
         }
 
+        /// <summary>
+        /// Tests that attachment fields clone remove null and invalid value validation
+        /// </summary>
         [Fact]
         public void AttachmentFieldsCloneRemoveNullAndInvalidValueValidation()
         {
@@ -73,6 +115,12 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("N", error);
         }
 
+        /// <summary>
+        /// Tests that lifecycle skips null entries and stops after create enable disable errors
+        /// </summary>
+        /// <exception cref="InvalidOperationException">create</exception>
+        /// <exception cref="InvalidOperationException">disable</exception>
+        /// <exception cref="InvalidOperationException">enable</exception>
         [Fact]
         public void Lifecycle_SkipsNullEntriesAndStopsAfterCreateEnableDisableErrors()
         {
@@ -126,6 +174,11 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that destruction destroy owner stopped invoke dispose catch and disposed instance guard
+        /// </summary>
+        /// <exception cref="InvalidOperationException">disable on destroy</exception>
+        /// <exception cref="InvalidOperationException">dispose disable</exception>
         [Fact]
         public void Destruction_DestroyOwnerStoppedInvokeDisposeCatchAndDisposedInstanceGuard()
         {
@@ -171,6 +224,10 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that scheduler completed pending task and event bus removal and deferred failure
+        /// </summary>
+        /// <exception cref="InvalidOperationException">deferred failure</exception>
         [Fact]
         public void Scheduler_CompletedPendingTaskAndEventBusRemovalAndDeferredFailure()
         {

@@ -18,18 +18,42 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
     /// </summary>
     internal static class PersistentStorage
     {
+        /// <summary>
+        /// Storages the get using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The int ptr</returns>
         [DllImport("emscripten", EntryPoint = "alisStorageGet", CallingConvention = CallingConvention.Cdecl)]
         private static extern IntPtr StorageGet(string key);
 
+        /// <summary>
+        /// Storages the set using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="value">The value</param>
+        /// <returns>The int</returns>
         [DllImport("emscripten", EntryPoint = "alisStorageSet", CallingConvention = CallingConvention.Cdecl)]
         private static extern int StorageSet(string key, string value);
 
+        /// <summary>
+        /// Storages the remove using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         [DllImport("emscripten", EntryPoint = "alisStorageRemove", CallingConvention = CallingConvention.Cdecl)]
         private static extern void StorageRemove(string key);
 
+        /// <summary>
+        /// Storages the keys using the specified prefix
+        /// </summary>
+        /// <param name="prefix">The prefix</param>
+        /// <returns>The int ptr</returns>
         [DllImport("emscripten", EntryPoint = "alisStorageKeys", CallingConvention = CallingConvention.Cdecl)]
         private static extern IntPtr StorageKeys(string prefix);
 
+        /// <summary>
+        /// Storages the free using the specified pointer
+        /// </summary>
+        /// <param name="pointer">The pointer</param>
         [DllImport("emscripten", EntryPoint = "alisStorageFree", CallingConvention = CallingConvention.Cdecl)]
         private static extern void StorageFree(IntPtr pointer);
 
@@ -218,6 +242,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return DateTime.MinValue;
         }
 
+        /// <summary>
+        /// Matcheses the simple pattern using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <param name="pattern">The pattern</param>
+        /// <returns>The bool</returns>
         private static bool MatchesSimplePattern(string fileName, string pattern)
         {
             if (string.IsNullOrEmpty(pattern) || pattern == "*")

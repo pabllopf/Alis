@@ -51,16 +51,49 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal string searchText = string.Empty;
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The preview
+        /// </summary>
         private readonly AssetPreviewController _preview;
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _embeddedEntries = new List<string>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _selectedFile = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _selectedDirectory = string.Empty;
+        /// <summary>
+        /// The last project root
+        /// </summary>
         private string _lastProjectRoot = "\0";
+        /// <summary>
+        /// The last embedded mode
+        /// </summary>
         private bool _lastEmbeddedMode;
+        /// <summary>
+        /// The embedded dirty
+        /// </summary>
         private bool _embeddedDirty = true;
+        /// <summary>
+        /// The list view
+        /// </summary>
         private bool _listView;
+        /// <summary>
+        /// The last layout width
+        /// </summary>
         private float _lastLayoutWidth = -1f;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _previewKey = string.Empty;
 
         /// <summary>Gets the screen-space center of the last asset tile rendered in grid view.</summary>
@@ -170,6 +203,9 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the toolbar
+        /// </summary>
         private void RenderToolbar()
         {
             ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
@@ -310,6 +346,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the main columns using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="embeddedMode">The embedded mode</param>
         private void RenderMainColumns(string projectRoot, bool embeddedMode)
         {
             float totalWidth = MathF.Max(320f, ImGui.GetContentRegionAvail().X);
@@ -329,6 +370,11 @@ namespace Alis.App.Engine.Windows
             ImGui.Columns(1);
         }
 
+        /// <summary>
+        /// Renders the folders panel using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="embeddedMode">The embedded mode</param>
         private void RenderFoldersPanel(string projectRoot, bool embeddedMode)
         {
             bool open = ImGui.BeginChild("FoldersRegion", ImGui.GetContentRegionAvail(), true, ImGuiWindowFlags.HorizontalScrollbar);
@@ -349,6 +395,13 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the folder row using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="name">The name</param>
+        /// <param name="depth">The depth</param>
+        /// <param name="selected">The selected</param>
         private void RenderFolderRow(string relativePath, string name, int depth, bool selected)
         {
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() + (depth * 12f));
@@ -378,6 +431,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Builds the folder nodes using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="embeddedMode">The embedded mode</param>
+        /// <returns>The nodes</returns>
         private List<FolderNode> BuildFolderNodes(string projectRoot, bool embeddedMode)
         {
             List<FolderNode> nodes = new List<FolderNode>();
@@ -424,6 +483,10 @@ namespace Alis.App.Engine.Windows
             return nodes;
         }
 
+        /// <summary>
+        /// Appends the browser local folders using the specified nodes
+        /// </summary>
+        /// <param name="nodes">The nodes</param>
         private static void AppendBrowserLocalFolders(List<FolderNode> nodes)
         {
             HashSet<string> directories = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -461,6 +524,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Gets the browser local items using the specified relative folder
+        /// </summary>
+        /// <param name="relativeFolder">The relative folder</param>
+        /// <param name="directories">The directories</param>
+        /// <returns>The items</returns>
         private List<AssetItem> GetBrowserLocalItems(string relativeFolder, bool directories)
         {
             List<AssetItem> items = new List<AssetItem>();
@@ -526,6 +595,14 @@ namespace Alis.App.Engine.Windows
             return items;
         }
 
+        /// <summary>
+        /// Appends the real folders using the specified absolute directory
+        /// </summary>
+        /// <param name="absoluteDirectory">The absolute directory</param>
+        /// <param name="relativePrefix">The relative prefix</param>
+        /// <param name="depth">The depth</param>
+        /// <param name="nodes">The nodes</param>
+        /// <param name="recursion">The recursion</param>
         private static void AppendRealFolders(string absoluteDirectory, string relativePrefix, int depth, List<FolderNode> nodes, int recursion)
         {
             if (recursion > 12 || nodes.Count > 400)
@@ -556,6 +633,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the files column using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="embeddedMode">The embedded mode</param>
         private void RenderFilesColumn(string projectRoot, bool embeddedMode)
         {
             RenderPathOfFolder();
@@ -608,6 +690,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the grid view using the specified folders
+        /// </summary>
+        /// <param name="folders">The folders</param>
+        /// <param name="files">The files</param>
         private void RenderGridView(List<AssetItem> folders, List<AssetItem> files)
         {
             float availWidth = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
@@ -630,6 +717,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the asset tile using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="index">The index</param>
+        /// <param name="tileSize">The tile size</param>
         private void RenderAssetTile(AssetItem item, int index, Vector2F tileSize)
         {
             ImGui.TableNextColumn();
@@ -735,6 +828,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the list view using the specified folders
+        /// </summary>
+        /// <param name="folders">The folders</param>
+        /// <param name="files">The files</param>
         private void RenderListView(List<AssetItem> folders, List<AssetItem> files)
         {
             int row = 0;
@@ -749,6 +847,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the list row using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="row">The row</param>
         private void RenderListRow(AssetItem item, int row)
         {
             float width = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
@@ -791,6 +894,10 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Selects the item using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
         private void SelectItem(AssetItem item)
         {
             if (item.IsDirectory)
@@ -807,6 +914,10 @@ namespace Alis.App.Engine.Windows
             SpaceWork?.Editor?.SetStatus(Loc.F("Selected asset: {0}", item.RelativePath));
         }
 
+        /// <summary>
+        /// Activates the item using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
         private void ActivateItem(AssetItem item)
         {
             if (item.IsDirectory)
@@ -832,6 +943,12 @@ namespace Alis.App.Engine.Windows
             SpaceWork?.Editor?.SetStatus(Loc.F("Preview: {0}", item.RelativePath));
         }
 
+        /// <summary>
+        /// Opens the preview using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="autoPlay">The auto play</param>
+        /// <param name="forceReload">The force reload</param>
         private void OpenPreview(AssetItem item, bool autoPlay, bool forceReload)
         {
             string key = item.Key;
@@ -873,6 +990,10 @@ namespace Alis.App.Engine.Windows
             ShowPreviewWindow(_preview.Kind);
         }
 
+        /// <summary>
+        /// Shows the preview window using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
         private void ShowPreviewWindow(AssetPreviewKind kind)
         {
             EditorToolWindowManager tools = SpaceWork?.ToolWindows;
@@ -933,6 +1054,9 @@ namespace Alis.App.Engine.Windows
             ImGui.PopStyleVar();
         }
 
+        /// <summary>
+        /// Renders the selected asset footer
+        /// </summary>
         private void RenderSelectedAssetFooter()
         {
             if (string.IsNullOrEmpty(_selectedFile))
@@ -954,6 +1078,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Creates the new folder
+        /// </summary>
         private void CreateNewFolder()
         {
             if (BrowserLocalFileSystem.Current.CanUseFiles)
@@ -1019,6 +1146,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Goes the up folder
+        /// </summary>
         private void GoUpFolder()
         {
             string relative = GetRelativeFolder();
@@ -1031,6 +1161,10 @@ namespace Alis.App.Engine.Windows
             SetCurrentFolder(slash >= 0 ? relative.Substring(0, slash) : string.Empty);
         }
 
+        /// <summary>
+        /// Sets the current folder using the specified relative
+        /// </summary>
+        /// <param name="relative">The relative</param>
         private void SetCurrentFolder(string relative)
         {
             string normalized = (relative ?? string.Empty).Replace('\\', '/').Trim('/');
@@ -1041,6 +1175,9 @@ namespace Alis.App.Engine.Windows
             ClearSelection();
         }
 
+        /// <summary>
+        /// Clears the selection
+        /// </summary>
         private void ClearSelection()
         {
             _selectedFile = string.Empty;
@@ -1052,6 +1189,10 @@ namespace Alis.App.Engine.Windows
             _previewKey = string.Empty;
         }
 
+        /// <summary>
+        /// Gets the relative folder
+        /// </summary>
+        /// <returns>The trimmed</returns>
         private string GetRelativeFolder()
         {
             string trimmed = (currentPath ?? string.Empty).Replace('\\', '/').Trim('/');
@@ -1068,6 +1209,11 @@ namespace Alis.App.Engine.Windows
             return trimmed;
         }
 
+        /// <summary>
+        /// Ises the embedded mode using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The bool</returns>
         private static bool IsEmbeddedMode(string projectRoot)
         {
             if (OperatingSystem.IsBrowser())
@@ -1085,6 +1231,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Ensures the embedded entries
+        /// </summary>
         private void EnsureEmbeddedEntries()
         {
             if (!_embeddedDirty)
@@ -1111,6 +1260,14 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Gets the items using the specified relative folder
+        /// </summary>
+        /// <param name="relativeFolder">The relative folder</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="embeddedMode">The embedded mode</param>
+        /// <param name="directories">The directories</param>
+        /// <returns>The items</returns>
         private List<AssetItem> GetItems(string relativeFolder, string projectRoot, bool embeddedMode, bool directories)
         {
             List<AssetItem> items = new List<AssetItem>();
@@ -1251,6 +1408,12 @@ namespace Alis.App.Engine.Windows
             return items;
         }
 
+        /// <summary>
+        /// Gets the relative asset path using the specified file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="embeddedMode">The embedded mode</param>
+        /// <returns>The string</returns>
         private string GetRelativeAssetPath(string file, bool embeddedMode)
         {
             if (BrowserLocalFileSystem.Current.CanUseFiles)
@@ -1277,6 +1440,12 @@ namespace Alis.App.Engine.Windows
             return Path.GetFileName(normalizedFile);
         }
 
+        /// <summary>
+        /// Gets the selected size using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="embeddedMode">The embedded mode</param>
+        /// <returns>The long</returns>
         private long GetSelectedSize(string projectRoot, bool embeddedMode)
         {
             if (string.IsNullOrEmpty(_selectedFile))
@@ -1304,6 +1473,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Formats the file size using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The string</returns>
         private static string FormatFileSize(long bytes)
         {
             if (bytes < 1024)
@@ -1324,6 +1498,14 @@ namespace Alis.App.Engine.Windows
             return (bytes / (1024f * 1024f * 1024f)).ToString("0.0", CultureInfo.InvariantCulture) + " GB";
         }
 
+        /// <summary>
+        /// Draws the checkerboard using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="cellSize">The cell size</param>
+        /// <param name="dark">The dark</param>
         private static void DrawCheckerboard(ImDrawListPtr drawList, Vector2F min, Vector2F max, float cellSize, bool dark = false)
         {
             uint colorA = ImGui.GetColorU32(dark ? EditorTheme.Background : EditorTheme.PanelAlt);
@@ -1346,6 +1528,13 @@ namespace Alis.App.Engine.Windows
             drawList.PopClipRect();
         }
 
+        /// <summary>
+        /// Fits the texture using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="texture">The texture</param>
+        /// <param name="boxMin">The box min</param>
+        /// <param name="boxMax">The box max</param>
         private static void FitTexture(ImDrawListPtr drawList, IntPtr texture, Vector2F boxMin, Vector2F boxMax)
         {
             float boxWidth = MathF.Max(1f, boxMax.X - boxMin.X);
@@ -1356,8 +1545,17 @@ namespace Alis.App.Engine.Windows
             AssetPreviewView.DrawPreviewTexture(drawList, texture, drawMin, drawMax);
         }
 
+        /// <summary>
+        /// The folder node class
+        /// </summary>
         private sealed class FolderNode
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="FolderNode"/> class
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <param name="name">The name</param>
+            /// <param name="depth">The depth</param>
             public FolderNode(string relativePath, string name, int depth)
             {
                 RelativePath = relativePath;
@@ -1365,18 +1563,48 @@ namespace Alis.App.Engine.Windows
                 Depth = depth;
             }
 
+            /// <summary>
+            /// Gets the value of the relative path
+            /// </summary>
             public string RelativePath { get; }
+            /// <summary>
+            /// Gets the value of the name
+            /// </summary>
             public string Name { get; }
+            /// <summary>
+            /// Gets the value of the depth
+            /// </summary>
             public int Depth { get; }
         }
 
+        /// <summary>
+        /// The asset item class
+        /// </summary>
         private sealed class AssetItem
         {
+            /// <summary>
+            /// The key
+            /// </summary>
             public string Key;
+            /// <summary>
+            /// The name
+            /// </summary>
             public string Name;
+            /// <summary>
+            /// The relative path
+            /// </summary>
             public string RelativePath;
+            /// <summary>
+            /// The is directory
+            /// </summary>
             public bool IsDirectory;
+            /// <summary>
+            /// The size
+            /// </summary>
             public long Size;
+            /// <summary>
+            /// The embedded
+            /// </summary>
             public bool Embedded;
         }
     }

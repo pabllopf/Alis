@@ -20,6 +20,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             "formation_free", "help", "debug", "event_log"
         };
 
+        /// <summary>
+        /// The 12
+        /// </summary>
         private static readonly Dictionary<string, ConsoleKey> Defaults = new Dictionary<string, ConsoleKey>
         {
             { "pause", ConsoleKey.Spacebar },
@@ -43,6 +46,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             { "event_log", ConsoleKey.F12 }
         };
 
+        /// <summary>
+        /// The 12
+        /// </summary>
         private static readonly ConsoleKey[] Candidates =
         {
             ConsoleKey.A, ConsoleKey.B, ConsoleKey.C, ConsoleKey.D, ConsoleKey.E, ConsoleKey.F, ConsoleKey.G, ConsoleKey.H,

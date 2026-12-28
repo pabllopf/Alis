@@ -75,13 +75,37 @@ namespace Alis.Sample.King.Platform
         /// <summary>Number of playable levels.</summary>
         public const int LevelCount = 3;
 
+        /// <summary>
+        /// The king plat
+        /// </summary>
         private readonly List<KingPlat> _platforms = new List<KingPlat>();
+        /// <summary>
+        /// The king coin
+        /// </summary>
         private readonly List<KingCoin> _coins = new List<KingCoin>();
+        /// <summary>
+        /// The king enemy
+        /// </summary>
         private readonly List<KingEnemy> _enemies = new List<KingEnemy>();
+        /// <summary>
+        /// The standing platform
+        /// </summary>
         private KingPlat _standingPlatform;
+        /// <summary>
+        /// The invulnerable
+        /// </summary>
         private float _invulnerable;
+        /// <summary>
+        /// The spawn
+        /// </summary>
         private float _spawnX = 110f;
+        /// <summary>
+        /// The spawn
+        /// </summary>
         private float _spawnY = 556f;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
 
         /// <summary>Initializes the platformer level and menus.</summary>
@@ -380,6 +404,9 @@ namespace Alis.Sample.King.Platform
             ResetPlayer();
         }
 
+        /// <summary>
+        /// Resets the player
+        /// </summary>
         private void ResetPlayer()
         {
             PlayerX = _spawnX;
@@ -390,6 +417,10 @@ namespace Alis.Sample.King.Platform
             _standingPlatform = null;
         }
 
+        /// <summary>
+        /// Updates the platforms using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlatforms(float deltaTime)
         {
             for (int i = 0; i < _platforms.Count; i++)
@@ -403,6 +434,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Applies the platform position using the specified platform
+        /// </summary>
+        /// <param name="platform">The platform</param>
+        /// <param name="elapsed">The elapsed</param>
         private static void ApplyPlatformPosition(KingPlat platform, float elapsed)
         {
             if (platform.Motion == KingPlatformMotion.Static)
@@ -417,6 +453,10 @@ namespace Alis.Sample.King.Platform
             platform.Y = platform.BaseY + (platform.Motion == KingPlatformMotion.Vertical ? offset : 0f);
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -446,6 +486,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Collects the coins
+        /// </summary>
         private void CollectCoins()
         {
             for (int i = 0; i < _coins.Count; i++)
@@ -471,6 +514,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Checks the enemy collisions
+        /// </summary>
         private void CheckEnemyCollisions()
         {
             if (_invulnerable > 0f)
@@ -514,6 +560,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Damages the player
+        /// </summary>
         private void DamagePlayer()
         {
             Lives--;
@@ -526,6 +575,10 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Loads the level using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
         private void LoadLevel(int index)
         {
             LevelIndex = index;
@@ -564,6 +617,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Builds the level one
+        /// </summary>
         private void BuildLevelOne()
         {
             LevelName = "Green Meadows";
@@ -599,6 +655,9 @@ namespace Alis.Sample.King.Platform
             AddEnemy(KingEnemyKind.Flyer, 2820f, 380f, 2700f, 2960f, -150f, 1.8f);
         }
 
+        /// <summary>
+        /// Builds the level two
+        /// </summary>
         private void BuildLevelTwo()
         {
             LevelName = "Sunset Ruins";
@@ -644,6 +703,9 @@ namespace Alis.Sample.King.Platform
             AddEnemy(KingEnemyKind.Spiker, 3420f, 362f, 3350f, 3510f, 72f, 0f);
         }
 
+        /// <summary>
+        /// Builds the level three
+        /// </summary>
         private void BuildLevelThree()
         {
             LevelName = "Castle Rooftops";
@@ -700,6 +762,13 @@ namespace Alis.Sample.King.Platform
             AddEnemy(KingEnemyKind.Spiker, 4000f, 372f, 3918f, 4080f, 96f, 0f);
         }
 
+        /// <summary>
+        /// Adds the platform using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private void AddPlatform(float x, float y, float width, float height)
         {
             _platforms.Add(new KingPlat
@@ -714,6 +783,17 @@ namespace Alis.Sample.King.Platform
             });
         }
 
+        /// <summary>
+        /// Adds the moving platform using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="motion">The motion</param>
+        /// <param name="range">The range</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="phase">The phase</param>
         private void AddMovingPlatform(float x, float y, float width, float height,
             KingPlatformMotion motion, float range, float speed, float phase)
         {
@@ -732,11 +812,23 @@ namespace Alis.Sample.King.Platform
             });
         }
 
+        /// <summary>
+        /// Adds the coin using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void AddCoin(float x, float y)
         {
             _coins.Add(new KingCoin { X = x, Y = y });
         }
 
+        /// <summary>
+        /// Adds the coin line using the specified start x
+        /// </summary>
+        /// <param name="startX">The start</param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="spacing">The spacing</param>
         private void AddCoinLine(float startX, float y, int count, float spacing)
         {
             for (int i = 0; i < count; i++)
@@ -745,6 +837,16 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Adds the enemy using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="minX">The min</param>
+        /// <param name="maxX">The max</param>
+        /// <param name="vx">The vx</param>
+        /// <param name="phase">The phase</param>
         private void AddEnemy(KingEnemyKind kind, float x, float y, float minX, float maxX, float vx, float phase)
         {
             int points = kind == KingEnemyKind.Walker ? 25 : kind == KingEnemyKind.Flyer ? 35 : 50;

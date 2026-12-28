@@ -22,14 +22,41 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         public static string NameWindow => $"{FontAwesome5.InfoCircle} {Loc.T("Inspector")}###InspectorWindow";
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _sceneNameBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _objectNameBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _texturePathBuffer = new UiTextBuffer(256);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _textBuffer = new UiTextBuffer(256);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _clipNameBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _audioClipNameBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _audioResourceBuffer = new UiTextBuffer(256);
+        /// <summary>
+        /// The audio bus names
+        /// </summary>
         private readonly string[] _audioBusNames = {"Master", "Music", "Ambience", "Effects", "Voices"};
+        /// <summary>
+        /// The node script
+        /// </summary>
         private static readonly SceneComponentKind[] ComponentCatalog =
         {
             SceneComponentKind.Renderer,
@@ -39,19 +66,61 @@ namespace Alis.App.Engine.Windows
             SceneComponentKind.GameplayBehavior,
             SceneComponentKind.NodeScript
         };
+        /// <summary>
+        /// The behavior kind names
+        /// </summary>
         private static readonly string[] BehaviorKindNames = {"Player Controller", "Patrol", "Rotator", "Follow Target", "Oscillator", "Trigger Actions"};
+        /// <summary>
+        /// The action kind names
+        /// </summary>
         private static readonly string[] ActionKindNames = {"Play Audio", "Play Animation", "Set Velocity", "Apply Impulse", "Set Active", "Destroy"};
+        /// <summary>
+        /// The synced scene name
+        /// </summary>
         private string _syncedSceneName;
+        /// <summary>
+        /// The synced object id
+        /// </summary>
         private int _syncedObjectId = -1;
+        /// <summary>
+        /// The synced object name
+        /// </summary>
         private string _syncedObjectName;
+        /// <summary>
+        /// The synced texture path
+        /// </summary>
         private string _syncedTexturePath;
+        /// <summary>
+        /// The synced text
+        /// </summary>
         private string _syncedText;
+        /// <summary>
+        /// The joint target id
+        /// </summary>
         private int _jointTargetId;
+        /// <summary>
+        /// The synced clip id
+        /// </summary>
         private int _syncedClipId = -1;
+        /// <summary>
+        /// The synced clip name
+        /// </summary>
         private string _syncedClipName;
+        /// <summary>
+        /// The synced audio clip id
+        /// </summary>
         private int _syncedAudioClipId = -1;
+        /// <summary>
+        /// The synced audio clip name
+        /// </summary>
         private string _syncedAudioClipName;
+        /// <summary>
+        /// The synced audio resource
+        /// </summary>
         private string _syncedAudioResource;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _newCustomComponentName = string.Empty;
 
         /// <summary>
@@ -104,6 +173,10 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the scene inspector using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
         private void RenderSceneInspector(EditorState editor)
         {
             EditorUi.Section(Loc.T("Scene"));
@@ -255,6 +328,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the object inspector using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
         private void RenderObjectInspector(EditorState editor, SceneObject selected)
         {
             if (_syncedObjectId != selected.Id || _syncedObjectName != selected.Name)
@@ -702,6 +780,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the components section using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
         private void RenderComponentsSection(EditorState editor, SceneObject selected)
         {
             EditorUi.Section(Loc.T("Components"));
@@ -774,6 +857,11 @@ namespace Alis.App.Engine.Windows
             RenderCustomComponentsSection(editor, selected);
         }
 
+        /// <summary>
+        /// Renders the custom components section using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
         private void RenderCustomComponentsSection(EditorState editor, SceneObject selected)
         {
             EditorUi.Section(Loc.T("Custom Components"));
@@ -945,6 +1033,11 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
         }
 
+        /// <summary>
+        /// Components the label using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string ComponentLabel(SceneComponentKind kind)
         {
             switch (kind)
@@ -966,6 +1059,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the animator section using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
         private void RenderAnimatorSection(EditorState editor, SceneObject selected)
         {
             EditorUi.Section(Loc.T("Animator"));
@@ -1030,6 +1128,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the animation clip editor using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="clip">The clip</param>
         private void RenderAnimationClipEditor(EditorState editor, SceneAnimationClip clip)
         {
             if (_syncedClipId != clip.Id || _syncedClipName != clip.Name)
@@ -1182,6 +1285,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the audio section using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
         private void RenderAudioSection(EditorState editor, SceneObject selected)
         {
             EditorUi.Section(Loc.T("Audio 2D / Spatial"));
@@ -1282,6 +1390,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the audio clip editor using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="clip">The clip</param>
         private void RenderAudioClipEditor(EditorState editor, SceneAudioClip clip)
         {
             if (_syncedAudioClipId != clip.Id || _syncedAudioClipName != clip.Name)
@@ -1386,6 +1499,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the node script section using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
         private void RenderNodeScriptSection(EditorState editor, SceneObject selected)
         {
             EditorUi.Section(Loc.T("Node Script"));
@@ -1419,6 +1537,11 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
         }
 
+        /// <summary>
+        /// Renders the gameplay section using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
         private void RenderGameplaySection(EditorState editor, SceneObject selected)
         {
             EditorUi.Section(Loc.T("Gameplay Behaviors"));
@@ -1559,6 +1682,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the behavior actions using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="behavior">The behavior</param>
+        /// <param name="behaviorIndex">The behavior index</param>
         private void RenderBehaviorActions(EditorState editor, SceneBehavior behavior, int behaviorIndex)
         {
             if (behavior.Actions == null)
@@ -1729,6 +1858,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the joints section using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="selected">The selected</param>
+        /// <param name="editingEnabled">The editing enabled</param>
         private void RenderJointsSection(EditorState editor, SceneObject selected, bool editingEnabled)
         {
             EditorUi.Section(Loc.T("Joints"));
@@ -1878,6 +2013,16 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Drags the float using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The changed</returns>
         private static bool DragFloat(EditorState editor, string label, ref float value, float speed, float min, float max)
         {
             bool changed = ImGui.DragFloat(label, ref value, speed, min, max);
@@ -1889,6 +2034,16 @@ namespace Alis.App.Engine.Windows
             return changed;
         }
 
+        /// <summary>
+        /// Drags the float 2 using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The changed</returns>
         private static bool DragFloat2(EditorState editor, string label, ref Vector2F value, float speed, float min, float max)
         {
             bool changed = ImGui.DragFloat2(label, ref value, speed, min, max);

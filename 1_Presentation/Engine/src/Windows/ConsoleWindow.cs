@@ -70,11 +70,29 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal readonly StringWriter stringWriter = new StringWriter();
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _commandBuffer = new UiTextBuffer(256);
+        /// <summary>
+        /// The auto scroll
+        /// </summary>
         private bool _autoScroll = true;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
+        /// <summary>
+        /// The last output length
+        /// </summary>
         private int _lastOutputLength;
+        /// <summary>
+        /// The metrics
+        /// </summary>
         private ConsoleMetrics _metrics;
 
         /// <summary>
@@ -600,6 +618,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the command bar
+        /// </summary>
         private void RenderCommandBar()
         {
             ImGui.Separator();
@@ -621,6 +642,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Copies the visible output
+        /// </summary>
         private void CopyVisibleOutput()
         {
             string consoleOutput = stringWriter.ToString();
@@ -644,6 +668,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Shoulds the show line using the specified line
+        /// </summary>
+        /// <param name="line">The line</param>
+        /// <returns>The bool</returns>
         private bool ShouldShowLine(string line)
         {
             if (line == null)
@@ -734,13 +763,28 @@ namespace Alis.App.Engine.Windows
             ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextSecondary);
         }
 
+        /// <summary>
+        /// Ises the error line using the specified line
+        /// </summary>
+        /// <param name="line">The line</param>
+        /// <returns>The bool</returns>
         private static bool IsErrorLine(string line) =>
             line.Contains("Error:", StringComparison.OrdinalIgnoreCase) ||
             line.Contains("Exception:", StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Ises the warning line using the specified line
+        /// </summary>
+        /// <param name="line">The line</param>
+        /// <returns>The bool</returns>
         private static bool IsWarningLine(string line) =>
             line.Contains("Warning:", StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// Ises the info line using the specified line
+        /// </summary>
+        /// <param name="line">The line</param>
+        /// <returns>The bool</returns>
         private static bool IsInfoLine(string line) =>
             line.Contains("Info:", StringComparison.OrdinalIgnoreCase) ||
             line.Contains("Log:", StringComparison.OrdinalIgnoreCase) ||
@@ -760,10 +804,23 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Writes the info using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void WriteInfo(string message) => Console.WriteLine("Info: " + message);
 
+        /// <summary>
+        /// Writes the warning using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void WriteWarning(string message) => Console.WriteLine("Warning: " + message);
 
+        /// <summary>
+        /// Executes the node command using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="parts">The parts</param>
         private void ExecuteNodeCommand(EditorState editor, string[] parts)
         {
             if (parts.Length < 2)
@@ -903,6 +960,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Tries the parse node kind using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="kind">The kind</param>
+        /// <returns>The bool</returns>
         private static bool TryParseNodeKind(string text, out SceneNodeKind kind)
         {
             switch ((text ?? string.Empty).ToLowerInvariant())
@@ -944,6 +1007,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Parses the shape using the specified shape name
+        /// </summary>
+        /// <param name="shapeName">The shape name</param>
+        /// <returns>The scene shape kind</returns>
         private static SceneShapeKind ParseShape(string shapeName)
         {
             switch ((shapeName ?? string.Empty).ToLowerInvariant())

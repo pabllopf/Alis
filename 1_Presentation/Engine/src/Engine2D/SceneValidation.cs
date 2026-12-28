@@ -5,7 +5,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Severity of a scene validation diagnostic.</summary>
     public enum SceneValidationSeverity
     {
+        /// <summary>
+        /// The warning scene validation severity
+        /// </summary>
         Warning,
+        /// <summary>
+        /// The error scene validation severity
+        /// </summary>
         Error
     }
 

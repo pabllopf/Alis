@@ -13,6 +13,9 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneRuntime : IDisposable
     {
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>
@@ -251,6 +254,11 @@ namespace Alis.App.Engine.Engine2D
             EngineDiagnostics.Info("Runtime", "RUNTIME_DISPOSED", "Runtime disposed.", "scene=" + (Scene != null ? Scene.Name : string.Empty));
         }
 
+        /// <summary>
+        /// Safes the dispose using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <param name="subsystem">The subsystem</param>
         private static void SafeDispose(Action action, string subsystem)
         {
             try
@@ -264,6 +272,9 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Updates the culling
+        /// </summary>
         private void UpdateCulling()
         {
             GetCameraView(out Vector2F center, out float zoom);
@@ -275,6 +286,9 @@ namespace Alis.App.Engine.Engine2D
             Culling.Step(this, viewBounds, zoom);
         }
 
+        /// <summary>
+        /// Dispatches the animation events
+        /// </summary>
         private void DispatchAnimationEvents()
         {
             for (int i = 0; i < Animation.Events.Count; i++)

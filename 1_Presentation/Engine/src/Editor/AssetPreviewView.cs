@@ -14,8 +14,17 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class AssetPreviewView
     {
+        /// <summary>
+        /// The show checker
+        /// </summary>
         private bool _showChecker = true;
+        /// <summary>
+        /// The show sprite grid
+        /// </summary>
         private bool _showSpriteGrid = true;
+        /// <summary>
+        /// The image zoom
+        /// </summary>
         private float _imageZoom = 1f;
 
         /// <summary>
@@ -29,6 +38,9 @@ namespace Alis.App.Engine.Editor
         /// <summary>Gets the owning space work.</summary>
         public SpaceWork SpaceWork { get; }
 
+        /// <summary>
+        /// Gets the value of the preview
+        /// </summary>
         private AssetPreviewController Preview => SpaceWork?.AssetPreview;
 
         /// <summary>
@@ -85,6 +97,12 @@ namespace Alis.App.Engine.Editor
             RenderVideoPreview(preview);
         }
 
+        /// <summary>
+        /// Renders the placeholder using the specified icon
+        /// </summary>
+        /// <param name="icon">The icon</param>
+        /// <param name="title">The title</param>
+        /// <param name="message">The message</param>
         private void RenderPlaceholder(EditorIconKind icon, string title, string message)
         {
             ImGui.Spacing();
@@ -100,6 +118,10 @@ namespace Alis.App.Engine.Editor
             ImGui.TextWrapped(message);
         }
 
+        /// <summary>
+        /// Renders the error using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
         private static void RenderError(AssetPreviewController preview)
         {
             if (string.IsNullOrEmpty(preview.Error))
@@ -112,6 +134,10 @@ namespace Alis.App.Engine.Editor
             ImGui.PopStyleColor();
         }
 
+        /// <summary>
+        /// Renders the header using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
         private static void RenderHeader(AssetPreviewController preview)
         {
             EditorIconKind kind = preview.Kind == AssetPreviewKind.Image
@@ -145,6 +171,10 @@ namespace Alis.App.Engine.Editor
             ImGui.Separator();
         }
 
+        /// <summary>
+        /// Renders the image preview using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
         private void RenderImagePreview(AssetPreviewController preview)
         {
             float width = MathF.Max(160f, ImGui.GetContentRegionAvail().X);
@@ -293,6 +323,10 @@ namespace Alis.App.Engine.Editor
             ImGui.TextDisabled(Loc.T("The texture is applied to the selected scene object."));
         }
 
+        /// <summary>
+        /// Renders the audio preview using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
         private void RenderAudioPreview(AssetPreviewController preview)
         {
             float width = MathF.Max(160f, ImGui.GetContentRegionAvail().X);
@@ -356,6 +390,10 @@ namespace Alis.App.Engine.Editor
             ImGui.TextDisabled(Loc.T("Double-click an asset in Assets to play it here."));
         }
 
+        /// <summary>
+        /// Renders the video preview using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
         private void RenderVideoPreview(AssetPreviewController preview)
         {
             float width = MathF.Max(180f, ImGui.GetContentRegionAvail().X);
@@ -398,6 +436,11 @@ namespace Alis.App.Engine.Editor
             ImGui.TextDisabled(Loc.T("Video is decoded inside the editor; no external player is opened."));
         }
 
+        /// <summary>
+        /// Renders the transport using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
+        /// <param name="video">The video</param>
         private static void RenderTransport(AssetPreviewController preview, bool video)
         {
             string idPrefix = video ? "video" : "audio";
@@ -468,6 +511,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Assigns the image asset using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
         private void AssignImageAsset(AssetPreviewController preview)
         {
             EditorState editor = SpaceWork?.Editor;
@@ -495,6 +542,10 @@ namespace Alis.App.Engine.Editor
             editor.SetStatus(Loc.F("Assigned texture: {0}", relative));
         }
 
+        /// <summary>
+        /// Assigns the audio asset using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
         private void AssignAudioAsset(AssetPreviewController preview)
         {
             EditorState editor = SpaceWork?.Editor;
@@ -536,6 +587,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Formats the time using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The string</returns>
         private static string FormatTime(double seconds)
         {
             if (double.IsNaN(seconds) || double.IsInfinity(seconds) || seconds < 0.0)
@@ -549,6 +605,14 @@ namespace Alis.App.Engine.Editor
             return $"{minutes:00}:{remaining:00}";
         }
 
+        /// <summary>
+        /// Draws the checkerboard using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="cellSize">The cell size</param>
+        /// <param name="dark">The dark</param>
         private static void DrawCheckerboard(ImDrawListPtr drawList, Vector2F min, Vector2F max, float cellSize, bool dark = false)
         {
             uint colorA = ImGui.GetColorU32(dark ? EditorTheme.Background : EditorTheme.PanelAlt);
@@ -571,6 +635,13 @@ namespace Alis.App.Engine.Editor
             drawList.PopClipRect();
         }
 
+        /// <summary>
+        /// Fits the texture using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="texture">The texture</param>
+        /// <param name="boxMin">The box min</param>
+        /// <param name="boxMax">The box max</param>
         private static void FitTexture(ImDrawListPtr drawList, IntPtr texture, Vector2F boxMin, Vector2F boxMax)
         {
             float boxWidth = MathF.Max(1f, boxMax.X - boxMin.X);

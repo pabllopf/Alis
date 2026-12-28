@@ -10,12 +10,24 @@ using System.Numerics;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
         /// <summary>Territory radius used to keep a herd within its local ecosystem.</summary>
         public const float AnimalHomeRadius = 13f;
+        /// <summary>
+        /// The animal threat radius
+        /// </summary>
         private const float AnimalThreatRadius = 4.8f;
+        /// <summary>
+        /// The animal wander radius
+        /// </summary>
         private const float AnimalWanderRadius = 8f;
+        /// <summary>
+        /// The animal hunt reach
+        /// </summary>
         private const float AnimalHuntReach = 1.75f;
 
         /// <summary>Initializes the species, home and idle state of a newly spawned hunt node.</summary>
@@ -140,6 +152,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Finds the nearest animal threat using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="nearestDistance">The nearest distance</param>
+        /// <returns>The best</returns>
         private Unit FindNearestAnimalThreat(Vector2 position, float radius, out float nearestDistance)
         {
             Unit best = null;
@@ -165,6 +184,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return best;
         }
 
+        /// <summary>
+        /// Tries the choose flee target using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="threat">The threat</param>
+        /// <param name="target">The target</param>
+        /// <returns>The bool</returns>
         private bool TryChooseFleeTarget(ResourceNode node, Unit threat, out Vector2 target)
         {
             Vector2 away = node.Center - threat.Pos;
@@ -190,6 +216,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return false;
         }
 
+        /// <summary>
+        /// Tries the choose wander target using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="target">The target</param>
+        /// <returns>The bool</returns>
         private bool TryChooseWanderTarget(ResourceNode node, out Vector2 target)
         {
             AnimalSpeciesDef species = AnimalSpecies.Resolve(node.Species);
@@ -231,6 +263,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return false;
         }
 
+        /// <summary>
+        /// Ises the animal path clear using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <returns>The bool</returns>
         private bool IsAnimalPathClear(ResourceNode node, Vector2 from, Vector2 to)
         {
             float distance = Vector2.Distance(from, to);
@@ -263,6 +302,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return true;
         }
 
+        /// <summary>
+        /// Moves the animal using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="species">The species</param>
         private void MoveAnimal(ResourceNode node, float dt, float speed, AnimalSpeciesDef species)
         {
             Vector2 delta = node.MoveTarget - node.Center;
@@ -316,6 +362,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Updates the node facing using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="target">The target</param>
         private void UpdateNodeFacing(ResourceNode node, Vector2 target)
         {
             Vector2 delta = target - node.Center;
@@ -325,12 +376,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Ises the animal cell free using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="position">The position</param>
+        /// <returns>The bool</returns>
         private bool IsAnimalCellFree(ResourceNode node, Vector2 position)
         {
             Map.ToCell(position, out int col, out int row);
             return IsAnimalCellFree(node, col, row);
         }
 
+        /// <summary>
+        /// Ises the animal cell free using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The bool</returns>
         private bool IsAnimalCellFree(ResourceNode node, int col, int row)
         {
             if (!Map.InBounds(col, row) || !Map.IsTerrainWalkable(col, row) || Map.HasBuilding(col, row))
@@ -358,6 +422,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return true;
         }
 
+        /// <summary>
+        /// Clamps the to home using the specified home
+        /// </summary>
+        /// <param name="home">The home</param>
+        /// <param name="candidate">The candidate</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The candidate</returns>
         private static Vector2 ClampToHome(Vector2 home, Vector2 candidate, float radius)
         {
             Vector2 delta = candidate - home;
@@ -370,6 +441,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return candidate;
         }
 
+        /// <summary>
+        /// Rotates the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="angle">The angle</param>
+        /// <returns>The vector</returns>
         private static Vector2 Rotate(Vector2 value, float angle)
         {
             float cos = MathF.Cos(angle);

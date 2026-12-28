@@ -70,7 +70,13 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class ScenePhysicsWorld
     {
+        /// <summary>
+        /// The physics scale
+        /// </summary>
         private const float PhysicsScale = 100f;
+        /// <summary>
+        /// The max sub step
+        /// </summary>
         private const float MaxSubStep = 1f / 60f;
 
         /// <summary>Mask containing every physics collision category supported by the backend.</summary>
@@ -79,17 +85,47 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Returns the category bit for a zero-based layer index (0..30).</summary>
         public static uint LayerBit(int layerIndex) => 1u << EngineMath.Clamp(layerIndex, 0, 30);
 
+        /// <summary>
+        /// The scene
+        /// </summary>
         private readonly SceneDocument _scene;
+        /// <summary>
+        /// The world
+        /// </summary>
         private readonly WorldPhysic _world;
+        /// <summary>
+        /// The body binding
+        /// </summary>
         private readonly Dictionary<int, BodyBinding> _bindings = new Dictionary<int, BodyBinding>();
+        /// <summary>
+        /// The joint
+        /// </summary>
         private readonly Dictionary<int, Joint> _jointsById = new Dictionary<int, Joint>();
+        /// <summary>
+        /// The scene physics trigger event
+        /// </summary>
         private readonly List<ScenePhysicsTriggerEvent> _triggerEvents = new List<ScenePhysicsTriggerEvent>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<long> _activeTriggerPairs = new HashSet<long>();
 
+        /// <summary>
+        /// The body binding class
+        /// </summary>
         private sealed class BodyBinding
         {
+            /// <summary>
+            /// The scene object
+            /// </summary>
             public SceneObject SceneObject;
+            /// <summary>
+            /// The body
+            /// </summary>
             public Body Body;
+            /// <summary>
+            /// The fixture
+            /// </summary>
             public Fixture Fixture;
         }
 
@@ -404,6 +440,9 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the world bounds
+        /// </summary>
         private void CreateWorldBounds()
         {
             float width = EngineMathF.Max(1f, Sanitize(_scene.WorldSize.X, 1280f)) / PhysicsScale;
@@ -423,12 +462,19 @@ namespace Alis.App.Engine.Engine2D
             ConfigureBoundaryFixture(bottom);
         }
 
+        /// <summary>
+        /// Configures the boundary fixture using the specified fixture
+        /// </summary>
+        /// <param name="fixture">The fixture</param>
         private static void ConfigureBoundaryFixture(Fixture fixture)
         {
             fixture.GetFriction = 0.3f;
             fixture.GetRestitution = 0f;
         }
 
+        /// <summary>
+        /// Creates the bodies
+        /// </summary>
         private void CreateBodies()
         {
             for (int i = 0; i < _scene.Objects.Count; i++)
@@ -452,6 +498,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the body for object using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
         private void CreateBodyForObject(SceneObject sceneObject)
         {
             BodyType bodyType = sceneObject.Static ? BodyType.Static : BodyType.Dynamic;
@@ -487,6 +537,12 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Creates the fixture using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <returns>The fixture</returns>
         private static Fixture CreateFixture(Body body, SceneObject sceneObject)
         {
             float density = EngineMathF.Max(0.0001f, Sanitize(sceneObject.Density, 1f));
@@ -543,6 +599,9 @@ namespace Alis.App.Engine.Engine2D
             return body.CreateRectangle(boxWidth, boxHeight, density, Vector2F.Zero);
         }
 
+        /// <summary>
+        /// Creates the joints
+        /// </summary>
         private void CreateJoints()
         {
             for (int i = 0; i < _scene.Joints.Count; i++)
@@ -576,6 +635,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the distance joint using the specified scene joint
+        /// </summary>
+        /// <param name="sceneJoint">The scene joint</param>
+        /// <param name="bodyA">The body</param>
+        /// <param name="bodyB">The body</param>
+        /// <returns>The joint</returns>
         private DistanceJoint CreateDistanceJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
         {
             DistanceJoint joint = JointFactory.CreateDistanceJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
@@ -584,6 +650,13 @@ namespace Alis.App.Engine.Engine2D
             return joint;
         }
 
+        /// <summary>
+        /// Creates the revolute joint using the specified scene joint
+        /// </summary>
+        /// <param name="sceneJoint">The scene joint</param>
+        /// <param name="bodyA">The body</param>
+        /// <param name="bodyB">The body</param>
+        /// <returns>The joint</returns>
         private RevoluteJoint CreateRevoluteJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
         {
             RevoluteJoint joint = JointFactory.CreateRevoluteJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
@@ -593,6 +666,13 @@ namespace Alis.App.Engine.Engine2D
             return joint;
         }
 
+        /// <summary>
+        /// Creates the weld joint using the specified scene joint
+        /// </summary>
+        /// <param name="sceneJoint">The scene joint</param>
+        /// <param name="bodyA">The body</param>
+        /// <param name="bodyB">The body</param>
+        /// <returns>The joint</returns>
         private WeldJoint CreateWeldJoint(SceneJoint sceneJoint, Body bodyA, Body bodyB)
         {
             WeldJoint joint = JointFactory.CreateWeldJoint(_world, bodyA, bodyB, ToPhysics(sceneJoint.AnchorA), ToPhysics(sceneJoint.AnchorB), false);
@@ -601,6 +681,9 @@ namespace Alis.App.Engine.Engine2D
             return joint;
         }
 
+        /// <summary>
+        /// Applies the scaled gravity
+        /// </summary>
         private void ApplyScaledGravity()
         {
             float gravity = Sanitize(_scene.Gravity, 0f) / PhysicsScale;
@@ -629,6 +712,9 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Synchronizes the scene objects
+        /// </summary>
         private void SynchronizeSceneObjects()
         {
             foreach (KeyValuePair<int, BodyBinding> pair in _bindings)
@@ -643,6 +729,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Handles the fixture collision using the specified sender
+        /// </summary>
+        /// <param name="sender">The sender</param>
+        /// <param name="other">The other</param>
+        /// <param name="contact">The contact</param>
+        /// <returns>The bool</returns>
         private bool HandleFixtureCollision(Fixture sender, Fixture other, Contact contact)
         {
             _ = contact;
@@ -662,6 +755,12 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Handles the fixture separation using the specified sender
+        /// </summary>
+        /// <param name="sender">The sender</param>
+        /// <param name="other">The other</param>
+        /// <param name="contact">The contact</param>
         private void HandleFixtureSeparation(Fixture sender, Fixture other, Contact contact)
         {
             _ = contact;
@@ -679,9 +778,21 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Ises the trigger pair using the specified object a
+        /// </summary>
+        /// <param name="objectA">The object</param>
+        /// <param name="objectB">The object</param>
+        /// <returns>The bool</returns>
         private static bool IsTriggerPair(SceneObject objectA, SceneObject objectB) =>
             objectA != null && objectB != null && (objectA.IsTrigger || objectB.IsTrigger);
 
+        /// <summary>
+        /// Makes the pair key using the specified id a
+        /// </summary>
+        /// <param name="idA">The id</param>
+        /// <param name="idB">The id</param>
+        /// <returns>The long</returns>
         private static long MakePairKey(int idA, int idB)
         {
             uint min = (uint) EngineMath.Min(idA, idB);
@@ -689,12 +800,28 @@ namespace Alis.App.Engine.Engine2D
             return ((long) min << 32) | max;
         }
 
+        /// <summary>
+        /// Returns the physics using the specified scene value
+        /// </summary>
+        /// <param name="sceneValue">The scene value</param>
+        /// <returns>The vector</returns>
         private static Vector2F ToPhysics(Vector2F sceneValue) =>
             new Vector2F(sceneValue.X / PhysicsScale, sceneValue.Y / PhysicsScale);
 
+        /// <summary>
+        /// Returns the scene using the specified physics value
+        /// </summary>
+        /// <param name="physicsValue">The physics value</param>
+        /// <returns>The vector</returns>
         private static Vector2F ToScene(Vector2F physicsValue) =>
             new Vector2F(physicsValue.X * PhysicsScale, physicsValue.Y * PhysicsScale);
 
+        /// <summary>
+        /// Sanitizes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float Sanitize(float value, float fallback) =>
             float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
     }

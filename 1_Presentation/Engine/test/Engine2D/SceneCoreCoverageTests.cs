@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Broad deterministic tests covering scene document, geometry, storage, animation and render utilities.</summary>
     public class SceneCoreCoverageTests
     {
+        /// <summary>
+        /// Tests that scene document sample clone finders and ordering work
+        /// </summary>
         [Fact]
         public void SceneDocument_SampleCloneFindersAndOrderingWork()
         {
@@ -51,6 +54,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, new SceneDocument().GetNextOrder());
         }
 
+        /// <summary>
+        /// Tests that scene document codec round trips full sample and handles invalid json
+        /// </summary>
         [Fact]
         public void SceneDocumentCodec_RoundTripsFullSampleAndHandlesInvalidJson()
         {
@@ -78,6 +84,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Empty(blank.Objects);
         }
 
+        /// <summary>
+        /// Tests that scene geometry handles every shape hits bounds and corners
+        /// </summary>
         [Fact]
         public void SceneGeometry_HandlesEveryShapeHitsBoundsAndCorners()
         {
@@ -136,6 +145,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Throws<ArgumentException>(() => SceneGeometry.FillWorldCorners(rotated, new Vector2F[3]));
         }
 
+        /// <summary>
+        /// Tests that animation clips and player loop non loop events and invalid inputs
+        /// </summary>
         [Fact]
         public void AnimationClipsAndPlayer_LoopNonLoopEventsAndInvalidInputs()
         {
@@ -243,6 +255,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Throws<ArgumentNullException>(() => new SceneAnimationPlayer(null));
         }
 
+        /// <summary>
+        /// Tests that scene storage file round trip delete list and sanitize
+        /// </summary>
         [Fact]
         public void SceneStorage_FileRoundTripDeleteListAndSanitize()
         {
@@ -278,6 +293,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that scene simulation render utility bounds view and clone edges
+        /// </summary>
         [Fact]
         public void SceneSimulation_RenderUtilityBoundsViewAndCloneEdges()
         {

@@ -107,11 +107,29 @@ namespace Alis.Sample.Snake
         /// <summary>Minimum tick interval in seconds.</summary>
         public const float MinimumTickSeconds = 0.07f;
 
+        /// <summary>
+        /// The snake point
+        /// </summary>
         private readonly List<SnakePoint> _snake = new List<SnakePoint>();
+        /// <summary>
+        /// The snake point
+        /// </summary>
         private readonly List<SnakePoint> _pendingDirections = new List<SnakePoint>();
+        /// <summary>
+        /// The tick timer
+        /// </summary>
         private float _tickTimer;
+        /// <summary>
+        /// The direction
+        /// </summary>
         private int _directionX = 1;
+        /// <summary>
+        /// The direction
+        /// </summary>
         private int _directionY;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x1234567u;
 
         /// <summary>Initializes the Snake game in the main menu.</summary>
@@ -301,12 +319,19 @@ namespace Alis.Sample.Snake
             Food = food;
         }
 
+        /// <summary>
+        /// Ends the run
+        /// </summary>
         private void EndRun()
         {
             Screen = SnakeScreen.GameOver;
             GameOverMenu.Select(0);
         }
 
+        /// <summary>
+        /// Resets the state using the specified seed
+        /// </summary>
+        /// <param name="seed">The seed</param>
         private void ResetState(uint seed)
         {
             _snake.Clear();
@@ -324,6 +349,9 @@ namespace Alis.Sample.Snake
             SpawnFood();
         }
 
+        /// <summary>
+        /// Spawns the food
+        /// </summary>
         private void SpawnFood()
         {
             for (int attempt = 0; attempt < 256; attempt++)
@@ -372,6 +400,10 @@ namespace Alis.Sample.Snake
             }
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;

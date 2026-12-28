@@ -16,8 +16,16 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
+        /// <summary>
+        /// Draws the pause overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawPauseOverlay(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -66,6 +74,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(UiTheme.FitText(Loc.T("pause.quick_hint"), pw - 48f, 0.86f), x + pw * 0.5f, y + ph - 22f, UiTheme.Muted, 0.86f, UiTextAlign.Center, true);
         }
 
+        /// <summary>
+        /// Draws the end overlay hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
         private void DrawEndOverlayHud(UiBatch ui, HudFrame frame, SimWorld world)
         {
             float w = frame.ViewportWidth;
@@ -125,6 +139,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, x + pw - 260f, y + ph - 62f, 190f, 38f, Loc.T("end.main_menu"), _game.ReturnToMainMenu, "back", false, true);
         }
 
+        /// <summary>
+        /// Builds the unlock lines using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
+        /// <returns>The lines</returns>
         private List<string> BuildUnlockLines(CampaignUnlockResult result)
         {
             List<string> lines = new List<string>();
@@ -170,6 +189,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return lines;
         }
 
+        /// <summary>
+        /// Draws the help overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawHelpOverlay(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -247,6 +271,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(UiTheme.FitText(Loc.T("tip.help"), pw - 48f, 0.88f), x + pw * 0.5f, y + ph - 24f, UiTheme.Dim, 0.88f, UiTextAlign.Center, false);
         }
 
+        /// <summary>
+        /// Draws the event log overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawEventLogOverlay(UiBatch ui, HudFrame frame)
         {
             float width = HudEventLogWidth(frame);
@@ -292,6 +321,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the designer overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
         private void DrawDesignerOverlay(UiBatch ui, HudFrame frame, SimWorld world)
         {
             if (world.LocalPlayerId < 0 || !world.Db.TryUnit(_game.DesignerUnitId, out UnitDef def) ||
@@ -418,6 +453,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 Loc.T("tip.cancel", Loc.T("hud.designer_cancel")));
         }
 
+        /// <summary>
+        /// Draws the designer loadout badges using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="primary">The primary</param>
+        /// <param name="secondary">The secondary</param>
+        /// <param name="shield">The shield</param>
         private void DrawDesignerLoadoutBadges(UiBatch ui, float x, float y, float w, float h, string primary, string secondary, string shield)
         {
             List<string> ids = new List<string>();
@@ -447,6 +493,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Adds the badge id using the specified ids
+        /// </summary>
+        /// <param name="ids">The ids</param>
+        /// <param name="equipmentId">The equipment id</param>
         private static void AddBadgeId(List<string> ids, string equipmentId)
         {
             if (!string.IsNullOrWhiteSpace(equipmentId) && !ids.Contains(equipmentId))
@@ -455,6 +506,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the designer row hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="player">The player</param>
+        /// <param name="slot">The slot</param>
+        /// <param name="label">The label</param>
+        /// <param name="currentId">The current id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
         private void DrawDesignerRowHud(UiBatch ui, SimWorld world, PlayerState player, string slot, string label, string currentId, float x, float y, float width)
         {
             ui.Text(label, x, y + 5f, UiTheme.Parchment, 1f, UiTextAlign.Left, false);
@@ -493,6 +556,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuIconButton(ui, nextX, y, 24f, 24f, "arrow_right", () => _game.CycleDesignerSlot(slot, 1), Loc.T("tip.equip_next"));
         }
 
+        /// <summary>
+        /// Draws the chat overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawChatOverlay(UiBatch ui, HudFrame frame)
         {
             float h = frame.ViewportHeight;
@@ -529,6 +597,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(Loc.T("chat.hint"), x + 14f, y + panelH - 22f, UiTheme.Muted, 0.82f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the diplomacy overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
         private void DrawDiplomacyOverlay(UiBatch ui, HudFrame frame, SimWorld world)
         {
             if (world == null)
@@ -591,6 +665,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, x + pw - 194f, y + ph - 58f, 160f, 36f, Loc.T("diplo.close"), _game.ToggleDiplomacy, "back", false, true);
         }
 
+        /// <summary>
+        /// Draws the diplomacy resource using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="resource">The resource</param>
         private void DrawDiplomacyResource(UiBatch ui, float x, float y, string label, int value, int resource)
         {
             ui.Text(label, x, y + 8f, UiTheme.Parchment, 0.95f, UiTextAlign.Left, true);

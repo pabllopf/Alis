@@ -24,31 +24,100 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         public static string NameWindow => $"{FontAwesome5.Hashtag} {Loc.T("Scene")}###SceneWindow";
 
+        /// <summary>
+        /// The drag mode enum
+        /// </summary>
         private enum DragMode
         {
+            /// <summary>
+            /// The none drag mode
+            /// </summary>
             None,
+            /// <summary>
+            /// The pan drag mode
+            /// </summary>
             Pan,
+            /// <summary>
+            /// The move drag mode
+            /// </summary>
             Move,
+            /// <summary>
+            /// The rotate drag mode
+            /// </summary>
             Rotate,
+            /// <summary>
+            /// The scale drag mode
+            /// </summary>
             Scale
         }
 
+        /// <summary>
+        /// The drag mode
+        /// </summary>
         private DragMode _dragMode;
+        /// <summary>
+        /// The drag object id
+        /// </summary>
         private int _dragObjectId;
+        /// <summary>
+        /// The drag start mouse
+        /// </summary>
         private Vector2F _dragStartMouse;
+        /// <summary>
+        /// The drag start world
+        /// </summary>
         private Vector2F _dragStartWorld;
+        /// <summary>
+        /// The drag start object position
+        /// </summary>
         private Vector2F _dragStartObjectPosition;
+        /// <summary>
+        /// The drag start object scale
+        /// </summary>
         private Vector2F _dragStartObjectScale;
+        /// <summary>
+        /// The drag start local mouse
+        /// </summary>
         private Vector2F _dragStartLocalMouse;
+        /// <summary>
+        /// The drag start object rotation
+        /// </summary>
         private float _dragStartObjectRotation;
+        /// <summary>
+        /// The drag start angle
+        /// </summary>
         private float _dragStartAngle;
+        /// <summary>
+        /// The drag start view center
+        /// </summary>
         private Vector2F _dragStartViewCenter;
+        /// <summary>
+        /// The drag scale sign
+        /// </summary>
         private int _dragScaleSignX;
+        /// <summary>
+        /// The drag scale sign
+        /// </summary>
         private int _dragScaleSignY;
+        /// <summary>
+        /// The auto fit scene
+        /// </summary>
         private bool _autoFitScene = true;
+        /// <summary>
+        /// The last canvas size
+        /// </summary>
         private Vector2F _lastCanvasSize;
+        /// <summary>
+        /// The object context menu id
+        /// </summary>
         private const string ObjectContextMenuId = "SceneObjectContextMenu";
+        /// <summary>
+        /// The context object id
+        /// </summary>
         private int _contextObjectId;
+        /// <summary>
+        /// The object context menu open
+        /// </summary>
         private bool _objectContextMenuOpen;
 
         /// <summary>Gets the screen-space origin of the most recently rendered scene canvas.</summary>
@@ -106,6 +175,10 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the toolbar using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
         private static void RenderToolbar(EditorState editor)
         {
             if (EditorUi.ToolbarButton(FontAwesome5.MousePointer, Loc.T("Select (Q)"), editor.Tool == EditorTool.Select))
@@ -253,6 +326,10 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
         }
 
+        /// <summary>
+        /// Renders the viewport using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
         private void RenderViewport(EditorState editor)
         {
             Vector2F available = ImGui.GetContentRegionAvail();
@@ -329,6 +406,14 @@ namespace Alis.App.Engine.Windows
             RenderObjectContextMenu(editor);
         }
 
+        /// <summary>
+        /// Handles the asset drop using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="snappedWorldPosition">The snapped world position</param>
+        /// <returns>The relative path</returns>
         private static string HandleAssetDrop(EditorState editor, SceneView view, string projectRoot,
             out Vector2F snappedWorldPosition)
         {
@@ -349,6 +434,15 @@ namespace Alis.App.Engine.Windows
             return relativePath;
         }
 
+        /// <summary>
+        /// Draws the asset drop preview using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="worldPosition">The world position</param>
+        /// <param name="projectRoot">The project root</param>
         private static void DrawAssetDropPreview(ImDrawListPtr drawList, EditorState editor, SceneView view,
             string relativePath, Vector2F worldPosition, string projectRoot)
         {
@@ -393,6 +487,16 @@ namespace Alis.App.Engine.Windows
                 ImGui.GetColorU32(EditorTheme.TextPrimary), text);
         }
 
+        /// <summary>
+        /// Draws the drop ghost using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="worldPosition">The world position</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="packed">The packed</param>
         private static void DrawDropGhost(ImDrawListPtr drawList, EditorState editor, SceneView view,
             string relativePath, Vector2F worldPosition, string projectRoot, uint packed)
         {
@@ -436,6 +540,11 @@ namespace Alis.App.Engine.Windows
                 new Vector2F(screen.X + halfX, screen.Y + halfY), packed, 3f, ImDrawFlags.None, 2f);
         }
 
+        /// <summary>
+        /// Handles the frame requests using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
         private void HandleFrameRequests(EditorState editor, SceneView view)
         {
             if (editor.FrameSceneRequested)
@@ -460,6 +569,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Handles the input using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
+        /// <param name="hovered">The hovered</param>
         private void HandleInput(EditorState editor, SceneView view, bool hovered)
         {
             ImGuiIoPtr io = ImGui.GetIo();
@@ -515,6 +630,13 @@ namespace Alis.App.Engine.Windows
             editor.ViewZoom = view.Zoom;
         }
 
+        /// <summary>
+        /// Handles the left press using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
+        /// <param name="screenMouse">The screen mouse</param>
+        /// <param name="worldMouse">The world mouse</param>
         private void HandleLeftPress(EditorState editor, SceneView view, Vector2F screenMouse, Vector2F worldMouse)
         {
             SceneObject selected = editor.GetSelectedObject();
@@ -574,6 +696,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Handles the right press using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="worldMouse">The world mouse</param>
         private void HandleRightPress(EditorState editor, Vector2F worldMouse)
         {
             SceneObject picked = PickObject(editor.Scene, worldMouse);
@@ -586,6 +713,9 @@ namespace Alis.App.Engine.Windows
             ImGui.OpenPopup(ObjectContextMenuId);
         }
 
+        /// <summary>
+        /// Reveals the inspector if hidden
+        /// </summary>
         private void RevealInspectorIfHidden()
         {
             if (SpaceWork?.ToolWindows == null)
@@ -599,6 +729,10 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the object context menu using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
         private void RenderObjectContextMenu(EditorState editor)
         {
             _objectContextMenuOpen = ImGui.BeginPopup(ObjectContextMenuId);
@@ -677,6 +811,11 @@ namespace Alis.App.Engine.Windows
             RevealInspectorIfHidden();
         }
 
+        /// <summary>
+        /// Starts the pan using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="screenMouse">The screen mouse</param>
         private void StartPan(EditorState editor, Vector2F screenMouse)
         {
             _autoFitScene = false;
@@ -685,6 +824,12 @@ namespace Alis.App.Engine.Windows
             _dragStartViewCenter = editor.ViewCenter;
         }
 
+        /// <summary>
+        /// Starts the move using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="worldMouse">The world mouse</param>
         private void StartMove(EditorState editor, SceneObject sceneObject, Vector2F worldMouse)
         {
             editor.BeforeChange();
@@ -698,6 +843,12 @@ namespace Alis.App.Engine.Windows
             _dragStartViewCenter = editor.ViewCenter;
         }
 
+        /// <summary>
+        /// Starts the rotate using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="worldMouse">The world mouse</param>
         private void StartRotate(EditorState editor, SceneObject sceneObject, Vector2F worldMouse)
         {
             editor.BeforeChange();
@@ -707,6 +858,14 @@ namespace Alis.App.Engine.Windows
             _dragStartAngle = MathF.Atan2(worldMouse.Y - sceneObject.Position.Y, worldMouse.X - sceneObject.Position.X);
         }
 
+        /// <summary>
+        /// Starts the scale using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="view">The view</param>
+        /// <param name="cornerIndex">The corner index</param>
+        /// <param name="worldMouse">The world mouse</param>
         private void StartScale(EditorState editor, SceneObject sceneObject, SceneView view, int cornerIndex, Vector2F worldMouse)
         {
             _ = view;
@@ -736,6 +895,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Updates the drag using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
+        /// <param name="mouse">The mouse</param>
         private void UpdateDrag(EditorState editor, SceneView view, Vector2F mouse)
         {
             bool released = _dragMode == DragMode.Pan
@@ -820,6 +985,10 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Handles the shortcuts using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
         private static void HandleShortcuts(EditorState editor)
         {
             ImGuiIoPtr io = ImGui.GetIo();
@@ -954,6 +1123,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Picks the object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="worldPoint">The world point</param>
+        /// <returns>The scene object</returns>
         private static SceneObject PickObject(SceneDocument scene, Vector2F worldPoint)
         {
             List<SceneObject> ordered = new List<SceneObject>(scene.Objects);
@@ -985,12 +1160,24 @@ namespace Alis.App.Engine.Windows
             return null;
         }
 
+        /// <summary>
+        /// Returns the unscaled local using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="worldPoint">The world point</param>
+        /// <returns>The vector</returns>
         private static Vector2F ToUnscaledLocal(SceneObject sceneObject, Vector2F worldPoint)
         {
             Vector2F delta = new Vector2F(worldPoint.X - sceneObject.Position.X, worldPoint.Y - sceneObject.Position.Y);
             return SceneGeometry.RotateVector(delta, -sceneObject.Rotation);
         }
 
+        /// <summary>
+        /// Distances the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float Distance(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -998,6 +1185,12 @@ namespace Alis.App.Engine.Windows
             return MathF.Sqrt(dx * dx + dy * dy);
         }
 
+        /// <summary>
+        /// Draws the hud using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="editor">The editor</param>
+        /// <param name="view">The view</param>
         private static void DrawHud(ImDrawListPtr drawList, EditorState editor, SceneView view)
         {
             Vector2F mouse = ImGui.GetMousePos();

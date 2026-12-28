@@ -10,14 +10,32 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneGameplaySystem
     {
+        /// <summary>
+        /// The behavior state class
+        /// </summary>
         private sealed class BehaviorState
         {
+            /// <summary>
+            /// The origin
+            /// </summary>
             public Vector2F Origin;
+            /// <summary>
+            /// The direction
+            /// </summary>
             public int Direction = 1;
+            /// <summary>
+            /// The elapsed
+            /// </summary>
             public float Elapsed;
+            /// <summary>
+            /// The initialized
+            /// </summary>
             public bool Initialized;
         }
 
+        /// <summary>
+        /// The behavior state
+        /// </summary>
         private readonly Dictionary<long, BehaviorState> _states = new Dictionary<long, BehaviorState>();
 
         /// <summary>Gets the number of actions executed during the last frame.</summary>
@@ -125,6 +143,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Processes the tagged using the specified runtime
+        /// </summary>
+        /// <typeparam name="TComponent">The component</typeparam>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="deltaTime">The delta time</param>
         private void ProcessTagged<TComponent>(SceneRuntime runtime, SceneBehaviorKind kind, float deltaTime)
             where TComponent : struct
         {
@@ -153,6 +178,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Processes the behavior using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="behavior">The behavior</param>
+        /// <param name="behaviorIndex">The behavior index</param>
+        /// <param name="deltaTime">The delta time</param>
         private void ProcessBehavior(SceneRuntime runtime, SceneObject sceneObject, SceneBehavior behavior, int behaviorIndex, float deltaTime)
         {
             BehaviorState state = GetState(sceneObject.Id, behaviorIndex);
@@ -176,6 +209,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Updates the player controller using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="behavior">The behavior</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlayerController(SceneRuntime runtime, SceneObject sceneObject, SceneBehavior behavior, float deltaTime)
         {
             float speed = EngineMathF.Abs(Sanitize(behavior.Speed, 150f));
@@ -211,6 +251,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Updates the patrol using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="behavior">The behavior</param>
+        /// <param name="state">The state</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePatrol(SceneRuntime runtime, SceneObject sceneObject, SceneBehavior behavior, BehaviorState state, float deltaTime)
         {
             if (!state.Initialized)
@@ -260,6 +308,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Updates the rotator using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="behavior">The behavior</param>
+        /// <param name="deltaTime">The delta time</param>
         private static void UpdateRotator(SceneRuntime runtime, SceneObject sceneObject, SceneBehavior behavior, float deltaTime)
         {
             float angularSpeed = Sanitize(behavior.Speed, 90f);
@@ -277,6 +332,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Updates the follow target using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="behavior">The behavior</param>
+        /// <param name="deltaTime">The delta time</param>
         private static void UpdateFollowTarget(SceneRuntime runtime, SceneObject sceneObject, SceneBehavior behavior, float deltaTime)
         {
             SceneObject target = runtime.Scene.FindObject(behavior.TargetObjectId);
@@ -320,6 +382,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Updates the oscillator using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="behavior">The behavior</param>
+        /// <param name="state">The state</param>
+        /// <param name="deltaTime">The delta time</param>
         private static void UpdateOscillator(SceneRuntime runtime, SceneObject sceneObject, SceneBehavior behavior, BehaviorState state, float deltaTime)
         {
             if (!state.Initialized)
@@ -443,6 +513,12 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Executes the actions using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="actions">The actions</param>
         private void ExecuteActions(SceneRuntime runtime, SceneObject owner, List<SceneAction> actions)
         {
             if (actions == null)
@@ -456,6 +532,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Gets the state using the specified object id
+        /// </summary>
+        /// <param name="objectId">The object id</param>
+        /// <param name="behaviorIndex">The behavior index</param>
+        /// <returns>The state</returns>
         private BehaviorState GetState(int objectId, int behaviorIndex)
         {
             long key = ((long) objectId << 32) | (uint) behaviorIndex;
@@ -468,6 +550,12 @@ namespace Alis.App.Engine.Engine2D
             return state;
         }
 
+        /// <summary>
+        /// Sanitizes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float Sanitize(float value, float fallback) =>
             float.IsNaN(value) || float.IsInfinity(value) ? fallback : value;
     }

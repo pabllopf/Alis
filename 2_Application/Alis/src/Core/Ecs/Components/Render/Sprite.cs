@@ -641,6 +641,10 @@ namespace Alis.Core.Ecs.Components.Render
             DrawBoundTexture();
         }
 
+        /// <summary>
+        /// Ensures the texture loaded
+        /// </summary>
+        /// <returns>The bool</returns>
         private bool EnsureTextureLoaded()
         {
             int generation = Gl.ResolverGeneration;
@@ -665,6 +669,10 @@ namespace Alis.Core.Ecs.Components.Render
             return true;
         }
 
+        /// <summary>
+        /// Resets the last bound texture using the specified texture loaded now
+        /// </summary>
+        /// <param name="textureLoadedNow">The texture loaded now</param>
         private static void ResetLastBoundTexture(bool textureLoadedNow)
         {
             if (textureLoadedNow)
@@ -673,6 +681,11 @@ namespace Alis.Core.Ecs.Components.Render
             }
         }
 
+        /// <summary>
+        /// Configures the pass state using the specified texture loaded now
+        /// </summary>
+        /// <param name="textureLoadedNow">The texture loaded now</param>
+        /// <returns>The texture loaded now</returns>
         private static bool ConfigurePassState(bool textureLoadedNow)
         {
             if (!InRenderPass)
@@ -695,6 +708,9 @@ namespace Alis.Core.Ecs.Components.Render
             return textureLoadedNow;
         }
 
+        /// <summary>
+        /// Draws the bound texture
+        /// </summary>
         private void DrawBoundTexture()
         {
             if (InRenderPass)

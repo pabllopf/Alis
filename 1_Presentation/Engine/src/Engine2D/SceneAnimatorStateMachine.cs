@@ -6,20 +6,50 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Typed animator parameter kind.</summary>
     public enum SceneAnimatorParameterKind
     {
+        /// <summary>
+        /// The bool scene animator parameter kind
+        /// </summary>
         Bool,
+        /// <summary>
+        /// The int scene animator parameter kind
+        /// </summary>
         Int,
+        /// <summary>
+        /// The float scene animator parameter kind
+        /// </summary>
         Float,
+        /// <summary>
+        /// The trigger scene animator parameter kind
+        /// </summary>
         Trigger
     }
 
     /// <summary>Condition operator evaluated by animator transitions.</summary>
     public enum SceneAnimatorConditionMode
     {
+        /// <summary>
+        /// The if scene animator condition mode
+        /// </summary>
         If,
+        /// <summary>
+        /// The if not scene animator condition mode
+        /// </summary>
         IfNot,
+        /// <summary>
+        /// The greater scene animator condition mode
+        /// </summary>
         Greater,
+        /// <summary>
+        /// The less scene animator condition mode
+        /// </summary>
         Less,
+        /// <summary>
+        /// The equals scene animator condition mode
+        /// </summary>
         Equals,
+        /// <summary>
+        /// The not equals scene animator condition mode
+        /// </summary>
         NotEquals
     }
 
@@ -178,6 +208,9 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneAnimatorStateMachine
     {
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, SceneAnimatorParameter> _parameters =
             new Dictionary<string, SceneAnimatorParameter>(StringComparer.Ordinal);
 
@@ -515,6 +548,11 @@ namespace Alis.App.Engine.Engine2D
             return LastBlendWeight;
         }
 
+        /// <summary>
+        /// Selects the transition using the specified current
+        /// </summary>
+        /// <param name="current">The current</param>
+        /// <returns>The best</returns>
         private SceneAnimatorTransition SelectTransition(SceneAnimatorState current)
         {
             SceneAnimatorTransition best = null;
@@ -572,6 +610,11 @@ namespace Alis.App.Engine.Engine2D
             return best;
         }
 
+        /// <summary>
+        /// Evaluates the condition using the specified condition
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <returns>The bool</returns>
         private bool EvaluateCondition(SceneAnimatorCondition condition)
         {
             if (!_parameters.TryGetValue(condition.Parameter, out SceneAnimatorParameter parameter))
@@ -642,6 +685,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Reads the numeric using the specified parameter
+        /// </summary>
+        /// <param name="parameter">The parameter</param>
+        /// <returns>The float</returns>
         private static float ReadNumeric(SceneAnimatorParameter parameter)
         {
             switch (parameter.Kind)

@@ -20,21 +20,51 @@ namespace Alis.App.Installer
     /// </summary>
     public static class Installer
     {
+        /// <summary>
+        /// The releases base url
+        /// </summary>
         private const string ReleasesBaseUrl = "https://github.com/pabllopf/Alis/releases";
+        /// <summary>
+        /// The latest version
+        /// </summary>
         private const string LatestVersion = "latest";
+        /// <summary>
+        /// The missing version error
+        /// </summary>
         private const string MissingVersionError = "Missing -versionToInstall <version>.";
 
+        /// <summary>
+        /// The options class
+        /// </summary>
         internal sealed class Options
         {
+            /// <summary>
+            /// Gets or sets the value of the version
+            /// </summary>
             public string Version { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the install directory
+            /// </summary>
             public string InstallDirectory { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the source
+            /// </summary>
             public string Source { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the help
+            /// </summary>
             public bool Help { get; set; }
         }
 
         /// <summary>Process entry point.</summary>
         public static int Main(string[] args) => RunAsync(args).GetAwaiter().GetResult();
 
+        /// <summary>
+        /// Runs the args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <exception cref="FileNotFoundException"></exception>
+        /// <returns>A task containing the int</returns>
         internal static async Task<int> RunAsync(string[] args)
         {
             if (!TryParseArgs(args, out Options options, out string parseError))
@@ -84,6 +114,13 @@ namespace Alis.App.Installer
             }
         }
 
+        /// <summary>
+        /// Tries the parse args using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="options">The options</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         internal static bool TryParseArgs(string[] args, out Options options, out string error)
         {
             options = new Options();
@@ -126,6 +163,13 @@ namespace Alis.App.Installer
             return true;
         }
 
+        /// <summary>
+        /// Tries the read value using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="index">The index</param>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool TryReadValue(string[] args, ref int index, out string value)
         {
             value = index + 1 < args.Length ? args[index + 1] : null;
@@ -135,12 +179,25 @@ namespace Alis.App.Installer
             return true;
         }
 
+        /// <summary>
+        /// Fails the message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool Fail(string message, out string error)
         {
             error = message;
             return false;
         }
 
+        /// <summary>
+        /// Normalizes the version using the specified version
+        /// </summary>
+        /// <param name="version">The version</param>
+        /// <exception cref="ArgumentException"></exception>
+        /// <exception cref="ArgumentException">Version cannot be empty. </exception>
+        /// <returns>The normalized</returns>
         internal static string NormalizeVersion(string version)
         {
             if (string.IsNullOrWhiteSpace(version))
@@ -157,9 +214,19 @@ namespace Alis.App.Installer
             return normalized;
         }
 
+        /// <summary>
+        /// Gets the runtime identifier
+        /// </summary>
+        /// <returns>The string</returns>
         internal static string GetRuntimeIdentifier() =>
             GetPlatformToken() + "-" + GetArchitectureToken(RuntimeInformation.OSArchitecture);
 
+        /// <summary>
+        /// Gets the download url using the specified version
+        /// </summary>
+        /// <param name="version">The version</param>
+        /// <param name="runtimeIdentifier">The runtime identifier</param>
+        /// <returns>The string</returns>
         internal static string GetDownloadUrl(string version, string runtimeIdentifier)
         {
             string release = string.Equals(version, LatestVersion, StringComparison.OrdinalIgnoreCase)
@@ -171,12 +238,21 @@ namespace Alis.App.Installer
             return $"{ReleasesBaseUrl}/{release}/Alis_{runtimeIdentifier}{extension}";
         }
 
+        /// <summary>
+        /// Gets the platform token
+        /// </summary>
+        /// <returns>The string</returns>
         private static string GetPlatformToken() =>
             OperatingSystem.IsWindows() ? "win" :
             OperatingSystem.IsMacOS() ? "osx" :
             OperatingSystem.IsLinux() ? "linux" :
             throw new PlatformNotSupportedException("Platform not supported.");
 
+        /// <summary>
+        /// Gets the architecture token using the specified architecture
+        /// </summary>
+        /// <param name="architecture">The architecture</param>
+        /// <returns>The string</returns>
         private static string GetArchitectureToken(Architecture architecture) => architecture switch
         {
             Architecture.X64 => "x64",
@@ -186,6 +262,12 @@ namespace Alis.App.Installer
             _ => architecture.ToString().ToLowerInvariant()
         };
 
+        /// <summary>
+        /// Downloads the package using the specified requested version
+        /// </summary>
+        /// <param name="requestedVersion">The requested version</param>
+        /// <exception cref="InvalidOperationException">Download failed ({(int)response.StatusCode}) for {requestedVersion}: {url}</exception>
+        /// <returns>A task containing the string</returns>
         private static async Task<string> DownloadPackageAsync(string requestedVersion)
         {
             string url = GetDownloadUrl(requestedVersion, GetRuntimeIdentifier());
@@ -219,6 +301,13 @@ namespace Alis.App.Installer
             }
         }
 
+        /// <summary>
+        /// Installs the package using the specified package path
+        /// </summary>
+        /// <param name="packagePath">The package path</param>
+        /// <param name="targetDirectory">The target directory</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="NotSupportedException"></exception>
         internal static void InstallPackage(string packagePath, string targetDirectory)
         {
             string fullTarget = Path.GetFullPath(targetDirectory);
@@ -250,6 +339,12 @@ namespace Alis.App.Installer
             }
         }
 
+        /// <summary>
+        /// Extracts the dmg using the specified package path
+        /// </summary>
+        /// <param name="packagePath">The package path</param>
+        /// <param name="destinationDirectory">The destination directory</param>
+        /// <exception cref="PlatformNotSupportedException">DMG packages can only be installed on macOS.</exception>
         private static void ExtractDmg(string packagePath, string destinationDirectory)
         {
             if (!OperatingSystem.IsMacOS())
@@ -283,6 +378,13 @@ namespace Alis.App.Installer
             }
         }
 
+        /// <summary>
+        /// Runs the process using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <param name="arguments">The arguments</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException">{fileName} failed with exit code {process.ExitCode}.</exception>
         private static void RunProcess(string fileName, params string[] arguments)
         {
             ProcessStartInfo startInfo = new ProcessStartInfo { FileName = fileName, UseShellExecute = false };
@@ -295,6 +397,11 @@ namespace Alis.App.Installer
                 throw new InvalidOperationException($"{fileName} failed with exit code {process.ExitCode}.");
         }
 
+        /// <summary>
+        /// Copies the directory using the specified source directory
+        /// </summary>
+        /// <param name="sourceDirectory">The source directory</param>
+        /// <param name="destinationDirectory">The destination directory</param>
         private static void CopyDirectory(string sourceDirectory, string destinationDirectory)
         {
             Directory.CreateDirectory(destinationDirectory);
@@ -306,6 +413,10 @@ namespace Alis.App.Installer
             }
         }
 
+        /// <summary>
+        /// Deletes the temp file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void DeleteTempFile(string path)
         {
             try
@@ -319,6 +430,10 @@ namespace Alis.App.Installer
             }
         }
 
+        /// <summary>
+        /// Tries the delete directory using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void TryDeleteDirectory(string path)
         {
             try
@@ -332,6 +447,9 @@ namespace Alis.App.Installer
             }
         }
 
+        /// <summary>
+        /// Prints the usage
+        /// </summary>
         private static void PrintUsage()
         {
             Console.WriteLine("Alis Installer");

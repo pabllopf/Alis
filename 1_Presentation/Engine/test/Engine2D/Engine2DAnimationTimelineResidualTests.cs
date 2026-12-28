@@ -9,6 +9,11 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual coverage for timeline player layers, tracks, flipbooks and accumulators.</summary>
     public class Engine2DAnimationTimelineResidualTests
     {
+        /// <summary>
+        /// Creates the timeline using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The timeline</returns>
         private static SceneAnimationTimeline CreateTimeline(int id)
         {
             SceneAnimationTimeline timeline = new SceneAnimationTimeline
@@ -22,6 +27,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return timeline;
         }
 
+        /// <summary>
+        /// Tests that player covers clear weight zero skip na n time accumulator guard and track loop exit
+        /// </summary>
         [Fact]
         public void Player_CoversClearWeightZeroSkipNaNTimeAccumulatorGuardAndTrackLoopExit()
         {
@@ -50,6 +58,9 @@ namespace Alis.App.Engine.Test.Engine2D
             apply.Invoke(accumulator, null);
         }
 
+        /// <summary>
+        /// Tests that flipbook covers ping pong reverse and last frame fallback
+        /// </summary>
         [Fact]
         public void Flipbook_CoversPingPongReverseAndLastFrameFallback()
         {

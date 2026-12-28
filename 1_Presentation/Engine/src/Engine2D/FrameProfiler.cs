@@ -79,10 +79,25 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class FrameProfiler
     {
+        /// <summary>
+        /// The capacity
+        /// </summary>
         private readonly int _capacity;
+        /// <summary>
+        /// The frame profile sample
+        /// </summary>
         private readonly List<FrameProfileSample> _samples = new List<FrameProfileSample>();
+        /// <summary>
+        /// The stack
+        /// </summary>
         private readonly Stack<(string Name, long Start)> _openSections = new Stack<(string, long)>();
+        /// <summary>
+        /// The stopwatch
+        /// </summary>
         private readonly Stopwatch _clock = new Stopwatch();
+        /// <summary>
+        /// The current
+        /// </summary>
         private FrameProfileSample _current;
 
         /// <summary>Initializes a profiler with a bounded sample window.</summary>
@@ -320,6 +335,11 @@ namespace Alis.App.Engine.Engine2D
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Appends the percentiles using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="p">The </param>
         private static void AppendPercentiles(StringBuilder builder, FramePercentiles p)
         {
             builder.Append("\"count\":").Append(p.Count)
@@ -330,6 +350,12 @@ namespace Alis.App.Engine.Engine2D
                 .Append(",\"max\":").Append(p.Max.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Percentiles the sorted
+        /// </summary>
+        /// <param name="sorted">The sorted</param>
+        /// <param name="percentile">The percentile</param>
+        /// <returns>The double</returns>
         private static double Percentile(List<double> sorted, double percentile)
         {
             int rank = (int)EngineMath.Ceiling(percentile * sorted.Count) - 1;

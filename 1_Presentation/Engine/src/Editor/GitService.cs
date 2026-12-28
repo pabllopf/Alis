@@ -11,14 +11,41 @@ namespace Alis.App.Engine.Editor
     /// <summary>State of a changed file in the Git working tree/index.</summary>
     public enum GitFileState
     {
+        /// <summary>
+        /// The modified git file state
+        /// </summary>
         Modified,
+        /// <summary>
+        /// The added git file state
+        /// </summary>
         Added,
+        /// <summary>
+        /// The deleted git file state
+        /// </summary>
         Deleted,
+        /// <summary>
+        /// The renamed git file state
+        /// </summary>
         Renamed,
+        /// <summary>
+        /// The copied git file state
+        /// </summary>
         Copied,
+        /// <summary>
+        /// The untracked git file state
+        /// </summary>
         Untracked,
+        /// <summary>
+        /// The conflicted git file state
+        /// </summary>
         Conflicted,
+        /// <summary>
+        /// The type changed git file state
+        /// </summary>
         TypeChanged,
+        /// <summary>
+        /// The unknown git file state
+        /// </summary>
         Unknown
     }
 
@@ -224,8 +251,17 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public static class GitService
     {
+        /// <summary>
+        /// The revision
+        /// </summary>
         private static int _revision;
+        /// <summary>
+        /// The availability checked
+        /// </summary>
         private static bool _availabilityChecked;
+        /// <summary>
+        /// The available
+        /// </summary>
         private static bool _available;
 
         /// <summary>Gets a monotonically increasing revision bumped after every mutating operation.</summary>
@@ -822,6 +858,11 @@ namespace Alis.App.Engine.Editor
             return hasMaster ? "master" : "main";
         }
 
+        /// <summary>
+        /// Parses the status using the specified output
+        /// </summary>
+        /// <param name="output">The output</param>
+        /// <param name="status">The status</param>
         private static void ParseStatus(string output, GitStatusResult status)
         {
             string[] tokens = (output ?? string.Empty).Split('\0');
@@ -867,6 +908,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Parses the branch header using the specified header
+        /// </summary>
+        /// <param name="header">The header</param>
+        /// <param name="status">The status</param>
         private static void ParseBranchHeader(string header, GitStatusResult status)
         {
             string text = (header ?? string.Empty).Trim();
@@ -924,6 +970,12 @@ namespace Alis.App.Engine.Editor
             status.Branch = text;
         }
 
+        /// <summary>
+        /// Parses the tracking count using the specified tracking
+        /// </summary>
+        /// <param name="tracking">The tracking</param>
+        /// <param name="label">The label</param>
+        /// <returns>The int</returns>
         private static int ParseTrackingCount(string tracking, string label)
         {
             int start = tracking.IndexOf(label, StringComparison.OrdinalIgnoreCase);
@@ -942,6 +994,12 @@ namespace Alis.App.Engine.Editor
             return end > start && int.TryParse(tracking.Substring(start, end - start), out int value) ? value : 0;
         }
 
+        /// <summary>
+        /// Resolves the file state using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <param name="workTree">The work tree</param>
+        /// <returns>The git file state</returns>
         private static GitFileState ResolveFileState(char index, char workTree)
         {
             if (index == '?' && workTree == '?')
@@ -975,6 +1033,13 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Tries the parse remote url using the specified remote
+        /// </summary>
+        /// <param name="remote">The remote</param>
+        /// <param name="host">The host</param>
+        /// <param name="path">The path</param>
+        /// <returns>The bool</returns>
         private static bool TryParseRemoteUrl(string remote, out string host, out string path)
         {
             host = string.Empty;
@@ -1020,6 +1085,10 @@ namespace Alis.App.Engine.Editor
             return false;
         }
 
+        /// <summary>
+        /// Notifies the if success using the specified result
+        /// </summary>
+        /// <param name="result">The result</param>
         private static void NotifyIfSuccess(GitCommandResult result)
         {
             if (result != null && result.Success)
@@ -1028,6 +1097,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Resolves the working directory using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string ResolveWorkingDirectory(string path)
         {
             try
@@ -1056,6 +1130,13 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Runs the raw using the specified working directory
+        /// </summary>
+        /// <param name="workingDirectory">The working directory</param>
+        /// <param name="arguments">The arguments</param>
+        /// <param name="timeoutMs">The timeout ms</param>
+        /// <returns>The git command result</returns>
         private static GitCommandResult RunRaw(string workingDirectory, IReadOnlyList<string> arguments, int timeoutMs)
         {
             if (IsBrowser())
@@ -1143,6 +1224,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Ises the browser
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsBrowser()
         {
 #if NET5_0_OR_GREATER

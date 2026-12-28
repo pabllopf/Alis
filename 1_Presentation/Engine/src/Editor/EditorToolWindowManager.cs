@@ -9,24 +9,81 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public enum EditorToolWindowId
     {
+        /// <summary>
+        /// The hierarchy editor tool window id
+        /// </summary>
         Hierarchy,
+        /// <summary>
+        /// The project editor tool window id
+        /// </summary>
         Project,
+        /// <summary>
+        /// The inspector editor tool window id
+        /// </summary>
         Inspector,
+        /// <summary>
+        /// The node graph editor tool window id
+        /// </summary>
         NodeGraph,
+        /// <summary>
+        /// The script editor editor tool window id
+        /// </summary>
         ScriptEditor,
+        /// <summary>
+        /// The extensions editor tool window id
+        /// </summary>
         Extensions,
+        /// <summary>
+        /// The agents editor tool window id
+        /// </summary>
         Agents,
+        /// <summary>
+        /// The assets editor tool window id
+        /// </summary>
         Assets,
+        /// <summary>
+        /// The preview editor tool window id
+        /// </summary>
         Preview,
+        /// <summary>
+        /// The console editor tool window id
+        /// </summary>
         Console,
+        /// <summary>
+        /// The audio player editor tool window id
+        /// </summary>
         AudioPlayer,
+        /// <summary>
+        /// The video player editor tool window id
+        /// </summary>
         VideoPlayer,
+        /// <summary>
+        /// The settings editor tool window id
+        /// </summary>
         Settings,
+        /// <summary>
+        /// The scene editor tool window id
+        /// </summary>
         Scene,
+        /// <summary>
+        /// The game editor tool window id
+        /// </summary>
         Game,
+        /// <summary>
+        /// The metrics editor tool window id
+        /// </summary>
         Metrics,
+        /// <summary>
+        /// The changes editor tool window id
+        /// </summary>
         Changes,
+        /// <summary>
+        /// The history editor tool window id
+        /// </summary>
         History,
+        /// <summary>
+        /// The export editor tool window id
+        /// </summary>
         Export
     }
 
@@ -35,7 +92,13 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public enum EditorToolWindowSidebar
     {
+        /// <summary>
+        /// The left editor tool window sidebar
+        /// </summary>
         Left,
+        /// <summary>
+        /// The right editor tool window sidebar
+        /// </summary>
         Right
     }
 
@@ -45,7 +108,13 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public enum EditorToolWindowSection
     {
+        /// <summary>
+        /// The top editor tool window section
+        /// </summary>
         Top,
+        /// <summary>
+        /// The bottom editor tool window section
+        /// </summary>
         Bottom
     }
 
@@ -54,6 +123,9 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class EditorToolWindowManager
     {
+        /// <summary>
+        /// The export
+        /// </summary>
         private static readonly EditorToolWindowId[] DefaultLeftSidebar =
         {
             EditorToolWindowId.Hierarchy,
@@ -70,6 +142,9 @@ namespace Alis.App.Engine.Editor
             EditorToolWindowId.Export
         };
 
+        /// <summary>
+        /// The scene
+        /// </summary>
         private static readonly EditorToolWindowId[] DefaultRightSidebar =
         {
             EditorToolWindowId.Settings,
@@ -81,15 +156,42 @@ namespace Alis.App.Engine.Editor
             EditorToolWindowId.Scene
         };
 
+        /// <summary>
+        /// The editor tool window id
+        /// </summary>
         private readonly Dictionary<EditorToolWindowId, bool> _visible = new Dictionary<EditorToolWindowId, bool>();
+        /// <summary>
+        /// The editor tool window id
+        /// </summary>
         private readonly Dictionary<EditorToolWindowId, string> _windowNames = new Dictionary<EditorToolWindowId, string>();
+        /// <summary>
+        /// The editor tool window id
+        /// </summary>
         private readonly Dictionary<EditorToolWindowId, uint> _dockIds = new Dictionary<EditorToolWindowId, uint>();
+        /// <summary>
+        /// The editor tool window id
+        /// </summary>
         private readonly HashSet<EditorToolWindowId> _restorePending = new HashSet<EditorToolWindowId>();
+        /// <summary>
+        /// The editor tool window id
+        /// </summary>
         private readonly HashSet<EditorToolWindowId> _focusPending = new HashSet<EditorToolWindowId>();
+        /// <summary>
+        /// The editor tool window id
+        /// </summary>
         private readonly List<EditorToolWindowId> _leftSidebar = new List<EditorToolWindowId>();
+        /// <summary>
+        /// The editor tool window id
+        /// </summary>
         private readonly List<EditorToolWindowId> _rightSidebar = new List<EditorToolWindowId>();
+        /// <summary>
+        /// The editor tool window section
+        /// </summary>
         private readonly Dictionary<EditorToolWindowId, EditorToolWindowSection> _sections =
             new Dictionary<EditorToolWindowId, EditorToolWindowSection>();
+        /// <summary>
+        /// The reset layout requested
+        /// </summary>
         private bool _resetLayoutRequested;
 
         /// <summary>
@@ -242,6 +344,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Gets the default section using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The editor tool window section</returns>
         private static EditorToolWindowSection GetDefaultSection(EditorToolWindowId id)
         {
             return id switch
@@ -255,6 +362,13 @@ namespace Alis.App.Engine.Editor
             };
         }
 
+        /// <summary>
+        /// Moves the tool window internal using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="targetSide">The target side</param>
+        /// <param name="section">The section</param>
+        /// <param name="targetIndex">The target index</param>
         private void MoveToolWindowInternal(EditorToolWindowId id, EditorToolWindowSidebar targetSide,
             EditorToolWindowSection section, int targetIndex)
         {
@@ -264,6 +378,13 @@ namespace Alis.App.Engine.Editor
             InsertIntoSidebar(id, target, section, targetIndex);
         }
 
+        /// <summary>
+        /// Inserts the into sidebar using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="target">The target</param>
+        /// <param name="section">The section</param>
+        /// <param name="index">The index</param>
         private void InsertIntoSidebar(EditorToolWindowId id, List<EditorToolWindowId> target,
             EditorToolWindowSection section, int index)
         {
@@ -275,6 +396,12 @@ namespace Alis.App.Engine.Editor
             _sections[id] = section;
         }
 
+        /// <summary>
+        /// Counts the section using the specified sidebar
+        /// </summary>
+        /// <param name="sidebar">The sidebar</param>
+        /// <param name="section">The section</param>
+        /// <returns>The count</returns>
         private int CountSection(List<EditorToolWindowId> sidebar, EditorToolWindowSection section)
         {
             int count = 0;
@@ -289,6 +416,11 @@ namespace Alis.App.Engine.Editor
             return count;
         }
 
+        /// <summary>
+        /// Gets the sidebar list using the specified side
+        /// </summary>
+        /// <param name="side">The side</param>
+        /// <returns>A list of editor tool window id</returns>
         private List<EditorToolWindowId> GetSidebarList(EditorToolWindowSidebar side)
         {
             return side == EditorToolWindowSidebar.Right ? _rightSidebar : _leftSidebar;

@@ -28,33 +28,105 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal readonly ImGuiWindowFlags flags = ImGuiWindowFlags.NoCollapse;
 
+        /// <summary>
+        /// The input event names
+        /// </summary>
         private static readonly string[] InputEventNames = {"Action", "Jump", "Fire"};
+        /// <summary>
+        /// The condition names
+        /// </summary>
         private static readonly string[] ConditionNames =
         {
             "Input Action", "Input Jump", "Input Fire", "Target Active", "Always True", "Always False"
         };
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _graphNameBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _nodeTitleBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _nodeMessageBuffer = new UiTextBuffer(256);
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _placedNodes = new HashSet<int>();
+        /// <summary>
+        /// The vector
+        /// </summary>
         private readonly Dictionary<int, Vector2F> _nodeRawPositions = new Dictionary<int, Vector2F>();
+        /// <summary>
+        /// The node move speed
+        /// </summary>
         private float _nodeMoveSpeed = 0.35f;
+        /// <summary>
+        /// The node drag history recorded
+        /// </summary>
         private bool _nodeDragHistoryRecorded;
+        /// <summary>
+        /// The dragging node id
+        /// </summary>
         private int _draggingNodeId;
+        /// <summary>
+        /// The node drag panning
+        /// </summary>
         private Vector2F _nodeDragPanning;
+        /// <summary>
+        /// The node drag panning locked
+        /// </summary>
         private bool _nodeDragPanningLocked;
+        /// <summary>
+        /// The synced graph name
+        /// </summary>
         private string _syncedGraphName;
+        /// <summary>
+        /// The synced node title
+        /// </summary>
         private string _syncedNodeTitle;
+        /// <summary>
+        /// The synced node message
+        /// </summary>
         private string _syncedNodeMessage;
+        /// <summary>
+        /// The synced node id
+        /// </summary>
         private int _syncedNodeId = -1;
+        /// <summary>
+        /// The bound owner id
+        /// </summary>
         private int _boundOwnerId = -1;
+        /// <summary>
+        /// The bound graph
+        /// </summary>
         private SceneNodeGraph _boundGraph;
+        /// <summary>
+        /// The selected node id
+        /// </summary>
         private int _selectedNodeId;
+        /// <summary>
+        /// The selected link id
+        /// </summary>
         private int _selectedLinkId;
+        /// <summary>
+        /// The pending select node id
+        /// </summary>
         private int _pendingSelectNodeId;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _feedback = string.Empty;
+        /// <summary>
+        /// The feedback is error
+        /// </summary>
         private bool _feedbackIsError;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>
@@ -113,6 +185,9 @@ namespace Alis.App.Engine.Windows
             _nodeMessageBuffer.Dispose();
         }
 
+        /// <summary>
+        /// Renders the content
+        /// </summary>
         private void RenderContent()
         {
             EditorState editor = SpaceWork?.Editor;
@@ -158,6 +233,11 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Binds the owner
+        /// </summary>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
         private void Bind(SceneObject owner, SceneNodeGraph graph)
         {
             int ownerId = owner?.Id ?? 0;
@@ -185,6 +265,11 @@ namespace Alis.App.Engine.Windows
             _feedbackIsError = false;
         }
 
+        /// <summary>
+        /// Renders the toolbar using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
         private void RenderToolbar(EditorState editor, SceneObject owner)
         {
             SceneNodeGraph graph = owner.NodeGraph;
@@ -307,6 +392,14 @@ namespace Alis.App.Engine.Windows
             ImGui.Separator();
         }
 
+        /// <summary>
+        /// Adds the node button using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="label">The label</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="tooltip">The tooltip</param>
         private void AddNodeButton(EditorState editor, SceneObject owner, string label, SceneNodeKind kind, string tooltip)
         {
             if (ImGui.Button($"+ {label}"))
@@ -326,6 +419,11 @@ namespace Alis.App.Engine.Windows
             ImGui.SameLine();
         }
 
+        /// <summary>
+        /// Arranges the nodes using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="graph">The graph</param>
         private void ArrangeNodes(EditorState editor, SceneNodeGraph graph)
         {
             if (editor.IsPlaying || graph == null)
@@ -362,6 +460,12 @@ namespace Alis.App.Engine.Windows
             _feedbackIsError = false;
         }
 
+        /// <summary>
+        /// Renders the canvas using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
         private void RenderCanvas(EditorState editor, SceneObject owner, SceneNodeGraph graph)
         {
             if (graph == null)
@@ -488,6 +592,10 @@ namespace Alis.App.Engine.Windows
             ImNodes.PopStyleVar(3);
         }
 
+        /// <summary>
+        /// Computes the node drag sensitivity
+        /// </summary>
+        /// <returns>The float</returns>
         private float ComputeNodeDragSensitivity()
         {
             float sensitivity = _nodeMoveSpeed;
@@ -499,6 +607,12 @@ namespace Alis.App.Engine.Windows
             return Math.Clamp(sensitivity, 0.01f, 1f);
         }
 
+        /// <summary>
+        /// Updates the node positions using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="editingEnabled">The editing enabled</param>
         private void UpdateNodePositions(EditorState editor, SceneNodeGraph graph, bool editingEnabled)
         {
             bool mouseDown = ImGui.IsMouseDown(ImGuiMouseButton.Left);
@@ -554,6 +668,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the node using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="node">The node</param>
+        /// <param name="editingEnabled">The editing enabled</param>
         private void RenderNode(EditorState editor, SceneGraphNode node, bool editingEnabled)
         {
             bool enabled = node.Enabled;
@@ -640,6 +760,14 @@ namespace Alis.App.Engine.Windows
             ImNodes.PopColorStyle();
         }
 
+        /// <summary>
+        /// Processes the canvas events using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="editingEnabled">The editing enabled</param>
+        /// <param name="canvasHovered">The canvas hovered</param>
         private void ProcessCanvasEvents(EditorState editor, SceneObject owner, SceneNodeGraph graph, bool editingEnabled,
             bool canvasHovered)
         {
@@ -722,6 +850,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Updates the node drag state using the specified graph
+        /// </summary>
+        /// <param name="graph">The graph</param>
+        /// <param name="editingEnabled">The editing enabled</param>
+        /// <param name="canvasHovered">The canvas hovered</param>
         private void UpdateNodeDragState(SceneNodeGraph graph, bool editingEnabled, bool canvasHovered)
         {
             bool mouseDown = ImGui.IsMouseDown(ImGuiMouseButton.Left);
@@ -761,6 +895,14 @@ namespace Alis.App.Engine.Windows
             _nodeDragPanningLocked = true;
         }
 
+        /// <summary>
+        /// Connects the from attributes using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="attributeA">The attribute</param>
+        /// <param name="attributeB">The attribute</param>
         private void ConnectFromAttributes(EditorState editor, SceneObject owner, SceneNodeGraph graph, int attributeA,
             int attributeB)
         {
@@ -819,6 +961,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the inspector header using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
         private void RenderInspectorHeader(EditorState editor, SceneObject owner, SceneNodeGraph graph)
         {
             ImGui.TextUnformatted(Loc.F("Inspector · {0}", owner.Name));
@@ -854,6 +1002,12 @@ namespace Alis.App.Engine.Windows
             ImGui.Separator();
         }
 
+        /// <summary>
+        /// Renders the inspector body using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
         private void RenderInspectorBody(EditorState editor, SceneObject owner, SceneNodeGraph graph)
         {
             if (graph == null)
@@ -891,6 +1045,13 @@ namespace Alis.App.Engine.Windows
             ImGui.Text(Loc.F("Next link id: {0}", graph.NextLinkId));
         }
 
+        /// <summary>
+        /// Renders the node inspector using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="node">The node</param>
         private void RenderNodeInspector(EditorState editor, SceneObject owner, SceneNodeGraph graph, SceneGraphNode node)
         {
             if (_syncedNodeId != node.Id || !string.Equals(_syncedNodeTitle, node.Title, StringComparison.Ordinal))
@@ -946,6 +1107,12 @@ namespace Alis.App.Engine.Windows
             DrawTooltip(Loc.T("Deletes the node and all wires attached to it."));
         }
 
+        /// <summary>
+        /// Renders the node payload using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="node">The node</param>
         private void RenderNodePayload(EditorState editor, SceneObject owner, SceneGraphNode node)
         {
             switch (node.Kind)
@@ -1034,6 +1201,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the action payload using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="node">The node</param>
         private void RenderActionPayload(EditorState editor, SceneGraphNode node)
         {
             int actionIndex = Math.Clamp((int) node.ActionKind, 0, 5);
@@ -1102,6 +1274,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the target combo using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="node">The node</param>
         private static void RenderTargetCombo(EditorState editor, SceneGraphNode node)
         {
             string preview = DescribeTarget(editor, node.TargetObjectId);
@@ -1140,6 +1317,11 @@ namespace Alis.App.Engine.Windows
             ImGui.EndCombo();
         }
 
+        /// <summary>
+        /// Renders the audio clip combo using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="node">The node</param>
         private static void RenderAudioClipCombo(EditorState editor, SceneGraphNode node)
         {
             string preview = Loc.T("Object's Assigned Clip");
@@ -1173,6 +1355,11 @@ namespace Alis.App.Engine.Windows
             ImGui.EndCombo();
         }
 
+        /// <summary>
+        /// Renders the animation clip combo using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="node">The node</param>
         private static void RenderAnimationClipCombo(EditorState editor, SceneGraphNode node)
         {
             string preview = Loc.T("Object's Assigned Clip");
@@ -1206,6 +1393,13 @@ namespace Alis.App.Engine.Windows
             ImGui.EndCombo();
         }
 
+        /// <summary>
+        /// Renders the link inspector using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="link">The link</param>
         private void RenderLinkInspector(EditorState editor, SceneObject owner, SceneNodeGraph graph, SceneGraphLink link)
         {
             SceneGraphNode from = graph.FindNode(link.FromNodeId);
@@ -1225,6 +1419,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Gets the node title using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The string</returns>
         private static string GetNodeTitle(SceneGraphNode node)
         {
             if (!string.IsNullOrWhiteSpace(node.Title))
@@ -1235,6 +1434,12 @@ namespace Alis.App.Engine.Windows
             return Loc.T(node.GetDisplayTitle());
         }
 
+        /// <summary>
+        /// Describes the node using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="node">The node</param>
+        /// <returns>The string</returns>
         private string DescribeNode(EditorState editor, SceneGraphNode node)
         {
             switch (node.Kind)
@@ -1258,6 +1463,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Describes the action using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="node">The node</param>
+        /// <returns>The string</returns>
         private static string DescribeAction(EditorState editor, SceneGraphNode node)
         {
             string target = DescribeTarget(editor, node.TargetObjectId);
@@ -1292,6 +1503,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Describes the target using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="targetObjectId">The target object id</param>
+        /// <returns>The string</returns>
         private static string DescribeTarget(EditorState editor, int targetObjectId)
         {
             if (targetObjectId == 0)
@@ -1316,6 +1533,16 @@ namespace Alis.App.Engine.Windows
             return Loc.F("Missing #{0}", targetObjectId);
         }
 
+        /// <summary>
+        /// Drags the float using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The changed</returns>
         private static bool DragFloat(EditorState editor, string label, ref float value, float speed, float min, float max)
         {
             bool changed = ImGui.DragFloat(label, ref value, speed, min, max);
@@ -1327,6 +1554,16 @@ namespace Alis.App.Engine.Windows
             return changed;
         }
 
+        /// <summary>
+        /// Drags the float 2 using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="speed">The speed</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The changed</returns>
         private static bool DragFloat2(EditorState editor, string label, ref Vector2F value, float speed, float min, float max)
         {
             bool changed = ImGui.DragFloat2(label, ref value, speed, min, max);
@@ -1338,6 +1575,10 @@ namespace Alis.App.Engine.Windows
             return changed;
         }
 
+        /// <summary>
+        /// Draws the tooltip using the specified tooltip
+        /// </summary>
+        /// <param name="tooltip">The tooltip</param>
         private static void DrawTooltip(string tooltip)
         {
             if (!string.IsNullOrEmpty(tooltip) && ImGui.IsItemHovered())
@@ -1348,6 +1589,13 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Resolves the node colors using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="background">The background</param>
+        /// <param name="title">The title</param>
+        /// <param name="outline">The outline</param>
         private static void ResolveNodeColors(SceneNodeKind kind, out Vector4F background, out Vector4F title,
             out Vector4F outline)
         {
@@ -1380,6 +1628,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Lightens the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="amount">The amount</param>
+        /// <returns>The vector</returns>
         private static Vector4F Lighten(Vector4F color, float amount)
         {
             return new Vector4F(
@@ -1389,6 +1643,12 @@ namespace Alis.App.Engine.Windows
                 color.W);
         }
 
+        /// <summary>
+        /// Mutes the color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="factor">The factor</param>
+        /// <returns>The vector</returns>
         private static Vector4F Mute(Vector4F color, float factor)
         {
             return new Vector4F(color.X * factor, color.Y * factor, color.Z * factor, color.W);

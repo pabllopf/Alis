@@ -6,90 +6,330 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Series available from the runtime metrics history for plotting.</summary>
     public enum RuntimeMetricSeries
     {
+        /// <summary>
+        /// The frame ms runtime metric series
+        /// </summary>
         FrameMs,
+        /// <summary>
+        /// The simulation ms runtime metric series
+        /// </summary>
         SimulationMs,
+        /// <summary>
+        /// The fps runtime metric series
+        /// </summary>
         Fps,
+        /// <summary>
+        /// The cpu percent runtime metric series
+        /// </summary>
         CpuPercent,
+        /// <summary>
+        /// The managed mb runtime metric series
+        /// </summary>
         ManagedMb,
+        /// <summary>
+        /// The working set mb runtime metric series
+        /// </summary>
         WorkingSetMb,
+        /// <summary>
+        /// The allocated kb runtime metric series
+        /// </summary>
         AllocatedKb,
+        /// <summary>
+        /// The objects runtime metric series
+        /// </summary>
         Objects,
+        /// <summary>
+        /// The active objects runtime metric series
+        /// </summary>
         ActiveObjects,
+        /// <summary>
+        /// The physics bodies runtime metric series
+        /// </summary>
         PhysicsBodies,
+        /// <summary>
+        /// The physics contacts runtime metric series
+        /// </summary>
         PhysicsContacts,
+        /// <summary>
+        /// The ecs entities runtime metric series
+        /// </summary>
         EcsEntities,
+        /// <summary>
+        /// The audio voices runtime metric series
+        /// </summary>
         AudioVoices,
+        /// <summary>
+        /// The vfx particles runtime metric series
+        /// </summary>
         VfxParticles,
+        /// <summary>
+        /// The culled objects runtime metric series
+        /// </summary>
         CulledObjects,
+        /// <summary>
+        /// The draw calls runtime metric series
+        /// </summary>
         DrawCalls,
+        /// <summary>
+        /// The node executions runtime metric series
+        /// </summary>
         NodeExecutions,
+        /// <summary>
+        /// The private mb runtime metric series
+        /// </summary>
         PrivateMb,
+        /// <summary>
+        /// The allocated bytes per second kb runtime metric series
+        /// </summary>
         AllocatedBytesPerSecondKb,
+        /// <summary>
+        /// The renderer objects runtime metric series
+        /// </summary>
         RendererObjects,
+        /// <summary>
+        /// The renderer culled runtime metric series
+        /// </summary>
         RendererCulled,
+        /// <summary>
+        /// The renderer vertices runtime metric series
+        /// </summary>
         RendererVertices,
+        /// <summary>
+        /// The culling visible runtime metric series
+        /// </summary>
         CullingVisible,
+        /// <summary>
+        /// The physics joints runtime metric series
+        /// </summary>
         PhysicsJoints,
+        /// <summary>
+        /// The physics triggers runtime metric series
+        /// </summary>
         PhysicsTriggers,
+        /// <summary>
+        /// The physics fixtures runtime metric series
+        /// </summary>
         PhysicsFixtures,
+        /// <summary>
+        /// The ecs renderables runtime metric series
+        /// </summary>
         EcsRenderables,
+        /// <summary>
+        /// The audio clips runtime metric series
+        /// </summary>
         AudioClips,
+        /// <summary>
+        /// The audio loops runtime metric series
+        /// </summary>
         AudioLoops,
+        /// <summary>
+        /// The vfx effects runtime metric series
+        /// </summary>
         VfxEffects,
+        /// <summary>
+        /// The node graphs runtime metric series
+        /// </summary>
         NodeGraphs,
+        /// <summary>
+        /// The node event firings runtime metric series
+        /// </summary>
         NodeEventFirings,
+        /// <summary>
+        /// The node timers completed runtime metric series
+        /// </summary>
         NodeTimersCompleted,
+        /// <summary>
+        /// The script instances runtime metric series
+        /// </summary>
         ScriptInstances,
+        /// <summary>
+        /// The scripts updated runtime metric series
+        /// </summary>
         ScriptsUpdated,
+        /// <summary>
+        /// The scheduled tasks runtime metric series
+        /// </summary>
         ScheduledTasks,
+        /// <summary>
+        /// The deferred events runtime metric series
+        /// </summary>
         DeferredEvents
     }
 
     /// <summary>One frame of runtime performance and resource-usage telemetry.</summary>
     public struct RuntimeMetricSample
     {
+        /// <summary>
+        /// The frame
+        /// </summary>
         public long Frame;
+        /// <summary>
+        /// The time
+        /// </summary>
         public double Time;
+        /// <summary>
+        /// The frame ms
+        /// </summary>
         public double FrameMs;
+        /// <summary>
+        /// The fps
+        /// </summary>
         public double Fps;
+        /// <summary>
+        /// The simulation ms
+        /// </summary>
         public double SimulationMs;
+        /// <summary>
+        /// The cpu percent
+        /// </summary>
         public double CpuPercent;
+        /// <summary>
+        /// The allocated bytes
+        /// </summary>
         public double AllocatedBytes;
+        /// <summary>
+        /// The allocated bytes per second
+        /// </summary>
         public double AllocatedBytesPerSecond;
+        /// <summary>
+        /// The managed bytes
+        /// </summary>
         public long ManagedBytes;
+        /// <summary>
+        /// The working set bytes
+        /// </summary>
         public long WorkingSetBytes;
+        /// <summary>
+        /// The private bytes
+        /// </summary>
         public long PrivateBytes;
+        /// <summary>
+        /// The gen collections
+        /// </summary>
         public int Gen0Collections;
+        /// <summary>
+        /// The gen collections
+        /// </summary>
         public int Gen1Collections;
+        /// <summary>
+        /// The gen collections
+        /// </summary>
         public int Gen2Collections;
+        /// <summary>
+        /// The objects
+        /// </summary>
         public int Objects;
+        /// <summary>
+        /// The active objects
+        /// </summary>
         public int ActiveObjects;
+        /// <summary>
+        /// The physics bodies
+        /// </summary>
         public int PhysicsBodies;
+        /// <summary>
+        /// The physics fixtures
+        /// </summary>
         public int PhysicsFixtures;
+        /// <summary>
+        /// The physics joints
+        /// </summary>
         public int PhysicsJoints;
+        /// <summary>
+        /// The physics contacts
+        /// </summary>
         public int PhysicsContacts;
+        /// <summary>
+        /// The physics triggers
+        /// </summary>
         public int PhysicsTriggers;
+        /// <summary>
+        /// The ecs entities
+        /// </summary>
         public int EcsEntities;
+        /// <summary>
+        /// The ecs renderables
+        /// </summary>
         public int EcsRenderables;
+        /// <summary>
+        /// The audio clips
+        /// </summary>
         public int AudioClips;
+        /// <summary>
+        /// The audio active voices
+        /// </summary>
         public int AudioActiveVoices;
+        /// <summary>
+        /// The audio loops
+        /// </summary>
         public int AudioLoops;
+        /// <summary>
+        /// The vfx effects
+        /// </summary>
         public int VfxEffects;
+        /// <summary>
+        /// The vfx particles
+        /// </summary>
         public int VfxParticles;
+        /// <summary>
+        /// The animation events
+        /// </summary>
         public int AnimationEvents;
+        /// <summary>
+        /// The culling visible
+        /// </summary>
         public int CullingVisible;
+        /// <summary>
+        /// The culling culled
+        /// </summary>
         public int CullingCulled;
+        /// <summary>
+        /// The renderer objects
+        /// </summary>
         public int RendererObjects;
+        /// <summary>
+        /// The renderer culled
+        /// </summary>
         public int RendererCulled;
+        /// <summary>
+        /// The draw calls
+        /// </summary>
         public int DrawCalls;
+        /// <summary>
+        /// The renderer vertices
+        /// </summary>
         public int RendererVertices;
+        /// <summary>
+        /// The node graphs
+        /// </summary>
         public int NodeGraphs;
+        /// <summary>
+        /// The node executed
+        /// </summary>
         public int NodeExecuted;
+        /// <summary>
+        /// The node event firings
+        /// </summary>
         public int NodeEventFirings;
+        /// <summary>
+        /// The node timers completed
+        /// </summary>
         public int NodeTimersCompleted;
+        /// <summary>
+        /// The script instances
+        /// </summary>
         public int ScriptInstances;
+        /// <summary>
+        /// The scripts updated
+        /// </summary>
         public int ScriptsUpdated;
+        /// <summary>
+        /// The scheduled tasks
+        /// </summary>
         public int ScheduledTasks;
+        /// <summary>
+        /// The deferred events
+        /// </summary>
         public int DeferredEvents;
     }
 
@@ -99,8 +339,17 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Default number of frames retained for live plots.</summary>
         public const int DefaultCapacity = 600;
 
+        /// <summary>
+        /// The samples
+        /// </summary>
         private readonly RuntimeMetricSample[] _samples;
+        /// <summary>
+        /// The next
+        /// </summary>
         private int _next;
+        /// <summary>
+        /// The count
+        /// </summary>
         private int _count;
 
         /// <summary>Creates a history with the supplied ring-buffer capacity.</summary>
@@ -404,11 +653,29 @@ namespace Alis.App.Engine.Engine2D
             LatestAllocatedBytesPerSecond = Math.Max(0.0, Latest.AllocatedBytesPerSecond);
         }
 
+        /// <summary>
+        /// Averages the safe frame seconds using the specified frame sum
+        /// </summary>
+        /// <param name="frameSum">The frame sum</param>
+        /// <param name="count">The count</param>
+        /// <returns>The double</returns>
         private static double AverageSafeFrameSeconds(double frameSum, int count) =>
             count <= 0 ? 0.0 : frameSum / count / 1000.0;
 
+        /// <summary>
+        /// Sorts the samples using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="count">The count</param>
         private static void SortSamples(double[] values, int count) => Array.Sort(values, 0, count);
 
+        /// <summary>
+        /// Percentiles the sorted
+        /// </summary>
+        /// <param name="sorted">The sorted</param>
+        /// <param name="count">The count</param>
+        /// <param name="percentile">The percentile</param>
+        /// <returns>The double</returns>
         private static double Percentile(double[] sorted, int count, double percentile)
         {
             if (count <= 0)
@@ -426,12 +693,33 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class RuntimeMetricsTracker
     {
+        /// <summary>
+        /// The runtime metrics history
+        /// </summary>
         private readonly RuntimeMetricsHistory _history = new RuntimeMetricsHistory();
+        /// <summary>
+        /// The process
+        /// </summary>
         private Process _process;
+        /// <summary>
+        /// The frame index
+        /// </summary>
         private long _frameIndex;
+        /// <summary>
+        /// The last timestamp
+        /// </summary>
         private long _lastTimestamp;
+        /// <summary>
+        /// The last allocated bytes
+        /// </summary>
         private long _lastAllocatedBytes;
+        /// <summary>
+        /// The last cpu time
+        /// </summary>
         private TimeSpan _lastCpuTime;
+        /// <summary>
+        /// The has baseline
+        /// </summary>
         private bool _hasBaseline;
 
         /// <summary>Gets the retained history for plots and summaries.</summary>
@@ -570,6 +858,11 @@ namespace Alis.App.Engine.Engine2D
             return sample;
         }
 
+        /// <summary>
+        /// Captures the runtime using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="sample">The sample</param>
         private void CaptureRuntime(SceneRuntime runtime, ref RuntimeMetricSample sample)
         {
             if (runtime == null)
@@ -666,6 +959,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tries the create process
+        /// </summary>
+        /// <returns>The process</returns>
         private static Process TryCreateProcess()
         {
             try
@@ -685,6 +982,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tries the read cpu time using the specified cpu time
+        /// </summary>
+        /// <param name="cpuTime">The cpu time</param>
+        /// <returns>The bool</returns>
         private bool TryReadCpuTime(out TimeSpan cpuTime)
         {
             cpuTime = default;
@@ -705,6 +1007,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Reads the process memory using the specified working set
+        /// </summary>
+        /// <param name="workingSet">The working set</param>
+        /// <param name="privateBytes">The private bytes</param>
         private void ReadProcessMemory(out long workingSet, out long privateBytes)
         {
             workingSet = 0;
@@ -727,6 +1034,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Reads the allocated bytes
+        /// </summary>
+        /// <returns>The long</returns>
         private static long ReadAllocatedBytes()
         {
             try

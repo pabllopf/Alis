@@ -15,6 +15,9 @@ namespace Alis.App.Engine.Test.Export
     /// <summary>Tests for engine export targets, command generation, CLI and the export window.</summary>
     public class EngineExportTests
     {
+        /// <summary>
+        /// Tests that targets cover windows mac linux and web with expected arguments
+        /// </summary>
         [Fact]
         public void Targets_CoverWindowsMacLinuxAndWebWithExpectedArguments()
         {
@@ -76,6 +79,9 @@ namespace Alis.App.Engine.Test.Export
             Assert.Contains("-r browser-wasm", command);
         }
 
+        /// <summary>
+        /// Tests that build publish arguments applies compilation options
+        /// </summary>
         [Fact]
         public void BuildPublishArguments_AppliesCompilationOptions()
         {
@@ -104,6 +110,9 @@ namespace Alis.App.Engine.Test.Export
             Assert.Equal("normal", EngineExportService.NormalizeVerbosity("NORMAL"));
         }
 
+        /// <summary>
+        /// Tests that service resolves project rejects invalid requests and cli lists targets
+        /// </summary>
         [Fact]
         public void Service_ResolvesProjectRejectsInvalidRequestsAndCliListsTargets()
         {
@@ -150,6 +159,9 @@ namespace Alis.App.Engine.Test.Export
             Assert.Equal(2, EngineExportCli.Run(new[] {"--unknown"}, new StringWriter(), new StringWriter()));
         }
 
+        /// <summary>
+        /// Tests that top menu export actions open the dedicated window
+        /// </summary>
         [Fact]
         public void TopMenuExportActions_OpenTheDedicatedWindow()
         {
@@ -179,6 +191,9 @@ namespace Alis.App.Engine.Test.Export
             }
         }
 
+        /// <summary>
+        /// Exports the window renders targets and options with framed context
+        /// </summary>
         [NativeImGuiFact]
         public void ExportWindow_RendersTargetsAndOptionsWithFramedContext()
         {

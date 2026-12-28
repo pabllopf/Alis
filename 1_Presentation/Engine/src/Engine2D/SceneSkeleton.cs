@@ -67,6 +67,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Mutable world pose map for a skeleton, evaluated from local FK transforms.</summary>
     public sealed class SceneSkeletonPose
     {
+        /// <summary>
+        /// The scene bone pose
+        /// </summary>
         private readonly Dictionary<int, SceneBonePose> _poses = new Dictionary<int, SceneBonePose>();
 
         /// <summary>Gets the number of posed bones.</summary>
@@ -108,6 +111,15 @@ namespace Alis.App.Engine.Engine2D
             return pose;
         }
 
+        /// <summary>
+        /// Evaluates the bone using the specified skeleton
+        /// </summary>
+        /// <param name="skeleton">The skeleton</param>
+        /// <param name="boneId">The bone id</param>
+        /// <param name="pose">The pose</param>
+        /// <param name="visiting">The visiting</param>
+        /// <param name="done">The done</param>
+        /// <returns>The result</returns>
         private static SceneBonePose EvaluateBone(SceneSkeleton skeleton, int boneId, SceneSkeletonPose pose,
             HashSet<int> visiting, HashSet<int> done)
         {
@@ -154,7 +166,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>A skeleton asset with hierarchy validation, bind pose and cutout slot metadata.</summary>
     public sealed class SceneSkeleton
     {
+        /// <summary>
+        /// The scene bone
+        /// </summary>
         private readonly Dictionary<int, SceneBone> _byId = new Dictionary<int, SceneBone>();
+        /// <summary>
+        /// The scene bone
+        /// </summary>
         private readonly Dictionary<int, SceneBone> _bindLocalPose = new Dictionary<int, SceneBone>();
 
         /// <summary>Gets or sets the skeleton name.</summary>
@@ -491,6 +509,12 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Distances the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float Distance(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -537,7 +561,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>CPU linear-blend skinning mesh with weight normalization, limits and diagnostics.</summary>
     public sealed class SceneSkinMesh
     {
+        /// <summary>
+        /// The skeleton
+        /// </summary>
         private readonly SceneSkeleton _skeleton;
+        /// <summary>
+        /// The bind pose
+        /// </summary>
         private readonly SceneSkeletonPose _bindPose;
 
         /// <summary>Initializes a skin mesh bound to the skeleton's captured bind pose.</summary>
@@ -637,6 +667,11 @@ namespace Alis.App.Engine.Engine2D
             return deformed;
         }
 
+        /// <summary>
+        /// Ises the finite using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }

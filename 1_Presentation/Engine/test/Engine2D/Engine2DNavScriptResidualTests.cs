@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual coverage for navigation heap/agent/partial paths, navmesh edge guards and node script errors.</summary>
     public class Engine2DNavScriptResidualTests
     {
+        /// <summary>
+        /// Tests that navigation min heap resize tie break agent waypoint clamp and partial failure
+        /// </summary>
         [Fact]
         public void Navigation_MinHeapResizeTieBreakAgentWaypointClampAndPartialFailure()
         {
@@ -53,6 +56,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotEmpty((string) args[7]);
         }
 
+        /// <summary>
+        /// Tests that nav mesh outside mesh null id polygons shared edge guards and index fallbacks
+        /// </summary>
         [Fact]
         public void NavMesh_OutsideMeshNullIdPolygonsSharedEdgeGuardsAndIndexFallbacks()
         {
@@ -97,6 +103,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True((bool) shared.Invoke(null, edgeArgs));
         }
 
+        /// <summary>
+        /// Tests that node scripts trigger direction disabled node depth limit null link and error branches
+        /// </summary>
         [Fact]
         public void NodeScripts_TriggerDirectionDisabledNodeDepthLimitNullLinkAndErrorBranches()
         {

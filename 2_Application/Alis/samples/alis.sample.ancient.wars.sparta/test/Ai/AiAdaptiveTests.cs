@@ -18,6 +18,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
     /// <summary>Verifies adaptive military AI, retreat, abilities and all three factions.</summary>
     public class AiAdaptiveTests
     {
+        /// <summary>
+        /// Bases the config using the specified barracks
+        /// </summary>
+        /// <param name="barracks">The barracks</param>
+        /// <param name="difficulty">The difficulty</param>
+        /// <returns>The ai config</returns>
         private static AiConfig BaseConfig(string barracks, string difficulty = "normal")
         {
             return new AiConfig
@@ -38,6 +44,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
             };
         }
 
+        /// <summary>
+        /// Firsts the queued ai unit using the specified enemy def id
+        /// </summary>
+        /// <param name="enemyDefId">The enemy def id</param>
+        /// <returns>The string</returns>
         private static string FirstQueuedAiUnit(string enemyDefId)
         {
             MissionDef mission = TestWorld.FlatMission(40, 30);
@@ -110,6 +121,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
                 "AI support acolyte should use its fire orb when an enemy is nearby.");
         }
 
+        /// <summary>
+        /// Economics the faction mission using the specified faction
+        /// </summary>
+        /// <param name="faction">The faction</param>
+        /// <returns>The mission</returns>
         private static MissionDef EconomicFactionMission(string faction)
         {
             MissionDef mission = TestWorld.FlatMission(40, 30);

@@ -12,13 +12,37 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public static class SceneRenderer
     {
+        /// <summary>
+        /// The canvas
+        /// </summary>
         private static readonly Vector4F CanvasColor = EditorTheme.Canvas;
+        /// <summary>
+        /// The text primary
+        /// </summary>
         private static readonly Vector4F GridColor = EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.07f);
+        /// <summary>
+        /// The text primary
+        /// </summary>
         private static readonly Vector4F GridMajorColor = EditorTheme.WithAlpha(EditorTheme.TextPrimary, 0.13f);
+        /// <summary>
+        /// The accent
+        /// </summary>
         private static readonly Vector4F AxisColor = EditorTheme.WithAlpha(EditorTheme.Accent, 0.55f);
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly Vector4F OutlineColor = new Vector4F(0f, 0f, 0f, 0.55f);
+        /// <summary>
+        /// The accent hover
+        /// </summary>
         private static readonly Vector4F SelectionColor = EditorTheme.AccentHover;
+        /// <summary>
+        /// The text primary
+        /// </summary>
         private static readonly Vector4F HandleColor = EditorTheme.TextPrimary;
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly Vector4F HandleBorderColor = new Vector4F(0f, 0f, 0f, 0.9f);
 
         /// <summary>
@@ -196,6 +220,13 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the joint marker using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="point">The point</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="color">The color</param>
         private static void DrawJointMarker(ImDrawListPtr drawList, Vector2F point, SceneJointKind kind, uint color)
         {
             if (kind == SceneJointKind.Weld)
@@ -576,6 +607,12 @@ namespace Alis.App.Engine.Editor
             return new Vector2F(basePoint.X + dx / length * 28f, basePoint.Y + dy / length * 28f);
         }
 
+        /// <summary>
+        /// Ises the major step using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="step">The step</param>
+        /// <returns>The bool</returns>
         private static bool IsMajorStep(float value, float step)
         {
             float ratio = value / step;

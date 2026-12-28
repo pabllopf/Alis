@@ -50,6 +50,10 @@ namespace Alis.App.Engine.Test.Agent
     /// </summary>
     public class AiAgentOptionalExtensionTests
     {
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "alis-optional-ai-" + Guid.NewGuid().ToString("N"));
@@ -57,6 +61,10 @@ namespace Alis.App.Engine.Test.Agent
             return root;
         }
 
+        /// <summary>
+        /// Deletes the directory using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteDirectory(string root)
         {
             try
@@ -72,6 +80,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that ai agent extension is opt in and gates runtime and tool window
+        /// </summary>
         [Fact]
         public void AiAgentExtension_IsOptInAndGatesRuntimeAndToolWindow()
         {
@@ -120,6 +131,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that ai agent commands and menus are hidden when disabled
+        /// </summary>
         [Fact]
         public void AiAgentCommandsAndMenus_AreHiddenWhenDisabled()
         {
@@ -162,6 +176,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that hub project creation skips ai files unless prompt opts in
+        /// </summary>
         [Fact]
         public void HubProjectCreation_SkipsAiFilesUnlessPromptOptsIn()
         {
@@ -187,6 +204,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that agent cli rejects projects where extension is disabled
+        /// </summary>
         [Fact]
         public void AgentCli_RejectsProjectsWhereExtensionIsDisabled()
         {

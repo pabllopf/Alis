@@ -11,19 +11,46 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Criticality used by engine validation guards.</summary>
     public enum EngineIssueSeverity
     {
+        /// <summary>
+        /// The trace engine issue severity
+        /// </summary>
         Trace,
+        /// <summary>
+        /// The debug engine issue severity
+        /// </summary>
         Debug,
+        /// <summary>
+        /// The info engine issue severity
+        /// </summary>
         Info,
+        /// <summary>
+        /// The warning engine issue severity
+        /// </summary>
         Warning,
+        /// <summary>
+        /// The error engine issue severity
+        /// </summary>
         Error,
+        /// <summary>
+        /// The critical engine issue severity
+        /// </summary>
         Critical,
+        /// <summary>
+        /// The fatal engine issue severity
+        /// </summary>
         Fatal
     }
 
     /// <summary>Build configuration compiled into this binary.</summary>
     public enum EngineBuildKind
     {
+        /// <summary>
+        /// The debug engine build kind
+        /// </summary>
         Debug,
+        /// <summary>
+        /// The release engine build kind
+        /// </summary>
         Release
     }
 
@@ -49,6 +76,14 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets the optional context (system/entity/file).</summary>
         public string Context { get; }
 
+        /// <summary>
+        /// Formats the message using the specified code
+        /// </summary>
+        /// <param name="code">The code</param>
+        /// <param name="message">The message</param>
+        /// <param name="severity">The severity</param>
+        /// <param name="context">The context</param>
+        /// <returns>The string</returns>
         private static string FormatMessage(string code, string message, EngineIssueSeverity severity, string context)
         {
             string prefix = "{ERROR} {critical} [" + (code ?? string.Empty) + "]";
@@ -198,13 +233,37 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public static class EngineDiagnostics
     {
+        /// <summary>
+        /// The gate
+        /// </summary>
         private static readonly object Gate = new object();
+        /// <summary>
+        /// The engine log entry
+        /// </summary>
         private static readonly List<EngineLogEntry> Entries = new List<EngineLogEntry>();
+        /// <summary>
+        /// The engine diagnostics statistics
+        /// </summary>
         private static readonly EngineDiagnosticsStatistics Statistics = new EngineDiagnosticsStatistics();
+        /// <summary>
+        /// The engine diagnostics options
+        /// </summary>
         private static EngineDiagnosticsOptions _options = new EngineDiagnosticsOptions();
+        /// <summary>
+        /// The sequence
+        /// </summary>
         private static long _sequence;
+        /// <summary>
+        /// The file writer
+        /// </summary>
         private static StreamWriter _fileWriter;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _fileWriterPath = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private static string _lastSinkError = string.Empty;
 
         /// <summary>Gets the active options snapshot.</summary>
@@ -499,6 +558,10 @@ namespace Alis.App.Engine.Engine2D
             preferences.LogFilePath = options.LogFilePath;
         }
 
+        /// <summary>
+        /// Writes the sinks locked using the specified formatted
+        /// </summary>
+        /// <param name="formatted">The formatted</param>
         private static void WriteSinksLocked(string formatted)
         {
             if (_options.WriteToConsole)
@@ -527,6 +590,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Writes the file locked using the specified formatted
+        /// </summary>
+        /// <param name="formatted">The formatted</param>
         private static void WriteFileLocked(string formatted)
         {
             if (Engine2DPlatform.IsBrowser())
@@ -562,6 +629,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Resolves the log file path
+        /// </summary>
+        /// <returns>The string</returns>
         private static string ResolveLogFilePath()
         {
             if (!string.IsNullOrWhiteSpace(_options.LogFilePath))
@@ -578,6 +649,9 @@ namespace Alis.App.Engine.Engine2D
             return Path.Combine(Path.Combine(Path.Combine(baseDir, "Alis"), "Logs"), "engine.log");
         }
 
+        /// <summary>
+        /// Closes the file writer
+        /// </summary>
         private static void CloseFileWriter()
         {
             if (_fileWriter != null)
@@ -597,6 +671,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Formats the entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <returns>The string</returns>
         private static string Format(EngineLogEntry entry)
         {
             StringBuilder builder = new StringBuilder(128);
@@ -868,6 +947,14 @@ namespace Alis.App.Engine.Engine2D
             return isDebugBuild && severity == EngineIssueSeverity.Error && EngineDiagnostics.Options.StrictValidation;
         }
 
+        /// <summary>
+        /// Logs the issue using the specified severity
+        /// </summary>
+        /// <param name="severity">The severity</param>
+        /// <param name="code">The code</param>
+        /// <param name="message">The message</param>
+        /// <param name="context">The context</param>
+        /// <param name="exception">The exception</param>
         private static void LogIssue(EngineIssueSeverity severity, string code, string message, string context,
             Exception exception)
         {

@@ -21,11 +21,23 @@ namespace Alis.Extension.Network.Test.Core
     /// <summary>Covers internal transport revalidation branches and listen address resolution.</summary>
     public class WebSocketNetworkTransportConcurrencyTests
     {
+        /// <summary>
+        /// Sets the field using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void SetField(object target, string name, object value)
         {
             target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).SetValue(target, value);
         }
 
+        /// <summary>
+        /// Gets the field using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="name">The name</param>
+        /// <returns>The object</returns>
         private static object GetField(object target, string name)
         {
             return target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(target);
@@ -53,6 +65,11 @@ namespace Alis.Extension.Network.Test.Core
             Assert.Throws<TargetInvocationException>(() => overload.Invoke(null, new object[] { "throw", (Func<string, IPAddress[]>) (name => throw new InvalidOperationException("dns")) }));
         }
 
+        /// <summary>
+        /// Resolves the host
+        /// </summary>
+        /// <param name="host">The host</param>
+        /// <returns>The ip address</returns>
         private static IPAddress Resolve(string host)
         {
             MethodInfo method = typeof(WebSocketNetworkTransport)

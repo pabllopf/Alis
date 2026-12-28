@@ -8,6 +8,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for skeleton hierarchy validation, FK, bind pose, two-bone IK and CPU skinning.</summary>
     public class SceneSkeletonTests
     {
+        /// <summary>
+        /// Creates the skeleton
+        /// </summary>
+        /// <returns>The skeleton</returns>
         private static SceneSkeleton CreateSkeleton()
         {
             SceneSkeleton skeleton = new SceneSkeleton { Name = "Arm" };
@@ -28,6 +32,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return skeleton;
         }
 
+        /// <summary>
+        /// Tests that hierarchy rejects invalid parents duplicates and cycles
+        /// </summary>
         [Fact]
         public void Hierarchy_RejectsInvalidParentsDuplicatesAndCycles()
         {
@@ -54,6 +61,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(skeleton.RemoveBone(2));
         }
 
+        /// <summary>
+        /// Tests that forward kinematics bind pose and clone are deterministic
+        /// </summary>
         [Fact]
         public void ForwardKinematics_BindPoseAndCloneAreDeterministic()
         {
@@ -99,6 +109,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(90f, skeleton.FindBone(1).LocalRotation);
         }
 
+        /// <summary>
+        /// Tests that two bone ik reaches clamps bends and stays finite
+        /// </summary>
         [Fact]
         public void TwoBoneIk_ReachesClampsBendsAndStaysFinite()
         {
@@ -141,6 +154,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(SceneSkeletonSolver.SolveTwoBoneIk(null, null, 1, 2, target).IsFinite);
         }
 
+        /// <summary>
+        /// Tests that skinning normalizes weights limits influences and diagnoses fallback
+        /// </summary>
         [Fact]
         public void Skinning_NormalizesWeightsLimitsInfluencesAndDiagnosesFallback()
         {

@@ -16,14 +16,34 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class SceneGameplayEcsTests
     {
+        /// <summary>
+        /// The fake player class
+        /// </summary>
+        /// <seealso cref="IPlayer"/>
         private sealed class FakePlayer : IPlayer
         {
+            /// <summary>
+            /// Gets or sets the value of the playing
+            /// </summary>
             public bool Playing { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the paused
+            /// </summary>
             public bool Paused { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the last play
+            /// </summary>
             public string LastPlay { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the last was loop
+            /// </summary>
             public bool LastWasLoop { get; private set; }
             public event EventHandler PlaybackFinished;
 
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName)
             {
                 LastPlay = fileName;
@@ -32,6 +52,11 @@ namespace Alis.App.Engine.Test.Editor
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop)
             {
                 LastPlay = fileName;
@@ -40,26 +65,42 @@ namespace Alis.App.Engine.Test.Editor
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause()
             {
                 Paused = true;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume()
             {
                 Paused = false;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop()
             {
                 Playing = false;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent) => Task.CompletedTask;
 
+            /// <summary>
+            /// Finishes this instance
+            /// </summary>
             public void Finish()
             {
                 Playing = false;
@@ -67,10 +108,20 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// The fake backend class
+        /// </summary>
         private sealed class FakeBackend
         {
+            /// <summary>
+            /// Gets the value of the players
+            /// </summary>
             public List<FakePlayer> Players { get; } = new List<FakePlayer>();
 
+            /// <summary>
+            /// Creates this instance
+            /// </summary>
+            /// <returns>The player</returns>
             public IPlayer Create()
             {
                 FakePlayer player = new FakePlayer();
@@ -79,6 +130,15 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Adds the object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The scene object</returns>
         private static SceneObject AddObject(SceneDocument scene, int id, string name, float x, float y)
         {
             SceneObject sceneObject = new SceneObject

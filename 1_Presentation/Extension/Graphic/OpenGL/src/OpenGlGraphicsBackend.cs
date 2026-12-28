@@ -11,6 +11,9 @@ namespace Alis.Extension.Graphic.OpenGL
         /// <summary>Stable backend identifier.</summary>
         public const string BackendId = "opengl";
 
+        /// <summary>
+        /// The open gl graphics backend
+        /// </summary>
         private static readonly OpenGlGraphicsBackend Instance = new OpenGlGraphicsBackend();
 
         /// <summary>

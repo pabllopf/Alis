@@ -27,12 +27,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Core
     [Collection("SaveStoreEnvironment")]
     public class DebugValidationTests
     {
+        /// <summary>
+        /// The expected check ids
+        /// </summary>
         private static readonly string[] ExpectedCheckIds =
         {
             "data", "missions", "factions", "progression", "localization", "wiki", "maps", "testing",
             "determinism", "save", "audio", "input", "graphics", "network", "cinematics"
         };
 
+        /// <summary>
+        /// Adds the game using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
         private static void WithGame(Action<RtsGame> action)
         {
             string directory = Path.Combine(Path.GetTempPath(), "alis_rts_debug_" + Guid.NewGuid().ToString("N"));
@@ -66,6 +73,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Core
             }
         }
 
+        /// <summary>
+        /// Attaches the world using the specified game
+        /// </summary>
+        /// <param name="game">The game</param>
         private static void AttachWorld(RtsGame game)
         {
             GameDatabase database = TestWorld.Database();

@@ -7,29 +7,71 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Playback looping behavior for timelines, flipbooks and state clips.</summary>
     public enum SceneAnimationLoopMode
     {
+        /// <summary>
+        /// The once scene animation loop mode
+        /// </summary>
         Once,
+        /// <summary>
+        /// The loop scene animation loop mode
+        /// </summary>
         Loop,
+        /// <summary>
+        /// The ping pong scene animation loop mode
+        /// </summary>
         PingPong
     }
 
     /// <summary>Interpolation applied between two animation keys.</summary>
     public enum SceneAnimationInterpolation
     {
+        /// <summary>
+        /// The step scene animation interpolation
+        /// </summary>
         Step,
+        /// <summary>
+        /// The linear scene animation interpolation
+        /// </summary>
         Linear,
+        /// <summary>
+        /// The cubic scene animation interpolation
+        /// </summary>
         Cubic
     }
 
     /// <summary>Typed scene property animated by a timeline track.</summary>
     public enum SceneAnimationPropertyKind
     {
+        /// <summary>
+        /// The position scene animation property kind
+        /// </summary>
         Position,
+        /// <summary>
+        /// The rotation scene animation property kind
+        /// </summary>
         Rotation,
+        /// <summary>
+        /// The scale scene animation property kind
+        /// </summary>
         Scale,
+        /// <summary>
+        /// The color scene animation property kind
+        /// </summary>
         Color,
+        /// <summary>
+        /// The sprite frame scene animation property kind
+        /// </summary>
         SpriteFrame,
+        /// <summary>
+        /// The flip scene animation property kind
+        /// </summary>
         FlipX,
+        /// <summary>
+        /// The flip scene animation property kind
+        /// </summary>
         FlipY,
+        /// <summary>
+        /// The active scene animation property kind
+        /// </summary>
         Active
     }
 
@@ -188,17 +230,49 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Ises the discrete using the specified property
+        /// </summary>
+        /// <param name="property">The property</param>
+        /// <returns>The bool</returns>
         private static bool IsDiscrete(SceneAnimationPropertyKind property) =>
             property == SceneAnimationPropertyKind.SpriteFrame || property == SceneAnimationPropertyKind.FlipX ||
             property == SceneAnimationPropertyKind.FlipY || property == SceneAnimationPropertyKind.Active;
 
+        /// <summary>
+        /// Lerps the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The vector</returns>
         private static Vector2F Lerp(Vector2F a, Vector2F b, float t) =>
             new Vector2F(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t);
 
+        /// <summary>
+        /// Lerps the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="t">The </param>
+        /// <returns>The vector</returns>
         private static Vector4F Lerp(Vector4F a, Vector4F b, float t) =>
             new Vector4F(a.X + (b.X - a.X) * t, a.Y + (b.Y - a.Y) * t, a.Z + (b.Z - a.Z) * t,
                 a.W + (b.W - a.W) * t);
 
+        /// <summary>
+        /// Hermites the p 0
+        /// </summary>
+        /// <param name="p0">The </param>
+        /// <param name="p1">The </param>
+        /// <param name="m0">The </param>
+        /// <param name="m1">The </param>
+        /// <param name="span">The span</param>
+        /// <param name="h00">The 00</param>
+        /// <param name="h10">The 10</param>
+        /// <param name="h01">The 01</param>
+        /// <param name="h11">The 11</param>
+        /// <returns>The float</returns>
         private static float Hermite(float p0, float p1, float m0, float m1, float span,
             float h00, float h10, float h01, float h11) =>
             h00 * p0 + h10 * span * m0 + h01 * p1 + h11 * span * m1;
@@ -449,22 +523,61 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneAnimationTimelinePlayer
     {
+        /// <summary>
+        /// The timeline layer class
+        /// </summary>
         private sealed class TimelineLayer
         {
+            /// <summary>
+            /// The layer id
+            /// </summary>
             public int LayerId;
+            /// <summary>
+            /// The timeline
+            /// </summary>
             public SceneAnimationTimeline Timeline;
+            /// <summary>
+            /// The weight
+            /// </summary>
             public float Weight = 1f;
+            /// <summary>
+            /// The reverse
+            /// </summary>
             public bool Reverse;
+            /// <summary>
+            /// The playing
+            /// </summary>
             public bool Playing = true;
+            /// <summary>
+            /// The raw time
+            /// </summary>
             public float RawTime;
+            /// <summary>
+            /// The first step
+            /// </summary>
             public bool FirstStep = true;
+            /// <summary>
+            /// The retarget map
+            /// </summary>
             public Dictionary<int, int> RetargetMap;
         }
 
+        /// <summary>
+        /// The scene animation timeline
+        /// </summary>
         private readonly Dictionary<int, SceneAnimationTimeline> _timelines =
             new Dictionary<int, SceneAnimationTimeline>();
+        /// <summary>
+        /// The timeline layer
+        /// </summary>
         private readonly List<TimelineLayer> _layers = new List<TimelineLayer>();
+        /// <summary>
+        /// The scene animation timeline event instance
+        /// </summary>
         private readonly List<SceneAnimationTimelineEventInstance> _events = new List<SceneAnimationTimelineEventInstance>();
+        /// <summary>
+        /// The next layer id
+        /// </summary>
         private int _nextLayerId = 1;
 
         /// <summary>Initializes a player optionally bound to a scene.</summary>
@@ -686,18 +799,53 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// The property accumulator class
+        /// </summary>
         private sealed class PropertyAccumulator
         {
+            /// <summary>
+            /// The target
+            /// </summary>
             public SceneObject Target;
+            /// <summary>
+            /// The property
+            /// </summary>
             public SceneAnimationPropertyKind Property;
+            /// <summary>
+            /// The total weight
+            /// </summary>
             public float TotalWeight;
+            /// <summary>
+            /// The vector sum
+            /// </summary>
             public Vector2F VectorSum;
+            /// <summary>
+            /// The color sum
+            /// </summary>
             public Vector4F ColorSum;
+            /// <summary>
+            /// The float sum
+            /// </summary>
             public float FloatSum;
+            /// <summary>
+            /// The int value
+            /// </summary>
             public int IntValue;
+            /// <summary>
+            /// The bool value
+            /// </summary>
             public bool BoolValue;
+            /// <summary>
+            /// The best discrete weight
+            /// </summary>
             public float BestDiscreteWeight = -1f;
 
+            /// <summary>
+            /// Adds the sample
+            /// </summary>
+            /// <param name="sample">The sample</param>
+            /// <param name="weight">The weight</param>
             public void Add(SceneAnimationKey sample, float weight)
             {
                 TotalWeight += weight;
@@ -715,6 +863,9 @@ namespace Alis.App.Engine.Engine2D
                 }
             }
 
+            /// <summary>
+            /// Applies this instance
+            /// </summary>
             public void Apply()
             {
                 if (TotalWeight <= 0.00001f || Target == null)
@@ -754,6 +905,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Maps the time using the specified raw time
+        /// </summary>
+        /// <param name="rawTime">The raw time</param>
+        /// <param name="timeline">The timeline</param>
+        /// <returns>The float</returns>
         private static float MapTime(float rawTime, SceneAnimationTimeline timeline)
         {
             float duration = timeline.EffectiveDuration;
@@ -785,6 +942,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Emits the events using the specified layer
+        /// </summary>
+        /// <param name="layer">The layer</param>
+        /// <param name="oldRaw">The old raw</param>
+        /// <param name="newRaw">The new raw</param>
+        /// <param name="duration">The duration</param>
         private void EmitEvents(TimelineLayer layer, float oldRaw, float newRaw, float duration)
         {
             SceneAnimationTimeline timeline = layer.Timeline;
@@ -832,6 +996,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Maps the segment time using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <param name="isStart">The is start</param>
+        /// <param name="rawForward">The raw forward</param>
+        /// <param name="timeline">The timeline</param>
+        /// <returns>The float</returns>
         private static float MapSegmentTime(float raw, bool isStart, bool rawForward,
             SceneAnimationTimeline timeline)
         {
@@ -857,6 +1029,14 @@ namespace Alis.App.Engine.Engine2D
             return MapTime(raw, timeline);
         }
 
+        /// <summary>
+        /// Fires the for segment using the specified layer
+        /// </summary>
+        /// <param name="layer">The layer</param>
+        /// <param name="rawStart">The raw start</param>
+        /// <param name="rawEnd">The raw end</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="firstStep">The first step</param>
         private void FireForSegment(TimelineLayer layer, float rawStart, float rawEnd, float duration,
             bool firstStep)
         {

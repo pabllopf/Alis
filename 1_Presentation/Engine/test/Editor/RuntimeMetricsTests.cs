@@ -17,6 +17,9 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class RuntimeMetricsTests
     {
+        /// <summary>
+        /// Tests that history ring buffer copy series and validation work
+        /// </summary>
         [Fact]
         public void History_RingBufferCopySeriesAndValidation_Work()
         {
@@ -59,6 +62,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(0, history.Count);
         }
 
+        /// <summary>
+        /// Tests that editor state play session records runtime and resource metrics
+        /// </summary>
         [Fact]
         public void EditorState_PlaySessionRecordsRuntimeAndResourceMetrics()
         {
@@ -103,6 +109,9 @@ namespace Alis.App.Engine.Test.Editor
             editor.Stop();
         }
 
+        /// <summary>
+        /// Tests that runtime metrics summary computes session percentiles and resource peaks
+        /// </summary>
         [Fact]
         public void RuntimeMetricsSummary_ComputesSessionPercentilesAndResourcePeaks()
         {
@@ -162,6 +171,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(0.0, summary.AverageFps, 3);
         }
 
+        /// <summary>
+        /// Tests that runtime metrics history copies extended resource series
+        /// </summary>
         [Fact]
         public void RuntimeMetricsHistory_CopiesExtendedResourceSeries()
         {
@@ -195,6 +207,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(8.0, values[0], 3);
         }
 
+        /// <summary>
+        /// Tests that runtime metrics menu entry exists
+        /// </summary>
         [Fact]
         public void RuntimeMetricsMenuEntryExists()
         {
@@ -203,6 +218,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Contains(window.Items, item => item.ActionId == "Runtime Metrics");
         }
 
+        /// <summary>
+        /// Metricses the window renders im plot dashboard while playing and after stop
+        /// </summary>
         [NativeImGuiFact]
         public void MetricsWindow_RendersImPlotDashboardWhilePlayingAndAfterStop()
         {

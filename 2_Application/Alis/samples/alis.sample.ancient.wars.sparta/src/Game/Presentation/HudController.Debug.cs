@@ -12,6 +12,9 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Localization;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
         /// <summary>

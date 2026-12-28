@@ -285,6 +285,11 @@ namespace Alis.Core.Aspect.Math
             return (int)(fromR + 0.5f);
         }
         
+        /// <summary>
+        /// Exps the from r
+        /// </summary>
+        /// <param name="fromR">The from</param>
+        /// <returns>The float</returns>
         public static float Exp(float fromR)
         {
             return (float)System.Math.Exp(fromR);

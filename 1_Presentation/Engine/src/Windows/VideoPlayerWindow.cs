@@ -22,6 +22,9 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal readonly ImGuiWindowFlags flags = ImGuiWindowFlags.NoCollapse;
 
+        /// <summary>
+        /// The view
+        /// </summary>
         private readonly AssetPreviewView _view;
 
         /// <summary>

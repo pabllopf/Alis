@@ -57,7 +57,13 @@ namespace Alis.App.Engine.Hub.Sections
     /// <seealso cref="ASection" />
     public class ProjectsSection : ASection
     {
+        /// <summary>
+        /// The not connected status
+        /// </summary>
         private const string NotConnectedStatus = "NOT CONNECTED";
+        /// <summary>
+        /// The embedded sample name
+        /// </summary>
         private const string EmbeddedSampleName = "Embedded sample project";
 
         /// <summary>
@@ -66,6 +72,10 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         internal static bool IsEmbeddedSampleAvailable => EngineBuildInfo.IsDebugBuild;
 
+        /// <summary>
+        /// Gets the sample path
+        /// </summary>
+        /// <returns>The string</returns>
         internal static string GetSamplePath()
         {
             if (OperatingSystem.IsBrowser())
@@ -107,56 +117,197 @@ namespace Alis.App.Engine.Hub.Sections
             return normalized.EndsWith("/Engine/sample/alis.app.engine.sample", StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// The catalog
+        /// </summary>
         private readonly HubProjectCatalog _catalog;
+        /// <summary>
+        /// The project service
+        /// </summary>
         private readonly HubProjectService _projectService;
+        /// <summary>
+        /// The project
+        /// </summary>
         private readonly List<Project> _allProjects = new List<Project>();
+        /// <summary>
+        /// The project
+        /// </summary>
         private readonly List<Project> _visibleProjects = new List<Project>();
+        /// <summary>
+        /// The catalog loaded
+        /// </summary>
         private bool _catalogLoaded;
 
+        /// <summary>
+        /// The project
+        /// </summary>
         private List<Project> projects = new List<Project>();
+        /// <summary>
+        /// The selected project index
+        /// </summary>
         internal int selectedProjectIndex = -1;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _selectedProjectPath = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         internal string searchQuery = string.Empty;
+        /// <summary>
+        /// The recent
+        /// </summary>
         private HubProjectSortMode _sortMode = HubProjectSortMode.Recent;
+        /// <summary>
+        /// The show create popup
+        /// </summary>
         private bool _showCreatePopup;
+        /// <summary>
+        /// The create popup requested
+        /// </summary>
         private bool _createPopupRequested;
+        /// <summary>
+        /// The show import popup
+        /// </summary>
         private bool _showImportPopup;
+        /// <summary>
+        /// The import popup requested
+        /// </summary>
         private bool _importPopupRequested;
+        /// <summary>
+        /// The show clone popup
+        /// </summary>
         private bool _showClonePopup;
+        /// <summary>
+        /// The clone popup requested
+        /// </summary>
         private bool _clonePopupRequested;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _feedback = string.Empty;
+        /// <summary>
+        /// The feedback is error
+        /// </summary>
         private bool _feedbackIsError;
+        /// <summary>
+        /// The open after create
+        /// </summary>
         private bool _openAfterCreate = true;
+        /// <summary>
+        /// The open after import
+        /// </summary>
         private bool _openAfterImport = true;
+        /// <summary>
+        /// The open after clone
+        /// </summary>
         private bool _openAfterClone = true;
+        /// <summary>
+        /// The clone task
+        /// </summary>
         private Task<HubCloneResult> _cloneTask;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _cloneStatus = string.Empty;
+        /// <summary>
+        /// The clone status is error
+        /// </summary>
         private bool _cloneStatusIsError;
+        /// <summary>
+        /// The selected inspection
+        /// </summary>
         private HubProjectInspection _selectedInspection;
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(256);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _projectNameBuffer = new UiTextBuffer(100);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _projectPathBuffer = new UiTextBuffer(256);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _editorVersionBuffer = new UiTextBuffer(50);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _promptBuffer = new UiTextBuffer(2048);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _importPathBuffer = new UiTextBuffer(512);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _cloneUrlBuffer = new UiTextBuffer(512);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _cloneParentBuffer = new UiTextBuffer(512);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _cloneNameBuffer = new UiTextBuffer(128);
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _pendingLocalOpenId = string.Empty;
+        /// <summary>
+        /// The auto open local after pick
+        /// </summary>
         private bool _autoOpenLocalAfterPick;
+        /// <summary>
+        /// The last local signature
+        /// </summary>
         private string _lastLocalSignature = "\0";
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _browserMessage = string.Empty;
+        /// <summary>
+        /// The browser message is error
+        /// </summary>
         private bool _browserMessageIsError;
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         internal string projectName = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         internal string projectPath = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         internal string editorVersion = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _projectPrompt = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _importPath = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _cloneUrl = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _cloneParent = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _cloneName = string.Empty;
 
         /// <summary>Gets the shared recent-project catalog.</summary>
@@ -254,6 +405,12 @@ namespace Alis.App.Engine.Hub.Sections
                 : inspection.Error, true);
         }
 
+        /// <summary>
+        /// Remembers the opened using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="inspection">The inspection</param>
+        /// <param name="source">The source</param>
         private void RememberOpened(Project project, HubProjectInspection inspection, string source)
         {
             string name = inspection != null && !string.IsNullOrWhiteSpace(inspection.Name) ? inspection.Name : project.Name;
@@ -302,6 +459,10 @@ namespace Alis.App.Engine.Hub.Sections
             SetFeedback("Opened terminal.", false);
         }
 
+        /// <summary>
+        /// Gets the default projects directory
+        /// </summary>
+        /// <returns>The string</returns>
         private static string GetDefaultProjectsDirectory()
         {
             try
@@ -377,6 +538,9 @@ namespace Alis.App.Engine.Hub.Sections
             RenderCloneProjectPopup();
         }
 
+        /// <summary>
+        /// Renders the feedback
+        /// </summary>
         private void RenderFeedback()
         {
             if (string.IsNullOrEmpty(_feedback))
@@ -389,12 +553,20 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.PopStyleColor();
         }
 
+        /// <summary>
+        /// Sets the feedback using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <param name="isError">The is error</param>
         private void SetFeedback(string message, bool isError)
         {
             _feedback = message ?? string.Empty;
             _feedbackIsError = isError;
         }
 
+        /// <summary>
+        /// Ensures the catalog loaded
+        /// </summary>
         private void EnsureCatalogLoaded()
         {
             if (_catalogLoaded)
@@ -409,6 +581,11 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Ises the browser project host using the specified status
+        /// </summary>
+        /// <param name="status">The status</param>
+        /// <returns>The bool</returns>
         private static bool IsBrowserProjectHost(BrowserLocalFileSystemStatus status)
         {
             return OperatingSystem.IsBrowser() || status.Supported || status.HasProject || status.Projects.Count > 0;
@@ -453,6 +630,12 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.PopStyleVar(1);
         }
 
+        /// <summary>
+        /// Renders the buttons using the specified button width
+        /// </summary>
+        /// <param name="buttonWidth">The button width</param>
+        /// <param name="elementHeight">The element height</param>
+        /// <param name="verticalOffset">The vertical offset</param>
         private void RenderButtons(float buttonWidth, float elementHeight, float verticalOffset)
         {
             ImGui.SetCursorPosY(ImGui.GetCursorPosY() - verticalOffset);
@@ -632,6 +815,9 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Creates the project from fields
+        /// </summary>
         private void CreateProjectFromFields()
         {
             HubProjectCreateResult result = _projectService.Create(projectPath, projectName, editorVersion, _projectPrompt);
@@ -661,6 +847,9 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Renders the import project popup
+        /// </summary>
         private void RenderImportProjectPopup()
         {
             if (_importPopupRequested)
@@ -772,6 +961,9 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Renders the clone project popup
+        /// </summary>
         private void RenderCloneProjectPopup()
         {
             if (_clonePopupRequested)
@@ -877,6 +1069,9 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Starts the clone from fields
+        /// </summary>
         private void StartCloneFromFields()
         {
             if (!HubProjectService.IsSupportedCloneSource(_cloneUrl, out string sourceError))
@@ -896,6 +1091,11 @@ namespace Alis.App.Engine.Hub.Sections
             _cloneTask = Task.Run(() => _projectService.CloneRepository(url, parent, name));
         }
 
+        /// <summary>
+        /// Derives the clone project name using the specified url
+        /// </summary>
+        /// <param name="url">The url</param>
+        /// <returns>The string</returns>
         private static string DeriveCloneProjectName(string url)
         {
             string value = (url ?? string.Empty).Trim().TrimEnd('/');
@@ -909,6 +1109,9 @@ namespace Alis.App.Engine.Hub.Sections
             return string.IsNullOrWhiteSpace(name) ? "ClonedProject" : name;
         }
 
+        /// <summary>
+        /// Polls the clone task
+        /// </summary>
         private void PollCloneTask()
         {
             if (_cloneTask == null || !_cloneTask.IsCompleted)
@@ -1064,6 +1267,9 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Renders the selected project panel
+        /// </summary>
         private void RenderSelectedProjectPanel()
         {
             if (string.IsNullOrEmpty(_selectedProjectPath))
@@ -1259,6 +1465,9 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Refreshes the desktop projects
+        /// </summary>
         private void RefreshDesktopProjects()
         {
             projects = new List<Project>();
@@ -1286,6 +1495,11 @@ namespace Alis.App.Engine.Hub.Sections
             UpdateSelectedIndex();
         }
 
+        /// <summary>
+        /// Samples the matches search using the specified sample path
+        /// </summary>
+        /// <param name="samplePath">The sample path</param>
+        /// <returns>The bool</returns>
         private bool SampleMatchesSearch(string samplePath)
         {
             if (!IsEmbeddedSampleAvailable)
@@ -1303,6 +1517,9 @@ namespace Alis.App.Engine.Hub.Sections
                    (samplePath ?? string.Empty).IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
+        /// <summary>
+        /// Applies the browser filter and sort
+        /// </summary>
         private void ApplyBrowserFilterAndSort()
         {
             projects = new List<Project>();
@@ -1340,6 +1557,9 @@ namespace Alis.App.Engine.Hub.Sections
             UpdateSelectedIndex();
         }
 
+        /// <summary>
+        /// Refreshes the current list
+        /// </summary>
         private void RefreshCurrentList()
         {
             RefreshBrowserLocalProjects();
@@ -1349,6 +1569,9 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Updates the selected index
+        /// </summary>
         private void UpdateSelectedIndex()
         {
             selectedProjectIndex = -1;
@@ -1367,6 +1590,11 @@ namespace Alis.App.Engine.Hub.Sections
             }
         }
 
+        /// <summary>
+        /// Adds the unique using the specified list
+        /// </summary>
+        /// <param name="list">The list</param>
+        /// <param name="project">The project</param>
         private static void AddUnique(List<Project> list, Project project)
         {
             for (int i = 0; i < list.Count; i++)
@@ -1380,6 +1608,11 @@ namespace Alis.App.Engine.Hub.Sections
             list.Add(project);
         }
 
+        /// <summary>
+        /// Ises the project in list using the specified local id
+        /// </summary>
+        /// <param name="localId">The local id</param>
+        /// <returns>The bool</returns>
         private bool IsProjectInList(string localId)
         {
             for (int i = 0; i < _allProjects.Count; i++)

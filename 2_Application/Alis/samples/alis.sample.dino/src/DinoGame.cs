@@ -108,9 +108,21 @@ namespace Alis.Sample.Dino
         /// <summary>Initial scroll speed.</summary>
         public const float BaseSpeed = 330f;
 
+        /// <summary>
+        /// The dino obstacle
+        /// </summary>
         private readonly List<DinoObstacle> _obstacles = new List<DinoObstacle>();
+        /// <summary>
+        /// The spawn timer
+        /// </summary>
         private float _spawnTimer;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0xD1A02026u;
 
         /// <summary>Initializes the game in the main menu.</summary>
@@ -301,6 +313,11 @@ namespace Alis.Sample.Dino
             DinoVelocity = velocity;
         }
 
+        /// <summary>
+        /// Overlapses the obstacle
+        /// </summary>
+        /// <param name="obstacle">The obstacle</param>
+        /// <returns>The bool</returns>
         private bool Overlaps(DinoObstacle obstacle)
         {
             GetDinoBox(out float left, out float top, out float right, out float bottom);
@@ -310,6 +327,9 @@ namespace Alis.Sample.Dino
                    bottom > obstacle.Y;
         }
 
+        /// <summary>
+        /// Spawns the random obstacle
+        /// </summary>
         private void SpawnRandomObstacle()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
@@ -325,6 +345,10 @@ namespace Alis.Sample.Dino
             SpawnObstacle(DesignWidth + 30f, GroundY - 58f, width, 58f, false);
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;

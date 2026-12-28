@@ -16,6 +16,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
     /// <summary>Tests multiple local profiles and the extended options persisted by the settings screens.</summary>
     public class MultiProfileAndOptionsTests
     {
+        /// <summary>
+        /// Temps the profile
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempProfile()
         {
             return Path.Combine(Path.GetTempPath(), "alis_profile_" + Guid.NewGuid().ToString("N") + ".json");

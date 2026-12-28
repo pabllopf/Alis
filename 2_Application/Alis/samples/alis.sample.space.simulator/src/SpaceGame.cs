@@ -160,11 +160,29 @@ namespace Alis.Sample.Space.Simulator
         /// <summary>Station docking radius.</summary>
         public const float StationRadius = 78f;
 
+        /// <summary>
+        /// The space asteroid
+        /// </summary>
         private readonly List<SpaceAsteroid> _asteroids = new List<SpaceAsteroid>();
+        /// <summary>
+        /// The space crystal
+        /// </summary>
         private readonly List<SpaceCrystal> _crystals = new List<SpaceCrystal>();
+        /// <summary>
+        /// The invulnerable
+        /// </summary>
         private float _invulnerable;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x5FACE026u;
+        /// <summary>
+        /// The holding cargo
+        /// </summary>
         private bool _holdingCargo;
 
         /// <summary>Initializes the simulator in the main menu.</summary>
@@ -426,6 +444,9 @@ namespace Alis.Sample.Space.Simulator
             _crystals.Clear();
         }
 
+        /// <summary>
+        /// Resolves the station docking
+        /// </summary>
         private void ResolveStationDocking()
         {
             float dx = ShipX - StationX;
@@ -463,6 +484,9 @@ namespace Alis.Sample.Space.Simulator
             _holdingCargo = false;
         }
 
+        /// <summary>
+        /// Resolves the asteroid damage
+        /// </summary>
         private void ResolveAsteroidDamage()
         {
             if (_invulnerable > 0f)
@@ -504,6 +528,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Spawns the crystal
+        /// </summary>
         private void SpawnCrystal()
         {
             for (int attempt = 0; attempt < 20; attempt++)
@@ -529,6 +556,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Spawns the asteroid
+        /// </summary>
         private void SpawnAsteroid()
         {
             float x = NextRandom() % 1280;
@@ -555,12 +585,23 @@ namespace Alis.Sample.Space.Simulator
             });
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
             return _randomState;
         }
 
+        /// <summary>
+        /// Wraps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The value</returns>
         private static float Wrap(float value, float min, float max)
         {
             float span = max - min;

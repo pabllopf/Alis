@@ -15,6 +15,9 @@ namespace Alis.App.Engine.Test.Core
     /// <summary>Verifies the Engine host uses every Alis.Core.Aspect module.</summary>
     public class EngineAspectRuntimeTests
     {
+        /// <summary>
+        /// Tests that aspect runtime should use all alis aspect modules
+        /// </summary>
         [Fact]
         public void AspectRuntime_ShouldUseAllAlisAspectModules()
         {
@@ -49,6 +52,9 @@ namespace Alis.App.Engine.Test.Core
             Assert.Contains("preferences=fluent", summary);
         }
 
+        /// <summary>
+        /// Tests that fluent preferences builder should implement i build contract
+        /// </summary>
         [Fact]
         public void FluentPreferencesBuilder_ShouldImplementIBuildContract()
         {
@@ -72,6 +78,9 @@ namespace Alis.App.Engine.Test.Core
             Assert.Equal(8, preferences.MaxAudioVoices);
         }
 
+        /// <summary>
+        /// Consoles the aspect command should report all aspect modules
+        /// </summary>
         [NativeImGuiFact]
         public void ConsoleAspectCommand_ShouldReportAllAspectModules()
         {

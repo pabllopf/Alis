@@ -12,6 +12,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
     /// <summary>Tests the RTS camera coordinate mapping, zoom anchoring and map clamping.</summary>
     public class CameraRigTests
     {
+        /// <summary>
+        /// News the camera
+        /// </summary>
+        /// <returns>The camera rig</returns>
         private static CameraRig NewCamera() => new CameraRig(1280, 720, 48, 40);
 
         /// <summary>Screen and simulation conversions are inverse of each other.</summary>

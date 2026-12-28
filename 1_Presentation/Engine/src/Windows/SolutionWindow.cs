@@ -21,6 +21,9 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal static string NameWindow => $"{FontAwesome5.ProjectDiagram} {Loc.T("Hierarchy")}###HierarchyWindow";
 
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
 
         /// <summary>
@@ -73,6 +76,10 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the toolbar using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
         private static void RenderToolbar(EditorState editor)
         {
             ImGui.BeginDisabled(editor.IsPlaying);
@@ -114,6 +121,11 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
         }
 
+        /// <summary>
+        /// Renders the objects using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="filter">The filter</param>
         private static void RenderObjects(EditorState editor, string filter)
         {
             List<SceneObject> ordered = new List<SceneObject>(editor.Scene.Objects);
@@ -210,6 +222,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Gets the shape icon using the specified shape
+        /// </summary>
+        /// <param name="shape">The shape</param>
+        /// <returns>The string</returns>
         private static string GetShapeIcon(SceneShapeKind shape)
         {
             switch (shape)

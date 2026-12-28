@@ -9,15 +9,41 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for runtime snapshots, typed save participants, checksums, backups, migration and storage.</summary>
     public class SceneSaveSystemTests
     {
+        /// <summary>
+        /// The counter participant class
+        /// </summary>
+        /// <seealso cref="ISceneSaveParticipant"/>
         private sealed class CounterParticipant : ISceneSaveParticipant
         {
+            /// <summary>
+            /// Gets the value of the type id
+            /// </summary>
             public string TypeId => "demo.counter";
+            /// <summary>
+            /// Gets the value of the version
+            /// </summary>
             public int Version => 1;
+            /// <summary>
+            /// Gets or sets the value of the count
+            /// </summary>
             public int Count { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the label
+            /// </summary>
             public string Label { get; set; } = "none";
+            /// <summary>
+            /// Gets or sets the value of the collected
+            /// </summary>
             public bool Collected { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the elapsed
+            /// </summary>
             public float Elapsed { get; set; }
 
+            /// <summary>
+            /// Captures the context
+            /// </summary>
+            /// <param name="context">The context</param>
             public void Capture(SceneSaveContext context)
             {
                 context.SetInt("count", Count);
@@ -26,6 +52,10 @@ namespace Alis.App.Engine.Test.Engine2D
                 context.SetFloat("elapsed", Elapsed);
             }
 
+            /// <summary>
+            /// Restores the context
+            /// </summary>
+            /// <param name="context">The context</param>
             public void Restore(SceneSaveContext context)
             {
                 Count = context.GetInt("count", -1);
@@ -35,6 +65,10 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the runtime
+        /// </summary>
+        /// <returns>The scene runtime</returns>
         private static SceneRuntime CreateRuntime()
         {
             SceneDocument scene = new SceneDocument { Name = "Save Scene", NextId = 1 };
@@ -50,6 +84,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return new SceneRuntime(scene);
         }
 
+        /// <summary>
+        /// Tests that capture and restore round trips scene and typed participants
+        /// </summary>
         [Fact]
         public void CaptureAndRestore_RoundTripsSceneAndTypedParticipants()
         {
@@ -93,6 +130,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Null(missing.Runtime);
         }
 
+        /// <summary>
+        /// Tests that checksum tamper and future schema are rejected
+        /// </summary>
         [Fact]
         public void ChecksumTamperAndFutureSchema_AreRejected()
         {
@@ -111,6 +151,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(SceneSaveCodec.TryDeserialize("{", out _, out error));
         }
 
+        /// <summary>
+        /// Tests that store backs up and recovers from primary corruption
+        /// </summary>
         [Fact]
         public void Store_BacksUpAndRecoversFromPrimaryCorruption()
         {
@@ -137,6 +180,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(string.IsNullOrEmpty(loadResult.Message));
         }
 
+        /// <summary>
+        /// Tests that store failed commit preserves previous save
+        /// </summary>
         [Fact]
         public void Store_FailedCommitPreservesPreviousSave()
         {
@@ -156,6 +202,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1f, loaded.PlaytimeSeconds);
         }
 
+        /// <summary>
+        /// Tests that store migrates older save and preserves original on failure
+        /// </summary>
         [Fact]
         public void Store_MigratesOlderSaveAndPreservesOriginalOnFailure()
         {
@@ -202,6 +251,11 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(badText, backend.Snapshot()[SceneSaveStore.PrimaryKey("bad")]);
         }
 
+        /// <summary>
+        /// Serializes the legacy using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
+        /// <returns>The string</returns>
         private static string SerializeLegacy(SceneSaveDocument document)
         {
             // Payload serializer is public; build a valid wrapper so checksum validation passes.
@@ -212,6 +266,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return "{\"Checksum\":\"" + checksum + "\",\"Payload\":\"" + escaped + "\"}";
         }
 
+        /// <summary>
+        /// Tests that file backend atomically writes and sanitizes slot names
+        /// </summary>
         [Fact]
         public void FileBackend_AtomicallyWritesAndSanitizesSlotNames()
         {

@@ -12,6 +12,9 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class GameObjectComponentTests
     {
+        /// <summary>
+        /// Tests that add and remove component updates object state and supports undo
+        /// </summary>
         [Fact]
         public void AddAndRemoveComponent_UpdatesObjectStateAndSupportsUndo()
         {
@@ -67,6 +70,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.False(target.HasComponent(SceneComponentKind.NodeScript));
         }
 
+        /// <summary>
+        /// Tests that sample scene only attaches relevant components and blocks while playing
+        /// </summary>
         [Fact]
         public void SampleScene_OnlyAttachesRelevantComponentsAndBlocksWhilePlaying()
         {
@@ -104,6 +110,9 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Tests that programmatic feature helpers attach their component kinds
+        /// </summary>
         [Fact]
         public void ProgrammaticFeatureHelpers_AttachTheirComponentKinds()
         {
@@ -122,6 +131,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.NotNull(target.Scripts);
         }
 
+        /// <summary>
+        /// Tests that component serialization round trips and infers legacy documents
+        /// </summary>
         [Fact]
         public void ComponentSerialization_RoundTripsAndInfersLegacyDocuments()
         {
@@ -188,6 +200,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.False(clone.HasComponent(SceneComponentKind.Renderer));
         }
 
+        /// <summary>
+        /// Tests that custom components add remove rename properties and undo
+        /// </summary>
         [Fact]
         public void CustomComponents_AddRemoveRenamePropertiesAndUndo()
         {
@@ -257,6 +272,9 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Tests that custom components round trip clone and handle corrupt arrays
+        /// </summary>
         [Fact]
         public void CustomComponents_RoundTripCloneAndHandleCorruptArrays()
         {

@@ -43,6 +43,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
     /// </summary>
     public static class AnimalSpecies
     {
+        /// <summary>
+        /// The idle max
+        /// </summary>
         private static readonly AnimalSpeciesDef[] Definitions =
         {
             new AnimalSpeciesDef { Id = "deer", Ecosystems = new[] { "highlands", "forest", "plains", "coast" }, WalkSpeed = 1.08f, FleeSpeed = 1.65f, Scale = 1.0f, ShadowWidth = 0.86f, ShadowHeight = 0.27f, IdleMin = 1.3f, IdleMax = 3.6f },
@@ -53,12 +56,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             new AnimalSpeciesDef { Id = "ostrich", Ecosystems = new[] { "desert", "nile", "wetlands" }, WalkSpeed = 1.12f, FleeSpeed = 1.78f, Scale = 1.0f, ShadowWidth = 0.74f, ShadowHeight = 0.25f, IdleMin = 1.2f, IdleMax = 3.4f },
         };
 
+        /// <summary>
+        /// The build lookup
+        /// </summary>
         private static readonly Dictionary<string, AnimalSpeciesDef> ById = BuildLookup();
+        /// <summary>
+        /// The build ecosystems
+        /// </summary>
         private static readonly Dictionary<string, string[]> EcosystemSpecies = BuildEcosystems();
 
         /// <summary>All species in deterministic catalogue order.</summary>
         public static IReadOnlyList<AnimalSpeciesDef> All => Definitions;
 
+        /// <summary>
+        /// Builds the lookup
+        /// </summary>
+        /// <returns>The map</returns>
         private static Dictionary<string, AnimalSpeciesDef> BuildLookup()
         {
             Dictionary<string, AnimalSpeciesDef> map = new Dictionary<string, AnimalSpeciesDef>(StringComparer.OrdinalIgnoreCase);
@@ -70,6 +83,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return map;
         }
 
+        /// <summary>
+        /// Builds the ecosystems
+        /// </summary>
+        /// <returns>The result</returns>
         private static Dictionary<string, string[]> BuildEcosystems()
         {
             Dictionary<string, List<string>> lists = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);

@@ -1096,6 +1096,11 @@ namespace Alis.Core.Graphic.Platforms.Web
             }
         }
 
+        /// <summary>
+        /// Reads the utf 8 null terminated using the specified pointer
+        /// </summary>
+        /// <param name="pointer">The pointer</param>
+        /// <returns>The string</returns>
         private static string ReadUtf8NullTerminated(IntPtr pointer)
         {
             if (pointer == IntPtr.Zero)

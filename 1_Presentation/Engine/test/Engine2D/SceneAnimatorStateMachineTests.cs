@@ -7,6 +7,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for animator state machines, priorities, triggers, blend weights and blend spaces.</summary>
     public class SceneAnimatorStateMachineTests
     {
+        /// <summary>
+        /// Tests that state machine transitions by parameters trigger and exit time
+        /// </summary>
         [Fact]
         public void StateMachine_TransitionsByParametersTriggerAndExitTime()
         {
@@ -51,6 +54,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(machine.SetTrigger("Grounded"));
         }
 
+        /// <summary>
+        /// Tests that state machine priority any state guard and self transition
+        /// </summary>
         [Fact]
         public void StateMachine_PriorityAnyStateGuardAndSelfTransition()
         {
@@ -91,6 +97,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1f, machine.LastBlendWeight);
         }
 
+        /// <summary>
+        /// Tests that blend spaces normalize weights and clamp endpoints
+        /// </summary>
         [Fact]
         public void BlendSpaces_NormalizeWeightsAndClampEndpoints()
         {

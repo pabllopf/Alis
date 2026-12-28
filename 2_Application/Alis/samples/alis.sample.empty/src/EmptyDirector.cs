@@ -43,8 +43,17 @@ namespace Alis.Sample.Empty
     /// </summary>
     public sealed class EmptyDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The menu top
+        /// </summary>
         private const float MenuTop = 430f;
+        /// <summary>
+        /// The empty game
+        /// </summary>
         private readonly EmptyGame _game = new EmptyGame();
+        /// <summary>
+        /// The icon
+        /// </summary>
         private Image _icon;
 
         /// <summary>Gets the minimal sample state.</summary>
@@ -96,6 +105,9 @@ namespace Alis.Sample.Empty
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             if (_game.MainMenu.SelectedItem == "Start")
@@ -109,12 +121,18 @@ namespace Alis.Sample.Empty
             }
         }
 
+        /// <summary>
+        /// Exits the sample
+        /// </summary>
         private void ExitSample()
         {
             _game.RequestExit();
             Context?.Exit();
         }
 
+        /// <summary>
+        /// Refreshes the checks
+        /// </summary>
         private void RefreshChecks()
         {
             _game.ClearChecks();
@@ -129,6 +147,9 @@ namespace Alis.Sample.Empty
             _game.ReportSystem("Assets", _icon != null, _icon != null ? "app.bmp loaded" : "app.bmp missing");
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -166,6 +187,10 @@ namespace Alis.Sample.Empty
             }
         }
 
+        /// <summary>
+        /// Draws the menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenu(UiBatch ui)
         {
             ui.Text("ALIS SAMPLE", 640f, 30f, new Color(255, 224, 132, 255), 3.2f, UiTextAlign.Center);
@@ -177,6 +202,10 @@ namespace Alis.Sample.Empty
                 new Color(112, 132, 158, 255), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the health check using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHealthCheck(UiBatch ui)
         {
             ui.Text("SYSTEM CHECK", 640f, 30f, new Color(255, 224, 132, 255), 3.0f, UiTextAlign.Center);
@@ -201,6 +230,14 @@ namespace Alis.Sample.Empty
             ui.Text("ESC EXIT", 640f, 672f, new Color(112, 132, 158, 255), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the centered panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void DrawCenteredPanel(UiBatch ui, float x, float y, float width, float height)
         {
             ui.Panel(x, y, width, height, new Color(17, 23, 36, 235), new Color(52, 72, 104, 255), 2f);

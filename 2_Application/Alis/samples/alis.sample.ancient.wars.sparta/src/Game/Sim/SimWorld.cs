@@ -130,11 +130,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Per-player fog of war grids, indexed by player id.</summary>
         private readonly List<VisibilityGrid> _visibility = new List<VisibilityGrid>();
 
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _auraMultiplierCache = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _commandAuraCache = new Dictionary<int, float>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, float> _buildingAuraCache = new Dictionary<int, float>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<int> _queryScratch = new List<int>(64);
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<int> _queryScratchB = new List<int>(64);
+        /// <summary>
+        /// The cache tick
+        /// </summary>
         private int _cacheTick = -1;
 
         /// <summary>Cumulative units killed keyed by "<owner>:<defId>" for mission triggers and objectives.</summary>
@@ -375,6 +393,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return total;
         }
 
+        /// <summary>
+        /// Matches the counter key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="playerId">The player id</param>
+        /// <param name="defId">The def id</param>
+        /// <returns>The bool</returns>
         private static bool MatchCounterKey(string key, int playerId, string defId)
         {
             if (string.IsNullOrEmpty(key))
@@ -1506,6 +1531,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return multiplier;
         }
 
+        /// <summary>
+        /// Computes the command aura using the specified attacker
+        /// </summary>
+        /// <param name="attacker">The attacker</param>
+        /// <returns>The command bonus</returns>
         private float ComputeCommandAura(Unit attacker)
         {
             float commandBonus = 0f;
@@ -1525,6 +1555,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return commandBonus;
         }
 
+        /// <summary>
+        /// Computes the building aura using the specified attacker
+        /// </summary>
+        /// <param name="attacker">The attacker</param>
+        /// <returns>The building aura</returns>
         private float ComputeBuildingAura(Unit attacker)
         {
             float buildingAura = 1f;

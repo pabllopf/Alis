@@ -15,6 +15,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
     /// <summary>Tests map queries, placement validation, fog state storage and spatial buckets.</summary>
     public class MapGridAndVisibilityTests
     {
+        /// <summary>
+        /// Grids the rows
+        /// </summary>
+        /// <param name="rows">The rows</param>
+        /// <returns>The grid</returns>
         private static MapGrid Grid(params string[] rows)
         {
             MapGrid grid = new MapGrid();

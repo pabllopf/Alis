@@ -12,16 +12,42 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Missions;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
+        /// <summary>
+        /// The preview reference width
+        /// </summary>
         private const int PreviewReferenceWidth = 56;
+        /// <summary>
+        /// The preview reference height
+        /// </summary>
         private const int PreviewReferenceHeight = 40;
+        /// <summary>
+        /// The preview ruler step
+        /// </summary>
         private const int PreviewRulerStep = 4;
+        /// <summary>
+        /// The preview scale tiles
+        /// </summary>
         private const int PreviewScaleTiles = 8;
 
+        /// <summary>
+        /// The custom preview
+        /// </summary>
         private SkirmishPreview _customPreview;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _customPreviewKey = string.Empty;
 
+        /// <summary>
+        /// Gets the custom preview using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <returns>The custom preview</returns>
         private SkirmishPreview GetCustomPreview(CustomMapInfo map)
         {
             if (_game.Database == null || map == null)
@@ -175,6 +201,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview board using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private static void DrawPreviewBoard(UiBatch ui, float x, float y, float w, float h)
         {
             ui.Rect(x, y, w, h, new Color(10, 14, 18, 255));
@@ -191,6 +225,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview frame using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
+        /// <param name="mapW">The map</param>
+        /// <param name="mapH">The map</param>
         private static void DrawPreviewFrame(UiBatch ui, float mapX, float mapY, float mapW, float mapH)
         {
             ui.Rect(mapX + 3f, mapY + 4f, mapW, mapH, new Color(0, 0, 0, 125));
@@ -204,6 +246,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(mapX + mapW + 2f, mapY + mapH + 2f, 2f, 2f, pin);
         }
 
+        /// <summary>
+        /// Draws the preview terrain using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="preview">The preview</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
+        /// <param name="cell">The cell</param>
         private static void DrawPreviewTerrain(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
         {
             for (int row = 0; row < preview.Height; row++)
@@ -341,6 +391,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview shore edges using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="preview">The preview</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="cell">The cell</param>
+        /// <param name="rock">The rock</param>
         private static void DrawPreviewShoreEdges(UiBatch ui, SkirmishPreview preview, int col, int row,
             float x, float y, float cell, bool rock)
         {
@@ -376,6 +437,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview chunk grid using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="preview">The preview</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
+        /// <param name="mapW">The map</param>
+        /// <param name="mapH">The map</param>
+        /// <param name="cell">The cell</param>
         private static void DrawPreviewChunkGrid(UiBatch ui, SkirmishPreview preview, float mapX, float mapY,
             float mapW, float mapH, float cell)
         {
@@ -392,6 +463,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview rulers using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="preview">The preview</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
+        /// <param name="cell">The cell</param>
         private static void DrawPreviewRulers(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
         {
             int majorStep = Math.Max(8, preview.ChunkSize);
@@ -412,6 +491,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview resources using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="preview">The preview</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
+        /// <param name="cell">The cell</param>
         private static void DrawPreviewResources(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
         {
             float marker = MathF.Max(4.2f, cell * 0.58f);
@@ -464,6 +551,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview bases using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="preview">The preview</param>
+        /// <param name="mapX">The map</param>
+        /// <param name="mapY">The map</param>
+        /// <param name="cell">The cell</param>
         private void DrawPreviewBases(UiBatch ui, SkirmishPreview preview, float mapX, float mapY, float cell)
         {
             float stroke = MathF.Max(1f, cell * 0.12f);
@@ -522,6 +617,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the preview scale using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="preview">The preview</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="cell">The cell</param>
         private static void DrawPreviewScale(UiBatch ui, SkirmishPreview preview, float x, float y, float w, float h, float cell)
         {
             float textY = y + h - 21f;
@@ -539,6 +644,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 UiTheme.Dim, 0.68f, UiTextAlign.Right, false);
         }
 
+        /// <summary>
+        /// Draws the preview resource row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="iconName">The icon name</param>
+        /// <param name="color">The color</param>
+        /// <param name="text">The text</param>
+        /// <param name="maxText">The max text</param>
         private static void DrawPreviewResourceRow(UiBatch ui, float x, float y, string iconName, Color color, string text, float maxText)
         {
             var icon = UiAssets.Icon(iconName);
@@ -555,6 +670,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(UiTheme.FitText(text, maxText, 0.72f), x + 16f, y, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the preview base row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="text">The text</param>
+        /// <param name="maxText">The max text</param>
         private static void DrawPreviewBaseRow(UiBatch ui, float x, float y, Color color, string text, float maxText)
         {
             ui.Rect(x, y, 11f, 11f, new Color(8, 10, 12, 240));
@@ -563,12 +687,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(UiTheme.FitText(text, maxText, 0.72f), x + 16f, y - 1f, UiTheme.Parchment, 0.72f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Bases the preview color using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <returns>The color</returns>
         private Color BasePreviewColor(int ownerId)
         {
             int colourIndex = ownerId <= 0 ? _game.CustomColorIndex : _game.CustomOpponentColour(ownerId - 1);
             return ArmyColor(colourIndex);
         }
 
+        /// <summary>
+        /// Previews the resource color using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The color</returns>
         private static Color PreviewResourceColor(string kind)
         {
             switch (kind)
@@ -579,6 +713,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Previews the terrain color using the specified terrain
+        /// </summary>
+        /// <param name="terrain">The terrain</param>
+        /// <returns>The color</returns>
         private static Color PreviewTerrainColor(char terrain)
         {
             switch (terrain)
@@ -591,6 +730,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Previews the terrain at using the specified preview
+        /// </summary>
+        /// <param name="preview">The preview</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The char</returns>
         private static char PreviewTerrainAt(SkirmishPreview preview, int col, int row)
         {
             if (preview == null || col < 0 || row < 0 || row >= preview.Tiles.Count)
@@ -602,6 +748,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return col < line.Length ? line[col] : '.';
         }
 
+        /// <summary>
+        /// Previews the hash using the specified col
+        /// </summary>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <returns>The int</returns>
         private static int PreviewHash(int col, int row)
         {
             unchecked
@@ -612,6 +764,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Previews the shade using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="delta">The delta</param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color PreviewShade(Color color, int delta, byte alpha)
         {
             return new Color(
@@ -621,6 +780,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 alpha);
         }
 
+        /// <summary>
+        /// Sames the preview color using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The bool</returns>
         private static bool SamePreviewColor(Color a, Color b)
         {
             return a.R == b.R && a.G == b.G && a.B == b.B && a.A == b.A;

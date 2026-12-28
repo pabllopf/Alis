@@ -60,10 +60,25 @@ namespace Alis.App.Engine.Core
         ///     Serialized project configuration used by browser builds (browser hosts have no persistent temp folder).
         /// </summary>
         private static string browserProjectConfig = string.Empty;
+        /// <summary>
+        /// The was editor playing
+        /// </summary>
         private bool _wasEditorPlaying;
+        /// <summary>
+        /// The project
+        /// </summary>
         private Project _project;
+        /// <summary>
+        /// The extension state initialized
+        /// </summary>
         private bool _extensionStateInitialized;
+        /// <summary>
+        /// The extension state root
+        /// </summary>
         private string _extensionStateRoot = "\0";
+        /// <summary>
+        /// The ai agent extension enabled
+        /// </summary>
         private bool _aiAgentExtensionEnabled;
 
         /// <summary>
@@ -262,6 +277,11 @@ namespace Alis.App.Engine.Core
             Project = projectToLoad;
         }
 
+        /// <summary>
+        /// Creates the default project using the specified browser
+        /// </summary>
+        /// <param name="browser">The browser</param>
+        /// <returns>The project</returns>
         private static Project CreateDefaultProject(bool browser)
         {
             if (EngineBuildInfo.IsDebugBuild)
@@ -274,6 +294,12 @@ namespace Alis.App.Engine.Core
                 browser ? "now" : "Never", "v0.8.6");
         }
 
+        /// <summary>
+        /// Normalizes the project for build using the specified project
+        /// </summary>
+        /// <param name="project">The project</param>
+        /// <param name="browser">The browser</param>
+        /// <returns>The project</returns>
         private static Project NormalizeProjectForBuild(Project project, bool browser)
         {
             return !EngineBuildInfo.IsDebugBuild && ProjectsSection.IsEmbeddedSamplePath(project.Path)

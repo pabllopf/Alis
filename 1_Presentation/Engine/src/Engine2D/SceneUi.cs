@@ -7,28 +7,67 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Layout strategy applied to a UI container node.</summary>
     public enum SceneUiLayoutMode
     {
+        /// <summary>
+        /// The none scene ui layout mode
+        /// </summary>
         None,
+        /// <summary>
+        /// The horizontal scene ui layout mode
+        /// </summary>
         Horizontal,
+        /// <summary>
+        /// The vertical scene ui layout mode
+        /// </summary>
         Vertical,
+        /// <summary>
+        /// The grid scene ui layout mode
+        /// </summary>
         Grid
     }
 
     /// <summary>Main-axis alignment for container layout.</summary>
     public enum SceneUiAlign
     {
+        /// <summary>
+        /// The start scene ui align
+        /// </summary>
         Start,
+        /// <summary>
+        /// The center scene ui align
+        /// </summary>
         Center,
+        /// <summary>
+        /// The end scene ui align
+        /// </summary>
         End
     }
 
     /// <summary>Logical focus navigation direction.</summary>
     public enum SceneUiFocusDirection
     {
+        /// <summary>
+        /// The next scene ui focus direction
+        /// </summary>
         Next,
+        /// <summary>
+        /// The previous scene ui focus direction
+        /// </summary>
         Previous,
+        /// <summary>
+        /// The up scene ui focus direction
+        /// </summary>
         Up,
+        /// <summary>
+        /// The down scene ui focus direction
+        /// </summary>
         Down,
+        /// <summary>
+        /// The left scene ui focus direction
+        /// </summary>
         Left,
+        /// <summary>
+        /// The right scene ui focus direction
+        /// </summary>
         Right
     }
 
@@ -89,8 +128,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>A UI tree node with anchored rect layout, styling, focus and pointer callbacks.</summary>
     public sealed class SceneUiNode
     {
+        /// <summary>
+        /// The scene ui node
+        /// </summary>
         private readonly List<SceneUiNode> _children = new List<SceneUiNode>();
+        /// <summary>
+        /// The disposable
+        /// </summary>
         private readonly List<IDisposable> _bindings = new List<IDisposable>();
+        /// <summary>
+        /// The scene ui focus direction
+        /// </summary>
         private readonly Dictionary<SceneUiFocusDirection, int> _explicitFocus = new Dictionary<SceneUiFocusDirection, int>();
 
         /// <summary>Initializes a node.</summary>
@@ -430,6 +478,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Observable value used by typed UI bindings; ValueChanged fires only when the value changes.</summary>
     public sealed class SceneUiObservable<T>
     {
+        /// <summary>
+        /// The value
+        /// </summary>
         private T _value;
 
         /// <summary>Initializes the observable with an initial value.</summary>
@@ -460,20 +511,47 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Registers the subscriber
+        /// </summary>
         internal void RegisterSubscriber() => SubscriberCount++;
 
+        /// <summary>
+        /// Unregisters the subscriber
+        /// </summary>
         internal void UnregisterSubscriber() => SubscriberCount = EngineMath.Max(0, SubscriberCount - 1);
     }
 
     /// <summary>Lifetime-managed text binding between a node and an observable string.</summary>
     public sealed class SceneUiTextBinding : IDisposable
     {
+        /// <summary>
+        /// The node
+        /// </summary>
         private readonly SceneUiNode _node;
+        /// <summary>
+        /// The source
+        /// </summary>
         private readonly SceneUiObservable<string> _source;
+        /// <summary>
+        /// The two way
+        /// </summary>
         private readonly bool _twoWay;
+        /// <summary>
+        /// The handler
+        /// </summary>
         private readonly Action<string> _handler;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SceneUiTextBinding"/> class
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="source">The source</param>
+        /// <param name="twoWay">The two way</param>
         internal SceneUiTextBinding(SceneUiNode node, SceneUiObservable<string> source, bool twoWay)
         {
             _node = node;
@@ -536,14 +614,41 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Canvas root with layout pass, hit testing, modal routing, focus navigation, bindings and themes.</summary>
     public sealed class SceneUiCanvas
     {
+        /// <summary>
+        /// The root
+        /// </summary>
         private readonly SceneUiNode _root;
+        /// <summary>
+        /// The layout revision
+        /// </summary>
         private int _layoutRevision = -1;
+        /// <summary>
+        /// The layout size
+        /// </summary>
         private Vector2F _layoutSize;
+        /// <summary>
+        /// The focused node id
+        /// </summary>
         private int _focusedNodeId;
+        /// <summary>
+        /// The modal node id
+        /// </summary>
         private int _modalNodeId;
+        /// <summary>
+        /// The focus before modal
+        /// </summary>
         private int _focusBeforeModal;
+        /// <summary>
+        /// The pressed node
+        /// </summary>
         private SceneUiNode _pressedNode;
+        /// <summary>
+        /// The drag node
+        /// </summary>
         private SceneUiNode _dragNode;
+        /// <summary>
+        /// The stack
+        /// </summary>
         private readonly Stack<int> _focusStack = new Stack<int>();
 
         /// <summary>Initializes a canvas with a root node whose id is zero.</summary>
@@ -849,6 +954,11 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Activates the node using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="pointerEvent">The pointer event</param>
         private void ActivateNode(SceneUiNode target, SceneUiPointerEvent pointerEvent)
         {
             if (target.Widget == SceneUiWidgetKind.Toggle)
@@ -869,6 +979,11 @@ namespace Alis.App.Engine.Engine2D
             target.Clicked?.Invoke(target, pointerEvent);
         }
 
+        /// <summary>
+        /// Updates the slider from pointer using the specified slider
+        /// </summary>
+        /// <param name="slider">The slider</param>
+        /// <param name="pointerX">The pointer</param>
         private static void UpdateSliderFromPointer(SceneUiNode slider, float pointerX)
         {
             float width = slider.Bounds.Size.X;
@@ -1071,6 +1186,11 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Collects the focusable recursive using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="result">The result</param>
         private void CollectFocusableRecursive(SceneUiNode node, List<SceneUiNode> result)
         {
             if (!node.Visible)
@@ -1098,6 +1218,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Sets the focus internal using the specified node id
+        /// </summary>
+        /// <param name="nodeId">The node id</param>
+        /// <param name="force">The force</param>
+        /// <returns>The bool</returns>
         private bool SetFocusInternal(int nodeId, bool force)
         {
             if (nodeId != 0)
@@ -1145,6 +1271,12 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Hits the test node using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="point">The point</param>
+        /// <returns>The scene ui node</returns>
         private SceneUiNode HitTestNode(SceneUiNode node, Vector2F point)
         {
             if (!node.Visible || !IsWithinClip(node, point))
@@ -1170,6 +1302,12 @@ namespace Alis.App.Engine.Engine2D
             return null;
         }
 
+        /// <summary>
+        /// Ises the within clip using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="point">The point</param>
+        /// <returns>The bool</returns>
         private static bool IsWithinClip(SceneUiNode node, Vector2F point)
         {
             if (node.Bounds.Size.X <= 0f || node.Bounds.Size.Y <= 0f)
@@ -1185,6 +1323,11 @@ namespace Alis.App.Engine.Engine2D
             return node.ClipRect == null || node.ClipRect.Value.Contains(point);
         }
 
+        /// <summary>
+        /// Updates the hover states using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="hovered">The hovered</param>
         private void UpdateHoverStates(SceneUiNode node, SceneUiNode hovered)
         {
             bool shouldHover = hovered != null && (node.Id == hovered.Id || IsDescendantOrSelf(hovered, node));
@@ -1195,6 +1338,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Layouts the node using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="parentBounds">The parent bounds</param>
+        /// <param name="isRoot">The is root</param>
+        /// <param name="parentClip">The parent clip</param>
+        /// <param name="count">The count</param>
         private void LayoutNode(SceneUiNode node, Bounds2D parentBounds, bool isRoot, Bounds2D? parentClip,
             ref int count)
         {
@@ -1239,6 +1390,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Computes the anchor bounds using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="parent">The parent</param>
+        /// <returns>The bounds</returns>
         private static Bounds2D ComputeAnchorBounds(SceneUiNode node, Bounds2D parent)
         {
             Vector2F parentSize = parent.Size;
@@ -1277,6 +1434,13 @@ namespace Alis.App.Engine.Engine2D
             return new Bounds2D(new Vector2F(minX, minY), new Vector2F(minX + width, minY + height));
         }
 
+        /// <summary>
+        /// Layouts the container children using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="parentBounds">The parent bounds</param>
+        /// <param name="clip">The clip</param>
+        /// <param name="count">The count</param>
         private void LayoutContainerChildren(SceneUiNode parent, Bounds2D parentBounds, Bounds2D? clip, ref int count)
         {
             float innerMinX = parentBounds.Min.X + parent.Padding;
@@ -1376,6 +1540,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Layouts the child assigned using the specified child
+        /// </summary>
+        /// <param name="child">The child</param>
+        /// <param name="bounds">The bounds</param>
+        /// <param name="clip">The clip</param>
+        /// <param name="count">The count</param>
         private void LayoutChildAssigned(SceneUiNode child, Bounds2D bounds, Bounds2D? clip, ref int count)
         {
             child.Bounds = bounds;
@@ -1397,6 +1568,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Main the size using the specified child
+        /// </summary>
+        /// <param name="child">The child</param>
+        /// <param name="horizontal">The horizontal</param>
+        /// <returns>The float</returns>
         private static float MainSize(SceneUiNode child, bool horizontal)
         {
             float primary = horizontal ? child.SizeDelta.X : child.SizeDelta.Y;
@@ -1410,12 +1587,24 @@ namespace Alis.App.Engine.Engine2D
             return EngineMathF.Max(minPrimary, EngineMathF.Min(maxPrimary, primary));
         }
 
+        /// <summary>
+        /// Alignments the offset using the specified align
+        /// </summary>
+        /// <param name="align">The align</param>
+        /// <param name="available">The available</param>
+        /// <param name="total">The total</param>
+        /// <returns>The float</returns>
         private static float AlignmentOffset(SceneUiAlign align, float available, float total)
         {
             float remaining = EngineMathF.Max(0f, available - total);
             return align == SceneUiAlign.Center ? remaining * 0.5f : align == SceneUiAlign.End ? remaining : 0f;
         }
 
+        /// <summary>
+        /// Ises the effectively enabled using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The bool</returns>
         private static bool IsEffectivelyEnabled(SceneUiNode node)
         {
             if (node == null || !node.Interactable)
@@ -1437,6 +1626,12 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Ises the descendant or self using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="ancestor">The ancestor</param>
+        /// <returns>The bool</returns>
         private static bool IsDescendantOrSelf(SceneUiNode node, SceneUiNode ancestor)
         {
             SceneUiNode cursor = node;
@@ -1453,6 +1648,11 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Finds the first focusable using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <returns>The scene ui node</returns>
         private static SceneUiNode FindFirstFocusable(SceneUiNode node)
         {
             if (!node.Visible)
@@ -1477,6 +1677,12 @@ namespace Alis.App.Engine.Engine2D
             return null;
         }
 
+        /// <summary>
+        /// Intersects the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The bounds</returns>
         private static Bounds2D Intersect(Bounds2D a, Bounds2D b)
         {
             return new Bounds2D(

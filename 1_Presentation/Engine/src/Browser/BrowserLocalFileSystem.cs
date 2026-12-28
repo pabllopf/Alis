@@ -122,8 +122,17 @@ namespace Alis.App.Engine.Browser
     /// </summary>
     public static class BrowserLocalFileSystem
     {
+        /// <summary>
+        /// The create default bridge
+        /// </summary>
         private static IBrowserLocalFileSystemBridge _bridge = CreateDefaultBridge();
+        /// <summary>
+        /// The cached file revision
+        /// </summary>
         private static int _cachedFileRevision = -1;
+        /// <summary>
+        /// The browser local file info
+        /// </summary>
         private static readonly List<BrowserLocalFileInfo> CachedFiles = new List<BrowserLocalFileInfo>();
 
         /// <summary>Gets the latest parsed browser filesystem status.</summary>
@@ -481,6 +490,11 @@ namespace Alis.App.Engine.Browser
             return null;
         }
 
+        /// <summary>
+        /// Parses the status using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
+        /// <returns>The status</returns>
         private static BrowserLocalFileSystemStatus ParseStatus(string payload)
         {
             BrowserLocalFileSystemStatus status = new BrowserLocalFileSystemStatus();
@@ -565,11 +579,21 @@ namespace Alis.App.Engine.Browser
             return status;
         }
 
+        /// <summary>
+        /// Normalizes the relative path using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string NormalizeRelativePath(string path)
         {
             return (path ?? string.Empty).Replace('\\', '/').TrimStart('/');
         }
 
+        /// <summary>
+        /// Sanitizes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Sanitize(string value)
         {
             if (string.IsNullOrEmpty(value))
@@ -580,6 +604,10 @@ namespace Alis.App.Engine.Browser
             return value.Replace('\n', ' ').Replace('\r', ' ').Replace('\t', ' ');
         }
 
+        /// <summary>
+        /// Creates the default bridge
+        /// </summary>
+        /// <returns>The browser local file system bridge</returns>
         private static IBrowserLocalFileSystemBridge CreateDefaultBridge()
         {
 #if browserwasm
@@ -591,28 +619,84 @@ namespace Alis.App.Engine.Browser
             return new UnsupportedBrowserLocalFileSystemBridge();
         }
 
+        /// <summary>
+        /// The unsupported browser local file system bridge class
+        /// </summary>
+        /// <seealso cref="IBrowserLocalFileSystemBridge"/>
         private sealed class UnsupportedBrowserLocalFileSystemBridge : IBrowserLocalFileSystemBridge
         {
+            /// <summary>
+            /// Gets the status text
+            /// </summary>
+            /// <returns>The string</returns>
             public string GetStatusText() => "supported=0";
 
+            /// <summary>
+            /// Picks the project
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool PickProject() => false;
 
+            /// <summary>
+            /// Requests the permission
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool RequestPermission() => false;
 
+            /// <summary>
+            /// Opens the project using the specified id
+            /// </summary>
+            /// <param name="id">The id</param>
+            /// <returns>The bool</returns>
             public bool OpenProject(string id) => false;
 
+            /// <summary>
+            /// Forgets the project using the specified id
+            /// </summary>
+            /// <param name="id">The id</param>
+            /// <returns>The bool</returns>
             public bool ForgetProject(string id) => false;
 
+            /// <summary>
+            /// Reads the text file using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The string</returns>
             public string ReadTextFile(string relativePath) => null;
 
+            /// <summary>
+            /// Reads the file base 64 using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The string</returns>
             public string ReadFileBase64(string relativePath) => null;
 
+            /// <summary>
+            /// Writes the text file using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <param name="content">The content</param>
+            /// <returns>The bool</returns>
             public bool WriteTextFile(string relativePath, string content) => false;
 
+            /// <summary>
+            /// Deletes the file using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The bool</returns>
             public bool DeleteFile(string relativePath) => false;
 
+            /// <summary>
+            /// Creates the directory using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The bool</returns>
             public bool CreateDirectory(string relativePath) => false;
 
+            /// <summary>
+            /// Gets the file list text
+            /// </summary>
+            /// <returns>The string</returns>
             public string GetFileListText() => string.Empty;
         }
 

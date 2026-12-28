@@ -180,14 +180,41 @@ namespace Alis.Sample.Inefable
         /// <summary>Player collision radius.</summary>
         public const float PlayerRadius = 21f;
 
+        /// <summary>
+        /// The inefable enemy
+        /// </summary>
         private readonly List<InefableEnemy> _enemies = new List<InefableEnemy>();
+        /// <summary>
+        /// The inefable shot
+        /// </summary>
         private readonly List<InefableShot> _shots = new List<InefableShot>();
+        /// <summary>
+        /// The inefable pickup
+        /// </summary>
         private readonly List<InefablePickup> _pickups = new List<InefablePickup>();
+        /// <summary>
+        /// The shot cooldown
+        /// </summary>
         private float _shotCooldown;
+        /// <summary>
+        /// The invulnerable
+        /// </summary>
         private float _invulnerable;
+        /// <summary>
+        /// The wave delay
+        /// </summary>
         private float _waveDelay;
+        /// <summary>
+        /// The facing
+        /// </summary>
         private float _facingX = 1f;
+        /// <summary>
+        /// The facing
+        /// </summary>
         private float _facingY;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x1EEFAB1E;
 
         /// <summary>Initializes the game in the main menu.</summary>
@@ -440,6 +467,10 @@ namespace Alis.Sample.Inefable
             _pickups.Add(new InefablePickup { X = x, Y = y, IsHeart = isHeart });
         }
 
+        /// <summary>
+        /// Spawns the wave using the specified wave
+        /// </summary>
+        /// <param name="wave">The wave</param>
         private void SpawnWave(int wave)
         {
             int count = 2 + wave * 2;
@@ -476,6 +507,10 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Updates the shots using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateShots(float deltaTime)
         {
             for (int i = _shots.Count - 1; i >= 0; i--)
@@ -513,6 +548,10 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Kills the enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
         private void KillEnemy(InefableEnemy enemy)
         {
             _enemies.Remove(enemy);
@@ -529,6 +568,10 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -566,6 +609,10 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Updates the pickups using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePickups(float deltaTime)
         {
             for (int i = _pickups.Count - 1; i >= 0; i--)
@@ -594,12 +641,23 @@ namespace Alis.Sample.Inefable
             }
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
             return _randomState;
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float Clamp(float value, float min, float max)
         {
             if (value < min)

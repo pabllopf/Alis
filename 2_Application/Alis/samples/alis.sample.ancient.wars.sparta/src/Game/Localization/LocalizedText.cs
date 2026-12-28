@@ -118,6 +118,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
             }
         }
 
+        /// <summary>
+        /// Firsts the non empty using the specified first
+        /// </summary>
+        /// <param name="first">The first</param>
+        /// <param name="second">The second</param>
+        /// <param name="third">The third</param>
+        /// <returns>The string</returns>
         private static string FirstNonEmpty(string first, string second, string third)
         {
             if (!string.IsNullOrEmpty(first)) return first;

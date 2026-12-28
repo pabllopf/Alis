@@ -989,6 +989,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Heals the allies using the specified caster
+        /// </summary>
+        /// <param name="caster">The caster</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="amount">The amount</param>
+        /// <returns>The healed</returns>
         private int HealAllies(Unit caster, float radius, float amount)
         {
             int healed = 0;
@@ -1009,6 +1016,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return healed;
         }
 
+        /// <summary>
+        /// Damages the enemies in area using the specified caster
+        /// </summary>
+        /// <param name="caster">The caster</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="rawDamage">The raw damage</param>
+        /// <returns>The hit</returns>
         private int DamageEnemiesInArea(Unit caster, float radius, float rawDamage)
         {
             UnitDef def = caster.Def;

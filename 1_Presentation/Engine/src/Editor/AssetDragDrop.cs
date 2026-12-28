@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     internal static class AssetDragDrop
     {
+        /// <summary>
+        /// The payload type
+        /// </summary>
         internal const string PayloadType = "ALIS_ASSET";
 
         /// <summary>Normalizes a project-relative or embedded asset path.</summary>

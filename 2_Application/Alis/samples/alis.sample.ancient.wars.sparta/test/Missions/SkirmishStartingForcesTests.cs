@@ -49,6 +49,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             AssertShowcaseMission(db, mission, 2, "egyptian_horse", "pharaohs_guard", "heavy_battle_chariot", "stone_thrower");
         }
 
+        /// <summary>
+        /// Asserts the showcase mission using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="mission">The mission</param>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="horseDef">The horse def</param>
+        /// <param name="riderDef">The rider def</param>
+        /// <param name="specialMountDef">The special mount def</param>
+        /// <param name="siegeMachineDef">The siege machine def</param>
         private static void AssertShowcaseMission(GameDatabase db, MissionDef mission, int ownerId,
             string horseDef, string riderDef, string specialMountDef, string siegeMachineDef)
         {

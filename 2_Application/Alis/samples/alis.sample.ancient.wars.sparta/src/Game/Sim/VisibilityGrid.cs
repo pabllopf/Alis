@@ -21,6 +21,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// <summary>Map height in cells.</summary>
         public int Height { get; }
 
+        /// <summary>
+        /// The states
+        /// </summary>
         private readonly byte[] _states;
 
         /// <summary>Creates an all-unknown grid for a map of the given size.</summary>

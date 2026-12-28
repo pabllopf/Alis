@@ -379,6 +379,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return Find(id) ?? FindSpecialTemplate(id) ?? FindCustomTemplate(id);
         }
 
+        /// <summary>
+        /// Builds the custom templates
+        /// </summary>
+        /// <returns>The templates</returns>
         private static IReadOnlyList<MissionInfo> BuildCustomTemplates()
         {
             List<MissionInfo> templates = new List<MissionInfo>(RegularCustomTemplates);

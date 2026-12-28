@@ -14,19 +14,58 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Wiki;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
+        /// <summary>
+        /// The wiki left
+        /// </summary>
         private const float WikiLeftX = 44f;
+        /// <summary>
+        /// The wiki left
+        /// </summary>
         private const float WikiLeftY = 96f;
+        /// <summary>
+        /// The wiki left
+        /// </summary>
         private const float WikiLeftW = 356f;
+        /// <summary>
+        /// The wiki left
+        /// </summary>
         private const float WikiLeftH = 508f;
+        /// <summary>
+        /// The wiki detail
+        /// </summary>
         private const float WikiDetailX = 412f;
+        /// <summary>
+        /// The wiki detail
+        /// </summary>
         private const float WikiDetailH = 508f;
+        /// <summary>
+        /// The wiki row height
+        /// </summary>
         private const float WikiRowHeight = 24f;
+        /// <summary>
+        /// The wiki line height
+        /// </summary>
         private const float WikiLineHeight = 16f;
+        /// <summary>
+        /// The wiki wrap columns
+        /// </summary>
         private const int WikiWrapColumns = 116;
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color WikiLinkColor = new Color(255, 216, 126, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color WikiLinkHoverColor = new Color(255, 243, 188, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         private static readonly Color WikiLinkUnderline = new Color(193, 147, 68, 235);
 
         /// <summary>Number of wrapped detail lines visible in the encyclopedia detail pane.</summary>
@@ -50,6 +89,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return lines;
         }
 
+        /// <summary>
+        /// Builds the wiki visual lines using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="lines">The lines</param>
         private static void BuildWikiVisualLines(WikiEntry entry, List<WikiLine> lines)
         {
             lines.Clear();
@@ -77,6 +121,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Appends the wrapped wiki lines using the specified lines
+        /// </summary>
+        /// <param name="lines">The lines</param>
+        /// <param name="source">The source</param>
+        /// <param name="content">The content</param>
+        /// <param name="maxChars">The max chars</param>
         private static void AppendWrappedWikiLines(List<WikiLine> lines, WikiLine source, string content, int maxChars)
         {
             if (content == null || content.Length == 0)
@@ -100,6 +151,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Appends the wrapped paragraph using the specified lines
+        /// </summary>
+        /// <param name="lines">The lines</param>
+        /// <param name="source">The source</param>
+        /// <param name="paragraphStart">The paragraph start</param>
+        /// <param name="paragraph">The paragraph</param>
+        /// <param name="maxChars">The max chars</param>
         private static void AppendWrappedParagraph(List<WikiLine> lines, WikiLine source, int paragraphStart, string paragraph, int maxChars)
         {
             if (maxChars < 8)
@@ -142,6 +201,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Adds the wrapped wiki line using the specified lines
+        /// </summary>
+        /// <param name="lines">The lines</param>
+        /// <param name="source">The source</param>
+        /// <param name="sourceStart">The source start</param>
+        /// <param name="text">The text</param>
         private static void AddWrappedWikiLine(List<WikiLine> lines, WikiLine source, int sourceStart, string text)
         {
             WikiLine wrapped = new WikiLine { Kind = source.Kind, Text = text };
@@ -172,6 +238,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             lines.Add(wrapped);
         }
 
+        /// <summary>
+        /// Draws the wiki using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawWiki(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -278,6 +349,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, wikiBackX, 610f, 172f, 30f, Loc.T("wiki.back"), _game.CloseWiki, "back", false, true, Loc.T("wiki.back"));
         }
 
+        /// <summary>
+        /// Draws the wiki detail using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="entry">The entry</param>
+        /// <param name="index">The index</param>
+        /// <param name="count">The count</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
         private void DrawWikiDetail(UiBatch ui, WikiEntry entry, int index, int count, float x, float y, float width)
         {
             float pad = 18f;
@@ -401,6 +482,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the wiki text line using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="line">The line</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="shadow">The shadow</param>
         private void DrawWikiTextLine(UiBatch ui, WikiLine line, float x, float y, Color color, float scale, bool shadow)
         {
             if (string.IsNullOrEmpty(line.Text))

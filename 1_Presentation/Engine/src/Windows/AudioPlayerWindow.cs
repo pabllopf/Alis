@@ -70,6 +70,9 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal readonly TimeSpan totalTime;
 
+        /// <summary>
+        /// The voices
+        /// </summary>
         private static readonly AudioBus[] BusOrder =
         {
             AudioBus.Master,
@@ -79,8 +82,14 @@ namespace Alis.App.Engine.Windows
             AudioBus.Voices
         };
 
+        /// <summary>
+        /// The bus names
+        /// </summary>
         private static readonly string[] BusNames = {"Master", "Music", "Ambience", "Effects", "Voices"};
 
+        /// <summary>
+        /// The asset preview view
+        /// </summary>
         private readonly AssetPreviewView _assetPreviewView;
 
         /// <summary>
@@ -227,6 +236,11 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the clip catalog using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="audio">The audio</param>
         private static void RenderClipCatalog(EditorState editor, SceneAudioSystem audio)
         {
             EditorUi.Section(Loc.T("Scene Audio Clips"));

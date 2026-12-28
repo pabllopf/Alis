@@ -11,6 +11,9 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
         /// <summary>Finds the completed owned building that should retrain a unit type for the requested loadout.</summary>

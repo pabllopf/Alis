@@ -10,9 +10,21 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Kinds of typed values stored in save participant state.</summary>
     public enum SceneSaveValueKind
     {
+        /// <summary>
+        /// The string scene save value kind
+        /// </summary>
         String,
+        /// <summary>
+        /// The int scene save value kind
+        /// </summary>
         Int,
+        /// <summary>
+        /// The float scene save value kind
+        /// </summary>
         Float,
+        /// <summary>
+        /// The bool scene save value kind
+        /// </summary>
         Bool
     }
 
@@ -305,6 +317,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         private static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -317,24 +335,50 @@ namespace Alis.App.Engine.Engine2D
             builder.Append(':');
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
             AppendQuoted(builder, value);
         }
 
+        /// <summary>
+        /// Appends the int using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendInt(StringBuilder builder, ref bool first, string name, int value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the float using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendFloat(StringBuilder builder, ref bool first, string name, float value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the quoted using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="value">The value</param>
         private static void AppendQuoted(StringBuilder builder, string value)
         {
             builder.Append('"');
@@ -368,21 +412,47 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Gets the string using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string GetString(Dictionary<string, string> data, string key, string fallback) =>
             data.TryGetValue(key, out string value) ? value : fallback;
 
+        /// <summary>
+        /// Gets the int using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int GetInt(Dictionary<string, string> data, string key, int fallback) =>
             data.TryGetValue(key, out string value) &&
             int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the float using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float GetFloat(Dictionary<string, string> data, string key, float fallback) =>
             data.TryGetValue(key, out string value) &&
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Splits the array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The items</returns>
         private static List<string> SplitArray(string raw)
         {
             List<string> items = new List<string>();
@@ -526,6 +596,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Deletes the file quietly using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void DeleteFileQuietly(string path)
         {
             try
@@ -594,6 +668,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>In-memory backend for tests and headless profiles; supports injected write failures.</summary>
     public sealed class MemorySaveStorageBackend : ISaveStorageBackend
     {
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, string> _values = new Dictionary<string, string>(StringComparer.Ordinal);
 
         /// <summary>Gets or sets an optional predicate returning true to fail a write for a key.</summary>
@@ -664,7 +741,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Slot store with backups, checksum validation and save schema migrations.</summary>
     public sealed class SceneSaveStore
     {
+        /// <summary>
+        /// The backend
+        /// </summary>
         private readonly ISaveStorageBackend _backend;
+        /// <summary>
+        /// The scene save migration
+        /// </summary>
         private readonly Dictionary<int, SceneSaveMigration> _migrations = new Dictionary<int, SceneSaveMigration>();
 
         /// <summary>Initializes a store using the platform default backend.</summary>
@@ -803,6 +886,14 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Tries the validate and migrate using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="document">The document</param>
+        /// <param name="error">The error</param>
+        /// <param name="result">The result</param>
+        /// <returns>The bool</returns>
         private bool TryValidateAndMigrate(string text, out SceneSaveDocument document, out string error,
             out SceneSaveStoreResult result)
         {
@@ -855,6 +946,11 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Serializes the with checksum using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
+        /// <returns>The string</returns>
         private static string SerializeWithChecksum(string payload)
         {
             string checksum = SceneSaveCodec.ComputeChecksum(payload);
@@ -901,6 +997,12 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Capture/restore context passed to save participants with typed field accessors.</summary>
     public sealed class SceneSaveContext
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SceneSaveContext"/> class
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="fields">The fields</param>
         internal SceneSaveContext(SceneDocument scene, SceneRuntime runtime, Dictionary<string, SceneSaveValue> fields)
         {
             Scene = scene;
@@ -987,6 +1089,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Captures and restores complete runtime snapshots with opt-in typed participants.</summary>
     public sealed class SceneSaveSystem
     {
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, ISceneSaveParticipant> _participants =
             new Dictionary<string, ISceneSaveParticipant>(StringComparer.Ordinal);
 

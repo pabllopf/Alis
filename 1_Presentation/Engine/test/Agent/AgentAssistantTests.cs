@@ -24,6 +24,10 @@ namespace Alis.App.Engine.Test.Agent
     /// </summary>
     public class AgentAssistantTests
     {
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "alis-assistant-test-" + Guid.NewGuid().ToString("N"));
@@ -31,6 +35,10 @@ namespace Alis.App.Engine.Test.Agent
             return root;
         }
 
+        /// <summary>
+        /// Deletes the temp project using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempProject(string root)
         {
             try
@@ -46,6 +54,10 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Creates the ai enabled extensions
+        /// </summary>
+        /// <returns>The settings</returns>
         private static ProjectExtensionSettings CreateAiEnabledExtensions()
         {
             ProjectExtensionSettings settings = ProjectExtensionSettings.CreateDefault();
@@ -53,6 +65,13 @@ namespace Alis.App.Engine.Test.Agent
             return settings;
         }
 
+        /// <summary>
+        /// Calls the tool using the specified registry
+        /// </summary>
+        /// <param name="registry">The registry</param>
+        /// <param name="name">The name</param>
+        /// <param name="arguments">The arguments</param>
+        /// <returns>The parsed</returns>
         private static Dictionary<string, object> CallTool(McpToolRegistry registry, string name,
             Dictionary<string, object> arguments = null)
         {
@@ -63,19 +82,40 @@ namespace Alis.App.Engine.Test.Agent
             return parsed;
         }
 
+        /// <summary>
+        /// The stub http handler class
+        /// </summary>
+        /// <seealso cref="HttpMessageHandler"/>
         private sealed class StubHttpHandler : HttpMessageHandler
         {
+            /// <summary>
+            /// The http response message
+            /// </summary>
             private readonly Queue<Func<HttpRequestMessage, HttpResponseMessage>> _responses =
                 new Queue<Func<HttpRequestMessage, HttpResponseMessage>>();
 
+            /// <summary>
+            /// Gets the value of the request bodies
+            /// </summary>
             public List<string> RequestBodies { get; } = new List<string>();
 
+            /// <summary>
+            /// Thens the response
+            /// </summary>
+            /// <param name="response">The response</param>
+            /// <returns>The stub http handler</returns>
             public StubHttpHandler Then(Func<HttpRequestMessage, HttpResponseMessage> response)
             {
                 _responses.Enqueue(response);
                 return this;
             }
 
+            /// <summary>
+            /// Jsons the body
+            /// </summary>
+            /// <param name="body">The body</param>
+            /// <param name="status">The status</param>
+            /// <returns>The http response message</returns>
             public static HttpResponseMessage Json(string body, HttpStatusCode status = HttpStatusCode.OK)
             {
                 return new HttpResponseMessage(status)
@@ -84,17 +124,34 @@ namespace Alis.App.Engine.Test.Agent
                 };
             }
 
+            /// <summary>
+            /// Sends the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>The http response message</returns>
             protected override HttpResponseMessage Send(HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 return Build(request);
             }
 
+            /// <summary>
+            /// Sends the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>A task containing the http response message</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
                 CancellationToken cancellationToken)
             {
                 return Task.FromResult(Build(request));
             }
 
+            /// <summary>
+            /// Builds the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <returns>The http response message</returns>
             private HttpResponseMessage Build(HttpRequestMessage request)
             {
                 string body = request.Content != null
@@ -107,6 +164,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that agent settings codec round trips assistant preferences and custom agents
+        /// </summary>
         [Fact]
         public void AgentSettingsCodec_RoundTripsAssistantPreferencesAndCustomAgents()
         {
@@ -138,6 +198,9 @@ namespace Alis.App.Engine.Test.Agent
             Assert.Contains("\"agents\"", json);
         }
 
+        /// <summary>
+        /// Tests that agent profiles merge defaults and manage custom agents
+        /// </summary>
         [Fact]
         public void AgentProfiles_MergeDefaultsAndManageCustomAgents()
         {
@@ -182,6 +245,9 @@ namespace Alis.App.Engine.Test.Agent
             Assert.Equal(6, AgentPromptLibrary.CreateQuickPrompts().Count);
         }
 
+        /// <summary>
+        /// Tests that agent session tracks task lifecycle and builds system prompt
+        /// </summary>
         [Fact]
         public void AgentSession_TracksTaskLifecycleAndBuildsSystemPrompt()
         {
@@ -226,6 +292,9 @@ namespace Alis.App.Engine.Test.Agent
             Assert.Equal(AgentTaskState.Cancelled, session.State);
         }
 
+        /// <summary>
+        /// Tests that open ai runner executes tool calls and returns final response
+        /// </summary>
         [Fact]
         public void OpenAiRunner_ExecutesToolCallsAndReturnsFinalResponse()
         {
@@ -279,6 +348,9 @@ namespace Alis.App.Engine.Test.Agent
                 string.Equals(AgentJson.GetString(AgentJson.AsObject(item), "role", string.Empty), "tool", StringComparison.Ordinal));
         }
 
+        /// <summary>
+        /// Tests that open ai runner reports provider errors
+        /// </summary>
         [Fact]
         public void OpenAiRunner_ReportsProviderErrors()
         {
@@ -292,6 +364,9 @@ namespace Alis.App.Engine.Test.Agent
             Assert.Contains("invalid model", result.Error);
         }
 
+        /// <summary>
+        /// Tests that editor automation controls windows layout menu and play state
+        /// </summary>
         [Fact]
         public void EditorAutomation_ControlsWindowsLayoutMenuAndPlayState()
         {
@@ -379,6 +454,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that game prompt scaffolder detects genres and creates playable projects
+        /// </summary>
         [Fact]
         public void GamePromptScaffolder_DetectsGenresAndCreatesPlayableProjects()
         {
@@ -433,6 +511,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that mcp provider exposes and executes editor and game tools
+        /// </summary>
         [Fact]
         public void McpProvider_ExposesAndExecutesEditorAndGameTools()
         {
@@ -535,6 +616,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that agent runtime run task drives editor through mcp tools
+        /// </summary>
         [Fact]
         public void AgentRuntime_RunTaskDrivesEditorThroughMcpTools()
         {
@@ -602,6 +686,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Agentses the window assistant panel renders and handles prompt errors
+        /// </summary>
         [NativeImGuiFact]
         public void AgentsWindow_AssistantPanelRendersAndHandlesPromptErrors()
         {

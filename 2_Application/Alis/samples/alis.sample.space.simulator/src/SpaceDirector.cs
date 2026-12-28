@@ -43,15 +43,45 @@ namespace Alis.Sample.Space.Simulator
     /// </summary>
     public sealed class SpaceDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The space game
+        /// </summary>
         private readonly SpaceGame _game = new SpaceGame();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The logo
+        /// </summary>
         private Image _logo;
+        /// <summary>
+        /// The ship
+        /// </summary>
         private Image _ship;
+        /// <summary>
+        /// The asteroid
+        /// </summary>
         private Image _asteroid;
+        /// <summary>
+        /// The crystal
+        /// </summary>
         private Image _crystal;
+        /// <summary>
+        /// The station
+        /// </summary>
         private Image _station;
+        /// <summary>
+        /// The turn left
+        /// </summary>
         private bool _turnLeft;
+        /// <summary>
+        /// The turn right
+        /// </summary>
         private bool _turnRight;
+        /// <summary>
+        /// The thrust
+        /// </summary>
         private bool _thrust;
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -162,6 +192,11 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Updates the flight flags using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateFlightFlags(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.A || key == ConsoleKey.LeftArrow)
@@ -178,6 +213,12 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -194,6 +235,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -207,6 +251,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -224,6 +271,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -237,6 +287,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Activates the victory menu
+        /// </summary>
         private void ActivateVictoryMenu()
         {
             string item = _game.VictoryMenu.SelectedItem;
@@ -250,6 +303,9 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -276,6 +332,13 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -286,6 +349,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Plays the event using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
         private void PlayEvent(SpaceEvent gameEvent)
         {
             if (gameEvent == SpaceEvent.Pickup)
@@ -349,6 +416,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the stars using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private static void DrawStars(UiBatch ui)
         {
             for (int i = 0; i < 90; i++)
@@ -360,6 +431,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the station using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStation(UiBatch ui)
         {
             float x = SpaceGame.StationX;
@@ -378,6 +453,10 @@ namespace Alis.Sample.Space.Simulator
             ui.Text("DOCK", x, y + 82f, new Color(150, 220, 255, 230), 1.2f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the crystals using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCrystals(UiBatch ui)
         {
             for (int i = 0; i < _game.Crystals.Count; i++)
@@ -394,6 +473,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the asteroids using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawAsteroids(UiBatch ui)
         {
             for (int i = 0; i < _game.Asteroids.Count; i++)
@@ -412,6 +495,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the ship using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawShip(UiBatch ui)
         {
             if (_game.InvulnerableSeconds > 0f && ((int) (_game.Elapsed * 12f) % 2 == 0))
@@ -431,6 +518,10 @@ namespace Alis.Sample.Space.Simulator
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             ui.Text("SCORE " + _game.Score, 20f, 18f, new Color(240, 244, 255, 255), 1.35f);

@@ -470,11 +470,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
             return cached;
         }
 
+        /// <summary>
+        /// Creates the unit clip table using the specified sheet
+        /// </summary>
+        /// <param name="sheet">The sheet</param>
+        /// <returns>The sprite animation clip</returns>
         private static SpriteAnimationClip[,] CreateUnitClipTable(string sheet)
         {
             return new SpriteAnimationClip[UnitClipRows, UnitCanonicalDirections];
         }
 
+        /// <summary>
+        /// Clips the index using the specified clip name
+        /// </summary>
+        /// <param name="clipName">The clip name</param>
+        /// <returns>The int</returns>
         private static int ClipIndex(string clipName)
         {
             switch (clipName)
@@ -488,6 +498,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation.Animation
             }
         }
 
+        /// <summary>
+        /// Creates the unit clip using the specified sheet resource
+        /// </summary>
+        /// <param name="sheetResource">The sheet resource</param>
+        /// <param name="clipIndex">The clip index</param>
+        /// <param name="canonicalDirection">The canonical direction</param>
+        /// <returns>The sprite animation clip</returns>
         private static SpriteAnimationClip CreateUnitClip(string sheetResource, int clipIndex, int canonicalDirection)
         {
             int rowOffset = canonicalDirection * UnitClipRows;

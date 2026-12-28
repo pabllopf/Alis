@@ -82,6 +82,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(hasOpaquePixel);
         }
 
+        /// <summary>
+        /// Tests that texture image loader load jpeg photo decodes baseline
+        /// </summary>
         [Fact]
         public void TextureImageLoader_LoadJpegPhoto_DecodesBaseline()
         {

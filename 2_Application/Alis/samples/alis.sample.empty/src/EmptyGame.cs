@@ -71,6 +71,9 @@ namespace Alis.Sample.Empty
         /// <summary>Logical design height.</summary>
         public const float DesignHeight = 720f;
 
+        /// <summary>
+        /// The system check
+        /// </summary>
         private readonly List<SystemCheck> _checks = new List<SystemCheck>();
 
         /// <summary>Initializes the sample in the Start / Exit menu.</summary>

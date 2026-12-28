@@ -12,8 +12,18 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     internal static class AssetJsonUtil
     {
+        /// <summary>
+        /// Parses the object using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>A dictionary of string and string</returns>
         public static Dictionary<string, string> ParseObject(string json) => JsonSimple.ParseObject(json);
 
+        /// <summary>
+        /// Splits the array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The items</returns>
         public static List<string> SplitArray(string raw)
         {
             List<string> items = new List<string>();
@@ -63,6 +73,12 @@ namespace Alis.App.Engine.Engine2D
             return items;
         }
 
+        /// <summary>
+        /// Ises the escaped using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         private static bool IsEscaped(string text, int index)
         {
             int backslashes = 0;
@@ -74,6 +90,12 @@ namespace Alis.App.Engine.Engine2D
             return (backslashes & 1) == 1;
         }
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         public static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -86,36 +108,76 @@ namespace Alis.App.Engine.Engine2D
             builder.Append(':');
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         public static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
             AppendQuoted(builder, value);
         }
 
+        /// <summary>
+        /// Appends the int using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         public static void AppendInt(StringBuilder builder, ref bool first, string name, int value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the float using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         public static void AppendFloat(StringBuilder builder, ref bool first, string name, float value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the bool using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         public static void AppendBool(StringBuilder builder, ref bool first, string name, bool value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value ? "true" : "false");
         }
 
+        /// <summary>
+        /// Appends the raw using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="rawJson">The raw json</param>
         public static void AppendRaw(StringBuilder builder, ref bool first, string name, string rawJson)
         {
             AppendName(builder, ref first, name);
             builder.Append(string.IsNullOrWhiteSpace(rawJson) ? "null" : rawJson);
         }
 
+        /// <summary>
+        /// Appends the quoted using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="value">The value</param>
         public static void AppendQuoted(StringBuilder builder, string value)
         {
             builder.Append('"');
@@ -157,21 +219,49 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Gets the string using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         public static string GetString(Dictionary<string, string> data, string key, string fallback = "") =>
             data.TryGetValue(key, out string value) ? value : fallback;
 
+        /// <summary>
+        /// Gets the int using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         public static int GetInt(Dictionary<string, string> data, string key, int fallback = 0) =>
             data.TryGetValue(key, out string value) &&
             int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the float using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         public static float GetFloat(Dictionary<string, string> data, string key, float fallback = 0f) =>
             data.TryGetValue(key, out string value) &&
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the bool using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The bool</returns>
         public static bool GetBool(Dictionary<string, string> data, string key, bool fallback = false)
         {
             if (!data.TryGetValue(key, out string value))
@@ -187,6 +277,14 @@ namespace Alis.App.Engine.Engine2D
             return value == "1" ? true : value == "0" ? false : fallback;
         }
 
+        /// <summary>
+        /// Parses the enum using the specified data
+        /// </summary>
+        /// <typeparam name="TEnum">The enum</typeparam>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         public static TEnum ParseEnum<TEnum>(Dictionary<string, string> data, string key, TEnum fallback)
             where TEnum : struct
         {
@@ -382,6 +480,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Appends the override using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="item">The item</param>
         private static void AppendOverride(StringBuilder builder, PrefabOverride item)
         {
             builder.Append('{');
@@ -406,6 +509,13 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Tries the parse override using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="preset">The preset</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryParseOverride(string json, out PrefabOverride preset, out string error)
         {
             preset = null;
@@ -744,6 +854,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Appends the timeline using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="timeline">The timeline</param>
         private static void AppendTimeline(StringBuilder builder, SceneAnimationTimeline timeline)
         {
             builder.Append('{');
@@ -1217,6 +1332,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Appends the bone using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="bone">The bone</param>
         private static void AppendBone(StringBuilder builder, SceneBone bone)
         {
             builder.Append('{');
@@ -1233,6 +1353,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Parses the bone using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene bone</returns>
         private static SceneBone ParseBone(string json)
         {
             Dictionary<string, string> data = AssetJsonUtil.ParseObject(json);

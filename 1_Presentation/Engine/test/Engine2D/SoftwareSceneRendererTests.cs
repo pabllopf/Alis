@@ -9,6 +9,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Pixel-level golden tests for the managed software framebuffer and scene reference renderer.</summary>
     public class SoftwareSceneRendererTests
     {
+        /// <summary>
+        /// Tests that framebuffer clear clip alpha and resize
+        /// </summary>
         [Fact]
         public void Framebuffer_ClearClipAlphaAndResize()
         {
@@ -33,6 +36,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Throws<ArgumentOutOfRangeException>(() => new SoftwareFramebuffer(SoftwareFramebuffer.MaxDimension + 1, 1));
         }
 
+        /// <summary>
+        /// Tests that texture sprite flip tint rotation and alpha blend
+        /// </summary>
         [Fact]
         public void TextureSprite_FlipTintRotationAndAlphaBlend()
         {
@@ -58,6 +64,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotEqual(new Rgba32(0, 0, 0, 255), rotated.GetPixel(4, 2));
         }
 
+        /// <summary>
+        /// Tests that software scene renderer sorts layers order alpha culling and camera
+        /// </summary>
         [Fact]
         public void SoftwareSceneRenderer_SortsLayersOrderAlphaCullingAndCamera()
         {
@@ -114,6 +123,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, SoftwareSceneRenderer.LastCulledObjects);
         }
 
+        /// <summary>
+        /// Tests that software scene renderer draws textured sprite from project file and falls back without it
+        /// </summary>
         [Fact]
         public void SoftwareSceneRenderer_DrawsTexturedSpriteFromProjectFileAndFallsBackWithoutIt()
         {
@@ -162,6 +174,15 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Writes the bmp using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
         private static void WriteBmp(string path, int width, int height, byte r, byte g, byte b)
         {
             int rowSize = (width * 3 + 3) & ~3;

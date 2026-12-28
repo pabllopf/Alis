@@ -266,12 +266,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return result;
         }
 
+        /// <summary>
+        /// Ises the campaign completed before using the specified old maps
+        /// </summary>
+        /// <param name="oldMaps">The old maps</param>
+        /// <param name="campaignIndex">The campaign index</param>
+        /// <returns>The bool</returns>
         private static bool IsCampaignCompletedBefore(List<string> oldMaps, int campaignIndex)
         {
             string mapId = SpecialMapForCampaign(campaignIndex);
             return !string.IsNullOrEmpty(mapId) && oldMaps.Contains(mapId);
         }
 
+        /// <summary>
+        /// Unlockeds the special map ids using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <returns>The ids</returns>
         private static List<string> UnlockedSpecialMapIds(PlayerProfile profile)
         {
             List<string> ids = new List<string>();
@@ -287,6 +298,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return ids;
         }
 
+        /// <summary>
+        /// Unlockeds the special unit ids using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <returns>The ids</returns>
         private static List<string> UnlockedSpecialUnitIds(PlayerProfile profile)
         {
             List<string> ids = new List<string>();

@@ -24,6 +24,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
     /// </summary>
     public class LargeMapStreamingTests
     {
+        /// <summary>
+        /// Larges the mission
+        /// </summary>
+        /// <returns>The mission</returns>
         private static MissionDef LargeMission()
         {
             MissionDef mission = TestWorld.FlatMission(160, 112);

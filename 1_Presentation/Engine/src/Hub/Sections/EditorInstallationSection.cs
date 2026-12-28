@@ -48,9 +48,21 @@ namespace Alis.App.Engine.Hub.Sections
     /// <seealso cref="ASection" />
     public class EditorInstallationSection : ASection
     {
+        /// <summary>
+        /// The manager
+        /// </summary>
         private readonly HubEditorInstallationManager _manager;
+        /// <summary>
+        /// The release service
+        /// </summary>
         private readonly HubReleaseService _releaseService;
+        /// <summary>
+        /// The owns release service
+        /// </summary>
         private readonly bool _ownsReleaseService;
+        /// <summary>
+        /// The hub release info
+        /// </summary>
         private readonly List<HubReleaseInfo> _releases = new List<HubReleaseInfo>();
 
         /// <summary>
@@ -73,17 +85,53 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         internal string[] versions = Array.Empty<string>();
 
+        /// <summary>
+        /// The versions loaded
+        /// </summary>
         private bool versionsLoaded;
+        /// <summary>
+        /// The release loading
+        /// </summary>
         private bool _releaseLoading;
+        /// <summary>
+        /// The release error
+        /// </summary>
         private bool _releaseError;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _releaseStatus = string.Empty;
+        /// <summary>
+        /// The release task
+        /// </summary>
         private Task<HubReleaseFetchResult> _releaseTask;
+        /// <summary>
+        /// The release cancellation
+        /// </summary>
         private CancellationTokenSource _releaseCancellation;
+        /// <summary>
+        /// The install popup requested
+        /// </summary>
         private bool _installPopupRequested;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _feedback = string.Empty;
+        /// <summary>
+        /// The feedback is error
+        /// </summary>
         private bool _feedbackIsError;
+        /// <summary>
+        /// The pending delete
+        /// </summary>
         private InstalledVersion _pendingDelete;
+        /// <summary>
+        /// The delete popup requested
+        /// </summary>
         private bool _deletePopupRequested;
+        /// <summary>
+        /// The delete modal open
+        /// </summary>
         private bool _deleteModalOpen;
 
         /// <summary>
@@ -155,6 +203,9 @@ namespace Alis.App.Engine.Hub.Sections
             EnsureVersionsLoaded();
         }
 
+        /// <summary>
+        /// Ensures the versions loaded
+        /// </summary>
         private void EnsureVersionsLoaded()
         {
             if (OperatingSystem.IsBrowser())
@@ -242,6 +293,9 @@ namespace Alis.App.Engine.Hub.Sections
             PollReleaseFetch();
         }
 
+        /// <summary>
+        /// Polls the release fetch
+        /// </summary>
         private void PollReleaseFetch()
         {
             if (_releaseTask == null || !_releaseTask.IsCompleted)
@@ -457,6 +511,11 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Finds the release using the specified tag
+        /// </summary>
+        /// <param name="tag">The tag</param>
+        /// <returns>The hub release info</returns>
         private HubReleaseInfo FindRelease(string tag)
         {
             for (int i = 0; i < _releases.Count; i++)
@@ -607,6 +666,9 @@ namespace Alis.App.Engine.Hub.Sections
             return true;
         }
 
+        /// <summary>
+        /// Renders the delete confirmation popup
+        /// </summary>
         private void RenderDeleteConfirmationPopup()
         {
             if (_deletePopupRequested)
@@ -663,6 +725,11 @@ namespace Alis.App.Engine.Hub.Sections
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Sets the feedback using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <param name="isError">The is error</param>
         private void SetFeedback(string message, bool isError)
         {
             _feedback = message ?? string.Empty;

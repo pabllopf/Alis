@@ -7,6 +7,18 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for 2D physics collision categories, masks, groups and bit helpers.</summary>
     public class ScenePhysicsFilterTests
     {
+        /// <summary>
+        /// Creates the linear scene using the specified mover
+        /// </summary>
+        /// <param name="mover">The mover</param>
+        /// <param name="blocker">The blocker</param>
+        /// <param name="moverCategory">The mover category</param>
+        /// <param name="moverMask">The mover mask</param>
+        /// <param name="blockerCategory">The blocker category</param>
+        /// <param name="blockerMask">The blocker mask</param>
+        /// <param name="moverGroup">The mover group</param>
+        /// <param name="blockerGroup">The blocker group</param>
+        /// <returns>The scene</returns>
         private static SceneDocument CreateLinearScene(out SceneObject mover, out SceneObject blocker,
             uint moverCategory = ScenePhysicsWorld.AllCollisionCategories,
             uint moverMask = ScenePhysicsWorld.AllCollisionCategories,
@@ -48,6 +60,11 @@ namespace Alis.App.Engine.Test.Engine2D
             return scene;
         }
 
+        /// <summary>
+        /// Steps the scene using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="steps">The steps</param>
         private static void StepScene(SceneDocument scene, int steps)
         {
             using SceneRuntime runtime = new SceneRuntime(scene);
@@ -57,6 +74,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that default mask collides with blocker and matching layer also collides
+        /// </summary>
         [Fact]
         public void DefaultMask_CollidesWithBlocker_AndMatchingLayerAlsoCollides()
         {
@@ -70,6 +90,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(sameMover.Position.X < 290f);
         }
 
+        /// <summary>
+        /// Tests that disjoint categories or masks pass through each other
+        /// </summary>
         [Fact]
         public void DisjointCategoriesOrMasks_PassThroughEachOther()
         {
@@ -84,6 +107,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(maskedMover.Position.X > 360f);
         }
 
+        /// <summary>
+        /// Tests that negative shared collision group overrides matching masks
+        /// </summary>
         [Fact]
         public void NegativeSharedCollisionGroup_OverridesMatchingMasks()
         {
@@ -98,6 +124,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(alwaysMover.Position.X < 290f);
         }
 
+        /// <summary>
+        /// Tests that layer bit returns distinct bits within range
+        /// </summary>
         [Fact]
         public void LayerBit_ReturnsDistinctBitsWithinRange()
         {

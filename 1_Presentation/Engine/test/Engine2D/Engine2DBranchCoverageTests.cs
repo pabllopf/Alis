@@ -14,6 +14,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Branch-oriented coverage for Engine2D edge and defensive paths.</summary>
     public class Engine2DBranchCoverageTests
     {
+        /// <summary>
+        /// Tests that compat math and hash code branches
+        /// </summary>
         [Fact]
         public void CompatMathAndHashCodeBranches()
         {
@@ -45,6 +48,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Alis.App.Engine.Engine2D.HashCode.Combine<string, string, string, string>("a", "b", "c", "d");
         }
 
+        /// <summary>
+        /// Tests that cli cover aliases null writers and save dir branches
+        /// </summary>
         [Fact]
         public void CliCoverAliasesNullWritersAndSaveDirBranches()
         {
@@ -93,6 +99,10 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that diagnostics options configure log null fields export and guards
+        /// </summary>
+        /// <exception cref="InvalidOperationException">trace stack</exception>
         [Fact]
         public void DiagnosticsOptionsConfigureLogNullFieldsExportAndGuards()
         {
@@ -160,6 +170,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that module snapshot runtime settings branches
+        /// </summary>
         [Fact]
         public void ModuleSnapshotRuntimeSettingsBranches()
         {
@@ -184,6 +197,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that animation clip player and timeline branches
+        /// </summary>
         [Fact]
         public void AnimationClipPlayerAndTimelineBranches()
         {
@@ -247,6 +263,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(timelinePlayer.ActiveLayerCount >= 1);
         }
 
+        /// <summary>
+        /// Tests that debug draw branches and thickness cases
+        /// </summary>
         [Fact]
         public void DebugDrawBranchesAndThicknessCases()
         {
@@ -273,6 +292,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(draw.IsActive == false);
         }
 
+        /// <summary>
+        /// Tests that document ecs behavior camera clip audio validation storage branches
+        /// </summary>
         [Fact]
         public void DocumentEcsBehaviorCameraClipAudioValidationStorageBranches()
         {
@@ -313,6 +335,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that camera system branches and audio na n object fields
+        /// </summary>
         [Fact]
         public void CameraSystemBranchesAndAudioNaNObjectFields()
         {
@@ -359,8 +384,19 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotNull(audio.Settings);
         }
 
+        /// <summary>
+        /// The empty error backend class
+        /// </summary>
+        /// <seealso cref="ISaveStorageBackend"/>
         private sealed class EmptyErrorBackend : ISaveStorageBackend
         {
+            /// <summary>
+            /// Tries the read using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="value">The value</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool TryRead(string key, out string value, out string error)
             {
                 value = null;
@@ -368,12 +404,25 @@ namespace Alis.App.Engine.Test.Engine2D
                 return false;
             }
 
+            /// <summary>
+            /// Tries the write using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="value">The value</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool TryWrite(string key, string value, out string error)
             {
                 error = string.Empty;
                 return true;
             }
 
+            /// <summary>
+            /// Tries the delete using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool TryDelete(string key, out string error)
             {
                 error = string.Empty;
@@ -381,6 +430,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that document codec replay and save branches
+        /// </summary>
         [Fact]
         public void DocumentCodecReplayAndSaveBranches()
         {
@@ -471,6 +523,11 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(migrationStore.TryLoad("old", out _, out _));
         }
 
+        /// <summary>
+        /// Wraps the replay using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
+        /// <returns>The string</returns>
         private static string WrapReplay(string payload)
         {
             string checksum = SceneSaveCodec.ComputeChecksum(payload);
@@ -479,6 +536,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return "{\"Checksum\":\"" + checksum + "\",\"Payload\":\"" + escaped + "\"}";
         }
 
+        /// <summary>
+        /// Tests that input actions and system branches
+        /// </summary>
         [Fact]
         public void InputActionsAndSystemBranches()
         {
@@ -531,6 +591,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(actions.Current.WasReleased("Jump"));
         }
 
+        /// <summary>
+        /// Tests that gameplay branches for input physics and triggers
+        /// </summary>
         [Fact]
         public void GameplayBranchesForInputPhysicsAndTriggers()
         {
@@ -578,6 +641,9 @@ namespace Alis.App.Engine.Test.Engine2D
             triggerRuntime.Gameplay.ProcessTriggerEvents(triggerRuntime);
         }
 
+        /// <summary>
+        /// Tests that navigation nav mesh node graph and node script branches
+        /// </summary>
         [Fact]
         public void NavigationNavMeshNodeGraphAndNodeScriptBranches()
         {
@@ -677,6 +743,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that asset camera ecs geometry text layout and stamps branches
+        /// </summary>
         [Fact]
         public void AssetCameraEcsGeometryTextLayoutAndStampsBranches()
         {
@@ -797,8 +866,14 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(TileMapStamps.Scatter(tileMap, 0, 1, 0, 0, 3, 3, 0u, 2f) > 0);
         }
 
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly Vector2F farPoint = new Vector2F(100f, 100f);
 
+        /// <summary>
+        /// Tests that tilemap and software renderer branches
+        /// </summary>
         [Fact]
         public void TilemapAndSoftwareRendererBranches()
         {
@@ -868,6 +943,11 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, SoftwareSceneRenderer.LastAntiAliasingFactor);
         }
 
+        /// <summary>
+        /// Textures the scene using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="path">The path</param>
         private static void TextureScene(SceneDocument scene, string path)
         {
             scene.Objects.Add(new SceneObject

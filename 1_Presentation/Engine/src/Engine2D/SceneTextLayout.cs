@@ -6,8 +6,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Alignment of text lines inside a layout box.</summary>
     public enum SceneTextAlign
     {
+        /// <summary>
+        /// The left scene text align
+        /// </summary>
         Left,
+        /// <summary>
+        /// The center scene text align
+        /// </summary>
         Center,
+        /// <summary>
+        /// The right scene text align
+        /// </summary>
         Right
     }
 
@@ -237,6 +246,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Enumerates the text elements using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>An enumerable of string</returns>
         private static IEnumerable<string> EnumerateTextElements(string text)
         {
             for (int i = 0; i < text.Length; i++)
@@ -253,6 +267,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Counts the glyphs using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="glyphs">The glyphs</param>
+        /// <param name="fallback">The fallback</param>
         private static void CountGlyphs(string text, out int glyphs, out int fallback)
         {
             glyphs = 0;

@@ -243,21 +243,49 @@ namespace Alis.App.Engine.Engine2D
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Gets the string using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string GetString(Dictionary<string, string> data, string key, string fallback) =>
             data.TryGetValue(key, out string value) ? value : fallback;
 
+        /// <summary>
+        /// Gets the int using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int GetInt(Dictionary<string, string> data, string key, int fallback) =>
             data.TryGetValue(key, out string value) &&
             int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the float using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float GetFloat(Dictionary<string, string> data, string key, float fallback) =>
             data.TryGetValue(key, out string value) &&
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the bool using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The bool</returns>
         private static bool GetBool(Dictionary<string, string> data, string key, bool fallback)
         {
             if (!data.TryGetValue(key, out string value))
@@ -273,6 +301,12 @@ namespace Alis.App.Engine.Engine2D
             return value == "1";
         }
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         private static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -284,18 +318,39 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"').Append(name).Append("\":");
         }
 
+        /// <summary>
+        /// Appends the int using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendInt(StringBuilder builder, ref bool first, string name, int value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the float using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendFloat(StringBuilder builder, ref bool first, string name, float value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
@@ -304,6 +359,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Appends the escaped using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="value">The value</param>
         private static void AppendEscaped(StringBuilder builder, string value)
         {
             for (int i = 0; i < value.Length; i++)
@@ -321,6 +381,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Splits the array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The items</returns>
         private static List<string> SplitArray(string raw)
         {
             List<string> items = new List<string>();
@@ -374,6 +439,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Captures deterministic input ticks and optional checkpoints from a runtime scene.</summary>
     public sealed class SceneReplayRecorder
     {
+        /// <summary>
+        /// The document
+        /// </summary>
         private readonly SceneReplayDocument _document;
 
         /// <summary>Initializes a recorder from an initial scene snapshot.</summary>

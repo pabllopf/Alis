@@ -9,6 +9,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual coverage for tile sets, chunks, serialization, autotiling and hex rounding.</summary>
     public class Engine2DTilemapsResidualTests
     {
+        /// <summary>
+        /// Creates the set
+        /// </summary>
+        /// <returns>The set</returns>
         private static TileSet CreateSet()
         {
             TileSet set = new TileSet { TileWidth = 32, TileHeight = 32 };
@@ -23,6 +27,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return set;
         }
 
+        /// <summary>
+        /// Tests that tile set covers rule replacement null clone and chunk count and views
+        /// </summary>
         [Fact]
         public void TileSet_CoversRuleReplacementNullCloneAndChunkCountAndViews()
         {
@@ -53,6 +60,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, views[0].LayerIndex);
         }
 
+        /// <summary>
+        /// Tests that autotile updates top bottom masks and rewrites existing cell
+        /// </summary>
         [Fact]
         public void Autotile_UpdatesTopBottomMasksAndRewritesExistingCell()
         {
@@ -69,6 +79,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(3, map.GetTile(0, 2, 2).TileId);
         }
 
+        /// <summary>
+        /// Tests that hex world to cell covers both cube rounding corrections
+        /// </summary>
         [Fact]
         public void HexWorldToCell_CoversBothCubeRoundingCorrections()
         {

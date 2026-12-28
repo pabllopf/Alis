@@ -21,21 +21,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
     /// <summary>Summary of one save slot shown in the load screen.</summary>
     public sealed class SaveSlotInfo
     {
+        /// <summary>
+        /// Gets or sets the value of the exists
+        /// </summary>
         public bool Exists { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the slot
+        /// </summary>
         public int Slot { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the mission id
+        /// </summary>
         public string MissionId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the world time
+        /// </summary>
         public float WorldTime { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the sim hash
+        /// </summary>
         public string SimHash { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the saved at
+        /// </summary>
         public string SavedAt { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the is skirmish
+        /// </summary>
         public bool IsSkirmish { get; set; }
     }
 
     /// <summary>Result of loading a save slot.</summary>
     public sealed class LoadedSave
     {
+        /// <summary>
+        /// Gets or sets the value of the world
+        /// </summary>
         public SimWorld World { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the mission
+        /// </summary>
         public MissionDef Mission { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the metadata
+        /// </summary>
         public SaveMetadata Metadata { get; set; }
     }
 
@@ -45,13 +78,28 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         /// <summary>Number of save slots shown in the UI.</summary>
         public const int SlotCount = 6;
 
+        /// <summary>
+        /// The cached info class
+        /// </summary>
         private sealed class CachedInfo
         {
+            /// <summary>
+            /// The write time
+            /// </summary>
             public DateTime WriteTime;
+            /// <summary>
+            /// The length
+            /// </summary>
             public long Length;
+            /// <summary>
+            /// The info
+            /// </summary>
             public SaveSlotInfo Info;
         }
 
+        /// <summary>
+        /// The cached info
+        /// </summary>
         private static readonly Dictionary<string, CachedInfo> Cache = new Dictionary<string, CachedInfo>();
 
         /// <summary>Directory holding save slot JSON files.</summary>
@@ -235,6 +283,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return SimWorld.FromSave(db, mission, file.State);
         }
 
+        /// <summary>
+        /// Resolves the mission using the specified mission id
+        /// </summary>
+        /// <param name="missionId">The mission id</param>
+        /// <param name="metadata">The metadata</param>
+        /// <param name="db">The db</param>
+        /// <returns>The mission def</returns>
         private static MissionDef ResolveMission(string missionId, SaveMetadata metadata, GameDatabase db)
         {
             if (metadata != null && metadata.IsSkirmish)
@@ -253,6 +308,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         // JSON writing
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Writes the save file using the specified file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <returns>The string</returns>
         private static string WriteSaveFile(SaveFile file)
         {
             using MemoryStream stream = new MemoryStream();
@@ -281,6 +341,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return Encoding.UTF8.GetString(stream.ToArray());
         }
 
+        /// <summary>
+        /// Writes the state using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="s">The </param>
         private static void WriteState(JsonWriter w, SaveState s)
         {
             w.WriteStartObject("State");
@@ -493,6 +558,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             w.WriteEndObject();
         }
 
+        /// <summary>
+        /// Writes the string array using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="name">The name</param>
+        /// <param name="values">The values</param>
         private static void WriteStringArray(JsonWriter w, string name, List<string> values)
         {
             w.WriteStartArray(name);
@@ -500,6 +571,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             w.WriteEndArray();
         }
 
+        /// <summary>
+        /// Writes the int array using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="name">The name</param>
+        /// <param name="values">The values</param>
         private static void WriteIntArray(JsonWriter w, string name, List<int> values)
         {
             w.WriteStartArray(name);
@@ -507,6 +584,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             w.WriteEndArray();
         }
 
+        /// <summary>
+        /// Writes the float array using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="name">The name</param>
+        /// <param name="values">The values</param>
         private static void WriteFloatArray(JsonWriter w, string name, List<float> values)
         {
             w.WriteStartArray(name);
@@ -514,6 +597,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             w.WriteEndArray();
         }
 
+        /// <summary>
+        /// Writes the key counts using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="name">The name</param>
+        /// <param name="values">The values</param>
         private static void WriteKeyCounts(JsonWriter w, string name, List<KeyCountSave> values)
         {
             w.WriteStartArray(name);
@@ -534,6 +623,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
         // JSON reading
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Parses the save file using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The file</returns>
         private static SaveFile ParseSaveFile(string json)
         {
             using JsonDocument document = JsonDocument.Parse(json, JsonRead.DocumentOptions);
@@ -541,6 +635,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return file;
         }
 
+        /// <summary>
+        /// Reads the save file using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
+        /// <returns>The file</returns>
         private static SaveFile ReadSaveFile(JsonElement root)
         {
             SaveFile file = new SaveFile();
@@ -570,6 +669,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return file;
         }
 
+        /// <summary>
+        /// Reads the state using the specified s
+        /// </summary>
+        /// <param name="s">The </param>
+        /// <returns>The st</returns>
         private static SaveState ReadState(JsonElement s)
         {
             SaveState st = new SaveState();
@@ -777,6 +881,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return st;
         }
 
+        /// <summary>
+        /// Tries the parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool Try(JsonElement parent, string name, out JsonElement value)
         {
             if (parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out value))
@@ -788,21 +899,62 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return false;
         }
 
+        /// <summary>
+        /// Strs the parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string Str(JsonElement parent, string name, string fallback)
             => Try(parent, name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString() : fallback;
 
+        /// <summary>
+        /// Ints the parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int Int(JsonElement parent, string name, int fallback)
             => Try(parent, name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out int result) ? result : fallback;
 
+        /// <summary>
+        /// Us the long using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The ulong</returns>
         private static ulong ULong(JsonElement parent, string name, ulong fallback)
             => Try(parent, name, out JsonElement value) && value.ValueKind == JsonValueKind.Number && value.TryGetUInt64(out ulong result) ? result : fallback;
 
+        /// <summary>
+        /// Floats the parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float Float(JsonElement parent, string name, float fallback)
             => Try(parent, name, out JsonElement value) && value.ValueKind == JsonValueKind.Number ? (float) value.GetDouble() : fallback;
 
+        /// <summary>
+        /// Bools the parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The bool</returns>
         private static bool Bool(JsonElement parent, string name, bool fallback)
             => Try(parent, name, out JsonElement value) && (value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False) ? value.GetBoolean() : fallback;
 
+        /// <summary>
+        /// Arrs the parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <returns>The list</returns>
         private static List<JsonElement> Arr(JsonElement parent, string name)
         {
             List<JsonElement> list = new List<JsonElement>();
@@ -814,6 +966,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return list;
         }
 
+        /// <summary>
+        /// Strs the list using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <returns>The list</returns>
         private static List<string> StrList(JsonElement parent, string name)
         {
             List<string> list = new List<string>();
@@ -825,6 +983,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return list;
         }
 
+        /// <summary>
+        /// Ints the list using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <returns>The list</returns>
         private static List<int> IntList(JsonElement parent, string name)
         {
             List<int> list = new List<int>();
@@ -836,6 +1000,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return list;
         }
 
+        /// <summary>
+        /// Floats the list using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <returns>The list</returns>
         private static List<float> FloatList(JsonElement parent, string name)
         {
             List<float> list = new List<float>();
@@ -847,6 +1017,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return list;
         }
 
+        /// <summary>
+        /// Keys the counts using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <returns>The list</returns>
         private static List<KeyCountSave> KeyCounts(JsonElement parent, string name)
         {
             List<KeyCountSave> list = new List<KeyCountSave>();

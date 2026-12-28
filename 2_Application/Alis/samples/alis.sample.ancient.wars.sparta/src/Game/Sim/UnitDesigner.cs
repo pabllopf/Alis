@@ -79,6 +79,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return PlanCopies(db, player, def, building, loadout, true, copies);
         }
 
+        /// <summary>
+        /// Plans the copies using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="player">The player</param>
+        /// <param name="def">The def</param>
+        /// <param name="building">The building</param>
+        /// <param name="loadout">The loadout</param>
+        /// <param name="custom">The custom</param>
+        /// <param name="copies">The copies</param>
+        /// <returns>The plan</returns>
         private static UnitTrainPlan PlanCopies(GameDatabase db, PlayerState player, UnitDef def, BuildingDef building, Loadout loadout, bool custom, int copies)
         {
             int safeCopies = Math.Max(1, copies);
@@ -273,12 +284,29 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             player.LootStock[equipmentId] = player.LootStockOf(equipmentId) + 1;
         }
 
+        /// <summary>
+        /// Tries the valid piece using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="equipmentId">The equipment id</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="def">The def</param>
+        /// <returns>The bool</returns>
         private static bool TryValidPiece(GameDatabase db, string equipmentId, string kind, out EquipmentDef def)
         {
             def = null;
             return db.TryEquipment(equipmentId, out def) && def.Kind == kind && !def.Hidden;
         }
 
+        /// <summary>
+        /// Adds the piece cost using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="piece">The piece</param>
+        /// <param name="plan">The plan</param>
+        /// <param name="stockPieces">The stock pieces</param>
+        /// <param name="copies">The copies</param>
+        /// <returns>The bool</returns>
         private static bool AddPieceCost(PlayerState player, EquipmentDef piece, ref UnitTrainPlan plan, List<string> stockPieces, int copies)
         {
             if (piece == null)

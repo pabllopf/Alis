@@ -8,25 +8,54 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Edge coverage for script definitions, registry validation, lifecycle, scheduler, event bus and services.</summary>
     public class SceneScriptingEdgeCoverageTests
     {
+        /// <summary>
+        /// The probe script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class ProbeScript : SceneScriptBehaviour
         {
+            /// <summary>
+            /// The base calls
+            /// </summary>
             public int BaseCalls;
+            /// <summary>
+            /// The throw on start
+            /// </summary>
             public bool ThrowOnStart;
+            /// <summary>
+            /// The throw on disable
+            /// </summary>
             public bool ThrowOnDisable;
+            /// <summary>
+            /// The throw on destroy
+            /// </summary>
             public bool ThrowOnDestroy;
+            /// <summary>
+            /// The throw on late
+            /// </summary>
             public bool ThrowOnLate;
+            /// <summary>
+            /// Ons the create
+            /// </summary>
             public override void OnCreate()
             {
                 base.OnCreate();
                 Context.SetInt("CreateCalls", Context.GetInt("CreateCalls") + 1);
             }
 
+            /// <summary>
+            /// Ons the enable
+            /// </summary>
             public override void OnEnable()
             {
                 base.OnEnable();
                 Context.SetInt("EnableCalls", Context.GetInt("EnableCalls") + 1);
             }
 
+            /// <summary>
+            /// Ons the start
+            /// </summary>
+            /// <exception cref="InvalidOperationException">start failure</exception>
             public override void OnStart()
             {
                 base.OnStart();
@@ -52,18 +81,31 @@ namespace Alis.App.Engine.Test.Engine2D
                 using IDisposable subscription = Subscribe<int>(_ => { });
             }
 
+            /// <summary>
+            /// Ons the fixed update using the specified delta time
+            /// </summary>
+            /// <param name="deltaTime">The delta time</param>
             public override void OnFixedUpdate(float deltaTime)
             {
                 base.OnFixedUpdate(deltaTime);
                 BaseCalls++;
             }
 
+            /// <summary>
+            /// Ons the update using the specified delta time
+            /// </summary>
+            /// <param name="deltaTime">The delta time</param>
             public override void OnUpdate(float deltaTime)
             {
                 base.OnUpdate(deltaTime);
                 BaseCalls++;
             }
 
+            /// <summary>
+            /// Ons the late update using the specified delta time
+            /// </summary>
+            /// <param name="deltaTime">The delta time</param>
+            /// <exception cref="InvalidOperationException">late failure</exception>
             public override void OnLateUpdate(float deltaTime)
             {
                 base.OnLateUpdate(deltaTime);
@@ -74,6 +116,10 @@ namespace Alis.App.Engine.Test.Engine2D
                 }
             }
 
+            /// <summary>
+            /// Ons the disable
+            /// </summary>
+            /// <exception cref="InvalidOperationException">disable failure</exception>
             public override void OnDisable()
             {
                 base.OnDisable();
@@ -83,6 +129,10 @@ namespace Alis.App.Engine.Test.Engine2D
                 }
             }
 
+            /// <summary>
+            /// Ons the destroy
+            /// </summary>
+            /// <exception cref="InvalidOperationException">destroy failure</exception>
             public override void OnDestroy()
             {
                 base.OnDestroy();
@@ -93,10 +143,19 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// The null factory script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class NullFactoryScript : SceneScriptBehaviour
         {
         }
 
+        /// <summary>
+        /// Creates the registry using the specified throw on start
+        /// </summary>
+        /// <param name="throwOnStart">The throw on start</param>
+        /// <returns>The registry</returns>
         private static SceneScriptRegistry CreateRegistry(bool throwOnStart = false)
         {
             SceneScriptRegistry registry = new SceneScriptRegistry();
@@ -117,6 +176,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return registry;
         }
 
+        /// <summary>
+        /// Tests that definitions registry attachment validation and field types
+        /// </summary>
         [Fact]
         public void Definitions_Registry_AttachmentValidationAndFieldTypes()
         {
@@ -204,6 +266,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(registry.Unregister(""));
         }
 
+        /// <summary>
+        /// Tests that script system unknown types null factory lifecycle and stopped branches
+        /// </summary>
         [Fact]
         public void ScriptSystem_UnknownTypesNullFactoryLifecycleAndStoppedBranches()
         {
@@ -274,6 +339,10 @@ namespace Alis.App.Engine.Test.Engine2D
             lateRuntime.CSharpScripts.Dispose();
         }
 
+        /// <summary>
+        /// Tests that scheduler tasks cover immediate cancel exceptions clear and cancel owner
+        /// </summary>
+        /// <exception cref="InvalidOperationException">scheduler fail</exception>
         [Fact]
         public void SchedulerTasks_CoverImmediateCancelExceptionsClearAndCancelOwner()
         {
@@ -318,6 +387,10 @@ namespace Alis.App.Engine.Test.Engine2D
             seconds.Cancel();
         }
 
+        /// <summary>
+        /// Tests that event bus and services cover errors deferred reentrancy owner cleanup
+        /// </summary>
+        /// <exception cref="InvalidOperationException">handler fail</exception>
         [Fact]
         public void EventBusAndServices_CoverErrorsDeferredReentrancyOwnerCleanup()
         {

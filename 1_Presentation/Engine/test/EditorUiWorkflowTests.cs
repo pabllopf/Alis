@@ -231,6 +231,9 @@ namespace Alis.App.Engine.Test
             Assert.True(drawData.TotalVtxCount >= 0);
         }
 
+        /// <summary>
+        /// Tests that asset preview windows are dedicated tool windows
+        /// </summary>
         [Fact]
         public void AssetPreviewWindows_AreDedicatedToolWindows()
         {
@@ -440,6 +443,9 @@ namespace Alis.App.Engine.Test
             Assert.True(drawData.TotalVtxCount > 200);
         }
 
+        /// <summary>
+        /// Tests that asset preview controller parses wav metadata
+        /// </summary>
         [Fact]
         public void AssetPreviewController_ParsesWavMetadata()
         {
@@ -476,6 +482,9 @@ namespace Alis.App.Engine.Test
             Assert.False(AssetPreviewController.TryParseWavMetadata(new byte[4], out _, out _));
         }
 
+        /// <summary>
+        /// Tests that scene storage delete removes saved scene
+        /// </summary>
         [Fact]
         public void SceneStorage_Delete_RemovesSavedScene()
         {

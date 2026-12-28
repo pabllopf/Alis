@@ -29,31 +29,106 @@ namespace Alis.App.Engine.Windows
         /// <summary>Window title.</summary>
         public static string WindowName => $"{FontAwesome5.FileExport} {Loc.T("Export")}###ExportWindow";
 
+        /// <summary>
+        /// The configuration values
+        /// </summary>
         private static readonly string[] ConfigurationValues = {"Release", "Debug"};
+        /// <summary>
+        /// The aot modes
+        /// </summary>
         private static readonly string[] AotModes = {"Auto", "On", "Off"};
+        /// <summary>
+        /// The verbosity values
+        /// </summary>
         private static readonly string[] VerbosityValues = {"quiet", "minimal", "normal", "detailed", "diagnostic"};
 
+        /// <summary>
+        /// The concurrent queue
+        /// </summary>
         private readonly ConcurrentQueue<string> _pendingLogs = new ConcurrentQueue<string>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _logs = new List<string>(256);
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _queue = new List<string>();
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _outputBuffer = new UiTextBuffer(512);
+        /// <summary>
+        /// The active task
+        /// </summary>
         private Task<EngineExportResult> _activeTask;
+        /// <summary>
+        /// The active cts
+        /// </summary>
         private CancellationTokenSource _activeCts;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _activeTargetId = string.Empty;
+        /// <summary>
+        /// The last result
+        /// </summary>
         private EngineExportResult _lastResult;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _message = string.Empty;
+        /// <summary>
+        /// The message is error
+        /// </summary>
         private bool _messageIsError;
+        /// <summary>
+        /// The create archive
+        /// </summary>
         private bool _createArchive = true;
+        /// <summary>
+        /// The self contained
+        /// </summary>
         private bool _selfContained = true;
+        /// <summary>
+        /// The single file
+        /// </summary>
         private bool _singleFile;
+        /// <summary>
+        /// The publish trimmed
+        /// </summary>
         private bool _publishTrimmed;
+        /// <summary>
+        /// The configuration
+        /// </summary>
         private string _configuration = "Release";
+        /// <summary>
+        /// The native aot mode
+        /// </summary>
         private int _nativeAotMode;
+        /// <summary>
+        /// The verbosity
+        /// </summary>
         private string _verbosity = "quiet";
+        /// <summary>
+        /// The scroll to bottom
+        /// </summary>
         private bool _scrollToBottom;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _projectFile = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _projectError = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _outputRoot = string.Empty;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes the export window for a space work.</summary>
@@ -289,6 +364,9 @@ namespace Alis.App.Engine.Windows
             _outputBuffer.Dispose();
         }
 
+        /// <summary>
+        /// Ensures the project
+        /// </summary>
         private void EnsureProject()
         {
             if (OperatingSystem.IsBrowser() || !string.IsNullOrEmpty(_projectFile) || !string.IsNullOrEmpty(_projectError))
@@ -310,6 +388,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the header
+        /// </summary>
         private void RenderHeader()
         {
             ImGui.TextUnformatted(Loc.T("Export / Build"));
@@ -349,6 +430,9 @@ namespace Alis.App.Engine.Windows
             ImGui.Separator();
         }
 
+        /// <summary>
+        /// Renders the output options
+        /// </summary>
         private void RenderOutputOptions()
         {
             EditorUi.Section(Loc.T("Output directory"));
@@ -402,6 +486,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the build options
+        /// </summary>
         private void RenderBuildOptions()
         {
             EditorUi.Section(Loc.T("Build options"));
@@ -504,6 +591,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Aots the mode label using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The string</returns>
         private static string AotModeLabel(int mode)
         {
             switch (mode)
@@ -517,6 +609,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the targets
+        /// </summary>
         private void RenderTargets()
         {
             IReadOnlyList<EngineExportTarget> targets = EngineExportService.GetTargets();
@@ -571,6 +666,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the footer
+        /// </summary>
         private void RenderFooter()
         {
             if (!string.IsNullOrEmpty(_activeTargetId))
@@ -670,6 +768,10 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Queues the export using the specified target id
+        /// </summary>
+        /// <param name="targetId">The target id</param>
         private void QueueExport(string targetId)
         {
             if (OperatingSystem.IsBrowser() || string.IsNullOrWhiteSpace(targetId))
@@ -681,6 +783,9 @@ namespace Alis.App.Engine.Windows
             PumpQueue();
         }
 
+        /// <summary>
+        /// Pumps the queue
+        /// </summary>
         private void PumpQueue()
         {
             if (OperatingSystem.IsBrowser() || _activeTask != null || _queue.Count == 0 || string.IsNullOrEmpty(_projectFile))
@@ -702,6 +807,9 @@ namespace Alis.App.Engine.Windows
             _activeTask = EngineExportService.ExportAsync(request);
         }
 
+        /// <summary>
+        /// Polls the export
+        /// </summary>
         private void PollExport()
         {
             DrainPendingLogs();
@@ -737,6 +845,9 @@ namespace Alis.App.Engine.Windows
             PumpQueue();
         }
 
+        /// <summary>
+        /// Cancels the export
+        /// </summary>
         private void CancelExport()
         {
             _queue.Clear();
@@ -750,6 +861,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Drains the pending logs
+        /// </summary>
         private void DrainPendingLogs()
         {
             bool added = false;
@@ -769,6 +883,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Sets the message using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <param name="isError">The is error</param>
         private void SetMessage(string message, bool isError)
         {
             _message = message ?? string.Empty;

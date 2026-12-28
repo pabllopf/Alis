@@ -10,6 +10,10 @@ namespace Alis.App.Engine.Test
     /// <summary>Validates implementation tracker evidence paths and architecture dependency boundaries.</summary>
     public class PlanProgressTests
     {
+        /// <summary>
+        /// Finds the root
+        /// </summary>
+        /// <returns>The directory</returns>
         private static string FindRoot()
         {
             string directory = AppContext.BaseDirectory;
@@ -21,6 +25,9 @@ namespace Alis.App.Engine.Test
             return directory;
         }
 
+        /// <summary>
+        /// Tests that tracker references existing evidence and honest statuses
+        /// </summary>
         [Fact]
         public void Tracker_ReferencesExistingEvidenceAndHonestStatuses()
         {
@@ -94,6 +101,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that architecture runtime libraries do not reference editor projects or dynamic code loading
+        /// </summary>
         [Fact]
         public void Architecture_RuntimeLibrariesDoNotReferenceEditorProjectsOrDynamicCodeLoading()
         {
@@ -152,6 +162,9 @@ namespace Alis.App.Engine.Test
             Assert.DoesNotContain("Alis.Extension.Graphic.Ui", alisProject, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that debug builds cannot be published and show build indicator
+        /// </summary>
         [Fact]
         public void DebugBuilds_CannotBePublishedAndShowBuildIndicator()
         {
@@ -185,6 +198,9 @@ namespace Alis.App.Engine.Test
             Assert.Contains("TraceLevel", settings);
         }
 
+        /// <summary>
+        /// Tests that graphics and audio configuration is modular optimized and exposed in settings
+        /// </summary>
         [Fact]
         public void GraphicsAndAudioConfiguration_IsModularOptimizedAndExposedInSettings()
         {
@@ -228,6 +244,9 @@ namespace Alis.App.Engine.Test
             Assert.Contains("GraphicsDisplaySettings.Apply", engine);
         }
 
+        /// <summary>
+        /// Tests that git integration is implemented across service windows menus and bottom bar
+        /// </summary>
         [Fact]
         public void GitIntegration_IsImplementedAcrossServiceWindowsMenusAndBottomBar()
         {
@@ -279,6 +298,9 @@ namespace Alis.App.Engine.Test
             Assert.Contains("Open Git history and branches", bottom);
         }
 
+        /// <summary>
+        /// Tests that engine export supports desktop web targets cli and dedicated window
+        /// </summary>
         [Fact]
         public void EngineExport_SupportsDesktopWebTargetsCliAndDedicatedWindow()
         {

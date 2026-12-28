@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Third batch of branch-oriented coverage tests.</summary>
     public class Engine2DBranchCoverage3Tests
     {
+        /// <summary>
+        /// Tests that input raw zero controls skip nested and navigation agent edges
+        /// </summary>
         [Fact]
         public void InputRawZeroControlsSkipNestedAndNavigationAgentEdges()
         {
@@ -107,6 +110,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotNull(grid);
         }
 
+        /// <summary>
+        /// Tests that node graph physics prefab and ui residual branches
+        /// </summary>
         [Fact]
         public void NodeGraphPhysicsPrefabAndUiResidualBranches()
         {
@@ -180,6 +186,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True((bool) setFocus.Invoke(canvas, new object[] { focused.Id, true }));
         }
 
+        /// <summary>
+        /// Tests that vector vfx tilemap visual and misc branches
+        /// </summary>
         [Fact]
         public void VectorVfxTilemapVisualAndMiscBranches()
         {

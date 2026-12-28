@@ -156,12 +156,33 @@ namespace Alis.Sample.Asteroid
         /// <summary>Initial lives.</summary>
         public const int InitialLives = 3;
 
+        /// <summary>
+        /// The asteroid entity
+        /// </summary>
         private readonly List<AsteroidEntity> _asteroids = new List<AsteroidEntity>();
+        /// <summary>
+        /// The asteroid bullet
+        /// </summary>
         private readonly List<AsteroidBullet> _bullets = new List<AsteroidBullet>();
+        /// <summary>
+        /// The fire cooldown
+        /// </summary>
         private float _fireCooldown;
+        /// <summary>
+        /// The invulnerable
+        /// </summary>
         private float _invulnerable;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0xA57E201D;
+        /// <summary>
+        /// The wave
+        /// </summary>
         private int _wave;
 
         /// <summary>Initializes the game in the main menu.</summary>
@@ -437,6 +458,9 @@ namespace Alis.Sample.Asteroid
             _bullets.Clear();
         }
 
+        /// <summary>
+        /// Resolves the bullet hits
+        /// </summary>
         private void ResolveBulletHits()
         {
             for (int b = _bullets.Count - 1; b >= 0; b--)
@@ -484,6 +508,9 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Resolves the ship collisions
+        /// </summary>
         private void ResolveShipCollisions()
         {
             for (int a = _asteroids.Count - 1; a >= 0; a--)
@@ -524,6 +551,9 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Starts the next wave
+        /// </summary>
         private void StartNextWave()
         {
             _wave++;
@@ -566,12 +596,23 @@ namespace Alis.Sample.Asteroid
             LastEvent = AsteroidEvent.Wave;
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
             return _randomState;
         }
 
+        /// <summary>
+        /// Wraps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The value</returns>
         private static float Wrap(float value, float min, float max)
         {
             float span = max - min;

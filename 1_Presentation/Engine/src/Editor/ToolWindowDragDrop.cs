@@ -9,6 +9,9 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     internal static class ToolWindowDragDrop
     {
+        /// <summary>
+        /// The payload type
+        /// </summary>
         internal const string PayloadType = "ALIS_TOOL_WINDOW";
 
         /// <summary>

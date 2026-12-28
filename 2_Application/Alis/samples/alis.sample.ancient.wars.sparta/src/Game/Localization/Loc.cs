@@ -24,10 +24,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Localization
     /// </summary>
     public static class Loc
     {
+        /// <summary>
+        /// The sync
+        /// </summary>
         private static readonly object Sync = new object();
+        /// <summary>
+        /// The provider
+        /// </summary>
         private static JsonTranslationProvider _provider;
+        /// <summary>
+        /// The manager
+        /// </summary>
         private static TranslationManager _manager;
+        /// <summary>
+        /// The english
+        /// </summary>
         private static Language _current = Language.English;
+        /// <summary>
+        /// The loaded
+        /// </summary>
         private static bool _loaded;
 
         /// <summary>Gets the active language.</summary>

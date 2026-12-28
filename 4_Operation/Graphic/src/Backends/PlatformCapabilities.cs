@@ -7,8 +7,17 @@ namespace Alis.Core.Graphic.Backends
     /// <summary>Graphics execution tier supported by the current host and backend.</summary>
     public enum GraphicsProfileTier
     {
+        /// <summary>
+        /// The headless graphics profile tier
+        /// </summary>
         Headless,
+        /// <summary>
+        /// The software graphics profile tier
+        /// </summary>
         Software2D,
+        /// <summary>
+        /// The accelerated graphics profile tier
+        /// </summary>
         Accelerated2D
     }
 
@@ -39,6 +48,9 @@ namespace Alis.Core.Graphic.Backends
     /// </summary>
     public sealed class PlatformCapabilities
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PlatformCapabilities"/> class
+        /// </summary>
         private PlatformCapabilities()
         {
         }
@@ -328,6 +340,11 @@ namespace Alis.Core.Graphic.Backends
             return false;
         }
 
+        /// <summary>
+        /// Ises the available using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         private bool IsAvailable(string id)
         {
             switch (id)
@@ -355,6 +372,10 @@ namespace Alis.Core.Graphic.Backends
             }
         }
 
+        /// <summary>
+        /// Detects the platform basics
+        /// </summary>
+        /// <returns>The platform capabilities</returns>
         private static PlatformCapabilities DetectPlatformBasics()
         {
             bool browser = IsBrowser();
@@ -373,6 +394,10 @@ namespace Alis.Core.Graphic.Backends
             };
         }
 
+        /// <summary>
+        /// Ises the browser
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsBrowser()
         {
 #if NET5_0_OR_GREATER
@@ -382,6 +407,10 @@ namespace Alis.Core.Graphic.Backends
 #endif
         }
 
+        /// <summary>
+        /// Ises the dynamic code supported
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsDynamicCodeSupported()
         {
 #if NET5_0_OR_GREATER
@@ -391,6 +420,11 @@ namespace Alis.Core.Graphic.Backends
 #endif
         }
 
+        /// <summary>
+        /// Gets the rid using the specified browser
+        /// </summary>
+        /// <param name="browser">The browser</param>
+        /// <returns>The string</returns>
         private static string GetRid(bool browser)
         {
             if (browser)
@@ -423,6 +457,10 @@ namespace Alis.Core.Graphic.Backends
             return "linux-" + architecture;
         }
 
+        /// <summary>
+        /// Gets the target framework
+        /// </summary>
+        /// <returns>The string</returns>
         private static string GetTargetFramework()
         {
 #if NET8_0

@@ -42,6 +42,11 @@ namespace Alis.Core.Graphic.Test
             }
         }
 
+        /// <summary>
+        /// Loads the from stream using the specified stream
+        /// </summary>
+        /// <param name="stream">The stream</param>
+        /// <returns>The image</returns>
         private static Image LoadFromStream(Stream stream)
         {
             // Image exposes only path and resource loaders publicly; write the same bytes to a temp file.
@@ -65,6 +70,13 @@ namespace Alis.Core.Graphic.Test
             }
         }
 
+        /// <summary>
+        /// Builds the bmp 32 using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="extraHeaderBytes">The extra header bytes</param>
+        /// <returns>The data</returns>
         private static byte[] BuildBmp32(int width, int height, int extraHeaderBytes)
         {
             int pixelOffset = 54 + extraHeaderBytes;
@@ -105,6 +117,12 @@ namespace Alis.Core.Graphic.Test
             return data;
         }
 
+        /// <summary>
+        /// Writes the int using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="offset">The offset</param>
+        /// <param name="value">The value</param>
         private static void WriteInt(byte[] data, int offset, int value)
         {
             data[offset] = (byte) (value & 0xFF);

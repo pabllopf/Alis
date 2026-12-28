@@ -7,6 +7,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for action maps, contexts, buffered edges, rebinding, deadzones and viewport mapping.</summary>
     public class SceneInputActionsTests
     {
+        /// <summary>
+        /// Tests that default map combines keyboard and gamepad into move
+        /// </summary>
         [Fact]
         public void DefaultMap_CombinesKeyboardAndGamepadIntoMove()
         {
@@ -34,6 +37,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, move.Y);
         }
 
+        /// <summary>
+        /// Tests that context disable blocks all bindings in context and priority overrides
+        /// </summary>
         [Fact]
         public void ContextDisable_BlocksAllBindingsInContext_AndPriorityOverrides()
         {
@@ -62,6 +68,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(input.Current.IsHeld("Jump"));
         }
 
+        /// <summary>
+        /// Tests that press between ticks is buffered and consumed once
+        /// </summary>
         [Fact]
         public void PressBetweenTicks_IsBufferedAndConsumedOnce()
         {
@@ -86,6 +95,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(input.Current.IsHeld("Jump"));
         }
 
+        /// <summary>
+        /// Tests that focus loss and gamepad disconnect release held actions
+        /// </summary>
         [Fact]
         public void FocusLossAndGamepadDisconnect_ReleaseHeldActions()
         {
@@ -118,6 +130,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(default, input.Current.GetVector("Move"));
         }
 
+        /// <summary>
+        /// Tests that deadzones invert sensitivity and axis actions are applied
+        /// </summary>
         [Fact]
         public void DeadzonesInvertSensitivityAndAxisActions_AreApplied()
         {
@@ -146,6 +161,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, SceneInputActions.ApplyRadialDeadzone(new Vector2F(0.1f, 0.1f), 0.2f).X);
         }
 
+        /// <summary>
+        /// Tests that rebinding validates conflicts reserved and persists overrides
+        /// </summary>
         [Fact]
         public void Rebinding_ValidatesConflictsReservedAndPersistsOverrides()
         {
@@ -182,6 +200,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("Unknown override action", error);
         }
 
+        /// <summary>
+        /// Tests that viewport mapping rejects letterbox and applies dpi
+        /// </summary>
         [Fact]
         public void ViewportMapping_RejectsLetterboxAndAppliesDpi()
         {
@@ -204,6 +225,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(50f, logical.Y);
         }
 
+        /// <summary>
+        /// Tests that scene input system raw snapshot feeds legacy state and jump edge
+        /// </summary>
         [Fact]
         public void SceneInputSystem_RawSnapshotFeedsLegacyStateAndJumpEdge()
         {

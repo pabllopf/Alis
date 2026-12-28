@@ -503,9 +503,22 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float Clamp01(float value) =>
             float.IsNaN(value) ? 0f : value < 0f ? 0f : value > 1f ? 1f : value;
 
+        /// <summary>
+        /// Clamps the float using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float ClampFloat(float value, float min, float max, float fallback)
         {
             if (float.IsNaN(value) || float.IsInfinity(value))
@@ -516,9 +529,23 @@ namespace Alis.App.Engine.Engine2D
             return value < min ? min : value > max ? max : value;
         }
 
+        /// <summary>
+        /// Clamps the int using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The int</returns>
         private static int ClampInt(int value, int min, int max) =>
             value < min ? min : value > max ? max : value;
 
+        /// <summary>
+        /// Tries the parse enum using the specified value
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="value">The value</param>
+        /// <param name="result">The result</param>
+        /// <returns>The bool</returns>
         private static bool TryParseEnum<T>(string value, out T result) where T : struct, Enum
         {
             result = default(T);
@@ -535,6 +562,13 @@ namespace Alis.App.Engine.Engine2D
             return Enum.IsDefined(result);
         }
 
+        /// <summary>
+        /// Canonicals the enum using the specified value
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The</returns>
         private static T CanonicalEnum<T>(string value, T fallback) where T : struct, Enum =>
             TryParseEnum(value, out T parsed) ? parsed : fallback;
     }
@@ -715,24 +749,58 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Gets the string using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string GetString(Dictionary<string, string> data, string key, string fallback) =>
             data.TryGetValue(key, out string value) ? value : fallback;
 
+        /// <summary>
+        /// Gets the int using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int GetInt(Dictionary<string, string> data, string key, int fallback) =>
             data.TryGetValue(key, out string value) &&
             int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the float using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float GetFloat(Dictionary<string, string> data, string key, float fallback) =>
             data.TryGetValue(key, out string value) &&
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the bool using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The bool</returns>
         private static bool GetBool(Dictionary<string, string> data, string key, bool fallback) =>
             data.TryGetValue(key, out string value) && bool.TryParse(value, out bool parsed) ? parsed : fallback;
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         private static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -744,6 +812,13 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"').Append(name).Append("\":");
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
@@ -778,18 +853,39 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Appends the int using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendInt(StringBuilder builder, ref bool first, string name, int value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the float using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendFloat(StringBuilder builder, ref bool first, string name, float value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the bool using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendBool(StringBuilder builder, ref bool first, string name, bool value)
         {
             AppendName(builder, ref first, name);
@@ -803,6 +899,9 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Storage key used by the preferences document.</summary>
         public const string Key = "preferences.json";
 
+        /// <summary>
+        /// The backend
+        /// </summary>
         private readonly ISaveStorageBackend _backend;
 
         /// <summary>Initializes a preferences store with the default platform backend.</summary>

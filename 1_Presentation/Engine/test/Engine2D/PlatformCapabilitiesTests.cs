@@ -5,6 +5,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for immutable capability reporting, honest fallbacks and host detection.</summary>
     public class PlatformCapabilitiesTests
     {
+        /// <summary>
+        /// Tests that headless capabilities are software only and never assume unknown extras
+        /// </summary>
         [Fact]
         public void HeadlessCapabilities_AreSoftwareOnlyAndNeverAssumeUnknownExtras()
         {
@@ -26,6 +29,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(string.IsNullOrWhiteSpace(caps.Rid));
         }
 
+        /// <summary>
+        /// Tests that acceleration tier requires both window and gpu and failure reports fallback
+        /// </summary>
         [Fact]
         public void AccelerationTier_RequiresBothWindowAndGpu_AndFailureReportsFallback()
         {
@@ -58,6 +64,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("cpu-profiler", failure.SupportedFallback);
         }
 
+        /// <summary>
+        /// Tests that aot and storage failures report actionable fallbacks
+        /// </summary>
         [Fact]
         public void AotAndStorageFailures_ReportActionableFallbacks()
         {

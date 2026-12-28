@@ -779,6 +779,12 @@ namespace Alis.Extension.Network.Server
             }
         }
 
+        /// <summary>
+        /// Handles the disconnect using the specified client id
+        /// </summary>
+        /// <param name="clientId">The client id</param>
+        /// <param name="message">The message</param>
+        /// <param name="cancellationToken">The cancellation token</param>
         private async Task HandleDisconnectAsync(string clientId, NetworkMessageEnvelope message,
             CancellationToken cancellationToken)
         {
@@ -805,6 +811,11 @@ namespace Alis.Extension.Network.Server
             }
         }
 
+        /// <summary>
+        /// Tracks the client using the specified client id
+        /// </summary>
+        /// <param name="clientId">The client id</param>
+        /// <param name="senderId">The sender id</param>
         private void TrackClient(string clientId, string senderId)
         {
             if (!string.IsNullOrEmpty(clientId) && !string.IsNullOrEmpty(senderId))
@@ -814,6 +825,10 @@ namespace Alis.Extension.Network.Server
             }
         }
 
+        /// <summary>
+        /// Dispatches the message using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         private async Task DispatchMessageAsync(NetworkMessageEnvelope message)
         {
             if (_messageHandlers.TryGetValue(message.Channel, out Func<string, string, Task> handler))

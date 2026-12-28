@@ -100,14 +100,41 @@ namespace Alis.Test.Core.Ecs.Systems.Manager.Graphic
             Assert.Equal(KeyModifiers.Super, MacNativePlatform.ModifiersFromFlags(command));
         }
 
+        /// <summary>
+        /// The spy component class
+        /// </summary>
+        /// <seealso cref="IOnPressKey"/>
+        /// <seealso cref="IOnHoldKey"/>
+        /// <seealso cref="IOnReleaseKey"/>
         private sealed class SpyComponent : IOnPressKey, IOnHoldKey, IOnReleaseKey
         {
+            /// <summary>
+            /// The pressed
+            /// </summary>
             public KeyEventInfo? Pressed;
+            /// <summary>
+            /// The held
+            /// </summary>
             public KeyEventInfo? Held;
+            /// <summary>
+            /// The released
+            /// </summary>
             public KeyEventInfo? Released;
 
+            /// <summary>
+            /// Ons the press key using the specified key event info
+            /// </summary>
+            /// <param name="keyEventInfo">The key event info</param>
             public void OnPressKey(KeyEventInfo keyEventInfo) => Pressed = keyEventInfo;
+            /// <summary>
+            /// Ons the hold key using the specified key event info
+            /// </summary>
+            /// <param name="keyEventInfo">The key event info</param>
             public void OnHoldKey(KeyEventInfo keyEventInfo) => Held = keyEventInfo;
+            /// <summary>
+            /// Ons the release key using the specified key event info
+            /// </summary>
+            /// <param name="keyEventInfo">The key event info</param>
             public void OnReleaseKey(KeyEventInfo keyEventInfo) => Released = keyEventInfo;
         }
     }

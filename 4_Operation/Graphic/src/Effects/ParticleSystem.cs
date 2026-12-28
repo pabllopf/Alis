@@ -184,14 +184,38 @@ namespace Alis.Core.Graphic.Effects
         /// <summary>Default maximum number of live particles.</summary>
         public const int DefaultCapacity = 2048;
 
+        /// <summary>
+        /// The particles
+        /// </summary>
         private readonly List<Particle> particles;
+        /// <summary>
+        /// The initial state
+        /// </summary>
         private readonly uint initialState;
+        /// <summary>
+        /// The state
+        /// </summary>
         private uint state;
 
+        /// <summary>
+        /// The density
+        /// </summary>
         private float density = 1f;
+        /// <summary>
+        /// The size scale
+        /// </summary>
         private float sizeScale = 1f;
+        /// <summary>
+        /// The life scale
+        /// </summary>
         private float lifeScale = 1f;
+        /// <summary>
+        /// The speed scale
+        /// </summary>
         private float speedScale = 1f;
+        /// <summary>
+        /// The opacity scale
+        /// </summary>
         private float opacityScale = 1f;
 
         /// <summary>Creates a particle system with a fixed capacity and deterministic seed.</summary>
@@ -414,11 +438,22 @@ namespace Alis.Core.Graphic.Effects
             }
         }
 
+        /// <summary>
+        /// Ises the finite using the specified dt
+        /// </summary>
+        /// <param name="dt">The dt</param>
+        /// <returns>The bool</returns>
         private static bool IsFinite(float dt)
         {
             return !float.IsNaN(dt) && !float.IsInfinity(dt);
         }
 
+        /// <summary>
+        /// Normalizes the non negative using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The value</returns>
         private static float NormalizeNonNegative(float value, float fallback)
         {
             if (float.IsNaN(value) || float.IsInfinity(value) || value < 0f)
@@ -429,6 +464,12 @@ namespace Alis.Core.Graphic.Effects
             return value;
         }
 
+        /// <summary>
+        /// Scales the alpha using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <param name="scale">The scale</param>
+        /// <returns>The color</returns>
         private static Color ScaleAlpha(Color color, float scale)
         {
             if (scale == 1f)
@@ -464,6 +505,12 @@ namespace Alis.Core.Graphic.Effects
                 CustomMathF.Round(from.A + (to.A - from.A) * t));
         }
 
+        /// <summary>
+        /// Ranges the min
+        /// </summary>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private float Range(float min, float max)
         {
             if (max < min)
@@ -474,6 +521,10 @@ namespace Alis.Core.Graphic.Effects
             return min + (max - min) * NextFloat();
         }
 
+        /// <summary>
+        /// Nexts the float
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextFloat()
         {
             uint value = state;

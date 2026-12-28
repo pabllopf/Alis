@@ -26,6 +26,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
         /// The definition
         /// </summary>
         private readonly MissionDef _definition;
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<bool> _triggerFired = new List<bool>();
 
         /// <summary>Runtime objectives in definition order.</summary>
@@ -132,6 +135,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             EndReasonKey = reasonKey ?? string.Empty;
         }
 
+        /// <summary>
+        /// Finds the objective def using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The objective def</returns>
         private ObjectiveDef FindObjectiveDef(string id)
         {
             if (string.IsNullOrEmpty(id))
@@ -287,6 +295,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Conditions the met using the specified trigger
+        /// </summary>
+        /// <param name="trigger">The trigger</param>
+        /// <returns>The bool</returns>
         private bool ConditionMet(TriggerDef trigger)
         {
             switch (trigger.Condition)
@@ -316,6 +329,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Executes the trigger using the specified trigger
+        /// </summary>
+        /// <param name="trigger">The trigger</param>
         private void ExecuteTrigger(TriggerDef trigger)
         {
             switch (trigger.Action)
@@ -387,6 +404,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Anies the unit in area using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="defId">The def id</param>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <param name="radius">The radius</param>
+        /// <returns>The bool</returns>
         private bool AnyUnitInArea(int ownerId, string defId, int col, int row, float radius)
         {
             Vector2 center = new Vector2(col + 0.5f, row + 0.5f);
@@ -412,6 +438,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return false;
         }
 
+        /// <summary>
+        /// Counts the alive units using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="defId">The def id</param>
+        /// <returns>The count</returns>
         private int CountAliveUnits(int ownerId, string defId)
         {
             int count = 0;

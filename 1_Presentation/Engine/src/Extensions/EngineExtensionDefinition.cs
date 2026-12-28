@@ -7,18 +7,57 @@ namespace Alis.App.Engine.Extensions
     /// </summary>
     public enum EngineExtensionCategory
     {
+        /// <summary>
+        /// The graphics engine extension category
+        /// </summary>
         Graphics,
+        /// <summary>
+        /// The ui engine extension category
+        /// </summary>
         UI,
+        /// <summary>
+        /// The media engine extension category
+        /// </summary>
         Media,
+        /// <summary>
+        /// The io engine extension category
+        /// </summary>
         IO,
+        /// <summary>
+        /// The language engine extension category
+        /// </summary>
         Language,
+        /// <summary>
+        /// The math engine extension category
+        /// </summary>
         Math,
+        /// <summary>
+        /// The networking engine extension category
+        /// </summary>
         Networking,
+        /// <summary>
+        /// The security engine extension category
+        /// </summary>
         Security,
+        /// <summary>
+        /// The services engine extension category
+        /// </summary>
         Services,
+        /// <summary>
+        /// The cloud engine extension category
+        /// </summary>
         Cloud,
+        /// <summary>
+        /// The commerce engine extension category
+        /// </summary>
         Commerce,
+        /// <summary>
+        /// The advertising engine extension category
+        /// </summary>
         Advertising,
+        /// <summary>
+        /// The ai engine extension category
+        /// </summary>
         AI
     }
 

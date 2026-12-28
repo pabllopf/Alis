@@ -275,6 +275,11 @@ namespace Alis.Extension.Network.Core
             throw new FormatException("Unable to resolve listen host: " + host);
         }
 
+        /// <summary>
+        /// Ises the numeric dots only using the specified host
+        /// </summary>
+        /// <param name="host">The host</param>
+        /// <returns>The bool</returns>
         private static bool IsNumericDotsOnly(string host)
         {
             for (int i = 0; i < host.Length; i++)
@@ -288,6 +293,13 @@ namespace Alis.Extension.Network.Core
             return true;
         }
 
+        /// <summary>
+        /// Tries the resolve host using the specified host
+        /// </summary>
+        /// <param name="host">The host</param>
+        /// <param name="resolver">The resolver</param>
+        /// <exception cref="FormatException"></exception>
+        /// <returns>The ip address</returns>
         private static IPAddress TryResolveHost(string host, Func<string, IPAddress[]> resolver)
         {
             try
@@ -301,6 +313,11 @@ namespace Alis.Extension.Network.Core
             }
         }
 
+        /// <summary>
+        /// Selects the preferred address using the specified addresses
+        /// </summary>
+        /// <param name="addresses">The addresses</param>
+        /// <returns>The ip address</returns>
         private static IPAddress SelectPreferredAddress(IPAddress[] addresses)
         {
             if (addresses == null)

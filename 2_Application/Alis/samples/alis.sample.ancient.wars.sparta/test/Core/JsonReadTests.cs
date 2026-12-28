@@ -15,6 +15,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Core
     /// <summary>Exercises property lookup, type fallbacks and localized helpers in <see cref="JsonRead" />.</summary>
     public class JsonReadTests
     {
+        /// <summary>
+        /// Parses the json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The json element</returns>
         private static JsonElement Parse(string json)
         {
             // Documents are intentionally kept alive in a static list because JsonElement points into them.
@@ -23,6 +28,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Core
             return document.RootElement;
         }
 
+        /// <summary>
+        /// The json document
+        /// </summary>
         private static readonly List<JsonDocument> Documents = new List<JsonDocument>();
 
         /// <summary>Exact and case-insensitive names resolve, while non-object roots are rejected.</summary>

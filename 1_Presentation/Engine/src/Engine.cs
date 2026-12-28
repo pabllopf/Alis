@@ -177,6 +177,9 @@ namespace Alis.App.Engine
         ///     Active graphics backend session and device supplied by optional backend modules.
         /// </summary>
         private IGraphicsSession graphicsSession;
+        /// <summary>
+        /// The graphics
+        /// </summary>
         private IGraphicsDevice graphics;
 
         /// <summary>
@@ -487,6 +490,11 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Resolves the icon path using the specified file name
+        /// </summary>
+        /// <param name="fileName">The file name</param>
+        /// <returns>The file name</returns>
         private static string ResolveIconPath(string fileName)
         {
             if (OperatingSystem.IsBrowser())
@@ -1777,6 +1785,11 @@ namespace Alis.App.Engine
             ImGui.PopStyleColor();
         }
 
+        /// <summary>
+        /// Draws the sidebar sections using the specified side
+        /// </summary>
+        /// <param name="side">The side</param>
+        /// <param name="includeResetButton">The include reset button</param>
         private void DrawSidebarSections(EditorToolWindowSidebar side, bool includeResetButton)
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
@@ -1807,6 +1820,12 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Counts the sidebar items using the specified side
+        /// </summary>
+        /// <param name="side">The side</param>
+        /// <param name="section">The section</param>
+        /// <returns>The count</returns>
         private int CountSidebarItems(EditorToolWindowSidebar side, EditorToolWindowSection section)
         {
             IReadOnlyList<EditorToolWindowId> items = _spaceWork.ToolWindows.GetSidebarItems(side, section);
@@ -1822,6 +1841,11 @@ namespace Alis.App.Engine
             return count;
         }
 
+        /// <summary>
+        /// Draws the sidebar section items using the specified side
+        /// </summary>
+        /// <param name="side">The side</param>
+        /// <param name="section">The section</param>
         private void DrawSidebarSectionItems(EditorToolWindowSidebar side, EditorToolWindowSection section)
         {
             IReadOnlyList<EditorToolWindowId> items = _spaceWork.ToolWindows.GetSidebarItems(side, section);
@@ -1837,6 +1861,9 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Draws the sidebar reset button
+        /// </summary>
         private void DrawSidebarResetButton()
         {
             PushSidebarButtonStyle(EditorTheme.TextSecondary);
@@ -1857,6 +1884,11 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Draws the sidebar section gap using the specified side
+        /// </summary>
+        /// <param name="side">The side</param>
+        /// <param name="height">The height</param>
         private void DrawSidebarSectionGap(EditorToolWindowSidebar side, float height)
         {
             if (height <= 0f)
@@ -1886,6 +1918,11 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Gets the sidebar icon using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         internal static string GetSidebarIcon(EditorToolWindowId id)
         {
             return id switch
@@ -1913,6 +1950,11 @@ namespace Alis.App.Engine
             };
         }
 
+        /// <summary>
+        /// Gets the sidebar tooltip key using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         internal static string GetSidebarTooltipKey(EditorToolWindowId id)
         {
             return id switch
@@ -1940,6 +1982,9 @@ namespace Alis.App.Engine
             };
         }
 
+        /// <summary>
+        /// Draws the debug build watermark
+        /// </summary>
         private void DrawDebugBuildWatermark()
         {
             try
@@ -1960,6 +2005,11 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Draws the sidebar frame using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <param name="right">The right</param>
         private void DrawSidebarFrame(string name, bool right)
         {
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
@@ -1985,6 +2035,13 @@ namespace Alis.App.Engine
             ImGui.SetCursorPosY(6f);
         }
 
+        /// <summary>
+        /// Draws the sidebar tool button using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="side">The side</param>
+        /// <param name="icon">The icon</param>
+        /// <param name="tooltip">The tooltip</param>
         internal void DrawSidebarToolButton(EditorToolWindowId id, EditorToolWindowSidebar side, string icon, string tooltip)
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
@@ -2038,6 +2095,10 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Draws the sidebar drop zone using the specified side
+        /// </summary>
+        /// <param name="side">The side</param>
         internal void DrawSidebarDropZone(EditorToolWindowSidebar side)
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
@@ -2058,12 +2119,23 @@ namespace Alis.App.Engine
             }
         }
 
+        /// <summary>
+        /// Draws the sidebar drop indicator using the specified min
+        /// </summary>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="after">The after</param>
         private static void DrawSidebarDropIndicator(Vector2F min, Vector2F max, bool after)
         {
             float y = after ? max.Y + 2f : min.Y - 2f;
             DrawSidebarDropIndicator(new Vector2F(min.X - 2f, y), new Vector2F(max.X + 2f, y));
         }
 
+        /// <summary>
+        /// Draws the sidebar drop indicator using the specified start
+        /// </summary>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
         private static void DrawSidebarDropIndicator(Vector2F start, Vector2F end)
         {
             ImGui.GetWindowDrawList().AddLine(
@@ -2073,6 +2145,10 @@ namespace Alis.App.Engine
                 2.5f);
         }
 
+        /// <summary>
+        /// Pushes the sidebar button style using the specified text color
+        /// </summary>
+        /// <param name="textColor">The text color</param>
         private static void PushSidebarButtonStyle(Vector4F textColor)
         {
             ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.WithAlpha(EditorTheme.Background, 0f));
@@ -2081,6 +2157,9 @@ namespace Alis.App.Engine
             ImGui.PushStyleColor(ImGuiCol.Text, textColor);
         }
 
+        /// <summary>
+        /// Draws the sidebar separator
+        /// </summary>
         private static void DrawSidebarSeparator()
         {
             ImGui.Dummy(new Vector2F(1f, 2f));

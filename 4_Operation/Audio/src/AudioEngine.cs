@@ -429,6 +429,11 @@ namespace Alis.Core.Audio
             return handle;
         }
 
+        /// <summary>
+        /// Counts the active instances using the specified clip id
+        /// </summary>
+        /// <param name="clipId">The clip id</param>
+        /// <returns>The active</returns>
         private int CountActiveInstances(string clipId)
         {
             int active = 0;
@@ -444,6 +449,10 @@ namespace Alis.Core.Audio
             return active;
         }
 
+        /// <summary>
+        /// Creates the player
+        /// </summary>
+        /// <returns>The player</returns>
         private IPlayer CreatePlayer()
         {
             try

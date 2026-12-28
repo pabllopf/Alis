@@ -7,8 +7,17 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public enum SceneJointKind
     {
+        /// <summary>
+        /// The distance scene joint kind
+        /// </summary>
         Distance,
+        /// <summary>
+        /// The revolute scene joint kind
+        /// </summary>
         Revolute,
+        /// <summary>
+        /// The weld scene joint kind
+        /// </summary>
         Weld
     }
 

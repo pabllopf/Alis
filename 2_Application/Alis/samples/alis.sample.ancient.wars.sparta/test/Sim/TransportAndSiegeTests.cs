@@ -17,6 +17,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
     /// <summary>Covers advanced siege, transport, defensive and naval mechanics.</summary>
     public class TransportAndSiegeTests
     {
+        /// <summary>
+        /// Coastals the mission
+        /// </summary>
+        /// <returns>The mission</returns>
         private static MissionDef CoastalMission()
         {
             MissionDef mission = TestWorld.FlatMission(20, 14);

@@ -160,6 +160,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return mapCenter;
         }
 
+        /// <summary>
+        /// Finds the matching building using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="viewerId">The viewer id</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="predicate">The predicate</param>
+        /// <returns>The best</returns>
         private static Building FindMatchingBuilding(SimWorld world, int viewerId, bool enemy, Func<Building, bool> predicate)
         {
             Building best = null;
@@ -188,12 +196,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return best;
         }
 
+        /// <summary>
+        /// Finds the building anchor using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="viewerId">The viewer id</param>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="predicate">The predicate</param>
+        /// <returns>The vector</returns>
         private static Vector2? FindBuildingAnchor(SimWorld world, int viewerId, bool enemy, Func<Building, bool> predicate)
         {
             Building building = FindMatchingBuilding(world, viewerId, enemy, predicate);
             return building != null ? building.Center : (Vector2?) null;
         }
 
+        /// <summary>
+        /// Finds the hero anchor using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="viewerId">The viewer id</param>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The vector</returns>
         private static Vector2? FindHeroAnchor(SimWorld world, int viewerId, bool enemy)
         {
             for (int i = 0; i < world.Units.Count; i++)
@@ -214,6 +237,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return null;
         }
 
+        /// <summary>
+        /// Finds the army anchor using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="viewerId">The viewer id</param>
+        /// <param name="enemy">The enemy</param>
+        /// <returns>The vector</returns>
         private static Vector2? FindArmyAnchor(SimWorld world, int viewerId, bool enemy)
         {
             Vector2 sum = Vector2.Zero;
@@ -239,6 +269,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return count > 0 ? sum / count : (Vector2?) null;
         }
 
+        /// <summary>
+        /// Shakes the for using the specified effect
+        /// </summary>
+        /// <param name="effect">The effect</param>
+        /// <returns>The float</returns>
         private static float ShakeFor(string effect)
         {
             switch (effect)
@@ -252,6 +287,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Eases the t
+        /// </summary>
+        /// <param name="t">The </param>
+        /// <param name="easing">The easing</param>
+        /// <returns>The float</returns>
         private static float Ease(float t, string easing)
         {
             switch (easing)

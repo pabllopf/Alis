@@ -8,6 +8,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for CPU VFX bursts, fractional rates, looping, prewarm, budgets, trails, subemitters and software drawing.</summary>
     public class SceneVfxTests
     {
+        /// <summary>
+        /// Tests that burst respects max count and deterministic seed
+        /// </summary>
         [Fact]
         public void Burst_RespectsMaxCountAndDeterministicSeed()
         {
@@ -53,6 +56,9 @@ namespace Alis.App.Engine.Test.Engine2D
             _ = limited;
         }
 
+        /// <summary>
+        /// Tests that fractional rate delay loop pause and prewarm
+        /// </summary>
         [Fact]
         public void FractionalRateDelayLoopPauseAndPrewarm()
         {
@@ -136,6 +142,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(warmed.EmittedCount >= 4);
         }
 
+        /// <summary>
+        /// Tests that global budget and sub emitter depth are bounded
+        /// </summary>
         [Fact]
         public void GlobalBudgetAndSubEmitterDepth_AreBounded()
         {
@@ -180,6 +189,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(deathSystem.Effects[1].ParticleCount > 0);
         }
 
+        /// <summary>
+        /// Tests that trail resets on teleport ages and paints to software framebuffer
+        /// </summary>
         [Fact]
         public void Trail_ResetsOnTeleportAgesAndPaintsToSoftwareFramebuffer()
         {
@@ -245,8 +257,16 @@ namespace Alis.App.Engine.Test.Engine2D
         }
     }
 
+    /// <summary>
+    /// The scene trail test extensions class
+    /// </summary>
     internal static class SceneTrailTestExtensions
     {
+        /// <summary>
+        /// Evaluates the reset for test using the specified trail
+        /// </summary>
+        /// <param name="trail">The trail</param>
+        /// <returns>The int</returns>
         public static int EvaluateResetForTest(this SceneTrail trail) => trail.ResetCount;
     }
 }

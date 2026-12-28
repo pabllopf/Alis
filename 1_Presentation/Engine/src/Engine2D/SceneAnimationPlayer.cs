@@ -45,16 +45,43 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneAnimationPlayer
     {
+        /// <summary>
+        /// The scene
+        /// </summary>
         private readonly SceneDocument _scene;
+        /// <summary>
+        /// The animation state
+        /// </summary>
         private readonly Dictionary<int, AnimationState> _states = new Dictionary<int, AnimationState>();
+        /// <summary>
+        /// The scene animation event instance
+        /// </summary>
         private readonly List<SceneAnimationEventInstance> _events = new List<SceneAnimationEventInstance>();
 
+        /// <summary>
+        /// The animation state class
+        /// </summary>
         private sealed class AnimationState
         {
+            /// <summary>
+            /// The clip id
+            /// </summary>
             public int ClipId;
+            /// <summary>
+            /// The elapsed
+            /// </summary>
             public float Elapsed;
+            /// <summary>
+            /// The frame position
+            /// </summary>
             public int FramePosition;
+            /// <summary>
+            /// The playing
+            /// </summary>
             public bool Playing;
+            /// <summary>
+            /// The first step
+            /// </summary>
             public bool FirstStep;
         }
 
@@ -221,6 +248,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Starts the internal using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="clip">The clip</param>
         private void StartInternal(SceneObject sceneObject, SceneAnimationClip clip)
         {
             AnimationState state = new AnimationState
@@ -235,6 +267,13 @@ namespace Alis.App.Engine.Engine2D
             sceneObject.SpriteFrame = clip.Frames[0];
         }
 
+        /// <summary>
+        /// Steps the state using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="clip">The clip</param>
+        /// <param name="state">The state</param>
+        /// <param name="deltaTime">The delta time</param>
         private void StepState(SceneObject sceneObject, SceneAnimationClip clip, AnimationState state, float deltaTime)
         {
             float speed = sceneObject.AnimationSpeed;
@@ -285,6 +324,17 @@ namespace Alis.App.Engine.Engine2D
             state.FirstStep = false;
         }
 
+        /// <summary>
+        /// Fires the events using the specified object id
+        /// </summary>
+        /// <param name="objectId">The object id</param>
+        /// <param name="clip">The clip</param>
+        /// <param name="state">The state</param>
+        /// <param name="oldElapsed">The old elapsed</param>
+        /// <param name="newElapsed">The new elapsed</param>
+        /// <param name="fps">The fps</param>
+        /// <param name="cycleDuration">The cycle duration</param>
+        /// <param name="frameCount">The frame count</param>
         private void FireEvents(int objectId, SceneAnimationClip clip, AnimationState state, float oldElapsed, float newElapsed, float fps, float cycleDuration, int frameCount)
         {
             if (clip.Events == null || clip.Events.Count == 0)
@@ -316,6 +366,18 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Fires the loop event using the specified object id
+        /// </summary>
+        /// <param name="objectId">The object id</param>
+        /// <param name="clip">The clip</param>
+        /// <param name="state">The state</param>
+        /// <param name="animationEvent">The animation event</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="eventTime">The event time</param>
+        /// <param name="oldElapsed">The old elapsed</param>
+        /// <param name="newElapsed">The new elapsed</param>
+        /// <param name="cycleDuration">The cycle duration</param>
         private void FireLoopEvent(int objectId, SceneAnimationClip clip, AnimationState state, SceneAnimationEvent animationEvent, int frame, float eventTime, float oldElapsed, float newElapsed, float cycleDuration)
         {
             long firstOccurrence;

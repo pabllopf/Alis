@@ -5,6 +5,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for generic backend selector preference persistence and honest missing-backend fallback.</summary>
     public class GraphicsBackendSelectorTests
     {
+        /// <summary>
+        /// Tests that preferred backend round trips and restores empty preference
+        /// </summary>
         [Fact]
         public void PreferredBackend_RoundTripsAndRestoresEmptyPreference()
         {

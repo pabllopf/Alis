@@ -8,6 +8,13 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for property timelines, blends, events, retargeting, flipbooks and physics safety.</summary>
     public class SceneAnimationTimelineTests
     {
+        /// <summary>
+        /// Adds the object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="physics">The physics</param>
+        /// <returns>The obj</returns>
         private static SceneObject AddObject(SceneDocument scene, int id, bool physics = false)
         {
             SceneObject obj = new SceneObject
@@ -25,6 +32,12 @@ namespace Alis.App.Engine.Test.Engine2D
             return obj;
         }
 
+        /// <summary>
+        /// Creates the timeline using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="mode">The mode</param>
+        /// <returns>The timeline</returns>
         private static SceneAnimationTimeline CreateTimeline(int id, SceneAnimationLoopMode mode = SceneAnimationLoopMode.Once)
         {
             SceneAnimationTimeline timeline = new SceneAnimationTimeline
@@ -52,6 +65,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return timeline;
         }
 
+        /// <summary>
+        /// Tests that timeline interpolates linear cubic and discrete properties and validates
+        /// </summary>
         [Fact]
         public void Timeline_InterpolatesLinearCubicAndDiscretePropertiesAndValidates()
         {
@@ -81,6 +97,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(new SceneAnimationTimelinePlayer().Register(empty, out error));
         }
 
+        /// <summary>
+        /// Tests that player applies tracks retargets skips physics and emits events once per crossing
+        /// </summary>
         [Fact]
         public void Player_AppliesTracksRetargetsSkipsPhysicsAndEmitsEventsOncePerCrossing()
         {
@@ -142,6 +161,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(4, missingPlayer.LastMissingTargets);
         }
 
+        /// <summary>
+        /// Tests that player loop ping pong reverse and weighted layers
+        /// </summary>
         [Fact]
         public void Player_LoopPingPongReverseAndWeightedLayers()
         {
@@ -206,6 +228,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(weighted.Stop(99) > 0);
         }
 
+        /// <summary>
+        /// Tests that flipbook variable durations reverse ping pong and loop
+        /// </summary>
         [Fact]
         public void Flipbook_VariableDurationsReversePingPongAndLoop()
         {

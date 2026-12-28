@@ -43,23 +43,77 @@ namespace Alis.Sample.SplitCamera
     /// </summary>
     public sealed class SplitCameraDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The split camera game
+        /// </summary>
         private readonly SplitCameraGame _game = new SplitCameraGame();
+        /// <summary>
+        /// The decor
+        /// </summary>
         private readonly float[] _decorX = { 240f, 620f, 980f, 1380f, 1640f, 420f, 1180f };
+        /// <summary>
+        /// The decor
+        /// </summary>
         private readonly float[] _decorY = { 220f, 760f, 180f, 760f, 260f, 640f, 560f };
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The icon
+        /// </summary>
         private Image _icon;
+        /// <summary>
+        /// The tree
+        /// </summary>
         private Image _tree;
+        /// <summary>
+        /// The star
+        /// </summary>
         private Image _star;
+        /// <summary>
+        /// The frames
+        /// </summary>
         private Image[] _p1Frames;
+        /// <summary>
+        /// The frames
+        /// </summary>
         private Image[] _p2Frames;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _p1Up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _p1Down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _p1Left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _p1Right;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _p2Up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _p2Down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _p2Left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _p2Right;
+        /// <summary>
+        /// The animation time
+        /// </summary>
         private float _animationTime;
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -212,6 +266,11 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W)
@@ -248,6 +307,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -261,6 +323,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -278,6 +343,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -291,6 +359,9 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -313,6 +384,13 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -360,6 +438,16 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Draws the view using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="frames">The frames</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="label">The label</param>
         private void DrawView(UiBatch ui, float offsetX, float cameraX, float cameraY,
             Image[] frames, Color accent, string label)
         {
@@ -427,6 +515,16 @@ namespace Alis.Sample.SplitCamera
             ui.Text("ESC PAUSE", offsetX + 622f, 18f, new Color(180, 198, 214, 220), 1.1f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the actor using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="offsetX">The offset</param>
+        /// <param name="cameraX">The camera</param>
+        /// <param name="cameraY">The camera</param>
+        /// <param name="player">The player</param>
+        /// <param name="frames">The frames</param>
+        /// <param name="fallback">The fallback</param>
         private void DrawActor(UiBatch ui, float offsetX, float cameraX, float cameraY,
             SplitPlayer player, Image[] frames, Color fallback)
         {

@@ -43,23 +43,77 @@ namespace Alis.Sample.King.Platform
     /// </summary>
     public sealed class KingDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The player draw size
+        /// </summary>
         private const float PlayerDrawSize = 56f;
+        /// <summary>
+        /// The king game
+        /// </summary>
         private readonly KingGame _game = new KingGame();
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _backgrounds = new Image[3];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _platformTiles = new Image[3];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _coinFrames = new Image[6];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _batFrames = new Image[4];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _spikerFrames = new Image[4];
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The tile
+        /// </summary>
         private Image _tile;
+        /// <summary>
+        /// The icon
+        /// </summary>
         private Image _icon;
+        /// <summary>
+        /// The player sprite
+        /// </summary>
         private Image _playerSprite;
+        /// <summary>
+        /// The player frames
+        /// </summary>
         private Image[] _playerFrames;
+        /// <summary>
+        /// The enemy frames
+        /// </summary>
         private Image[] _enemyFrames;
+        /// <summary>
+        /// The goal flag
+        /// </summary>
         private Image _goalFlag;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The jump queued
+        /// </summary>
         private bool _jumpQueued;
+        /// <summary>
+        /// The animation time
+        /// </summary>
         private float _animationTime;
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -231,6 +285,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private void ToggleFullscreen()
         {
             if (Context?.GraphicManager == null)
@@ -241,6 +298,11 @@ namespace Alis.Sample.King.Platform
             Context.GraphicManager.SetFullscreen(!Context.GraphicManager.IsFullscreen);
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.A || key == ConsoleKey.LeftArrow)
@@ -253,6 +315,12 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -269,6 +337,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -282,6 +353,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -299,6 +373,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -312,6 +389,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Activates the level complete menu
+        /// </summary>
         private void ActivateLevelCompleteMenu()
         {
             string item = _game.LevelCompleteMenu.SelectedItem;
@@ -326,6 +406,9 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Activates the victory menu
+        /// </summary>
         private void ActivateVictoryMenu()
         {
             string item = _game.VictoryMenu.SelectedItem;
@@ -339,18 +422,27 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Starts the run
+        /// </summary>
         private void StartRun()
         {
             _game.StartGame();
             _jumpQueued = false;
         }
 
+        /// <summary>
+        /// Returns the to menu
+        /// </summary>
         private void ReturnToMenu()
         {
             _game.ReturnToMenu();
             _jumpQueued = false;
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -381,6 +473,13 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -458,6 +557,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the fallback background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="theme">The theme</param>
         private static void DrawFallbackBackground(UiBatch ui, KingTheme theme)
         {
             if (theme == KingTheme.SunsetRuins)
@@ -478,6 +582,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the platforms using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cameraX">The camera</param>
         private void DrawPlatforms(UiBatch ui, float cameraX)
         {
             int theme = Math.Max(0, Math.Min(_platformTiles.Length - 1, (int) _game.Theme));
@@ -529,6 +638,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the coins using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cameraX">The camera</param>
         private void DrawCoins(UiBatch ui, float cameraX)
         {
             for (int i = 0; i < _game.Coins.Count; i++)
@@ -560,6 +674,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the goal using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cameraX">The camera</param>
         private void DrawGoal(UiBatch ui, float cameraX)
         {
             float x = _game.GoalX - cameraX;
@@ -580,6 +699,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the enemies using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cameraX">The camera</param>
         private void DrawEnemies(UiBatch ui, float cameraX)
         {
             for (int i = 0; i < _game.Enemies.Count; i++)
@@ -624,6 +748,11 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="cameraX">The camera</param>
         private void DrawPlayer(UiBatch ui, float cameraX)
         {
             float screenX = _game.PlayerX - cameraX;
@@ -647,6 +776,10 @@ namespace Alis.Sample.King.Platform
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             ui.Text("SCORE " + _game.Score, 24f, 20f, new Color(255, 248, 220, 255), 1.35f);

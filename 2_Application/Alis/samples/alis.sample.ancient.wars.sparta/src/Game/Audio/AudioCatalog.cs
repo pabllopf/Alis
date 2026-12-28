@@ -274,26 +274,60 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Audio
             }
         }
 
+        /// <summary>
+        /// Musics the library
+        /// </summary>
+        /// <param name="library">The library</param>
+        /// <param name="id">The id</param>
+        /// <param name="file">The file</param>
+        /// <param name="baseVolume">The base volume</param>
         private static void Music(AudioLibrary library, string id, string file, float baseVolume)
         {
             library.Register(id, "Audio/Music/" + file, AudioBus.Music, true, baseVolume, 0f, 2, 100);
         }
 
+        /// <summary>
+        /// Sfxes the library
+        /// </summary>
+        /// <param name="library">The library</param>
+        /// <param name="id">The id</param>
+        /// <param name="file">The file</param>
+        /// <param name="baseVolume">The base volume</param>
+        /// <param name="cooldown">The cooldown</param>
+        /// <param name="maxInstances">The max instances</param>
+        /// <param name="priority">The priority</param>
         private static void Sfx(AudioLibrary library, string id, string file, float baseVolume, float cooldown, int maxInstances, int priority)
         {
             library.Register(id, "Audio/Sfx/" + file, AudioBus.Effects, false, baseVolume, cooldown, maxInstances, priority);
         }
 
+        /// <summary>
+        /// Voices the library
+        /// </summary>
+        /// <param name="library">The library</param>
+        /// <param name="id">The id</param>
+        /// <param name="file">The file</param>
+        /// <param name="baseVolume">The base volume</param>
+        /// <param name="cooldown">The cooldown</param>
         private static void Voice(AudioLibrary library, string id, string file, float baseVolume, float cooldown)
         {
             library.Register(id, "Audio/Voice/" + file, AudioBus.Voices, false, baseVolume, cooldown, 2, 45);
         }
 
+        /// <summary>
+        /// Units the voice using the specified library
+        /// </summary>
+        /// <param name="library">The library</param>
+        /// <param name="unitId">The unit id</param>
         private static void UnitVoice(AudioLibrary library, string unitId)
         {
             library.Register(UnitVoiceId(unitId), UnitVoiceResource(unitId), AudioBus.Voices, false, 0.5f, 9f, 1, 45);
         }
 
+        /// <summary>
+        /// Registers the cinematic narration using the specified library
+        /// </summary>
+        /// <param name="library">The library</param>
         private static void RegisterCinematicNarration(AudioLibrary library)
         {
             HashSet<string> registered = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

@@ -11,6 +11,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// </summary>
     public class SceneRenderPipeline2DTests
     {
+        /// <summary>
+        /// Tests that render graph default pipeline validates and orders passes deterministically
+        /// </summary>
         [Fact]
         public void RenderGraph_DefaultPipelineValidatesAndOrdersPassesDeterministically()
         {
@@ -28,6 +31,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(180, graph.Height);
         }
 
+        /// <summary>
+        /// Tests that render graph validates unknown resources and duplicates
+        /// </summary>
         [Fact]
         public void RenderGraph_ValidatesUnknownResourcesAndDuplicates()
         {
@@ -48,6 +54,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotEmpty(plan.Diagnostics);
         }
 
+        /// <summary>
+        /// Tests that render graph hazard dependencies override pass order hints
+        /// </summary>
         [Fact]
         public void RenderGraph_HazardDependenciesOverridePassOrderHints()
         {
@@ -64,6 +73,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(System.Array.IndexOf(names, "Writer") < System.Array.IndexOf(names, "Reader"));
         }
 
+        /// <summary>
+        /// Tests that sorting layers order objects and persist with scene codec
+        /// </summary>
         [Fact]
         public void SortingLayers_OrderObjectsAndPersistWithSceneCodec()
         {
@@ -110,6 +122,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(SceneSortingLayer.DefaultId, restored.FindObject(1).SortingLayerId);
         }
 
+        /// <summary>
+        /// Tests that material library defaults validation and codec round trip
+        /// </summary>
         [Fact]
         public void MaterialLibrary_DefaultsValidationAndCodecRoundTrip()
         {
@@ -160,6 +175,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("Duplicate", error);
         }
 
+        /// <summary>
+        /// Tests that software renderer applies material tint opacity and alpha cutoff
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_AppliesMaterialTintOpacityAndAlphaCutoff()
         {
@@ -215,6 +233,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotNull(cutout);
         }
 
+        /// <summary>
+        /// Tests that software renderer exposes render graph execution plan
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_ExposesRenderGraphExecutionPlan()
         {

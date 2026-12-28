@@ -51,6 +51,12 @@ namespace Alis.Core.Graphic.OpenGL
         /// <summary>Cached sprite texture and the source image dimensions used for frame sizing.</summary>
         private readonly struct CachedSpriteTexture
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="CachedSpriteTexture"/> class
+            /// </summary>
+            /// <param name="texture">The texture</param>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
             public CachedSpriteTexture(uint texture, int width, int height)
             {
                 Texture = texture;
@@ -58,10 +64,19 @@ namespace Alis.Core.Graphic.OpenGL
                 Height = height;
             }
 
+            /// <summary>
+            /// Gets the value of the texture
+            /// </summary>
             public uint Texture { get; }
 
+            /// <summary>
+            /// Gets the value of the width
+            /// </summary>
             public int Width { get; }
 
+            /// <summary>
+            /// Gets the value of the height
+            /// </summary>
             public int Height { get; }
         }
 
@@ -315,6 +330,21 @@ namespace Alis.Core.Graphic.OpenGL
             return Image.FromRgba(dw, dh, dst);
         }
 
+        /// <summary>
+        /// Samples the region using the specified src
+        /// </summary>
+        /// <param name="src">The src</param>
+        /// <param name="sw">The sw</param>
+        /// <param name="sh">The sh</param>
+        /// <param name="x0">The </param>
+        /// <param name="x1">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="y1">The </param>
+        /// <param name="sumR">The sum</param>
+        /// <param name="sumG">The sum</param>
+        /// <param name="sumB">The sum</param>
+        /// <param name="sumA">The sum</param>
+        /// <param name="samples">The samples</param>
         private static void SampleRegion(byte[] src, int sw, int sh, int x0, int x1, int y0, int y1,
             out float sumR, out float sumG, out float sumB, out float sumA, out int samples)
         {
@@ -340,6 +370,16 @@ namespace Alis.Core.Graphic.OpenGL
             }
         }
 
+        /// <summary>
+        /// Writes the downscaled pixel using the specified dst
+        /// </summary>
+        /// <param name="dst">The dst</param>
+        /// <param name="outIndex">The out index</param>
+        /// <param name="sumR">The sum</param>
+        /// <param name="sumG">The sum</param>
+        /// <param name="sumB">The sum</param>
+        /// <param name="sumA">The sum</param>
+        /// <param name="samples">The samples</param>
         private static void WriteDownscaledPixel(byte[] dst, int outIndex, float sumR, float sumG, float sumB,
             float sumA, int samples)
         {

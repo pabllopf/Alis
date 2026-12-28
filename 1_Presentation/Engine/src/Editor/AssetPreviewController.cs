@@ -16,9 +16,21 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public enum AssetPreviewKind
     {
+        /// <summary>
+        /// The none asset preview kind
+        /// </summary>
         None,
+        /// <summary>
+        /// The image asset preview kind
+        /// </summary>
         Image,
+        /// <summary>
+        /// The audio asset preview kind
+        /// </summary>
         Audio,
+        /// <summary>
+        /// The video asset preview kind
+        /// </summary>
         Video
     }
 
@@ -29,8 +41,17 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class AssetPreviewController : IDisposable
     {
+        /// <summary>
+        /// The max web video width
+        /// </summary>
         private const int MaxWebVideoWidth = 480;
+        /// <summary>
+        /// The max web video height
+        /// </summary>
         private const int MaxWebVideoHeight = 270;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 #if browserwasm
         private IntPtr _webFrameBuffer;
@@ -38,25 +59,85 @@ namespace Alis.App.Engine.Editor
 #endif
 
 #if !browserwasm
+        /// <summary>
+        /// The native audio player
+        /// </summary>
         private Player _nativeAudioPlayer;
+        /// <summary>
+        /// The stopwatch
+        /// </summary>
         private readonly Stopwatch _nativeAudioClock = new Stopwatch();
+        /// <summary>
+        /// The native audio accumulated
+        /// </summary>
         private double _nativeAudioAccumulated;
+        /// <summary>
+        /// The native audio playing
+        /// </summary>
         private bool _nativeAudioPlaying;
+        /// <summary>
+        /// The native audio paused
+        /// </summary>
         private bool _nativeAudioPaused;
+        /// <summary>
+        /// The native audio duration
+        /// </summary>
         private double _nativeAudioDuration;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _nativeAudioPath = string.Empty;
+        /// <summary>
+        /// The native video source
+        /// </summary>
         private NativeVideoSource _nativeVideoSource;
+        /// <summary>
+        /// The native video frame rgb
+        /// </summary>
         private byte[] _nativeVideoFrameRgb;
+        /// <summary>
+        /// The native video frame width
+        /// </summary>
         private int _nativeVideoFrameWidth;
+        /// <summary>
+        /// The native video frame height
+        /// </summary>
         private int _nativeVideoFrameHeight;
+        /// <summary>
+        /// The native video player
+        /// </summary>
         private Player _nativeVideoPlayer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _nativeVideoPath = string.Empty;
+        /// <summary>
+        /// The native video fps
+        /// </summary>
         private double _nativeVideoFps = 25.0;
+        /// <summary>
+        /// The native video clock
+        /// </summary>
         private double _nativeVideoClock;
+        /// <summary>
+        /// The native video seek base
+        /// </summary>
         private double _nativeVideoSeekBase;
+        /// <summary>
+        /// The next native frame time
+        /// </summary>
         private double _nextNativeFrameTime;
+        /// <summary>
+        /// The native video frame number
+        /// </summary>
         private int _nativeVideoFrameNumber;
+        /// <summary>
+        /// The native video playing
+        /// </summary>
         private bool _nativeVideoPlaying;
+        /// <summary>
+        /// The native video paused
+        /// </summary>
         private bool _nativeVideoPaused;
 #endif
 
@@ -639,6 +720,9 @@ namespace Alis.App.Engine.Editor
 #endif
         }
 
+        /// <summary>
+        /// Closes the media playback
+        /// </summary>
         private void CloseMediaPlayback()
         {
 #if browserwasm
@@ -721,6 +805,9 @@ namespace Alis.App.Engine.Editor
             WebMediaBridge.VideoPause();
         }
 #else
+        /// <summary>
+        /// Plays the audio
+        /// </summary>
         private void PlayAudio()
         {
             if (Kind != AssetPreviewKind.Audio || _nativeAudioPlayer == null)
@@ -771,6 +858,9 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Pauses the audio
+        /// </summary>
         private void PauseAudio()
         {
             if (_nativeAudioPlayer == null || !_nativeAudioPlaying || _nativeAudioPaused)
@@ -794,6 +884,9 @@ namespace Alis.App.Engine.Editor
             IsPlaying = false;
         }
 
+        /// <summary>
+        /// Plays the video
+        /// </summary>
         private void PlayVideo()
         {
             if (Kind != AssetPreviewKind.Video || _nativeVideoSource == null)
@@ -827,6 +920,9 @@ namespace Alis.App.Engine.Editor
             StartNativeVideoSound();
         }
 
+        /// <summary>
+        /// Pauses the video
+        /// </summary>
         private void PauseVideo()
         {
             if (!_nativeVideoPlaying || _nativeVideoPaused)
@@ -839,6 +935,9 @@ namespace Alis.App.Engine.Editor
             PauseNativeVideoSound();
         }
 
+        /// <summary>
+        /// Starts the native video sound
+        /// </summary>
         private void StartNativeVideoSound()
         {
             if (string.IsNullOrEmpty(_nativeVideoPath))
@@ -864,6 +963,9 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Pauses the native video sound
+        /// </summary>
         private void PauseNativeVideoSound()
         {
             if (_nativeVideoPlayer == null)
@@ -881,6 +983,9 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Resumes the native video sound
+        /// </summary>
         private void ResumeNativeVideoSound()
         {
             if (_nativeVideoPlayer == null)
@@ -899,6 +1004,9 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Stops the native video sound
+        /// </summary>
         private void StopNativeVideoSound()
         {
             if (_nativeVideoPlayer == null)
@@ -916,6 +1024,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Stops the native video playback using the specified reload first frame
+        /// </summary>
+        /// <param name="reloadFirstFrame">The reload first frame</param>
         private void StopNativeVideoPlayback(bool reloadFirstFrame)
         {
             StopNativeVideoSound();
@@ -935,6 +1047,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Loads the native video at using the specified seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
         private void LoadNativeVideoAt(double seconds)
         {
             if (string.IsNullOrEmpty(_nativeVideoPath))
@@ -976,6 +1092,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Updates the native video using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateNativeVideo(float deltaTime)
         {
             if (_nativeVideoSource == null)
@@ -1029,6 +1149,9 @@ namespace Alis.App.Engine.Editor
             IsPlaying = _nativeVideoPlaying && !_nativeVideoPaused;
         }
 
+        /// <summary>
+        /// Uploads the native video frame
+        /// </summary>
         private void UploadNativeVideoFrame()
         {
             byte[] rgba = BuildVideoPreviewRgba(_nativeVideoFrameRgb, _nativeVideoFrameWidth,
@@ -1090,6 +1213,9 @@ namespace Alis.App.Engine.Editor
             return rgba;
         }
 
+        /// <summary>
+        /// Updates the native audio
+        /// </summary>
         private void UpdateNativeAudio()
         {
             if (_nativeAudioPlayer == null || !_nativeAudioPlaying)
@@ -1138,6 +1264,11 @@ namespace Alis.App.Engine.Editor
             IsPlaying = true;
         }
 
+        /// <summary>
+        /// Restarts the native audio using the specified loop
+        /// </summary>
+        /// <param name="loop">The loop</param>
+        /// <param name="resumeIfPlaying">The resume if playing</param>
         private void RestartNativeAudio(bool loop, bool resumeIfPlaying)
         {
             if (_nativeAudioPlayer == null)
@@ -1156,6 +1287,9 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Stops the native audio player
+        /// </summary>
         private void StopNativeAudioPlayer()
         {
             if (_nativeAudioPlayer == null)
@@ -1173,6 +1307,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Runs the player task using the specified task
+        /// </summary>
+        /// <param name="task">The task</param>
         private static void RunPlayerTask(Task task)
         {
             if (task == null)
@@ -1190,6 +1328,9 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Applies the native volume
+        /// </summary>
         private void ApplyNativeVolume()
         {
             byte percent = (byte) Math.Clamp((int) MathF.Round((Muted ? 0f : Volume) * 100f), 0, 100);
@@ -1218,6 +1359,9 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Closes the native video
+        /// </summary>
         private void CloseNativeVideo()
         {
             StopNativeVideoSound();
@@ -1245,6 +1389,12 @@ namespace Alis.App.Engine.Editor
         }
 #endif
 
+        /// <summary>
+        /// Resolves the native path using the specified embedded
+        /// </summary>
+        /// <param name="embedded">The embedded</param>
+        /// <param name="locator">The locator</param>
+        /// <returns>The string</returns>
         private string ResolveNativePath(bool embedded, string locator)
         {
             if (!embedded)
@@ -1255,6 +1405,12 @@ namespace Alis.App.Engine.Editor
             return AssetRegistry.GetResourcePathByName(locator);
         }
 
+        /// <summary>
+        /// Reads the bytes using the specified embedded
+        /// </summary>
+        /// <param name="embedded">The embedded</param>
+        /// <param name="locator">The locator</param>
+        /// <returns>The byte array</returns>
         private static byte[] ReadBytes(bool embedded, string locator)
         {
             if (embedded)
@@ -1273,11 +1429,21 @@ namespace Alis.App.Engine.Editor
             return File.ReadAllBytes(locator);
         }
 
+        /// <summary>
+        /// Files the display path using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The string</returns>
         private static string FileDisplayPath(string relativePath)
         {
             return (relativePath ?? string.Empty).Replace('\\', '/').TrimStart('/');
         }
 
+        /// <summary>
+        /// Mimes the code for extension using the specified extension
+        /// </summary>
+        /// <param name="extension">The extension</param>
+        /// <returns>The int</returns>
         private static int MimeCodeForExtension(string extension)
         {
             switch (extension)
@@ -1377,6 +1543,13 @@ namespace Alis.App.Engine.Editor
             return true;
         }
 
+        /// <summary>
+        /// Tries the read wav file metadata using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="extension">The extension</param>
+        /// <param name="format">The format</param>
+        /// <returns>The double</returns>
         private static double TryReadWavFileMetadata(string path, string extension, out string format)
         {
             format = string.Empty;

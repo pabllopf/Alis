@@ -10,8 +10,14 @@ using System.Numerics;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
+        /// <summary>
+        /// The visibility pulse
+        /// </summary>
         private readonly List<VisibilityPulse> _visibilityPulses = new List<VisibilityPulse>();
 
         /// <summary>Applies or refreshes a timed status on a unit and emits a StatusAppliedEvent.</summary>

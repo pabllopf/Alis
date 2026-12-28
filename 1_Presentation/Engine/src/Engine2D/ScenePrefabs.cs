@@ -8,30 +8,75 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Kinds of persistent overrides stored in a prefab variant or instance.</summary>
     public enum PrefabOverrideKind
     {
+        /// <summary>
+        /// The set field prefab override kind
+        /// </summary>
         SetField,
+        /// <summary>
+        /// The remove entity prefab override kind
+        /// </summary>
         RemoveEntity,
+        /// <summary>
+        /// The add entity prefab override kind
+        /// </summary>
         AddEntity
     }
 
     /// <summary>Severity of a prefab resolution diagnostic.</summary>
     public enum PrefabDiagnosticSeverity
     {
+        /// <summary>
+        /// The info prefab diagnostic severity
+        /// </summary>
         Info,
+        /// <summary>
+        /// The warning prefab diagnostic severity
+        /// </summary>
         Warning,
+        /// <summary>
+        /// The error prefab diagnostic severity
+        /// </summary>
         Error
     }
 
     /// <summary>Kinds of prefab resolution diagnostics.</summary>
     public enum PrefabDiagnosticKind
     {
+        /// <summary>
+        /// The orphan override prefab diagnostic kind
+        /// </summary>
         OrphanOverride,
+        /// <summary>
+        /// The unknown field prefab diagnostic kind
+        /// </summary>
         UnknownField,
+        /// <summary>
+        /// The invalid field value prefab diagnostic kind
+        /// </summary>
         InvalidFieldValue,
+        /// <summary>
+        /// The removed root prefab diagnostic kind
+        /// </summary>
         RemovedRoot,
+        /// <summary>
+        /// The duplicate entity prefab diagnostic kind
+        /// </summary>
         DuplicateEntity,
+        /// <summary>
+        /// The missing base prefab prefab diagnostic kind
+        /// </summary>
         MissingBasePrefab,
+        /// <summary>
+        /// The cycle detected prefab diagnostic kind
+        /// </summary>
         CycleDetected,
+        /// <summary>
+        /// The invalid prefab prefab diagnostic kind
+        /// </summary>
         InvalidPrefab,
+        /// <summary>
+        /// The missing instance entity prefab diagnostic kind
+        /// </summary>
         MissingInstanceEntity
     }
 
@@ -293,10 +338,22 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Registry, resolver, instancer and pool for prefabs using stable local IDs.</summary>
     public sealed class ScenePrefabLibrary
     {
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, ScenePrefab> _prefabs =
             new Dictionary<string, ScenePrefab>(StringComparer.Ordinal);
+        /// <summary>
+        /// The scene prefab instance
+        /// </summary>
         private readonly Dictionary<int, ScenePrefabInstance> _instances = new Dictionary<int, ScenePrefabInstance>();
+        /// <summary>
+        /// The stack
+        /// </summary>
         private readonly Stack<int> _pool = new Stack<int>();
+        /// <summary>
+        /// The next instance id
+        /// </summary>
         private int _nextInstanceId = 1;
 
         /// <summary>Gets the prefab identifiers in registration order.</summary>
@@ -709,6 +766,15 @@ namespace Alis.App.Engine.Engine2D
             return TryInstantiate(prefabId, scene, position, out instance, out error);
         }
 
+        /// <summary>
+        /// Reuses the instance using the specified instance
+        /// </summary>
+        /// <param name="instance">The instance</param>
+        /// <param name="prefabId">The prefab id</param>
+        /// <param name="scene">The scene</param>
+        /// <param name="position">The position</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool ReuseInstance(ScenePrefabInstance instance, string prefabId, SceneDocument scene,
             Vector2F position, out string error)
         {
@@ -861,6 +927,17 @@ namespace Alis.App.Engine.Engine2D
             return diff;
         }
 
+        /// <summary>
+        /// Tries the resolve internal using the specified prefab id
+        /// </summary>
+        /// <param name="prefabId">The prefab id</param>
+        /// <param name="stack">The stack</param>
+        /// <param name="rootPrefabId">The root prefab id</param>
+        /// <param name="diagnostics">The diagnostics</param>
+        /// <param name="resolved">The resolved</param>
+        /// <param name="error">The error</param>
+        /// <param name="nested">The nested</param>
+        /// <returns>The bool</returns>
         private bool TryResolveInternal(string prefabId, List<string> stack, string rootPrefabId,
             List<PrefabDiagnostic> diagnostics, out ResolvedPrefab resolved, out string error, bool nested)
         {
@@ -966,6 +1043,11 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Clones the resolved using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <returns>The clone</returns>
         private static ResolvedPrefab CloneResolved(ResolvedPrefab source)
         {
             ResolvedPrefab clone = new ResolvedPrefab
@@ -991,6 +1073,13 @@ namespace Alis.App.Engine.Engine2D
             return clone;
         }
 
+        /// <summary>
+        /// Applies the override to resolved using the specified resolved
+        /// </summary>
+        /// <param name="resolved">The resolved</param>
+        /// <param name="prefabOverride">The prefab override</param>
+        /// <param name="prefabId">The prefab id</param>
+        /// <param name="diagnostics">The diagnostics</param>
         private static void ApplyOverrideToResolved(ResolvedPrefab resolved, PrefabOverride prefabOverride,
             string prefabId, List<PrefabDiagnostic> diagnostics)
         {
@@ -1079,6 +1168,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Adds the orphan using the specified resolved
+        /// </summary>
+        /// <param name="resolved">The resolved</param>
+        /// <param name="prefabOverride">The prefab override</param>
+        /// <param name="prefabId">The prefab id</param>
+        /// <param name="diagnostics">The diagnostics</param>
         private static void AddOrphan(ResolvedPrefab resolved, PrefabOverride prefabOverride, string prefabId,
             List<PrefabDiagnostic> diagnostics)
         {
@@ -1094,6 +1190,14 @@ namespace Alis.App.Engine.Engine2D
             });
         }
 
+        /// <summary>
+        /// Expands the nested using the specified working
+        /// </summary>
+        /// <param name="working">The working</param>
+        /// <param name="nesting">The nesting</param>
+        /// <param name="nestedResolved">The nested resolved</param>
+        /// <param name="parentPrefabId">The parent prefab id</param>
+        /// <param name="diagnostics">The diagnostics</param>
         private static void ExpandNested(ResolvedPrefab working, PrefabNesting nesting, ResolvedPrefab nestedResolved,
             string parentPrefabId, List<PrefabDiagnostic> diagnostics)
         {
@@ -1162,6 +1266,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Remaps the references using the specified scene object
+        /// </summary>
+        /// <param name="sceneObject">The scene object</param>
+        /// <param name="map">The map</param>
         private static void RemapReferences(SceneObject sceneObject, Dictionary<int, int> map)
         {
             if (sceneObject == null || sceneObject.NodeGraph == null)
@@ -1180,6 +1289,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Applies the instance override using the specified instance
+        /// </summary>
+        /// <param name="instance">The instance</param>
+        /// <param name="prefabOverride">The prefab override</param>
+        /// <param name="scene">The scene</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool ApplyInstanceOverride(ScenePrefabInstance instance, PrefabOverride prefabOverride,
             SceneDocument scene, out string error)
         {
@@ -1243,6 +1360,14 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Reapplies the instance using the specified instance
+        /// </summary>
+        /// <param name="instance">The instance</param>
+        /// <param name="resolved">The resolved</param>
+        /// <param name="scene">The scene</param>
+        /// <param name="diagnostics">The diagnostics</param>
+        /// <returns>The changed</returns>
         private static bool ReapplyInstance(ScenePrefabInstance instance, ResolvedPrefab resolved, SceneDocument scene,
             List<PrefabDiagnostic> diagnostics)
         {
@@ -1635,6 +1760,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Describes the value using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string DescribeValue(PrefabOverride value)
         {
             if (value.Field == "Layer" || value.Field == "SortingLayerId" || value.Field == "Order" ||
@@ -1664,8 +1794,17 @@ namespace Alis.App.Engine.Engine2D
         }
     }
 
+    /// <summary>
+    /// The resolved prefab extensions class
+    /// </summary>
     internal static class ResolvedPrefabExtensions
     {
+        /// <summary>
+        /// Tries the get root or first using the specified prefab
+        /// </summary>
+        /// <param name="prefab">The prefab</param>
+        /// <param name="root">The root</param>
+        /// <returns>The bool</returns>
         public static bool TryGetRootOrFirst(this ResolvedPrefab prefab, out SceneObject root)
         {
             root = prefab.Find(prefab.RootLocalId);

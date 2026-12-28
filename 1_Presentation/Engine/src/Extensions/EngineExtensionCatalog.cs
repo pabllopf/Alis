@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Extensions
     /// </summary>
     public static class EngineExtensionCatalog
     {
+        /// <summary>
+        /// The default enabled
+        /// </summary>
         private static readonly List<EngineExtensionDefinition> Definitions = new List<EngineExtensionDefinition>
         {
             new EngineExtensionDefinition
@@ -287,6 +290,9 @@ namespace Alis.App.Engine.Extensions
             }
         };
 
+        /// <summary>
+        /// The as read only
+        /// </summary>
         private static readonly IReadOnlyList<EngineExtensionDefinition> ReadOnlyDefinitions = Definitions.AsReadOnly();
 
         /// <summary>Gets every engine extension known to the editor.</summary>
@@ -442,41 +448,65 @@ namespace Alis.App.Engine.Extensions
 #if ALIS_GRAPHICS_OPENGL
         private const bool CompiledGraphicsOpenGL = true;
 #else
+        /// <summary>
+        /// The compiled graphics open gl
+        /// </summary>
         private const bool CompiledGraphicsOpenGL = false;
 #endif
 #if ALIS_GRAPHICS_VULKAN
         private const bool CompiledGraphicsVulkan = true;
 #else
+        /// <summary>
+        /// The compiled graphics vulkan
+        /// </summary>
         private const bool CompiledGraphicsVulkan = false;
 #endif
 #if ALIS_GRAPHICS_DIRECT3D
         private const bool CompiledGraphicsDirect3D = true;
 #else
+        /// <summary>
+        /// The compiled graphics direct
+        /// </summary>
         private const bool CompiledGraphicsDirect3D = false;
 #endif
 #if ALIS_GRAPHICS_METAL
         private const bool CompiledGraphicsMetal = true;
 #else
+        /// <summary>
+        /// The compiled graphics metal
+        /// </summary>
         private const bool CompiledGraphicsMetal = false;
 #endif
 #if ALIS_EXTENSION_IO_FILEDIALOG
         private const bool CompiledFileDialog = true;
 #else
+        /// <summary>
+        /// The compiled file dialog
+        /// </summary>
         private const bool CompiledFileDialog = false;
 #endif
 #if !browserwasm && ALIS_EXTENSION_MEDIA_FFMPEG
         private const bool CompiledMediaFFmpeg = true;
 #else
+        /// <summary>
+        /// The compiled media fmpeg
+        /// </summary>
         private const bool CompiledMediaFFmpeg = false;
 #endif
 #if ALIS_EXTENSION_UPDATER
         private const bool CompiledUpdater = true;
 #else
+        /// <summary>
+        /// The compiled updater
+        /// </summary>
         private const bool CompiledUpdater = false;
 #endif
 #if ALIS_EXTENSION_AI_AGENT
         private const bool CompiledAiAgent = true;
 #else
+        /// <summary>
+        /// The compiled ai agent
+        /// </summary>
         private const bool CompiledAiAgent = false;
 #endif
     }

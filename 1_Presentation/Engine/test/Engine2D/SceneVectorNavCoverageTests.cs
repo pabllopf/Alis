@@ -9,6 +9,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Edge and error-path coverage for vector geometry, navigation grids, agents and navmeshes.</summary>
     public class SceneVectorNavCoverageTests
     {
+        /// <summary>
+        /// Creates the tile set
+        /// </summary>
+        /// <returns>The set</returns>
         private static TileSet CreateTileSet()
         {
             TileSet set = new TileSet { TileWidth = 32, TileHeight = 32 };
@@ -31,6 +35,12 @@ namespace Alis.App.Engine.Test.Engine2D
             return set;
         }
 
+        /// <summary>
+        /// Creates the tile map using the specified set
+        /// </summary>
+        /// <param name="set">The set</param>
+        /// <param name="chunkSize">The chunk size</param>
+        /// <returns>The map</returns>
         private static TileMap CreateTileMap(TileSet set, int chunkSize)
         {
             TileMap map = new TileMap { TileSet = set, ChunkSize = chunkSize };
@@ -38,6 +48,12 @@ namespace Alis.App.Engine.Test.Engine2D
             return map;
         }
 
+        /// <summary>
+        /// Finds the polygon by id using the specified mesh
+        /// </summary>
+        /// <param name="mesh">The mesh</param>
+        /// <param name="id">The id</param>
+        /// <returns>The scene nav polygon</returns>
         private static SceneNavPolygon FindPolygonById(SceneNavMesh mesh, int id)
         {
             for (int i = 0; i < mesh.Polygons.Count; i++)
@@ -51,6 +67,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return null;
         }
 
+        /// <summary>
+        /// Tests that vector path closed degenerate curves and clone edges
+        /// </summary>
         [Fact]
         public void VectorPath_ClosedDegenerateCurvesAndCloneEdges()
         {
@@ -103,6 +122,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, clone.Revision);
         }
 
+        /// <summary>
+        /// Tests that tessellator duplicate holes and diagnostic branches
+        /// </summary>
         [Fact]
         public void Tessellator_DuplicateHolesAndDiagnosticBranches()
         {
@@ -184,6 +206,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, SceneVectorTessellator.SignedArea(new List<Vector2F>()), 4);
         }
 
+        /// <summary>
+        /// Tests that vector mesh validation bounds and area branches
+        /// </summary>
         [Fact]
         public void VectorMesh_ValidationBoundsAndAreaBranches()
         {
@@ -227,6 +252,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("-1", error);
         }
 
+        /// <summary>
+        /// Tests that stroke invalid inputs join branches and dash edge cases
+        /// </summary>
         [Fact]
         public void Stroke_InvalidInputsJoinBranchesAndDashEdgeCases()
         {
@@ -293,6 +321,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(SceneVectorStroke.BuildMesh(square, true, bevel).Validate(out error), error);
         }
 
+        /// <summary>
+        /// Tests that sampler and follower zero length reverse negative and loop edges
+        /// </summary>
         [Fact]
         public void SamplerAndFollower_ZeroLengthReverseNegativeAndLoopEdges()
         {
@@ -369,6 +400,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(5f, looping.Distance, 2);
         }
 
+        /// <summary>
+        /// Tests that nav grid constructor validation bounds costs and versioning
+        /// </summary>
         [Fact]
         public void NavGrid_ConstructorValidationBoundsCostsAndVersioning()
         {
@@ -428,6 +462,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(4, grid.Version);
         }
 
+        /// <summary>
+        /// Tests that nav grid path options partial paths and world queries
+        /// </summary>
         [Fact]
         public void NavGrid_PathOptionsPartialPathsAndWorldQueries()
         {
@@ -507,6 +544,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(goalWorld, worldPath.Points[worldPath.Points.Count - 1]);
         }
 
+        /// <summary>
+        /// Tests that nav grid tile map build errors erosion costs and negative chunks
+        /// </summary>
         [Fact]
         public void NavGrid_TileMapBuildErrorsErosionCostsAndNegativeChunks()
         {
@@ -580,6 +620,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(32f, eroded.CellSize, 3);
         }
 
+        /// <summary>
+        /// Tests that nav adapter sync failures revisions layer radius and stale version
+        /// </summary>
         [Fact]
         public void NavAdapter_SyncFailuresRevisionsLayerRadiusAndStaleVersion()
         {
@@ -621,6 +664,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(adapter.Grid.IsBlocked(0, 0));
         }
 
+        /// <summary>
+        /// Tests that nav agent waypoint skip replan cooldown and failure modes
+        /// </summary>
         [Fact]
         public void NavAgent_WaypointSkipReplanCooldownAndFailureModes()
         {
@@ -729,6 +775,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(default, idle.DesiredVelocity);
         }
 
+        /// <summary>
+        /// Tests that nav queries and steering zero distance and ordering edges
+        /// </summary>
         [Fact]
         public void NavQueries_And_Steering_ZeroDistanceAndOrderingEdges()
         {
@@ -804,6 +853,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, separated.Y, 3);
         }
 
+        /// <summary>
+        /// Tests that nav mesh polygon validation bounds and clear edges
+        /// </summary>
         [Fact]
         public void NavMesh_PolygonValidationBoundsAndClearEdges()
         {
@@ -883,6 +935,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(3, mesh.Version);
         }
 
+        /// <summary>
+        /// Tests that nav mesh paths partial edges costs budget snapping and unreachable
+        /// </summary>
         [Fact]
         public void NavMesh_PathsPartialEdgesCostsBudgetSnappingAndUnreachable()
         {
@@ -955,6 +1010,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(snapFail.Success);
         }
 
+        /// <summary>
+        /// Tests that nav mesh tile map bake errors solid one way cost and radius
+        /// </summary>
         [Fact]
         public void NavMesh_TileMapBakeErrorsSolidOneWayCostAndRadius()
         {

@@ -10,16 +10,33 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Additional edge-case coverage for UI runtime, widgets, world-space UI, text layout and software renderer.</summary>
     public class SceneUiRenderCoverageTests
     {
+        /// <summary>
+        /// The counting disposable class
+        /// </summary>
+        /// <seealso cref="IDisposable"/>
         private sealed class CountingDisposable : IDisposable
         {
+            /// <summary>
+            /// Gets or sets the value of the dispose count
+            /// </summary>
             public int DisposeCount { get; private set; }
 
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
                 DisposeCount++;
             }
         }
 
+        /// <summary>
+        /// Places the node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The node</returns>
         private static SceneUiNode Place(SceneUiNode node, float x, float y)
         {
             node.AnchorMin = new Vector2F(0f, 0f);
@@ -29,6 +46,11 @@ namespace Alis.App.Engine.Test.Engine2D
             return node;
         }
 
+        /// <summary>
+        /// Blacks the scene using the specified world size
+        /// </summary>
+        /// <param name="worldSize">The world size</param>
+        /// <returns>The scene document</returns>
         private static SceneDocument BlackScene(float worldSize)
         {
             return new SceneDocument
@@ -38,6 +60,11 @@ namespace Alis.App.Engine.Test.Engine2D
             };
         }
 
+        /// <summary>
+        /// Defaults the view using the specified size
+        /// </summary>
+        /// <param name="size">The size</param>
+        /// <returns>The scene view</returns>
         private static SceneView DefaultView(float size)
         {
             return new SceneView
@@ -49,6 +76,9 @@ namespace Alis.App.Engine.Test.Engine2D
             };
         }
 
+        /// <summary>
+        /// Tests that canvas layout force dirty hidden clipping and container fallbacks
+        /// </summary>
         [Fact]
         public void Canvas_LayoutForceDirtyHiddenClippingAndContainerFallbacks()
         {
@@ -236,6 +266,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(zeroBlocked);
         }
 
+        /// <summary>
+        /// Tests that node validation bindings observable and style fallbacks
+        /// </summary>
         [Fact]
         public void Node_ValidationBindingsObservableAndStyleFallbacks()
         {
@@ -442,6 +475,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(14f, styled.ResolveFontSize(theme));
         }
 
+        /// <summary>
+        /// Tests that canvas pointer edge drag hover submit and widget fallbacks
+        /// </summary>
         [Fact]
         public void Canvas_PointerEdgeDragHoverSubmitAndWidgetFallbacks()
         {
@@ -647,6 +683,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, sliderBClicks);
         }
 
+        /// <summary>
+        /// Tests that canvas wheel modal nesting and restore fallbacks
+        /// </summary>
         [Fact]
         public void Canvas_WheelModalNestingAndRestoreFallbacks()
         {
@@ -865,6 +904,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, weirdModalCanvas.FocusedNodeId);
         }
 
+        /// <summary>
+        /// Tests that canvas focus edges explicit targets and modal restrictions
+        /// </summary>
         [Fact]
         public void Canvas_FocusEdgesExplicitTargetsAndModalRestrictions()
         {
@@ -1022,6 +1064,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, canvas.FocusedNodeId);
         }
 
+        /// <summary>
+        /// Tests that canvas text input backspace and disabled target edges
+        /// </summary>
         [Fact]
         public void Canvas_TextInputBackspaceAndDisabledTargetEdges()
         {
@@ -1153,6 +1198,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, zeroMaxChanges);
         }
 
+        /// <summary>
+        /// Tests that widgets factory null and clamped argument edges
+        /// </summary>
         [Fact]
         public void Widgets_FactoryNullAndClampedArgumentEdges()
         {
@@ -1250,6 +1298,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(new Vector2F(240f, 180f), defaultContainer.SizeDelta);
         }
 
+        /// <summary>
+        /// Tests that world canvas invalid sizes flip offsets and pointer routing
+        /// </summary>
         [Fact]
         public void WorldCanvas_InvalidSizesFlipOffsetsAndPointerRouting()
         {
@@ -1384,6 +1435,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, scroll.ScrollOffset, 3);
         }
 
+        /// <summary>
+        /// Tests that text layout empty whitespace newlines metrics and glyphs
+        /// </summary>
         [Fact]
         public void TextLayout_EmptyWhitespaceNewlinesMetricsAndGlyphs()
         {
@@ -1456,6 +1510,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, SceneTextLayout.GetAlignOffset((SceneTextAlign) 99, 100f, 40f), 3);
         }
 
+        /// <summary>
+        /// Tests that text layout long words ellipsis and truncation edges
+        /// </summary>
         [Fact]
         public void TextLayout_LongWordsEllipsisAndTruncationEdges()
         {
@@ -1508,6 +1565,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(string.Empty, SceneTextLayout.TruncateWithEllipsis(string.Empty, 10f, 10f));
         }
 
+        /// <summary>
+        /// Tests that software renderer errors empty scenes and normalized options
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_ErrorsEmptyScenesAndNormalizedOptions()
         {
@@ -1587,6 +1647,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(new Rgba32(255, 255, 255, 255), normalized.GetPixel(5, 5));
         }
 
+        /// <summary>
+        /// Tests that software renderer all shapes inactive rotation scale and text
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_AllShapesInactiveRotationScaleAndText()
         {
@@ -1730,6 +1793,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, SoftwareSceneRenderer.LastObjectsDrawn);
         }
 
+        /// <summary>
+        /// Tests that software renderer pixel perfect culling and negative zoom
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_PixelPerfectCullingAndNegativeZoom()
         {
@@ -1799,6 +1865,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, SoftwareSceneRenderer.LastCulledObjects);
         }
 
+        /// <summary>
+        /// Tests that software renderer texture cache project root and flips
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_TextureCacheProjectRootAndFlips()
         {
@@ -1877,6 +1946,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that software renderer ssaa resize and factor caps
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_SsaaResizeAndFactorCaps()
         {
@@ -1930,6 +2002,16 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, tooWide.Height);
         }
 
+        /// <summary>
+        /// Writes the bmp 2x 1 using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="leftR">The left</param>
+        /// <param name="leftG">The left</param>
+        /// <param name="leftB">The left</param>
+        /// <param name="rightR">The right</param>
+        /// <param name="rightG">The right</param>
+        /// <param name="rightB">The right</param>
         private static void WriteBmp2x1(string path, byte leftR, byte leftG, byte leftB,
             byte rightR, byte rightG, byte rightB)
         {

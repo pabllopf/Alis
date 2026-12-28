@@ -17,13 +17,37 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
     /// </summary>
     public sealed class CinematicDirector
     {
+        /// <summary>
+        /// The catalog
+        /// </summary>
         private readonly CinematicCatalog _catalog;
+        /// <summary>
+        /// The cinematic shot
+        /// </summary>
         private readonly List<CinematicShot> _shots = new List<CinematicShot>();
+        /// <summary>
+        /// The sequence
+        /// </summary>
         private CinematicSequence _sequence;
+        /// <summary>
+        /// The index
+        /// </summary>
         private int _index;
+        /// <summary>
+        /// The shot elapsed
+        /// </summary>
         private float _shotElapsed;
+        /// <summary>
+        /// The total elapsed
+        /// </summary>
         private float _totalElapsed;
+        /// <summary>
+        /// The active
+        /// </summary>
         private bool _active;
+        /// <summary>
+        /// The finished
+        /// </summary>
         private bool _finished;
 
         /// <summary>Creates a director over the embedded cinematic catalogue.</summary>

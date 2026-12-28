@@ -15,7 +15,13 @@ namespace Alis.Core.Graphic.Test.Effects
     /// <summary>Tests the deterministic particle system, effect batches and world effect geometry.</summary>
     public class WorldEffectsTests
     {
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly Vector2F CameraPosition = new Vector2F(10f, 20f);
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly Vector2F CameraResolution = new Vector2F(640f, 360f);
 
         /// <summary>Particles integrate velocity, acceleration, drag, rotation, size and color.</summary>

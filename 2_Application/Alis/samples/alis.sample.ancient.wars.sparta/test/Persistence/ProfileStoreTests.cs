@@ -14,6 +14,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
     /// <summary>Tests persistence of player options and campaign progress.</summary>
     public class ProfileStoreTests
     {
+        /// <summary>
+        /// Temps the file
+        /// </summary>
+        /// <returns>The string</returns>
         private static string TempFile()
         {
             return Path.Combine(Path.GetTempPath(), "alis_profile_" + Guid.NewGuid().ToString("N") + ".json");

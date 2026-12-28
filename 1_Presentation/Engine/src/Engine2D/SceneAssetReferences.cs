@@ -255,6 +255,12 @@ namespace Alis.App.Engine.Engine2D
             return removed;
         }
 
+        /// <summary>
+        /// Ises the referenced using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="references">The references</param>
+        /// <returns>The bool</returns>
         private static bool IsReferenced(string relativePath, List<string> references)
         {
             for (int i = 0; i < references.Count; i++)
@@ -268,6 +274,11 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Adds the reference using the specified destination
+        /// </summary>
+        /// <param name="destination">The destination</param>
+        /// <param name="value">The value</param>
         private static void AddReference(List<string> destination, string value)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -282,6 +293,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Normalizes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The normalized</returns>
         private static string Normalize(string value)
         {
             string normalized = (value ?? string.Empty).Replace('\\', '/').Trim();
@@ -299,6 +315,11 @@ namespace Alis.App.Engine.Engine2D
             return normalized;
         }
 
+        /// <summary>
+        /// Files the name using the specified normalized path
+        /// </summary>
+        /// <param name="normalizedPath">The normalized path</param>
+        /// <returns>The string</returns>
         private static string FileName(string normalizedPath)
         {
             int slash = normalizedPath.LastIndexOf('/');

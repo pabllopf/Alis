@@ -15,24 +15,77 @@ namespace Alis.App.Engine.Test.Browser
     /// <summary>Tests for browser local-folder permissions, project management and default Hub startup.</summary>
     public class BrowserLocalFileSystemTests
     {
+        /// <summary>
+        /// The fake bridge class
+        /// </summary>
+        /// <seealso cref="IBrowserLocalFileSystemBridge"/>
         private sealed class FakeBridge : IBrowserLocalFileSystemBridge
         {
+            /// <summary>
+            /// The supported
+            /// </summary>
             public bool Supported = true;
+            /// <summary>
+            /// The has project
+            /// </summary>
             public bool HasProject;
+            /// <summary>
+            /// The ready
+            /// </summary>
             public bool Ready;
+            /// <summary>
+            /// The busy
+            /// </summary>
             public bool Busy;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Id = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Name = string.Empty;
+            /// <summary>
+            /// The permission
+            /// </summary>
             public string Permission = "none";
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Error = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Notice = string.Empty;
+            /// <summary>
+            /// The pick cancelled
+            /// </summary>
             public bool PickCancelled;
+            /// <summary>
+            /// The throw on project actions
+            /// </summary>
             public bool ThrowOnProjectActions;
+            /// <summary>
+            /// The revision
+            /// </summary>
             public int Revision = 1;
+            /// <summary>
+            /// The ordinal ignore case
+            /// </summary>
             public readonly Dictionary<string, string> Projects = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            /// <summary>
+            /// The ordinal ignore case
+            /// </summary>
             public readonly Dictionary<string, byte[]> Files = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+            /// <summary>
+            /// The list
+            /// </summary>
             public readonly List<string> Calls = new List<string>();
 
+            /// <summary>
+            /// Gets the status text
+            /// </summary>
+            /// <returns>The string</returns>
             public string GetStatusText()
             {
                 StringBuilder builder = new StringBuilder();
@@ -57,6 +110,11 @@ namespace Alis.App.Engine.Test.Browser
                 return builder.ToString();
             }
 
+            /// <summary>
+            /// Picks the project
+            /// </summary>
+            /// <exception cref="InvalidOperationException">bridge failure</exception>
+            /// <returns>The bool</returns>
             public bool PickProject()
             {
                 if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
@@ -71,6 +129,11 @@ namespace Alis.App.Engine.Test.Browser
                 return true;
             }
 
+            /// <summary>
+            /// Requests the permission
+            /// </summary>
+            /// <exception cref="InvalidOperationException">bridge failure</exception>
+            /// <returns>The bool</returns>
             public bool RequestPermission()
             {
                 if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
@@ -81,6 +144,12 @@ namespace Alis.App.Engine.Test.Browser
                 return true;
             }
 
+            /// <summary>
+            /// Opens the project using the specified id
+            /// </summary>
+            /// <param name="id">The id</param>
+            /// <exception cref="InvalidOperationException">bridge failure</exception>
+            /// <returns>The bool</returns>
             public bool OpenProject(string id)
             {
                 if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
@@ -99,6 +168,12 @@ namespace Alis.App.Engine.Test.Browser
                 return true;
             }
 
+            /// <summary>
+            /// Forgets the project using the specified id
+            /// </summary>
+            /// <param name="id">The id</param>
+            /// <exception cref="InvalidOperationException">bridge failure</exception>
+            /// <returns>The bool</returns>
             public bool ForgetProject(string id)
             {
                 if (ThrowOnProjectActions) throw new InvalidOperationException("bridge failure");
@@ -106,16 +181,32 @@ namespace Alis.App.Engine.Test.Browser
                 return Projects.Remove(id);
             }
 
+            /// <summary>
+            /// Reads the text file using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The string</returns>
             public string ReadTextFile(string relativePath)
             {
                 return Files.TryGetValue(relativePath, out byte[] bytes) ? Encoding.UTF8.GetString(bytes) : null;
             }
 
+            /// <summary>
+            /// Reads the file base 64 using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The string</returns>
             public string ReadFileBase64(string relativePath)
             {
                 return Files.TryGetValue(relativePath, out byte[] bytes) ? Convert.ToBase64String(bytes) : null;
             }
 
+            /// <summary>
+            /// Writes the text file using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <param name="content">The content</param>
+            /// <returns>The bool</returns>
             public bool WriteTextFile(string relativePath, string content)
             {
                 Calls.Add("write:" + relativePath);
@@ -124,18 +215,32 @@ namespace Alis.App.Engine.Test.Browser
                 return true;
             }
 
+            /// <summary>
+            /// Deletes the file using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The bool</returns>
             public bool DeleteFile(string relativePath)
             {
                 Calls.Add("delete:" + relativePath);
                 return Files.Remove(relativePath);
             }
 
+            /// <summary>
+            /// Creates the directory using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <returns>The bool</returns>
             public bool CreateDirectory(string relativePath)
             {
                 Calls.Add("mkdir:" + relativePath);
                 return true;
             }
 
+            /// <summary>
+            /// Gets the file list text
+            /// </summary>
+            /// <returns>The string</returns>
             public string GetFileListText()
             {
                 StringBuilder builder = new StringBuilder();
@@ -148,6 +253,9 @@ namespace Alis.App.Engine.Test.Browser
             }
         }
 
+        /// <summary>
+        /// Tests that browser bridge parses status manages projects and reads files
+        /// </summary>
         [Fact]
         public void BrowserBridge_ParsesStatusManagesProjectsAndReadsFiles()
         {
@@ -209,6 +317,9 @@ namespace Alis.App.Engine.Test.Browser
             }
         }
 
+        /// <summary>
+        /// Tests that browser bridge parses notice and contains bridge failures
+        /// </summary>
         [Fact]
         public void BrowserBridge_ParsesNoticeAndContainsBridgeFailures()
         {
@@ -234,6 +345,9 @@ namespace Alis.App.Engine.Test.Browser
             }
         }
 
+        /// <summary>
+        /// Tests that hub projects section opens local folder awaiting permission
+        /// </summary>
         [Fact]
         public void HubProjectsSection_OpensLocalFolderAwaitingPermission()
         {
@@ -273,6 +387,9 @@ namespace Alis.App.Engine.Test.Browser
             }
         }
 
+        /// <summary>
+        /// Hubs the projects section renders browser local controls
+        /// </summary>
         [NativeImGuiFact]
         public void HubProjectsSection_RendersBrowserLocalControls()
         {
@@ -300,6 +417,9 @@ namespace Alis.App.Engine.Test.Browser
             }
         }
 
+        /// <summary>
+        /// Tests that engine default startup mode is hub
+        /// </summary>
         [Fact]
         public void Engine_DefaultStartupMode_IsHub()
         {

@@ -43,19 +43,61 @@ namespace Alis.Sample.Rogue
     /// </summary>
     public sealed class RogueDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The rogue game
+        /// </summary>
         private readonly RogueGame _game = new RogueGame();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The icon
+        /// </summary>
         private Image _icon;
+        /// <summary>
+        /// The wall
+        /// </summary>
         private Image _wall;
+        /// <summary>
+        /// The exit
+        /// </summary>
         private Image _exit;
+        /// <summary>
+        /// The treasure
+        /// </summary>
         private Image _treasure;
+        /// <summary>
+        /// The decor
+        /// </summary>
         private Image _decor;
+        /// <summary>
+        /// The player frames
+        /// </summary>
         private Image[] _playerFrames;
+        /// <summary>
+        /// The enemy frames
+        /// </summary>
         private Image[] _enemyFrames;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The animation time
+        /// </summary>
         private float _animationTime;
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -179,6 +221,11 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow)
@@ -199,6 +246,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -215,6 +268,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -228,6 +284,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -245,6 +304,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -258,6 +320,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Activates the victory menu
+        /// </summary>
         private void ActivateVictoryMenu()
         {
             string item = _game.VictoryMenu.SelectedItem;
@@ -271,6 +336,9 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -297,6 +365,13 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -387,6 +462,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the exit using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawExit(UiBatch ui)
         {
             float x = _game.ExitX - RogueGame.TileSize * 0.5f;
@@ -407,6 +486,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the treasures using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawTreasures(UiBatch ui)
         {
             for (int i = 0; i < _game.Treasures.Count; i++)
@@ -430,6 +513,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the enemies using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEnemies(UiBatch ui)
         {
             for (int i = 0; i < _game.Enemies.Count; i++)
@@ -454,6 +541,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlayer(UiBatch ui)
         {
             int frameIndex = (int) (_animationTime * 8f) % 4;

@@ -25,6 +25,10 @@ namespace Alis.App.Engine.Test.Agent
     /// <summary>Tests for the optional AI agent/MCP extension, tools, transports and OpenCode config.</summary>
     public class AgentTests
     {
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "alis-agent-test-" + Guid.NewGuid().ToString("N"));
@@ -32,6 +36,10 @@ namespace Alis.App.Engine.Test.Agent
             return root;
         }
 
+        /// <summary>
+        /// Deletes the temp project using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempProject(string root)
         {
             try
@@ -47,6 +55,10 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Creates the ai enabled extensions
+        /// </summary>
+        /// <returns>The settings</returns>
         private static ProjectExtensionSettings CreateAiEnabledExtensions()
         {
             ProjectExtensionSettings settings = ProjectExtensionSettings.CreateDefault();
@@ -54,6 +66,10 @@ namespace Alis.App.Engine.Test.Agent
             return settings;
         }
 
+        /// <summary>
+        /// Gets the free port
+        /// </summary>
+        /// <returns>The port</returns>
         private static int GetFreePort()
         {
             TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
@@ -63,6 +79,11 @@ namespace Alis.App.Engine.Test.Agent
             return port;
         }
 
+        /// <summary>
+        /// Parses the response using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The obj</returns>
         private static Dictionary<string, object> ParseResponse(string json)
         {
             Assert.True(AgentJson.TryParse(json, out object parsed, out string error), error);
@@ -71,6 +92,13 @@ namespace Alis.App.Engine.Test.Agent
             return obj;
         }
 
+        /// <summary>
+        /// Calls the tool using the specified registry
+        /// </summary>
+        /// <param name="registry">The registry</param>
+        /// <param name="name">The name</param>
+        /// <param name="arguments">The arguments</param>
+        /// <returns>The parsed</returns>
         private static Dictionary<string, object> CallTool(McpToolRegistry registry, string name,
             Dictionary<string, object> arguments = null)
         {
@@ -81,6 +109,14 @@ namespace Alis.App.Engine.Test.Agent
             return parsed;
         }
 
+        /// <summary>
+        /// Jsons the rpc call using the specified server
+        /// </summary>
+        /// <param name="server">The server</param>
+        /// <param name="id">The id</param>
+        /// <param name="method">The method</param>
+        /// <param name="parameters">The parameters</param>
+        /// <returns>The response</returns>
         private static string JsonRpcCall(McpServer server, int id, string method, Dictionary<string, object> parameters)
         {
             Dictionary<string, object> request = new Dictionary<string, object>(StringComparer.Ordinal)
@@ -98,6 +134,9 @@ namespace Alis.App.Engine.Test.Agent
             return response;
         }
 
+        /// <summary>
+        /// Tests that settings codec round trips and normalizes
+        /// </summary>
         [Fact]
         public void SettingsCodec_RoundTripsAndNormalizes()
         {
@@ -129,6 +168,9 @@ namespace Alis.App.Engine.Test.Agent
             Assert.False(AgentSettingsCodec.TryDeserialize("not json", out _, out _));
         }
 
+        /// <summary>
+        /// Tests that json parses jsonc comments and serializes round trip
+        /// </summary>
         [Fact]
         public void Json_ParsesJsoncCommentsAndSerializesRoundTrip()
         {
@@ -150,6 +192,9 @@ namespace Alis.App.Engine.Test.Agent
             Assert.False(AgentJson.TryParse("{ broken", out _, out _));
         }
 
+        /// <summary>
+        /// Tests that open code config generates local and remote presets and merges existing
+        /// </summary>
         [Fact]
         public void OpenCodeConfig_GeneratesLocalAndRemotePresetsAndMergesExisting()
         {
@@ -230,6 +275,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that mcp protocol lists tools handles initialize and falls back to legacy
+        /// </summary>
         [Fact]
         public void McpProtocol_ListsToolsHandlesInitializeAndFallsBackToLegacy()
         {
@@ -291,6 +339,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that mcp tools edit files scripts scenes extensions and reject escapes
+        /// </summary>
         [Fact]
         public void McpTools_EditFilesScriptsScenesExtensionsAndRejectEscapes()
         {
@@ -420,6 +471,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that mcp tools respect write and delete permissions
+        /// </summary>
         [Fact]
         public void McpTools_RespectWriteAndDeletePermissions()
         {
@@ -451,6 +505,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that mcp stdio server reads line delimited requests and writes responses
+        /// </summary>
         [Fact]
         public void McpStdioServer_ReadsLineDelimitedRequestsAndWritesResponses()
         {
@@ -481,6 +538,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that mcp http server serves streamable http with auth and session header
+        /// </summary>
         [Fact]
         public void McpHttpServer_ServesStreamableHttpWithAuthAndSessionHeader()
         {
@@ -532,6 +592,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Tests that agent runtime starts stops and follows project extension and settings
+        /// </summary>
         [Fact]
         public void AgentRuntime_StartsStopsAndFollowsProjectExtensionAndSettings()
         {
@@ -588,6 +651,9 @@ namespace Alis.App.Engine.Test.Agent
             }
         }
 
+        /// <summary>
+        /// Agentses the window renders configures extension and menu opens window
+        /// </summary>
         [NativeImGuiFact]
         public void AgentsWindow_RendersConfiguresExtensionAndMenuOpensWindow()
         {

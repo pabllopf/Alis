@@ -14,6 +14,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
     /// <summary>Verifies the desktop branch of <see cref="PersistentStorage" />.</summary>
     public class PersistentStorageTests
     {
+        /// <summary>
+        /// News the temp folder
+        /// </summary>
+        /// <returns>The string</returns>
         private static string NewTempFolder()
         {
             return Path.Combine(Path.GetTempPath(), "alis_storage_" + Guid.NewGuid().ToString("N"));

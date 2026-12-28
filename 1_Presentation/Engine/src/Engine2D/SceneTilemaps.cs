@@ -9,8 +9,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Coordinate layout used by a tile map.</summary>
     public enum TileMapOrientation
     {
+        /// <summary>
+        /// The orthogonal tile map orientation
+        /// </summary>
         Orthogonal,
+        /// <summary>
+        /// The isometric tile map orientation
+        /// </summary>
         Isometric,
+        /// <summary>
+        /// The hex tile map orientation
+        /// </summary>
         Hex
     }
 
@@ -243,7 +252,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Tile atlas descriptor, tile definitions and optional terrain rules.</summary>
     public sealed class TileSet
     {
+        /// <summary>
+        /// The tile definition
+        /// </summary>
         private readonly Dictionary<int, TileDefinition> _tilesById = new Dictionary<int, TileDefinition>();
+        /// <summary>
+        /// The tile autotile rule
+        /// </summary>
         private readonly Dictionary<int, TileAutotileRule> _terrainRules = new Dictionary<int, TileAutotileRule>();
 
         /// <summary>Gets or sets the stable tileset identifier.</summary>
@@ -485,6 +500,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>A visual layer in a tile map.</summary>
     public sealed class TileLayer
     {
+        /// <summary>
+        /// The tile chunk
+        /// </summary>
         internal readonly Dictionary<long, TileChunk> Chunks = new Dictionary<long, TileChunk>();
 
         /// <summary>Gets or sets the layer name.</summary>
@@ -565,6 +583,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Sparse chunked tile map supporting negative cells, layers, autotiling and orientation transforms.</summary>
     public sealed class TileMap
     {
+        /// <summary>
+        /// The tile chunk position
+        /// </summary>
         private readonly HashSet<TileChunkPosition> _dirtyChunks = new HashSet<TileChunkPosition>();
 
         /// <summary>Gets or sets the map name.</summary>
@@ -1222,6 +1243,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Marks the dirty around using the specified layer index
+        /// </summary>
+        /// <param name="layerIndex">The layer index</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void MarkDirtyAround(int layerIndex, int x, int y)
         {
             int size = EffectiveChunkSize;
@@ -1246,6 +1273,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Refreshes the autotile around using the specified layer index
+        /// </summary>
+        /// <param name="layerIndex">The layer index</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void RefreshAutotileAround(int layerIndex, int x, int y)
         {
             RefreshAutotileCell(layerIndex, x, y);
@@ -1255,6 +1288,12 @@ namespace Alis.App.Engine.Engine2D
             RefreshAutotileCell(layerIndex, x, y - 1);
         }
 
+        /// <summary>
+        /// Refreshes the autotile cell using the specified layer index
+        /// </summary>
+        /// <param name="layerIndex">The layer index</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
         private void RefreshAutotileCell(int layerIndex, int x, int y)
         {
             TileCell cell = GetTile(layerIndex, x, y);
@@ -1306,6 +1345,13 @@ namespace Alis.App.Engine.Engine2D
             SetTileRaw(layerIndex, x, y, cell);
         }
 
+        /// <summary>
+        /// Sets the tile raw using the specified layer index
+        /// </summary>
+        /// <param name="layerIndex">The layer index</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="cell">The cell</param>
         private void SetTileRaw(int layerIndex, int x, int y, TileCell cell)
         {
             int size = EffectiveChunkSize;
@@ -1321,6 +1367,14 @@ namespace Alis.App.Engine.Engine2D
             MarkDirtyAround(layerIndex, x, y);
         }
 
+        /// <summary>
+        /// Hases the terrain using the specified layer index
+        /// </summary>
+        /// <param name="layerIndex">The layer index</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="terrainId">The terrain id</param>
+        /// <returns>The bool</returns>
         private bool HasTerrain(int layerIndex, int x, int y, int terrainId)
         {
             TileCell cell = GetTile(layerIndex, x, y);
@@ -1333,8 +1387,20 @@ namespace Alis.App.Engine.Engine2D
             return definition != null && definition.TerrainId == terrainId;
         }
 
+        /// <summary>
+        /// Chunks the key using the specified chunk x
+        /// </summary>
+        /// <param name="chunkX">The chunk</param>
+        /// <param name="chunkY">The chunk</param>
+        /// <returns>The long</returns>
         private static long ChunkKey(int chunkX, int chunkY) => ((long)chunkX << 32) ^ (uint)chunkY;
 
+        /// <summary>
+        /// Hases the tag using the specified definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
+        /// <param name="tag">The tag</param>
+        /// <returns>The bool</returns>
         private static bool HasTag(TileDefinition definition, string tag)
         {
             if (definition.Tags == null)
@@ -1353,6 +1419,13 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Deterministics the hash using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="seed">The seed</param>
+        /// <returns>The uint</returns>
         private static uint DeterministicHash(int x, int y, int seed)
         {
             unchecked
@@ -1368,6 +1441,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Cubes the round using the specified q
+        /// </summary>
+        /// <param name="q">The </param>
+        /// <param name="r">The </param>
+        /// <param name="outQ">The out</param>
+        /// <param name="outR">The out</param>
         private static void CubeRound(float q, float r, out int outQ, out int outR)
         {
             float s = -q - r;
@@ -1390,6 +1470,12 @@ namespace Alis.App.Engine.Engine2D
             outR = (int)rr;
         }
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         private static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -1402,30 +1488,63 @@ namespace Alis.App.Engine.Engine2D
             builder.Append(':');
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
             AppendQuoted(builder, value);
         }
 
+        /// <summary>
+        /// Appends the int using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendInt(StringBuilder builder, ref bool first, string name, int value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the float using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendFloat(StringBuilder builder, ref bool first, string name, float value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the bool using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendBool(StringBuilder builder, ref bool first, string name, bool value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value ? "true" : "false");
         }
 
+        /// <summary>
+        /// Appends the quoted using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="value">The value</param>
         private static void AppendQuoted(StringBuilder builder, string value)
         {
             builder.Append('"');
@@ -1444,24 +1563,57 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Gets the string using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string GetString(Dictionary<string, string> data, string key, string fallback) =>
             data.TryGetValue(key, out string value) ? value : fallback;
 
+        /// <summary>
+        /// Gets the int using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int GetInt(Dictionary<string, string> data, string key, int fallback) =>
             data.TryGetValue(key, out string value) &&
             int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the float using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float GetFloat(Dictionary<string, string> data, string key, float fallback) =>
             data.TryGetValue(key, out string value) &&
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the bool using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The bool</returns>
         private static bool GetBool(Dictionary<string, string> data, string key, bool fallback) =>
             data.TryGetValue(key, out string value) && bool.TryParse(value, out bool parsed) ? parsed : fallback;
 
+        /// <summary>
+        /// Splits the array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The items</returns>
         private static List<string> SplitArray(string raw)
         {
             List<string> items = new List<string>();
@@ -1595,7 +1747,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Interactive tile authoring operations with bounded flood fill and undo/redo per gesture.</summary>
     public sealed class SceneTilemapEditor
     {
+        /// <summary>
+        /// The tile edit operation
+        /// </summary>
         private readonly List<TileEditOperation> _undo = new List<TileEditOperation>();
+        /// <summary>
+        /// The tile edit operation
+        /// </summary>
         private readonly List<TileEditOperation> _redo = new List<TileEditOperation>();
 
         /// <summary>Initializes the editor around a tile map.</summary>
@@ -1846,9 +2004,21 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Paints the cell using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="cell">The cell</param>
+        /// <returns>The bool</returns>
         private bool PaintCell(int x, int y, TileCell cell) =>
             ApplyPaints(new List<TilePaint> { new TilePaint(x, y, cell) });
 
+        /// <summary>
+        /// Applies the paints using the specified paints
+        /// </summary>
+        /// <param name="paints">The paints</param>
+        /// <returns>The bool</returns>
         private bool ApplyPaints(List<TilePaint> paints)
         {
             TileEditOperation operation = new TileEditOperation();
@@ -1875,8 +2045,17 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// The tile paint
+        /// </summary>
         private readonly struct TilePaint
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TilePaint"/> class
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="cell">The cell</param>
             public TilePaint(int x, int y, TileCell cell)
             {
                 X = x;
@@ -1884,18 +2063,44 @@ namespace Alis.App.Engine.Engine2D
                 Cell = cell;
             }
 
+            /// <summary>
+            /// Gets the value of the x
+            /// </summary>
             public int X { get; }
+            /// <summary>
+            /// Gets the value of the y
+            /// </summary>
             public int Y { get; }
+            /// <summary>
+            /// Gets the value of the cell
+            /// </summary>
             public TileCell Cell { get; }
         }
 
+        /// <summary>
+        /// The tile edit operation class
+        /// </summary>
         private sealed class TileEditOperation
         {
+            /// <summary>
+            /// Gets the value of the changes
+            /// </summary>
             public List<TileCellChange> Changes { get; } = new List<TileCellChange>();
         }
 
+        /// <summary>
+        /// The tile cell change
+        /// </summary>
         private readonly struct TileCellChange
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TileCellChange"/> class
+            /// </summary>
+            /// <param name="layerIndex">The layer index</param>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="previous">The previous</param>
+            /// <param name="next">The next</param>
             public TileCellChange(int layerIndex, int x, int y, TileCell previous, TileCell next)
             {
                 LayerIndex = layerIndex;
@@ -1905,10 +2110,25 @@ namespace Alis.App.Engine.Engine2D
                 Next = next;
             }
 
+            /// <summary>
+            /// Gets the value of the layer index
+            /// </summary>
             public int LayerIndex { get; }
+            /// <summary>
+            /// Gets the value of the x
+            /// </summary>
             public int X { get; }
+            /// <summary>
+            /// Gets the value of the y
+            /// </summary>
             public int Y { get; }
+            /// <summary>
+            /// Gets the value of the previous
+            /// </summary>
             public TileCell Previous { get; }
+            /// <summary>
+            /// Gets the value of the next
+            /// </summary>
             public TileCell Next { get; }
         }
     }
@@ -1916,6 +2136,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Optional bridge that materializes solid tiles as static scene collider objects per chunk.</summary>
     public sealed class TileCollisionAdapter
     {
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly Dictionary<(int LayerIndex, int ChunkX, int ChunkY), List<int>> _objectsByChunk =
             new Dictionary<(int LayerIndex, int ChunkX, int ChunkY), List<int>>();
 
@@ -2111,6 +2334,18 @@ namespace Alis.App.Engine.Engine2D
             return definition != null && (definition.Solid || (includeOneWay && definition.OneWay));
         }
 
+        /// <summary>
+        /// Creates the collider using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="map">The map</param>
+        /// <param name="layerIndex">The layer index</param>
+        /// <param name="cellCenterX">The cell center</param>
+        /// <param name="cellCenterY">The cell center</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="tileId">The tile id</param>
+        /// <param name="createdIds">The created ids</param>
         private static void CreateCollider(SceneDocument scene, TileMap map, int layerIndex, float cellCenterX,
             float cellCenterY, float width, float height, int tileId, List<int> createdIds)
         {
@@ -2122,6 +2357,17 @@ namespace Alis.App.Engine.Engine2D
             CreateColliderCentered(scene, map, layerIndex, center, width, height, tileId, createdIds);
         }
 
+        /// <summary>
+        /// Creates the collider centered using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="map">The map</param>
+        /// <param name="layerIndex">The layer index</param>
+        /// <param name="center">The center</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="tileId">The tile id</param>
+        /// <param name="createdIds">The created ids</param>
         private static void CreateColliderCentered(SceneDocument scene, TileMap map, int layerIndex, Vector2F center,
             float width, float height, int tileId, List<int> createdIds)
         {

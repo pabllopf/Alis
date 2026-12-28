@@ -9,12 +9,24 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneNodeScriptSystem
     {
+        /// <summary>
+        /// The graph runtime state class
+        /// </summary>
         private sealed class GraphRuntimeState
         {
+            /// <summary>
+            /// The started
+            /// </summary>
             public bool Started;
+            /// <summary>
+            /// The dictionary
+            /// </summary>
             public readonly Dictionary<int, float> PendingDelays = new Dictionary<int, float>();
         }
 
+        /// <summary>
+        /// The graph runtime state
+        /// </summary>
         private readonly Dictionary<int, GraphRuntimeState> _states = new Dictionary<int, GraphRuntimeState>();
 
         /// <summary>Gets the number of node executions during the last simulation step.</summary>
@@ -157,6 +169,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Processes the delays using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="state">The state</param>
+        /// <param name="deltaTime">The delta time</param>
         private void ProcessDelays(SceneRuntime runtime, SceneObject owner, SceneNodeGraph graph, GraphRuntimeState state, float deltaTime)
         {
             List<int> keys = new List<int>(state.PendingDelays.Keys);
@@ -182,6 +202,15 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Fires the event nodes using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="state">The state</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="otherObjectId">The other object id</param>
         private void FireEventNodes(SceneRuntime runtime, SceneObject owner, SceneNodeGraph graph, GraphRuntimeState state,
             SceneNodeKind kind, int otherObjectId)
         {
@@ -199,6 +228,18 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Executes the output using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="node">The node</param>
+        /// <param name="outputPin">The output pin</param>
+        /// <param name="state">The state</param>
+        /// <param name="otherObjectId">The other object id</param>
+        /// <param name="chain">The chain</param>
+        /// <param name="depth">The depth</param>
         private void ExecuteOutput(SceneRuntime runtime, SceneObject owner, SceneNodeGraph graph, SceneGraphNode node,
             int outputPin, GraphRuntimeState state, int otherObjectId, HashSet<int> chain, int depth)
         {
@@ -219,6 +260,17 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Executes the node using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="graph">The graph</param>
+        /// <param name="node">The node</param>
+        /// <param name="state">The state</param>
+        /// <param name="otherObjectId">The other object id</param>
+        /// <param name="chain">The chain</param>
+        /// <param name="depth">The depth</param>
         private void ExecuteNode(SceneRuntime runtime, SceneObject owner, SceneNodeGraph graph, SceneGraphNode node,
             GraphRuntimeState state, int otherObjectId, HashSet<int> chain, int depth)
         {
@@ -275,6 +327,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Evaluates the condition using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="node">The node</param>
+        /// <param name="otherObjectId">The other object id</param>
+        /// <returns>The bool</returns>
         private bool EvaluateCondition(SceneRuntime runtime, SceneObject owner, SceneGraphNode node, int otherObjectId)
         {
             switch (node.Condition)
@@ -296,6 +356,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Ises the input pressed using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="inputEvent">The input event</param>
+        /// <returns>The bool</returns>
         private static bool IsInputPressed(SceneRuntime runtime, SceneNodeInputEvent inputEvent)
         {
             if (runtime.Input == null)
@@ -314,6 +380,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Resolves the target using the specified configured target id
+        /// </summary>
+        /// <param name="configuredTargetId">The configured target id</param>
+        /// <param name="otherObjectId">The other object id</param>
+        /// <returns>The configured target id</returns>
         private static int ResolveTarget(int configuredTargetId, int otherObjectId)
         {
             if (configuredTargetId < 0)
@@ -324,6 +396,11 @@ namespace Alis.App.Engine.Engine2D
             return configuredTargetId;
         }
 
+        /// <summary>
+        /// Gets the state using the specified object id
+        /// </summary>
+        /// <param name="objectId">The object id</param>
+        /// <returns>The state</returns>
         private GraphRuntimeState GetState(int objectId)
         {
             if (!_states.TryGetValue(objectId, out GraphRuntimeState state))

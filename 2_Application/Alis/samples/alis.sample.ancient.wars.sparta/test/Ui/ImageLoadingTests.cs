@@ -118,6 +118,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ui
             Assert.Equal(152, ring.Height);
         }
 
+        /// <summary>
+        /// Writes the int using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="offset">The offset</param>
+        /// <param name="value">The value</param>
         private static void WriteInt(byte[] data, int offset, int value)
         {
             data[offset] = (byte) (value & 0xFF);

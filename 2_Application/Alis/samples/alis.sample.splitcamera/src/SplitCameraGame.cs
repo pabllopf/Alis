@@ -132,7 +132,13 @@ namespace Alis.Sample.SplitCamera
         /// <summary>Stars needed to win.</summary>
         public const int TargetScore = 5;
 
+        /// <summary>
+        /// The split star
+        /// </summary>
         private readonly List<SplitStar> _stars = new List<SplitStar>();
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x5F117C26u;
 
         /// <summary>Initializes the duel in the main menu.</summary>
@@ -291,6 +297,13 @@ namespace Alis.Sample.SplitCamera
             _stars.Add(new SplitStar { X = x, Y = y });
         }
 
+        /// <summary>
+        /// Updates the player using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="inputX">The input</param>
+        /// <param name="inputY">The input</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdatePlayer(SplitPlayer player, float inputX, float inputY, float deltaTime)
         {
             if (player.DashCooldown > 0f)
@@ -322,6 +335,9 @@ namespace Alis.Sample.SplitCamera
             player.Y = Clamp(player.Y + player.Vy * deltaTime, PlayerRadius, WorldHeight - PlayerRadius);
         }
 
+        /// <summary>
+        /// Resolves the star pickups
+        /// </summary>
         private void ResolveStarPickups()
         {
             for (int i = _stars.Count - 1; i >= 0; i--)
@@ -348,6 +364,13 @@ namespace Alis.Sample.SplitCamera
             }
         }
 
+        /// <summary>
+        /// Tries the collect using the specified player
+        /// </summary>
+        /// <param name="player">The player</param>
+        /// <param name="star">The star</param>
+        /// <param name="playerName">The player name</param>
+        /// <returns>The bool</returns>
         private bool TryCollect(SplitPlayer player, SplitStar star, string playerName)
         {
             float dx = star.X - player.X;
@@ -368,6 +391,9 @@ namespace Alis.Sample.SplitCamera
             return true;
         }
 
+        /// <summary>
+        /// Updates the cameras
+        /// </summary>
         private void UpdateCameras()
         {
             PlayerOne.CameraX = Clamp(PlayerOne.X - 320f, 0f, WorldWidth - 640f);
@@ -376,6 +402,9 @@ namespace Alis.Sample.SplitCamera
             PlayerTwo.CameraY = Clamp(PlayerTwo.Y - 360f, 0f, WorldHeight - 720f);
         }
 
+        /// <summary>
+        /// Spawns the star
+        /// </summary>
         private void SpawnStar()
         {
             for (int attempt = 0; attempt < 30; attempt++)
@@ -396,12 +425,23 @@ namespace Alis.Sample.SplitCamera
             _stars.Add(new SplitStar { X = WorldWidth * 0.5f, Y = WorldHeight * 0.5f });
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
             return _randomState;
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float Clamp(float value, float min, float max)
         {
             if (value < min)

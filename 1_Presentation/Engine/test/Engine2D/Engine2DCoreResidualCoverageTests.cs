@@ -14,32 +14,102 @@ namespace Alis.App.Engine.Test.Engine2D
     [Collection("Localization")]
     public class Engine2DCoreResidualCoverageTests
     {
+        /// <summary>
+        /// The stable player class
+        /// </summary>
+        /// <seealso cref="IPlayer"/>
         private sealed class StablePlayer : IPlayer
         {
+            /// <summary>
+            /// Gets or sets the value of the playing
+            /// </summary>
             public bool Playing { get; set; } = true;
+            /// <summary>
+            /// Gets or sets the value of the paused
+            /// </summary>
             public bool Paused { get; private set; }
             public event EventHandler PlaybackFinished;
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName) { Playing = true; return Task.CompletedTask; }
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop) { Playing = true; return Task.CompletedTask; }
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause() { Paused = true; return Task.CompletedTask; }
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume() { Paused = false; return Task.CompletedTask; }
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop() { Playing = false; return Task.CompletedTask; }
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent) => Task.CompletedTask;
         }
 
+        /// <summary>
+        /// The throwing player class
+        /// </summary>
+        /// <seealso cref="IPlayer"/>
         private sealed class ThrowingPlayer : IPlayer
         {
+            /// <summary>
+            /// Gets the value of the playing
+            /// </summary>
             public bool Playing { get { throw new InvalidOperationException("playing failed"); } }
+            /// <summary>
+            /// Gets the value of the paused
+            /// </summary>
             public bool Paused => false;
+            /// <summary>
+            /// The playback finished
+            /// </summary>
             public event EventHandler PlaybackFinished { add { } remove { } }
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName) => Task.CompletedTask;
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop) => Task.CompletedTask;
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause() => Task.CompletedTask;
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume() => Task.CompletedTask;
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop() => throw new InvalidOperationException("stop failed");
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent) => Task.CompletedTask;
         }
 
+        /// <summary>
+        /// Tests that ecs runtime handles null objects missing lookups double dispose and disposed sync
+        /// </summary>
         [Fact]
         public void EcsRuntime_HandlesNullObjectsMissingLookupsDoubleDisposeAndDisposedSync()
         {
@@ -55,6 +125,9 @@ namespace Alis.App.Engine.Test.Engine2D
             ecs.SyncFromScene();
         }
 
+        /// <summary>
+        /// Tests that gameplay covers trigger nulls tagged skips and null actions
+        /// </summary>
         [Fact]
         public void Gameplay_CoversTriggerNullsTaggedSkipsAndNullActions()
         {
@@ -119,6 +192,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(taggedRuntime.Gameplay.LastTriggerEvents >= 0);
         }
 
+        /// <summary>
+        /// Tests that camera culling geometry validation node graph render utility view and math
+        /// </summary>
         [Fact]
         public void Camera_CullingGeometryValidationNodeGraphRenderUtilityViewAndMath()
         {
@@ -196,6 +272,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(3f, EngineMath.Ceiling(2.1f), 3);
         }
 
+        /// <summary>
+        /// Tests that audio covers step dispose failure active loop pruning
+        /// </summary>
         [Fact]
         public void Audio_CoversStepDisposeFailureActiveLoopPruning()
         {
@@ -220,6 +299,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that storage covers load delete list catch branches
+        /// </summary>
         [Fact]
         public void Storage_CoversLoadDeleteListCatchBranches()
         {
@@ -273,6 +355,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that prefabs cover despawn pool reuse diagnostics add override and recreated root
+        /// </summary>
         [Fact]
         public void Prefabs_CoverDespawnPoolReuseDiagnosticsAddOverrideAndRecreatedRoot()
         {
@@ -323,6 +408,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains(1, reused2.LocalToSceneId.Keys);
         }
 
+        /// <summary>
+        /// Tests that preferences whitespace enum custom language and codec numeric empty frames
+        /// </summary>
         [Fact]
         public void Preferences_WhitespaceEnumCustomLanguageAndCodecNumericEmptyFrames()
         {

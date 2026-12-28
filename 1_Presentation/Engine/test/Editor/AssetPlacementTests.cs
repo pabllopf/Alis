@@ -16,6 +16,9 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class AssetPlacementTests
     {
+        /// <summary>
+        /// Tests that place asset with sprite sheet creates textured sprite object
+        /// </summary>
         [Fact]
         public void PlaceAsset_WithSpriteSheet_CreatesTexturedSpriteObject()
         {
@@ -42,6 +45,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(editor.CanUndo);
         }
 
+        /// <summary>
+        /// Tests that place asset with square sheet detects four by four grid
+        /// </summary>
         [Fact]
         public void PlaceAsset_WithSquareSheet_DetectsFourByFourGrid()
         {
@@ -67,6 +73,9 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Tests that place asset with audio creates audio clip and source object
+        /// </summary>
         [Fact]
         public void PlaceAsset_WithAudio_CreatesAudioClipAndSourceObject()
         {
@@ -92,6 +101,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(placed.HasComponent(SceneComponentKind.AudioSource));
         }
 
+        /// <summary>
+        /// Tests that place asset with text file creates text object with asset source component
+        /// </summary>
         [Fact]
         public void PlaceAsset_WithTextFile_CreatesTextObjectWithAssetSourceComponent()
         {
@@ -124,6 +136,9 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Tests that place asset with fallbacks and generic media metadata uses fallbacks and guards
+        /// </summary>
         [Fact]
         public void PlaceAsset_WithFallbacksAndGenericMediaMetadata_UsesFallbacksAndGuards()
         {
@@ -177,6 +192,9 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Tests that editor icons detect sprite sheet grid handles strips grids and single images
+        /// </summary>
         [Fact]
         public void EditorIcons_DetectSpriteSheetGrid_HandlesStripsGridsAndSingleImages()
         {
@@ -201,6 +219,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(1, rows);
         }
 
+        /// <summary>
+        /// Tests that asset drag drop payload round trips and normalizes paths
+        /// </summary>
         [Fact]
         public void AssetDragDrop_PayloadRoundTripsAndNormalizesPaths()
         {
@@ -214,6 +235,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal("Sprites/Sword_ü.png", AssetDragDrop.DecodePayload(payload));
         }
 
+        /// <summary>
+        /// Assetses the to scene real drag and drop places sprite and audio
+        /// </summary>
         [NativeImGuiFact]
         public void AssetsToScene_RealDragAndDrop_PlacesSpriteAndAudio()
         {
@@ -283,6 +307,15 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Drags the asset using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="io">The io</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="beforeRelease">The before release</param>
         private static void DragAsset(NativeImGuiSession session, ImGuiIoPtr io, Action frame, Vector2F from,
             Vector2F to, Action beforeRelease)
         {
@@ -303,6 +336,10 @@ namespace Alis.App.Engine.Test.Editor
             frame();
         }
 
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "alis-asset-placement-" + Guid.NewGuid().ToString("N"));
@@ -310,6 +347,10 @@ namespace Alis.App.Engine.Test.Editor
             return root;
         }
 
+        /// <summary>
+        /// Deletes the temp project using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempProject(string root)
         {
             if (!string.IsNullOrEmpty(root) && Directory.Exists(root))
@@ -318,6 +359,12 @@ namespace Alis.App.Engine.Test.Editor
             }
         }
 
+        /// <summary>
+        /// Creates the bmp 24 using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The data</returns>
         private static byte[] CreateBmp24(int width, int height)
         {
             int rowSize = ((width * 3 + 3) / 4) * 4;
@@ -341,8 +388,16 @@ namespace Alis.App.Engine.Test.Editor
             return data;
         }
 
+        /// <summary>
+        /// Finds the engine root
+        /// </summary>
+        /// <returns>The string</returns>
         private static string FindEngineRoot() => Path.Combine(FindRoot(), "1_Presentation", "Engine", "src");
 
+        /// <summary>
+        /// Finds the root
+        /// </summary>
+        /// <returns>The directory</returns>
         private static string FindRoot()
         {
             string directory = AppContext.BaseDirectory;

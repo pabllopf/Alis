@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for scene asset reference scanning and safe unused-asset cleanup helpers.</summary>
     public class SceneAssetReferencesTests
     {
+        /// <summary>
+        /// Tests that matches reference normalizes slashes prefix and bare file names
+        /// </summary>
         [Fact]
         public void MatchesReference_NormalizesSlashesPrefixAndBareFileNames()
         {
@@ -24,6 +27,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(SceneAssetReferences.MatchesReference("Hero.png", ""));
         }
 
+        /// <summary>
+        /// Tests that find objects using asset detects textures and audio clips
+        /// </summary>
         [Fact]
         public void FindObjectsUsingAsset_DetectsTexturesAndAudioClips()
         {
@@ -64,6 +70,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Throws<ArgumentNullException>(() => SceneAssetReferences.CollectReferences(scene, null));
         }
 
+        /// <summary>
+        /// Tests that find unused assets scans only project assets and deletes safely
+        /// </summary>
         [Fact]
         public void FindUnusedAssets_ScansOnlyProjectAssetsAndDeletesSafely()
         {

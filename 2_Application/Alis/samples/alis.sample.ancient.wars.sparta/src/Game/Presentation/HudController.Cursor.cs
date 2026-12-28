@@ -10,6 +10,9 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
         /// <summary>Maps a contextual cursor hint key to its action icon name.</summary>

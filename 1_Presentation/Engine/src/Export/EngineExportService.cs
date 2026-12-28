@@ -15,9 +15,21 @@ namespace Alis.App.Engine.Export
     /// <summary>High-level platform family for an engine export target.</summary>
     public enum EngineExportPlatform
     {
+        /// <summary>
+        /// The windows engine export platform
+        /// </summary>
         Windows,
+        /// <summary>
+        /// The mac os engine export platform
+        /// </summary>
         MacOS,
+        /// <summary>
+        /// The linux engine export platform
+        /// </summary>
         Linux,
+        /// <summary>
+        /// The web engine export platform
+        /// </summary>
         Web
     }
 
@@ -136,7 +148,13 @@ namespace Alis.App.Engine.Export
     /// </summary>
     public static class EngineExportService
     {
+        /// <summary>
+        /// The engine project relative path
+        /// </summary>
         private const string EngineProjectRelativePath = "1_Presentation/Engine/src/Alis.App.Engine.csproj";
+        /// <summary>
+        /// The description
+        /// </summary>
         private static readonly List<EngineExportTarget> TargetDefinitions = new List<EngineExportTarget>
         {
             new EngineExportTarget
@@ -743,6 +761,11 @@ namespace Alis.App.Engine.Export
             return ExportAsync(request).GetAwaiter().GetResult();
         }
 
+        /// <summary>
+        /// Resolves the enabled extensions using the specified request
+        /// </summary>
+        /// <param name="request">The request</param>
+        /// <returns>A list of string</returns>
         private static List<string> ResolveEnabledExtensions(EngineExportRequest request)
         {
             if (request.EnabledExtensions != null)
@@ -758,6 +781,12 @@ namespace Alis.App.Engine.Export
             return EngineExtensionCatalog.GetEnabledIdList(null);
         }
 
+        /// <summary>
+        /// Finds the web app bundle using the specified project file
+        /// </summary>
+        /// <param name="projectFile">The project file</param>
+        /// <param name="configuration">The configuration</param>
+        /// <returns>The string</returns>
         private static string FindWebAppBundle(string projectFile, string configuration)
         {
             string projectDirectory = Path.GetDirectoryName(projectFile) ?? string.Empty;
@@ -796,6 +825,11 @@ namespace Alis.App.Engine.Export
             }
         }
 
+        /// <summary>
+        /// Copies the directory using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="destination">The destination</param>
         private static void CopyDirectory(string source, string destination)
         {
             Directory.CreateDirectory(destination);
@@ -821,6 +855,12 @@ namespace Alis.App.Engine.Export
             }
         }
 
+        /// <summary>
+        /// Resolves the output root using the specified requested
+        /// </summary>
+        /// <param name="requested">The requested</param>
+        /// <param name="projectFile">The project file</param>
+        /// <returns>The string</returns>
         private static string ResolveOutputRoot(string requested, string projectFile)
         {
             if (!string.IsNullOrWhiteSpace(requested))
@@ -832,6 +872,10 @@ namespace Alis.App.Engine.Export
             return Path.Combine(projectDirectory, "Builds");
         }
 
+        /// <summary>
+        /// Resolves the dotnet executable
+        /// </summary>
+        /// <returns>The string</returns>
         private static string ResolveDotnetExecutable()
         {
             string hostPath = Environment.GetEnvironmentVariable("DOTNET_HOST_PATH");
@@ -843,6 +887,10 @@ namespace Alis.App.Engine.Export
             return "dotnet";
         }
 
+        /// <summary>
+        /// Tries the kill using the specified process
+        /// </summary>
+        /// <param name="process">The process</param>
         private static void TryKill(Process process)
         {
             try

@@ -17,12 +17,33 @@ namespace Alis.App.Engine.Editor
         /// <summary>Width of the line-number gutter in pixels.</summary>
         public const float GutterWidth = 58f;
 
+        /// <summary>
+        /// The token document
+        /// </summary>
         private CodeEditorDocument _tokenDocument;
+        /// <summary>
+        /// The token version
+        /// </summary>
         private int _tokenVersion = -1;
+        /// <summary>
+        /// The code token
+        /// </summary>
         private List<CodeToken> _tokens = new List<CodeToken>();
+        /// <summary>
+        /// The scroll
+        /// </summary>
         private float _scrollY;
+        /// <summary>
+        /// The scroll
+        /// </summary>
         private float _scrollX;
+        /// <summary>
+        /// The dragging selection
+        /// </summary>
         private bool _draggingSelection;
+        /// <summary>
+        /// The focus time
+        /// </summary>
         private double _focusTime;
 
         /// <summary>Gets whether the editor accepts keyboard input.</summary>
@@ -160,6 +181,15 @@ namespace Alis.App.Engine.Editor
             return changed;
         }
 
+        /// <summary>
+        /// Handles the mouse using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="charWidth">The char width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The changed</returns>
         private bool HandleMouse(CodeEditorDocument document, Vector2F min, Vector2F max, float charWidth, float height)
         {
             bool changed = false;
@@ -195,6 +225,15 @@ namespace Alis.App.Engine.Editor
             return changed;
         }
 
+        /// <summary>
+        /// Sets the cursor from mouse using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
+        /// <param name="mouse">The mouse</param>
+        /// <param name="min">The min</param>
+        /// <param name="charWidth">The char width</param>
+        /// <param name="extendSelection">The extend selection</param>
+        /// <returns>The changed</returns>
         private bool SetCursorFromMouse(CodeEditorDocument document, Vector2F mouse, Vector2F min, float charWidth,
             bool extendSelection)
         {
@@ -208,6 +247,14 @@ namespace Alis.App.Engine.Editor
             return changed;
         }
 
+        /// <summary>
+        /// Handles the keyboard using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
+        /// <param name="charWidth">The char width</param>
+        /// <param name="height">The height</param>
+        /// <param name="io">The io</param>
+        /// <returns>The changed</returns>
         private bool HandleKeyboard(CodeEditorDocument document, float charWidth, float height, ImGuiIoPtr io)
         {
             bool changed = false;
@@ -394,6 +441,12 @@ namespace Alis.App.Engine.Editor
             return changed;
         }
 
+        /// <summary>
+        /// Inserts the typed character using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
+        /// <param name="character">The character</param>
+        /// <returns>The bool</returns>
         private static bool InsertTypedCharacter(CodeEditorDocument document, char character)
         {
             if (character == '{')
@@ -433,6 +486,10 @@ namespace Alis.App.Engine.Editor
             return document.InsertText(new string(character, 1));
         }
 
+        /// <summary>
+        /// Copies the selection using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
         private static void CopySelection(CodeEditorDocument document)
         {
             if (!document.HasSelection)
@@ -444,6 +501,15 @@ namespace Alis.App.Engine.Editor
             ImGui.SetClipboardText(text);
         }
 
+        /// <summary>
+        /// Draws the line numbers using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="document">The document</param>
+        /// <param name="min">The min</param>
+        /// <param name="firstLine">The first line</param>
+        /// <param name="lastLine">The last line</param>
+        /// <param name="cursorLine">The cursor line</param>
         private void DrawLineNumbers(ImDrawListPtr drawList, CodeEditorDocument document, Vector2F min, int firstLine,
             int lastLine, int cursorLine)
         {
@@ -457,6 +523,15 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the selection using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="document">The document</param>
+        /// <param name="min">The min</param>
+        /// <param name="firstLine">The first line</param>
+        /// <param name="lastLine">The last line</param>
+        /// <param name="charWidth">The char width</param>
         private void DrawSelection(ImDrawListPtr drawList, CodeEditorDocument document, Vector2F min, int firstLine,
             int lastLine, float charWidth)
         {
@@ -499,6 +574,17 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Draws the tokens using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="document">The document</param>
+        /// <param name="tokens">The tokens</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="firstLine">The first line</param>
+        /// <param name="lastLine">The last line</param>
+        /// <param name="charWidth">The char width</param>
         private void DrawTokens(ImDrawListPtr drawList, CodeEditorDocument document, List<CodeToken> tokens, Vector2F min,
             Vector2F max, int firstLine, int lastLine, float charWidth)
         {
@@ -535,6 +621,12 @@ namespace Alis.App.Engine.Editor
             drawList.PopClipRect();
         }
 
+        /// <summary>
+        /// Ensures the cursor visible using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
+        /// <param name="size">The size</param>
+        /// <param name="charWidth">The char width</param>
         private void EnsureCursorVisible(CodeEditorDocument document, Vector2F size, float charWidth)
         {
             int cursorLine = document.GetLineIndexAt(document.CursorIndex);
@@ -563,6 +655,11 @@ namespace Alis.App.Engine.Editor
             _scrollX = MathF.Max(0f, _scrollX);
         }
 
+        /// <summary>
+        /// Gets the tokens using the specified document
+        /// </summary>
+        /// <param name="document">The document</param>
+        /// <returns>The tokens</returns>
         private List<CodeToken> GetTokens(CodeEditorDocument document)
         {
             if (!ReferenceEquals(_tokenDocument, document) || _tokenVersion != document.Version)
@@ -575,12 +672,21 @@ namespace Alis.App.Engine.Editor
             return _tokens;
         }
 
+        /// <summary>
+        /// Measures the char width
+        /// </summary>
+        /// <returns>The float</returns>
         private static float MeasureCharWidth()
         {
             float width = EditorUi.MeasureText("M").X;
             return width > 1f ? width : MathF.Max(6f, ImGui.GetFontSize() * 0.6f);
         }
 
+        /// <summary>
+        /// Colors the for token using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The vector</returns>
         private static Vector4F ColorForToken(CodeTokenKind kind)
         {
             switch (kind)

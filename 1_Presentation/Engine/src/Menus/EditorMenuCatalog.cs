@@ -281,13 +281,29 @@ namespace Alis.App.Engine.Menus
             return groups;
         }
 
+        /// <summary>
+        /// Groups the title
+        /// </summary>
+        /// <param name="title">The title</param>
+        /// <returns>The app menu group</returns>
         private static AppMenuGroup Group(string title) => new AppMenuGroup {Title = Loc.T(title)};
 
+        /// <summary>
+        /// Adds the group
+        /// </summary>
+        /// <param name="group">The group</param>
+        /// <param name="label">The label</param>
+        /// <param name="action">The action</param>
+        /// <param name="shortcut">The shortcut</param>
         private static void Add(AppMenuGroup group, string label, string action, string shortcut = "")
         {
             group.Items.Add(AppMenuItem.Command(Loc.T(label), action, shortcut));
         }
 
+        /// <summary>
+        /// Separators the group
+        /// </summary>
+        /// <param name="group">The group</param>
         private static void Separator(AppMenuGroup group) => group.Items.Add(AppMenuItem.SeparatorItem());
     }
 }

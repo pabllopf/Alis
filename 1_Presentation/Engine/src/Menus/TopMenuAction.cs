@@ -25,23 +25,71 @@ namespace Alis.App.Engine.Menus
     /// </summary>
     public static class TopMenuAction
     {
+        /// <summary>
+        /// The space work
+        /// </summary>
         private static SpaceWork _spaceWork;
+        /// <summary>
+        /// The show about
+        /// </summary>
         private static bool _showAbout;
+        /// <summary>
+        /// The show undo history
+        /// </summary>
         private static bool _showUndoHistory;
+        /// <summary>
+        /// The show rename
+        /// </summary>
         private static bool _showRename;
+        /// <summary>
+        /// The show search
+        /// </summary>
         private static bool _showSearch;
+        /// <summary>
+        /// The show remove unused
+        /// </summary>
         private static bool _showRemoveUnused;
+        /// <summary>
+        /// The rename target id
+        /// </summary>
         private static int _renameTargetId;
+        /// <summary>
+        /// The rename buffer
+        /// </summary>
         private static UiTextBuffer _renameBuffer;
+        /// <summary>
+        /// The search buffer
+        /// </summary>
         private static UiTextBuffer _searchBuffer;
+        /// <summary>
+        /// The scene object
+        /// </summary>
         private static readonly List<SceneObject> SelectionScratch = new List<SceneObject>();
+        /// <summary>
+        /// The scene object
+        /// </summary>
         private static readonly List<SceneObject> SearchScratch = new List<SceneObject>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private static readonly List<string> UnusedAssets = new List<string>();
+        /// <summary>
+        /// The action
+        /// </summary>
         private static readonly Dictionary<string, Action> MenuActions = new Dictionary<string, Action>();
 
+        /// <summary>
+        /// Gets the value of the rename buffer
+        /// </summary>
         private static UiTextBuffer RenameBuffer => _renameBuffer ?? (_renameBuffer = new UiTextBuffer(128));
+        /// <summary>
+        /// Gets the value of the search query buffer
+        /// </summary>
         private static UiTextBuffer SearchQueryBuffer => _searchBuffer ?? (_searchBuffer = new UiTextBuffer(128));
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TopMenuAction"/> class
+        /// </summary>
         static TopMenuAction()
         {
             MenuActions["About Alis"] = AboutAlis;
@@ -291,6 +339,9 @@ namespace Alis.App.Engine.Menus
             RenderRemoveUnusedModal();
         }
 
+        /// <summary>
+        /// Renders the about modal
+        /// </summary>
         private static void RenderAboutModal()
         {
             if (_showAbout)
@@ -316,6 +367,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Renders the undo history modal
+        /// </summary>
         private static void RenderUndoHistoryModal()
         {
             if (_showUndoHistory)
@@ -358,6 +412,9 @@ namespace Alis.App.Engine.Menus
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Renders the rename modal
+        /// </summary>
         private static void RenderRenameModal()
         {
             if (_showRename)
@@ -404,6 +461,9 @@ namespace Alis.App.Engine.Menus
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Renders the search modal
+        /// </summary>
         private static void RenderSearchModal()
         {
             if (_showSearch)
@@ -485,6 +545,9 @@ namespace Alis.App.Engine.Menus
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Renders the remove unused modal
+        /// </summary>
         private static void RenderRemoveUnusedModal()
         {
             if (_showRemoveUnused)
@@ -543,6 +606,10 @@ namespace Alis.App.Engine.Menus
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Statuses the message
+        /// </summary>
+        /// <param name="message">The message</param>
         private static void Status(string message)
         {
             if (_spaceWork?.Editor != null)
@@ -553,16 +620,26 @@ namespace Alis.App.Engine.Menus
             Logger.Info(message);
         }
 
+        /// <summary>
+        /// Requires the selection
+        /// </summary>
         private static void RequireSelection()
         {
             Status(Loc.T("Select an object first."));
         }
 
+        /// <summary>
+        /// Shows the window using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
         private static void ShowWindow(EditorToolWindowId id)
         {
             _spaceWork?.ToolWindows?.ShowAndFocus(id);
         }
 
+        /// <summary>
+        /// Saves
+        /// </summary>
         private static void Save()
         {
             if (!OperatingSystem.IsBrowser() && ImGui.GetCurrentContext() != IntPtr.Zero)
@@ -586,11 +663,17 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Abouts the alis
+        /// </summary>
         private static void AboutAlis()
         {
             _showAbout = true;
         }
 
+        /// <summary>
+        /// Preferenceses
+        /// </summary>
         private static void Preferences()
         {
             if (_spaceWork != null && _spaceWork.IsHubMode)
@@ -603,16 +686,26 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T("Preferences opened in Settings."));
         }
 
+        /// <summary>
+        /// Opens the hub
+        /// </summary>
         private static void OpenHub()
         {
             _spaceWork?.OpenHub();
         }
 
+        /// <summary>
+        /// Opens the editor
+        /// </summary>
         private static void OpenEditor()
         {
             _spaceWork?.OpenEditor();
         }
 
+        /// <summary>
+        /// Opens the hub section using the specified section
+        /// </summary>
+        /// <param name="section">The section</param>
         private static void OpenHubSection(int section)
         {
             if (_spaceWork == null)
@@ -624,6 +717,9 @@ namespace Alis.App.Engine.Menus
             _spaceWork.HubWindow.SelectSection(section);
         }
 
+        /// <summary>
+        /// Refreshes the hub
+        /// </summary>
         private static void RefreshHub()
         {
             if (_spaceWork == null || !_spaceWork.IsHubMode)
@@ -634,6 +730,9 @@ namespace Alis.App.Engine.Menus
             _spaceWork.HubWindow.RefreshActiveSection();
         }
 
+        /// <summary>
+        /// Quits the alis
+        /// </summary>
         private static void QuitAlis()
         {
             if (_spaceWork != null)
@@ -643,6 +742,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// News the scene
+        /// </summary>
         private static void NewScene()
         {
             if (_spaceWork?.Editor == null)
@@ -654,6 +756,9 @@ namespace Alis.App.Engine.Menus
             _spaceWork.Editor.NewScene();
         }
 
+        /// <summary>
+        /// Loads the sample scene
+        /// </summary>
         private static void LoadSampleScene()
         {
             if (!EngineBuildInfo.IsDebugBuild)
@@ -671,6 +776,9 @@ namespace Alis.App.Engine.Menus
             _spaceWork.Editor.LoadSampleScene();
         }
 
+        /// <summary>
+        /// Opens the scene
+        /// </summary>
         private static void OpenScene()
         {
             if (_spaceWork?.Editor == null)
@@ -689,6 +797,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Reverts the scene
+        /// </summary>
         private static void RevertScene()
         {
             if (_spaceWork?.Editor == null)
@@ -707,6 +818,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// News the project
+        /// </summary>
         private static void NewProject()
         {
             if (_spaceWork == null)
@@ -745,28 +859,43 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T("New project created."));
         }
 
+        /// <summary>
+        /// Opens the project
+        /// </summary>
         private static void OpenProject()
         {
             ShowWindow(EditorToolWindowId.Project);
             Status(Loc.T("Select a project scene in the Project window."));
         }
 
+        /// <summary>
+        /// Saves the project
+        /// </summary>
         private static void SaveProject()
         {
             Save();
         }
 
+        /// <summary>
+        /// Shows the export
+        /// </summary>
         private static void ShowExport()
         {
             ShowWindow(EditorToolWindowId.Export);
             Status(Loc.T("Export window opened."));
         }
 
+        /// <summary>
+        /// Builds the profiles
+        /// </summary>
         private static void BuildProfiles()
         {
             ShowExport();
         }
 
+        /// <summary>
+        /// Builds the and run
+        /// </summary>
         private static void BuildAndRun()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -782,6 +911,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T("Saved and playing."));
         }
 
+        /// <summary>
+        /// Closes
+        /// </summary>
         private static void Close()
         {
             if (_spaceWork != null)
@@ -790,21 +922,33 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Undoes
+        /// </summary>
         private static void Undo()
         {
             _spaceWork?.Editor?.Undo();
         }
 
+        /// <summary>
+        /// Redoes
+        /// </summary>
         private static void Redo()
         {
             _spaceWork?.Editor?.Redo();
         }
 
+        /// <summary>
+        /// Opens the undo history
+        /// </summary>
         private static void OpenUndoHistory()
         {
             _showUndoHistory = true;
         }
 
+        /// <summary>
+        /// Selects the all
+        /// </summary>
         private static void SelectAll()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -817,6 +961,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Selected {0} objects.", count));
         }
 
+        /// <summary>
+        /// Deselects the all
+        /// </summary>
         private static void DeselectAll()
         {
             _spaceWork?.Editor?.DeselectAll();
@@ -826,6 +973,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Inverts the selection
+        /// </summary>
         private static void InvertSelection()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -838,6 +988,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Selected {0} objects.", count));
         }
 
+        /// <summary>
+        /// Selects the same layer
+        /// </summary>
         private static void SelectSameLayer()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -856,6 +1009,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Selected {0} objects.", count));
         }
 
+        /// <summary>
+        /// Selects the same tag
+        /// </summary>
         private static void SelectSameTag()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -874,6 +1030,10 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Selected {0} objects.", count));
         }
 
+        /// <summary>
+        /// Selects the adjacent using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
         private static void SelectAdjacent(int direction)
         {
             EditorState editor = _spaceWork?.Editor;
@@ -889,6 +1049,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Cuts
+        /// </summary>
         private static void Cut()
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.CutSelected())
@@ -897,6 +1060,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Copies
+        /// </summary>
         private static void Copy()
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.CopySelected())
@@ -905,6 +1071,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Pastes
+        /// </summary>
         private static void Paste()
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.Paste() != null)
@@ -913,6 +1082,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Pastes the at view center
+        /// </summary>
         private static void PasteAtViewCenter()
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.PasteAtViewCenter() != null)
@@ -921,6 +1093,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Duplicates the game object
+        /// </summary>
         private static void DuplicateGameObject()
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.DuplicateSelected() != null)
@@ -929,6 +1104,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Opens the rename modal
+        /// </summary>
         private static void OpenRenameModal()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -944,6 +1122,9 @@ namespace Alis.App.Engine.Menus
             _showRename = true;
         }
 
+        /// <summary>
+        /// Deletes the game object
+        /// </summary>
         private static void DeleteGameObject()
         {
             if (_spaceWork?.Editor != null && _spaceWork.Editor.DeleteSelected())
@@ -952,6 +1133,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Frames the selected in scene
+        /// </summary>
         private static void FrameSelectedInScene()
         {
             if (_spaceWork?.Editor == null)
@@ -964,6 +1148,9 @@ namespace Alis.App.Engine.Menus
             ShowWindow(EditorToolWindowId.Scene);
         }
 
+        /// <summary>
+        /// Frames the scene
+        /// </summary>
         private static void FrameScene()
         {
             if (_spaceWork?.Editor == null)
@@ -975,11 +1162,17 @@ namespace Alis.App.Engine.Menus
             ShowWindow(EditorToolWindowId.Scene);
         }
 
+        /// <summary>
+        /// Resets the view
+        /// </summary>
         private static void ResetView()
         {
             _spaceWork?.Editor?.ResetView();
         }
 
+        /// <summary>
+        /// Toggles the view lock
+        /// </summary>
         private static void ToggleViewLock()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -999,12 +1192,18 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T(editor.ViewLockedToSelected ? "View lock enabled." : "View lock disabled."));
         }
 
+        /// <summary>
+        /// Opens the search modal
+        /// </summary>
         private static void OpenSearchModal()
         {
             SearchQueryBuffer.Write(string.Empty);
             _showSearch = true;
         }
 
+        /// <summary>
+        /// Toggles the grid
+        /// </summary>
         private static void ToggleGrid()
         {
             if (_spaceWork?.Editor != null)
@@ -1014,6 +1213,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Toggles the snap
+        /// </summary>
         private static void ToggleSnap()
         {
             if (_spaceWork?.Editor != null)
@@ -1023,6 +1225,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Zooms the in
+        /// </summary>
         private static void ZoomIn()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1033,6 +1238,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Zooms the out
+        /// </summary>
         private static void ZoomOut()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1043,6 +1251,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Resets the zoom
+        /// </summary>
         private static void ResetZoom()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1053,6 +1264,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Toggles the fullscreen
+        /// </summary>
         private static void ToggleFullscreen()
         {
             GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
@@ -1061,6 +1275,9 @@ namespace Alis.App.Engine.Menus
             ApplyAndPersistGraphics(options, true);
         }
 
+        /// <summary>
+        /// Toggles the v sync
+        /// </summary>
         private static void ToggleVSync()
         {
             GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
@@ -1068,6 +1285,9 @@ namespace Alis.App.Engine.Menus
             ApplyAndPersistGraphics(options, true);
         }
 
+        /// <summary>
+        /// Cycles the graphics tier
+        /// </summary>
         private static void CycleGraphicsTier()
         {
             GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
@@ -1092,6 +1312,9 @@ namespace Alis.App.Engine.Menus
             ApplyAndPersistGraphics(options, false);
         }
 
+        /// <summary>
+        /// Toggles the color grading
+        /// </summary>
         private static void ToggleColorGrading()
         {
             GraphicsRenderOptions options = EngineRuntimeSettings.Graphics;
@@ -1114,6 +1337,11 @@ namespace Alis.App.Engine.Menus
             ApplyAndPersistGraphics(options, false);
         }
 
+        /// <summary>
+        /// Applies the and persist graphics using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <param name="applyDisplay">The apply display</param>
         private static void ApplyAndPersistGraphics(GraphicsRenderOptions options, bool applyDisplay)
         {
             if (_spaceWork == null)
@@ -1147,6 +1375,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Graphics: {0}", options.Describe()));
         }
 
+        /// <summary>
+        /// Clears the all player prefs
+        /// </summary>
         private static void ClearAllPlayerPrefs()
         {
             if (_spaceWork == null)
@@ -1174,30 +1405,45 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Opens the graphics settings
+        /// </summary>
         private static void OpenGraphicsSettings()
         {
             ShowWindow(EditorToolWindowId.Settings);
             Status(Loc.T("Graphics settings opened in Settings."));
         }
 
+        /// <summary>
+        /// Shows the all tool windows
+        /// </summary>
         private static void ShowAllToolWindows()
         {
             _spaceWork?.ToolWindows?.ShowAll();
             Status(Loc.T("All tool windows shown."));
         }
 
+        /// <summary>
+        /// Resets the layout
+        /// </summary>
         private static void ResetLayout()
         {
             _spaceWork?.ToolWindows?.RequestResetLayout();
             Status(Loc.T("Layout reset requested."));
         }
 
+        /// <summary>
+        /// Shows the assets
+        /// </summary>
         private static void ShowAssets()
         {
             ShowWindow(EditorToolWindowId.Assets);
             Status(Loc.T("Assets window opened."));
         }
 
+        /// <summary>
+        /// Refreshes the assets
+        /// </summary>
         private static void RefreshAssets()
         {
             _spaceWork?.AssetsWindow?.RefreshAssets(false);
@@ -1206,6 +1452,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T("Assets refreshed"));
         }
 
+        /// <summary>
+        /// Reimports the assets
+        /// </summary>
         private static void ReimportAssets()
         {
             TextureLibrary.Clear();
@@ -1214,6 +1463,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T("Reimported assets."));
         }
 
+        /// <summary>
+        /// Finds the references in scene
+        /// </summary>
         private static void FindReferencesInScene()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1243,6 +1495,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Found {0} references in the scene.", count));
         }
 
+        /// <summary>
+        /// Opens the remove unused modal
+        /// </summary>
         private static void OpenRemoveUnusedModal()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1269,26 +1524,41 @@ namespace Alis.App.Engine.Menus
             _showRemoveUnused = true;
         }
 
+        /// <summary>
+        /// Plays
+        /// </summary>
         private static void Play()
         {
             _spaceWork?.Editor?.Play();
         }
 
+        /// <summary>
+        /// Pauses
+        /// </summary>
         private static void Pause()
         {
             _spaceWork?.Editor?.TogglePause();
         }
 
+        /// <summary>
+        /// Steps
+        /// </summary>
         private static void Step()
         {
             _spaceWork?.Editor?.Step();
         }
 
+        /// <summary>
+        /// Stops
+        /// </summary>
         private static void Stop()
         {
             _spaceWork?.Editor?.Stop();
         }
 
+        /// <summary>
+        /// Resets the play
+        /// </summary>
         private static void ResetPlay()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1303,6 +1573,10 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T("Play mode reset."));
         }
 
+        /// <summary>
+        /// Creates the shape using the specified shape
+        /// </summary>
+        /// <param name="shape">The shape</param>
         private static void CreateShape(SceneShapeKind shape)
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1315,11 +1589,17 @@ namespace Alis.App.Engine.Menus
             editor.CreateObject(shape);
         }
 
+        /// <summary>
+        /// Creates the empty
+        /// </summary>
         private static void CreateEmpty()
         {
             CreateShape(SceneShapeKind.Empty);
         }
 
+        /// <summary>
+        /// Creates the empty child
+        /// </summary>
         private static void CreateEmptyChild()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1336,11 +1616,17 @@ namespace Alis.App.Engine.Menus
             editor.CreateObjectNamed(SceneShapeKind.Empty, "Child", spawn);
         }
 
+        /// <summary>
+        /// Creates the 2 d object
+        /// </summary>
         private static void Create2DObject()
         {
             CreateShape(SceneShapeKind.Rectangle);
         }
 
+        /// <summary>
+        /// Creates the ui text
+        /// </summary>
         private static void CreateUiText()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1353,6 +1639,9 @@ namespace Alis.App.Engine.Menus
             editor.CreateObjectNamed(SceneShapeKind.Text, "UI Text");
         }
 
+        /// <summary>
+        /// Creates the audio source
+        /// </summary>
         private static void CreateAudioSource()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1370,6 +1659,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Moves the order using the specified delta
+        /// </summary>
+        /// <param name="delta">The delta</param>
         private static void MoveOrder(int delta)
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1387,6 +1680,9 @@ namespace Alis.App.Engine.Menus
             editor.MoveSelectedOrder(delta);
         }
 
+        /// <summary>
+        /// Aligns the with view
+        /// </summary>
         private static void AlignWithView()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1401,6 +1697,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Moves the to view
+        /// </summary>
         private static void MoveToView()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1415,6 +1714,9 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Toggles the physics on selection
+        /// </summary>
         private static void TogglePhysicsOnSelection()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1430,6 +1732,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T(selected.PhysicsEnabled ? "Physics 2D enabled." : "Physics 2D disabled."));
         }
 
+        /// <summary>
+        /// Adds the audio clip to selection
+        /// </summary>
         private static void AddAudioClipToSelection()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1444,6 +1749,9 @@ namespace Alis.App.Engine.Menus
             ShowWindow(EditorToolWindowId.Inspector);
         }
 
+        /// <summary>
+        /// Adds the animation clip to selection
+        /// </summary>
         private static void AddAnimationClipToSelection()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1458,6 +1766,9 @@ namespace Alis.App.Engine.Menus
             ShowWindow(EditorToolWindowId.Inspector);
         }
 
+        /// <summary>
+        /// Ensures the node graph on selection
+        /// </summary>
         private static void EnsureNodeGraphOnSelection()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1472,6 +1783,10 @@ namespace Alis.App.Engine.Menus
             ShowWindow(EditorToolWindowId.NodeGraph);
         }
 
+        /// <summary>
+        /// Adds the behavior to selection using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
         private static void AddBehaviorToSelection(SceneBehaviorKind kind)
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1486,6 +1801,9 @@ namespace Alis.App.Engine.Menus
             ShowWindow(EditorToolWindowId.Inspector);
         }
 
+        /// <summary>
+        /// Shows the scene summary
+        /// </summary>
         private static void ShowSceneSummary()
         {
             EditorState editor = _spaceWork?.Editor;
@@ -1503,27 +1821,45 @@ namespace Alis.App.Engine.Menus
             ShowWindow(EditorToolWindowId.Console);
         }
 
+        /// <summary>
+        /// Consoles the command help
+        /// </summary>
         private static void ConsoleCommandHelp()
         {
             _spaceWork?.ConsoleWindow?.ExecuteCommand("help");
             ShowWindow(EditorToolWindowId.Console);
         }
 
+        /// <summary>
+        /// Shows the inspector
+        /// </summary>
         private static void ShowInspector() => ShowWindow(EditorToolWindowId.Inspector);
+        /// <summary>
+        /// Shows the node graph
+        /// </summary>
         private static void ShowNodeGraph() => ShowWindow(EditorToolWindowId.NodeGraph);
 
+        /// <summary>
+        /// Shows the script editor
+        /// </summary>
         private static void ShowScriptEditor()
         {
             ShowWindow(EditorToolWindowId.ScriptEditor);
             Status("Script editor opened.");
         }
 
+        /// <summary>
+        /// Shows the extensions
+        /// </summary>
         private static void ShowExtensions()
         {
             ShowWindow(EditorToolWindowId.Extensions);
             Status(Loc.T("Extensions opened."));
         }
 
+        /// <summary>
+        /// Shows the agents
+        /// </summary>
         private static void ShowAgents()
         {
             if (_spaceWork == null)
@@ -1548,12 +1884,18 @@ namespace Alis.App.Engine.Menus
             Status(Loc.T("Agents opened."));
         }
 
+        /// <summary>
+        /// News the script
+        /// </summary>
         private static void NewScript()
         {
             ShowWindow(EditorToolWindowId.ScriptEditor);
             _spaceWork?.ScriptEditorWindow?.RequestNewScript();
         }
 
+        /// <summary>
+        /// Saves the script
+        /// </summary>
         private static void SaveScript()
         {
             if (_spaceWork?.ScriptEditorWindow?.SaveCurrent() == true)
@@ -1562,33 +1904,77 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Saves the all scripts
+        /// </summary>
         private static void SaveAllScripts()
         {
             int saved = _spaceWork?.ScriptEditorWindow?.SaveAll() ?? 0;
             Status("Saved " + saved + " script(s).");
         }
 
+        /// <summary>
+        /// Shows the console
+        /// </summary>
         private static void ShowConsole() => ShowWindow(EditorToolWindowId.Console);
+        /// <summary>
+        /// Shows the settings
+        /// </summary>
         private static void ShowSettings() => ShowWindow(EditorToolWindowId.Settings);
+        /// <summary>
+        /// Shows the scene
+        /// </summary>
         private static void ShowScene() => ShowWindow(EditorToolWindowId.Scene);
+        /// <summary>
+        /// Shows the game
+        /// </summary>
         private static void ShowGame() => ShowWindow(EditorToolWindowId.Game);
+        /// <summary>
+        /// Shows the hierarchy
+        /// </summary>
         private static void ShowHierarchy() => ShowWindow(EditorToolWindowId.Hierarchy);
+        /// <summary>
+        /// Shows the project
+        /// </summary>
         private static void ShowProject() => ShowWindow(EditorToolWindowId.Project);
+        /// <summary>
+        /// Shows the audio player
+        /// </summary>
         private static void ShowAudioPlayer() => ShowWindow(EditorToolWindowId.AudioPlayer);
+        /// <summary>
+        /// Shows the preview
+        /// </summary>
         private static void ShowPreview() => ShowWindow(EditorToolWindowId.Preview);
+        /// <summary>
+        /// Shows the video player
+        /// </summary>
         private static void ShowVideoPlayer() => ShowWindow(EditorToolWindowId.VideoPlayer);
+        /// <summary>
+        /// Shows the metrics
+        /// </summary>
         private static void ShowMetrics() => ShowWindow(EditorToolWindowId.Metrics);
 
+        /// <summary>
+        /// Shows the changes
+        /// </summary>
         private static void ShowChanges()
         {
             ShowWindow(EditorToolWindowId.Changes);
         }
 
+        /// <summary>
+        /// Shows the history
+        /// </summary>
         private static void ShowHistory()
         {
             ShowWindow(EditorToolWindowId.History);
         }
 
+        /// <summary>
+        /// Tries the get git root using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
+        /// <returns>The bool</returns>
         private static bool TryGetGitRoot(out string root)
         {
             root = string.Empty;
@@ -1611,6 +1997,11 @@ namespace Alis.App.Engine.Menus
             return true;
         }
 
+        /// <summary>
+        /// Reports the git result using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="result">The result</param>
         private static void ReportGitResult(string label, GitCommandResult result)
         {
             string message = GitUi.DescribeResult(result);
@@ -1619,6 +2010,11 @@ namespace Alis.App.Engine.Menus
             _spaceWork?.ConsoleWindow?.WriteLine(text, !result.Success);
         }
 
+        /// <summary>
+        /// Runs the git root action using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="action">The action</param>
         private static void RunGitRootAction(string label, Func<string, GitCommandResult> action)
         {
             if (!TryGetGitRoot(out string root))
@@ -1639,6 +2035,9 @@ namespace Alis.App.Engine.Menus
             ReportGitResult(label, result);
         }
 
+        /// <summary>
+        /// Gits the init
+        /// </summary>
         private static void GitInit()
         {
             if (_spaceWork == null)
@@ -1651,6 +2050,9 @@ namespace Alis.App.Engine.Menus
             ReportGitResult(Loc.T("Initialize Repository"), result);
         }
 
+        /// <summary>
+        /// Gits the refresh
+        /// </summary>
         private static void GitRefresh()
         {
             if (_spaceWork == null)
@@ -1676,17 +2078,38 @@ namespace Alis.App.Engine.Menus
             _spaceWork.ConsoleWindow?.WriteLine(summary);
         }
 
+        /// <summary>
+        /// Gits the stage all
+        /// </summary>
         private static void GitStageAll() =>
             RunGitRootAction(Loc.T("Stage All Changes"), root => GitService.StageAll(root));
 
+        /// <summary>
+        /// Gits the unstage all
+        /// </summary>
         private static void GitUnstageAll() =>
             RunGitRootAction(Loc.T("Unstage All Changes"), root => GitService.UnstageAll(root));
 
+        /// <summary>
+        /// Gits the fetch
+        /// </summary>
         private static void GitFetch() => RunGitRootAction(Loc.T("Fetch"), root => GitService.Fetch(root));
+        /// <summary>
+        /// Gits the pull
+        /// </summary>
         private static void GitPull() => RunGitRootAction(Loc.T("Pull"), root => GitService.Pull(root));
+        /// <summary>
+        /// Gits the push
+        /// </summary>
         private static void GitPush() => RunGitRootAction(Loc.T("Push"), root => GitService.Push(root));
+        /// <summary>
+        /// Gits the sync
+        /// </summary>
         private static void GitSync() => RunGitRootAction(Loc.T("Sync"), root => GitService.Sync(root));
 
+        /// <summary>
+        /// Opens the on git hub
+        /// </summary>
         private static void OpenOnGitHub()
         {
             if (!TryGetGitRoot(out string root))
@@ -1706,6 +2129,9 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Opened {0}", url));
         }
 
+        /// <summary>
+        /// Creates the pull request
+        /// </summary>
         private static void CreatePullRequest()
         {
             if (!TryGetGitRoot(out string root))
@@ -1748,26 +2174,42 @@ namespace Alis.App.Engine.Menus
             Status(Loc.F("Opened pull request page for {0}.", status.Branch));
         }
 
+        /// <summary>
+        /// Alises the manual
+        /// </summary>
         private static void AlisManual()
         {
             OpenUrl(Urls.AlisEngine);
         }
 
+        /// <summary>
+        /// Apis the reference
+        /// </summary>
         private static void ApiReference()
         {
             OpenUrl(Urls.AlisApiReference);
         }
 
+        /// <summary>
+        /// Reports the bug
+        /// </summary>
         private static void ReportBug()
         {
             OpenUrl(Urls.AlisBugReport);
         }
 
+        /// <summary>
+        /// Alises the website
+        /// </summary>
         private static void AlisWebsite()
         {
             OpenUrl(Urls.AlisEngine);
         }
 
+        /// <summary>
+        /// Opens the url using the specified url
+        /// </summary>
+        /// <param name="url">The url</param>
         internal static void OpenUrl(string url)
         {
             if (OperatingSystem.IsBrowser())
@@ -1804,6 +2246,12 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        /// <summary>
+        /// Validates the url scheme using the specified url
+        /// </summary>
+        /// <param name="url">The url</param>
+        /// <exception cref="SecurityException">Only http and https schemes are allowed. Got: {url}</exception>
+        /// <exception cref="ArgumentException">URL cannot be null or empty. </exception>
         private static void ValidateUrlScheme(string url)
         {
             if (string.IsNullOrWhiteSpace(url))

@@ -8,6 +8,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for deterministic grid A*, dynamic obstacles, agents, sensors, tilemap adapters and steering.</summary>
     public class SceneNavigationTests
     {
+        /// <summary>
+        /// Creates the grid
+        /// </summary>
+        /// <returns>The grid</returns>
         private static SceneNavGrid CreateGrid()
         {
             // 7x5 grid: wall column x=3 with a gap at y=1.
@@ -24,6 +28,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return grid;
         }
 
+        /// <summary>
+        /// Tests that a star finds path around wall cost and tie break deterministic
+        /// </summary>
         [Fact]
         public void AStar_FindsPathAroundWall_CostAndTieBreakDeterministic()
         {
@@ -64,6 +71,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, cutPath.Points.Count);
         }
 
+        /// <summary>
+        /// Tests that a star uses cell costs budget partial and validation
+        /// </summary>
         [Fact]
         public void AStar_UsesCellCostsBudgetPartialAndValidation()
         {
@@ -106,6 +116,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(partial.Success);
         }
 
+        /// <summary>
+        /// Tests that tile map adapter rebuilds on revision and blocked door changes route
+        /// </summary>
         [Fact]
         public void TileMapAdapter_RebuildsOnRevision_AndBlockedDoorChangesRoute()
         {
@@ -152,6 +165,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(adapter.Grid.TryFindPathWorld(start, goal, new SceneNavPathOptions(), out _, out _));
         }
 
+        /// <summary>
+        /// Tests that agent follows path handles door replan and never mutates scene objects
+        /// </summary>
         [Fact]
         public void Agent_FollowsPathHandlesDoorReplanAndNeverMutatesSceneObjects()
         {
@@ -197,6 +213,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(bad.SetDestination(grid, default, new SceneNavPathOptions { MaxExpansions = 0 }, out error));
         }
 
+        /// <summary>
+        /// Tests that queries and steering line of sight radius separation and arrival
+        /// </summary>
         [Fact]
         public void QueriesAndSteering_LineOfSightRadiusSeparationAndArrival()
         {

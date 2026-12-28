@@ -120,6 +120,13 @@ namespace Alis.App.Engine.Engine2D
             return Canvas.PointerWheel(WorldToCanvas(world, hostPosition), delta);
         }
 
+        /// <summary>
+        /// Creates the pointer event using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="hostPosition">The host position</param>
+        /// <param name="button">The button</param>
+        /// <returns>The scene ui pointer event</returns>
         private SceneUiPointerEvent CreatePointerEvent(Vector2F world, Vector2F hostPosition, int button)
         {
             return new SceneUiPointerEvent

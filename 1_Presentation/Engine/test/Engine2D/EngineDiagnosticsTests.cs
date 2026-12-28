@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for build indicators, diagnostic trace levels/sinks, validation guards and preferences.</summary>
     public class EngineDiagnosticsTests
     {
+        /// <summary>
+        /// Tests that build info identifies debug and blocks publishing
+        /// </summary>
         [Fact]
         public void BuildInfo_IdentifiesDebugAndBlocksPublishing()
         {
@@ -33,6 +36,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that trace levels filter and capture structured entries
+        /// </summary>
         [Fact]
         public void TraceLevels_FilterAndCaptureStructuredEntries()
         {
@@ -95,6 +101,10 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that ring buffer file sink and sink failures are safe
+        /// </summary>
+        /// <exception cref="IOException">sink down</exception>
         [Fact]
         public void RingBuffer_FileSinkAndSinkFailures_AreSafe()
         {
@@ -159,6 +169,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that guard severity policy and validation helpers
+        /// </summary>
         [Fact]
         public void Guard_SeverityPolicy_AndValidationHelpers()
         {
@@ -298,6 +311,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that preferences round trip diagnostics options and apply to runtime
+        /// </summary>
         [Fact]
         public void Preferences_RoundTripDiagnosticsOptions_AndApplyToRuntime()
         {
@@ -346,6 +362,10 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that runtime and event bus log invalid input and isolate failing listeners
+        /// </summary>
+        /// <exception cref="InvalidOperationException">listener boom</exception>
         [Fact]
         public void RuntimeAndEventBus_LogInvalidInputAndIsolateFailingListeners()
         {
@@ -388,6 +408,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that cli info reports build profile and publishability
+        /// </summary>
         [Fact]
         public void CliInfo_ReportsBuildProfileAndPublishability()
         {
@@ -409,6 +432,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that exception names are mapped without runtime type metadata
+        /// </summary>
         [Fact]
         public void ExceptionNames_AreMappedWithoutRuntimeTypeMetadata()
         {
@@ -423,6 +449,10 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("Exception", EngineExceptionNames.GetTypeName(new CustomAotProbeException()));
         }
 
+        /// <summary>
+        /// The custom aot probe exception class
+        /// </summary>
+        /// <seealso cref="Exception"/>
         private sealed class CustomAotProbeException : Exception
         {
         }

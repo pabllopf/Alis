@@ -10,9 +10,21 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Blend mode supported by a 2D material.</summary>
     public enum SceneMaterialBlendMode2D
     {
+        /// <summary>
+        /// The opaque scene material blend mode
+        /// </summary>
         Opaque,
+        /// <summary>
+        /// The alpha scene material blend mode
+        /// </summary>
         Alpha,
+        /// <summary>
+        /// The additive scene material blend mode
+        /// </summary>
         Additive,
+        /// <summary>
+        /// The multiply scene material blend mode
+        /// </summary>
         Multiply
     }
 
@@ -189,11 +201,21 @@ namespace Alis.App.Engine.Engine2D
             return copy;
         }
 
+        /// <summary>
+        /// Normalizes the property name using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         internal static string NormalizePropertyName(string name)
         {
             return string.IsNullOrWhiteSpace(name) ? string.Empty : name.Trim();
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float Clamp01(float value)
         {
             if (float.IsNaN(value) || value <= 0f)
@@ -484,6 +506,11 @@ namespace Alis.App.Engine.Engine2D
             return library.Validate(out error);
         }
 
+        /// <summary>
+        /// Appends the array using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="library">The library</param>
         private static void AppendArray(StringBuilder builder, SceneMaterialLibrary library)
         {
             builder.Append('[');
@@ -515,6 +542,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append(']');
         }
 
+        /// <summary>
+        /// Appends the material using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="material">The material</param>
         private static void AppendMaterial(StringBuilder builder, SceneMaterial2D material)
         {
             builder.Append('{');
@@ -551,6 +583,13 @@ namespace Alis.App.Engine.Engine2D
             builder.Append("]}");
         }
 
+        /// <summary>
+        /// Tries the parse array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <param name="library">The library</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryParseArray(string raw, out SceneMaterialLibrary library, out string error)
         {
             library = new SceneMaterialLibrary();
@@ -626,6 +665,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Splits the object array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The result</returns>
         private static List<string> SplitObjectArray(string raw)
         {
             List<string> result = new List<string>();
@@ -701,6 +745,12 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         private static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -712,12 +762,26 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"').Append(Escape(name)).Append("\":");
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
             builder.Append('"').Append(Escape(value)).Append('"');
         }
 
+        /// <summary>
+        /// Appends the int using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendInt(StringBuilder builder, ref bool first, string name, int value)
         {
             if (!first)
@@ -729,6 +793,13 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"').Append(name).Append("\":").Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the float using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendFloat(StringBuilder builder, ref bool first, string name, float value)
         {
             if (!first)
@@ -741,6 +812,11 @@ namespace Alis.App.Engine.Engine2D
                 .Append(value.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Escapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Escape(string value)
         {
             string source = value ?? string.Empty;
@@ -774,11 +850,25 @@ namespace Alis.App.Engine.Engine2D
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Gets the string using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string GetString(Dictionary<string, string> values, string key, string fallback)
         {
             return values.TryGetValue(key, out string value) && value != null ? value : fallback;
         }
 
+        /// <summary>
+        /// Gets the int using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int GetInt(Dictionary<string, string> values, string key, int fallback)
         {
             return values.TryGetValue(key, out string value) &&
@@ -787,6 +877,13 @@ namespace Alis.App.Engine.Engine2D
                 : fallback;
         }
 
+        /// <summary>
+        /// Gets the float using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float GetFloat(Dictionary<string, string> values, string key, float fallback)
         {
             return values.TryGetValue(key, out string value) &&

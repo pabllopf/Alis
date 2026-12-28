@@ -17,6 +17,9 @@ namespace Alis.App.Engine.Test.Git
     /// </summary>
     public class GitIntegrationUiTests
     {
+        /// <summary>
+        /// Tests that top menu git actions initialize stage unstage show windows and report errors
+        /// </summary>
         [Fact]
         public void TopMenuGitActions_InitializeStageUnstageShowWindowsAndReportErrors()
         {
@@ -73,6 +76,9 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Gits the windows render with framed context against real repository
+        /// </summary>
         [NativeImGuiFact]
         public void GitWindows_RenderWithFramedContextAgainstRealRepository()
         {
@@ -117,12 +123,22 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Configures the identity using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void ConfigureIdentity(string root)
         {
             Assert.True(RunGit(root, "config", "user.name", "Tester"));
             Assert.True(RunGit(root, "config", "user.email", "tester@example.com"));
         }
 
+        /// <summary>
+        /// Runs the git using the specified working directory
+        /// </summary>
+        /// <param name="workingDirectory">The working directory</param>
+        /// <param name="arguments">The arguments</param>
+        /// <returns>The bool</returns>
         private static bool RunGit(string workingDirectory, params string[] arguments)
         {
             try
@@ -153,6 +169,10 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Deletes the directory using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void DeleteDirectory(string path)
         {
             try

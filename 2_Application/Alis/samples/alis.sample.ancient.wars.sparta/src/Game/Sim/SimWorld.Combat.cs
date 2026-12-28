@@ -20,6 +20,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The hero xp thresholds
         /// </summary>
         private static readonly float[] HeroXpThresholds = { 0f, 100f, 250f, 450f, 700f, 1000f };
+        /// <summary>
+        /// The veteran xp thresholds
+        /// </summary>
         private static readonly float[] VeteranXpThresholds = { 0f, 80f, 220f };
 
         /// <summary>Advances cooldowns, acquisition, attacks, buffs and death cleanup.</summary>

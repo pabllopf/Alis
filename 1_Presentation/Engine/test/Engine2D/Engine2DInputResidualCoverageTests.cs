@@ -9,6 +9,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual coverage for control equality, rebind shifts, overrides validation and malformed JSON.</summary>
     public class Engine2DInputResidualCoverageTests
     {
+        /// <summary>
+        /// Tests that control operator and settings auto creation
+        /// </summary>
         [Fact]
         public void ControlOperatorAndSettingsAutoCreation()
         {
@@ -25,6 +28,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Same(settings, map.Settings("Unregistered"));
         }
 
+        /// <summary>
+        /// Tests that rebind unsupported token and conflict index shift
+        /// </summary>
         [Fact]
         public void Rebind_UnsupportedTokenAndConflictIndexShift()
         {
@@ -43,6 +49,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("Q", parsed.Code);
         }
 
+        /// <summary>
+        /// Tests that apply overrides covers null empty invalid fields bad scale and malformed json
+        /// </summary>
         [Fact]
         public void ApplyOverrides_CoversNullEmptyInvalidFieldsBadScaleAndMalformedJson()
         {
@@ -78,6 +87,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(map.ApplyOverrides(defaults, "{\"0\":{\"action\":\"unterminated}", out error));
         }
 
+        /// <summary>
+        /// Tests that evaluate binding unknown action returns and parse trailing int fallbacks
+        /// </summary>
         [Fact]
         public void EvaluateBinding_UnknownActionReturnsAndParseTrailingIntFallbacks()
         {

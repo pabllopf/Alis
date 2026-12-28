@@ -79,11 +79,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
 #endif
         }
 
+        /// <summary>
+        /// Results the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="passed">The passed</param>
+        /// <param name="detail">The detail</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult Result(string id, bool passed, string detail)
         {
             return new DebugCheckResult { Id = id, Passed = passed, Detail = detail };
         }
 
+        /// <summary>
+        /// Checks the data using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckData(GameDatabase database)
         {
             if (database == null)
@@ -102,6 +114,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("data", passed, detail);
         }
 
+        /// <summary>
+        /// Checks the missions using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckMissions(GameDatabase database)
         {
             if (database == null)
@@ -144,6 +161,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("missions", infos.Count > 0 && valid == infos.Count, detail);
         }
 
+        /// <summary>
+        /// Checks the factions using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckFactions(GameDatabase database)
         {
             if (database == null)
@@ -167,6 +189,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("factions", passed, detail);
         }
 
+        /// <summary>
+        /// Checks the progression using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckProgression(GameDatabase database)
         {
             if (database == null)
@@ -205,6 +232,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("progression", passed, detail);
         }
 
+        /// <summary>
+        /// Checks the localization using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckLocalization(GameDatabase database)
         {
             if (database == null)
@@ -235,6 +267,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("localization", passed, detail);
         }
 
+        /// <summary>
+        /// Checks the wiki using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckWiki(GameDatabase database)
         {
             if (database == null)
@@ -260,6 +297,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("wiki", passed, detail);
         }
 
+        /// <summary>
+        /// Checks the maps using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckMaps(GameDatabase database)
         {
             bool passed = FrontEndCatalog.Campaigns.Length == 3 &&
@@ -281,6 +323,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("maps", passed, detail);
         }
 
+        /// <summary>
+        /// Checks the testing grounds using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckTestingGrounds(GameDatabase database)
         {
 #if DEBUG
@@ -329,6 +376,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
 #endif
         }
 
+        /// <summary>
+        /// Checks the determinism using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckDeterminism(GameDatabase database)
         {
             if (database == null)
@@ -350,6 +402,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("determinism", passed, $"30 ticks, {firstHash} == {secondHash}");
         }
 
+        /// <summary>
+        /// Checks the save roundtrip using the specified database
+        /// </summary>
+        /// <param name="database">The database</param>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckSaveRoundtrip(GameDatabase database)
         {
             if (database == null)
@@ -387,6 +444,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             }
         }
 
+        /// <summary>
+        /// Checks the audio
+        /// </summary>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckAudio()
         {
             AudioLibrary library = AudioCatalog.BuildLibrary();
@@ -403,6 +464,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("audio", passed, $"{library.Count} clips, {buses.Length} buses, {AudioCatalog.UnitVoiceIds.Length} unit voices");
         }
 
+        /// <summary>
+        /// Checks the input bindings
+        /// </summary>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckInputBindings()
         {
             Dictionary<string, string> bindings = KeyBindingCatalog.DefaultBindings();
@@ -418,6 +483,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("input", passed, $"{bindings.Count}/{KeyBindingCatalog.Actions.Length} remappable actions");
         }
 
+        /// <summary>
+        /// Checks the graphics options
+        /// </summary>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckGraphicsOptions()
         {
             bool passed = GraphicsOptions.Resolutions.Length >= 6 && GraphicsOptions.FpsLimits.Length == 3;
@@ -455,6 +524,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
                 $"{GraphicsOptions.Resolutions.Length} resolutions, {GraphicsOptions.FpsLimits.Length} FPS caps, 3 presets, particle/shadow/light sliders");
         }
 
+        /// <summary>
+        /// Checks the network protocol
+        /// </summary>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckNetworkProtocol()
         {
             NetworkMatchConfig config = new NetworkMatchConfig
@@ -484,6 +557,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return Result("network", passed, $"{payload.Length} bytes encoded/decoded");
         }
 
+        /// <summary>
+        /// Checks the cinematics
+        /// </summary>
+        /// <returns>The debug check result</returns>
         private static DebugCheckResult CheckCinematics()
         {
             CinematicCatalog catalog = CinematicCatalog.Default;

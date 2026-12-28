@@ -77,6 +77,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return mission;
         }
 
+        /// <summary>
+        /// Parses the list using the specified parent
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="parent">The parent</param>
+        /// <param name="name">The name</param>
+        /// <param name="parser">The parser</param>
+        /// <returns>The result</returns>
         private static List<T> ParseList<T>(JsonElement parent, string name, System.Func<JsonElement, T> parser)
         {
             List<T> result = new List<T>();
@@ -96,6 +104,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return result;
         }
 
+        /// <summary>
+        /// Parses the faction using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static FactionDef ParseFaction(JsonElement element)
         {
             FactionDef def = new FactionDef();
@@ -109,6 +122,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the equipment using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static EquipmentDef ParseEquipment(JsonElement element)
         {
             EquipmentDef def = new EquipmentDef();
@@ -135,6 +153,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the tech using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static TechDef ParseTech(JsonElement element)
         {
             TechDef def = new TechDef();
@@ -152,6 +175,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the building using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static BuildingDef ParseBuilding(JsonElement element)
         {
             BuildingDef def = new BuildingDef();
@@ -206,6 +234,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the unit using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static UnitDef ParseUnit(JsonElement element)
         {
             UnitDef def = new UnitDef();
@@ -272,6 +305,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the hero skill using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static HeroSkillDef ParseHeroSkill(JsonElement element)
         {
             HeroSkillDef def = new HeroSkillDef();
@@ -284,6 +322,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the map using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static MapDef ParseMap(JsonElement element)
         {
             MapDef def = new MapDef();
@@ -296,6 +339,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the node using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static NodeDef ParseNode(JsonElement element)
         {
             NodeDef def = new NodeDef();
@@ -306,6 +354,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the player using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static PlayerDef ParsePlayer(JsonElement element)
         {
             PlayerDef def = new PlayerDef();
@@ -320,6 +373,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the start building using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static StartBuildingDef ParseStartBuilding(JsonElement element)
         {
             StartBuildingDef def = new StartBuildingDef();
@@ -330,6 +388,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the start unit using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static StartUnitDef ParseStartUnit(JsonElement element)
         {
             StartUnitDef def = new StartUnitDef();
@@ -342,6 +405,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the objective using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static ObjectiveDef ParseObjective(JsonElement element)
         {
             ObjectiveDef def = new ObjectiveDef();
@@ -362,6 +430,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the trigger using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static TriggerDef ParseTrigger(JsonElement element)
         {
             TriggerDef def = new TriggerDef();
@@ -390,6 +463,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the reward using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static RewardDef ParseReward(JsonElement element)
         {
             RewardDef def = new RewardDef();
@@ -399,6 +477,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Parses the ai using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <returns>The def</returns>
         private static AiConfig ParseAi(JsonElement element)
         {
             AiConfig def = new AiConfig();
@@ -434,6 +517,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return def;
         }
 
+        /// <summary>
+        /// Reads the optional using the specified element
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="element">The element</param>
+        /// <param name="name">The name</param>
+        /// <param name="parser">The parser</param>
+        /// <returns>The</returns>
         private static T ReadOptional<T>(JsonElement element, string name, System.Func<JsonElement, T> parser) where T : class
         {
             if (!JsonRead.TryGet(element, name, out JsonElement value) || value.ValueKind != JsonValueKind.Object)

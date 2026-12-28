@@ -227,8 +227,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return true;
         }
 
+        /// <summary>
+        /// Resolves the profile file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string ResolveProfileFile(string path) => string.IsNullOrEmpty(path) ? DefaultPath() : path;
 
+        /// <summary>
+        /// Profileses the folder using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string ProfilesFolder(string path)
         {
             string file = ResolveProfileFile(path);
@@ -241,11 +251,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return Path.Combine(directory, "profiles");
         }
 
+        /// <summary>
+        /// Archives the path using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string ArchivePath(string name, string path)
         {
             return Path.Combine(ProfilesFolder(path), "profile_" + ProfileSlug(name) + ".json");
         }
 
+        /// <summary>
+        /// Finds the archive using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string FindArchive(string name, string path)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -286,6 +308,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return string.Empty;
         }
 
+        /// <summary>
+        /// Profiles the slug using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         private static string ProfileSlug(string name)
         {
             string clean = CleanProfileName(name).ToLowerInvariant();
@@ -299,12 +326,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return builder.Length == 0 ? "player" : builder.ToString();
         }
 
+        /// <summary>
+        /// Cleans the profile name using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         private static string CleanProfileName(string name)
         {
             string clean = string.IsNullOrWhiteSpace(name) ? "Player" : name.Trim();
             return clean.Length > 20 ? clean.Substring(0, 20) : clean;
         }
 
+        /// <summary>
+        /// Adds the unique name using the specified names
+        /// </summary>
+        /// <param name="names">The names</param>
+        /// <param name="name">The name</param>
         private static void AddUniqueName(List<string> names, string name)
         {
             if (string.IsNullOrWhiteSpace(name))
@@ -323,6 +360,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             names.Add(name);
         }
 
+        /// <summary>
+        /// Reads the profile file using the specified file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <returns>The profile</returns>
         private static PlayerProfile ReadProfileFile(string file)
         {
             try
@@ -343,6 +385,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return profile;
         }
 
+        /// <summary>
+        /// Writes the profile file using the specified file
+        /// </summary>
+        /// <param name="file">The file</param>
+        /// <param name="profile">The profile</param>
         private static void WriteProfileFile(string file, PlayerProfile profile)
         {
             try
@@ -361,6 +408,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             }
         }
 
+        /// <summary>
+        /// Profiles the from json using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The profile</returns>
         private static PlayerProfile ProfileFromJson(string json)
         {
             using JsonDocument document = JsonDocument.Parse(json, JsonRead.DocumentOptions);
@@ -455,6 +507,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return profile;
         }
 
+        /// <summary>
+        /// Profiles the to json using the specified profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
+        /// <returns>The string</returns>
         private static string ProfileToJson(PlayerProfile profile)
         {
             using MemoryStream stream = new MemoryStream();
@@ -557,12 +614,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Persistence
             return Encoding.UTF8.GetString(stream.ToArray());
         }
 
+        /// <summary>
+        /// Ises the supported resolution using the specified resolution
+        /// </summary>
+        /// <param name="resolution">The resolution</param>
+        /// <returns>The bool</returns>
         private static bool IsSupportedResolution(string resolution)
         {
             return resolution == "1024x768" || resolution == "1280x720" || resolution == "1366x768" ||
                    resolution == "1600x900" || resolution == "1920x1080" || resolution == "2560x1440";
         }
 
+        /// <summary>
+        /// Normalizes the profile
+        /// </summary>
+        /// <param name="profile">The profile</param>
         private static void Normalize(PlayerProfile profile)
         {
             if (string.IsNullOrWhiteSpace(profile.ProfileName))

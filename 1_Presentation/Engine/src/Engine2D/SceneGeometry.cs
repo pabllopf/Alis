@@ -265,6 +265,13 @@ namespace Alis.App.Engine.Engine2D
             destination[3] = LocalToWorld(sceneObject, new Vector2F(-halfWidth, halfHeight));
         }
 
+        /// <summary>
+        /// Builds the regular polygon using the specified radius x
+        /// </summary>
+        /// <param name="radiusX">The radius</param>
+        /// <param name="radiusY">The radius</param>
+        /// <param name="sides">The sides</param>
+        /// <returns>The points</returns>
         private static Vector2F[] BuildRegularPolygon(float radiusX, float radiusY, int sides)
         {
             Vector2F[] points = new Vector2F[sides];
@@ -278,6 +285,12 @@ namespace Alis.App.Engine.Engine2D
             return points;
         }
 
+        /// <summary>
+        /// Points the in polygon using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="polygon">The polygon</param>
+        /// <returns>The inside</returns>
         private static bool PointInPolygon(Vector2F point, Vector2F[] polygon)
         {
             bool inside = false;
@@ -297,6 +310,13 @@ namespace Alis.App.Engine.Engine2D
             return inside;
         }
 
+        /// <summary>
+        /// Distances the to segment using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float DistanceToSegment(Vector2F point, Vector2F a, Vector2F b)
         {
             float dx = b.X - a.X;
@@ -316,6 +336,13 @@ namespace Alis.App.Engine.Engine2D
             return EngineMathF.Sqrt(ex * ex + ey * ey);
         }
 
+        /// <summary>
+        /// Builds the circle polygon using the specified radius x
+        /// </summary>
+        /// <param name="radiusX">The radius</param>
+        /// <param name="radiusY">The radius</param>
+        /// <param name="segments">The segments</param>
+        /// <returns>The points</returns>
         private static Vector2F[] BuildCirclePolygon(float radiusX, float radiusY, int segments)
         {
             Vector2F[] points = new Vector2F[segments];
@@ -328,6 +355,13 @@ namespace Alis.App.Engine.Engine2D
             return points;
         }
 
+        /// <summary>
+        /// Builds the capsule polygon using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="arcSegments">The arc segments</param>
+        /// <returns>The vector array</returns>
         private static Vector2F[] BuildCapsulePolygon(float width, float height, int arcSegments)
         {
             if (width >= height)
@@ -344,6 +378,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Builds the horizontal capsule using the specified half
+        /// </summary>
+        /// <param name="half">The half</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="arcSegments">The arc segments</param>
+        /// <returns>The points</returns>
         private static Vector2F[] BuildHorizontalCapsule(float half, float radius, int arcSegments)
         {
             Vector2F[] points = new Vector2F[(arcSegments + 1) * 2];
@@ -364,6 +405,13 @@ namespace Alis.App.Engine.Engine2D
             return points;
         }
 
+        /// <summary>
+        /// Builds the vertical capsule using the specified half
+        /// </summary>
+        /// <param name="half">The half</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="arcSegments">The arc segments</param>
+        /// <returns>The points</returns>
         private static Vector2F[] BuildVerticalCapsule(float half, float radius, int arcSegments)
         {
             Vector2F[] points = new Vector2F[(arcSegments + 1) * 2];
@@ -384,6 +432,14 @@ namespace Alis.App.Engine.Engine2D
             return points;
         }
 
+        /// <summary>
+        /// Builds the rounded rectangle polygon using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="cornerSegments">The corner segments</param>
+        /// <returns>The points</returns>
         private static Vector2F[] BuildRoundedRectanglePolygon(float width, float height, float radius, int cornerSegments)
         {
             float halfWidth = width * 0.5f;
@@ -413,6 +469,17 @@ namespace Alis.App.Engine.Engine2D
             return points;
         }
 
+        /// <summary>
+        /// Adds the arc using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <param name="index">The index</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
+        /// <param name="segments">The segments</param>
         private static void AddArc(Vector2F[] points, ref int index, float centerX, float centerY, float radius, float start, float end, int segments)
         {
             for (int i = 0; i <= segments; i++)
@@ -422,6 +489,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Points the in triangle using the specified p
+        /// </summary>
+        /// <param name="p">The </param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The bool</returns>
         private static bool PointInTriangle(Vector2F p, Vector2F a, Vector2F b, Vector2F c)
         {
             float d1 = Sign(p, a, b);
@@ -432,6 +507,13 @@ namespace Alis.App.Engine.Engine2D
             return !(hasNegative && hasPositive);
         }
 
+        /// <summary>
+        /// Signs the p 1
+        /// </summary>
+        /// <param name="p1">The </param>
+        /// <param name="p2">The </param>
+        /// <param name="p3">The </param>
+        /// <returns>The float</returns>
         private static float Sign(Vector2F p1, Vector2F p2, Vector2F p3) =>
             (p1.X - p3.X) * (p2.Y - p3.Y) - (p2.X - p3.X) * (p1.Y - p3.Y);
     }

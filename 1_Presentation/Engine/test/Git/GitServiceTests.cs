@@ -13,6 +13,9 @@ namespace Alis.App.Engine.Test.Git
     /// </summary>
     public class GitServiceTests
     {
+        /// <summary>
+        /// Tests that service works with real repository lifecycle and branches
+        /// </summary>
         [Fact]
         public void Service_WorksWithRealRepositoryLifecycleAndBranches()
         {
@@ -112,6 +115,9 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Tests that service push pull fetch and sync work with local bare remote
+        /// </summary>
         [Fact]
         public void Service_PushPullFetchAndSyncWorkWithLocalBareRemote()
         {
@@ -154,6 +160,9 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Tests that service resolves git hub urls pull requests and failures safely
+        /// </summary>
         [Fact]
         public void Service_ResolvesGitHubUrlsPullRequestsAndFailuresSafely()
         {
@@ -189,6 +198,9 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Tests that service handles missing folders and non repositories without throwing
+        /// </summary>
         [Fact]
         public void Service_HandlesMissingFoldersAndNonRepositoriesWithoutThrowing()
         {
@@ -221,12 +233,21 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Configures the identity using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void ConfigureIdentity(string root)
         {
             Assert.True(RunGit(root, "config", "user.name", "Tester"));
             Assert.True(RunGit(root, "config", "user.email", "tester@example.com"));
         }
 
+        /// <summary>
+        /// Creates the repository using the specified prefix
+        /// </summary>
+        /// <param name="prefix">The prefix</param>
+        /// <returns>The root</returns>
         private static string CreateRepository(string prefix)
         {
             string root = Path.Combine(Path.GetTempPath(), prefix + Guid.NewGuid().ToString("N"));
@@ -240,6 +261,12 @@ namespace Alis.App.Engine.Test.Git
             return root;
         }
 
+        /// <summary>
+        /// Runs the git using the specified working directory
+        /// </summary>
+        /// <param name="workingDirectory">The working directory</param>
+        /// <param name="arguments">The arguments</param>
+        /// <returns>The bool</returns>
         private static bool RunGit(string workingDirectory, params string[] arguments)
         {
             try
@@ -270,6 +297,10 @@ namespace Alis.App.Engine.Test.Git
             }
         }
 
+        /// <summary>
+        /// Deletes the directory using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void DeleteDirectory(string path)
         {
             try

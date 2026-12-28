@@ -12,17 +12,44 @@ namespace Alis.Core.Graphic
     /// </summary>
     public static class TextureLibrary
     {
+        /// <summary>
+        /// The texture entry class
+        /// </summary>
         private sealed class TextureEntry
         {
+            /// <summary>
+            /// The texture
+            /// </summary>
             public IntPtr Texture;
+            /// <summary>
+            /// The failed
+            /// </summary>
             public bool Failed;
+            /// <summary>
+            /// The width
+            /// </summary>
             public int Width;
+            /// <summary>
+            /// The height
+            /// </summary>
             public int Height;
+            /// <summary>
+            /// The has image
+            /// </summary>
             public bool HasImage;
         }
 
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, TextureEntry> Entries = new Dictionary<string, TextureEntry>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The gate
+        /// </summary>
         private static readonly object Gate = new object();
+        /// <summary>
+        /// The linear
+        /// </summary>
         private static GraphicsTextureFilter _filter = GraphicsTextureFilter.Linear;
 
         /// <summary>
@@ -223,6 +250,10 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Ises the browser
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsBrowser()
         {
 #if NET5_0_OR_GREATER
@@ -232,6 +263,12 @@ namespace Alis.Core.Graphic
 #endif
         }
 
+        /// <summary>
+        /// Loads the image using the specified texture path
+        /// </summary>
+        /// <param name="texturePath">The texture path</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The image</returns>
         private static Image LoadImage(string texturePath, string projectRoot)
         {
             if (BrowserFileReader != null)
@@ -300,6 +337,11 @@ namespace Alis.Core.Graphic
             return null;
         }
 
+        /// <summary>
+        /// Uploads the image using the specified image
+        /// </summary>
+        /// <param name="image">The image</param>
+        /// <returns>The int ptr</returns>
         private static IntPtr UploadImage(Image image)
         {
             IGraphicsDevice device = GraphicsRuntime.Device;

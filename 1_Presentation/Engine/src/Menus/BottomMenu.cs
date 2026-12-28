@@ -49,13 +49,34 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         internal readonly float bottomMenuHeight = EditorTheme.StatusBarHeight;
 
+        /// <summary>
+        /// The background
+        /// </summary>
         private static readonly Vector4F BarBackground = EditorTheme.Background;
+        /// <summary>
+        /// The border
+        /// </summary>
         private static readonly Vector4F BarBorder = EditorTheme.Border;
+        /// <summary>
+        /// The text primary
+        /// </summary>
         private static readonly Vector4F TextBright = EditorTheme.TextPrimary;
+        /// <summary>
+        /// The text muted
+        /// </summary>
         private static readonly Vector4F TextDim = EditorTheme.TextMuted;
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _cachedGitPath = string.Empty;
+        /// <summary>
+        /// The cached git branch
+        /// </summary>
         private string _cachedGitBranch = "No Git";
+        /// <summary>
+        /// The git refresh frame
+        /// </summary>
         private int _gitRefreshFrame;
 
         /// <summary>
@@ -192,6 +213,11 @@ namespace Alis.App.Engine.Menus
         }
 
 
+        /// <summary>
+        /// Measures the overlay text using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The vector</returns>
         private static Vector2F MeasureOverlayText(string text)
         {
             float fontSize = MathF.Max(8f, ImGui.GetFontSize());
@@ -216,6 +242,15 @@ namespace Alis.App.Engine.Menus
             return new Vector2F(width, fontSize);
         }
 
+        /// <summary>
+        /// Draws the overlay tool button using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="cursor">The cursor</param>
+        /// <param name="y">The </param>
+        /// <param name="id">The id</param>
+        /// <param name="icon">The icon</param>
+        /// <param name="tooltip">The tooltip</param>
         private void DrawOverlayToolButton(ImDrawListPtr drawList, ref float cursor, float y, EditorToolWindowId id, string icon, string tooltip)
         {
             EditorToolWindowManager tools = SpaceWork?.ToolWindows;
@@ -250,6 +285,20 @@ namespace Alis.App.Engine.Menus
             cursor += 32f;
         }
 
+        /// <summary>
+        /// Draws the overlay status button using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="rightCursor">The right cursor</param>
+        /// <param name="y">The </param>
+        /// <param name="barStart">The bar start</param>
+        /// <param name="barWidth">The bar width</param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="tooltip">The tooltip</param>
+        /// <param name="tools">The tools</param>
+        /// <param name="consoleWindow">The console window</param>
+        /// <param name="filter">The filter</param>
         private static void DrawOverlayStatusButton(ImDrawListPtr drawList, ref float rightCursor, float y, float barStart, float barWidth,
             string text, Vector4F color, string tooltip, EditorToolWindowManager tools, ConsoleWindow consoleWindow, ConsoleFilter filter)
         {
@@ -280,6 +329,13 @@ namespace Alis.App.Engine.Menus
             _ = barWidth;
         }
 
+        /// <summary>
+        /// Draws the overlay mode badge using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="cursor">The cursor</param>
+        /// <param name="y">The </param>
+        /// <param name="editor">The editor</param>
         private static void DrawOverlayModeBadge(ImDrawListPtr drawList, ref float cursor, float y, EditorState editor)
         {
             string mode;
@@ -310,6 +366,15 @@ namespace Alis.App.Engine.Menus
             cursor += width + 6f;
         }
 
+        /// <summary>
+        /// Draws the overlay text using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="cursor">The cursor</param>
+        /// <param name="y">The </param>
+        /// <param name="text">The text</param>
+        /// <param name="color">The color</param>
+        /// <param name="pad">The pad</param>
         private static void DrawOverlayText(ImDrawListPtr drawList, ref float cursor, float y, string text, Vector4F color, float pad)
         {
             Vector2F size = MeasureOverlayText(text);
@@ -317,6 +382,12 @@ namespace Alis.App.Engine.Menus
             cursor += size.X + pad;
         }
 
+        /// <summary>
+        /// Draws the overlay separator using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="cursor">The cursor</param>
+        /// <param name="y">The </param>
         private static void DrawOverlaySeparator(ImDrawListPtr drawList, ref float cursor, float y)
         {
             cursor += 4f;
@@ -324,6 +395,12 @@ namespace Alis.App.Engine.Menus
             cursor += 8f;
         }
 
+        /// <summary>
+        /// Draws the overlay separator right using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="rightCursor">The right cursor</param>
+        /// <param name="y">The </param>
         private static void DrawOverlaySeparatorRight(ImDrawListPtr drawList, ref float rightCursor, float y)
         {
             rightCursor -= 4f;
@@ -331,6 +408,14 @@ namespace Alis.App.Engine.Menus
             rightCursor -= 8f;
         }
 
+        /// <summary>
+        /// Draws the overlay tooltip using the specified draw list
+        /// </summary>
+        /// <param name="drawList">The draw list</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="text">The text</param>
+        /// <param name="barY">The bar</param>
         private static void DrawOverlayTooltip(ImDrawListPtr drawList, Vector2F min, Vector2F max, string text, float barY)
         {
             Vector2F size = MeasureOverlayText(text);
@@ -346,6 +431,10 @@ namespace Alis.App.Engine.Menus
             _ = max;
         }
 
+        /// <summary>
+        /// Draws the mode badge widget using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
         private static void DrawModeBadgeWidget(EditorState editor)
         {
             string mode;
@@ -374,6 +463,10 @@ namespace Alis.App.Engine.Menus
             ImGui.PopStyleColor(4);
         }
 
+        /// <summary>
+        /// Pushes the status button style using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
         private static void PushStatusButtonStyle(Vector4F color)
         {
             ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.WithAlpha(color, 0.10f));
@@ -381,6 +474,9 @@ namespace Alis.App.Engine.Menus
             ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.WithAlpha(color, 0.30f));
         }
 
+        /// <summary>
+        /// Renders the menu content
+        /// </summary>
         private void RenderMenuContent()
         {
             EditorState editor = SpaceWork?.Editor;
@@ -449,6 +545,12 @@ namespace Alis.App.Engine.Menus
             ImGui.TextColored(EditorTheme.Info, $"{FontAwesome5.CodeBranch} {ResolveBranch()}");
         }
 
+        /// <summary>
+        /// Draws the tool button using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="icon">The icon</param>
+        /// <param name="label">The label</param>
         private void DrawToolButton(EditorToolWindowId id, string icon, string label)
         {
             EditorToolWindowManager tools = SpaceWork?.ToolWindows;
@@ -483,6 +585,12 @@ namespace Alis.App.Engine.Menus
             ImGui.SameLine();
         }
 
+        /// <summary>
+        /// Opens the console filter using the specified tools
+        /// </summary>
+        /// <param name="tools">The tools</param>
+        /// <param name="consoleWindow">The console window</param>
+        /// <param name="filter">The filter</param>
         private static void OpenConsoleFilter(EditorToolWindowManager tools, ConsoleWindow consoleWindow, ConsoleFilter filter)
         {
             if (consoleWindow != null)
@@ -493,6 +601,10 @@ namespace Alis.App.Engine.Menus
             tools?.ShowAndFocus(EditorToolWindowId.Console);
         }
 
+        /// <summary>
+        /// Resolves the branch
+        /// </summary>
+        /// <returns>The cached git branch</returns>
         private string ResolveBranch()
         {
             string path = SpaceWork != null ? SpaceWork.Project.Path ?? string.Empty : string.Empty;

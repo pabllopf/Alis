@@ -19,9 +19,21 @@ namespace Alis.App.Engine.Hub
     /// <summary>Sort orders offered by the Hub recent-project list.</summary>
     public enum HubProjectSortMode
     {
+        /// <summary>
+        /// The recent hub project sort mode
+        /// </summary>
         Recent,
+        /// <summary>
+        /// The name hub project sort mode
+        /// </summary>
         Name,
+        /// <summary>
+        /// The version hub project sort mode
+        /// </summary>
         Version,
+        /// <summary>
+        /// The path hub project sort mode
+        /// </summary>
         Path
     }
 
@@ -84,8 +96,17 @@ namespace Alis.App.Engine.Hub
         /// <summary>Maximum number of recent projects retained.</summary>
         public const int MaxRecords = 200;
 
+        /// <summary>
+        /// The browser prefix
+        /// </summary>
         private const string BrowserPrefix = "hub.projects.";
+        /// <summary>
+        /// The storage path
+        /// </summary>
         private readonly string _storagePath;
+        /// <summary>
+        /// The hub project record
+        /// </summary>
         private readonly List<HubProjectRecord> _records = new List<HubProjectRecord>();
 
         /// <summary>Initializes a desktop catalog at the default local application data path.</summary>
@@ -381,6 +402,13 @@ namespace Alis.App.Engine.Hub
             return result;
         }
 
+        /// <summary>
+        /// Compares the records using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="sortMode">The sort mode</param>
+        /// <returns>The int</returns>
         private static int CompareRecords(HubProjectRecord a, HubProjectRecord b, HubProjectSortMode sortMode)
         {
             if (a.Pinned != b.Pinned)
@@ -414,6 +442,9 @@ namespace Alis.App.Engine.Hub
             return name != 0 ? name : string.Compare(a.Path, b.Path, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Normalizes this instance
+        /// </summary>
         private void Normalize()
         {
             Dictionary<string, HubProjectRecord> unique =
@@ -504,6 +535,11 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Normalizes the path using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The string</returns>
         private static string NormalizePath(string path)
         {
             string value = (path ?? string.Empty).Trim();
@@ -527,6 +563,10 @@ namespace Alis.App.Engine.Hub
             return value.TrimEnd('/');
         }
 
+        /// <summary>
+        /// Serializes the catalog
+        /// </summary>
+        /// <returns>The string</returns>
         private string SerializeCatalog()
         {
             StringBuilder builder = new StringBuilder(256);
@@ -555,6 +595,13 @@ namespace Alis.App.Engine.Hub
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Tries the parse catalog using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="records">The records</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryParseCatalog(string json, out List<HubProjectRecord> records, out string error)
         {
             records = new List<HubProjectRecord>();
@@ -618,6 +665,12 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Reads the string using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         private static string ReadString(JsonElement item, string name)
         {
             return item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
@@ -625,18 +678,38 @@ namespace Alis.App.Engine.Hub
                 : string.Empty;
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
             AppendQuoted(builder, value);
         }
 
+        /// <summary>
+        /// Appends the bool using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendBool(StringBuilder builder, ref bool first, string name, bool value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value ? "true" : "false");
         }
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         private static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -649,6 +722,11 @@ namespace Alis.App.Engine.Hub
             builder.Append(':');
         }
 
+        /// <summary>
+        /// Appends the quoted using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="text">The text</param>
         private static void AppendQuoted(StringBuilder builder, string text)
         {
             builder.Append('"');
@@ -690,6 +768,9 @@ namespace Alis.App.Engine.Hub
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Backups the corrupt file
+        /// </summary>
         private void BackupCorruptFile()
         {
             try
@@ -1174,6 +1255,12 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Reads the string using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         private static string ReadString(JsonElement item, string name)
         {
             return item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
@@ -1181,6 +1268,11 @@ namespace Alis.App.Engine.Hub
                 : string.Empty;
         }
 
+        /// <summary>
+        /// Counts the project files using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
+        /// <param name="inspection">The inspection</param>
         private static void CountProjectFiles(string root, HubProjectInspection inspection)
         {
             try
@@ -1210,6 +1302,12 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Ises the valid project name using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool IsValidProjectName(string name, out string error)
         {
             error = string.Empty;
@@ -1229,6 +1327,12 @@ namespace Alis.App.Engine.Hub
             return true;
         }
 
+        /// <summary>
+        /// Builds the manifest using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <param name="editorVersion">The editor version</param>
+        /// <returns>The string</returns>
         private static string BuildManifest(string name, string editorVersion)
         {
             StringBuilder builder = new StringBuilder(256);
@@ -1245,12 +1349,22 @@ namespace Alis.App.Engine.Hub
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Quotes the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string Quote(string text)
         {
             return "\"" + (text ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"")
                        .Replace("\n", "\\n").Replace("\r", "\\r") + "\"";
         }
 
+        /// <summary>
+        /// Builds the starter scene using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The scene</returns>
         private static SceneDocument BuildStarterScene(string name)
         {
             SceneDocument scene = new SceneDocument
@@ -1332,8 +1446,17 @@ namespace Alis.App.Engine.Hub
     /// <summary>Describes a process command for a shell/folder action.</summary>
     internal sealed class HubProcessCommand
     {
+        /// <summary>
+        /// Gets or sets the value of the file name
+        /// </summary>
         public string FileName { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets the value of the arguments
+        /// </summary>
         public List<string> Arguments { get; } = new List<string>();
+        /// <summary>
+        /// Gets or sets the value of the working directory
+        /// </summary>
         public string WorkingDirectory { get; set; } = string.Empty;
     }
 
@@ -1444,6 +1567,12 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Validates the path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The value</returns>
         private static string Validate(string path, out string error)
         {
             error = string.Empty;
@@ -1473,6 +1602,12 @@ namespace Alis.App.Engine.Hub
             return value;
         }
 
+        /// <summary>
+        /// Tries the run using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryRun(HubProcessCommand command, out string error)
         {
             error = string.Empty;
@@ -1513,6 +1648,10 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Currents the os family
+        /// </summary>
+        /// <returns>The string</returns>
         private static string CurrentOsFamily()
         {
             if (OperatingSystem.IsWindows())

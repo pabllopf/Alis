@@ -44,6 +44,11 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class SceneInteractionTests
     {
+        /// <summary>
+        /// Renders the scene frame using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="window">The window</param>
         private static void RenderSceneFrame(NativeImGuiSession session, SceneWindow window)
         {
             session.BeginFrame();
@@ -53,6 +58,12 @@ namespace Alis.App.Engine.Test
             session.RenderFrame();
         }
 
+        /// <summary>
+        /// Creates the view using the specified window
+        /// </summary>
+        /// <param name="window">The window</param>
+        /// <param name="editor">The editor</param>
+        /// <returns>The scene view</returns>
         private static SceneView CreateView(SceneWindow window, EditorState editor)
         {
             return new SceneView
@@ -64,6 +75,9 @@ namespace Alis.App.Engine.Test
             };
         }
 
+        /// <summary>
+        /// Scenes the window left click selects object and reveals inspector
+        /// </summary>
         [NativeImGuiFact]
         public void SceneWindow_LeftClickSelectsObjectAndRevealsInspector()
         {
@@ -98,6 +112,9 @@ namespace Alis.App.Engine.Test
             Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Inspector));
         }
 
+        /// <summary>
+        /// Scenes the window right click shows context menu and actions target clicked object
+        /// </summary>
         [NativeImGuiFact]
         public void SceneWindow_RightClickShowsContextMenuAndActionsTargetClickedObject()
         {

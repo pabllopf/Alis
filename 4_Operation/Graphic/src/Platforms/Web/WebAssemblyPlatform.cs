@@ -91,7 +91,13 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// The key pressed queue
         /// </summary>
         internal readonly Queue<ConsoleKey> _keyPressedQueue;
+        /// <summary>
+        /// The key transitions
+        /// </summary>
         private readonly Queue<KeyValuePair<ConsoleKey, bool>> _keyTransitions;
+        /// <summary>
+        /// The mouse button transitions
+        /// </summary>
         private readonly Queue<KeyValuePair<int, bool>> _mouseButtonTransitions;
         /// <summary>
         /// The input character builder
@@ -178,6 +184,10 @@ namespace Alis.Core.Graphic.Platforms.Web
         /// </summary>
         private static void SetCurrent(WebAssemblyPlatform platform) => s_current = platform;
 
+        /// <summary>
+        /// Ises the browser runtime
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsBrowserRuntime()
         {
 #if NET5_0_OR_GREATER
@@ -428,8 +438,16 @@ namespace Alis.Core.Graphic.Platforms.Web
         }
 #endif
 
+        /// <summary>
+        /// The max pending input transitions
+        /// </summary>
         private const int MaxPendingInputTransitions = 512;
 
+        /// <summary>
+        /// Enqueues the key transition using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void EnqueueKeyTransition(ConsoleKey key, bool down)
         {
             if (_keyTransitions.Count >= MaxPendingInputTransitions)
@@ -440,6 +458,11 @@ namespace Alis.Core.Graphic.Platforms.Web
             _keyTransitions.Enqueue(new KeyValuePair<ConsoleKey, bool>(key, down));
         }
 
+        /// <summary>
+        /// Enqueues the mouse button transition using the specified button
+        /// </summary>
+        /// <param name="button">The button</param>
+        /// <param name="down">The down</param>
         private void EnqueueMouseButtonTransition(int button, bool down)
         {
             if (_mouseButtonTransitions.Count >= MaxPendingInputTransitions)

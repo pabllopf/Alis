@@ -45,72 +45,254 @@ namespace Alis.Sample.Egg
     /// </summary>
     public sealed class EggDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The card width
+        /// </summary>
         private const float CardWidth = 240f;
+        /// <summary>
+        /// The card height
+        /// </summary>
         private const float CardHeight = 320f;
+        /// <summary>
+        /// The card gap
+        /// </summary>
         private const float CardGap = 24f;
+        /// <summary>
+        /// The card top
+        /// </summary>
         private const float CardTop = 176f;
+        /// <summary>
+        /// The main menu top
+        /// </summary>
         private const float MainMenuTop = 470f;
+        /// <summary>
+        /// The pause menu top
+        /// </summary>
         private const float PauseMenuTop = 320f;
+        /// <summary>
+        /// The game over menu top
+        /// </summary>
         private const float GameOverMenuTop = 430f;
+        /// <summary>
+        /// The doneness meter left
+        /// </summary>
         private const float DonenessMeterLeft = 370f;
+        /// <summary>
+        /// The doneness meter width
+        /// </summary>
         private const float DonenessMeterWidth = 540f;
+        /// <summary>
+        /// The doneness meter max
+        /// </summary>
         private const float DonenessMeterMax = 2f;
 
+        /// <summary>
+        /// The egg game
+        /// </summary>
         private readonly EggGame _game = new EggGame();
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _rawEggs = new Image[4];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[][] _cookedEggs = new Image[4][];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _flames = new Image[3];
+        /// <summary>
+        /// The kitchen effect
+        /// </summary>
         private readonly List<KitchenEffect> _effects = new List<KitchenEffect>();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The background
+        /// </summary>
         private Image _background;
+        /// <summary>
+        /// The burner
+        /// </summary>
         private Image _burner;
+        /// <summary>
+        /// The pan
+        /// </summary>
         private Image _pan;
+        /// <summary>
+        /// The plate
+        /// </summary>
         private Image _plate;
+        /// <summary>
+        /// The heart
+        /// </summary>
         private Image _heart;
+        /// <summary>
+        /// The heart empty
+        /// </summary>
         private Image _heartEmpty;
+        /// <summary>
+        /// The star
+        /// </summary>
         private Image _star;
+        /// <summary>
+        /// The steam
+        /// </summary>
         private Image _steam;
+        /// <summary>
+        /// The smoke
+        /// </summary>
         private Image _smoke;
+        /// <summary>
+        /// The sparkle
+        /// </summary>
         private Image _sparkle;
+        /// <summary>
+        /// The shell left
+        /// </summary>
         private Image _shellLeft;
+        /// <summary>
+        /// The shell right
+        /// </summary>
         private Image _shellRight;
+        /// <summary>
+        /// The white overlay
+        /// </summary>
         private Image _whiteOverlay;
+        /// <summary>
+        /// The logo
+        /// </summary>
         private Image _logo;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _down;
+        /// <summary>
+        /// The visual time
+        /// </summary>
         private float _visualTime;
+        /// <summary>
+        /// The steam timer
+        /// </summary>
         private float _steamTimer;
+        /// <summary>
+        /// The egg choice index
+        /// </summary>
         private int _eggChoiceIndex;
+        /// <summary>
+        /// The hovered egg card
+        /// </summary>
         private int _hoveredEggCard = -1;
+        /// <summary>
+        /// The menu
+        /// </summary>
         private EggScreen _lastKnownScreen = EggScreen.Menu;
+        /// <summary>
+        /// The cooking
+        /// </summary>
         private EggScreen _lastNonPausedScreen = EggScreen.Cooking;
+        /// <summary>
+        /// The visual random
+        /// </summary>
         private uint _visualRandom = 0xE660C0DEu;
 
+        /// <summary>
+        /// The kitchen effect kind enum
+        /// </summary>
         private enum KitchenEffectKind
         {
+            /// <summary>
+            /// The steam kitchen effect kind
+            /// </summary>
             Steam,
+            /// <summary>
+            /// The smoke kitchen effect kind
+            /// </summary>
             Smoke,
+            /// <summary>
+            /// The sparkle kitchen effect kind
+            /// </summary>
             Sparkle,
+            /// <summary>
+            /// The shell left kitchen effect kind
+            /// </summary>
             ShellLeft,
+            /// <summary>
+            /// The shell right kitchen effect kind
+            /// </summary>
             ShellRight
         }
 
+        /// <summary>
+        /// The kitchen effect class
+        /// </summary>
         private sealed class KitchenEffect
         {
+            /// <summary>
+            /// Gets or sets the value of the kind
+            /// </summary>
             public KitchenEffectKind Kind { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation
+            /// </summary>
             public float Rotation { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the rotation speed
+            /// </summary>
             public float RotationSpeed { get; set; }
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(int r, int g, int b, byte alpha) => new Color(r, g, b, (int) alpha);
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -331,6 +513,11 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.LeftArrow || key == ConsoleKey.A)
@@ -351,6 +538,12 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -367,6 +560,9 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -380,6 +576,9 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -397,6 +596,9 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -410,6 +612,9 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Starts the run
+        /// </summary>
         private void StartRun()
         {
             _game.StartGame();
@@ -420,6 +625,9 @@ namespace Alis.Sample.Egg
             _lastNonPausedScreen = EggScreen.ChoosingEgg;
         }
 
+        /// <summary>
+        /// Returns the to menu
+        /// </summary>
         private void ReturnToMenu()
         {
             _game.ReturnToMenu();
@@ -428,6 +636,11 @@ namespace Alis.Sample.Egg
             _hoveredEggCard = -1;
         }
 
+        /// <summary>
+        /// Gets the pointer logical using the specified has pointer
+        /// </summary>
+        /// <param name="hasPointer">The has pointer</param>
+        /// <returns>The vector</returns>
         private Vector2F GetPointerLogical(out bool hasPointer)
         {
             hasPointer = false;
@@ -440,6 +653,11 @@ namespace Alis.Sample.Egg
             return Viewport.ToLogical(Context.Pointer.X, Context.Pointer.Y);
         }
 
+        /// <summary>
+        /// Updates the egg card hover using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="hasPointer">The has pointer</param>
         private void UpdateEggCardHover(Vector2F point, bool hasPointer)
         {
             if (_game.Screen != EggScreen.ChoosingEgg || !hasPointer || !TryGetEggCard(point, out int index))
@@ -451,6 +669,12 @@ namespace Alis.Sample.Egg
             _hoveredEggCard = index;
         }
 
+        /// <summary>
+        /// Handles the pointer using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="hasPointer">The has pointer</param>
+        /// <param name="pressed">The pressed</param>
         private void HandlePointer(Vector2F point, bool hasPointer, bool pressed)
         {
             if (!pressed)
@@ -489,6 +713,13 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -499,6 +730,12 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Tries the get egg card using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         private static bool TryGetEggCard(Vector2F point, out int index)
         {
             index = -1;
@@ -522,6 +759,11 @@ namespace Alis.Sample.Egg
             return false;
         }
 
+        /// <summary>
+        /// Handles the screen transition using the specified before
+        /// </summary>
+        /// <param name="before">The before</param>
+        /// <param name="after">The after</param>
         private void HandleScreenTransition(EggScreen before, EggScreen after)
         {
             if (before == EggScreen.ChoosingEgg && after == EggScreen.Cracking)
@@ -550,6 +792,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Plays the result sound using the specified doneness
+        /// </summary>
+        /// <param name="doneness">The doneness</param>
         private void PlayResultSound(EggDoneness doneness)
         {
             if (doneness == EggDoneness.Perfect)
@@ -566,6 +812,9 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Spawns the shell burst
+        /// </summary>
         private void SpawnShellBurst()
         {
             _effects.Add(new KitchenEffect
@@ -609,6 +858,9 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Spawns the serve effects
+        /// </summary>
         private void SpawnServeEffects()
         {
             EggDoneness doneness = _game.LastDoneness;
@@ -686,6 +938,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Updates the steam using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateSteam(float deltaTime)
         {
             if (_game.CrackGrace > 0f || _game.Heat <= 0.04f || _game.Doneness <= 0.22f)
@@ -717,6 +973,10 @@ namespace Alis.Sample.Egg
             });
         }
 
+        /// <summary>
+        /// Updates the effects using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEffects(float deltaTime)
         {
             for (int i = _effects.Count - 1; i >= 0; i--)
@@ -738,6 +998,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;
@@ -776,6 +1040,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Draws the background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBackground(UiBatch ui)
         {
             if (_background != null)
@@ -788,6 +1056,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Draws the menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenu(UiBatch ui)
         {
             if (_plate != null)
@@ -830,6 +1102,10 @@ namespace Alis.Sample.Egg
             _game.MainMenu.Draw(ui, 640f, MainMenuTop, "MAIN MENU");
         }
 
+        /// <summary>
+        /// Draws the egg choice using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEggChoice(UiBatch ui)
         {
             DrawHud(ui);
@@ -875,6 +1151,10 @@ namespace Alis.Sample.Egg
             DrawBottomHint(ui, "CLICK A CARD OR USE LEFT / RIGHT + ENTER  •  ESC MENU");
         }
 
+        /// <summary>
+        /// Draws the cracking using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCracking(UiBatch ui)
         {
             DrawBurnerAndFlames(ui);
@@ -904,6 +1184,10 @@ namespace Alis.Sample.Egg
             DrawBottomHint(ui, "MOVE MOUSE / WASD TO POSITION THE PAN  •  CLICK OR SPACE TO CRACK  •  ESC PAUSE");
         }
 
+        /// <summary>
+        /// Draws the cooking using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawCooking(UiBatch ui)
         {
             DrawBurnerAndFlames(ui);
@@ -914,6 +1198,10 @@ namespace Alis.Sample.Egg
             DrawBottomHint(ui, "MOVE PAN ONTO THE BURNER TO COOK, OFF TO STOP  •  CLICK OR SPACE TO SERVE  •  ESC PAUSE");
         }
 
+        /// <summary>
+        /// Draws the paused using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPaused(UiBatch ui)
         {
             if (_lastNonPausedScreen == EggScreen.Cracking)
@@ -938,6 +1226,10 @@ namespace Alis.Sample.Egg
             _game.PauseMenu.Draw(ui, 640f, PauseMenuTop, "PAUSED");
         }
 
+        /// <summary>
+        /// Draws the round result using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawRoundResult(UiBatch ui)
         {
             DrawOverlay(ui, 132, 42, 27, 23);
@@ -971,6 +1263,10 @@ namespace Alis.Sample.Egg
                 new Color(218, 190, 155, 255), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the game over using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameOver(UiBatch ui)
         {
             DrawOverlay(ui, 176, 31, 21, 19);
@@ -999,6 +1295,10 @@ namespace Alis.Sample.Egg
                 new Color(219, 190, 158, 255), 1.0f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the burner and flames using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBurnerAndFlames(UiBatch ui)
         {
             if (_burner != null)
@@ -1018,6 +1318,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Draws the pan using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPan(UiBatch ui)
         {
             float x = _game.PanX - EggGame.PanWidth * 0.5f;
@@ -1033,6 +1337,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Draws the pan with egg using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPanWithEgg(UiBatch ui)
         {
             DrawPan(ui);
@@ -1054,6 +1362,10 @@ namespace Alis.Sample.Egg
             ui.Image(egg, _game.PanX - width * 0.5f, _game.PanY - height * 0.5f - 2f, width, height);
         }
 
+        /// <summary>
+        /// Draws the effects using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEffects(UiBatch ui)
         {
             for (int i = 0; i < _effects.Count; i++)
@@ -1107,6 +1419,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             ui.Rect(0f, 0f, EggGame.DesignWidth, 68f, new Color(255, 244, 222, 228));
@@ -1123,6 +1439,13 @@ namespace Alis.Sample.Egg
             ui.Text("BEST " + _game.BestScore, 1256f, 22f, new Color(105, 68, 46, 255), 1.35f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the hearts using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
         private void DrawHearts(UiBatch ui, float x, float y, float size)
         {
             for (int i = 0; i < EggGame.InitialLives; i++)
@@ -1140,6 +1463,10 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Draws the doneness meter using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDonenessMeter(UiBatch ui)
         {
             EggTypeInfo egg = _game.SelectedEgg;
@@ -1169,6 +1496,17 @@ namespace Alis.Sample.Egg
             ui.Text(heatText, x + width, y + 26f, new Color(113, 73, 50, 255), 0.92f, UiTextAlign.Right);
         }
 
+        /// <summary>
+        /// Draws the meter segment using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="color">The color</param>
         private static void DrawMeterSegment(UiBatch ui, float x, float y, float width, float height,
             float from, float to, Color color)
         {
@@ -1182,12 +1520,25 @@ namespace Alis.Sample.Egg
             ui.Rect(left, y, segmentWidth, height, color);
         }
 
+        /// <summary>
+        /// Draws the bottom hint using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="text">The text</param>
         private void DrawBottomHint(UiBatch ui, string text)
         {
             ui.Rect(0f, 676f, EggGame.DesignWidth, 44f, new Color(255, 244, 222, 215));
             ui.Text(text, 640f, 689f, new Color(104, 66, 45, 255), 1.02f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
         private void DrawOverlay(UiBatch ui, int alpha, int r, int g, int b)
         {
             if (_whiteOverlay != null)
@@ -1201,6 +1552,12 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Cookeds the egg using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="stage">The stage</param>
+        /// <returns>The image</returns>
         private Image CookedEgg(EggType type, int stage)
         {
             Image[] stages = _cookedEggs[(int) type];
@@ -1212,6 +1569,11 @@ namespace Alis.Sample.Egg
             return stages[Math.Max(0, Math.Min(stages.Length - 1, stage))];
         }
 
+        /// <summary>
+        /// Stages the for using the specified doneness
+        /// </summary>
+        /// <param name="doneness">The doneness</param>
+        /// <returns>The int</returns>
         private static int StageFor(EggDoneness doneness)
         {
             switch (doneness)
@@ -1229,6 +1591,11 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Eggs the key using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <returns>The string</returns>
         private static string EggKey(EggType type)
         {
             switch (type)
@@ -1244,6 +1611,11 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Qualities the label using the specified doneness
+        /// </summary>
+        /// <param name="doneness">The doneness</param>
+        /// <returns>The string</returns>
         private static string QualityLabel(EggDoneness doneness)
         {
             switch (doneness)
@@ -1261,6 +1633,11 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Qualities the color using the specified doneness
+        /// </summary>
+        /// <param name="doneness">The doneness</param>
+        /// <returns>The color</returns>
         private static Color QualityColor(EggDoneness doneness)
         {
             switch (doneness)
@@ -1278,11 +1655,23 @@ namespace Alis.Sample.Egg
             }
         }
 
+        /// <summary>
+        /// Formats the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Format(float value)
         {
             return value.ToString("0.00", CultureInfo.InvariantCulture);
         }
 
+        /// <summary>
+        /// Clamps the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The float</returns>
         private static float Clamp(float value, float min, float max)
         {
             return value < min ? min : value > max ? max : value;

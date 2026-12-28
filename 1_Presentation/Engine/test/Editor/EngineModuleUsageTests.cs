@@ -12,6 +12,9 @@ namespace Alis.App.Engine.Test.Editor
     /// <summary>Verifies the Engine app exposes live Alis physics, ECS, audio and graphics modules.</summary>
     public class EngineModuleUsageTests
     {
+        /// <summary>
+        /// Tests that editor play should expose live alis module snapshot
+        /// </summary>
         [Fact]
         public void EditorPlay_ShouldExposeLiveAlisModuleSnapshot()
         {
@@ -43,6 +46,9 @@ namespace Alis.App.Engine.Test.Editor
             Assert.False(editor.RuntimeModules.Available);
         }
 
+        /// <summary>
+        /// Consoles the modules command should report active runtime modules
+        /// </summary>
         [NativeImGuiFact]
         public void ConsoleModulesCommand_ShouldReportActiveRuntimeModules()
         {

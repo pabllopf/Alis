@@ -10,6 +10,11 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Additional branch and edge-case coverage for scene prefabs and tilemaps.</summary>
     public class ScenePrefabsTilemapsCoverageTests
     {
+        /// <summary>
+        /// Creates the enemy prefab using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The scene prefab</returns>
         private static ScenePrefab CreateEnemyPrefab(string id = "enemy")
         {
             SceneObject root = new SceneObject
@@ -50,6 +55,10 @@ namespace Alis.App.Engine.Test.Engine2D
             };
         }
 
+        /// <summary>
+        /// Creates the collision tile set
+        /// </summary>
+        /// <returns>The set</returns>
         private static TileSet CreateCollisionTileSet()
         {
             TileSet set = new TileSet
@@ -79,6 +88,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return set;
         }
 
+        /// <summary>
+        /// Tests that prefab overrides and nesting helpers cover factories clones and keys
+        /// </summary>
         [Fact]
         public void PrefabOverridesAndNestingHelpers_CoverFactoriesClonesAndKeys()
         {
@@ -178,6 +190,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("other", populatedClone.NestedPrefabs[0].PrefabId);
         }
 
+        /// <summary>
+        /// Tests that prefab library register get unregister validates inputs and sorts ids
+        /// </summary>
         [Fact]
         public void PrefabLibrary_RegisterGetUnregister_ValidatesInputsAndSortsIds()
         {
@@ -272,6 +287,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("Prefab not found: missing-base", error);
         }
 
+        /// <summary>
+        /// Tests that prefab resolution overrides emit diagnostics and preserve orphans
+        /// </summary>
         [Fact]
         public void PrefabResolution_OverridesEmitDiagnosticsAndPreserveOrphans()
         {
@@ -358,6 +376,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotNull(leafResolved.Find(1));
         }
 
+        /// <summary>
+        /// Tests that prefab nesting covers missing empty and colliding nested prefabs
+        /// </summary>
         [Fact]
         public void PrefabNesting_CoversMissingEmptyAndCollidingNestedPrefabs()
         {
@@ -405,6 +426,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("Prefab not found: missing-child", error);
         }
 
+        /// <summary>
+        /// Tests that prefab field access all canonical fields round trip and describe formats
+        /// </summary>
         [Fact]
         public void PrefabFieldAccess_AllCanonicalFieldsRoundTripAndDescribeFormats()
         {
@@ -497,6 +521,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("Unknown field.", error);
         }
 
+        /// <summary>
+        /// Tests that prefab instance overrides and revert cover failure branches
+        /// </summary>
         [Fact]
         public void PrefabInstanceOverrides_AndRevert_CoverFailureBranches()
         {
@@ -612,6 +639,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.DoesNotContain(unlinkedInstance.Overrides, o => o.Field == "Name");
         }
 
+        /// <summary>
+        /// Tests that prefab reapply unlink pooling and diff cover edge branches
+        /// </summary>
         [Fact]
         public void PrefabReapplyUnlinkPoolingAndDiff_CoverEdgeBranches()
         {
@@ -749,6 +779,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains(reverse, line => line.Contains("#5: removed"));
         }
 
+        /// <summary>
+        /// Tests that tile set definitions clones rules and validation edge cases
+        /// </summary>
         [Fact]
         public void TileSet_DefinitionsClonesRulesAndValidation_EdgeCases()
         {
@@ -925,6 +958,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotSame(set.GetDefinition(1), clone.GetDefinition(1));
         }
 
+        /// <summary>
+        /// Tests that tile cells and tile map sparse queries cover bounds dirtiness and tags
+        /// </summary>
         [Fact]
         public void TileCellsAndTileMapSparseQueries_CoverBoundsDirtinessAndTags()
         {
@@ -1109,6 +1145,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Null(dataMap.GetTileDefinition(0, 0, 0));
         }
 
+        /// <summary>
+        /// Tests that tile map visual resolution and orientations cover deterministic edge cases
+        /// </summary>
         [Fact]
         public void TileMapVisualResolutionAndOrientations_CoverDeterministicEdgeCases()
         {
@@ -1265,6 +1304,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Single(queryMap.GetCellsInBounds(0, smallBounds, false));
         }
 
+        /// <summary>
+        /// Tests that tile map serialization covers malformed json escaping and defaults
+        /// </summary>
         [Fact]
         public void TileMapSerialization_CoversMalformedJsonEscapingAndDefaults()
         {
@@ -1364,6 +1406,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, roundTrip.DirtyChunkCount);
         }
 
+        /// <summary>
+        /// Tests that tile cell transform clipboard and editor cover edge cases
+        /// </summary>
         [Fact]
         public void TileCellTransformClipboardAndEditor_CoverEdgeCases()
         {
@@ -1480,6 +1525,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(editor.Redo());
         }
 
+        /// <summary>
+        /// Tests that tile collision adapter covers sync reconcile orientations and validation
+        /// </summary>
         [Fact]
         public void TileCollisionAdapter_CoversSyncReconcileOrientationsAndValidation()
         {

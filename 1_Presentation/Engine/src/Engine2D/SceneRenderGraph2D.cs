@@ -7,22 +7,58 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Kind of transient or persistent resource used by the 2D render graph.</summary>
     public enum SceneRenderResourceKind2D
     {
+        /// <summary>
+        /// The color target scene render resource kind
+        /// </summary>
         ColorTarget,
+        /// <summary>
+        /// The texture scene render resource kind
+        /// </summary>
         Texture,
+        /// <summary>
+        /// The buffer scene render resource kind
+        /// </summary>
         Buffer
     }
 
     /// <summary>Kind of pass described by the 2D render graph.</summary>
     public enum SceneRenderPassKind2D
     {
+        /// <summary>
+        /// The clear scene render pass kind
+        /// </summary>
         Clear,
+        /// <summary>
+        /// The background scene render pass kind
+        /// </summary>
         Background,
+        /// <summary>
+        /// The scene scene render pass kind
+        /// </summary>
         Scene,
+        /// <summary>
+        /// The tilemap scene render pass kind
+        /// </summary>
         Tilemap,
+        /// <summary>
+        /// The lighting scene render pass kind
+        /// </summary>
         Lighting,
+        /// <summary>
+        /// The post process scene render pass kind
+        /// </summary>
         PostProcess,
+        /// <summary>
+        /// The ui scene render pass kind
+        /// </summary>
         Ui,
+        /// <summary>
+        /// The present scene render pass kind
+        /// </summary>
         Present,
+        /// <summary>
+        /// The custom scene render pass kind
+        /// </summary>
         Custom
     }
 
@@ -147,6 +183,10 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets the validation diagnostics.</summary>
         public List<string> Diagnostics { get; } = new List<string>();
 
+        /// <summary>
+        /// Reports the message
+        /// </summary>
+        /// <param name="message">The message</param>
         internal void Report(string message)
         {
             IsValid = false;
@@ -473,6 +513,12 @@ namespace Alis.App.Engine.Engine2D
             return plan;
         }
 
+        /// <summary>
+        /// Hases the hazard using the specified earlier
+        /// </summary>
+        /// <param name="earlier">The earlier</param>
+        /// <param name="later">The later</param>
+        /// <returns>The bool</returns>
         private static bool HasHazard(SceneRenderPass2D earlier, SceneRenderPass2D later)
         {
             if (earlier == null || later == null)
@@ -503,6 +549,14 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Compares the pass order using the specified left
+        /// </summary>
+        /// <param name="left">The left</param>
+        /// <param name="leftIndex">The left index</param>
+        /// <param name="right">The right</param>
+        /// <param name="rightIndex">The right index</param>
+        /// <returns>The int</returns>
         private static int ComparePassOrder(SceneRenderPass2D left, int leftIndex, SceneRenderPass2D right, int rightIndex)
         {
             int order = left.Order.CompareTo(right.Order);

@@ -6,32 +6,83 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Kind of visual node in a scene script graph.</summary>
     public enum SceneNodeKind
     {
+        /// <summary>
+        /// The event start scene node kind
+        /// </summary>
         EventStart,
+        /// <summary>
+        /// The event tick scene node kind
+        /// </summary>
         EventTick,
+        /// <summary>
+        /// The event input scene node kind
+        /// </summary>
         EventInput,
+        /// <summary>
+        /// The event trigger scene node kind
+        /// </summary>
         EventTrigger,
+        /// <summary>
+        /// The action scene node kind
+        /// </summary>
         Action,
+        /// <summary>
+        /// The branch scene node kind
+        /// </summary>
         Branch,
+        /// <summary>
+        /// The delay scene node kind
+        /// </summary>
         Delay,
+        /// <summary>
+        /// The log scene node kind
+        /// </summary>
         Log
     }
 
     /// <summary>Input edge that triggers an input event node.</summary>
     public enum SceneNodeInputEvent
     {
+        /// <summary>
+        /// The action scene node input event
+        /// </summary>
         Action,
+        /// <summary>
+        /// The jump scene node input event
+        /// </summary>
         Jump,
+        /// <summary>
+        /// The fire scene node input event
+        /// </summary>
         Fire
     }
 
     /// <summary>Condition evaluated by a branch node.</summary>
     public enum SceneNodeConditionKind
     {
+        /// <summary>
+        /// The input action scene node condition kind
+        /// </summary>
         InputAction,
+        /// <summary>
+        /// The input jump scene node condition kind
+        /// </summary>
         InputJump,
+        /// <summary>
+        /// The input fire scene node condition kind
+        /// </summary>
         InputFire,
+        /// <summary>
+        /// The target active scene node condition kind
+        /// </summary>
         TargetActive,
+        /// <summary>
+        /// The always true scene node condition kind
+        /// </summary>
         AlwaysTrue,
+        /// <summary>
+        /// The always false scene node condition kind
+        /// </summary>
         AlwaysFalse
     }
 
@@ -47,6 +98,9 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>False output pin index for branch nodes.</summary>
         public const int BranchFalseOutput = 1;
 
+        /// <summary>
+        /// The attribute base
+        /// </summary>
         private const int AttributeBase = 1000000;
 
         /// <summary>Returns the unique ImNodes attribute id for a node pin.</summary>
@@ -106,23 +160,65 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>A single visual scripting node.</summary>
     public sealed class SceneGraphNode
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public int Id { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the kind
+        /// </summary>
         public SceneNodeKind Kind { get; set; } = SceneNodeKind.EventStart;
+        /// <summary>
+        /// Gets or sets the value of the title
+        /// </summary>
         public string Title { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the position
+        /// </summary>
         public Vector2F Position { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the enabled
+        /// </summary>
         public bool Enabled { get; set; } = true;
 
         // Action node payload.
+        /// <summary>
+        /// Gets or sets the value of the action kind
+        /// </summary>
         public SceneActionKind ActionKind { get; set; } = SceneActionKind.PlayAudio;
+        /// <summary>
+        /// Gets or sets the value of the target object id
+        /// </summary>
         public int TargetObjectId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the clip id
+        /// </summary>
         public int ClipId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the value
+        /// </summary>
         public Vector2F Value { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the bool value
+        /// </summary>
         public bool BoolValue { get; set; } = true;
 
         // Event/condition/log/delay payload.
+        /// <summary>
+        /// Gets or sets the value of the input event
+        /// </summary>
         public SceneNodeInputEvent InputEvent { get; set; } = SceneNodeInputEvent.Action;
+        /// <summary>
+        /// Gets or sets the value of the condition
+        /// </summary>
         public SceneNodeConditionKind Condition { get; set; } = SceneNodeConditionKind.InputAction;
+        /// <summary>
+        /// Gets or sets the value of the delay seconds
+        /// </summary>
         public float DelaySeconds { get; set; } = 1f;
+        /// <summary>
+        /// Gets or sets the value of the message
+        /// </summary>
         public string Message { get; set; } = "Node Script";
 
         /// <summary>Returns the generated or custom node title.</summary>
@@ -156,6 +252,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Gets the action kind name using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string GetActionKindName(SceneActionKind kind)
         {
             switch (kind)
@@ -198,10 +299,25 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>A directed execution wire between two node pins.</summary>
     public sealed class SceneGraphLink
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public int Id { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the from node id
+        /// </summary>
         public int FromNodeId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the from pin
+        /// </summary>
         public int FromPin { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the to node id
+        /// </summary>
         public int ToNodeId { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the to pin
+        /// </summary>
         public int ToPin { get; set; }
 
         /// <summary>Creates a deep copy of this link.</summary>
@@ -221,11 +337,29 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneNodeGraph
     {
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = "Node Graph";
+        /// <summary>
+        /// Gets or sets the value of the enabled
+        /// </summary>
         public bool Enabled { get; set; } = true;
+        /// <summary>
+        /// Gets or sets the value of the nodes
+        /// </summary>
         public List<SceneGraphNode> Nodes { get; set; } = new List<SceneGraphNode>();
+        /// <summary>
+        /// Gets or sets the value of the links
+        /// </summary>
         public List<SceneGraphLink> Links { get; set; } = new List<SceneGraphLink>();
+        /// <summary>
+        /// Gets or sets the value of the next node id
+        /// </summary>
         public int NextNodeId { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the next link id
+        /// </summary>
         public int NextLinkId { get; set; } = 1;
 
         /// <summary>Finds a node by identifier.</summary>
@@ -566,6 +700,10 @@ namespace Alis.App.Engine.Engine2D
             return graph;
         }
 
+        /// <summary>
+        /// Applies the node defaults using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
         private static void ApplyNodeDefaults(SceneGraphNode node)
         {
             switch (node.Kind)
@@ -589,6 +727,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Woulds the create cycle using the specified from node id
+        /// </summary>
+        /// <param name="fromNodeId">The from node id</param>
+        /// <param name="toNodeId">The to node id</param>
+        /// <returns>The bool</returns>
         private bool WouldCreateCycle(int fromNodeId, int toNodeId)
         {
             Stack<int> stack = new Stack<int>();

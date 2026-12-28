@@ -63,12 +63,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
     /// </summary>
     public sealed class CinematicCatalog
     {
+        /// <summary>
+        /// The campaign order
+        /// </summary>
         private static readonly string[] CampaignOrder = { "lacedaemonian", "persian", "egyptian" };
 
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, CinematicSequence> _campaigns = new Dictionary<string, CinematicSequence>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, CinematicSequence> _missions = new Dictionary<string, CinematicSequence>(StringComparer.Ordinal);
+        /// <summary>
+        /// The cinematic sequence
+        /// </summary>
         private readonly List<CinematicSequence> _missionList = new List<CinematicSequence>();
+        /// <summary>
+        /// The cinematic sequence
+        /// </summary>
         private readonly List<CinematicSequence> _campaignList = new List<CinematicSequence>();
+        /// <summary>
+        /// The skirmish
+        /// </summary>
         private CinematicSequence _skirmish;
 
         /// <summary>Shared catalogue loaded from the embedded data file.</summary>
@@ -226,6 +244,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return "Audio/Voice/Cinematics/cine_" + lineId + "_" + NormalizeLanguage(language) + ".wav";
         }
 
+        /// <summary>
+        /// Loads the json
+        /// </summary>
+        /// <param name="json">The json</param>
         private void Load(string json)
         {
             using JsonDocument document = JsonDocument.Parse(json, JsonRead.DocumentOptions);
@@ -299,6 +321,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             }
         }
 
+        /// <summary>
+        /// Parses the sequence using the specified element
+        /// </summary>
+        /// <param name="element">The element</param>
+        /// <param name="isCampaign">The is campaign</param>
+        /// <returns>The cinematic sequence</returns>
         private static CinematicSequence ParseSequence(JsonElement element, bool isCampaign)
         {
             string id = JsonRead.StringValue(element, "id");

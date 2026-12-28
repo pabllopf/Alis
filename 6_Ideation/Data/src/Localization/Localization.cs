@@ -28,12 +28,33 @@ namespace Alis.Core.Aspect.Data.Localization
     /// </summary>
     public static class Loc
     {
+        /// <summary>
+        /// The sync
+        /// </summary>
         private static readonly object Sync = new object();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, LanguageInfo> LanguageMap = new Dictionary<string, LanguageInfo>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The language info
+        /// </summary>
         private static readonly List<LanguageInfo> LanguageList = new List<LanguageInfo>();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, Dictionary<string, string>> Catalogs = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The current language
+        /// </summary>
         private static string _currentLanguage = "en";
+        /// <summary>
+        /// The fallback language
+        /// </summary>
         private static string _fallbackLanguage = "en";
+        /// <summary>
+        /// The invariant culture
+        /// </summary>
         private static CultureInfo _culture = CultureInfo.InvariantCulture;
 
         /// <summary>Raised after the active language changes.</summary>
@@ -358,6 +379,12 @@ namespace Alis.Core.Aspect.Data.Localization
             return normalized.ToLowerInvariant();
         }
 
+        /// <summary>
+        /// Tries the resolve installed language using the specified code
+        /// </summary>
+        /// <param name="code">The code</param>
+        /// <param name="resolved">The resolved</param>
+        /// <returns>The bool</returns>
         private static bool TryResolveInstalledLanguage(string code, out string resolved)
         {
             string normalized = NormalizeLanguage(code);
@@ -380,6 +407,11 @@ namespace Alis.Core.Aspect.Data.Localization
             return false;
         }
 
+        /// <summary>
+        /// Applies the language using the specified language
+        /// </summary>
+        /// <param name="language">The language</param>
+        /// <param name="persist">The persist</param>
         private static void ApplyLanguage(string language, bool persist)
         {
             string normalized = NormalizeLanguage(language);

@@ -57,7 +57,13 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneNavGrid
     {
+        /// <summary>
+        /// The blocked
+        /// </summary>
         private readonly bool[] _blocked;
+        /// <summary>
+        /// The cost
+        /// </summary>
         private readonly float[] _cost;
 
         /// <summary>Initializes an open rectangular grid.</summary>
@@ -470,6 +476,15 @@ namespace Alis.App.Engine.Engine2D
             return TryFindPath(sx, sy, gx, gy, options, out path, out error);
         }
 
+        /// <summary>
+        /// Validates the cell using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="path">The path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool ValidateCell(int x, int y, string label, SceneNavPath path, ref string error)
         {
             if (!InBounds(x, y))
@@ -489,6 +504,18 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Builds the path result using the specified grid
+        /// </summary>
+        /// <param name="grid">The grid</param>
+        /// <param name="startIndex">The start index</param>
+        /// <param name="endIndex">The end index</param>
+        /// <param name="goalX">The goal</param>
+        /// <param name="goalY">The goal</param>
+        /// <param name="options">The options</param>
+        /// <param name="path">The path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool BuildPathResult(SceneNavGrid grid, int startIndex, int endIndex, int goalX, int goalY,
             SceneNavPathOptions options, SceneNavPath path, out string error)
         {
@@ -523,6 +550,12 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Fills the points using the specified grid
+        /// </summary>
+        /// <param name="grid">The grid</param>
+        /// <param name="indices">The indices</param>
+        /// <param name="path">The path</param>
         private static void FillPoints(SceneNavGrid grid, List<int> indices, SceneNavPath path)
         {
             for (int i = 0; i < indices.Count; i++)
@@ -535,6 +568,15 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Heuristics the x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="goalX">The goal</param>
+        /// <param name="goalY">The goal</param>
+        /// <param name="options">The options</param>
+        /// <returns>The float</returns>
         private static float Heuristic(int x, int y, int goalX, int goalY, SceneNavPathOptions options)
         {
             int dx = EngineMath.Abs(goalX - x);
@@ -554,15 +596,42 @@ namespace Alis.App.Engine.Engine2D
             return value * options.HeuristicWeight;
         }
 
+        /// <summary>
+        /// The direction xs
+        /// </summary>
         private static readonly int[] DirectionXs = { 1, 1, 0, -1, -1, -1, 0, 1 };
+        /// <summary>
+        /// The direction ys
+        /// </summary>
         private static readonly int[] DirectionYs = { 0, 1, 1, 1, 0, -1, -1, -1 };
 
+        /// <summary>
+        /// Directions the x using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
+        /// <returns>The int</returns>
         private static int DirectionX(int direction) => DirectionXs[direction];
 
+        /// <summary>
+        /// Directions the y using the specified direction
+        /// </summary>
+        /// <param name="direction">The direction</param>
+        /// <returns>The int</returns>
         private static int DirectionY(int direction) => DirectionYs[direction];
 
+        /// <summary>
+        /// The heap node
+        /// </summary>
         private readonly struct HeapNode
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="HeapNode"/> class
+            /// </summary>
+            /// <param name="index">The index</param>
+            /// <param name="f">The </param>
+            /// <param name="h">The </param>
+            /// <param name="y">The </param>
+            /// <param name="x">The </param>
             public HeapNode(int index, float f, float h, int y, int x)
             {
                 Index = index;
@@ -572,24 +641,60 @@ namespace Alis.App.Engine.Engine2D
                 X = x;
             }
 
+            /// <summary>
+            /// Gets the value of the index
+            /// </summary>
             public int Index { get; }
+            /// <summary>
+            /// Gets the value of the f
+            /// </summary>
             public float F { get; }
+            /// <summary>
+            /// Gets the value of the h
+            /// </summary>
             public float H { get; }
+            /// <summary>
+            /// Gets the value of the y
+            /// </summary>
             public int Y { get; }
+            /// <summary>
+            /// Gets the value of the x
+            /// </summary>
             public int X { get; }
         }
 
+        /// <summary>
+        /// The min heap class
+        /// </summary>
         private sealed class MinHeap
         {
+            /// <summary>
+            /// The items
+            /// </summary>
             private HeapNode[] _items;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="MinHeap"/> class
+            /// </summary>
+            /// <param name="capacity">The capacity</param>
             public MinHeap(int capacity)
             {
                 _items = new HeapNode[EngineMath.Max(4, capacity)];
             }
 
+            /// <summary>
+            /// Gets or sets the value of the count
+            /// </summary>
             public int Count { get; private set; }
 
+            /// <summary>
+            /// Pushes the index
+            /// </summary>
+            /// <param name="index">The index</param>
+            /// <param name="f">The </param>
+            /// <param name="h">The </param>
+            /// <param name="y">The </param>
+            /// <param name="x">The </param>
             public void Push(int index, float f, float h, int y, int x)
             {
                 if (Count == _items.Length)
@@ -616,6 +721,10 @@ namespace Alis.App.Engine.Engine2D
                 }
             }
 
+            /// <summary>
+            /// Pops this instance
+            /// </summary>
+            /// <returns>The result</returns>
             public HeapNode Pop()
             {
                 HeapNode result = _items[0];
@@ -651,6 +760,12 @@ namespace Alis.App.Engine.Engine2D
                 return result;
             }
 
+            /// <summary>
+            /// Lesses the a
+            /// </summary>
+            /// <param name="a">The </param>
+            /// <param name="b">The </param>
+            /// <returns>The bool</returns>
             private static bool Less(HeapNode a, HeapNode b)
             {
                 if (a.F < b.F - 0.00001f)
@@ -686,8 +801,17 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Optional adapter keeping a navigation grid synchronized with a tilemap layer revision.</summary>
     public sealed class SceneTileNavAdapter
     {
+        /// <summary>
+        /// The last revision
+        /// </summary>
         private int _lastRevision = -1;
+        /// <summary>
+        /// The min value
+        /// </summary>
         private int _lastLayerIndex = int.MinValue;
+        /// <summary>
+        /// The min value
+        /// </summary>
         private int _lastRadius = int.MinValue;
 
         /// <summary>Gets the latest synchronized grid, or null before <see cref="Sync" />.</summary>
@@ -770,8 +894,17 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets the time remaining before another automatic replan is allowed.</summary>
         public float ReplanTimer { get; private set; }
 
+        /// <summary>
+        /// The velocity
+        /// </summary>
         private float _velocityX;
+        /// <summary>
+        /// The velocity
+        /// </summary>
         private float _velocityY;
+        /// <summary>
+        /// The options
+        /// </summary>
         private SceneNavPathOptions _options;
 
         /// <summary>Sets a destination and computes a fresh path.</summary>
@@ -900,6 +1033,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Moves the towards using the specified current
+        /// </summary>
+        /// <param name="current">The current</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxDelta">The max delta</param>
+        /// <returns>The float</returns>
         private static float MoveTowards(float current, float target, float maxDelta)
         {
             if (EngineMathF.Abs(target - current) <= maxDelta)
@@ -1108,12 +1248,23 @@ namespace Alis.App.Engine.Engine2D
             return Limit(NormalizeOrZero(sum) * maxAcceleration, maxAcceleration);
         }
 
+        /// <summary>
+        /// Normalizes the or zero using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The vector</returns>
         private static Vector2F NormalizeOrZero(Vector2F value)
         {
             float length = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);
             return length <= 0.00001f ? default : new Vector2F(value.X / length, value.Y / length);
         }
 
+        /// <summary>
+        /// Limits the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="max">The max</param>
+        /// <returns>The vector</returns>
         private static Vector2F Limit(Vector2F value, float max)
         {
             float length = EngineMathF.Sqrt(value.X * value.X + value.Y * value.Y);

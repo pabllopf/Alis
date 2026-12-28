@@ -67,6 +67,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Runs the info using the specified output
+        /// </summary>
+        /// <param name="output">The output</param>
+        /// <returns>The int</returns>
         private static int RunInfo(TextWriter output)
         {
             PlatformCapabilities capabilities = PlatformCapabilities.DetectHeadless();
@@ -87,6 +92,13 @@ namespace Alis.App.Engine.Engine2D
             return 0;
         }
 
+        /// <summary>
+        /// Runs the assets using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="output">The output</param>
+        /// <param name="error">The error</param>
+        /// <returns>The int</returns>
         private static int RunAssets(string[] args, TextWriter output, TextWriter error)
         {
             if (args.Length < 3)
@@ -228,6 +240,13 @@ namespace Alis.App.Engine.Engine2D
             return 2;
         }
 
+        /// <summary>
+        /// Runs the validate using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="output">The output</param>
+        /// <param name="error">The error</param>
+        /// <returns>The int</returns>
         private static int RunValidate(string[] args, TextWriter output, TextWriter error)
         {
             if (args.Length < 2)
@@ -254,6 +273,13 @@ namespace Alis.App.Engine.Engine2D
             return validation.IsValid ? 0 : 1;
         }
 
+        /// <summary>
+        /// Runs the export using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="output">The output</param>
+        /// <param name="error">The error</param>
+        /// <returns>The int</returns>
         private static int RunExport(string[] args, TextWriter output, TextWriter error)
         {
             if (args.Length < 3)
@@ -287,6 +313,13 @@ namespace Alis.App.Engine.Engine2D
             return 0;
         }
 
+        /// <summary>
+        /// Runs the simulation using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="output">The output</param>
+        /// <param name="error">The error</param>
+        /// <returns>The int</returns>
         private static int RunSimulation(string[] args, TextWriter output, TextWriter error)
         {
             if (args.Length < 2)
@@ -358,6 +391,13 @@ namespace Alis.App.Engine.Engine2D
             return 0;
         }
 
+        /// <summary>
+        /// Runs the render using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="output">The output</param>
+        /// <param name="error">The error</param>
+        /// <returns>The int</returns>
         private static int RunRender(string[] args, TextWriter output, TextWriter error)
         {
             if (args.Length < 3)
@@ -419,6 +459,13 @@ namespace Alis.App.Engine.Engine2D
             return 0;
         }
 
+        /// <summary>
+        /// Tries the load scene using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="scene">The scene</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryLoadScene(string path, out SceneDocument scene, out string error)
         {
             scene = null;
@@ -455,6 +502,14 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Tries the parse options using the specified args
+        /// </summary>
+        /// <param name="args">The args</param>
+        /// <param name="start">The start</param>
+        /// <param name="options">The options</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool TryParseOptions(string[] args, int start, out Dictionary<string, string> options,
             out string error)
         {
@@ -488,18 +543,37 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Gets the int option using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The int</returns>
         private static int GetIntOption(Dictionary<string, string> options, string key, int fallback) =>
             options.TryGetValue(key, out string value) &&
             int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Gets the float option using the specified options
+        /// </summary>
+        /// <param name="options">The options</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float GetFloatOption(Dictionary<string, string> options, string key, float fallback) =>
             options.TryGetValue(key, out string value) &&
             float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed)
                 ? parsed
                 : fallback;
 
+        /// <summary>
+        /// Writes the bmp using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="framebuffer">The framebuffer</param>
         private static void WriteBmp(string path, SoftwareFramebuffer framebuffer)
         {
             int width = framebuffer.Width;
@@ -544,6 +618,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Writes the usage using the specified writer
+        /// </summary>
+        /// <param name="writer">The writer</param>
         private static void WriteUsage(TextWriter writer)
         {
             writer.WriteLine("Alis Engine CLI " + Version);

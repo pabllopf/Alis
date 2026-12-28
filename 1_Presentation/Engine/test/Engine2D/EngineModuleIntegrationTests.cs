@@ -12,6 +12,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Verifies the 2D runtime uses the Alis physics, ECS, audio and graphics modules.</summary>
     public class EngineModuleIntegrationTests
     {
+        /// <summary>
+        /// Creates the scene
+        /// </summary>
+        /// <returns>The scene</returns>
         private static SceneDocument CreateScene()
         {
             SceneDocument scene = new SceneDocument
@@ -71,6 +75,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return scene;
         }
 
+        /// <summary>
+        /// Tests that runtime should use alis physics ecs audio graphics and particle modules
+        /// </summary>
         [Fact]
         public void Runtime_ShouldUseAlisPhysicsEcsAudioGraphicsAndParticleModules()
         {
@@ -126,6 +133,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(afterStep.VfxParticles > 0);
         }
 
+        /// <summary>
+        /// Tests that physics queries should use alis physic broadphase and ray cast
+        /// </summary>
         [Fact]
         public void PhysicsQueries_ShouldUseAlisPhysicBroadphaseAndRayCast()
         {
@@ -167,6 +177,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(physics.QueryPoint(new Vector2F(50f, 50f), out _));
         }
 
+        /// <summary>
+        /// Tests that ecs should sync transforms and query components through alis ecs
+        /// </summary>
         [Fact]
         public void Ecs_ShouldSyncTransformsAndQueryComponentsThroughAlisEcs()
         {

@@ -16,6 +16,11 @@ namespace Alis.App.Engine.Test.Editor
     /// </summary>
     public class ScenePhysicsTests
     {
+        /// <summary>
+        /// Creates the physics scene using the specified gravity
+        /// </summary>
+        /// <param name="gravity">The gravity</param>
+        /// <returns>The scene document</returns>
         private static SceneDocument CreatePhysicsScene(float gravity = 980f)
         {
             return new SceneDocument
@@ -26,6 +31,19 @@ namespace Alis.App.Engine.Test.Editor
             };
         }
 
+        /// <summary>
+        /// Adds the box using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="isStatic">The is static</param>
+        /// <param name="physicsEnabled">The physics enabled</param>
+        /// <returns>The scene object</returns>
         private static SceneObject AddBox(SceneDocument scene, int id, string name, float x, float y, float width, float height, bool isStatic, bool physicsEnabled = true)
         {
             SceneObject sceneObject = new SceneObject

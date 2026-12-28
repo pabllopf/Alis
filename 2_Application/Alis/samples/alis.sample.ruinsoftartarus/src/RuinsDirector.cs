@@ -43,22 +43,73 @@ namespace Alis.Sample.RuinsOfTartarus
     /// </summary>
     public sealed class RuinsDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The ruins game
+        /// </summary>
         private readonly RuinsGame _game = new RuinsGame();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The background
+        /// </summary>
         private Image _backgroundA;
+        /// <summary>
+        /// The background
+        /// </summary>
         private Image _backgroundB;
+        /// <summary>
+        /// The floor
+        /// </summary>
         private Image _floor;
+        /// <summary>
+        /// The wall
+        /// </summary>
         private Image _wall;
+        /// <summary>
+        /// The player
+        /// </summary>
         private Image _player;
+        /// <summary>
+        /// The enemy
+        /// </summary>
         private Image _enemy;
+        /// <summary>
+        /// The bullet
+        /// </summary>
         private Image _bullet;
+        /// <summary>
+        /// The coin
+        /// </summary>
         private Image _coin;
+        /// <summary>
+        /// The heart
+        /// </summary>
         private Image _heart;
+        /// <summary>
+        /// The menu icon
+        /// </summary>
         private Image _menuIcon;
+        /// <summary>
+        /// The up
+        /// </summary>
         private bool _up;
+        /// <summary>
+        /// The down
+        /// </summary>
         private bool _down;
+        /// <summary>
+        /// The left
+        /// </summary>
         private bool _left;
+        /// <summary>
+        /// The right
+        /// </summary>
         private bool _right;
+        /// <summary>
+        /// The animation time
+        /// </summary>
         private float _animationTime;
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -190,6 +241,11 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Updates the movement using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateMovement(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.W || key == ConsoleKey.UpArrow)
@@ -210,6 +266,12 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -226,6 +288,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -240,6 +305,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -259,6 +327,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -272,6 +343,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Activates the victory menu
+        /// </summary>
         private void ActivateVictoryMenu()
         {
             string item = _game.VictoryMenu.SelectedItem;
@@ -285,6 +359,9 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -311,6 +388,13 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -377,6 +461,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the arena using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawArena(UiBatch ui)
         {
             float width = RuinsGame.ArenaRight - RuinsGame.ArenaLeft;
@@ -416,6 +504,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the player using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPlayer(UiBatch ui)
         {
             if (_game.InvulnerableSeconds > 0f && ((int) (_animationTime * 12f) % 2 == 0))
@@ -435,6 +527,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the enemies using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEnemies(UiBatch ui)
         {
             for (int i = 0; i < _game.Enemies.Count; i++)
@@ -453,6 +549,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the shots using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawShots(UiBatch ui)
         {
             for (int i = 0; i < _game.Shots.Count; i++)
@@ -470,6 +570,10 @@ namespace Alis.Sample.RuinsOfTartarus
             }
         }
 
+        /// <summary>
+        /// Draws the pickups using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawPickups(UiBatch ui)
         {
             for (int i = 0; i < _game.Pickups.Count; i++)

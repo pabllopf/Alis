@@ -103,6 +103,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             Assert.True(speedAtObelisk < speedFar, "Obelisk slow must reduce enemy movement speed.");
         }
 
+        /// <summary>
+        /// Moves the speed for using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="unit">The unit</param>
+        /// <returns>The float</returns>
         private static float MoveSpeedFor(SimWorld world, Unit unit)
         {
             return unit.Def.Speed * (1f - world.GetEnemyBuildingSlow(unit));

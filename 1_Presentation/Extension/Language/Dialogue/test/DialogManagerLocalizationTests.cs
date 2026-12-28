@@ -13,6 +13,10 @@ namespace Alis.Extension.Language.Dialogue.Test
     /// <summary>Tests the optional text resolver and next-dialog transitions of DialogManager.</summary>
     public class DialogManagerLocalizationTests
     {
+        /// <summary>
+        /// Creates the manager
+        /// </summary>
+        /// <returns>The manager</returns>
         private static DialogManager CreateManager()
         {
             DialogManager manager = new DialogManager();
@@ -28,6 +32,10 @@ namespace Alis.Extension.Language.Dialogue.Test
             return manager;
         }
 
+        /// <summary>
+        /// Tables
+        /// </summary>
+        /// <returns>A dictionary of string and string</returns>
         private static Dictionary<string, string> Table()
         {
             return new Dictionary<string, string>
@@ -160,15 +168,30 @@ namespace Alis.Extension.Language.Dialogue.Test
             Assert.Equal("first", manager.GetCurrentDialog().Id);
         }
 
+        /// <summary>
+        /// The recording observer class
+        /// </summary>
+        /// <seealso cref="IDialogEventObserver"/>
         private sealed class RecordingObserver : IDialogEventObserver
         {
+            /// <summary>
+            /// The events
+            /// </summary>
             private readonly List<DialogEventType> _events;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="RecordingObserver"/> class
+            /// </summary>
+            /// <param name="events">The events</param>
             public RecordingObserver(List<DialogEventType> events)
             {
                 _events = events;
             }
 
+            /// <summary>
+            /// Ons the dialog event using the specified dialog event
+            /// </summary>
+            /// <param name="dialogEvent">The dialog event</param>
             public void OnDialogEvent(DialogEvent dialogEvent)
             {
                 _events.Add(dialogEvent.EventType);

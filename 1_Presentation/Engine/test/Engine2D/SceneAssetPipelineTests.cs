@@ -13,24 +13,55 @@ namespace Alis.App.Engine.Test.Engine2D
     /// </summary>
     public class SceneAssetPipelineTests
     {
+        /// <summary>
+        /// The dependency importer class
+        /// </summary>
+        /// <seealso cref="IAssetImporter"/>
         private sealed class DependencyImporter : IAssetImporter
         {
+            /// <summary>
+            /// Gets the value of the id
+            /// </summary>
             public string Id => "test.dependency";
+            /// <summary>
+            /// Gets or sets the value of the version
+            /// </summary>
             public int Version { get; set; } = 1;
+            /// <summary>
+            /// Gets the value of the settings schema
+            /// </summary>
             public IReadOnlyList<AssetImportSettingDefinition> SettingsSchema { get; } = new[]
             {
                 new AssetImportSettingDefinition {Name = "dependency", Kind = AssetImportSettingKind.String},
                 new AssetImportSettingDefinition {Name = "artifact", Kind = AssetImportSettingKind.Bool, DefaultValue = "true"}
             };
+            /// <summary>
+            /// Gets or sets the value of the inspect calls
+            /// </summary>
             public int InspectCalls { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the import calls
+            /// </summary>
             public int ImportCalls { get; private set; }
 
+            /// <summary>
+            /// Cans the import using the specified relative path
+            /// </summary>
+            /// <param name="relativePath">The relative path</param>
+            /// <param name="sourceBytes">The source bytes</param>
+            /// <param name="error">The error</param>
+            /// <returns>The bool</returns>
             public bool CanImport(string relativePath, byte[] sourceBytes, out string error)
             {
                 error = string.Empty;
                 return relativePath.EndsWith(".dep", StringComparison.OrdinalIgnoreCase);
             }
 
+            /// <summary>
+            /// Inspects the context
+            /// </summary>
+            /// <param name="context">The context</param>
+            /// <returns>The inspection</returns>
             public AssetImportInspection Inspect(AssetImportContext context)
             {
                 InspectCalls++;
@@ -44,6 +75,11 @@ namespace Alis.App.Engine.Test.Engine2D
                 return inspection;
             }
 
+            /// <summary>
+            /// Imports the context
+            /// </summary>
+            /// <param name="context">The context</param>
+            /// <returns>The result</returns>
             public AssetImportResult Import(AssetImportContext context)
             {
                 ImportCalls++;
@@ -62,6 +98,10 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the temp project
+        /// </summary>
+        /// <returns>The root</returns>
         private static string CreateTempProject()
         {
             string root = Path.Combine(Path.GetTempPath(), "alis_asset_pipeline_" + Guid.NewGuid().ToString("N"));
@@ -69,6 +109,10 @@ namespace Alis.App.Engine.Test.Engine2D
             return root;
         }
 
+        /// <summary>
+        /// Deletes the temp project using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
         private static void DeleteTempProject(string root)
         {
             try
@@ -84,12 +128,25 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Pngs the 2x 2
+        /// </summary>
+        /// <returns>The byte array</returns>
         private static byte[] Png2x2()
         {
             return Convert.FromBase64String(
                 "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP4z8DwHwyBNBAw/AcAR8oI+ItOQ4UAAAAASUVORK5CYII=");
         }
 
+        /// <summary>
+        /// Bmps the 24 using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="red">The red</param>
+        /// <param name="green">The green</param>
+        /// <param name="blue">The blue</param>
+        /// <returns>The bmp</returns>
         private static byte[] Bmp24(int width, int height, byte red, byte green, byte blue)
         {
             int rowSize = (width * 3 + 3) & ~3;
@@ -119,6 +176,12 @@ namespace Alis.App.Engine.Test.Engine2D
             return bmp;
         }
 
+        /// <summary>
+        /// Writes the int 32 using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="offset">The offset</param>
+        /// <param name="value">The value</param>
         private static void WriteInt32(byte[] data, int offset, int value)
         {
             data[offset] = (byte) value;
@@ -127,6 +190,13 @@ namespace Alis.App.Engine.Test.Engine2D
             data[offset + 3] = (byte) (value >> 24);
         }
 
+        /// <summary>
+        /// Writes the asset using the specified root
+        /// </summary>
+        /// <param name="root">The root</param>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="bytes">The bytes</param>
+        /// <returns>The full</returns>
         private static string WriteAsset(string root, string relativePath, byte[] bytes)
         {
             string full = Path.Combine(root, relativePath.Replace('/', Path.DirectorySeparatorChar));
@@ -135,6 +205,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return full;
         }
 
+        /// <summary>
+        /// Tests that import texture creates stable metadata artifacts sub assets and cache
+        /// </summary>
         [Fact]
         public void ImportTexture_CreatesStableMetadataArtifactsSubAssetsAndCache()
         {
@@ -210,6 +283,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that import batch isolates corrupt files and honors cancellation
+        /// </summary>
         [Fact]
         public void ImportBatch_IsolatesCorruptFilesAndHonorsCancellation()
         {
@@ -265,6 +341,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that import dependencies and version invalidate only when inputs change
+        /// </summary>
         [Fact]
         public void ImportDependenciesAndVersion_InvalidateOnlyWhenInputsChange()
         {
@@ -341,6 +420,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that import rejects corrupt metadata oversized sources and preserves existing state
+        /// </summary>
         [Fact]
         public void Import_RejectsCorruptMetadataOversizedSourcesAndPreservesExistingState()
         {
@@ -406,6 +488,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that move asset preserves guid and metadata and rejects conflicts
+        /// </summary>
         [Fact]
         public void MoveAsset_PreservesGuidAndMetadataAndRejectsConflicts()
         {
@@ -444,6 +529,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that catalog detects duplicates orphans cycles and supports provenance queries
+        /// </summary>
         [Fact]
         public void Catalog_DetectsDuplicatesOrphansCyclesAndSupportsProvenanceQueries()
         {
@@ -547,6 +635,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that engine cli assets scan and import expose pipeline
+        /// </summary>
         [Fact]
         public void EngineCli_AssetsScanAndImport_ExposePipeline()
         {
@@ -587,6 +678,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that asset pipeline artifact tamper triggers reimport and browser is explicitly unsupported
+        /// </summary>
         [Fact]
         public void AssetPipeline_ArtifactTamperTriggersReimportAndBrowserIsExplicitlyUnsupported()
         {

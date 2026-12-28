@@ -10,6 +10,9 @@ using System.Numerics;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
         /// <summary>Heals allied units inside completed buildings with a healing aura.</summary>

@@ -12,6 +12,9 @@ using Alis.Core.Graphic.Ui;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
         /// <summary>Draws the top-most yes/no confirmation dialog and blocks every underlying region.</summary>

@@ -15,21 +15,54 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
     /// <summary>Categories shown as tabs in the in-game encyclopedia.</summary>
     public enum WikiCategory
     {
+        /// <summary>
+        /// The units wiki category
+        /// </summary>
         Units = 0,
+        /// <summary>
+        /// The buildings wiki category
+        /// </summary>
         Buildings = 1,
+        /// <summary>
+        /// The technologies wiki category
+        /// </summary>
         Technologies = 2,
+        /// <summary>
+        /// The equipment wiki category
+        /// </summary>
         Equipment = 3,
+        /// <summary>
+        /// The factions wiki category
+        /// </summary>
         Factions = 4,
+        /// <summary>
+        /// The missions wiki category
+        /// </summary>
         Missions = 5,
+        /// <summary>
+        /// The guide wiki category
+        /// </summary>
         Guide = 6
     }
 
     /// <summary>Visual role of one line in the wiki detail pane.</summary>
     public enum WikiLineKind
     {
+        /// <summary>
+        /// The normal wiki line kind
+        /// </summary>
         Normal = 0,
+        /// <summary>
+        /// The heading wiki line kind
+        /// </summary>
         Heading = 1,
+        /// <summary>
+        /// The accent wiki line kind
+        /// </summary>
         Accent = 2,
+        /// <summary>
+        /// The muted wiki line kind
+        /// </summary>
         Muted = 3
     }
 
@@ -51,7 +84,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
     /// <summary>One formatted line of an encyclopedia article.</summary>
     public sealed class WikiLine
     {
+        /// <summary>
+        /// Gets or sets the value of the text
+        /// </summary>
         public string Text { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the kind
+        /// </summary>
         public WikiLineKind Kind { get; set; }
         /// <summary>Clickable references mentioned in this line, ordered by position.</summary>
         public List<WikiLink> Links { get; } = new List<WikiLink>();
@@ -60,13 +99,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
     /// <summary>One encyclopedia entry inside a category.</summary>
     public sealed class WikiEntry
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public string Name { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the subtitle
+        /// </summary>
         public string Subtitle { get; set; } = string.Empty;
         /// <summary>Sprite file used for the portrait card (u_*.bmp / b_*.bmp), or empty.</summary>
         public string PortraitSprite { get; set; } = string.Empty;
         /// <summary>Icon name (ui_i_&lt;name&gt;.bmp) used when no portrait is available.</summary>
         public string Icon { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets the value of the lines
+        /// </summary>
         public List<WikiLine> Lines { get; } = new List<WikiLine>();
     }
 
@@ -92,6 +143,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             "soldier", "building", "tech", "weapon", "faction", "missions", "guide"
         };
 
+        /// <summary>
+        /// The guide ids
+        /// </summary>
         private static readonly string[] GuideIds =
         {
             "economy", "combat", "siege", "defenses", "mounts", "naval", "support", "ai", "saving", "controls", "climate"
@@ -138,14 +192,34 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return entries;
         }
 
+        /// <summary>
+        /// The wiki link target class
+        /// </summary>
         private sealed class WikiLinkTarget
         {
+            /// <summary>
+            /// The category
+            /// </summary>
             public int Category;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string EntryId = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Name = string.Empty;
+            /// <summary>
+            /// The list
+            /// </summary>
             public List<string> Variants = new List<string>();
         }
 
+        /// <summary>
+        /// Builds the link targets using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <returns>The targets</returns>
         private static List<WikiLinkTarget> BuildLinkTargets(GameDatabase db)
         {
             List<WikiLinkTarget> targets = new List<WikiLinkTarget>();
@@ -188,6 +262,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return targets;
         }
 
+        /// <summary>
+        /// Factions the aliases using the specified faction id
+        /// </summary>
+        /// <param name="factionId">The faction id</param>
+        /// <returns>The string array</returns>
         private static string[] FactionAliases(string factionId)
         {
             string code = Loc.CurrentCode;
@@ -210,6 +289,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             }
         }
 
+        /// <summary>
+        /// Adds the link target using the specified targets
+        /// </summary>
+        /// <param name="targets">The targets</param>
+        /// <param name="category">The category</param>
+        /// <param name="entryId">The entry id</param>
+        /// <param name="name">The name</param>
+        /// <param name="aliases">The aliases</param>
         private static void AddLinkTarget(List<WikiLinkTarget> targets, int category, string entryId, string name, string[] aliases = null)
         {
             if (string.IsNullOrWhiteSpace(entryId) || string.IsNullOrWhiteSpace(name))
@@ -241,6 +328,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             targets.Add(target);
         }
 
+        /// <summary>
+        /// Adds the variant using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="text">The text</param>
         private static void AddVariant(WikiLinkTarget target, string text)
         {
             if (string.IsNullOrWhiteSpace(text))
@@ -264,6 +356,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             }
         }
 
+        /// <summary>
+        /// Adds the plain variant using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="text">The text</param>
         private static void AddPlainVariant(WikiLinkTarget target, string text)
         {
             if (text.Length >= 2 && !target.Variants.Exists(v => string.Equals(v, text, StringComparison.OrdinalIgnoreCase)))
@@ -272,6 +369,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             }
         }
 
+        /// <summary>
+        /// Links the entries using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="category">The category</param>
+        /// <param name="entries">The entries</param>
         private static void LinkEntries(GameDatabase db, int category, List<WikiEntry> entries)
         {
             if (entries == null || entries.Count == 0)
@@ -309,6 +412,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             }
         }
 
+        /// <summary>
+        /// Links the line using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="category">The category</param>
+        /// <param name="line">The line</param>
+        /// <param name="variants">The variants</param>
         private static void LinkLine(WikiEntry entry, int category, WikiLine line, List<KeyValuePair<string, WikiLinkTarget>> variants)
         {
             if (line == null || string.IsNullOrEmpty(line.Text))
@@ -365,6 +475,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             line.Links.AddRange(found);
         }
 
+        /// <summary>
+        /// Ises the word boundary using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="index">The index</param>
+        /// <returns>The bool</returns>
         private static bool IsWordBoundary(string text, int index)
         {
             if (index < 0 || index >= text.Length)
@@ -376,6 +492,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return !char.IsLetterOrDigit(c) && c != '_';
         }
 
+        /// <summary>
+        /// Hases the used using the specified used
+        /// </summary>
+        /// <param name="used">The used</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
+        /// <returns>The bool</returns>
         private static bool HasUsed(bool[] used, int start, int end)
         {
             for (int i = start; i < end && i < used.Length; i++)
@@ -389,51 +512,123 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return false;
         }
 
+        /// <summary>
+        /// Normals the entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="text">The text</param>
         private static void Normal(WikiEntry entry, string text)
         {
             entry.Lines.Add(new WikiLine { Kind = WikiLineKind.Normal, Text = text });
         }
 
+        /// <summary>
+        /// Headings the entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="key">The key</param>
+        /// <param name="args">The args</param>
         private static void Heading(WikiEntry entry, string key, params object[] args)
         {
             entry.Lines.Add(new WikiLine { Kind = WikiLineKind.Heading, Text = Loc.T(key, args) });
         }
 
+        /// <summary>
+        /// Texts the entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="key">The key</param>
+        /// <param name="args">The args</param>
         private static void Text(WikiEntry entry, string key, params object[] args)
         {
             entry.Lines.Add(new WikiLine { Kind = WikiLineKind.Normal, Text = Loc.T(key, args) });
         }
 
+        /// <summary>
+        /// Accents the entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="key">The key</param>
+        /// <param name="args">The args</param>
         private static void Accent(WikiEntry entry, string key, params object[] args)
         {
             entry.Lines.Add(new WikiLine { Kind = WikiLineKind.Accent, Text = Loc.T(key, args) });
         }
 
+        /// <summary>
+        /// Muteds the entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <param name="key">The key</param>
+        /// <param name="args">The args</param>
         private static void Muted(WikiEntry entry, string key, params object[] args)
         {
             entry.Lines.Add(new WikiLine { Kind = WikiLineKind.Muted, Text = Loc.T(key, args) });
         }
 
+        /// <summary>
+        /// Factions the name using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         private static string FactionName(GameDatabase db, string id)
             => db.TryFaction(id, out FactionDef faction) ? Loc.T(faction.Name) : id;
 
+        /// <summary>
+        /// Buildings the name using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         private static string BuildingName(GameDatabase db, string id)
             => db.TryBuilding(id, out BuildingDef building) ? Loc.T(building.Name) : id;
 
+        /// <summary>
+        /// Units the name using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         private static string UnitName(GameDatabase db, string id)
             => db.TryUnit(id, out UnitDef unit) ? Loc.T(unit.Name) : id;
 
+        /// <summary>
+        /// Teches the name using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         private static string TechName(GameDatabase db, string id)
             => db.TryTech(id, out TechDef tech) ? Loc.T(tech.Name) : id;
 
+        /// <summary>
+        /// Equipments the name using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="id">The id</param>
+        /// <returns>The string</returns>
         private static string EquipmentName(GameDatabase db, string id)
             => db.TryEquipment(id, out EquipmentDef item) ? Loc.T(item.Name) : id;
 
+        /// <summary>
+        /// Players the name using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="owner">The owner</param>
+        /// <returns>The string</returns>
         private static string PlayerName(MissionDef mission, int owner)
             => mission != null && mission.Players != null && owner >= 0 && owner < mission.Players.Count
                 ? Loc.T(mission.Players[owner].Name)
                 : owner.ToString();
 
+        /// <summary>
+        /// Joins the names using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="ids">The ids</param>
+        /// <param name="resolve">The resolve</param>
+        /// <returns>The string</returns>
         private static string JoinNames(GameDatabase db, IEnumerable<string> ids, Func<GameDatabase, string, string> resolve)
         {
             List<string> names = new List<string>();
@@ -448,10 +643,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return string.Join(", ", names);
         }
 
+        /// <summary>
+        /// Classes the key using the specified cls
+        /// </summary>
+        /// <param name="cls">The cls</param>
+        /// <returns>The string</returns>
         private static string ClassKey(string cls) => cls == "worker" || cls == "light" || cls == "medium" || cls == "heavy" || cls == "hero" || cls == "support" || cls == "siege"
             ? "wiki.class." + cls
             : cls;
 
+        /// <summary>
+        /// Builds the unit using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="unit">The unit</param>
+        /// <returns>The entry</returns>
         private static WikiEntry BuildUnit(GameDatabase db, UnitDef unit)
         {
             WikiEntry entry = new WikiEntry
@@ -542,6 +748,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return entry;
         }
 
+        /// <summary>
+        /// Weapons the line using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="entry">The entry</param>
+        /// <param name="labelKey">The label key</param>
+        /// <param name="weaponId">The weapon id</param>
         private static void WeaponLine(GameDatabase db, WikiEntry entry, string labelKey, string weaponId)
         {
             if (!db.TryEquipment(weaponId, out EquipmentDef weapon))
@@ -557,6 +770,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             });
         }
 
+        /// <summary>
+        /// Builds the building using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="building">The building</param>
+        /// <returns>The entry</returns>
         private static WikiEntry BuildBuilding(GameDatabase db, BuildingDef building)
         {
             WikiEntry entry = new WikiEntry
@@ -649,6 +868,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return entry;
         }
 
+        /// <summary>
+        /// Builds the tech using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="tech">The tech</param>
+        /// <returns>The entry</returns>
         private static WikiEntry BuildTech(GameDatabase db, TechDef tech)
         {
             WikiEntry entry = new WikiEntry
@@ -683,6 +908,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return entry;
         }
 
+        /// <summary>
+        /// Builds the equipment using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="item">The item</param>
+        /// <returns>The entry</returns>
         private static WikiEntry BuildEquipment(GameDatabase db, EquipmentDef item)
         {
             WikiEntry entry = new WikiEntry
@@ -719,6 +950,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return entry;
         }
 
+        /// <summary>
+        /// Builds the faction using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="faction">The faction</param>
+        /// <returns>The entry</returns>
         private static WikiEntry BuildFaction(GameDatabase db, FactionDef faction)
         {
             WikiEntry entry = new WikiEntry
@@ -758,6 +995,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return entry;
         }
 
+        /// <summary>
+        /// Builds the mission using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="info">The info</param>
+        /// <returns>The entry</returns>
         private static WikiEntry BuildMission(GameDatabase db, MissionInfo info)
         {
             MissionDef mission = GameDatabase.LoadMission(info.Id);
@@ -879,6 +1122,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Wiki
             return entry;
         }
 
+        /// <summary>
+        /// Builds the guide using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The entry</returns>
         private static WikiEntry BuildGuide(string id)
         {
             WikiEntry entry = new WikiEntry

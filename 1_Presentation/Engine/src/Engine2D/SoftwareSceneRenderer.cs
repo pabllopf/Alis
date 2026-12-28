@@ -15,23 +15,47 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public static class SoftwareSceneRenderer
     {
+        /// <summary>
+        /// The vector
+        /// </summary>
         private static readonly Vector4F CanvasColor = new Vector4F(0.055f, 0.06f, 0.07f, 1f);
+        /// <summary>
+        /// The texture gate
+        /// </summary>
         private static readonly object TextureGate = new object();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, SoftwareTexture> TextureCache =
             new Dictionary<string, SoftwareTexture>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>
+        /// The sorted scratch
+        /// </summary>
         [ThreadStatic]
         private static List<SceneObject> _sortedScratch;
 
+        /// <summary>
+        /// The supersample buffer
+        /// </summary>
         [ThreadStatic]
         private static SoftwareFramebuffer _supersampleBuffer;
 
+        /// <summary>
+        /// The options scratch
+        /// </summary>
         [ThreadStatic]
         private static GraphicsRenderOptions _optionsScratch;
 
+        /// <summary>
+        /// The render graph scratch
+        /// </summary>
         [ThreadStatic]
         private static SceneRenderGraph2D _renderGraphScratch;
 
+        /// <summary>
+        /// The execution plan scratch
+        /// </summary>
         [ThreadStatic]
         private static SceneRenderExecutionPlan2D _executionPlanScratch;
 
@@ -145,6 +169,14 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Renders the internal using the specified framebuffer
+        /// </summary>
+        /// <param name="framebuffer">The framebuffer</param>
+        /// <param name="scene">The scene</param>
+        /// <param name="view">The view</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="options">The options</param>
         private static void RenderInternal(SoftwareFramebuffer framebuffer, SceneDocument scene, SceneView view,
             string projectRoot, GraphicsRenderOptions options)
         {
@@ -275,6 +307,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Ensures the render plan using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="postProcessing">The post processing</param>
         private static void EnsureRenderPlan(int width, int height, bool postProcessing)
         {
             SceneRenderGraph2D graph = _renderGraphScratch;
@@ -295,6 +333,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Downsamples the source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="factor">The factor</param>
         private static void Downsample(SoftwareFramebuffer source, SoftwareFramebuffer destination, int factor)
         {
             int targetWidth = destination.Width;
@@ -331,6 +375,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Gets the texture using the specified texture path
+        /// </summary>
+        /// <param name="texturePath">The texture path</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The texture</returns>
         private static SoftwareTexture GetTexture(string texturePath, string projectRoot)
         {
             string normalized = texturePath.Replace('\\', '/').Trim();
@@ -358,6 +408,12 @@ namespace Alis.App.Engine.Engine2D
             return texture;
         }
 
+        /// <summary>
+        /// Loads the image using the specified texture path
+        /// </summary>
+        /// <param name="texturePath">The texture path</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The image</returns>
         private static Image LoadImage(string texturePath, string projectRoot)
         {
             if (!Engine2DPlatform.IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&

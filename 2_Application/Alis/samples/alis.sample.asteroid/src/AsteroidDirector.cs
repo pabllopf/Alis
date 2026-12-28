@@ -44,51 +44,173 @@ namespace Alis.Sample.Asteroid
     /// </summary>
     public sealed class AsteroidDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The ship sprite size
+        /// </summary>
         private const float ShipSpriteSize = 64f;
+        /// <summary>
+        /// The asteroid game
+        /// </summary>
         private readonly AsteroidGame _game = new AsteroidGame();
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _asteroidTextures = new Image[4];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _explosionFrames = new Image[6];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _thrustFrames = new Image[2];
+        /// <summary>
+        /// The visual effect
+        /// </summary>
         private readonly List<VisualEffect> _effects = new List<VisualEffect>();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The ship
+        /// </summary>
         private Image _ship;
+        /// <summary>
+        /// The bullet sprite
+        /// </summary>
         private Image _bulletSprite;
+        /// <summary>
+        /// The shield sprite
+        /// </summary>
         private Image _shieldSprite;
+        /// <summary>
+        /// The spark sprite
+        /// </summary>
         private Image _sparkSprite;
+        /// <summary>
+        /// The nebula
+        /// </summary>
         private Image _nebula;
+        /// <summary>
+        /// The planet
+        /// </summary>
         private Image _planet;
+        /// <summary>
+        /// The star small
+        /// </summary>
         private Image _starSmall;
+        /// <summary>
+        /// The star cross
+        /// </summary>
         private Image _starCross;
+        /// <summary>
+        /// The star bright
+        /// </summary>
         private Image _starBright;
+        /// <summary>
+        /// The turn left
+        /// </summary>
         private bool _turnLeft;
+        /// <summary>
+        /// The turn right
+        /// </summary>
         private bool _turnRight;
+        /// <summary>
+        /// The thrust
+        /// </summary>
         private bool _thrust;
+        /// <summary>
+        /// The visual time
+        /// </summary>
         private float _visualTime;
+        /// <summary>
+        /// The trail timer
+        /// </summary>
         private float _trailTimer;
+        /// <summary>
+        /// The wave banner
+        /// </summary>
         private float _waveBanner;
+        /// <summary>
+        /// The last wave
+        /// </summary>
         private int _lastWave;
+        /// <summary>
+        /// The visual random
+        /// </summary>
         private uint _visualRandom = 0xBADC0FFEu;
 
+        /// <summary>
+        /// The visual effect kind enum
+        /// </summary>
         private enum VisualEffectKind
         {
+            /// <summary>
+            /// The explosion visual effect kind
+            /// </summary>
             Explosion,
+            /// <summary>
+            /// The spark visual effect kind
+            /// </summary>
             Spark,
+            /// <summary>
+            /// The trail visual effect kind
+            /// </summary>
             Trail
         }
 
+        /// <summary>
+        /// The visual effect class
+        /// </summary>
         private sealed class VisualEffect
         {
+            /// <summary>
+            /// Gets or sets the value of the kind
+            /// </summary>
             public VisualEffectKind Kind { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the warm
+            /// </summary>
             public bool Warm { get; set; }
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(int r, int g, int b, byte alpha) => new Color(r, g, b, (int) alpha);
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -234,6 +356,11 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Updates the control flags using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="down">The down</param>
         private void UpdateControlFlags(ConsoleKey key, bool down)
         {
             if (key == ConsoleKey.A || key == ConsoleKey.LeftArrow)
@@ -250,6 +377,12 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -266,6 +399,9 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -279,6 +415,9 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -296,6 +435,9 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -309,6 +451,9 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Starts the run
+        /// </summary>
         private void StartRun()
         {
             _game.StartGame();
@@ -318,6 +463,9 @@ namespace Alis.Sample.Asteroid
             _waveBanner = 1.35f;
         }
 
+        /// <summary>
+        /// Returns the to menu
+        /// </summary>
         private void ReturnToMenu()
         {
             _game.ReturnToMenu();
@@ -325,6 +473,9 @@ namespace Alis.Sample.Asteroid
             _waveBanner = 0f;
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -347,6 +498,13 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -357,6 +515,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Plays the event sound using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
         private void PlayEventSound(AsteroidEvent gameEvent)
         {
             switch (gameEvent)
@@ -376,6 +538,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Spawns the event effect using the specified game event
+        /// </summary>
+        /// <param name="gameEvent">The game event</param>
         private void SpawnEventEffect(AsteroidEvent gameEvent)
         {
             if (gameEvent == AsteroidEvent.Hit)
@@ -391,11 +557,21 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Spawns the muzzle effect
+        /// </summary>
         private void SpawnMuzzleEffect()
         {
             AddSparks(_game.LastEventX, _game.LastEventY, 3, false, 0.35f);
         }
 
+        /// <summary>
+        /// Adds the explosion using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="duration">The duration</param>
         private void AddExplosion(float x, float y, float size, float duration)
         {
             _effects.Add(new VisualEffect
@@ -408,6 +584,14 @@ namespace Alis.Sample.Asteroid
             });
         }
 
+        /// <summary>
+        /// Adds the sparks using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="warm">The warm</param>
+        /// <param name="speedScale">The speed scale</param>
         private void AddSparks(float x, float y, int count, bool warm, float speedScale)
         {
             for (int i = 0; i < count; i++)
@@ -428,6 +612,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Updates the effects using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEffects(float deltaTime)
         {
             for (int i = _effects.Count - 1; i >= 0; i--)
@@ -443,6 +631,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Updates the trail using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateTrail(float deltaTime)
         {
             if (_game.Screen != AsteroidScreen.Playing || !_thrust)
@@ -473,6 +665,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;
@@ -524,6 +720,11 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the planet using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="menu">The menu</param>
         private void DrawPlanet(UiBatch ui, bool menu)
         {
             if (_planet == null)
@@ -538,6 +739,10 @@ namespace Alis.Sample.Asteroid
             ui.Image(_planet, x, y, size, size, WithAlpha(255, 255, 255, alpha));
         }
 
+        /// <summary>
+        /// Draws the stars using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawStars(UiBatch ui)
         {
             // Draw each star sprite in its own pass so the renderer batches all quads sharing a texture.
@@ -576,6 +781,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the menu asteroids using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenuAsteroids(UiBatch ui)
         {
             DrawAsteroidSprite(ui, 0, 178f, 342f, 100f, _visualTime * 10f);
@@ -584,6 +793,10 @@ namespace Alis.Sample.Asteroid
             DrawAsteroidSprite(ui, 3, 208f, 540f, 68f, -_visualTime * 17f);
         }
 
+        /// <summary>
+        /// Draws the menu ship using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenuShip(UiBatch ui)
         {
             float bob = (float) Math.Sin(_visualTime * 2.1f) * 5f;
@@ -611,6 +824,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the bullets using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBullets(UiBatch ui)
         {
             for (int i = 0; i < _game.Bullets.Count; i++)
@@ -631,6 +848,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the asteroids using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawAsteroids(UiBatch ui)
         {
             for (int i = 0; i < _game.Asteroids.Count; i++)
@@ -640,6 +861,15 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the asteroid sprite using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="variant">The variant</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="size">The size</param>
+        /// <param name="rotation">The rotation</param>
         private void DrawAsteroidSprite(UiBatch ui, int variant, float x, float y, float size, float rotation)
         {
             Image texture = _asteroidTextures[Math.Abs(variant) % _asteroidTextures.Length];
@@ -653,6 +883,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the effects using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEffects(UiBatch ui)
         {
             for (int i = 0; i < _effects.Count; i++)
@@ -701,6 +935,10 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the ship using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawShip(UiBatch ui)
         {
             float heading = _game.ShipRotation;
@@ -731,6 +969,14 @@ namespace Alis.Sample.Asteroid
             }
         }
 
+        /// <summary>
+        /// Draws the thruster using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="headingDegrees">The heading degrees</param>
+        /// <param name="shipSize">The ship size</param>
         private void DrawThruster(UiBatch ui, float centerX, float centerY, float headingDegrees, float shipSize)
         {
             Image frame = _thrustFrames[((int) (_visualTime * 18f)) & 1];
@@ -751,6 +997,10 @@ namespace Alis.Sample.Asteroid
                 flameWidth, flameHeight, null, headingDegrees + 90f);
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             ui.Rect(16f, 12f, 226f, 36f, new Color(4, 10, 24, 170));

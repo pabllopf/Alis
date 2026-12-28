@@ -20,15 +20,42 @@ namespace Alis.App.Engine.Windows.Settings
     /// </summary>
     public class SettingsWindow : IWindow
     {
+        /// <summary>
+        /// The quality values
+        /// </summary>
         private static readonly string[] QualityValues = {"Low", "Medium", "High", "Ultra", "Custom"};
+        /// <summary>
+        /// The anti aliasing values
+        /// </summary>
         private static readonly string[] AntiAliasingValues = {"None", "Ssaa2x", "Ssaa4x"};
+        /// <summary>
+        /// The anti aliasing labels
+        /// </summary>
         private static readonly string[] AntiAliasingLabels = {"None", "SSAA 2x", "SSAA 4x"};
+        /// <summary>
+        /// The window mode values
+        /// </summary>
         private static readonly string[] WindowModeValues = {"Windowed", "BorderlessFullscreen", "ExclusiveFullscreen"};
+        /// <summary>
+        /// The window mode labels
+        /// </summary>
         private static readonly string[] WindowModeLabels = {"Windowed", "Borderless fullscreen", "Exclusive fullscreen"};
+        /// <summary>
+        /// The texture filter values
+        /// </summary>
         private static readonly string[] TextureFilterValues = {"Nearest", "Linear"};
 
+        /// <summary>
+        /// The preferences
+        /// </summary>
         private ScenePreferences _preferences;
+        /// <summary>
+        /// The preference store
+        /// </summary>
         private ScenePreferencesStore _preferenceStore;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _preferenceError = string.Empty;
 
         /// <summary>
@@ -296,6 +323,9 @@ namespace Alis.App.Engine.Windows.Settings
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the graphics preferences
+        /// </summary>
         private void RenderGraphicsPreferences()
         {
             EditorUi.Section(Loc.T("Graphics"));
@@ -464,6 +494,9 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
+        /// <summary>
+        /// Renders the audio preferences
+        /// </summary>
         private void RenderAudioPreferences()
         {
             EditorUi.Section(Loc.T("Audio"));
@@ -536,11 +569,24 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
+        /// <summary>
+        /// Marks the graphics custom
+        /// </summary>
         private void MarkGraphicsCustom()
         {
             _preferences.GraphicsQuality = "Custom";
         }
 
+        /// <summary>
+        /// Draws the choice using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="labelKey">The label key</param>
+        /// <param name="values">The values</param>
+        /// <param name="displayKeys">The display keys</param>
+        /// <param name="current">The current</param>
+        /// <param name="selected">The selected</param>
+        /// <returns>The changed</returns>
         private static bool DrawChoice(string id, string labelKey, string[] values, string[] displayKeys,
             string current, out string selected)
         {
@@ -575,6 +621,17 @@ namespace Alis.App.Engine.Windows.Settings
             return changed;
         }
 
+        /// <summary>
+        /// Draws the mixer bus using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="volumeKey">The volume key</param>
+        /// <param name="muteKey">The mute key</param>
+        /// <param name="currentVolume">The current volume</param>
+        /// <param name="currentMuted">The current muted</param>
+        /// <param name="newVolume">The new volume</param>
+        /// <param name="newMuted">The new muted</param>
+        /// <returns>The bool</returns>
         private static bool DrawMixerBus(string id, string volumeKey, string muteKey, float currentVolume,
             bool currentMuted, out float newVolume, out bool newMuted)
         {
@@ -589,6 +646,9 @@ namespace Alis.App.Engine.Windows.Settings
             return volumeChanged || muteChanged;
         }
 
+        /// <summary>
+        /// Ensures the diagnostics preferences
+        /// </summary>
         private void EnsureDiagnosticsPreferences()
         {
             if (_preferences != null)
@@ -616,6 +676,10 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
+        /// <summary>
+        /// Applies the and save diagnostics using the specified apply display
+        /// </summary>
+        /// <param name="applyDisplay">The apply display</param>
         private void ApplyAndSaveDiagnostics(bool applyDisplay = false)
         {
             if (_preferences == null)

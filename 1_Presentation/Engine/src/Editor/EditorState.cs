@@ -16,14 +16,41 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class EditorState
     {
+        /// <summary>
+        /// The max history
+        /// </summary>
         private const int MaxHistory = 64;
+        /// <summary>
+        /// The max placed text length
+        /// </summary>
         private const int MaxPlacedTextLength = 2048;
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _undoStack = new List<string>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _redoStack = new List<string>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _selectedObjectIds = new HashSet<int>();
+        /// <summary>
+        /// The scene object
+        /// </summary>
         private readonly List<SceneObject> _clipboardBatch = new List<SceneObject>();
+        /// <summary>
+        /// The clipboard
+        /// </summary>
         private SceneObject _clipboard;
+        /// <summary>
+        /// The runtime
+        /// </summary>
         private SceneRuntime _runtime;
+        /// <summary>
+        /// The gameplay input
+        /// </summary>
         private SceneInputState _gameplayInput;
 
         /// <summary>Gets the runtime metrics recorded while Play mode is active.</summary>
@@ -561,6 +588,15 @@ namespace Alis.App.Engine.Editor
             return PlaceGenericAsset(relative, baseName, spawnPosition);
         }
 
+        /// <summary>
+        /// Resolves the sprite metrics using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="columns">The columns</param>
+        /// <param name="rows">The rows</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         internal static void ResolveSpriteMetrics(string relativePath, string projectRoot, out int columns,
             out int rows, out float width, out float height)
         {
@@ -585,6 +621,14 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Places the sprite asset using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="baseName">The base name</param>
+        /// <param name="position">The position</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The sprite</returns>
         private SceneObject PlaceSpriteAsset(string relativePath, string baseName, Vector2F position, string projectRoot)
         {
             ResolveSpriteMetrics(relativePath, projectRoot, out int columns, out int rows, out float width,
@@ -612,6 +656,13 @@ namespace Alis.App.Engine.Editor
             return sprite;
         }
 
+        /// <summary>
+        /// Places the audio asset using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="baseName">The base name</param>
+        /// <param name="position">The position</param>
+        /// <returns>The audio object</returns>
         private SceneObject PlaceAudioAsset(string relativePath, string baseName, Vector2F position)
         {
             BeforeChange();
@@ -652,6 +703,14 @@ namespace Alis.App.Engine.Editor
             return audioObject;
         }
 
+        /// <summary>
+        /// Places the text asset using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="baseName">The base name</param>
+        /// <param name="position">The position</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The text object</returns>
         private SceneObject PlaceTextAsset(string relativePath, string baseName, Vector2F position, string projectRoot)
         {
             string content = ReadTextAssetPreview(relativePath, projectRoot, baseName);
@@ -677,6 +736,13 @@ namespace Alis.App.Engine.Editor
             return textObject;
         }
 
+        /// <summary>
+        /// Places the generic asset using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="baseName">The base name</param>
+        /// <param name="position">The position</param>
+        /// <returns>The marker</returns>
         private SceneObject PlaceGenericAsset(string relativePath, string baseName, Vector2F position)
         {
             BeforeChange();
@@ -698,6 +764,11 @@ namespace Alis.App.Engine.Editor
             return marker;
         }
 
+        /// <summary>
+        /// Attaches the asset source using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="relativePath">The relative path</param>
         private static void AttachAssetSource(SceneObject target, string relativePath)
         {
             SceneCustomComponent source = target.AddCustomComponent("Asset Source");
@@ -710,6 +781,13 @@ namespace Alis.App.Engine.Editor
             source.SetProperty("Type", EditorIcons.ForPath(relativePath).ToString());
         }
 
+        /// <summary>
+        /// Reads the text asset preview using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string ReadTextAssetPreview(string relativePath, string projectRoot, string fallback)
         {
             try
@@ -744,6 +822,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Reads the text preview using the specified reader
+        /// </summary>
+        /// <param name="reader">The reader</param>
+        /// <returns>The string</returns>
         private static string ReadTextPreview(StreamReader reader)
         {
             char[] buffer = new char[MaxPlacedTextLength];
@@ -762,6 +845,14 @@ namespace Alis.App.Engine.Editor
             return read >= MaxPlacedTextLength ? text + "…" : text;
         }
 
+        /// <summary>
+        /// Tries the read image dimensions using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <param name="projectRoot">The project root</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The bool</returns>
         private static bool TryReadImageDimensions(string relativePath, string projectRoot, out int width, out int height)
         {
             width = 0;
@@ -1021,6 +1112,11 @@ namespace Alis.App.Engine.Editor
         /// <summary>Pastes the clipboard object at the current view center.</summary>
         public SceneObject PasteAtViewCenter() => PasteFromClipboard(ViewCenter);
 
+        /// <summary>
+        /// Pastes the from clipboard using the specified target center
+        /// </summary>
+        /// <param name="targetCenter">The target center</param>
+        /// <returns>The scene object</returns>
         private SceneObject PasteFromClipboard(Vector2F? targetCenter)
         {
             if (IsPlaying || _clipboardBatch.Count == 0)
@@ -1445,6 +1541,11 @@ namespace Alis.App.Engine.Editor
             return true;
         }
 
+        /// <summary>
+        /// Components the display name using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The string</returns>
         private static string ComponentDisplayName(SceneComponentKind kind)
         {
             switch (kind)
@@ -1466,6 +1567,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Attaches the component state using the specified owner
+        /// </summary>
+        /// <param name="owner">The owner</param>
+        /// <param name="kind">The kind</param>
         private static void AttachComponentState(SceneObject owner, SceneComponentKind kind)
         {
             switch (kind)
@@ -1506,6 +1612,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Detaches the component state using the specified owner
+        /// </summary>
+        /// <param name="owner">The owner</param>
+        /// <param name="kind">The kind</param>
         private static void DetachComponentState(SceneObject owner, SceneComponentKind kind)
         {
             switch (kind)
@@ -1597,6 +1708,12 @@ namespace Alis.App.Engine.Editor
             return true;
         }
 
+        /// <summary>
+        /// Makes the unique behavior name using the specified owner
+        /// </summary>
+        /// <param name="owner">The owner</param>
+        /// <param name="baseName">The base name</param>
+        /// <returns>The string</returns>
         private static string MakeUniqueBehaviorName(SceneObject owner, string baseName)
         {
             if (owner.Behaviors == null || owner.Behaviors.Count == 0)
@@ -1982,6 +2099,10 @@ namespace Alis.App.Engine.Editor
             SetStatus(Loc.T("Playing"));
         }
 
+        /// <summary>
+        /// Logs the runtime modules using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
         private static void LogRuntimeModules(SceneRuntime runtime)
         {
             string missing = string.Empty;
@@ -2274,6 +2395,9 @@ namespace Alis.App.Engine.Editor
             return new Vector2F(MathF.Round(point.X / step) * step, MathF.Round(point.Y / step) * step);
         }
 
+        /// <summary>
+        /// Validates the selection
+        /// </summary>
         private void ValidateSelection()
         {
             List<int> stale = null;
@@ -2308,6 +2432,10 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Firsts the selected id
+        /// </summary>
+        /// <returns>The first</returns>
         private int FirstSelectedId()
         {
             int first = 0;
@@ -2322,6 +2450,9 @@ namespace Alis.App.Engine.Editor
             return first;
         }
 
+        /// <summary>
+        /// Ensures the runtime
+        /// </summary>
         private void EnsureRuntime()
         {
             if (RuntimeScene == null)
@@ -2337,6 +2468,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Makes the unique joint name using the specified base name
+        /// </summary>
+        /// <param name="baseName">The base name</param>
+        /// <returns>The string</returns>
         private string MakeUniqueJointName(string baseName)
         {
             if (!JointNameExists(baseName))
@@ -2357,6 +2493,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Joints the name exists using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         private bool JointNameExists(string name)
         {
             for (int i = 0; i < Scene.Joints.Count; i++)
@@ -2370,6 +2511,12 @@ namespace Alis.App.Engine.Editor
             return false;
         }
 
+        /// <summary>
+        /// Makes the unique clip name using the specified clips
+        /// </summary>
+        /// <param name="clips">The clips</param>
+        /// <param name="baseName">The base name</param>
+        /// <returns>The string</returns>
         private static string MakeUniqueClipName(List<SceneAnimationClip> clips, string baseName)
         {
             string candidate = baseName;
@@ -2395,6 +2542,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Makes the unique audio clip name using the specified base name
+        /// </summary>
+        /// <param name="baseName">The base name</param>
+        /// <returns>The string</returns>
         private string MakeUniqueAudioClipName(string baseName)
         {
             string candidate = baseName;
@@ -2420,6 +2572,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Makes the unique name using the specified base name
+        /// </summary>
+        /// <param name="baseName">The base name</param>
+        /// <returns>The string</returns>
         private string MakeUniqueName(string baseName)
         {
             if (!NameExists(baseName))
@@ -2440,6 +2597,11 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Names the exists using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         private bool NameExists(string name)
         {
             for (int i = 0; i < Scene.Objects.Count; i++)
@@ -2453,6 +2615,11 @@ namespace Alis.App.Engine.Editor
             return false;
         }
 
+        /// <summary>
+        /// Copies the base name using the specified original
+        /// </summary>
+        /// <param name="original">The original</param>
+        /// <returns>The string</returns>
         private static string CopyBaseName(string original)
         {
             int marker = original.IndexOf(" (", StringComparison.Ordinal);

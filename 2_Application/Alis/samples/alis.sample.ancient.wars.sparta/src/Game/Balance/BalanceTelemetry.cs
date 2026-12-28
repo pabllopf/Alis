@@ -123,6 +123,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Balance
             return Run(SimWorld.Create(db, mission, seed), "mirror_" + faction + "_" + templateMissionId, seconds, db);
         }
 
+        /// <summary>
+        /// Runs the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="scenario">The scenario</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="db">The db</param>
+        /// <returns>The report</returns>
         private static BalanceReport Run(SimWorld world, string scenario, float seconds, GameDatabase db)
         {
             BalanceReport report = new BalanceReport { Scenario = scenario };

@@ -25,9 +25,18 @@ namespace Alis.Extension.Graphic.Metal.Sample
     /// </summary>
     public static class TriangleSample
     {
+        /// <summary>
+        /// The width
+        /// </summary>
         private const int Width = 800;
+        /// <summary>
+        /// The height
+        /// </summary>
         private const int Height = 600;
 
+        /// <summary>
+        /// The triangle vertices
+        /// </summary>
         private static readonly float[] TriangleVertices =
         {
             0.0f, 0.65f, 0.0f,
@@ -35,6 +44,9 @@ namespace Alis.Extension.Graphic.Metal.Sample
             0.65f, -0.5f, 0.0f
         };
 
+        /// <summary>
+        /// The vertex shader source
+        /// </summary>
         private const string VertexShaderSource = @"#version 330 core
 layout (location = 0) in vec3 aPos;
 void main()
@@ -42,6 +54,9 @@ void main()
     gl_Position = vec4(aPos, 1.0);
 }";
 
+        /// <summary>
+        /// The fragment shader source
+        /// </summary>
         private const string FragmentShaderSource = @"#version 330 core
 out vec4 FragColor;
 void main()
@@ -81,6 +96,11 @@ void main()
             NativeTriangleWindow.Run("Alis Metal Triangle");
         }
 
+        /// <summary>
+        /// Draws the with device using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <returns>The bool</returns>
         private static bool DrawWithDevice(IGraphicsSession session)
         {
             IGraphicsDevice device = session.Device;
@@ -169,6 +189,13 @@ void main()
             }
         }
 
+        /// <summary>
+        /// Creates the shader using the specified device
+        /// </summary>
+        /// <param name="device">The device</param>
+        /// <param name="stage">The stage</param>
+        /// <param name="source">The source</param>
+        /// <returns>The shader</returns>
         private static uint CreateShader(IGraphicsDevice device, GraphicsShaderStage stage, string source)
         {
             uint shader = device.CreateShader(stage, source, out bool success, out string log);
@@ -190,6 +217,9 @@ void main()
     /// <summary>Native OpenGL fallback window used by probe-only graphics backend samples.</summary>
     internal static class NativeTriangleWindow
     {
+        /// <summary>
+        /// The vertex shader source
+        /// </summary>
         private const string VertexShaderSource = @"#version 330 core
 layout (location = 0) in vec3 aPos;
 void main()
@@ -197,6 +227,9 @@ void main()
     gl_Position = vec4(aPos, 1.0);
 }";
 
+        /// <summary>
+        /// The fragment shader source
+        /// </summary>
         private const string FragmentShaderSource = @"#version 330 core
 out vec4 FragColor;
 void main()
@@ -204,6 +237,10 @@ void main()
     FragColor = vec4(0.96, 0.58, 0.25, 1.0);
 }";
 
+        /// <summary>
+        /// Runs the title
+        /// </summary>
+        /// <param name="title">The title</param>
         public static void Run(string title)
         {
             INativePlatform platform = CreatePlatform();
@@ -290,6 +327,10 @@ void main()
             }
         }
 
+        /// <summary>
+        /// Creates the platform
+        /// </summary>
+        /// <returns>The native platform</returns>
         private static INativePlatform CreatePlatform()
         {
 #if osxarm64 || osxarm || osxx64 || osx || osxarm
@@ -303,9 +344,18 @@ void main()
 #endif
         }
 
+        /// <summary>
+        /// The width default
+        /// </summary>
         private const int WidthDefault = 800;
+        /// <summary>
+        /// The height default
+        /// </summary>
         private const int HeightDefault = 600;
 
+        /// <summary>
+        /// The triangle vertices
+        /// </summary>
         private static readonly float[] TriangleVertices =
         {
             0.0f, 0.65f, 0.0f,

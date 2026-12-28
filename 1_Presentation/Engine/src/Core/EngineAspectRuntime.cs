@@ -21,6 +21,9 @@ namespace Alis.App.Engine.Core
     /// </summary>
     public sealed class EnginePreferencesBuilder : IBuild<ScenePreferences>
     {
+        /// <summary>
+        /// The scene preferences
+        /// </summary>
         private readonly ScenePreferences _preferences = new ScenePreferences();
 
         /// <summary>Sets the interface language code.</summary>
@@ -108,9 +111,21 @@ namespace Alis.App.Engine.Core
     /// </summary>
     public sealed class EngineAspectRuntime : IAspectCore, IDisposable
     {
+        /// <summary>
+        /// The logger factory
+        /// </summary>
         private readonly LoggerFactory _loggerFactory;
+        /// <summary>
+        /// The memory logs
+        /// </summary>
         private readonly MemoryLogOutput _memoryLogs;
+        /// <summary>
+        /// The design resolution
+        /// </summary>
         private readonly Vector2F _designResolution;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes the Aspect runtime services used by the Engine host.</summary>

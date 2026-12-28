@@ -159,6 +159,11 @@ namespace Alis.Core.Audio
             VoicesMuted = mixer.IsMuted(AudioBus.Voices);
         }
 
+        /// <summary>
+        /// Normalizes the copy using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <returns>The copy</returns>
         private static AudioSettings NormalizeCopy(AudioSettings source)
         {
             AudioSettings copy = source.Clone();
@@ -166,6 +171,12 @@ namespace Alis.Core.Audio
             return copy;
         }
 
+        /// <summary>
+        /// Clamps the 01 using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float Clamp01(float value, float fallback)
         {
             if (float.IsNaN(value) || float.IsInfinity(value))
@@ -180,7 +191,13 @@ namespace Alis.Core.Audio
     /// <summary>Process-wide active audio settings shared by newly created scene audio systems.</summary>
     public static class AudioConfiguration
     {
+        /// <summary>
+        /// The gate
+        /// </summary>
         private static readonly object Gate = new object();
+        /// <summary>
+        /// The audio settings
+        /// </summary>
         private static AudioSettings _current = new AudioSettings();
 
         /// <summary>Raised after the active settings change.</summary>

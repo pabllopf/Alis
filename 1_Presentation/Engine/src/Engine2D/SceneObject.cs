@@ -474,6 +474,11 @@ namespace Alis.App.Engine.Engine2D
             Scripts = CloneScripts(Scripts)
         };
 
+        /// <summary>
+        /// Clones the custom components using the specified components
+        /// </summary>
+        /// <param name="components">The components</param>
+        /// <returns>The clone</returns>
         private static List<SceneCustomComponent> CloneCustomComponents(List<SceneCustomComponent> components)
         {
             List<SceneCustomComponent> clone = new List<SceneCustomComponent>(
@@ -492,6 +497,11 @@ namespace Alis.App.Engine.Engine2D
             return clone;
         }
 
+        /// <summary>
+        /// Clones the scripts using the specified scripts
+        /// </summary>
+        /// <param name="scripts">The scripts</param>
+        /// <returns>The clone</returns>
         private static List<SceneScriptAttachment> CloneScripts(List<SceneScriptAttachment> scripts)
         {
             List<SceneScriptAttachment> clone = new List<SceneScriptAttachment>(scripts != null ? scripts.Count : 0);
@@ -509,6 +519,11 @@ namespace Alis.App.Engine.Engine2D
             return clone;
         }
 
+        /// <summary>
+        /// Clones the behaviors using the specified behaviors
+        /// </summary>
+        /// <param name="behaviors">The behaviors</param>
+        /// <returns>The clone</returns>
         private static List<SceneBehavior> CloneBehaviors(List<SceneBehavior> behaviors)
         {
             List<SceneBehavior> clone = new List<SceneBehavior>(behaviors != null ? behaviors.Count : 0);

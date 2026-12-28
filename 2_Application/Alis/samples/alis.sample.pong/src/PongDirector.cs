@@ -43,12 +43,33 @@ namespace Alis.Sample.Pong
     /// </summary>
     public sealed class PongDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The pong game
+        /// </summary>
         private readonly PongGame _game = new PongGame();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The logo
+        /// </summary>
         private Image _logo;
+        /// <summary>
+        /// The left up
+        /// </summary>
         private bool _leftUp;
+        /// <summary>
+        /// The left down
+        /// </summary>
         private bool _leftDown;
+        /// <summary>
+        /// The right up
+        /// </summary>
         private bool _rightUp;
+        /// <summary>
+        /// The right down
+        /// </summary>
         private bool _rightDown;
 
         /// <summary>Gets the pure simulation instance.</summary>
@@ -186,6 +207,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Handles the main menu key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleMainMenuKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -206,6 +231,9 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -225,6 +253,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Handles the pause key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandlePauseKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -245,6 +277,9 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -262,6 +297,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Handles the game over key using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
         private void HandleGameOverKey(ConsoleKey key)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W || key == ConsoleKey.DownArrow || key == ConsoleKey.S)
@@ -278,6 +317,9 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -291,6 +333,9 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Handles the menu pointer
+        /// </summary>
         private void HandleMenuPointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -373,6 +418,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Draws the menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenu(UiBatch ui)
         {
             if (_logo != null)
@@ -386,19 +435,49 @@ namespace Alis.Sample.Pong
             ui.Text("W/S or UP/DOWN to select, ENTER to confirm", 640f, 670f, new Color(150, 170, 195, 255), 1.2f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the paddle using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="centerY">The center</param>
+        /// <param name="color">The color</param>
         private static void DrawPaddle(UiBatch ui, float x, float centerY, Color color)
         {
             ui.Rect(x, centerY - PongGame.PaddleHeight * 0.5f, PongGame.PaddleWidth, PongGame.PaddleHeight, color);
         }
 
+        /// <summary>
+        /// Ises the left up using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         private static bool IsLeftUp(ConsoleKey key) => key == ConsoleKey.W || key == ConsoleKey.UpArrow;
 
+        /// <summary>
+        /// Ises the left down using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         private static bool IsLeftDown(ConsoleKey key) => key == ConsoleKey.S || key == ConsoleKey.DownArrow;
 
+        /// <summary>
+        /// Ises the right up using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         private static bool IsRightUp(ConsoleKey key) => key == ConsoleKey.UpArrow;
 
+        /// <summary>
+        /// Ises the right down using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The bool</returns>
         private static bool IsRightDown(ConsoleKey key) => key == ConsoleKey.DownArrow;
 
+        /// <summary>
+        /// Resets the input
+        /// </summary>
         private void ResetInput()
         {
             _leftUp = false;

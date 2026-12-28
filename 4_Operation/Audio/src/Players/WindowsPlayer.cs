@@ -413,6 +413,10 @@ namespace Alis.Core.Audio.Players
         internal static string BuildCloseCommand() => $"close {MciAlias}";
 
 #if !browserwasm
+        /// <summary>
+        /// Ises the dynamic code supported
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsDynamicCodeSupported()
         {
 #if NET5_0_OR_GREATER

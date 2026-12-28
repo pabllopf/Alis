@@ -23,7 +23,13 @@ namespace Alis.App.Engine.Localization
             {"it", "Italiano", "Italian"}
         };
 
+        /// <summary>
+        /// The preference key
+        /// </summary>
         private const string PreferenceKey = "engine.language";
+        /// <summary>
+        /// The preference file
+        /// </summary>
         private const string PreferenceFile = "alis_engine_language.txt";
 
         /// <summary>Gets whether localization has been initialized.</summary>
@@ -122,6 +128,11 @@ namespace Alis.App.Engine.Localization
             return reader.ReadToEnd();
         }
 
+        /// <summary>
+        /// Reads the external catalog using the specified code
+        /// </summary>
+        /// <param name="code">The code</param>
+        /// <returns>The string</returns>
         private static string ReadExternalCatalog(string code)
         {
             if (OperatingSystem.IsBrowser())
@@ -152,6 +163,10 @@ namespace Alis.App.Engine.Localization
             return null;
         }
 
+        /// <summary>
+        /// Loads the preference
+        /// </summary>
+        /// <returns>The string</returns>
         private static string LoadPreference()
         {
             try
@@ -170,6 +185,10 @@ namespace Alis.App.Engine.Localization
             }
         }
 
+        /// <summary>
+        /// Saves the preference using the specified code
+        /// </summary>
+        /// <param name="code">The code</param>
         private static void SavePreference(string code)
         {
             try

@@ -15,15 +15,38 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class SidebarDragDropTests
     {
+        /// <summary>
+        /// The sidebar probe positions class
+        /// </summary>
         private sealed class SidebarProbePositions
         {
+            /// <summary>
+            /// The source center
+            /// </summary>
             public Vector2F SourceCenter;
+            /// <summary>
+            /// The left target center
+            /// </summary>
             public Vector2F LeftTargetCenter;
+            /// <summary>
+            /// The right target center
+            /// </summary>
             public Vector2F RightTargetCenter;
+            /// <summary>
+            /// The right bottom target center
+            /// </summary>
             public Vector2F RightBottomTargetCenter;
+            /// <summary>
+            /// The drop zone point
+            /// </summary>
             public Vector2F DropZonePoint;
         }
 
+        /// <summary>
+        /// Prepares the engine using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="engine">The engine</param>
         private static void PrepareEngine(NativeImGuiSession session, Engine engine)
         {
             SpaceWork scaffold = session.CreateSpaceWorkWithFonts();
@@ -31,6 +54,11 @@ namespace Alis.App.Engine.Test
             engine._spaceWork.FontLoaded16Solid = scaffold.FontLoaded16Solid;
         }
 
+        /// <summary>
+        /// Renders the sidebar probe using the specified engine
+        /// </summary>
+        /// <param name="engine">The engine</param>
+        /// <param name="positions">The positions</param>
         private static void RenderSidebarProbe(Engine engine, SidebarProbePositions positions)
         {
             ImGui.SetNextWindowPos(new Vector2F(100f, 100f));
@@ -69,6 +97,14 @@ namespace Alis.App.Engine.Test
             positions.DropZonePoint = new Vector2F(zone.X + 16f, zone.Y + 12f);
         }
 
+        /// <summary>
+        /// Drags the with mouse using the specified session
+        /// </summary>
+        /// <param name="session">The session</param>
+        /// <param name="io">The io</param>
+        /// <param name="draw">The draw</param>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
         private static void DragWithMouse(NativeImGuiSession session, ImGuiIoPtr io, Action draw, Vector2F from, Vector2F to)
         {
             io.AddMousePosEvent(from.X, from.Y);
@@ -91,6 +127,12 @@ namespace Alis.App.Engine.Test
             session.RenderWindow(draw);
         }
 
+        /// <summary>
+        /// Sets the raw payload using the specified type
+        /// </summary>
+        /// <param name="type">The type</param>
+        /// <param name="value">The value</param>
+        /// <param name="byteCount">The byte count</param>
         private static void SetRawPayload(string type, int value, int byteCount)
         {
             IntPtr data = Marshal.AllocHGlobal(byteCount);
@@ -113,6 +155,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Engines the draw sidebars renders draggable tool window buttons
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_DrawSidebars_RendersDraggableToolWindowButtons()
         {
@@ -133,6 +178,9 @@ namespace Alis.App.Engine.Test
             Assert.True(reorderedLeft.TotalVtxCount > 0);
         }
 
+        /// <summary>
+        /// Engines the drag sidebar button moves it to opposite sidebar
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_DragSidebarButton_MovesItToOppositeSidebar()
         {
@@ -153,6 +201,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(EditorToolWindowId.Hierarchy, manager.GetSidebarItems(EditorToolWindowSidebar.Right)[1]);
         }
 
+        /// <summary>
+        /// Engines the drag sidebar button reorders within sidebar before target
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_DragSidebarButton_ReordersWithinSidebarBeforeTarget()
         {
@@ -173,6 +224,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(EditorToolWindowId.Hierarchy, left[1]);
         }
 
+        /// <summary>
+        /// Engines the drag sidebar button moves between top and bottom sections
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_DragSidebarButton_MovesBetweenTopAndBottomSections()
         {
@@ -204,6 +258,9 @@ namespace Alis.App.Engine.Test
                 manager.GetSidebarSection(EditorToolWindowId.Game));
         }
 
+        /// <summary>
+        /// Engines the drop sidebar button on empty zone appends it to sidebar
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_DropSidebarButtonOnEmptyZone_AppendsItToSidebar()
         {
@@ -225,6 +282,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(EditorToolWindowId.Hierarchy, left[left.Count - 1]);
         }
 
+        /// <summary>
+        /// Engines the sidebar tooltip and reset button render hover feedback
+        /// </summary>
         [NativeImGuiFact]
         public void Engine_SidebarTooltipAndResetButton_RenderHoverFeedback()
         {
@@ -241,6 +301,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(EditorToolWindowSidebar.Left, engine._spaceWork.ToolWindows.GetSidebar(EditorToolWindowId.Hierarchy));
         }
 
+        /// <summary>
+        /// Tools the window drag drop rejects foreign short and out of range payloads
+        /// </summary>
         [NativeImGuiFact]
         public void ToolWindowDragDrop_RejectsForeignShortAndOutOfRangePayloads()
         {

@@ -7,6 +7,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for convex polygon navmesh building, portals, funnel pathfinding, snapping and tilemap baking.</summary>
     public class SceneNavMeshTests
     {
+        /// <summary>
+        /// Creates the l shape
+        /// </summary>
+        /// <returns>The mesh</returns>
         private static SceneNavMesh CreateLShape()
         {
             SceneNavMesh mesh = new SceneNavMesh();
@@ -15,6 +19,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return mesh;
         }
 
+        /// <summary>
+        /// Tests that polygons validate convexity and rectangles connect
+        /// </summary>
         [Fact]
         public void Polygons_ValidateConvexityAndRectanglesConnect()
         {
@@ -34,6 +41,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, mesh.PolygonCount);
         }
 
+        /// <summary>
+        /// Tests that find path crosses shared portals and produces smoothed points
+        /// </summary>
         [Fact]
         public void FindPath_CrossesSharedPortalsAndProducesSmoothedPoints()
         {
@@ -53,6 +63,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Single(direct.PolygonIds);
         }
 
+        /// <summary>
+        /// Tests that find path snaps outside points and reports unreachable and budget
+        /// </summary>
         [Fact]
         public void FindPath_SnapsOutsidePointsAndReportsUnreachableAndBudget()
         {
@@ -79,6 +92,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("no polygons", error, System.StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that closest point and empty or invalid queries are safe
+        /// </summary>
         [Fact]
         public void ClosestPoint_And_EmptyOrInvalidQueries_AreSafe()
         {
@@ -96,6 +112,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("finite", error, System.StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that tile map bake creates walkable cells and reuses grid erosion
+        /// </summary>
         [Fact]
         public void TileMapBake_CreatesWalkableCellsAndReusesGridErosion()
         {

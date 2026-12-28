@@ -19,6 +19,10 @@ namespace Alis.App.Engine.Test.Extensions
     /// <summary>Tests for the optional extension catalog, project settings, UI and export flags.</summary>
     public class ExtensionsTests
     {
+        /// <summary>
+        /// Finds the root
+        /// </summary>
+        /// <returns>The directory</returns>
         private static string FindRoot()
         {
             string directory = AppContext.BaseDirectory;
@@ -30,6 +34,9 @@ namespace Alis.App.Engine.Test.Extensions
             return directory;
         }
 
+        /// <summary>
+        /// Tests that catalog covers every repository extension project and core rules
+        /// </summary>
         [Fact]
         public void Catalog_CoversEveryRepositoryExtensionProjectAndCoreRules()
         {
@@ -72,6 +79,9 @@ namespace Alis.App.Engine.Test.Extensions
             Assert.DoesNotContain("network", EngineExtensionCatalog.GetDefaultEnabledIds());
         }
 
+        /// <summary>
+        /// Tests that build properties reflect selection and force required extensions
+        /// </summary>
         [Fact]
         public void BuildProperties_ReflectSelectionAndForceRequiredExtensions()
         {
@@ -100,6 +110,9 @@ namespace Alis.App.Engine.Test.Extensions
             Assert.Equal(EngineExtensionCatalog.GetDefaultEnabledIds().Count, defaults.EnabledIds.Count);
         }
 
+        /// <summary>
+        /// Tests that project store saves loads validates and supports browser storage
+        /// </summary>
         [Fact]
         public void ProjectStore_SavesLoadsValidatesAndSupportsBrowserStorage()
         {
@@ -161,6 +174,9 @@ namespace Alis.App.Engine.Test.Extensions
             }
         }
 
+        /// <summary>
+        /// Tests that export arguments include project extension switches
+        /// </summary>
         [Fact]
         public void ExportArguments_IncludeProjectExtensionSwitches()
         {
@@ -198,6 +214,9 @@ namespace Alis.App.Engine.Test.Extensions
             }
         }
 
+        /// <summary>
+        /// Tests that extensions window toggles all reset and persists selection
+        /// </summary>
         [Fact]
         public void ExtensionsWindow_TogglesAllResetAndPersistsSelection()
         {
@@ -240,6 +259,9 @@ namespace Alis.App.Engine.Test.Extensions
             }
         }
 
+        /// <summary>
+        /// Extensionses the window renders and menus open it with sidebar entry
+        /// </summary>
         [NativeImGuiFact]
         public void ExtensionsWindow_RendersAndMenusOpenItWithSidebarEntry()
         {

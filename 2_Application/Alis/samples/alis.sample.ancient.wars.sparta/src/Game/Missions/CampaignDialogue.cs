@@ -22,30 +22,78 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
     /// </summary>
     public sealed class CampaignDialogue
     {
+        /// <summary>
+        /// The story class
+        /// </summary>
         private sealed class Story
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Id = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string StartId = string.Empty;
+            /// <summary>
+            /// The node
+            /// </summary>
             public List<Node> Nodes = new List<Node>();
         }
 
+        /// <summary>
+        /// The node class
+        /// </summary>
         private sealed class Node
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Id = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string SpeakerKey = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string TextKey = string.Empty;
+            /// <summary>
+            /// The option
+            /// </summary>
             public List<Option> Options = new List<Option>();
         }
 
+        /// <summary>
+        /// The option class
+        /// </summary>
         private sealed class Option
         {
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string TextKey = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string NextId = string.Empty;
         }
 
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, Story> _stories = new Dictionary<string, Story>(StringComparer.Ordinal);
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, string> _speakers = new Dictionary<string, string>(StringComparer.Ordinal);
+        /// <summary>
+        /// The dialog manager
+        /// </summary>
         private DialogManager _manager = new DialogManager();
+        /// <summary>
+        /// The story
+        /// </summary>
         private Story _story;
 
         /// <summary>Creates the dialogue catalogue by reading the embedded mission dialogue resource.</summary>
@@ -168,6 +216,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             _story = null;
         }
 
+        /// <summary>
+        /// Creates the manager using the specified story
+        /// </summary>
+        /// <param name="story">The story</param>
+        /// <returns>The manager</returns>
         private DialogManager CreateManager(Story story)
         {
             DialogManager manager = new DialogManager();
@@ -185,6 +238,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Missions
             return manager;
         }
 
+        /// <summary>
+        /// Loads the json
+        /// </summary>
+        /// <param name="json">The json</param>
         private void Load(string json)
         {
             using JsonDocument document = JsonDocument.Parse(json, JsonRead.DocumentOptions);

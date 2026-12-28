@@ -14,6 +14,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Ai
     /// <summary>Tests AI difficulty profiles and the worker-based economic AI mode.</summary>
     public class AiEconomyAndDifficultyTests
     {
+        /// <summary>
+        /// Scripteds the ai using the specified difficulty
+        /// </summary>
+        /// <param name="difficulty">The difficulty</param>
+        /// <returns>The ai config</returns>
         private static AiConfig ScriptedAi(string difficulty)
         {
             return new AiConfig

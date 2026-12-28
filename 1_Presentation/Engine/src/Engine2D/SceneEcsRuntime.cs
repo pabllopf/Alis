@@ -10,39 +10,81 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>ECS link from an entity to its scene object identifier.</summary>
     public struct SceneEcsLink
     {
+        /// <summary>
+        /// The object id
+        /// </summary>
         public int ObjectId;
     }
 
     /// <summary>ECS transform snapshot for a scene object.</summary>
     public struct SceneEcsTransform
     {
+        /// <summary>
+        /// The position
+        /// </summary>
         public Vector2F Position;
+        /// <summary>
+        /// The rotation
+        /// </summary>
         public float Rotation;
+        /// <summary>
+        /// The scale
+        /// </summary>
         public Vector2F Scale;
     }
 
     /// <summary>ECS velocity snapshot for a scene object.</summary>
     public struct SceneEcsVelocity
     {
+        /// <summary>
+        /// The velocity
+        /// </summary>
         public Vector2F Velocity;
+        /// <summary>
+        /// The angular velocity
+        /// </summary>
         public float AngularVelocity;
     }
 
     /// <summary>ECS render/culling state for a scene object.</summary>
     public struct SceneEcsRenderable
     {
+        /// <summary>
+        /// The visible
+        /// </summary>
         public bool Visible;
+        /// <summary>
+        /// The culled
+        /// </summary>
         public bool Culled;
     }
 
     /// <summary>ECS camera state component.</summary>
     public struct SceneEcsCamera
     {
+        /// <summary>
+        /// The enabled
+        /// </summary>
         public bool Enabled;
+        /// <summary>
+        /// The position
+        /// </summary>
         public Vector2F Position;
+        /// <summary>
+        /// The zoom
+        /// </summary>
         public float Zoom;
+        /// <summary>
+        /// The follow object id
+        /// </summary>
         public int FollowObjectId;
+        /// <summary>
+        /// The smoothing
+        /// </summary>
         public float Smoothing;
+        /// <summary>
+        /// The clamp to world
+        /// </summary>
         public bool ClampToWorld;
     }
 
@@ -91,9 +133,21 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneEcsRuntime : IDisposable
     {
+        /// <summary>
+        /// The scene
+        /// </summary>
         private readonly SceneDocument _scene;
+        /// <summary>
+        /// The game object
+        /// </summary>
         private readonly Dictionary<int, GameObject> _entities = new Dictionary<int, GameObject>();
+        /// <summary>
+        /// The camera entity
+        /// </summary>
         private GameObject _cameraEntity;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>
@@ -225,6 +279,11 @@ namespace Alis.App.Engine.Engine2D
             _disposed = true;
         }
 
+        /// <summary>
+        /// Adds the behavior tags using the specified entity
+        /// </summary>
+        /// <param name="entity">The entity</param>
+        /// <param name="sceneObject">The scene object</param>
         private static void AddBehaviorTags(GameObject entity, SceneObject sceneObject)
         {
             if (sceneObject.Behaviors == null)

@@ -12,13 +12,37 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneAudioSystem : IDisposable
     {
+        /// <summary>
+        /// The scene
+        /// </summary>
         private readonly SceneDocument _scene;
+        /// <summary>
+        /// The library
+        /// </summary>
         private readonly AudioLibrary _library;
+        /// <summary>
+        /// The mixer
+        /// </summary>
         private readonly AudioMixer _mixer;
+        /// <summary>
+        /// The engine
+        /// </summary>
         private readonly AudioEngine _engine;
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, long> _loopHandles = new Dictionary<int, long>();
+        /// <summary>
+        /// The listener position
+        /// </summary>
         private Vector2F _listenerPosition;
+        /// <summary>
+        /// The settings
+        /// </summary>
         private AudioSettings _settings;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>
@@ -353,6 +377,9 @@ namespace Alis.App.Engine.Engine2D
             _disposed = true;
         }
 
+        /// <summary>
+        /// Starts the play on start sources
+        /// </summary>
         private void StartPlayOnStartSources()
         {
             for (int i = 0; i < _scene.Objects.Count; i++)
@@ -367,6 +394,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Spatials the attenuation using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="maxDistance">The max distance</param>
+        /// <returns>The float</returns>
         private float SpatialAttenuation(Vector2F position, float maxDistance)
         {
             float dx = position.X - _listenerPosition.X;
@@ -375,6 +408,9 @@ namespace Alis.App.Engine.Engine2D
             return AudioEngine.Attenuation(distance, maxDistance);
         }
 
+        /// <summary>
+        /// Prunes the loop handles
+        /// </summary>
         private void PruneLoopHandles()
         {
             if (_loopHandles.Count == 0)

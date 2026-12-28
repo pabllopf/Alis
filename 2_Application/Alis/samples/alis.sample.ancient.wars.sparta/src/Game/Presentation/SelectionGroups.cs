@@ -18,6 +18,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Maximum control group digit.</summary>
         public const int MaxGroup = 9;
 
+        /// <summary>
+        /// The max group
+        /// </summary>
         private readonly List<int>[] _groups = new List<int>[MaxGroup + 1];
 
         /// <summary>Creates empty control groups.</summary>
@@ -126,6 +129,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Resolves the world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="playerId">The player id</param>
+        /// <param name="digit">The digit</param>
+        /// <returns>The alive</returns>
         private List<int> Resolve(SimWorld world, int playerId, int digit)
         {
             List<int> alive = new List<int>();

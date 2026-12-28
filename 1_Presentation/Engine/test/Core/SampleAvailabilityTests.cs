@@ -16,12 +16,18 @@ namespace Alis.App.Engine.Test.Core
     /// </summary>
     public class SampleAvailabilityTests
     {
+        /// <summary>
+        /// Tests that embedded sample availability matches build configuration
+        /// </summary>
         [Fact]
         public void EmbeddedSampleAvailability_MatchesBuildConfiguration()
         {
             Assert.Equal(EngineBuildInfo.IsDebugBuild, ProjectsSection.IsEmbeddedSampleAvailable);
         }
 
+        /// <summary>
+        /// Tests that embedded sample path recognizes browser and desktop locations
+        /// </summary>
         [Fact]
         public void EmbeddedSamplePath_RecognizesBrowserAndDesktopLocations()
         {
@@ -34,6 +40,9 @@ namespace Alis.App.Engine.Test.Core
             Assert.False(ProjectsSection.IsEmbeddedSamplePath(string.Empty));
         }
 
+        /// <summary>
+        /// Tests that editor initial scene uses sample only when requested
+        /// </summary>
         [Fact]
         public void EditorInitialScene_UsesSampleOnlyWhenRequested()
         {
@@ -46,6 +55,9 @@ namespace Alis.App.Engine.Test.Core
             Assert.Empty(release.Objects);
         }
 
+        /// <summary>
+        /// Tests that editor state default scene follows build policy
+        /// </summary>
         [Fact]
         public void EditorState_DefaultScene_FollowsBuildPolicy()
         {
@@ -60,6 +72,9 @@ namespace Alis.App.Engine.Test.Core
             }
         }
 
+        /// <summary>
+        /// Tests that sample scene menu is only present in debug builds
+        /// </summary>
         [Fact]
         public void SampleSceneMenu_IsOnlyPresentInDebugBuilds()
         {
@@ -69,6 +84,9 @@ namespace Alis.App.Engine.Test.Core
             Assert.Equal(EngineBuildInfo.IsDebugBuild, hasSampleMenu);
         }
 
+        /// <summary>
+        /// Tests that open project in editor rejects embedded sample path in release
+        /// </summary>
         [Fact]
         public void OpenProjectInEditor_RejectsEmbeddedSamplePathInRelease()
         {

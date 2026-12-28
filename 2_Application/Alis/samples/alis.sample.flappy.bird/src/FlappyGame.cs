@@ -102,10 +102,25 @@ namespace Alis.Sample.Flappy.Bird
         /// <summary>Initial obstacle scroll speed.</summary>
         public const float BaseSpeed = 205f;
 
+        /// <summary>
+        /// The flappy pipe
+        /// </summary>
         private readonly List<FlappyPipe> _pipes = new List<FlappyPipe>();
+        /// <summary>
+        /// The spawn timer
+        /// </summary>
         private float _spawnTimer;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
+        /// <summary>
+        /// The pipe timer
+        /// </summary>
         private float _pipeTimer;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x51F15EEDu;
 
         /// <summary>Initializes the game in the main menu.</summary>
@@ -305,6 +320,11 @@ namespace Alis.Sample.Flappy.Bird
             _pipes.Clear();
         }
 
+        /// <summary>
+        /// Collideses the with pipe using the specified pipe
+        /// </summary>
+        /// <param name="pipe">The pipe</param>
+        /// <returns>The bool</returns>
         private bool CollidesWithPipe(FlappyPipe pipe)
         {
             float birdLeft = BirdX - BirdWidth * 0.38f;
@@ -323,6 +343,10 @@ namespace Alis.Sample.Flappy.Bird
             return birdTop < gapTop || birdBottom > gapBottom;
         }
 
+        /// <summary>
+        /// Nexts the gap center
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextGapCenter()
         {
             _randomState = _randomState * 1664525u + 1013904223u;
@@ -330,6 +354,9 @@ namespace Alis.Sample.Flappy.Bird
             return 270f + fraction * 360f;
         }
 
+        /// <summary>
+        /// Ends the run
+        /// </summary>
         private void EndRun()
         {
             Screen = FlappyScreen.GameOver;

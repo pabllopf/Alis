@@ -73,6 +73,12 @@ namespace Alis.Core.Graphic.Test
             Assert.Equal(string.Empty, Gl.AdaptShaderForWebGL(string.Empty));
         }
 
+        /// <summary>
+        /// Counts the occurrences using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <param name="value">The value</param>
+        /// <returns>The count</returns>
         private static int CountOccurrences(string text, string value)
         {
             int count = 0;

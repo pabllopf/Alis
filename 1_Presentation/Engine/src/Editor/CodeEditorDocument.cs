@@ -10,21 +10,60 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class CodeEditorDocument
     {
+        /// <summary>
+        /// The edit snapshot class
+        /// </summary>
         private sealed class EditSnapshot
         {
+            /// <summary>
+            /// The text
+            /// </summary>
             public string Text;
+            /// <summary>
+            /// The cursor
+            /// </summary>
             public int Cursor;
+            /// <summary>
+            /// The anchor
+            /// </summary>
             public int Anchor;
         }
 
+        /// <summary>
+        /// The max history
+        /// </summary>
         private const int MaxHistory = 256;
+        /// <summary>
+        /// The edit snapshot
+        /// </summary>
         private readonly List<EditSnapshot> _undoHistory = new List<EditSnapshot>();
+        /// <summary>
+        /// The edit snapshot
+        /// </summary>
         private readonly List<EditSnapshot> _redoHistory = new List<EditSnapshot>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<int> _lineStarts = new List<int>();
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _text = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _savedText = string.Empty;
+        /// <summary>
+        /// The cursor
+        /// </summary>
         private int _cursor;
+        /// <summary>
+        /// The anchor
+        /// </summary>
         private int _anchor;
+        /// <summary>
+        /// The version
+        /// </summary>
         private int _version;
 
         /// <summary>Gets the document display name.</summary>
@@ -697,6 +736,9 @@ namespace Alis.App.Engine.Editor
             return end;
         }
 
+        /// <summary>
+        /// Pushes the undo
+        /// </summary>
         private void PushUndo()
         {
             _undoHistory.Add(Capture());
@@ -708,8 +750,16 @@ namespace Alis.App.Engine.Editor
             _redoHistory.Clear();
         }
 
+        /// <summary>
+        /// Captures this instance
+        /// </summary>
+        /// <returns>The edit snapshot</returns>
         private EditSnapshot Capture() => new EditSnapshot {Text = _text, Cursor = _cursor, Anchor = _anchor};
 
+        /// <summary>
+        /// Restores the snapshot
+        /// </summary>
+        /// <param name="snapshot">The snapshot</param>
         private void Restore(EditSnapshot snapshot)
         {
             _text = snapshot.Text;
@@ -719,6 +769,9 @@ namespace Alis.App.Engine.Editor
             RebuildLineIndex();
         }
 
+        /// <summary>
+        /// Deletes the selection without undo
+        /// </summary>
         private void DeleteSelectionWithoutUndo()
         {
             if (!HasSelection)
@@ -733,6 +786,9 @@ namespace Alis.App.Engine.Editor
             _anchor = start;
         }
 
+        /// <summary>
+        /// Rebuilds the line index
+        /// </summary>
         private void RebuildLineIndex()
         {
             _lineStarts.Clear();
@@ -746,6 +802,12 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>
+        /// Gets the leading whitespace using the specified line start
+        /// </summary>
+        /// <param name="lineStart">The line start</param>
+        /// <param name="cursor">The cursor</param>
+        /// <returns>The string</returns>
         private string GetLeadingWhitespace(int lineStart, int cursor)
         {
             int end = Math.Min(cursor, _text.Length);
@@ -758,6 +820,11 @@ namespace Alis.App.Engine.Editor
             return _text.Substring(lineStart, index - lineStart);
         }
 
+        /// <summary>
+        /// Counts the leading spaces using the specified line start
+        /// </summary>
+        /// <param name="lineStart">The line start</param>
+        /// <returns>The count</returns>
         private int CountLeadingSpaces(int lineStart)
         {
             int count = 0;
@@ -770,6 +837,12 @@ namespace Alis.App.Engine.Editor
             return count;
         }
 
+        /// <summary>
+        /// Ises the paired bracket using the specified open
+        /// </summary>
+        /// <param name="open">The open</param>
+        /// <param name="close">The close</param>
+        /// <returns>The bool</returns>
         private static bool IsPairedBracket(char open, char close)
         {
             return (open == '{' && close == '}') ||
@@ -779,11 +852,21 @@ namespace Alis.App.Engine.Editor
                    (open == '\'' && close == '\'');
         }
 
+        /// <summary>
+        /// Ises the identifier character using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool IsIdentifierCharacter(char value)
         {
             return char.IsLetterOrDigit(value) || value == '_';
         }
 
+        /// <summary>
+        /// Normalizes the newlines using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         internal static string NormalizeNewlines(string text)
         {
             if (string.IsNullOrEmpty(text) || (text.IndexOf('\r') < 0 && text.IndexOf('\n') >= 0))

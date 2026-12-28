@@ -194,6 +194,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.NotEqual(closedHash, openHash);
         }
 
+        /// <summary>
+        /// Hashes the cell using the specified sheet
+        /// </summary>
+        /// <param name="sheet">The sheet</param>
+        /// <param name="x0">The </param>
+        /// <param name="y0">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <returns>The int</returns>
         private static int HashCell(Image sheet, int x0, int y0, int w, int h)
         {
             unchecked

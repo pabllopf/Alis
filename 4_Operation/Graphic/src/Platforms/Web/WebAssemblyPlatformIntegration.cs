@@ -114,6 +114,10 @@ namespace Alis.Core.Graphic.Platforms.Web
                 { "WASM", CreateWebAssemblyPlatform }
             };
 
+        /// <summary>
+        /// Creates the web assembly platform
+        /// </summary>
+        /// <returns>The native platform</returns>
         private static INativePlatform CreateWebAssemblyPlatform() => new WebAssemblyPlatform();
 
         /// <summary>
@@ -208,6 +212,10 @@ namespace Alis.Core.Graphic.Platforms.Web
             _registeredPlatforms[name] = factory;
         }
 
+        /// <summary>
+        /// Ises the dynamic code supported
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsDynamicCodeSupported()
         {
 #if NET5_0_OR_GREATER
@@ -221,6 +229,11 @@ namespace Alis.Core.Graphic.Platforms.Web
         [RequiresDynamicCode("Custom platform types require Activator.CreateInstance on non-AOT hosts.")]
         [RequiresUnreferencedCode("Custom platform types require constructor metadata on non-AOT hosts.")]
 #endif
+        /// <summary>
+        /// Creates the reflection factory using the specified platform type
+        /// </summary>
+        /// <param name="platformType">The platform type</param>
+        /// <returns>A func of i native platform</returns>
         private static Func<INativePlatform> CreateReflectionFactory(Type platformType)
         {
 #pragma warning disable ALIS004 // Guarded by RuntimeFeature.IsDynamicCodeSupported and requires a public parameterless constructor on JIT hosts.

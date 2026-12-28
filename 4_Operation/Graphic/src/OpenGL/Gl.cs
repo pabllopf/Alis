@@ -504,17 +504,43 @@ namespace Alis.Core.Graphic.OpenGL
             internal static T Value;
         }
 
+        /// <summary>
+        /// The type
+        /// </summary>
         private static readonly Dictionary<Type, int> CommandGenerations = new Dictionary<Type, int>();
+        /// <summary>
+        /// The type
+        /// </summary>
         private static readonly Dictionary<Type, string> CommandNames = new Dictionary<Type, string>();
 
+        /// <summary>
+        /// Gets the cached generation
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <returns>The int</returns>
         private static int GetCachedGeneration<T>() =>
             CommandGenerations.TryGetValue(typeof(T), out int generation) ? generation : -1;
 
+        /// <summary>
+        /// Sets the cached generation using the specified generation
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="generation">The generation</param>
         private static void SetCachedGeneration<T>(int generation) => CommandGenerations[typeof(T)] = generation;
 
+        /// <summary>
+        /// Gets the cached name
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <returns>The string</returns>
         private static string GetCachedName<T>() =>
             CommandNames.TryGetValue(typeof(T), out string name) ? name : null;
 
+        /// <summary>
+        /// Sets the cached name using the specified name
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <param name="name">The name</param>
         private static void SetCachedName<T>(string name) => CommandNames[typeof(T)] = name;
 
         /// <summary>

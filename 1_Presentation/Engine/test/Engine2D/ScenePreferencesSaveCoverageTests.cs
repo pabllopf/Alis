@@ -11,13 +11,36 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Coverage tests for preferences normalization/codec/store and save slots/migrations/participants.</summary>
     public class ScenePreferencesSaveCoverageTests
     {
+        /// <summary>
+        /// The test participant class
+        /// </summary>
+        /// <seealso cref="ISceneSaveParticipant"/>
         private sealed class TestParticipant : ISceneSaveParticipant
         {
+            /// <summary>
+            /// Gets or sets the value of the type id
+            /// </summary>
             public string TypeId { get; set; } = "test.participant";
+            /// <summary>
+            /// Gets or sets the value of the version
+            /// </summary>
             public int Version { get; set; } = 2;
+            /// <summary>
+            /// Gets or sets the value of the throw on restore
+            /// </summary>
             public bool ThrowOnRestore { get; set; }
+            /// <summary>
+            /// The captures
+            /// </summary>
             public int Captures;
+            /// <summary>
+            /// The restores
+            /// </summary>
             public int Restores;
+            /// <summary>
+            /// Captures the context
+            /// </summary>
+            /// <param name="context">The context</param>
             public void Capture(SceneSaveContext context)
             {
                 Captures++;
@@ -27,6 +50,11 @@ namespace Alis.App.Engine.Test.Engine2D
                 context.SetBool("alive", true);
             }
 
+            /// <summary>
+            /// Restores the context
+            /// </summary>
+            /// <param name="context">The context</param>
+            /// <exception cref="InvalidOperationException">restore boom</exception>
             public void Restore(SceneSaveContext context)
             {
                 Restores++;
@@ -49,6 +77,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that preferences normalize resets clone and language coverage
+        /// </summary>
         [Fact]
         public void Preferences_NormalizeResetsCloneAndLanguageCoverage()
         {
@@ -134,6 +165,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(new ScenePreferences { LanguageCode = "EN" }.ApplyLocale());
         }
 
+        /// <summary>
+        /// Tests that preferences codec round trips and rejects invalid json
+        /// </summary>
         [Fact]
         public void PreferencesCodec_RoundTripsAndRejectsInvalidJson()
         {
@@ -192,6 +226,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotNull(ScenePreferencesStore.CreateDefaultBackend());
         }
 
+        /// <summary>
+        /// Tests that save codec backend store and migrations cover all paths
+        /// </summary>
         [Fact]
         public void SaveCodecBackendStoreAndMigrations_CoverAllPaths()
         {
@@ -368,6 +405,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that save system captures restores participants and handles invalid documents
+        /// </summary>
         [Fact]
         public void SaveSystem_CapturesRestoresParticipantsAndHandlesInvalidDocuments()
         {

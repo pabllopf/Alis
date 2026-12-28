@@ -13,13 +13,30 @@ namespace Alis.App.Engine.Test.Engine2D
     /// </summary>
     public class SceneGraphGameplayCoverageTests
     {
+        /// <summary>
+        /// The recording player class
+        /// </summary>
+        /// <seealso cref="IPlayer"/>
         private sealed class RecordingPlayer : IPlayer
         {
+            /// <summary>
+            /// Gets or sets the value of the playing
+            /// </summary>
             public bool Playing { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the paused
+            /// </summary>
             public bool Paused { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the last play
+            /// </summary>
             public string LastPlay { get; private set; }
             public event EventHandler PlaybackFinished;
 
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName)
             {
                 LastPlay = fileName;
@@ -27,6 +44,11 @@ namespace Alis.App.Engine.Test.Engine2D
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop)
             {
                 LastPlay = fileName;
@@ -34,31 +56,54 @@ namespace Alis.App.Engine.Test.Engine2D
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause()
             {
                 Paused = true;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume()
             {
                 Paused = false;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop()
             {
                 Playing = false;
                 return Task.CompletedTask;
             }
 
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent) => Task.CompletedTask;
         }
 
+        /// <summary>
+        /// The recording player factory class
+        /// </summary>
         private sealed class RecordingPlayerFactory
         {
+            /// <summary>
+            /// Gets the value of the players
+            /// </summary>
             public List<RecordingPlayer> Players { get; } = new List<RecordingPlayer>();
 
+            /// <summary>
+            /// Creates this instance
+            /// </summary>
+            /// <returns>The player</returns>
             public IPlayer Create()
             {
                 RecordingPlayer player = new RecordingPlayer();
@@ -67,6 +112,11 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Creates the scene using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The scene document</returns>
         private static SceneDocument CreateScene(string name)
         {
             return new SceneDocument
@@ -77,6 +127,17 @@ namespace Alis.App.Engine.Test.Engine2D
             };
         }
 
+        /// <summary>
+        /// Adds the object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="name">The name</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="physics">The physics</param>
+        /// <param name="active">The active</param>
+        /// <returns>The scene object</returns>
         private static SceneObject AddObject(SceneDocument scene, int id, string name, float x = 0f, float y = 0f,
             bool physics = false, bool active = true)
         {
@@ -96,6 +157,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return sceneObject;
         }
 
+        /// <summary>
+        /// Tests that scene node pins nodes and links expose defaults titles and deep clones
+        /// </summary>
         [Fact]
         public void SceneNodePins_NodesAndLinks_ExposeDefaultsTitlesAndDeepClones()
         {
@@ -262,6 +326,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, link.ToNodeId);
         }
 
+        /// <summary>
+        /// Tests that scene node graph connects validates errors removes and clones
+        /// </summary>
         [Fact]
         public void SceneNodeGraph_ConnectsValidatesErrorsRemovesAndClones()
         {
@@ -533,6 +600,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(resetIds.Validate(out error), error);
         }
 
+        /// <summary>
+        /// Tests that scene node graph finds free positions and creates starter graph
+        /// </summary>
         [Fact]
         public void SceneNodeGraph_FindsFreePositionsAndCreatesStarterGraph()
         {
@@ -584,6 +654,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, starter.NextLinkId);
         }
 
+        /// <summary>
+        /// Tests that node script runtime fires start tick and input events and resets
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_FiresStartTickAndInputEventsAndResets()
         {
@@ -707,6 +780,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(new Vector2F(4f, 0f), startTarget.Velocity);
         }
 
+        /// <summary>
+        /// Tests that node script runtime branches evaluate every condition and route pins
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_BranchesEvaluateEveryConditionAndRoutePins()
         {
@@ -795,6 +871,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1f, markers[3].Velocity.X, 3);
         }
 
+        /// <summary>
+        /// Tests that node script runtime delays repeat starts na n defaults and disabled completion
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_DelaysRepeatStartsNaNDefaultsAndDisabledCompletion()
         {
@@ -909,6 +988,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that node script runtime logs actions disabled nodes and depth limit
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_LogsActionsDisabledNodesAndDepthLimit()
         {
@@ -1014,6 +1096,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that node script runtime invalid graphs and null inputs are safe
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_InvalidGraphsAndNullInputsAreSafe()
         {
@@ -1090,6 +1175,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(marker.Active);
         }
 
+        /// <summary>
+        /// Tests that node script runtime trigger events route other object and filter owners and nodes
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_TriggerEventsRouteOtherObjectAndFilterOwnersAndNodes()
         {
@@ -1161,6 +1249,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(unrelatedTarget.Active);
         }
 
+        /// <summary>
+        /// Tests that node script runtime trigger exit events are ignored
+        /// </summary>
         [Fact]
         public void NodeScriptRuntime_TriggerExitEventsAreIgnored()
         {
@@ -1215,6 +1306,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(exited);
         }
 
+        /// <summary>
+        /// Tests that gameplay player controller moves jumps and runs actions with and without physics
+        /// </summary>
         [Fact]
         public void Gameplay_PlayerControllerMovesJumpsAndRunsActionsWithAndWithoutPhysics()
         {
@@ -1297,6 +1391,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, physicsVelocity.X, 3);
         }
 
+        /// <summary>
+        /// Tests that gameplay player controller sanitizes invalid speed and jump values
+        /// </summary>
         [Fact]
         public void Gameplay_PlayerControllerSanitizesInvalidSpeedAndJumpValues()
         {
@@ -1330,6 +1427,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, runtime.Gameplay.LastBehaviorUpdates);
         }
 
+        /// <summary>
+        /// Tests that gameplay patrol handles range zero speed physics and reset
+        /// </summary>
         [Fact]
         public void Gameplay_PatrolHandlesRangeZeroSpeedPhysicsAndReset()
         {
@@ -1425,6 +1525,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(110f, resetPatrol.Position.X, 3);
         }
 
+        /// <summary>
+        /// Tests that gameplay rotator handles zero invalid negative and physics
+        /// </summary>
         [Fact]
         public void Gameplay_RotatorHandlesZeroInvalidNegativeAndPhysics()
         {
@@ -1470,6 +1573,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(9f, physicsRotator.Rotation, 3);
         }
 
+        /// <summary>
+        /// Tests that gameplay follow target handles missing zero speed distance physics and sanitization
+        /// </summary>
         [Fact]
         public void Gameplay_FollowTargetHandlesMissingZeroSpeedDistancePhysicsAndSanitization()
         {
@@ -1593,6 +1699,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(Vector2F.Zero, atDistance.Velocity);
         }
 
+        /// <summary>
+        /// Tests that gameplay oscillator handles physics fallback negative range and disabled
+        /// </summary>
         [Fact]
         public void Gameplay_OscillatorHandlesPhysicsFallbackNegativeRangeAndDisabled()
         {
@@ -1657,6 +1766,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(300f, negativeRange.Position.X, 2);
         }
 
+        /// <summary>
+        /// Tests that gameplay execute action handles all kinds targets and null inputs
+        /// </summary>
         [Fact]
         public void Gameplay_ExecuteActionHandlesAllKindsTargetsAndNullInputs()
         {
@@ -1900,6 +2012,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(new Vector2F(2f, 2f), owner.Velocity);
         }
 
+        /// <summary>
+        /// Tests that gameplay process trigger events filters targets disabled behaviors and kinds
+        /// </summary>
         [Fact]
         public void Gameplay_ProcessTriggerEventsFiltersTargetsDisabledBehaviorsAndKinds()
         {
@@ -1996,6 +2111,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(wrongKindTarget.Active);
         }
 
+        /// <summary>
+        /// Tests that gameplay null systems and empty trigger events are safe
+        /// </summary>
         [Fact]
         public void Gameplay_NullSystemsAndEmptyTriggerEventsAreSafe()
         {

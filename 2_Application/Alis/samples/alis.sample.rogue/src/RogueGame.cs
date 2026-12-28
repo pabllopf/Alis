@@ -129,15 +129,45 @@ namespace Alis.Sample.Rogue
         /// <summary>Player movement speed.</summary>
         public const float PlayerSpeed = 255f;
 
+        /// <summary>
+        /// The grid height
+        /// </summary>
         private readonly bool[,] _walls = new bool[GridWidth, GridHeight];
+        /// <summary>
+        /// The rogue treasure
+        /// </summary>
         private readonly List<RogueTreasure> _treasures = new List<RogueTreasure>();
+        /// <summary>
+        /// The rogue enemy
+        /// </summary>
         private readonly List<RogueEnemy> _enemies = new List<RogueEnemy>();
+        /// <summary>
+        /// The attack timer
+        /// </summary>
         private float _attackTimer;
+        /// <summary>
+        /// The attack cooldown
+        /// </summary>
         private float _attackCooldown;
+        /// <summary>
+        /// The damage cooldown
+        /// </summary>
         private float _damageCooldown;
+        /// <summary>
+        /// The elapsed
+        /// </summary>
         private float _elapsed;
+        /// <summary>
+        /// The exit
+        /// </summary>
         private float _exitX;
+        /// <summary>
+        /// The exit
+        /// </summary>
         private float _exitY;
+        /// <summary>
+        /// The random state
+        /// </summary>
         private uint _randomState = 0x20C0E026u;
 
         /// <summary>Initializes the game in the main menu.</summary>
@@ -432,6 +462,11 @@ namespace Alis.Sample.Rogue
             BuildFloor(level);
         }
 
+        /// <summary>
+        /// Moves the player using the specified dx
+        /// </summary>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         private void MovePlayer(float dx, float dy)
         {
             float nextX = PlayerX + dx;
@@ -447,6 +482,12 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Collideses the with wall using the specified center x
+        /// </summary>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <returns>The bool</returns>
         private bool CollidesWithWall(float centerX, float centerY)
         {
             float minX = centerX - PlayerRadius;
@@ -471,6 +512,10 @@ namespace Alis.Sample.Rogue
             return false;
         }
 
+        /// <summary>
+        /// Updates the enemies using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateEnemies(float deltaTime)
         {
             for (int i = 0; i < _enemies.Count; i++)
@@ -523,12 +568,22 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Tries the move enemy using the specified enemy
+        /// </summary>
+        /// <param name="enemy">The enemy</param>
+        /// <param name="dx">The dx</param>
+        /// <param name="dy">The dy</param>
         private static void TryMoveEnemy(RogueEnemy enemy, float dx, float dy)
         {
             enemy.X += dx;
             enemy.Y += dy;
         }
 
+        /// <summary>
+        /// Builds the floor using the specified level
+        /// </summary>
+        /// <param name="level">The level</param>
         private void BuildFloor(int level)
         {
             Level = level;
@@ -578,6 +633,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Spawns the at free cell using the specified assign
+        /// </summary>
+        /// <param name="assign">The assign</param>
         private void SpawnAtFreeCell(Action<float, float> assign)
         {
             for (int attempt = 0; attempt < 80; attempt++)
@@ -606,6 +665,10 @@ namespace Alis.Sample.Rogue
             }
         }
 
+        /// <summary>
+        /// Nexts the random
+        /// </summary>
+        /// <returns>The random state</returns>
         private uint NextRandom()
         {
             _randomState = _randomState * 1664525u + 1013904223u;

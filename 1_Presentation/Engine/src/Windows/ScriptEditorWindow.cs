@@ -19,22 +19,73 @@ namespace Alis.App.Engine.Windows
         /// <summary>Window title.</summary>
         public static string WindowName => $"{FontAwesome5.FileCode} Script Editor###ScriptEditorWindow";
 
+        /// <summary>
+        /// The script editor document entry
+        /// </summary>
         private readonly List<ScriptEditorDocumentEntry> _documents = new List<ScriptEditorDocumentEntry>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _scripts = new List<string>();
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _filterBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _newScriptNameBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _findBuffer = new UiTextBuffer(128);
+        /// <summary>
+        /// The code editor view
+        /// </summary>
         private readonly CodeEditorView _editorView = new CodeEditorView();
+        /// <summary>
+        /// The loaded project root
+        /// </summary>
         private string _loadedProjectRoot = "\0";
+        /// <summary>
+        /// The last list refresh frame
+        /// </summary>
         private int _lastListRefreshFrame = -1000;
+        /// <summary>
+        /// The current
+        /// </summary>
         private ScriptEditorDocumentEntry _current;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _feedback = string.Empty;
+        /// <summary>
+        /// The feedback is error
+        /// </summary>
         private bool _feedbackIsError;
+        /// <summary>
+        /// The open new script popup
+        /// </summary>
         private bool _openNewScriptPopup;
+        /// <summary>
+        /// The open close popup
+        /// </summary>
         private bool _openClosePopup;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _pendingClosePath = string.Empty;
+        /// <summary>
+        /// The show find bar
+        /// </summary>
         private bool _showFindBar;
+        /// <summary>
+        /// The match case
+        /// </summary>
         private bool _matchCase;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes the script editor for a host space work.</summary>
@@ -238,6 +289,9 @@ namespace Alis.App.Engine.Windows
             _findBuffer.Dispose();
         }
 
+        /// <summary>
+        /// Renders the toolbar
+        /// </summary>
         private void RenderToolbar()
         {
             if (ImGui.Button(FontAwesome5.FileCode + " New Script"))
@@ -309,6 +363,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the body
+        /// </summary>
         private void RenderBody()
         {
             Vector2F available = ImGui.GetContentRegionAvail();
@@ -329,6 +386,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the script list
+        /// </summary>
         private void RenderScriptList()
         {
             ImGui.TextDisabled("PROJECT SCRIPTS");
@@ -367,6 +427,9 @@ namespace Alis.App.Engine.Windows
             ImGui.TextDisabled("C# source files");
         }
 
+        /// <summary>
+        /// Renders the workspace
+        /// </summary>
         private void RenderWorkspace()
         {
             if (_documents.Count == 0)
@@ -412,6 +475,9 @@ namespace Alis.App.Engine.Windows
             RenderStatusBar();
         }
 
+        /// <summary>
+        /// Renders the tabs
+        /// </summary>
         private void RenderTabs()
         {
             for (int i = 0; i < _documents.Count; i++)
@@ -441,6 +507,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the find bar
+        /// </summary>
         private void RenderFindBar()
         {
             ImGui.TextUnformatted("Find");
@@ -475,6 +544,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the status bar
+        /// </summary>
         private void RenderStatusBar()
         {
             if (_current == null)
@@ -489,6 +561,10 @@ namespace Alis.App.Engine.Windows
             ImGui.TextDisabled(status);
         }
 
+        /// <summary>
+        /// Searches the next using the specified forward
+        /// </summary>
+        /// <param name="forward">The forward</param>
         private void SearchNext(bool forward)
         {
             if (_current == null || string.IsNullOrEmpty(_findBuffer.Text))
@@ -506,6 +582,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Saves the document using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <returns>The bool</returns>
         private bool SaveDocument(ScriptEditorDocumentEntry entry)
         {
             string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
@@ -521,6 +602,10 @@ namespace Alis.App.Engine.Windows
             return true;
         }
 
+        /// <summary>
+        /// Requests the close using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
         private void RequestClose(ScriptEditorDocumentEntry entry)
         {
             if (entry == null)
@@ -538,6 +623,10 @@ namespace Alis.App.Engine.Windows
             CloseDocument(entry);
         }
 
+        /// <summary>
+        /// Closes the document using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
         private void CloseDocument(ScriptEditorDocumentEntry entry)
         {
             int index = _documents.IndexOf(entry);
@@ -558,6 +647,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the new script popup
+        /// </summary>
         private void RenderNewScriptPopup()
         {
             if (_openNewScriptPopup)
@@ -595,6 +687,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Renders the close confirm popup
+        /// </summary>
         private void RenderCloseConfirmPopup()
         {
             if (_openClosePopup)
@@ -639,6 +734,9 @@ namespace Alis.App.Engine.Windows
             ImGui.EndPopup();
         }
 
+        /// <summary>
+        /// Ensures the scripts loaded
+        /// </summary>
         private void EnsureScriptsLoaded()
         {
             string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
@@ -651,6 +749,9 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Refreshes the scripts
+        /// </summary>
         private void RefreshScripts()
         {
             string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
@@ -660,6 +761,11 @@ namespace Alis.App.Engine.Windows
             _scripts.AddRange(loaded);
         }
 
+        /// <summary>
+        /// Finds the open document using the specified relative path
+        /// </summary>
+        /// <param name="relativePath">The relative path</param>
+        /// <returns>The script editor document entry</returns>
         private ScriptEditorDocumentEntry FindOpenDocument(string relativePath)
         {
             for (int i = 0; i < _documents.Count; i++)
@@ -673,19 +779,34 @@ namespace Alis.App.Engine.Windows
             return null;
         }
 
+        /// <summary>
+        /// Sets the feedback using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
+        /// <param name="isError">The is error</param>
         private void SetFeedback(string message, bool isError)
         {
             _feedback = message ?? string.Empty;
             _feedbackIsError = isError;
         }
 
+        /// <summary>
+        /// The script editor document entry class
+        /// </summary>
         private sealed class ScriptEditorDocumentEntry
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="ScriptEditorDocumentEntry"/> class
+            /// </summary>
+            /// <param name="document">The document</param>
             public ScriptEditorDocumentEntry(CodeEditorDocument document)
             {
                 Document = document;
             }
 
+            /// <summary>
+            /// Gets the value of the document
+            /// </summary>
             public CodeEditorDocument Document { get; }
         }
     }

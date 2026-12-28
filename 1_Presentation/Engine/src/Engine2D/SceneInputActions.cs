@@ -9,23 +9,47 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Kinds of devices that can provide input controls.</summary>
     public enum InputDeviceKind
     {
+        /// <summary>
+        /// The keyboard input device kind
+        /// </summary>
         Keyboard,
+        /// <summary>
+        /// The mouse input device kind
+        /// </summary>
         Mouse,
+        /// <summary>
+        /// The gamepad input device kind
+        /// </summary>
         Gamepad
     }
 
     /// <summary>Semantic kind of an input action.</summary>
     public enum InputActionKind
     {
+        /// <summary>
+        /// The digital input action kind
+        /// </summary>
         Digital,
+        /// <summary>
+        /// The axis input action kind
+        /// </summary>
         Axis1D,
+        /// <summary>
+        /// The axis input action kind
+        /// </summary>
         Axis2D
     }
 
     /// <summary>Kinds of modifier conditions attached to a binding.</summary>
     public enum InputModifierKind
     {
+        /// <summary>
+        /// The held input modifier kind
+        /// </summary>
         Held,
+        /// <summary>
+        /// The not held input modifier kind
+        /// </summary>
         NotHeld
     }
 
@@ -268,8 +292,14 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Editable action map with contexts, priorities, bindings, rebinding and persistence.</summary>
     public sealed class InputActionMap
     {
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, InputActionKind> _actions =
             new Dictionary<string, InputActionKind>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, InputAxisSettings> _settings =
             new Dictionary<string, InputAxisSettings>(StringComparer.OrdinalIgnoreCase);
 
@@ -687,6 +717,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Appends the field using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendField(StringBuilder builder, string name, string value)
         {
             AppendQuoted(builder, name);
@@ -694,6 +730,11 @@ namespace Alis.App.Engine.Engine2D
             AppendQuoted(builder, value);
         }
 
+        /// <summary>
+        /// Appends the quoted using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="value">The value</param>
         private static void AppendQuoted(StringBuilder builder, string value)
         {
             builder.Append('"');
@@ -716,7 +757,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Conflict handling strategy for rebinding.</summary>
     public enum InputRebindMode
     {
+        /// <summary>
+        /// The keep existing input rebind mode
+        /// </summary>
         KeepExisting,
+        /// <summary>
+        /// The replace conflicts input rebind mode
+        /// </summary>
         ReplaceConflicts
     }
 
@@ -856,10 +903,25 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Action state observed during the current simulation tick.</summary>
     public sealed class InputTickState
     {
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal readonly HashSet<string> Held = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal readonly HashSet<string> Pressed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal readonly HashSet<string> Released = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal readonly Dictionary<string, float> Strength = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         internal readonly Dictionary<string, Vector2F> Vectors = new Dictionary<string, Vector2F>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Gets the tick number since reset.</summary>
@@ -886,13 +948,31 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Evaluates an <see cref="InputActionMap" /> and buffers edge events between simulation ticks.</summary>
     public sealed class SceneInputActions
     {
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly HashSet<string> _pendingPressedControls =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly HashSet<string> _pendingReleasedControls =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The input raw state
+        /// </summary>
         private InputRawState _raw = new InputRawState();
+        /// <summary>
+        /// The input raw state
+        /// </summary>
         private InputRawState _lastApplied = new InputRawState();
+        /// <summary>
+        /// The input tick state
+        /// </summary>
         private readonly InputTickState _tick = new InputTickState();
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private readonly Dictionary<string, InputActionKind> _kinds = new Dictionary<string, InputActionKind>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Initializes the runtime with an action map.</summary>
@@ -1180,6 +1260,9 @@ namespace Alis.App.Engine.Engine2D
             return sign * EngineMath.Clamp((magnitude - threshold) / (1f - threshold), 0f, 1f);
         }
 
+        /// <summary>
+        /// Rebuilds the kinds
+        /// </summary>
         private void RebuildKinds()
         {
             _kinds.Clear();
@@ -1189,6 +1272,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Modifierses the satisfied using the specified binding
+        /// </summary>
+        /// <param name="binding">The binding</param>
+        /// <returns>The bool</returns>
         private bool ModifiersSatisfied(InputBinding binding)
         {
             if (binding.Modifiers == null)
@@ -1214,6 +1302,11 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Evaluates the binding using the specified binding
+        /// </summary>
+        /// <param name="binding">The binding</param>
+        /// <param name="accumulators">The accumulators</param>
         private void EvaluateBinding(InputBinding binding, Dictionary<string, Vector2F> accumulators)
         {
             if (!InputControl.TryParse(binding.Control, out InputControl control))
@@ -1292,6 +1385,12 @@ namespace Alis.App.Engine.Engine2D
             accumulators[binding.Action] = current;
         }
 
+        /// <summary>
+        /// Hases the pending binding edge using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
+        /// <param name="controls">The controls</param>
+        /// <returns>The bool</returns>
         private bool HasPendingBindingEdge(string action, HashSet<string> controls)
         {
             if (controls.Count == 0)
@@ -1321,6 +1420,11 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// Parses the trailing int using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The int</returns>
         private static int ParseTrailingInt(string text)
         {
             int separator = text.LastIndexOf(':');
@@ -1398,6 +1502,14 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Minimal deterministic JSON helper for input override persistence.</summary>
     internal static class JsonSimple
     {
+        /// <summary>
+        /// Parses the object using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <exception cref="FormatException">Unexpected end of JSON object.</exception>
+        /// <exception cref="FormatException">Unexpected end of JSON object.</exception>
+        /// <exception cref="FormatException">Unterminated JSON object.</exception>
+        /// <returns>A dictionary of string and string</returns>
         public static Dictionary<string, string> ParseObject(string json)
         {
             Dictionary<string, string> result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -1465,6 +1577,11 @@ namespace Alis.App.Engine.Engine2D
             throw new FormatException("Unterminated JSON object.");
         }
 
+        /// <summary>
+        /// Skips the nested using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
         private static void SkipNested(string json, ref int index)
         {
             int depth = 0;
@@ -1497,6 +1614,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Reads the string using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException">Unterminated JSON string.</exception>
+        /// <returns>The string</returns>
         private static string ReadString(string json, ref int index)
         {
             Expect(json, '"', ref index);
@@ -1529,6 +1653,11 @@ namespace Alis.App.Engine.Engine2D
             throw new FormatException("Unterminated JSON string.");
         }
 
+        /// <summary>
+        /// Skips the whitespace using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
         private static void SkipWhitespace(string json, ref int index)
         {
             while (index < json.Length && char.IsWhiteSpace(json[index]))
@@ -1537,6 +1666,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Expects the json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="expected">The expected</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException"></exception>
         private static void Expect(string json, char expected, ref int index)
         {
             if (index >= json.Length || json[index] != expected)

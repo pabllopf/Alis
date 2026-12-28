@@ -6,37 +6,133 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
     /// <summary>Data-driven definition of a building.</summary>
     public sealed class BuildingDef
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public LocalizedText Name { get; set; } = new LocalizedText();
+        /// <summary>
+        /// Gets or sets the value of the faction
+        /// </summary>
         public string Faction { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the description
+        /// </summary>
         public LocalizedText Description { get; set; } = new LocalizedText();
+        /// <summary>
+        /// Gets or sets the value of the wood
+        /// </summary>
         public int Wood { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the gold
+        /// </summary>
         public int Gold { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the build seconds
+        /// </summary>
         public float BuildSeconds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the hp
+        /// </summary>
         public float Hp { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the width
+        /// </summary>
         public int Width { get; set; } = 2;
+        /// <summary>
+        /// Gets or sets the value of the height
+        /// </summary>
         public int Height { get; set; } = 2;
+        /// <summary>
+        /// Gets or sets the value of the armor
+        /// </summary>
         public float Armor { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the worker slots
+        /// </summary>
         public int WorkerSlots { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is dropoff
+        /// </summary>
         public bool IsDropoff { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the storage bonus
+        /// </summary>
         public int StorageBonus { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the storage resource
+        /// </summary>
         public string StorageResource { get; set; } = "all"; // all | gold | wood | food | goldWood
+        /// <summary>
+        /// Gets or sets the value of the pop cap bonus
+        /// </summary>
         public int PopCapBonus { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the trains
+        /// </summary>
         public List<string> Trains { get; set; } = new List<string>();
+        /// <summary>
+        /// Gets or sets the value of the training mode
+        /// </summary>
         public string TrainingMode { get; set; } = "default"; // default | melee | ranged
+        /// <summary>
+        /// Gets or sets the value of the research
+        /// </summary>
         public bool Research { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the buildable
+        /// </summary>
         public bool Buildable { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the max count
+        /// </summary>
         public int MaxCount { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the requires gold node
+        /// </summary>
         public bool RequiresGoldNode { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the sight
+        /// </summary>
         public float Sight { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the food per worker second
+        /// </summary>
         public float FoodPerWorkerSecond { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the gold per worker second
+        /// </summary>
         public float GoldPerWorkerSecond { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the upgrades to
+        /// </summary>
         public string UpgradesTo { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the upgrade cost gold
+        /// </summary>
         public int UpgradeCostGold { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the upgrade cost wood
+        /// </summary>
         public int UpgradeCostWood { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the upgrade seconds
+        /// </summary>
         public float UpgradeSeconds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the requires building
+        /// </summary>
         public string RequiresBuilding { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the aura radius
+        /// </summary>
         public float AuraRadius { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the aura damage multiplier
+        /// </summary>
         public float AuraDamageMultiplier { get; set; } = 1f;
         /// <summary>Fraction of movement speed removed from enemies inside <see cref="AuraRadius" />.</summary>
         public float AuraEnemySlow { get; set; }

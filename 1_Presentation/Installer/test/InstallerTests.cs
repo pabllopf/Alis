@@ -16,6 +16,9 @@ namespace Alis.App.Installer.Test
     /// </summary>
     public class InstallerTests
     {
+        /// <summary>
+        /// Tests that parse args reads hub command line
+        /// </summary>
         [Fact]
         public void ParseArgs_ReadsHubCommandLine()
         {
@@ -31,6 +34,9 @@ namespace Alis.App.Installer.Test
             Assert.Equal("/tmp/pkg.zip", options.Source);
         }
 
+        /// <summary>
+        /// Tests that parse args supports help and rejects missing version
+        /// </summary>
         [Fact]
         public void ParseArgs_SupportsHelpAndRejectsMissingVersion()
         {
@@ -41,6 +47,9 @@ namespace Alis.App.Installer.Test
             Assert.Contains("versionToInstall", error, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that parse args rejects unknown or incomplete options
+        /// </summary>
         [Fact]
         public void ParseArgs_RejectsUnknownOrIncompleteOptions()
         {
@@ -50,6 +59,9 @@ namespace Alis.App.Installer.Test
             Assert.False(Installer.TryParseArgs(new[] {"-versionToInstall", "1.0.0", "extra"}, out _, out _));
         }
 
+        /// <summary>
+        /// Tests that normalize version prefixes v and rejects traversal
+        /// </summary>
         [Fact]
         public void NormalizeVersion_PrefixesVAndRejectsTraversal()
         {
@@ -60,6 +72,9 @@ namespace Alis.App.Installer.Test
             Assert.Throws<ArgumentException>(() => Installer.NormalizeVersion(" "));
         }
 
+        /// <summary>
+        /// Tests that get download url uses deterministic release assets
+        /// </summary>
         [Fact]
         public void GetDownloadUrl_UsesDeterministicReleaseAssets()
         {
@@ -78,6 +93,9 @@ namespace Alis.App.Installer.Test
             Assert.Throws<ArgumentException>(() => Installer.GetDownloadUrl("../1.5.6", "win-x64"));
         }
 
+        /// <summary>
+        /// Tests that install package from directory copies and replaces target
+        /// </summary>
         [Fact]
         public void InstallPackage_FromDirectory_CopiesAndReplacesTarget()
         {
@@ -95,6 +113,9 @@ namespace Alis.App.Installer.Test
             Assert.False(File.Exists(Path.Combine(target, "stale.txt")));
         }
 
+        /// <summary>
+        /// Tests that install package from zip extracts to target
+        /// </summary>
         [Fact]
         public void InstallPackage_FromZip_ExtractsToTarget()
         {
@@ -113,6 +134,9 @@ namespace Alis.App.Installer.Test
             Assert.Equal("installed", File.ReadAllText(Path.Combine(target, "Editor", "readme.txt")));
         }
 
+        /// <summary>
+        /// Tests that install package unsupported file throws
+        /// </summary>
         [Fact]
         public void InstallPackage_UnsupportedFile_Throws()
         {
@@ -124,6 +148,9 @@ namespace Alis.App.Installer.Test
                 Installer.InstallPackage(file, Path.Combine(temp.Path, "editors", "v1")));
         }
 
+        /// <summary>
+        /// Tests that run async with local directory installs requested version
+        /// </summary>
         [Fact]
         public async Task RunAsync_WithLocalDirectory_InstallsRequestedVersion()
         {
@@ -144,14 +171,24 @@ namespace Alis.App.Installer.Test
             Assert.True(File.Exists(Path.Combine(installRoot, "v1.5.6", "Alis.App.Engine")));
         }
 
+        /// <summary>
+        /// Tests that main without arguments returns usage error
+        /// </summary>
         [Fact]
         public void Main_WithoutArguments_ReturnsUsageError()
         {
             Assert.Equal(2, Installer.Main(Array.Empty<string>()));
         }
 
+        /// <summary>
+        /// The temp folder class
+        /// </summary>
+        /// <seealso cref="IDisposable"/>
         private sealed class TempFolder : IDisposable
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="TempFolder"/> class
+            /// </summary>
             public TempFolder()
             {
                 Path = System.IO.Path.Combine(
@@ -160,8 +197,14 @@ namespace Alis.App.Installer.Test
                 Directory.CreateDirectory(Path);
             }
 
+            /// <summary>
+            /// Gets the value of the path
+            /// </summary>
             public string Path { get; }
 
+            /// <summary>
+            /// Disposes this instance
+            /// </summary>
             public void Dispose()
             {
                 if (Directory.Exists(Path))

@@ -300,6 +300,13 @@ namespace Alis.App.Engine.Editor
             style.DisabledAlpha = 0.5f;
         }
 
+        /// <summary>
+        /// Rgbs the red
+        /// </summary>
+        /// <param name="red">The red</param>
+        /// <param name="green">The green</param>
+        /// <param name="blue">The blue</param>
+        /// <returns>The vector</returns>
         private static Vector4F Rgb(byte red, byte green, byte blue)
         {
             return new Vector4F(red / 255f, green / 255f, blue / 255f, 1f);

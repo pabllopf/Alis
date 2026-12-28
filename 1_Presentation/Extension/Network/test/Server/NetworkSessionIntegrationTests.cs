@@ -20,6 +20,10 @@ namespace Alis.Extension.Network.Test.Server
     [Collection("NetworkSocketTests")]
     public class NetworkSessionIntegrationTests
     {
+        /// <summary>
+        /// Frees the port
+        /// </summary>
+        /// <returns>The port</returns>
         private static int FreePort()
         {
             using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);

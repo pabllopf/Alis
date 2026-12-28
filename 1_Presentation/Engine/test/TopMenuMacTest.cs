@@ -77,6 +77,9 @@ namespace Alis.App.Engine.Test
             Assert.NotNull(menu);
         }
 
+        /// <summary>
+        /// Tests that should render in window menu bar uses native menu only on windowed mac os
+        /// </summary>
         [Fact]
         public void ShouldRenderInWindowMenuBar_UsesNativeMenuOnlyOnWindowedMacOs()
         {
@@ -89,6 +92,9 @@ namespace Alis.App.Engine.Test
             Assert.True(TopMenuMac.ShouldRenderInWindowMenuBar(true, false, true));
         }
 
+        /// <summary>
+        /// Tests that layout flags fall back to in window menus in mac os fullscreen
+        /// </summary>
         [Fact]
         public void LayoutFlags_FallBackToInWindowMenusInMacOsFullscreen()
         {

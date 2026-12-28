@@ -21,51 +21,186 @@ namespace Alis.App.Engine.Windows
         /// <summary>Gets the ImGui window name.</summary>
         public static string NameWindow => $"{FontAwesome5.ChartLine} {Loc.T("Runtime Metrics")}###RuntimeMetricsWindow";
 
+        /// <summary>
+        /// The tab overview
+        /// </summary>
         private const int TabOverview = 0;
+        /// <summary>
+        /// The tab performance
+        /// </summary>
         private const int TabPerformance = 1;
+        /// <summary>
+        /// The tab memory
+        /// </summary>
         private const int TabMemory = 2;
+        /// <summary>
+        /// The tab rendering
+        /// </summary>
         private const int TabRendering = 3;
+        /// <summary>
+        /// The tab systems
+        /// </summary>
         private const int TabSystems = 4;
 
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _frameMs = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _simulationMs = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _fps = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _cpu = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _managedMb = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _workingSetMb = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _privateMb = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _allocatedKb = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _allocRateKb = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _objects = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _activeObjects = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _physicsBodies = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _physicsContacts = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _physicsJoints = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _ecsEntities = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _audioVoices = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _audioClips = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _vfxParticles = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _vfxEffects = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _nodeExecutions = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _nodeEventFirings = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _nodeTimersCompleted = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _scriptInstances = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _scriptsUpdated = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _scheduledTasks = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _deferredEvents = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _drawCalls = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _rendererObjects = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _rendererCulled = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _rendererVertices = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _cullingVisible = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _gcGen0 = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _gcGen1 = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _gcGen2 = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The default capacity
+        /// </summary>
         private readonly double[] _sortedScratch = new double[RuntimeMetricsHistory.DefaultCapacity];
+        /// <summary>
+        /// The resource bars
+        /// </summary>
         private readonly double[] _resourceBars = new double[8];
+        /// <summary>
+        /// The resource ticks
+        /// </summary>
         private readonly double[] _resourceTicks = {0, 1, 2, 3, 4, 5, 6, 7};
+        /// <summary>
+        /// The resource labels
+        /// </summary>
         private readonly string[] _resourceLabels = new string[8];
+        /// <summary>
+        /// The runtime metrics summary
+        /// </summary>
         private readonly RuntimeMetricsSummary _summary = new RuntimeMetricsSummary();
+        /// <summary>
+        /// The tab overview
+        /// </summary>
         private int _activeTab = TabOverview;
 
         /// <summary>Initializes the metrics window for the given workspace.</summary>
@@ -120,6 +255,12 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the toolbar using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="tracker">The tracker</param>
+        /// <param name="history">The history</param>
         private static void RenderToolbar(EditorState editor, RuntimeMetricsTracker tracker, RuntimeMetricsHistory history)
         {
             if (editor.IsPlaying)
@@ -172,6 +313,12 @@ namespace Alis.App.Engine.Windows
             ImGui.Separator();
         }
 
+        /// <summary>
+        /// Renders the summary cards using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
+        /// <param name="summary">The summary</param>
+        /// <param name="latest">The latest</param>
         private static void RenderSummaryCards(RuntimeMetricsHistory history, RuntimeMetricsSummary summary,
             RuntimeMetricSample latest)
         {
@@ -233,6 +380,11 @@ namespace Alis.App.Engine.Windows
             ImGui.Spacing();
         }
 
+        /// <summary>
+        /// Summaries the cell using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
         private static void SummaryCell(string label, string value)
         {
             ImGui.TableNextColumn();
@@ -240,6 +392,12 @@ namespace Alis.App.Engine.Windows
             ImGui.TextWrapped(value);
         }
 
+        /// <summary>
+        /// Renders the tabs using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
+        /// <param name="summary">The summary</param>
+        /// <param name="latest">The latest</param>
         private void RenderTabs(RuntimeMetricsHistory history, RuntimeMetricsSummary summary, RuntimeMetricSample latest)
         {
             int activeTab = ForcedTabIndex >= 0 ? ForcedTabIndex : _activeTab;
@@ -273,6 +431,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the tab button using the specified label
+        /// </summary>
+        /// <param name="label">The label</param>
+        /// <param name="tab">The tab</param>
+        /// <param name="activeTab">The active tab</param>
         private void RenderTabButton(string label, int tab, int activeTab)
         {
             bool active = activeTab == tab;
@@ -293,6 +457,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the overview tab using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
+        /// <param name="latest">The latest</param>
         private void RenderOverviewTab(RuntimeMetricsHistory history, RuntimeMetricSample latest)
         {
             PrepareSeries(history, out int count);
@@ -301,6 +470,10 @@ namespace Alis.App.Engine.Windows
             RenderFrameHistogram(plotWidth, count);
         }
 
+        /// <summary>
+        /// Renders the performance tab using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
         private void RenderPerformanceTab(RuntimeMetricsHistory history)
         {
             PrepareSeries(history, out int count);
@@ -317,6 +490,10 @@ namespace Alis.App.Engine.Windows
             RenderLinePlot("CPU (%)", plotWidth, plotHeight, count, 100.0, ("CPU", _cpu));
         }
 
+        /// <summary>
+        /// Renders the memory tab using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
         private void RenderMemoryTab(RuntimeMetricsHistory history)
         {
             PrepareSeries(history, out int count);
@@ -342,6 +519,10 @@ namespace Alis.App.Engine.Windows
                 ("Gen 0", _gcGen0), ("Gen 1", _gcGen1), ("Gen 2", _gcGen2));
         }
 
+        /// <summary>
+        /// Renders the rendering tab using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
         private void RenderRenderingTab(RuntimeMetricsHistory history)
         {
             PrepareSeries(history, out int count);
@@ -361,6 +542,10 @@ namespace Alis.App.Engine.Windows
                 ("Vertices", _rendererVertices));
         }
 
+        /// <summary>
+        /// Renders the systems tab using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
         private void RenderSystemsTab(RuntimeMetricsHistory history)
         {
             PrepareSeries(history, out int count);
@@ -396,6 +581,11 @@ namespace Alis.App.Engine.Windows
                 ("Scheduled tasks", _scheduledTasks));
         }
 
+        /// <summary>
+        /// Prepares the series using the specified history
+        /// </summary>
+        /// <param name="history">The history</param>
+        /// <param name="count">The count</param>
         private void PrepareSeries(RuntimeMetricsHistory history, out int count)
         {
             count = history.CopySeries(RuntimeMetricSeries.FrameMs, _frameMs);
@@ -438,8 +628,21 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Plots the height
+        /// </summary>
+        /// <returns>The float</returns>
         private float PlotHeight() => Math.Clamp(ImGui.GetContentRegionAvail().Y * 0.55f, 125f, 210f);
 
+        /// <summary>
+        /// Renders the line plot using the specified title
+        /// </summary>
+        /// <param name="title">The title</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="count">The count</param>
+        /// <param name="yMax">The max</param>
+        /// <param name="series">The series</param>
         private static void RenderLinePlot(string title, float width, float height, int count, double yMax,
             params (string Label, double[] Values)[] series)
         {
@@ -463,6 +666,11 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Renders the frame histogram using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="count">The count</param>
         private void RenderFrameHistogram(float width, int count)
         {
             int frameCount = historyFrameCount(count);
@@ -492,8 +700,18 @@ namespace Alis.App.Engine.Windows
             ImPlot.EndPlot();
         }
 
+        /// <summary>
+        /// Histories the frame count using the specified count
+        /// </summary>
+        /// <param name="count">The count</param>
+        /// <returns>The int</returns>
         private int historyFrameCount(int count) => Math.Min(count, _frameMs.Length);
 
+        /// <summary>
+        /// Renders the resource snapshot using the specified width
+        /// </summary>
+        /// <param name="width">The width</param>
+        /// <param name="latest">The latest</param>
         private void RenderResourceSnapshot(float width, RuntimeMetricSample latest)
         {
             _resourceBars[0] = latest.RendererObjects;
@@ -533,6 +751,12 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        /// Maxes the of using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="count">The count</param>
+        /// <returns>The max</returns>
         private static double MaxOf(double[] values, int count)
         {
             double max = 0.0;

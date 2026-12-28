@@ -9,9 +9,21 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneCameraSystem
     {
+        /// <summary>
+        /// The current center
+        /// </summary>
         private Vector2F _currentCenter;
+        /// <summary>
+        /// The initialized
+        /// </summary>
         private bool _initialized;
+        /// <summary>
+        /// The current shake offset
+        /// </summary>
         private Vector2F _currentShakeOffset;
+        /// <summary>
+        /// The shake clock
+        /// </summary>
         private float _shakeClock;
 
         /// <summary>Gets the current smoothed camera center.</summary>
@@ -113,9 +125,22 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Sanitizes the positive using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float SanitizePositive(float value, float fallback) =>
             float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? fallback : value;
 
+        /// <summary>
+        /// Applies the look ahead using the specified camera
+        /// </summary>
+        /// <param name="camera">The camera</param>
+        /// <param name="follow">The follow</param>
+        /// <param name="target">The target</param>
+        /// <returns>The vector</returns>
         private static Vector2F ApplyLookAhead(SceneCamera2D camera, SceneObject follow, Vector2F target)
         {
             float lookAheadTime = camera.LookAheadTime;
@@ -141,6 +166,13 @@ namespace Alis.App.Engine.Engine2D
             return new Vector2F(target.X + lead.X, target.Y + lead.Y);
         }
 
+        /// <summary>
+        /// Applies the dead zone using the specified camera
+        /// </summary>
+        /// <param name="camera">The camera</param>
+        /// <param name="current">The current</param>
+        /// <param name="target">The target</param>
+        /// <returns>The vector</returns>
         private static Vector2F ApplyDeadZone(SceneCamera2D camera, Vector2F current, Vector2F target)
         {
             float deadWidth = float.IsNaN(camera.DeadZoneSize.X) || camera.DeadZoneSize.X <= 0f ? 0f : camera.DeadZoneSize.X;
@@ -189,6 +221,11 @@ namespace Alis.App.Engine.Engine2D
             return new Vector2F(x, y);
         }
 
+        /// <summary>
+        /// Updates the shake using the specified camera
+        /// </summary>
+        /// <param name="camera">The camera</param>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateShake(SceneCamera2D camera, float deltaTime)
         {
             float trauma = float.IsNaN(camera.Trauma) || float.IsInfinity(camera.Trauma)
@@ -213,6 +250,12 @@ namespace Alis.App.Engine.Engine2D
             camera.Trauma = EngineMathF.Max(0f, trauma - decay * EngineMathF.Max(0f, deltaTime));
         }
 
+        /// <summary>
+        /// Clamps the to world using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="camera">The camera</param>
+        /// <param name="center">The center</param>
         private static void ClampToWorld(SceneRuntime runtime, SceneCamera2D camera, ref Vector2F center)
         {
             float zoom = EngineMathF.Max(0.001f, camera.Zoom);

@@ -381,6 +381,11 @@ namespace Alis.Core.Aspect.Memory
             return false;
         }
 
+        /// <summary>
+        /// Gets the active assembly key prefix using the specified active assembly
+        /// </summary>
+        /// <param name="activeAssembly">The active assembly</param>
+        /// <returns>The prefix</returns>
         private static string GetActiveAssemblyKeyPrefix(string activeAssembly)
         {
             if (ReferenceEquals(_cachedActiveAssemblyName, activeAssembly) && _cachedActiveAssemblyKeyPrefix != null)
@@ -394,6 +399,12 @@ namespace Alis.Core.Aspect.Memory
             return prefix;
         }
 
+        /// <summary>
+        /// Gets the cached file info using the specified composite key
+        /// </summary>
+        /// <param name="compositeKey">The composite key</param>
+        /// <param name="path">The path</param>
+        /// <returns>The cached</returns>
         private static CachedFileInfo GetCachedFileInfo(string compositeKey, string path)
         {
             if (!_extractedFileInfos.TryGetValue(compositeKey, out CachedFileInfo cached) ||
@@ -407,16 +418,29 @@ namespace Alis.Core.Aspect.Memory
             return cached;
         }
 
+        /// <summary>
+        /// The cached file info class
+        /// </summary>
         private sealed class CachedFileInfo
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="CachedFileInfo"/> class
+            /// </summary>
+            /// <param name="path">The path</param>
             public CachedFileInfo(string path)
             {
                 Path = path;
                 Info = new FileInfo(path);
             }
 
+            /// <summary>
+            /// Gets the value of the path
+            /// </summary>
             public string Path { get; }
 
+            /// <summary>
+            /// Gets the value of the info
+            /// </summary>
             public FileInfo Info { get; }
         }
 

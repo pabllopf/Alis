@@ -8,6 +8,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual coverage for vector paths, tessellation errors, strokes and path follower wrap.</summary>
     public class Engine2DVectorResidualTests
     {
+        /// <summary>
+        /// Tests that path closed open end sampling and follower negative distance wrap
+        /// </summary>
         [Fact]
         public void Path_ClosedOpenEndSamplingAndFollowerNegativeDistanceWrap()
         {
@@ -31,6 +34,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(follower.Distance < sampler.TotalLength);
         }
 
+        /// <summary>
+        /// Tests that tessellator covers collinear failure and shared point intersection guard
+        /// </summary>
         [Fact]
         public void Tessellator_CoversCollinearFailureAndSharedPointIntersectionGuard()
         {
@@ -47,6 +53,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }, null, out _, out _);
         }
 
+        /// <summary>
+        /// Tests that stroke covers degenerate append round caps bevel join and empty dash run
+        /// </summary>
         [Fact]
         public void Stroke_CoversDegenerateAppendRoundCapsBevelJoinAndEmptyDashRun()
         {

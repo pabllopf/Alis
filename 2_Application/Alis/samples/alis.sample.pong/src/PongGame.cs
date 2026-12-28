@@ -89,9 +89,21 @@ namespace Alis.Sample.Pong
         /// <summary>Maximum ball speed in logical pixels per second.</summary>
         public const float MaxBallSpeed = 900f;
 
+        /// <summary>
+        /// The ball vx
+        /// </summary>
         private float _ballVx;
+        /// <summary>
+        /// The ball vy
+        /// </summary>
         private float _ballVy;
+        /// <summary>
+        /// The initial ball speed
+        /// </summary>
         private float _ballSpeed = InitialBallSpeed;
+        /// <summary>
+        /// The serve side
+        /// </summary>
         private int _serveSide;
 
         /// <summary>Initializes a new Pong match in the main menu.</summary>
@@ -289,6 +301,10 @@ namespace Alis.Sample.Pong
             }
         }
 
+        /// <summary>
+        /// Handles the point using the specified left scored
+        /// </summary>
+        /// <param name="leftScored">The left scored</param>
         private void HandlePoint(bool leftScored)
         {
             if (LeftScore >= WinningScore || RightScore >= WinningScore)
@@ -305,6 +321,11 @@ namespace Alis.Sample.Pong
             ResetBall(leftScored);
         }
 
+        /// <summary>
+        /// Bounces the from paddle using the specified paddle y
+        /// </summary>
+        /// <param name="paddleY">The paddle</param>
+        /// <param name="directionX">The direction</param>
         private void BounceFromPaddle(float paddleY, float directionX)
         {
             float offset = (BallY - paddleY) / (PaddleHeight * 0.5f);
@@ -335,6 +356,10 @@ namespace Alis.Sample.Pong
             _ballVy = vy;
         }
 
+        /// <summary>
+        /// Resets the ball using the specified left serves
+        /// </summary>
+        /// <param name="leftServes">The left serves</param>
         private void ResetBall(bool leftServes)
         {
             BallX = (FieldLeft + FieldRight) * 0.5f;
@@ -346,6 +371,11 @@ namespace Alis.Sample.Pong
             _ballVy = vertical * _ballSpeed;
         }
 
+        /// <summary>
+        /// Clamps the paddle using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The float</returns>
         private static float ClampPaddle(float value)
         {
             float min = FieldTop + PaddleHeight * 0.5f;

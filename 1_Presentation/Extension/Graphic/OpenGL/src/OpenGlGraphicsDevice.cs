@@ -11,6 +11,9 @@ namespace Alis.Extension.Graphic.OpenGL
     /// </summary>
     public sealed class OpenGlGraphicsDevice : IGraphicsDevice
     {
+        /// <summary>
+        /// The renderer name
+        /// </summary>
         private string _rendererName;
 
         /// <summary>
@@ -357,11 +360,21 @@ namespace Alis.Extension.Graphic.OpenGL
             return Gl.GlGetError();
         }
 
+        /// <summary>
+        /// Maps the buffer target using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <returns>The buffer target</returns>
         private static BufferTarget MapBufferTarget(GraphicsBufferTarget target)
         {
             return target == GraphicsBufferTarget.ArrayBuffer ? BufferTarget.ArrayBuffer : BufferTarget.ElementArrayBuffer;
         }
 
+        /// <summary>
+        /// Maps the usage using the specified usage
+        /// </summary>
+        /// <param name="usage">The usage</param>
+        /// <returns>The buffer usage hint</returns>
         private static BufferUsageHint MapUsage(GraphicsBufferUsage usage)
         {
             return usage switch
@@ -372,6 +385,11 @@ namespace Alis.Extension.Graphic.OpenGL
             };
         }
 
+        /// <summary>
+        /// Maps the blend source using the specified factor
+        /// </summary>
+        /// <param name="factor">The factor</param>
+        /// <returns>The blending factor src</returns>
         private static BlendingFactorSrc MapBlendSource(GraphicsBlendFactor factor)
         {
             switch (factor)
@@ -391,6 +409,11 @@ namespace Alis.Extension.Graphic.OpenGL
             }
         }
 
+        /// <summary>
+        /// Maps the blend destination using the specified factor
+        /// </summary>
+        /// <param name="factor">The factor</param>
+        /// <returns>The blending factor dest</returns>
         private static BlendingFactorDest MapBlendDestination(GraphicsBlendFactor factor)
         {
             switch (factor)
@@ -410,6 +433,11 @@ namespace Alis.Extension.Graphic.OpenGL
             }
         }
 
+        /// <summary>
+        /// Maps the primitive type using the specified mode
+        /// </summary>
+        /// <param name="mode">The mode</param>
+        /// <returns>The primitive type</returns>
         private static PrimitiveType MapPrimitiveType(GraphicsPrimitiveType mode)
         {
             return mode switch

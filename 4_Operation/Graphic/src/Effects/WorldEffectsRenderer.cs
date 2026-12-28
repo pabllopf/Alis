@@ -27,6 +27,9 @@ namespace Alis.Core.Graphic.Effects
         /// <summary>Floats per particle vertex: pos(2), local(2), color(4), shape(1), seed(1).</summary>
         public const int ParticleFloatsPerVertex = 10;
 
+        /// <summary>
+        /// The shadow vertex shader
+        /// </summary>
         private const string ShadowVertexShader = @"
             #version 330 core
             layout (location = 0) in vec2 aPos;
@@ -44,6 +47,9 @@ namespace Alis.Core.Graphic.Effects
                 vSoftness = aSoftness;
             }";
 
+        /// <summary>
+        /// The shadow fragment shader
+        /// </summary>
         private const string ShadowFragmentShader = @"
             #version 330 core
             in vec2 vLocal;
@@ -63,6 +69,9 @@ namespace Alis.Core.Graphic.Effects
                 FragColor = vec4(graded, vColor.a * alpha);
             }";
 
+        /// <summary>
+        /// The particle vertex shader
+        /// </summary>
         private const string ParticleVertexShader = @"
             #version 330 core
             layout (location = 0) in vec2 aPos;
@@ -83,6 +92,9 @@ namespace Alis.Core.Graphic.Effects
                 vSeed = aSeed;
             }";
 
+        /// <summary>
+        /// The particle fragment shader
+        /// </summary>
         private const string ParticleFragmentShader = @"
             #version 330 core
             in vec2 vLocal;
@@ -133,17 +145,53 @@ namespace Alis.Core.Graphic.Effects
                 FragColor = vec4(rgb, vColor.a * alpha);
             }";
 
+        /// <summary>
+        /// The shadow program
+        /// </summary>
         private static uint shadowProgram;
+        /// <summary>
+        /// The shadow vao
+        /// </summary>
         private static uint shadowVao;
+        /// <summary>
+        /// The shadow vbo
+        /// </summary>
         private static uint shadowVbo;
+        /// <summary>
+        /// The particle program
+        /// </summary>
         private static uint particleProgram;
+        /// <summary>
+        /// The particle vao
+        /// </summary>
         private static uint particleVao;
+        /// <summary>
+        /// The particle vbo
+        /// </summary>
         private static uint particleVbo;
+        /// <summary>
+        /// The initialized
+        /// </summary>
         private static bool initialized;
+        /// <summary>
+        /// The resource generation
+        /// </summary>
         private static int resourceGeneration = -1;
+        /// <summary>
+        /// The shadow floats per vertex
+        /// </summary>
         private static float[] shadowVertexBuffer = new float[ShadowFloatsPerVertex * 6 * 64];
+        /// <summary>
+        /// The particle floats per vertex
+        /// </summary>
         private static float[] particleVertexBuffer = new float[ParticleFloatsPerVertex * 6 * 256];
+        /// <summary>
+        /// The shadow contrast location
+        /// </summary>
         private static int shadowContrastLocation = -1;
+        /// <summary>
+        /// The particle contrast location
+        /// </summary>
         private static int particleContrastLocation = -1;
 
         /// <summary>Global contrast multiplier applied to procedural shadow and particle colours (1 = unchanged).</summary>
@@ -263,17 +311,37 @@ namespace Alis.Core.Graphic.Effects
             Gl.GlDisable(EnableCap.Blend);
         }
 
+        /// <summary>
+        /// Ises the valid camera using the specified camera resolution
+        /// </summary>
+        /// <param name="cameraResolution">The camera resolution</param>
+        /// <param name="pixelsPerMeter">The pixels per meter</param>
+        /// <returns>The bool</returns>
         private static bool IsValidCamera(Vector2F cameraResolution, float pixelsPerMeter)
         {
             return pixelsPerMeter > 0f && cameraResolution.X > 0f && cameraResolution.Y > 0f &&
                    IsFinite(pixelsPerMeter) && IsFinite(cameraResolution.X) && IsFinite(cameraResolution.Y);
         }
 
+        /// <summary>
+        /// Ises the finite using the specified pixels per meter
+        /// </summary>
+        /// <param name="pixelsPerMeter">The pixels per meter</param>
+        /// <returns>The bool</returns>
         private static bool IsFinite(float pixelsPerMeter)
         {
             return !float.IsNaN(pixelsPerMeter) && !float.IsInfinity(pixelsPerMeter);
         }
 
+        /// <summary>
+        /// Writes the shadow vertex data using the specified shadows
+        /// </summary>
+        /// <param name="shadows">The shadows</param>
+        /// <param name="cameraPosition">The camera position</param>
+        /// <param name="cameraResolution">The camera resolution</param>
+        /// <param name="pixelsPerMeter">The pixels per meter</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="offset">The offset</param>
         private static void WriteShadowVertexData(IReadOnlyList<ShadowEffect> shadows, Vector2F cameraPosition,
             Vector2F cameraResolution, float pixelsPerMeter, float[] destination, int offset)
         {
@@ -305,6 +373,15 @@ namespace Alis.Core.Graphic.Effects
             }
         }
 
+        /// <summary>
+        /// Writes the particle vertex data using the specified particles
+        /// </summary>
+        /// <param name="particles">The particles</param>
+        /// <param name="cameraPosition">The camera position</param>
+        /// <param name="cameraResolution">The camera resolution</param>
+        /// <param name="pixelsPerMeter">The pixels per meter</param>
+        /// <param name="destination">The destination</param>
+        /// <param name="offset">The offset</param>
         private static void WriteParticleVertexData(IReadOnlyList<ParticleEffect> particles, Vector2F cameraPosition,
             Vector2F cameraResolution, float pixelsPerMeter, float[] destination, int offset)
         {
@@ -337,6 +414,20 @@ namespace Alis.Core.Graphic.Effects
             }
         }
 
+        /// <summary>
+        /// Corners the center x
+        /// </summary>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="cos">The cos</param>
+        /// <param name="sin">The sin</param>
+        /// <param name="halfW">The half</param>
+        /// <param name="halfH">The half</param>
+        /// <param name="u">The </param>
+        /// <param name="v">The </param>
+        /// <param name="ndcScaleX">The ndc scale</param>
+        /// <param name="ndcScaleY">The ndc scale</param>
+        /// <returns>The vector</returns>
         private static Vector2F Corner(float centerX, float centerY, float cos, float sin, float halfW, float halfH,
             float u, float v, float ndcScaleX, float ndcScaleY)
         {
@@ -347,6 +438,19 @@ namespace Alis.Core.Graphic.Effects
             return new Vector2F(centerX + rx * ndcScaleX, centerY + ry * ndcScaleY);
         }
 
+        /// <summary>
+        /// Writes the shadow vertex using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="write">The write</param>
+        /// <param name="position">The position</param>
+        /// <param name="u">The </param>
+        /// <param name="v">The </param>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
+        /// <param name="softness">The softness</param>
         private static void WriteShadowVertex(float[] data, ref int write, Vector2F position, float u, float v,
             float r, float g, float b, float a, float softness)
         {
@@ -361,6 +465,20 @@ namespace Alis.Core.Graphic.Effects
             data[write++] = softness;
         }
 
+        /// <summary>
+        /// Writes the particle vertex using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="write">The write</param>
+        /// <param name="position">The position</param>
+        /// <param name="u">The </param>
+        /// <param name="v">The </param>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="a">The </param>
+        /// <param name="shape">The shape</param>
+        /// <param name="seed">The seed</param>
         private static void WriteParticleVertex(float[] data, ref int write, Vector2F position, float u, float v,
             float r, float g, float b, float a, float shape, float seed)
         {
@@ -376,6 +494,9 @@ namespace Alis.Core.Graphic.Effects
             data[write++] = seed;
         }
 
+        /// <summary>
+        /// Ensures the initialized
+        /// </summary>
         private static void EnsureInitialized()
         {
             int generation = Gl.ResolverGeneration;
@@ -399,6 +520,9 @@ namespace Alis.Core.Graphic.Effects
             resourceGeneration = generation;
         }
 
+        /// <summary>
+        /// Configures the shadow layout
+        /// </summary>
         private static void ConfigureShadowLayout()
         {
             const int stride = ShadowFloatsPerVertex * sizeof(float);
@@ -416,6 +540,9 @@ namespace Alis.Core.Graphic.Effects
             Gl.GlBindVertexArray(0);
         }
 
+        /// <summary>
+        /// Configures the particle layout
+        /// </summary>
         private static void ConfigureParticleLayout()
         {
             const int stride = ParticleFloatsPerVertex * sizeof(float);
@@ -435,6 +562,12 @@ namespace Alis.Core.Graphic.Effects
             Gl.GlBindVertexArray(0);
         }
 
+        /// <summary>
+        /// Creates the program using the specified vertex source
+        /// </summary>
+        /// <param name="vertexSource">The vertex source</param>
+        /// <param name="fragmentSource">The fragment source</param>
+        /// <returns>The program</returns>
         private static uint CreateProgram(string vertexSource, string fragmentSource)
         {
             uint vertexShader = Gl.GlCreateShader(ShaderType.VertexShader);

@@ -143,6 +143,10 @@ namespace Alis.App.Engine.Extensions
             return clone;
         }
 
+        /// <summary>
+        /// Ensures the id using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
         private void EnsureId(string id)
         {
             for (int i = 0; i < EnabledIds.Count; i++)
@@ -285,6 +289,11 @@ namespace Alis.App.Engine.Extensions
             }
         }
 
+        /// <summary>
+        /// Escapes the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string Escape(string value)
         {
             string source = value ?? string.Empty;
@@ -305,6 +314,13 @@ namespace Alis.App.Engine.Extensions
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Reads the string array using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException">Unterminated enabled array.</exception>
+        /// <returns>A list of string</returns>
         private static List<string> ReadStringArray(string json, ref int index)
         {
             List<string> values = new List<string>();
@@ -334,6 +350,13 @@ namespace Alis.App.Engine.Extensions
             throw new FormatException("Unterminated enabled array.");
         }
 
+        /// <summary>
+        /// Reads the string using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException">Unterminated JSON string.</exception>
+        /// <returns>The string</returns>
         private static string ReadString(string json, ref int index)
         {
             Expect(json, '"', ref index);
@@ -366,6 +389,13 @@ namespace Alis.App.Engine.Extensions
             throw new FormatException("Unterminated JSON string.");
         }
 
+        /// <summary>
+        /// Reads the primitive using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException">Expected a JSON value.</exception>
+        /// <returns>The string</returns>
         private static string ReadPrimitive(string json, ref int index)
         {
             int start = index;
@@ -382,6 +412,13 @@ namespace Alis.App.Engine.Extensions
             return json.Substring(start, index - start);
         }
 
+        /// <summary>
+        /// Skips the value using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException">Unexpected end of JSON.</exception>
+        /// <exception cref="FormatException">Unterminated JSON value.</exception>
         private static void SkipValue(string json, ref int index)
         {
             SkipWhitespace(json, ref index);
@@ -433,6 +470,11 @@ namespace Alis.App.Engine.Extensions
             ReadPrimitive(json, ref index);
         }
 
+        /// <summary>
+        /// Skips the whitespace using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
         private static void SkipWhitespace(string json, ref int index)
         {
             while (index < json.Length && char.IsWhiteSpace(json[index]))
@@ -441,6 +483,13 @@ namespace Alis.App.Engine.Extensions
             }
         }
 
+        /// <summary>
+        /// Expects the json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="expected">The expected</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException"></exception>
         private static void Expect(string json, char expected, ref int index)
         {
             if (index >= json.Length || json[index] != expected)
@@ -461,7 +510,13 @@ namespace Alis.App.Engine.Extensions
         /// <summary>Project-relative settings file name.</summary>
         public const string FileName = "project.extensions.json";
 
+        /// <summary>
+        /// The browser prefix
+        /// </summary>
         private const string BrowserPrefix = "project.extensions.";
+        /// <summary>
+        /// The utf encoding
+        /// </summary>
         private static readonly UTF8Encoding Utf8NoBom = new UTF8Encoding(false);
 
         /// <summary>Resolves the project settings file path on disk.</summary>
@@ -632,6 +687,11 @@ namespace Alis.App.Engine.Extensions
             return BrowserPrefix + scope;
         }
 
+        /// <summary>
+        /// Resolves the project root using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The project root</returns>
         private static string ResolveProjectRoot(string projectRoot)
         {
             if (string.IsNullOrWhiteSpace(projectRoot) ||

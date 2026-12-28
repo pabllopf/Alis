@@ -13,22 +13,74 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Coverage tests for physics APIs/joints/triggers, audio, validation and runtime settings.</summary>
     public class ScenePhysicsAudioValidationCoverageTests
     {
+        /// <summary>
+        /// The fake player class
+        /// </summary>
+        /// <seealso cref="IPlayer"/>
         private sealed class FakePlayer : IPlayer
         {
+            /// <summary>
+            /// The play calls
+            /// </summary>
             public int PlayCalls;
+            /// <summary>
+            /// The stop calls
+            /// </summary>
             public int StopCalls;
+            /// <summary>
+            /// Gets or sets the value of the playing
+            /// </summary>
             public bool Playing { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the paused
+            /// </summary>
             public bool Paused { get; private set; }
             public event EventHandler PlaybackFinished;
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName) { PlayCalls++; return Task.CompletedTask; }
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop) { PlayCalls++; return Task.CompletedTask; }
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause() => Task.CompletedTask;
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume() => Task.CompletedTask;
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop() { StopCalls++; return Task.CompletedTask; }
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent) => Task.CompletedTask;
+            /// <summary>
+            /// Finishes this instance
+            /// </summary>
             public void Finish() { PlaybackFinished?.Invoke(this, EventArgs.Empty); }
         }
 
+        /// <summary>
+        /// Boxes the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="isStatic">The is static</param>
+        /// <param name="physics">The physics</param>
+        /// <returns>The scene object</returns>
         private static SceneObject Box(int id, float x, float y, float w, float h, bool isStatic = false, bool physics = true)
         {
             return new SceneObject
@@ -38,6 +90,9 @@ namespace Alis.App.Engine.Test.Engine2D
             };
         }
 
+        /// <summary>
+        /// Tests that physics world queries body mutation joints triggers and invalid inputs
+        /// </summary>
         [Fact]
         public void PhysicsWorld_QueriesBodyMutationJointsTriggersAndInvalidInputs()
         {
@@ -133,6 +188,9 @@ namespace Alis.App.Engine.Test.Engine2D
             zeroWorld.Step(0.016f);
         }
 
+        /// <summary>
+        /// Tests that scene validation reports every error and warning category
+        /// </summary>
         [Fact]
         public void SceneValidation_ReportsEveryErrorAndWarningCategory()
         {
@@ -189,6 +247,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains(diagnostics.Messages, m => m.Message.Contains("Audio clip"));
         }
 
+        /// <summary>
+        /// Tests that scene audio system covers playback loops spatial settings and dispose paths
+        /// </summary>
         [Fact]
         public void SceneAudioSystem_CoversPlaybackLoopsSpatialSettingsAndDisposePaths()
         {
@@ -260,6 +321,9 @@ namespace Alis.App.Engine.Test.Engine2D
             defaultAudio.ApplySettings(defaults);
         }
 
+        /// <summary>
+        /// Tests that runtime settings and module snapshot cover apply capture presets and fallbacks
+        /// </summary>
         [Fact]
         public void RuntimeSettingsAndModuleSnapshot_CoverApplyCapturePresetsAndFallbacks()
         {

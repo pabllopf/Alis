@@ -15,6 +15,10 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class MenusAndIconsTests
     {
+        /// <summary>
+        /// Finds the repository root
+        /// </summary>
+        /// <returns>The directory</returns>
         private static string FindRepositoryRoot()
         {
             string directory = AppContext.BaseDirectory;
@@ -26,6 +30,9 @@ namespace Alis.App.Engine.Test
             return directory;
         }
 
+        /// <summary>
+        /// Tests that editor menu catalog contains expanded groups and registered actions
+        /// </summary>
         [Fact]
         public void EditorMenuCatalog_ContainsExpandedGroupsAndRegisteredActions()
         {
@@ -63,6 +70,9 @@ namespace Alis.App.Engine.Test
             Assert.Contains(groups, group => group.Title == "Help" && group.Items.Exists(item => item.ActionId == "Report Bug"));
         }
 
+        /// <summary>
+        /// Tests that editor menu actions execute real editor operations
+        /// </summary>
         [Fact]
         public void EditorMenuActions_ExecuteRealEditorOperations()
         {
@@ -104,6 +114,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that native app menu parses mac shortcuts for key equivalents
+        /// </summary>
         [Fact]
         public void NativeAppMenu_ParsesMacShortcutsForKeyEquivalents()
         {
@@ -122,6 +135,9 @@ namespace Alis.App.Engine.Test
             Assert.False(NativeAppMenu.TryParseShortcut(string.Empty, out _, out _));
         }
 
+        /// <summary>
+        /// Tests that engine app icon files are valid and bundled in project
+        /// </summary>
         [Fact]
         public void Engine_AppIconFilesAreValidAndBundledInProject()
         {
@@ -150,6 +166,11 @@ namespace Alis.App.Engine.Test
             Assert.DoesNotContain("Alis.App.Hub", engineProject);
         }
 
+        /// <summary>
+        /// Asserts the icon file using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="expectedFirstByte">The expected first byte</param>
         private static void AssertIconFile(string path, byte expectedFirstByte)
         {
             Assert.True(File.Exists(path), $"Missing icon file: {path}");
@@ -158,6 +179,10 @@ namespace Alis.App.Engine.Test
             Assert.Equal(expectedFirstByte, bytes[0]);
         }
 
+        /// <summary>
+        /// Asserts the bmp 25x using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
         private static void AssertBmp25x(string path)
         {
             Assert.True(File.Exists(path), $"Missing icon file: {path}");

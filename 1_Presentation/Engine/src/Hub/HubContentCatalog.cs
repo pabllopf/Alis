@@ -6,10 +6,25 @@ namespace Alis.App.Engine.Hub
     /// <summary>Kind of Hub learning or community resource.</summary>
     public enum HubContentKind
     {
+        /// <summary>
+        /// The tutorial hub content kind
+        /// </summary>
         Tutorial,
+        /// <summary>
+        /// The documentation hub content kind
+        /// </summary>
         Documentation,
+        /// <summary>
+        /// The video hub content kind
+        /// </summary>
         Video,
+        /// <summary>
+        /// The tip hub content kind
+        /// </summary>
         Tip,
+        /// <summary>
+        /// The community hub content kind
+        /// </summary>
         Community
     }
 
@@ -71,6 +86,12 @@ namespace Alis.App.Engine.Hub
             return Contains(Kind.ToString(), needle);
         }
 
+        /// <summary>
+        /// Containses the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="needle">The needle</param>
+        /// <returns>The bool</returns>
         private static bool Contains(string value, string needle) =>
             !string.IsNullOrEmpty(value) && value.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0;
     }
@@ -249,6 +270,17 @@ namespace Alis.App.Engine.Hub
             return categories;
         }
 
+        /// <summary>
+        /// Tutorials the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
+        /// <param name="url">The url</param>
+        /// <param name="category">The category</param>
+        /// <param name="minutes">The minutes</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The resource</returns>
         private static HubContentResource Tutorial(string id, string title, string description, string url,
             string category, int minutes, params string[] tags)
         {
@@ -257,30 +289,85 @@ namespace Alis.App.Engine.Hub
             return resource;
         }
 
+        /// <summary>
+        /// Documentations the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
+        /// <param name="url">The url</param>
+        /// <param name="category">The category</param>
+        /// <param name="minutes">The minutes</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The hub content resource</returns>
         private static HubContentResource Documentation(string id, string title, string description, string url,
             string category, int minutes, params string[] tags)
         {
             return Resource(id, title, description, url, category, HubContentKind.Documentation, minutes, tags);
         }
 
+        /// <summary>
+        /// Videoes the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
+        /// <param name="url">The url</param>
+        /// <param name="category">The category</param>
+        /// <param name="minutes">The minutes</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The hub content resource</returns>
         private static HubContentResource Video(string id, string title, string description, string url,
             string category, int minutes, params string[] tags)
         {
             return Resource(id, title, description, url, category, HubContentKind.Video, minutes, tags);
         }
 
+        /// <summary>
+        /// Tips the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
+        /// <param name="url">The url</param>
+        /// <param name="category">The category</param>
+        /// <param name="minutes">The minutes</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The hub content resource</returns>
         private static HubContentResource Tip(string id, string title, string description, string url,
             string category, int minutes, params string[] tags)
         {
             return Resource(id, title, description, url, category, HubContentKind.Tip, minutes, tags);
         }
 
+        /// <summary>
+        /// Communities the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
+        /// <param name="url">The url</param>
+        /// <param name="category">The category</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The hub content resource</returns>
         private static HubContentResource Community(string id, string title, string description, string url,
             string category, params string[] tags)
         {
             return Resource(id, title, description, url, category, HubContentKind.Community, 0, tags);
         }
 
+        /// <summary>
+        /// Resources the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="title">The title</param>
+        /// <param name="description">The description</param>
+        /// <param name="url">The url</param>
+        /// <param name="category">The category</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="minutes">The minutes</param>
+        /// <param name="tags">The tags</param>
+        /// <returns>The resource</returns>
         private static HubContentResource Resource(string id, string title, string description, string url,
             string category, HubContentKind kind, int minutes, params string[] tags)
         {

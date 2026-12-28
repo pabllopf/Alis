@@ -60,30 +60,96 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
     /// </summary>
     public sealed class SimPhysics
     {
+        /// <summary>
+        /// The max players
+        /// </summary>
         private const int MaxPlayers = 8;
 
+        /// <summary>
+        /// The categories
+        /// </summary>
         private const Categories PlayerMask = (Categories) 0xFF;
+        /// <summary>
+        /// The cat 17
+        /// </summary>
         private const Categories TerrainWaterCategory = Categories.Cat17;
+        /// <summary>
+        /// The cat 18
+        /// </summary>
         private const Categories TerrainLandCategory = Categories.Cat18;
+        /// <summary>
+        /// The cat 19
+        /// </summary>
         private const Categories TerrainRockCategory = Categories.Cat19;
+        /// <summary>
+        /// The cat 20
+        /// </summary>
         private const Categories BuildingCategory = Categories.Cat20;
+        /// <summary>
+        /// The cat 21
+        /// </summary>
         private const Categories WallCategory = Categories.Cat21;
+        /// <summary>
+        /// The cat 22
+        /// </summary>
         private const Categories UnitSensorCategory = Categories.Cat22;
 
+        /// <summary>
+        /// The owner
+        /// </summary>
         private readonly SimWorld _owner;
+        /// <summary>
+        /// The query callback
+        /// </summary>
         private readonly QueryReportFixtureDelegate _queryCallback;
+        /// <summary>
+        /// The ray cast callback
+        /// </summary>
         private readonly RayCastReportFixtureDelegate _rayCastCallback;
+        /// <summary>
+        /// The unit sensor handler
+        /// </summary>
         private readonly OnCollisionEventHandler _unitSensorHandler;
+        /// <summary>
+        /// The body
+        /// </summary>
         private readonly Dictionary<int, Body> _unitBodies = new Dictionary<int, Body>();
+        /// <summary>
+        /// The fixture
+        /// </summary>
         private readonly Dictionary<int, Fixture> _unitFixtures = new Dictionary<int, Fixture>();
+        /// <summary>
+        /// The fixture
+        /// </summary>
         private readonly Dictionary<int, Fixture> _unitSensorFixtures = new Dictionary<int, Fixture>();
+        /// <summary>
+        /// The body
+        /// </summary>
         private readonly Dictionary<int, Body> _buildingBodies = new Dictionary<int, Body>();
+        /// <summary>
+        /// The body
+        /// </summary>
         private readonly Dictionary<int, Body> _nodeBodies = new Dictionary<int, Body>();
 
+        /// <summary>
+        /// The world
+        /// </summary>
         private WorldPhysic _world;
+        /// <summary>
+        /// The query results
+        /// </summary>
         private List<int> _queryResults;
+        /// <summary>
+        /// The ray unit
+        /// </summary>
         private Unit _rayUnit;
+        /// <summary>
+        /// The ray blocked
+        /// </summary>
         private bool _rayBlocked;
+        /// <summary>
+        /// The step dt
+        /// </summary>
         private float _stepDt;
 
         /// <summary>Creates a physics adapter for a simulation world.</summary>
@@ -418,6 +484,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return !_rayBlocked;
         }
 
+        /// <summary>
+        /// Creates the terrain
+        /// </summary>
         private void CreateTerrain()
         {
             Body terrain = _world.CreateBody(Vector2F.Zero, 0f, BodyType.Static);
@@ -483,6 +552,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                 TerrainRockCategory, new PhysicsObstacleTag(PhysicsObstacleKind.TerrainRock));
         }
 
+        /// <summary>
+        /// Adds the static box using the specified center x
+        /// </summary>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="category">The category</param>
+        /// <param name="tag">The tag</param>
+        /// <returns>The body</returns>
         private Body AddStaticBox(float centerX, float centerY, float width, float height, Categories category,
             PhysicsObstacleTag tag)
         {
@@ -492,6 +571,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return body;
         }
 
+        /// <summary>
+        /// Adds the static fixture using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
+        /// <param name="centerX">The center</param>
+        /// <param name="centerY">The center</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="category">The category</param>
+        /// <param name="tag">The tag</param>
         private static void AddStaticFixture(Body body, float centerX, float centerY, float width, float height,
             Categories category, PhysicsObstacleTag tag)
         {
@@ -504,6 +593,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             fixture.Tag = tag;
         }
 
+        /// <summary>
+        /// Units the collision mask using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <returns>The mask</returns>
         private Categories UnitCollisionMask(Unit unit)
         {
             bool naval = unit.Def != null && unit.Def.IsNaval;
@@ -520,6 +614,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return mask;
         }
 
+        /// <summary>
+        /// Enemies the gate mask using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <returns>The mask</returns>
         private Categories EnemyGateMask(int ownerId)
         {
             Categories mask = Categories.None;
@@ -536,18 +635,35 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return mask;
         }
 
+        /// <summary>
+        /// Players the category using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <returns>The categories</returns>
         private static Categories PlayerCategory(int ownerId)
         {
             int slot = ownerId < 0 ? 0 : ownerId % MaxPlayers;
             return (Categories) (1 << slot);
         }
 
+        /// <summary>
+        /// Gates the category using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <returns>The categories</returns>
         private static Categories GateCategory(int ownerId)
         {
             int slot = ownerId < 0 ? 0 : ownerId % MaxPlayers;
             return (Categories) (1 << (8 + slot));
         }
 
+        /// <summary>
+        /// Ons the unit sensor collision using the specified sender
+        /// </summary>
+        /// <param name="sender">The sender</param>
+        /// <param name="other">The other</param>
+        /// <param name="contact">The contact</param>
+        /// <returns>The bool</returns>
         private bool OnUnitSensorCollision(Fixture sender, Fixture other, Contact contact)
         {
             Body bodyA = sender.GetBody;
@@ -567,6 +683,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return true;
         }
 
+        /// <summary>
+        /// Applies the soft separation using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
         private void ApplySoftSeparation(Unit a, Unit b)
         {
             if (_stepDt <= 0f || !IsSeparationParticipant(a) || !IsSeparationParticipant(b))
@@ -613,6 +734,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             bodyB.Awake = true;
         }
 
+        /// <summary>
+        /// Ises the separation participant using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <returns>The bool</returns>
         private bool IsSeparationParticipant(Unit unit)
         {
             return !unit.IsDead && unit.BoardedIn < 0 && unit.CrewOf < 0 && unit.GarrisonBuildingId < 0 &&
@@ -620,6 +746,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
                    unit.Def != null && !unit.Def.IsStationary;
         }
 
+        /// <summary>
+        /// Queries the unit fixture using the specified fixture
+        /// </summary>
+        /// <param name="fixture">The fixture</param>
+        /// <returns>The bool</returns>
         private bool QueryUnitFixture(Fixture fixture)
         {
             if (fixture.GetIsSensor)
@@ -637,6 +768,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return true;
         }
 
+        /// <summary>
+        /// Rays the cast fixture using the specified fixture
+        /// </summary>
+        /// <param name="fixture">The fixture</param>
+        /// <param name="point">The point</param>
+        /// <param name="normal">The normal</param>
+        /// <param name="fraction">The fraction</param>
+        /// <returns>The float</returns>
         private float RayCastFixture(Fixture fixture, Vector2F point, Vector2F normal, float fraction)
         {
             if (fixture.GetBody != null && fixture.GetBody.Tag is Unit)
@@ -683,6 +822,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return 0f;
         }
 
+        /// <summary>
+        /// Returns the physics using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The vector</returns>
         private static Vector2F ToPhysics(Vector2 value) => new Vector2F(value.X, value.Y);
     }
 }

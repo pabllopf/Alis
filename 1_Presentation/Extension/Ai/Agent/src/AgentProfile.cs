@@ -189,6 +189,9 @@ namespace Alis.Extension.Ai.Agent
         /// <summary>QA playtester identifier.</summary>
         public const string QaPlaytesterId = "qa-playtester";
 
+        /// <summary>
+        /// The shared workflow
+        /// </summary>
         private const string SharedWorkflow =
             "You work inside the Alis Engine editor. Use the built-in MCP tools to inspect and edit " +
             "project files, Assets/Scripts C# files and Assets/Scenes scene documents. You can also drive " +
@@ -198,6 +201,9 @@ namespace Alis.Extension.Ai.Agent
             "and set_play_state to play, pause or stop the game. Always validate scenes with validate_scene " +
             "and keep changes inside the project root.";
 
+        /// <summary>
+        /// The game workflow
+        /// </summary>
         private const string GameWorkflow =
             "When the user asks for a complete game from a prompt, first call create_game_from_prompt to " +
             "generate a playable scene and starter script, then refine gameplay with write_script, " +

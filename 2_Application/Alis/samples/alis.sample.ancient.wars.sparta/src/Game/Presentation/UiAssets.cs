@@ -16,7 +16,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     /// </summary>
     internal static class UiAssets
     {
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly Dictionary<string, Image> Cache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        /// <summary>
+        /// The ordinal ignore case
+        /// </summary>
         private static readonly HashSet<string> Missing = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Loads an image by file name or returns null when it is not available.</summary>

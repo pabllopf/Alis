@@ -258,27 +258,62 @@ namespace Alis.App.Engine.Editor
     /// </summary>
     public sealed class NativeVideoSource : System.IDisposable
     {
+        /// <summary>
+        /// Gets or sets the value of the error
+        /// </summary>
         public string Error { get; private set; } = "The optional FFmpeg module is not included in this build.";
+        /// <summary>
+        /// Gets or sets the value of the width
+        /// </summary>
         public int Width { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the height
+        /// </summary>
         public int Height { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the duration
+        /// </summary>
         public double Duration { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the frame rate
+        /// </summary>
         public double FrameRate { get; private set; }
+        /// <summary>
+        /// Gets or sets the value of the codec
+        /// </summary>
         public string Codec { get; private set; } = string.Empty;
 
+        /// <summary>
+        /// Opens the path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The bool</returns>
         public bool Open(string path)
         {
             _ = path;
             return false;
         }
 
+        /// <summary>
+        /// Loads the seconds
+        /// </summary>
+        /// <param name="seconds">The seconds</param>
+        /// <returns>The bool</returns>
         public bool Load(double seconds)
         {
             _ = seconds;
             return false;
         }
 
+        /// <summary>
+        /// Reads the frame
+        /// </summary>
+        /// <returns>The byte array</returns>
         public byte[] ReadFrame() => null;
 
+        /// <summary>
+        /// Disposes this instance
+        /// </summary>
         public void Dispose()
         {
         }

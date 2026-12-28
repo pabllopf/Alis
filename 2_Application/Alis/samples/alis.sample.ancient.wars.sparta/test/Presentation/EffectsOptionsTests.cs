@@ -27,6 +27,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
     [Collection("SaveStoreEnvironment")]
     public class EffectsOptionsTests
     {
+        /// <summary>
+        /// Adds the game using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
         private static void WithGame(Action<RtsGame> action)
         {
             string directory = Path.Combine(Path.GetTempPath(), "alis_rts_effects_" + Guid.NewGuid().ToString("N"));

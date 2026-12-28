@@ -18,8 +18,14 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
+        /// <summary>
+        /// The campaign scroll
+        /// </summary>
         private int _campaignScroll;
 
         /// <summary>Draws the active front-end screen (everything outside live gameplay).</summary>
@@ -65,6 +71,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the screen backdrop using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="backgroundFile">The background file</param>
+        /// <param name="dim">The dim</param>
         private void DrawScreenBackdrop(UiBatch ui, HudFrame frame, string backgroundFile, bool dim = true)
         {
             var image = UiAssets.Load(backgroundFile);
@@ -83,6 +96,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the original frame using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawOriginalFrame(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -120,6 +138,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(fitted, w * 0.5f, 7f, UiTheme.GoldBright, scale, UiTextAlign.Center, true);
         }
 
+        /// <summary>
+        /// Menus the button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="label">The label</param>
+        /// <param name="action">The action</param>
+        /// <param name="icon">The icon</param>
+        /// <param name="active">The active</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="tooltip">The tooltip</param>
+        /// <param name="scale">The scale</param>
+        /// <param name="cursorIcon">The cursor icon</param>
+        /// <returns>The hovered</returns>
         private bool MenuButton(UiBatch ui, float x, float y, float w, float h, string label, Action action, string icon = null, bool active = false, bool enabled = true, string tooltip = null, float scale = 1f, string cursorIcon = null)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
@@ -132,6 +167,20 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return hovered;
         }
 
+        /// <summary>
+        /// Menus the icon button using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="icon">The icon</param>
+        /// <param name="action">The action</param>
+        /// <param name="tooltip">The tooltip</param>
+        /// <param name="active">The active</param>
+        /// <param name="enabled">The enabled</param>
+        /// <returns>The hovered</returns>
         private bool MenuIconButton(UiBatch ui, float x, float y, float w, float h, string icon, Action action, string tooltip, bool active = false, bool enabled = true)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + w && _pointerY >= y && _pointerY <= y + h;
@@ -144,11 +193,27 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return hovered;
         }
 
+        /// <summary>
+        /// Blocks the region using the specified w
+        /// </summary>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="onClick">The on click</param>
         private void BlockRegion(float w, float h, Action onClick = null)
         {
             _regions.Add(new Region { X = 0f, Y = 0f, W = w, H = h, OnClick = onClick ?? (() => { }) });
         }
 
+        /// <summary>
+        /// Draws the text input using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="text">The text</param>
+        /// <param name="focused">The focused</param>
         private void DrawTextInput(UiBatch ui, float x, float y, float w, float h, string text, bool focused = true)
         {
             ui.Rect(x, y, w, h, new Color(12, 15, 18, 255));
@@ -176,11 +241,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(shown, x + 8f, y + (h - 13f) * 0.5f, raw.Length == 0 ? UiTheme.Muted : UiTheme.Parchment, 1f, UiTextAlign.Left, true);
         }
 
+        /// <summary>
+        /// Factions the label using the specified faction index
+        /// </summary>
+        /// <param name="factionIndex">The faction index</param>
+        /// <returns>The string</returns>
         private static string FactionLabel(int factionIndex)
         {
             return Loc.T("faction.short." + FrontEndCatalog.FactionIdForCampaign(factionIndex));
         }
 
+        /// <summary>
+        /// Armies the color using the specified index
+        /// </summary>
+        /// <param name="index">The index</param>
+        /// <returns>The color</returns>
         private static Color ArmyColor(int index)
         {
             switch (((index % 3) + 3) % 3)
@@ -191,6 +266,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Teams the label using the specified team
+        /// </summary>
+        /// <param name="team">The team</param>
+        /// <returns>The string</returns>
         private static string TeamLabel(int team)
         {
             switch (team)
@@ -202,12 +282,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Resolutions the label using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The string</returns>
         private static string ResolutionLabel(string value) => value ?? "1280x720";
 
         // ------------------------------------------------------------------
         // Main menu & players panel
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the main menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawMainMenu(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -289,6 +379,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(UiTheme.FitText(Loc.T("profile.switch_hint"), panelW - 24f, 0.85f), panelX + panelW * 0.5f, panelY + panelH - 28f, UiTheme.Muted, 0.85f, UiTextAlign.Center, false);
         }
 
+        /// <summary>
+        /// Draws the profile panel using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawProfilePanel(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -401,6 +496,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Campaign faction selector (first step) and mission selector
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the faction select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawFactionSelect(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -458,6 +558,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, w * 0.5f - 110f, 614f, 220f, 38f, Loc.T("faction.back"), _game.GoBackFromFrontEnd, "back", false, true);
         }
 
+        /// <summary>
+        /// Draws the campaign select using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawCampaignSelect(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -642,6 +747,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawLegacyLoadingScreen(ui, frame);
         }
 
+        /// <summary>
+        /// Draws the cinematic overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="cinematic">The cinematic</param>
         private void DrawCinematicOverlay(UiBatch ui, HudFrame frame, CinematicDirector cinematic)
         {
             float w = frame.ViewportWidth;
@@ -748,6 +859,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, w - 196f, h - 54f, 168f, 30f, Loc.T("cine.next"), _game.AdvanceCinematic, "arrow_right", false, true, Loc.T("cine.hint"), 0.85f);
         }
 
+        /// <summary>
+        /// Draws the cinematic atmosphere using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="shot">The shot</param>
+        /// <param name="time">The time</param>
         private static void DrawCinematicAtmosphere(UiBatch ui, float w, float h, CinematicShot shot, float time)
         {
             string effect = shot.Effect ?? string.Empty;
@@ -805,6 +924,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Cinematics the fade alpha using the specified elapsed
+        /// </summary>
+        /// <param name="elapsed">The elapsed</param>
+        /// <param name="duration">The duration</param>
+        /// <returns>The int</returns>
         internal static int CinematicFadeAlpha(float elapsed, float duration)
         {
             float d = MathF.Max(0.1f, duration);
@@ -814,6 +939,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return (int) (MathF.Max(fadeIn, fadeOut) * 128f);
         }
 
+        /// <summary>
+        /// Cinematics the reveal characters using the specified total chars
+        /// </summary>
+        /// <param name="totalChars">The total chars</param>
+        /// <param name="elapsed">The elapsed</param>
+        /// <param name="charactersPerSecond">The characters per second</param>
+        /// <returns>The int</returns>
         internal static int CinematicRevealCharacters(int totalChars, float elapsed, float charactersPerSecond = 62f)
         {
             if (totalChars <= 0)
@@ -824,6 +956,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return Math.Clamp(1 + (int) (MathF.Max(0f, elapsed) * charactersPerSecond), 0, totalChars);
         }
 
+        /// <summary>
+        /// Draws the legacy loading screen using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawLegacyLoadingScreen(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -910,6 +1047,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Custom battle setup
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the custom game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawCustomGame(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -1098,6 +1240,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, 692f, 614f, 190f, 36f, Loc.T("custom.back"), _game.GoBackFromFrontEnd, "back", false, true);
         }
 
+        /// <summary>
+        /// Draws the color cell using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="colourIndex">The colour index</param>
+        /// <param name="onClick">The on click</param>
         private void DrawColorCell(UiBatch ui, float x, float y, float w, float h, int colourIndex, Action onClick)
         {
             Color color = ArmyColor(colourIndex);
@@ -1113,6 +1265,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Options
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the options using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawOptions(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -1173,6 +1330,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, 970f, 600f, 238f, 38f, Loc.T("options.back"), _game.GoBackFromFrontEnd, "back", false, true);
         }
 
+        /// <summary>
+        /// Draws the option card using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="title">The title</param>
+        /// <param name="icon">The icon</param>
         private void DrawOptionCard(UiBatch ui, float x, float y, float w, float h, string title, string icon)
         {
             ui.Rect(x + 3f, y + 4f, w, h, new Color(0, 0, 0, 80));
@@ -1194,6 +1361,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x + 14f, y + 32f, w - 28f, 1f, new Color(84, 72, 54, 180));
         }
 
+        /// <summary>
+        /// Draws the option note using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="text">The text</param>
+        /// <param name="maxLines">The max lines</param>
         private void DrawOptionNote(UiBatch ui, float x, float y, float width, string text, int maxLines = 3)
         {
             int line = 0;
@@ -1210,6 +1386,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the display info using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
         private void DrawDisplayInfo(UiBatch ui, float x, float y, float width)
         {
             ui.Rect(x, y, width, 52f, new Color(10, 13, 16, 255));
@@ -1230,6 +1413,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the video tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawVideoTab(UiBatch ui)
         {
             DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.display"), "options");
@@ -1284,6 +1471,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawOptionNote(ui, x, 462f, width, Loc.T("options.video_note"), 4);
         }
 
+        /// <summary>
+        /// Draws the effects tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawEffectsTab(UiBatch ui)
         {
             PlayerProfile profile = _game.Profile;
@@ -1386,6 +1577,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 GraphicsOptions.SliderFraction(profile.NightDarkness, GraphicsOptions.NightDarknessMin, GraphicsOptions.NightDarknessMax));
         }
 
+        /// <summary>
+        /// Draws the game tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGameTab(UiBatch ui)
         {
             DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.gameplay"), "soldier");
@@ -1421,6 +1616,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawDisplayInfo(ui, x, 424f, width);
         }
 
+        /// <summary>
+        /// Draws the network tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawNetworkTab(UiBatch ui)
         {
             DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.network"), "network");
@@ -1445,6 +1644,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawOptionNote(ui, x, 438f, width, Loc.T("mp.offline_note"), 3);
         }
 
+        /// <summary>
+        /// Draws the controls tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawControlsTab(UiBatch ui)
         {
             DrawOptionCard(ui, 72f, 116f, 1136f, 442f, Loc.T("options.section.bindings"), "keys");
@@ -1482,6 +1685,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Qualities the label using the specified quality
+        /// </summary>
+        /// <param name="quality">The quality</param>
+        /// <returns>The string</returns>
         private static string QualityLabel(string quality)
         {
             switch (quality)
@@ -1493,6 +1701,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the cycle row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="cycle">The cycle</param>
+        /// <param name="tooltip">The tooltip</param>
         private void DrawCycleRow(UiBatch ui, float x, float y, float width, string label, string value, Action cycle, string tooltip)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + width && _pointerY >= y && _pointerY <= y + 34f;
@@ -1506,6 +1725,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x, y + 35f, width, 1f, new Color(70, 64, 52, 120));
         }
 
+        /// <summary>
+        /// Draws the toggle row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="label">The label</param>
+        /// <param name="active">The active</param>
+        /// <param name="toggle">The toggle</param>
         private void DrawToggleRow(UiBatch ui, float x, float y, float width, string label, bool active, Action toggle)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + width && _pointerY >= y && _pointerY <= y + 34f;
@@ -1537,6 +1766,18 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x, y + 35f, width, 1f, new Color(70, 64, 52, 120));
         }
 
+        /// <summary>
+        /// Draws the compact slider row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="lower">The lower</param>
+        /// <param name="higher">The higher</param>
+        /// <param name="fraction">The fraction</param>
         private void DrawCompactSliderRow(UiBatch ui, float x, float y, float width, string label, string value, Action lower, Action higher, float fraction)
         {
             bool hovered = _pointerX >= x && _pointerX <= x + width && _pointerY >= y && _pointerY <= y + 34f;
@@ -1563,11 +1804,30 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Rect(x, y + 35f, width, 1f, new Color(70, 64, 52, 120));
         }
 
+        /// <summary>
+        /// Draws the audio slider using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="label">The label</param>
+        /// <param name="value">The value</param>
+        /// <param name="lower">The lower</param>
+        /// <param name="higher">The higher</param>
+        /// <param name="fraction">The fraction</param>
         private void DrawAudioSlider(UiBatch ui, float x, float y, float width, string label, string value, Action lower, Action higher, float fraction)
         {
             DrawCompactSliderRow(ui, x, y, width, label, value, lower, higher, fraction);
         }
 
+        /// <summary>
+        /// Draws the key binding row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="action">The action</param>
         private void DrawKeyBindingRow(UiBatch ui, float x, float y, string action)
         {
             ui.Text(Loc.T("controls." + action), x, y + 6f, UiTheme.Parchment, 0.9f, UiTextAlign.Left, false);
@@ -1575,6 +1835,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, x + 352f, y, 162f, 26f, KeyBindingCatalog.Label(_game.GetKeyBinding(action)), () => _game.CycleKeyBinding(action), "keys", hovered, true, Loc.T("options.controls_remap"), 0.84f);
         }
 
+        /// <summary>
+        /// Draws the audio tab using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawAudioTab(UiBatch ui)
         {
             DrawOptionCard(ui, 72f, 116f, 556f, 442f, Loc.T("options.section.volumes"), "audio");
@@ -1622,6 +1886,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Load, save, credits and multiplayer
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the load game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawLoadGame(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -1681,6 +1950,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, 1028f, 604f, 196f, 36f, Loc.T("load.back"), _game.GoBackFromFrontEnd, "back", false, true);
         }
 
+        /// <summary>
+        /// Defaults the slot mission using the specified slot info
+        /// </summary>
+        /// <param name="slotInfo">The slot info</param>
+        /// <returns>The string</returns>
         private static string DefaultSlotMission(SaveSlotInfo slotInfo)
         {
             if (!slotInfo.Exists)
@@ -1697,11 +1971,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return mission != null ? Loc.T(mission.Name) : slotInfo.MissionId;
         }
 
+        /// <summary>
+        /// Defaults the slot title using the specified slot info
+        /// </summary>
+        /// <param name="slotInfo">The slot info</param>
+        /// <returns>The string</returns>
         private static string DefaultSlotTitle(SaveSlotInfo slotInfo)
         {
             return slotInfo.IsSkirmish ? Loc.T("custom.title") : Loc.T((MissionCatalog.Find(slotInfo.MissionId) ?? MissionCatalog.Missions[0]).Name);
         }
 
+        /// <summary>
+        /// Draws the save game using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawSaveGame(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -1769,6 +2053,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             MenuButton(ui, 1028f, 604f, 196f, 36f, Loc.T("save.back"), _game.GoBackFromFrontEnd, "back", false, true);
         }
 
+        /// <summary>
+        /// Draws the credits using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawCredits(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -1816,6 +2105,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Multiplayer: browser, create, join and local room
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the multiplayer using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawMultiplayer(UiBatch ui, HudFrame frame)
         {
             float w = frame.ViewportWidth;
@@ -1847,6 +2141,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the lobby browser using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="lobby">The lobby</param>
         private void DrawLobbyBrowser(UiBatch ui, LocalLobby lobby)
         {
             UiTheme.DrawPanel(ui, 120f, 82f, 1040f, 486f, true);
@@ -1892,6 +2191,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the lobby create using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="lobby">The lobby</param>
         private void DrawLobbyCreate(UiBatch ui, LocalLobby lobby)
         {
             UiTheme.DrawPanel(ui, 140f, 74f, 1000f, 532f, true);
@@ -1946,6 +2250,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the lobby join using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="lobby">The lobby</param>
         private void DrawLobbyJoin(UiBatch ui, LocalLobby lobby)
         {
             UiTheme.DrawPanel(ui, 100f, 74f, 560f, 510f, true);
@@ -2037,6 +2346,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the lobby room using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="lobby">The lobby</param>
         private void DrawLobbyRoom(UiBatch ui, LocalLobby lobby)
         {
             int mapIndex = lobby.ClampedMapIndex(FrontEndCatalog.Maps.Length);

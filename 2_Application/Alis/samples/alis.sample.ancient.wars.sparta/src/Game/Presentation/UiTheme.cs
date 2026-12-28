@@ -16,29 +16,95 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
     /// </summary>
     internal static class UiTheme
     {
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Ink = new Color(12, 10, 8, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color InkSolid = new Color(9, 8, 7, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Panel = new Color(29, 22, 17, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color PanelLight = new Color(47, 36, 26, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Steel = new Color(128, 108, 80, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color SteelLight = new Color(208, 184, 138, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color SteelDark = new Color(41, 32, 24, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color SteelDeep = new Color(20, 15, 11, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Bronze = new Color(158, 114, 53, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Gold = new Color(233, 188, 87, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color GoldBright = new Color(255, 230, 153, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color GoldDim = new Color(159, 123, 63, 255);
         /// <summary>Bright yellow used for small experience stars above units.</summary>
         internal static readonly Color StarYellow = new Color(255, 222, 78, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Parchment = new Color(238, 223, 189, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Dim = new Color(181, 166, 139, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Muted = new Color(123, 109, 91, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Good = new Color(119, 193, 104, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Danger = new Color(207, 67, 48, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Warning = new Color(232, 164, 74, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Info = new Color(130, 181, 224, 255);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Selection = new Color(118, 184, 108, 190);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color SelectionShadow = new Color(8, 12, 9, 135);
+        /// <summary>
+        /// The color
+        /// </summary>
         internal static readonly Color Shadow = new Color(0, 0, 0, 185);
 
         /// <summary>
@@ -299,6 +365,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// The star pattern
+        /// </summary>
         private static readonly string[] StarPattern =
         {
             "...#...",
@@ -350,6 +419,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the star pattern using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="left">The left</param>
+        /// <param name="top">The top</param>
+        /// <param name="pixel">The pixel</param>
+        /// <param name="color">The color</param>
         private static void DrawStarPattern(UiBatch ui, float left, float top, float pixel, Color color)
         {
             for (int row = 0; row < StarPattern.Length; row++)

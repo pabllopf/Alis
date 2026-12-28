@@ -250,6 +250,13 @@ namespace Alis.App.Engine.Engine2D
             AudioConfiguration.Reset();
         }
 
+        /// <summary>
+        /// Parses the enum using the specified value
+        /// </summary>
+        /// <typeparam name="TEnum">The enum</typeparam>
+        /// <param name="value">The value</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static TEnum ParseEnum<TEnum>(string value, TEnum fallback) where TEnum : struct, Enum
         {
             TEnum parsed;

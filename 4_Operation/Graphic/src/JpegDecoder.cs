@@ -11,6 +11,9 @@ namespace Alis.Core.Graphic
     /// </summary>
     internal static class JpegDecoder
     {
+        /// <summary>
+        /// The zig zag
+        /// </summary>
         private static readonly int[] ZigZag =
         {
             0, 1, 8, 16, 9, 2, 3, 10,
@@ -23,8 +26,15 @@ namespace Alis.Core.Graphic
             53, 60, 61, 54, 47, 55, 62, 63
         };
 
+        /// <summary>
+        /// The create idct table
+        /// </summary>
         private static readonly float[,] IdctCos = CreateIdctTable();
 
+        /// <summary>
+        /// Creates the idct table
+        /// </summary>
+        /// <returns>The table</returns>
         private static float[,] CreateIdctTable()
         {
             float[,] table = new float[8, 8];
@@ -41,13 +51,33 @@ namespace Alis.Core.Graphic
             return table;
         }
 
+        /// <summary>
+        /// The huffman table class
+        /// </summary>
         private sealed class HuffmanTable
         {
+            /// <summary>
+            /// The min code
+            /// </summary>
             public readonly int[] MinCode = new int[17];
+            /// <summary>
+            /// The max code
+            /// </summary>
             public readonly int[] MaxCode = new int[17];
+            /// <summary>
+            /// The val ptr
+            /// </summary>
             public readonly int[] ValPtr = new int[17];
+            /// <summary>
+            /// The empty
+            /// </summary>
             public byte[] Values = Array.Empty<byte>();
 
+            /// <summary>
+            /// Builds the counts
+            /// </summary>
+            /// <param name="counts">The counts</param>
+            /// <param name="values">The values</param>
             public void Build(ReadOnlySpan<byte> counts, ReadOnlySpan<byte> values)
             {
                 Values = values.ToArray();
@@ -76,33 +106,90 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// The component class
+        /// </summary>
         private sealed class Component
         {
+            /// <summary>
+            /// The id
+            /// </summary>
             public int Id;
+            /// <summary>
+            /// The horizontal
+            /// </summary>
             public int Horizontal;
+            /// <summary>
+            /// The vertical
+            /// </summary>
             public int Vertical;
+            /// <summary>
+            /// The quant table
+            /// </summary>
             public int QuantTable;
+            /// <summary>
+            /// The dc table
+            /// </summary>
             public HuffmanTable DcTable;
+            /// <summary>
+            /// The ac table
+            /// </summary>
             public HuffmanTable AcTable;
+            /// <summary>
+            /// The dc prediction
+            /// </summary>
             public int DcPrediction;
+            /// <summary>
+            /// The plane
+            /// </summary>
             public byte[] Plane;
+            /// <summary>
+            /// The plane width
+            /// </summary>
             public int PlaneWidth;
+            /// <summary>
+            /// The plane height
+            /// </summary>
             public int PlaneHeight;
         }
 
+        /// <summary>
+        /// The bit reader class
+        /// </summary>
         private sealed class BitReader
         {
+            /// <summary>
+            /// The data
+            /// </summary>
             private readonly byte[] _data;
+            /// <summary>
+            /// The position
+            /// </summary>
             private int _position;
+            /// <summary>
+            /// The bit buffer
+            /// </summary>
             private int _bitBuffer;
+            /// <summary>
+            /// The bit count
+            /// </summary>
             private int _bitCount;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="BitReader"/> class
+            /// </summary>
+            /// <param name="data">The data</param>
+            /// <param name="position">The position</param>
             public BitReader(byte[] data, int position)
             {
                 _data = data;
                 _position = position;
             }
 
+            /// <summary>
+            /// Reads the bit
+            /// </summary>
+            /// <returns>The int</returns>
             public int ReadBit()
             {
                 if (_bitCount == 0)
@@ -116,6 +203,11 @@ namespace Alis.Core.Graphic
                 return (_bitBuffer >> _bitCount) & 1;
             }
 
+            /// <summary>
+            /// Reads the bits using the specified count
+            /// </summary>
+            /// <param name="count">The count</param>
+            /// <returns>The value</returns>
             public int ReadBits(int count)
             {
                 int value = 0;
@@ -127,6 +219,13 @@ namespace Alis.Core.Graphic
                 return value;
             }
 
+            /// <summary>
+            /// Decodes the huffman using the specified table
+            /// </summary>
+            /// <param name="table">The table</param>
+            /// <exception cref="InvalidDataException">Invalid JPEG Huffman code.</exception>
+            /// <exception cref="InvalidDataException">Invalid JPEG Huffman stream.</exception>
+            /// <returns>The int</returns>
             public int DecodeHuffman(HuffmanTable table)
             {
                 int code = 0;
@@ -149,11 +248,20 @@ namespace Alis.Core.Graphic
                 throw new InvalidDataException("Invalid JPEG Huffman stream.");
             }
 
+            /// <summary>
+            /// Discards the bits
+            /// </summary>
             public void DiscardBits()
             {
                 _bitCount = 0;
             }
 
+            /// <summary>
+            /// Consumes the restart marker
+            /// </summary>
+            /// <exception cref="InvalidDataException">Invalid JPEG restart marker.</exception>
+            /// <exception cref="InvalidDataException">Missing JPEG restart marker.</exception>
+            /// <exception cref="InvalidDataException">Missing JPEG restart marker.</exception>
             public void ConsumeRestartMarker()
             {
                 DiscardBits();
@@ -184,6 +292,13 @@ namespace Alis.Core.Graphic
                 }
             }
 
+            /// <summary>
+            /// Reads the entropy byte
+            /// </summary>
+            /// <exception cref="InvalidDataException">Unexpected JPEG marker inside entropy data.</exception>
+            /// <exception cref="InvalidDataException">Unexpected end of JPEG data.</exception>
+            /// <exception cref="InvalidDataException">Unexpected end of JPEG data.</exception>
+            /// <returns>The int</returns>
             private int ReadEntropyByte()
             {
                 if (_position >= _data.Length)
@@ -445,6 +560,17 @@ namespace Alis.Core.Graphic
             return Image.FromRgba(width, height, rgba);
         }
 
+        /// <summary>
+        /// Reads the quantization tables using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
+        /// <param name="tables">The tables</param>
+        /// <exception cref="InvalidDataException">Invalid JPEG quantization precision.</exception>
+        /// <exception cref="InvalidDataException">Invalid JPEG quantization table id.</exception>
+        /// <exception cref="InvalidDataException">Truncated JPEG quantization table.</exception>
+        /// <exception cref="InvalidDataException">Truncated JPEG quantization table.</exception>
         private static void ReadQuantizationTables(byte[] data, int start, int end, byte[][] tables)
         {
             int position = start;
@@ -492,6 +618,16 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Reads the huffman tables using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
+        /// <param name="dcTables">The dc tables</param>
+        /// <param name="acTables">The ac tables</param>
+        /// <exception cref="InvalidDataException">Invalid JPEG Huffman table.</exception>
+        /// <exception cref="InvalidDataException">Truncated JPEG Huffman table.</exception>
         private static void ReadHuffmanTables(byte[] data, int start, int end, HuffmanTable[] dcTables, HuffmanTable[] acTables)
         {
             int position = start;
@@ -533,6 +669,19 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Reads the frame using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
+        /// <param name="components">The components</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <exception cref="InvalidDataException">Invalid JPEG component count.</exception>
+        /// <exception cref="InvalidDataException">Invalid JPEG sampling or quantization table.</exception>
+        /// <exception cref="NotSupportedException">Only 8-bit JPEG images are supported.</exception>
+        /// <exception cref="InvalidDataException">Truncated JPEG frame header.</exception>
         private static void ReadFrame(byte[] data, int start, int end, List<Component> components, out int width, out int height)
         {
             if (start + 6 > end)
@@ -576,6 +725,23 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Reads the scan using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
+        /// <param name="components">The components</param>
+        /// <param name="dcTables">The dc tables</param>
+        /// <param name="acTables">The ac tables</param>
+        /// <param name="scanComponents">The scan components</param>
+        /// <param name="scanDc">The scan dc</param>
+        /// <param name="scanAc">The scan ac</param>
+        /// <exception cref="InvalidDataException">Invalid JPEG scan component count.</exception>
+        /// <exception cref="InvalidDataException">JPEG scan references a missing Huffman table.</exception>
+        /// <exception cref="InvalidDataException">JPEG scan references an unknown component.</exception>
+        /// <exception cref="NotSupportedException">Only baseline sequential JPEG scans are supported.</exception>
+        /// <exception cref="InvalidDataException">Truncated JPEG scan header.</exception>
         private static void ReadScan(byte[] data, int start, int end, List<Component> components, HuffmanTable[] dcTables,
             HuffmanTable[] acTables, out Component[] scanComponents, out HuffmanTable[] scanDc, out HuffmanTable[] scanAc)
         {
@@ -636,6 +802,16 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Decodes the block using the specified reader
+        /// </summary>
+        /// <param name="reader">The reader</param>
+        /// <param name="dcTable">The dc table</param>
+        /// <param name="acTable">The ac table</param>
+        /// <param name="quant">The quant</param>
+        /// <param name="component">The component</param>
+        /// <param name="block">The block</param>
+        /// <exception cref="InvalidDataException">Invalid JPEG DC coefficient.</exception>
         private static void DecodeBlock(BitReader reader, HuffmanTable dcTable, HuffmanTable acTable, byte[] quant, Component component, int[] block)
         {
             Array.Clear(block, 0, block.Length);
@@ -678,6 +854,12 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Receives the extend using the specified reader
+        /// </summary>
+        /// <param name="reader">The reader</param>
+        /// <param name="size">The size</param>
+        /// <returns>The value</returns>
         private static int ReceiveExtend(BitReader reader, int size)
         {
             int value = reader.ReadBits(size);
@@ -689,6 +871,11 @@ namespace Alis.Core.Graphic
             return value;
         }
 
+        /// <summary>
+        /// Inverses the dct using the specified block
+        /// </summary>
+        /// <param name="block">The block</param>
+        /// <param name="output">The output</param>
         private static void InverseDct(int[] block, byte[] output)
         {
             float[] temp = new float[64];
@@ -722,6 +909,13 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Writes the block using the specified component
+        /// </summary>
+        /// <param name="component">The component</param>
+        /// <param name="pixels">The pixels</param>
+        /// <param name="destX">The dest</param>
+        /// <param name="destY">The dest</param>
         private static void WriteBlock(Component component, byte[] pixels, int destX, int destY)
         {
             for (int y = 0; y < 8; y++)
@@ -744,6 +938,11 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Clamps the to byte using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The int</returns>
         private static int ClampToByte(float value)
         {
             int rounded = (int) (value + 0.5f);
@@ -755,6 +954,12 @@ namespace Alis.Core.Graphic
             return rounded > 255 ? 255 : rounded;
         }
 
+        /// <summary>
+        /// Reads the u int 16 using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="offset">The offset</param>
+        /// <returns>The int</returns>
         private static int ReadUInt16(byte[] data, int offset)
         {
             return (data[offset] << 8) | data[offset + 1];

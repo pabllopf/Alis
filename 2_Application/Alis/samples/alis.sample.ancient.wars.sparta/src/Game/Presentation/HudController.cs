@@ -173,15 +173,45 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// The notification
         /// </summary>
         private readonly List<Notification> _notifications = new List<Notification>();
+        /// <summary>
+        /// The minimap ping
+        /// </summary>
         private readonly List<MinimapPing> _pings = new List<MinimapPing>();
+        /// <summary>
+        /// The order marker
+        /// </summary>
         private readonly List<OrderMarker> _markers = new List<OrderMarker>();
+        /// <summary>
+        /// The event log entry
+        /// </summary>
         private readonly List<EventLogEntry> _eventLog = new List<EventLogEntry>();
+        /// <summary>
+        /// The minimap terrain run
+        /// </summary>
         private readonly List<MinimapTerrainRun> _minimapTerrainRuns = new List<MinimapTerrainRun>();
+        /// <summary>
+        /// The minimap fog run
+        /// </summary>
         private readonly List<MinimapFogRun> _minimapFogRuns = new List<MinimapFogRun>();
+        /// <summary>
+        /// The minimap terrain map
+        /// </summary>
         private MapGrid _minimapTerrainMap;
+        /// <summary>
+        /// The minimap fog map
+        /// </summary>
         private MapGrid _minimapFogMap;
+        /// <summary>
+        /// The min value
+        /// </summary>
         private int _minimapFogPlayer = int.MinValue;
+        /// <summary>
+        /// The na
+        /// </summary>
         private float _minimapFogTime = float.NaN;
+        /// <summary>
+        /// The minimap fog refresh interval
+        /// </summary>
         private const float MinimapFogRefreshInterval = 0.2f;
 
         /// <summary>
@@ -332,6 +362,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Trims the notifications
+        /// </summary>
         private void TrimNotifications()
         {
             if (_notifications.Count > 8)
@@ -358,6 +391,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ResetMinimapCaches();
         }
 
+        /// <summary>
+        /// Resets the minimap caches
+        /// </summary>
         private void ResetMinimapCaches()
         {
             _minimapTerrainRuns.Clear();
@@ -3436,6 +3472,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Units the unlock requirement using the specified unit id
+        /// </summary>
+        /// <param name="unitId">The unit id</param>
+        /// <returns>The string</returns>
         private static string UnitUnlockRequirement(string unitId)
         {
             CampaignRewardInfo reward = CampaignRewardCatalog.ForUnit(unitId);
@@ -3650,48 +3691,120 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             public float JumpY;
         }
 
+        /// <summary>
+        /// The minimap terrain run
+        /// </summary>
         private struct MinimapTerrainRun
         {
+            /// <summary>
+            /// The row
+            /// </summary>
             public int Row;
+            /// <summary>
+            /// The start
+            /// </summary>
             public int Start;
+            /// <summary>
+            /// The end
+            /// </summary>
             public int End;
+            /// <summary>
+            /// The terrain
+            /// </summary>
             public char Terrain;
         }
 
+        /// <summary>
+        /// The minimap fog run
+        /// </summary>
         private struct MinimapFogRun
         {
+            /// <summary>
+            /// The row
+            /// </summary>
             public int Row;
+            /// <summary>
+            /// The start
+            /// </summary>
             public int Start;
+            /// <summary>
+            /// The end
+            /// </summary>
             public int End;
+            /// <summary>
+            /// The state
+            /// </summary>
             public VisibilityState State;
         }
 
         /// <summary>Transient minimap ping marking a recent positioned alert.</summary>
         private sealed class MinimapPing
         {
+            /// <summary>
+            /// The 
+            /// </summary>
             public float X;
+            /// <summary>
+            /// The 
+            /// </summary>
             public float Y;
+            /// <summary>
+            /// The color
+            /// </summary>
             public Color Color;
+            /// <summary>
+            /// The time left
+            /// </summary>
             public float TimeLeft;
         }
 
         /// <summary>Entry of the F12 event history.</summary>
         private sealed class EventLogEntry
         {
+            /// <summary>
+            /// The resolve
+            /// </summary>
             public Func<string> Resolve;
+            /// <summary>
+            /// The kind
+            /// </summary>
             public AlertKind Kind;
+            /// <summary>
+            /// The has jump
+            /// </summary>
             public bool HasJump;
+            /// <summary>
+            /// The jump
+            /// </summary>
             public float JumpX;
+            /// <summary>
+            /// The jump
+            /// </summary>
             public float JumpY;
         }
 
         /// <summary>Transient world-space marker showing the last issued order destination.</summary>
         private sealed class OrderMarker
         {
+            /// <summary>
+            /// The 
+            /// </summary>
             public float X;
+            /// <summary>
+            /// The 
+            /// </summary>
             public float Y;
+            /// <summary>
+            /// The kind
+            /// </summary>
             public int Kind;
+            /// <summary>
+            /// The time left
+            /// </summary>
             public float TimeLeft;
+            /// <summary>
+            /// The duration
+            /// </summary>
             public float Duration;
         }
     }

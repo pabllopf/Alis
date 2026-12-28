@@ -11,6 +11,10 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class CompatibilityManifestTests
     {
+        /// <summary>
+        /// Finds the root
+        /// </summary>
+        /// <returns>The directory</returns>
         private static string FindRoot()
         {
             string directory = AppContext.BaseDirectory;
@@ -22,6 +26,9 @@ namespace Alis.App.Engine.Test
             return directory;
         }
 
+        /// <summary>
+        /// Tests that h 0 documentation and tracker exist and cover architecture decisions
+        /// </summary>
         [Fact]
         public void H0DocumentationAndTracker_ExistAndCoverArchitectureDecisions()
         {

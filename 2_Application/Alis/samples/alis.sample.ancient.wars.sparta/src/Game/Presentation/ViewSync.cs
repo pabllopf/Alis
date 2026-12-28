@@ -31,65 +31,218 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>World sprites are drawn at their native pixel size: 32 px of art equals one tile.</summary>
         public const float SpriteScale = 1.0f;
 
+        /// <summary>
+        /// The max transient effects
+        /// </summary>
         private const int MaxTransientEffects = 72;
 
         /// <summary>Number of off-screen terrain chunk textures kept cached for fast panning.</summary>
         public const int DefaultMaxInactiveTerrainTextures = 48;
 
+        /// <summary>
+        /// The terrain chunk margin
+        /// </summary>
         private const int TerrainChunkMargin = 1;
+        /// <summary>
+        /// The entity view margin tiles
+        /// </summary>
         private const float EntityViewMarginTiles = 2.5f;
 
+        /// <summary>
+        /// The context
+        /// </summary>
         private readonly Context _context;
+        /// <summary>
+        /// The scene
+        /// </summary>
         private readonly Scene _scene;
+        /// <summary>
+        /// The database
+        /// </summary>
         private readonly GameDatabase _database;
 
+        /// <summary>
+        /// The animated view
+        /// </summary>
         private readonly Dictionary<int, AnimatedView> _unitViews = new Dictionary<int, AnimatedView>();
+        /// <summary>
+        /// The animated view
+        /// </summary>
         private readonly Dictionary<int, AnimatedView> _buildingViews = new Dictionary<int, AnimatedView>();
+        /// <summary>
+        /// The dictionary
+        /// </summary>
         private readonly Dictionary<int, string> _buildingSpriteName = new Dictionary<int, string>();
+        /// <summary>
+        /// The animated view
+        /// </summary>
         private readonly Dictionary<int, AnimatedView> _nodeViews = new Dictionary<int, AnimatedView>();
+        /// <summary>
+        /// The game object
+        /// </summary>
         private readonly Dictionary<int, GameObject> _corpseViews = new Dictionary<int, GameObject>();
+        /// <summary>
+        /// The projectile view
+        /// </summary>
         private readonly List<ProjectileView> _projectiles = new List<ProjectileView>();
+        /// <summary>
+        /// The transient view
+        /// </summary>
         private readonly List<TransientView> _transientViews = new List<TransientView>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, AttachedEffect> _attachedEffects = new Dictionary<string, AttachedEffect>(StringComparer.Ordinal);
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _staleAttachmentKeys = new List<string>();
+        /// <summary>
+        /// The rubble entry
+        /// </summary>
         private readonly List<RubbleEntry> _rubbleEntries = new List<RubbleEntry>();
+        /// <summary>
+        /// The game object
+        /// </summary>
         private readonly Dictionary<int, GameObject> _rubbleViews = new Dictionary<int, GameObject>();
+        /// <summary>
+        /// The game object
+        /// </summary>
         private readonly Dictionary<int, GameObject> _terrainViews = new Dictionary<int, GameObject>();
+        /// <summary>
+        /// The water overlay view
+        /// </summary>
         private readonly Dictionary<int, WaterOverlayView> _waterViews = new Dictionary<int, WaterOverlayView>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly HashSet<string> _activeTerrainTextures = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _inactiveTerrainTextures = new List<string>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<int> _staleTerrainKeys = new List<int>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<int> _staleWaterKeys = new List<int>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<int> _staleIds = new List<int>();
+        /// <summary>
+        /// The particle effects
+        /// </summary>
         private readonly ParticleEffects _particles = new ParticleEffects();
+        /// <summary>
+        /// The particle density
+        /// </summary>
         private float _particleDensity = 1f;
+        /// <summary>
+        /// The particle size
+        /// </summary>
         private float _particleSize = 1f;
+        /// <summary>
+        /// The particle lifetime
+        /// </summary>
         private float _particleLifetime = 1f;
+        /// <summary>
+        /// The particle speed
+        /// </summary>
         private float _particleSpeed = 1f;
+        /// <summary>
+        /// The particle opacity
+        /// </summary>
         private float _particleOpacity = 1f;
+        /// <summary>
+        /// The default particle budget
+        /// </summary>
         private int _particleBudget = ParticleEffects.DefaultParticleBudget;
+        /// <summary>
+        /// The particle wind
+        /// </summary>
         private float _particleWind = 1f;
 
+        /// <summary>
+        /// The world
+        /// </summary>
         private SimWorld _world;
+        /// <summary>
+        /// The map height
+        /// </summary>
         private float _mapHeight;
+        /// <summary>
+        /// The attachment serial
+        /// </summary>
         private int _attachmentSerial;
 
+        /// <summary>
+        /// The has view bounds
+        /// </summary>
         private bool _hasViewBounds;
+        /// <summary>
+        /// The view min
+        /// </summary>
         private float _viewMinX;
+        /// <summary>
+        /// The view min
+        /// </summary>
         private float _viewMinY;
+        /// <summary>
+        /// The view max
+        /// </summary>
         private float _viewMaxX;
+        /// <summary>
+        /// The view max
+        /// </summary>
         private float _viewMaxY;
 
+        /// <summary>
+        /// The has terrain layout
+        /// </summary>
         private bool _hasTerrainLayout;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _terrainMapId = string.Empty;
+        /// <summary>
+        /// The terrain chunk size
+        /// </summary>
         private int _terrainChunkSize = 8;
+        /// <summary>
+        /// The terrain columns
+        /// </summary>
         private int _terrainColumns;
+        /// <summary>
+        /// The terrain rows
+        /// </summary>
         private int _terrainRows;
+        /// <summary>
+        /// The terrain map width
+        /// </summary>
         private int _terrainMapWidth;
+        /// <summary>
+        /// The terrain map height
+        /// </summary>
         private int _terrainMapHeight;
+        /// <summary>
+        /// The terrain activations
+        /// </summary>
         private int _terrainActivations;
+        /// <summary>
+        /// The terrain deactivations
+        /// </summary>
         private int _terrainDeactivations;
+        /// <summary>
+        /// The terrain texture evictions
+        /// </summary>
         private int _terrainTextureEvictions;
+        /// <summary>
+        /// The water built all
+        /// </summary>
         private bool _waterBuiltAll;
 
         /// <summary>Maximum number of retired terrain chunk textures kept before GPU eviction.</summary>
@@ -333,6 +486,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _waterBuiltAll = false;
         }
 
+        /// <summary>
+        /// Ises the point in view using the specified sim x
+        /// </summary>
+        /// <param name="simX">The sim</param>
+        /// <param name="simY">The sim</param>
+        /// <param name="margin">The margin</param>
+        /// <returns>The bool</returns>
         private bool IsPointInView(float simX, float simY, float margin)
         {
             if (!_hasViewBounds)
@@ -344,6 +504,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                    simY >= _viewMinY - margin && simY <= _viewMaxY + margin;
         }
 
+        /// <summary>
+        /// Ises the segment in view using the specified from
+        /// </summary>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <param name="margin">The margin</param>
+        /// <returns>The bool</returns>
         private bool IsSegmentInView(Vector2 from, Vector2 to, float margin)
         {
             if (!_hasViewBounds)
@@ -398,6 +565,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _hasTerrainLayout = _terrainColumns > 0 && _terrainRows > 0;
         }
 
+        /// <summary>
+        /// Terrains the chunk resource name using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <returns>The string</returns>
         private string TerrainChunkResourceName(int key)
         {
             int row = key / _terrainColumns;
@@ -626,6 +798,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Ises the rubble in view using the specified entry
+        /// </summary>
+        /// <param name="entry">The entry</param>
+        /// <returns>The bool</returns>
         private bool IsRubbleInView(RubbleEntry entry)
         {
             return IsPointInView(entry.Center.X, entry.Center.Y, MathF.Max(entry.Width, entry.Height) * 0.5f + 1.5f);
@@ -821,6 +998,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             CleanupAttachments();
         }
 
+        /// <summary>
+        /// Ises the unit view eligible using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <param name="humanId">The human id</param>
+        /// <returns>The bool</returns>
         private bool IsUnitViewEligible(Unit unit, int humanId)
         {
             if (unit == null || unit.IsDead || unit.BoardedIn >= 0 || unit.CrewOf >= 0 || unit.GarrisonBuildingId >= 0)
@@ -836,6 +1019,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return IsPointInView(unit.Pos.X, unit.Pos.Y, EntityViewMarginTiles);
         }
 
+        /// <summary>
+        /// Ises the building view eligible using the specified building
+        /// </summary>
+        /// <param name="building">The building</param>
+        /// <param name="humanId">The human id</param>
+        /// <returns>The bool</returns>
         private bool IsBuildingViewEligible(Building building, int humanId)
         {
             if (building == null || building.IsDead)
@@ -852,6 +1041,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return IsPointInView(building.Center.X, building.Center.Y, margin);
         }
 
+        /// <summary>
+        /// Ises the node view eligible using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="humanId">The human id</param>
+        /// <returns>The bool</returns>
         private bool IsNodeViewEligible(ResourceNode node, int humanId)
         {
             if (node == null || node.Depleted || node.Covered)
@@ -1466,6 +1661,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             foreach (GameObject go in _rubbleViews.Values) InvalidateSprite(go);
         }
 
+        /// <summary>
+        /// Invalidates the sprite using the specified game object
+        /// </summary>
+        /// <param name="gameObject">The game object</param>
         private static void InvalidateSprite(GameObject gameObject)
         {
             if (gameObject.IsNull || !gameObject.IsAlive || !gameObject.Has<Sprite>())
@@ -1582,6 +1781,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Statuses the priority using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <returns>The int</returns>
         private static int StatusPriority(StatusKind kind)
         {
             switch (kind)
@@ -1627,6 +1831,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _particles.EmitUnitDeath(position, naval, hero, heavy);
         }
 
+        /// <summary>
+        /// Applies the particle style
+        /// </summary>
         private void ApplyParticleStyle()
         {
             _particles.SetStyle(_particleDensity, _particleSize, _particleLifetime, _particleSpeed,
@@ -1765,6 +1972,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             LastShadowCount = _context.WorldEffects.Shadows.Count - before;
         }
 
+        /// <summary>
+        /// Shadows the anchor using the specified sim x
+        /// </summary>
+        /// <param name="simX">The sim</param>
+        /// <param name="worldY">The world</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The vector</returns>
         private Vector2F ShadowAnchor(float simX, float worldY, float width, float height)
         {
             float offsetX = Math.Clamp(ShadowOffsetX, GraphicsOptions.ShadowOffsetMin, GraphicsOptions.ShadowOffsetMax);
@@ -1772,6 +1987,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return new Vector2F(simX + offsetX * width, worldY - offsetY * height);
         }
 
+        /// <summary>
+        /// Shadows the softness value using the specified authored
+        /// </summary>
+        /// <param name="authored">The authored</param>
+        /// <returns>The float</returns>
         private float ShadowSoftnessValue(float authored)
         {
             float scale = Math.Clamp(ShadowSoftness, GraphicsOptions.ShadowSoftnessMin, GraphicsOptions.ShadowSoftnessMax);
@@ -1837,6 +2057,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Works the effect for key using the specified def id
+        /// </summary>
+        /// <param name="defId">The def id</param>
+        /// <returns>The string</returns>
         private static string WorkEffectForKey(string defId)
         {
             string lower = (defId ?? string.Empty).ToLowerInvariant();
@@ -2060,23 +2285,78 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Animated view wrapper binding a GameObject, its palette sheet and playback player.</summary>
         private sealed class AnimatedView
         {
+            /// <summary>
+            /// The game object
+            /// </summary>
             public GameObject GameObject;
+            /// <summary>
+            /// The sprite animation player
+            /// </summary>
             public readonly SpriteAnimationPlayer Player = new SpriteAnimationPlayer();
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string SheetResource = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string ClipName = string.Empty;
+            /// <summary>
+            /// The weapon overlay
+            /// </summary>
             public AnimatedView WeaponOverlay;
+            /// <summary>
+            /// The shield overlay
+            /// </summary>
             public AnimatedView ShieldOverlay;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string WeaponSheet = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string ShieldSheet = string.Empty;
+            /// <summary>
+            /// The cast timer
+            /// </summary>
             public float CastTimer;
+            /// <summary>
+            /// The prev attack windup
+            /// </summary>
             public float PrevAttackWindup;
+            /// <summary>
+            /// The fx timer
+            /// </summary>
             public float FxTimer;
+            /// <summary>
+            /// The status fx timer
+            /// </summary>
             public float StatusFxTimer;
 
+            /// <summary>
+            /// Gets the value of the transform
+            /// </summary>
             public ref Transform Transform => ref GameObject.Get<Transform>();
 
+            /// <summary>
+            /// Gets the value of the sprite
+            /// </summary>
             public ref Sprite Sprite => ref GameObject.Get<Sprite>();
 
+            /// <summary>
+            /// Creates the scene
+            /// </summary>
+            /// <param name="scene">The scene</param>
+            /// <param name="context">The context</param>
+            /// <param name="sheet">The sheet</param>
+            /// <param name="clipName">The clip name</param>
+            /// <param name="clip">The clip</param>
+            /// <param name="position">The position</param>
+            /// <param name="scaleX">The scale</param>
+            /// <param name="scaleY">The scale</param>
+            /// <param name="depth">The depth</param>
+            /// <returns>The animated</returns>
             public static AnimatedView Create(Scene scene, Context context, string sheet, string clipName,
                 SpriteAnimationClip clip, Vector2F position, float scaleX, float scaleY, int depth)
             {
@@ -2094,6 +2374,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 return animated;
             }
 
+            /// <summary>
+            /// Plays the clip using the specified clip
+            /// </summary>
+            /// <param name="clip">The clip</param>
+            /// <param name="restart">The restart</param>
             public void PlayClip(SpriteAnimationClip clip, bool restart)
             {
                 if (clip == null)
@@ -2125,12 +2410,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
                 }
             }
 
+            /// <summary>
+            /// Updates the dt
+            /// </summary>
+            /// <param name="dt">The dt</param>
             public void Update(float dt)
             {
                 Player.Update(dt);
                 Apply();
             }
 
+            /// <summary>
+            /// Applies this instance
+            /// </summary>
             public void Apply()
             {
                 ref Sprite sprite = ref GameObject.Get<Sprite>();
@@ -2141,43 +2433,97 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         /// <summary>Attached looping effect (smoke, fire, status, carry bundle, aura).</summary>
         private sealed class AttachedEffect
         {
+            /// <summary>
+            /// The view
+            /// </summary>
             public AnimatedView View;
+            /// <summary>
+            /// The seen serial
+            /// </summary>
             public int SeenSerial;
         }
 
         /// <summary>Active shoreline overlay view with its base position and refraction phase.</summary>
         private sealed class WaterOverlayView
         {
+            /// <summary>
+            /// The view
+            /// </summary>
             public AnimatedView View;
+            /// <summary>
+            /// The base position
+            /// </summary>
             public Vector2F BasePosition;
+            /// <summary>
+            /// The phase
+            /// </summary>
             public float Phase;
         }
 
         /// <summary>Persistent rubble metadata streamed into a sprite when near the camera.</summary>
         private struct RubbleEntry
         {
+            /// <summary>
+            /// The center
+            /// </summary>
             public Vector2 Center;
+            /// <summary>
+            /// The width
+            /// </summary>
             public int Width;
+            /// <summary>
+            /// The height
+            /// </summary>
             public int Height;
         }
 
         /// <summary>Temporary effect or death animation with a lifetime.</summary>
         private sealed class TransientView
         {
+            /// <summary>
+            /// The view
+            /// </summary>
             public AnimatedView View;
+            /// <summary>
+            /// The duration
+            /// </summary>
             public float Duration;
+            /// <summary>
+            /// The life
+            /// </summary>
             public float Life;
         }
 
         /// <summary>Tracked data of a flying arrow.</summary>
         private sealed class ProjectileView
         {
+            /// <summary>
+            /// The view
+            /// </summary>
             public AnimatedView View;
+            /// <summary>
+            /// The from
+            /// </summary>
             public Vector2 From;
+            /// <summary>
+            /// The to
+            /// </summary>
             public Vector2 To;
+            /// <summary>
+            /// The duration
+            /// </summary>
             public float Duration;
+            /// <summary>
+            /// The elapsed
+            /// </summary>
             public float Elapsed;
+            /// <summary>
+            /// The trail timer
+            /// </summary>
             public float TrailTimer;
+            /// <summary>
+            /// The torch
+            /// </summary>
             public bool Torch;
         }
     }

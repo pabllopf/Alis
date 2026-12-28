@@ -71,8 +71,17 @@ namespace Alis.Core.Graphic.Platforms
         /// <summary>NSMenuItem key equivalent modifier for Control.</summary>
         public const ulong ControlModifier = 1UL << 18;
 
+        /// <summary>
+        /// The installed
+        /// </summary>
         private static bool _installed;
+        /// <summary>
+        /// The handler
+        /// </summary>
         private static Action<string> _handler;
+        /// <summary>
+        /// The actions
+        /// </summary>
         private static List<string> _actions;
 
         /// <summary>Gets whether the native AppKit menu bar is currently installed.</summary>

@@ -161,6 +161,12 @@ namespace Alis.Core.Aspect.Data.Json.Parsing
             }
         }
 
+        /// <summary>
+        /// Reads the string dictionary entries using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="position">The position</param>
+        /// <param name="result">The result</param>
         private void ReadStringDictionaryEntries(string json, ref int position, Dictionary<string, string> result)
         {
             int length = json.Length;
@@ -181,6 +187,13 @@ namespace Alis.Core.Aspect.Data.Json.Parsing
             }
         }
 
+        /// <summary>
+        /// Reads the string dictionary property using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="position">The position</param>
+        /// <param name="result">The result</param>
+        /// <exception cref="JsonParsingException">Expected ':' at position {position}</exception>
         private void ReadStringDictionaryProperty(string json, ref int position, Dictionary<string, string> result)
         {
             int length = json.Length;

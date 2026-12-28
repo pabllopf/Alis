@@ -7,6 +7,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for formal debug draw release gating and procedural tilemap stamps.</summary>
     public class SceneCompletenessExtrasTests
     {
+        /// <summary>
+        /// Tests that debug draw collects primitives rejects invalid and release gates
+        /// </summary>
         [Fact]
         public void DebugDraw_CollectsPrimitives_RejectsInvalidAndReleaseGates()
         {
@@ -38,6 +41,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that debug draw is cleared at the start of each runtime step
+        /// </summary>
         [Fact]
         public void DebugDraw_IsClearedAtTheStartOfEachRuntimeStep()
         {
@@ -49,6 +55,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0, runtime.DebugDraw.CommandCount);
         }
 
+        /// <summary>
+        /// Tests that tile map stamps apply pattern line rectangle and deterministic scatter
+        /// </summary>
         [Fact]
         public void TileMapStamps_ApplyPatternLineRectangleAndDeterministicScatter()
         {

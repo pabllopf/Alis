@@ -21,11 +21,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Persistence
     [Collection("SaveStoreEnvironment")]
     public class PersistenceEdgeTests
     {
+        /// <summary>
+        /// Temps the directory using the specified prefix
+        /// </summary>
+        /// <param name="prefix">The prefix</param>
+        /// <returns>The string</returns>
         private static string TempDirectory(string prefix)
         {
             return Path.Combine(Path.GetTempPath(), prefix + "_" + Guid.NewGuid().ToString("N"));
         }
 
+        /// <summary>
+        /// Adds the save directory using the specified directory
+        /// </summary>
+        /// <param name="directory">The directory</param>
+        /// <param name="action">The action</param>
         private static void WithSaveDirectory(string directory, Action action)
         {
             string previous = Environment.GetEnvironmentVariable("ALIS_RTS_SAVE_DIR");

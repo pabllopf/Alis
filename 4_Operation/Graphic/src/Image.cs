@@ -115,6 +115,12 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Reads the bmp header using the specified reader
+        /// </summary>
+        /// <param name="reader">The reader</param>
+        /// <exception cref="InvalidDataException">Not a valid BMP file (missing BM header)</exception>
+        /// <returns>The bmp header</returns>
         private static BmpHeader ReadBmpHeader(BinaryReader reader)
         {
             if (reader.ReadByte() != 'B' || reader.ReadByte() != 'M')
@@ -151,6 +157,14 @@ namespace Alis.Core.Graphic
             };
         }
 
+        /// <summary>
+        /// Decodes the bmp data using the specified reader
+        /// </summary>
+        /// <param name="reader">The reader</param>
+        /// <param name="header">The header</param>
+        /// <param name="palette">The palette</param>
+        /// <exception cref="NotSupportedException">Unsupported BMP compression type: {compression}</exception>
+        /// <returns>The raw data</returns>
         private static byte[] DecodeBmpData(BinaryReader reader, BmpHeader header, ReadOnlySpan<byte> palette)
         {
             short bitsPerPixel = header.BitsPerPixel;
@@ -195,14 +209,38 @@ namespace Alis.Core.Graphic
             return rawData;
         }
 
+        /// <summary>
+        /// The bmp header
+        /// </summary>
         private struct BmpHeader
         {
+            /// <summary>
+            /// The pixel data offset
+            /// </summary>
             public int PixelDataOffset;
+            /// <summary>
+            /// The header size
+            /// </summary>
             public int HeaderSize;
+            /// <summary>
+            /// The width
+            /// </summary>
             public int Width;
+            /// <summary>
+            /// The height
+            /// </summary>
             public int Height;
+            /// <summary>
+            /// The top down
+            /// </summary>
             public bool TopDown;
+            /// <summary>
+            /// The bits per pixel
+            /// </summary>
             public short BitsPerPixel;
+            /// <summary>
+            /// The compression
+            /// </summary>
             public int Compression;
         }
         /// <summary>
@@ -218,6 +256,12 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Flips the rows vertical using the specified rgba
+        /// </summary>
+        /// <param name="rgba">The rgba</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
         private static void FlipRowsVertical(byte[] rgba, int width, int height)
         {
             if (rgba == null || width <= 0 || height <= 1)

@@ -6,6 +6,9 @@ namespace Alis.Core.Audio.Test
     /// <summary>Tests for the complete reusable audio settings model and runtime configuration.</summary>
     public class AudioSettingsTests
     {
+        /// <summary>
+        /// Tests that settings normalize clamp apply capture and validate
+        /// </summary>
         [Fact]
         public void Settings_NormalizeClampApplyCaptureAndValidate()
         {
@@ -66,6 +69,9 @@ namespace Alis.Core.Audio.Test
             Assert.Equal(0.6f, settings.MusicVolume, 3);
         }
 
+        /// <summary>
+        /// Tests that configuration applies normalized snapshots and notifies
+        /// </summary>
         [Fact]
         public void Configuration_AppliesNormalizedSnapshotsAndNotifies()
         {

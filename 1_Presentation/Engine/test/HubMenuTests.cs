@@ -12,6 +12,9 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class HubMenuTests
     {
+        /// <summary>
+        /// Tests that hub menu catalog exposes expanded groups for mac and in window menus
+        /// </summary>
         [Fact]
         public void HubMenuCatalog_ExposesExpandedGroupsForMacAndInWindowMenus()
         {
@@ -42,6 +45,9 @@ namespace Alis.App.Engine.Test
             Assert.Contains(groups, group => group.Title == "Alis" && group.Items.Exists(item => item.ActionId == "Open Editor"));
         }
 
+        /// <summary>
+        /// Tests that hub menu actions select sections refresh and quit
+        /// </summary>
         [Fact]
         public void HubMenuActions_SelectSectionsRefreshAndQuit()
         {
@@ -82,6 +88,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that hub menu non mac or headless hosts are safe no ops
+        /// </summary>
         [Fact]
         public void HubMenu_NonMacOrHeadlessHosts_AreSafeNoOps()
         {

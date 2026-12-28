@@ -50,12 +50,33 @@ namespace Alis.App.Engine.Hub.Sections
         /// </summary>
         internal readonly Gallery gallery = new Gallery();
 
+        /// <summary>
+        /// The create community resources
+        /// </summary>
         private readonly List<HubContentResource> _resources = HubContentCatalog.CreateCommunityResources();
+        /// <summary>
+        /// The ui text buffer
+        /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(160);
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _searchQuery = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _categoryFilter = string.Empty;
+        /// <summary>
+        /// The selected resource
+        /// </summary>
         private HubContentResource _selectedResource;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _feedback = string.Empty;
+        /// <summary>
+        /// The feedback is error
+        /// </summary>
         private bool _feedbackIsError;
 
         /// <summary>
@@ -234,6 +255,10 @@ namespace Alis.App.Engine.Hub.Sections
             RenderFeedback();
         }
 
+        /// <summary>
+        /// Renders the preview using the specified resource
+        /// </summary>
+        /// <param name="resource">The resource</param>
         private void RenderPreview(HubContentResource resource)
         {
             ImGui.Spacing();
@@ -296,6 +321,9 @@ namespace Alis.App.Engine.Hub.Sections
             return true;
         }
 
+        /// <summary>
+        /// Renders the feedback
+        /// </summary>
         private void RenderFeedback()
         {
             if (string.IsNullOrEmpty(_feedback))

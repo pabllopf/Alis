@@ -12,6 +12,9 @@ namespace Alis.Core.Graphic
     /// </summary>
     public static class TextureImageLoader
     {
+        /// <summary>
+        /// The png signature
+        /// </summary>
         private static readonly byte[] PngSignature = {137, 80, 78, 71, 13, 10, 26, 10};
 
         /// <summary>
@@ -83,6 +86,14 @@ namespace Alis.Core.Graphic
             return Image.LoadFromStream(stream);
         }
 
+        /// <summary>
+        /// Opens the zlib stream using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <exception cref="InvalidDataException">Invalid zlib stream in PNG image.</exception>
+        /// <exception cref="InvalidDataException">Truncated zlib stream in PNG image.</exception>
+        /// <exception cref="InvalidDataException">Unsupported zlib header in PNG image.</exception>
+        /// <returns>The stream</returns>
         private static Stream OpenZlibStream(byte[] data)
         {
             if (data == null || data.Length < 6)
@@ -107,6 +118,11 @@ namespace Alis.Core.Graphic
                 CompressionMode.Decompress);
         }
 
+        /// <summary>
+        /// Ises the png using the specified header
+        /// </summary>
+        /// <param name="header">The header</param>
+        /// <returns>The bool</returns>
         private static bool IsPng(byte[] header)
         {
             if (header == null || header.Length < PngSignature.Length)
@@ -125,11 +141,21 @@ namespace Alis.Core.Graphic
             return true;
         }
 
+        /// <summary>
+        /// Ises the jpeg using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <returns>The bool</returns>
         private static bool IsJpeg(byte[] data)
         {
             return data != null && data.Length >= 2 && data[0] == 0xFF && data[1] == 0xD8;
         }
 
+        /// <summary>
+        /// Decodes the jpeg using the specified stream
+        /// </summary>
+        /// <param name="stream">The stream</param>
+        /// <returns>The image</returns>
         private static Image DecodeJpeg(Stream stream)
         {
             using MemoryStream memory = new MemoryStream();
@@ -137,11 +163,21 @@ namespace Alis.Core.Graphic
             return JpegDecoder.Decode(memory.ToArray());
         }
 
+        /// <summary>
+        /// Decodes the png using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <returns>The image</returns>
         private static Image DecodePng(string path)
         {
             return DecodePng(File.ReadAllBytes(path));
         }
 
+        /// <summary>
+        /// Decodes the png using the specified stream
+        /// </summary>
+        /// <param name="stream">The stream</param>
+        /// <returns>The image</returns>
         private static Image DecodePng(Stream stream)
         {
             using MemoryStream memory = new MemoryStream();
@@ -149,6 +185,20 @@ namespace Alis.Core.Graphic
             return DecodePng(memory.ToArray());
         }
 
+        /// <summary>
+        /// Decodes the png using the specified bytes
+        /// </summary>
+        /// <param name="bytes">The bytes</param>
+        /// <exception cref="InvalidDataException">Invalid PNG chunk length.</exception>
+        /// <exception cref="InvalidDataException">Invalid PNG filter type.</exception>
+        /// <exception cref="InvalidDataException">Not a valid PNG image.</exception>
+        /// <exception cref="NotSupportedException">Only 1, 2, 4 and 8-bit PNG images are supported.</exception>
+        /// <exception cref="NotSupportedException">Only non-interlaced PNG images are supported.</exception>
+        /// <exception cref="NotSupportedException">Sub-byte PNG samples are only supported for grayscale and palette images.</exception>
+        /// <exception cref="InvalidDataException">Truncated PNG image data.</exception>
+        /// <exception cref="NotSupportedException">Unsupported PNG color type.</exception>
+        /// <exception cref="NotSupportedException">Unsupported PNG compression or filter method.</exception>
+        /// <returns>The image</returns>
         private static Image DecodePng(byte[] bytes)
         {
             if (bytes == null || bytes.Length < 8 || !IsPng(bytes))
@@ -316,6 +366,14 @@ namespace Alis.Core.Graphic
             return Image.FromRgba(width, height, rgba);
         }
 
+        /// <summary>
+        /// Reads the png sample using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
+        /// <param name="sampleIndex">The sample index</param>
+        /// <param name="bitDepth">The bit depth</param>
+        /// <param name="scaleToByte">The scale to byte</param>
+        /// <returns>The int</returns>
         private static int ReadPngSample(byte[] row, int sampleIndex, int bitDepth, bool scaleToByte)
         {
             if (bitDepth == 8)
@@ -342,6 +400,18 @@ namespace Alis.Core.Graphic
             };
         }
 
+        /// <summary>
+        /// Writes the decoded row using the specified row
+        /// </summary>
+        /// <param name="row">The row</param>
+        /// <param name="rgba">The rgba</param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="colorType">The color type</param>
+        /// <param name="bitDepth">The bit depth</param>
+        /// <param name="channels">The channels</param>
+        /// <param name="palette">The palette</param>
+        /// <param name="transparency">The transparency</param>
         private static void WriteDecodedRow(byte[] row, byte[] rgba, int y, int width, int colorType, int bitDepth, int channels, byte[] palette, byte[] transparency)
         {
             int output = y * width * 4;
@@ -394,6 +464,13 @@ namespace Alis.Core.Graphic
             }
         }
 
+        /// <summary>
+        /// Paeths the predictor using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The int</returns>
         private static int PaethPredictor(int a, int b, int c)
         {
             int p = a + b - c;
@@ -408,6 +485,12 @@ namespace Alis.Core.Graphic
             return pb <= pc ? b : c;
         }
 
+        /// <summary>
+        /// Reads the int 32 big endian using the specified data
+        /// </summary>
+        /// <param name="data">The data</param>
+        /// <param name="offset">The offset</param>
+        /// <returns>The int</returns>
         private static int ReadInt32BigEndian(byte[] data, int offset)
         {
             return (data[offset] << 24) | (data[offset + 1] << 16) | (data[offset + 2] << 8) | data[offset + 3];

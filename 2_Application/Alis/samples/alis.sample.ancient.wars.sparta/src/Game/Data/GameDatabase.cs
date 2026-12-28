@@ -19,16 +19,46 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
     /// </summary>
     public sealed class GameDatabase
     {
+        /// <summary>
+        /// Gets or sets the value of the factions
+        /// </summary>
         public List<FactionDef> Factions { get; set; } = new List<FactionDef>();
+        /// <summary>
+        /// Gets or sets the value of the equipment
+        /// </summary>
         public List<EquipmentDef> Equipment { get; set; } = new List<EquipmentDef>();
+        /// <summary>
+        /// Gets or sets the value of the techs
+        /// </summary>
         public List<TechDef> Techs { get; set; } = new List<TechDef>();
+        /// <summary>
+        /// Gets or sets the value of the buildings
+        /// </summary>
         public List<BuildingDef> Buildings { get; set; } = new List<BuildingDef>();
+        /// <summary>
+        /// Gets or sets the value of the units
+        /// </summary>
         public List<UnitDef> Units { get; set; } = new List<UnitDef>();
 
+        /// <summary>
+        /// The faction def
+        /// </summary>
         private readonly Dictionary<string, FactionDef> _factions = new Dictionary<string, FactionDef>();
+        /// <summary>
+        /// The equipment def
+        /// </summary>
         private readonly Dictionary<string, EquipmentDef> _equipment = new Dictionary<string, EquipmentDef>();
+        /// <summary>
+        /// The tech def
+        /// </summary>
         private readonly Dictionary<string, TechDef> _techs = new Dictionary<string, TechDef>();
+        /// <summary>
+        /// The building def
+        /// </summary>
         private readonly Dictionary<string, BuildingDef> _buildings = new Dictionary<string, BuildingDef>();
+        /// <summary>
+        /// The unit def
+        /// </summary>
         private readonly Dictionary<string, UnitDef> _units = new Dictionary<string, UnitDef>();
 
         /// <summary>Loads the default database embedded in the sample assembly.</summary>
@@ -628,6 +658,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             return errors;
         }
 
+        /// <summary>
+        /// Validates the ai extra building using the specified errors
+        /// </summary>
+        /// <param name="errors">The errors</param>
+        /// <param name="role">The role</param>
+        /// <param name="buildingId">The building id</param>
+        /// <param name="unitIds">The unit ids</param>
         private void ValidateAiExtraBuilding(List<string> errors, string role, string buildingId, List<string> unitIds)
         {
             if (string.IsNullOrEmpty(buildingId))
@@ -753,6 +790,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
             }
         }
 
+        /// <summary>
+        /// Checks the localized using the specified errors
+        /// </summary>
+        /// <param name="errors">The errors</param>
+        /// <param name="what">The what</param>
+        /// <param name="text">The text</param>
         private static void CheckLocalized(List<string> errors, string what, LocalizedText text)
         {
             if (text != null && !string.IsNullOrEmpty(text.Key))

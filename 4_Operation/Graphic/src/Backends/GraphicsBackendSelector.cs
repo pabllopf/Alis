@@ -15,7 +15,13 @@ namespace Alis.Core.Graphic.Backends
         /// <summary>Environment variable that overrides the saved backend preference.</summary>
         public const string EnvironmentVariable = "ALIS_GRAPHICS_BACKEND";
 
+        /// <summary>
+        /// The preference key
+        /// </summary>
         private const string PreferenceKey = "graphics.backend";
+        /// <summary>
+        /// The preference file
+        /// </summary>
         private const string PreferenceFile = "alis_graphics_backend.txt";
 
         /// <summary>Gets the persisted backend id, or the environment override when present.</summary>
@@ -146,6 +152,12 @@ namespace Alis.Core.Graphic.Backends
             return null;
         }
 
+        /// <summary>
+        /// Containses the backend using the specified backends
+        /// </summary>
+        /// <param name="backends">The backends</param>
+        /// <param name="id">The id</param>
+        /// <returns>The bool</returns>
         private static bool ContainsBackend(List<IGraphicsBackend> backends, string id)
         {
             for (int i = 0; i < backends.Count; i++)
@@ -159,6 +171,10 @@ namespace Alis.Core.Graphic.Backends
             return false;
         }
 
+        /// <summary>
+        /// Ises the browser
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool IsBrowser()
         {
 #if NET5_0_OR_GREATER

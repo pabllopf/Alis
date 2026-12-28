@@ -42,6 +42,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             }
         }
 
+        /// <summary>
+        /// Hashes the image using the specified image
+        /// </summary>
+        /// <param name="image">The image</param>
+        /// <returns>The hash</returns>
         private static int HashImage(Image image)
         {
             int hash = 17;
@@ -54,6 +59,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             return hash;
         }
 
+        /// <summary>
+        /// Counts the opaque using the specified image
+        /// </summary>
+        /// <param name="image">The image</param>
+        /// <returns>The count</returns>
         private static int CountOpaque(Image image)
         {
             int count = 0;

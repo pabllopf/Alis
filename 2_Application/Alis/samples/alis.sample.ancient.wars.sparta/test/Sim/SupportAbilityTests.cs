@@ -15,6 +15,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
     /// <summary>Tests support abilities, timed statuses, area damage and vision pulses.</summary>
     public class SupportAbilityTests
     {
+        /// <summary>
+        /// Databases the with ability unit using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="effect">The effect</param>
+        /// <param name="value">The value</param>
+        /// <param name="status">The status</param>
+        /// <param name="statusValue">The status value</param>
+        /// <param name="radius">The radius</param>
+        /// <param name="summon">The summon</param>
+        /// <returns>The database</returns>
         private static GameDatabase DatabaseWithAbilityUnit(string id, string effect, float value, string status = "",
             float statusValue = 0f, float radius = 4f, string summon = "")
         {

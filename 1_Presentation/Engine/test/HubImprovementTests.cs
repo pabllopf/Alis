@@ -50,8 +50,16 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class HubImprovementTests : IDisposable
     {
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<string> _tempDirectories = new List<string>();
 
+        /// <summary>
+        /// Creates the temp directory using the specified prefix
+        /// </summary>
+        /// <param name="prefix">The prefix</param>
+        /// <returns>The path</returns>
         private string CreateTempDirectory(string prefix)
         {
             string path = Path.Combine(Path.GetTempPath(), "alis-hub-" + prefix + "-" + Guid.NewGuid().ToString("N"));
@@ -60,6 +68,9 @@ namespace Alis.App.Engine.Test
             return path;
         }
 
+        /// <summary>
+        /// Disposes this instance
+        /// </summary>
         public void Dispose()
         {
             for (int i = 0; i < _tempDirectories.Count; i++)
@@ -80,6 +91,9 @@ namespace Alis.App.Engine.Test
 
         #region Project catalog
 
+        /// <summary>
+        /// Tests that project catalog round trips records and persists changes
+        /// </summary>
         [Fact]
         public void ProjectCatalog_RoundTripsRecordsAndPersistsChanges()
         {
@@ -115,6 +129,9 @@ namespace Alis.App.Engine.Test
             Assert.Empty(empty.GetRecords());
         }
 
+        /// <summary>
+        /// Tests that project catalog corrupt file is backed up and recovers on next save
+        /// </summary>
         [Fact]
         public void ProjectCatalog_CorruptFileIsBackedUpAndRecoversOnNextSave()
         {
@@ -135,6 +152,9 @@ namespace Alis.App.Engine.Test
             Assert.Single(loaded.GetRecords());
         }
 
+        /// <summary>
+        /// Tests that project catalog rejects unknown schema and deduplicates paths
+        /// </summary>
         [Fact]
         public void ProjectCatalog_RejectsUnknownSchemaAndDeduplicatesPaths()
         {
@@ -160,6 +180,9 @@ namespace Alis.App.Engine.Test
             Assert.True(records[0].Pinned);
         }
 
+        /// <summary>
+        /// Tests that project catalog search filters and sorts with pinned first
+        /// </summary>
         [Fact]
         public void ProjectCatalog_SearchFiltersAndSortsWithPinnedFirst()
         {
@@ -191,6 +214,9 @@ namespace Alis.App.Engine.Test
             Assert.Empty(catalog.Search("does-not-exist"));
         }
 
+        /// <summary>
+        /// Tests that project catalog add or update ignores empty paths and normalizes names
+        /// </summary>
         [Fact]
         public void ProjectCatalog_AddOrUpdateIgnoresEmptyPathsAndNormalizesNames()
         {
@@ -208,6 +234,9 @@ namespace Alis.App.Engine.Test
 
         #region Project lifecycle service
 
+        /// <summary>
+        /// Tests that project service create scaffolds manifest scene script and extensions
+        /// </summary>
         [Fact]
         public void ProjectService_CreateScaffoldsManifestSceneScriptAndExtensions()
         {
@@ -231,6 +260,9 @@ namespace Alis.App.Engine.Test
             Assert.True(result.Inspection.AssetCount >= 2);
         }
 
+        /// <summary>
+        /// Tests that project service create validates names and existing folders and cleans up failures
+        /// </summary>
         [Fact]
         public void ProjectService_CreateValidatesNamesAndExistingFoldersAndCleansUpFailures()
         {
@@ -254,6 +286,9 @@ namespace Alis.App.Engine.Test
             Assert.Contains("already exists", duplicate.Error, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that project service inspect reports missing folders and warnings
+        /// </summary>
         [Fact]
         public void ProjectService_InspectReportsMissingFoldersAndWarnings()
         {
@@ -272,6 +307,9 @@ namespace Alis.App.Engine.Test
             Assert.NotEmpty(legacyInspection.Warnings);
         }
 
+        /// <summary>
+        /// Tests that project service import validates folder and clone sources
+        /// </summary>
         [Fact]
         public void ProjectService_ImportValidatesFolderAndCloneSources()
         {
@@ -302,6 +340,9 @@ namespace Alis.App.Engine.Test
 
         #region Release service and installation manager
 
+        /// <summary>
+        /// Tests that release service parses sorts and skips invalid entries
+        /// </summary>
         [Fact]
         public void ReleaseService_ParsesSortsAndSkipsInvalidEntries()
         {
@@ -330,6 +371,9 @@ namespace Alis.App.Engine.Test
             Assert.NotEqual(string.Empty, parseError);
         }
 
+        /// <summary>
+        /// Tests that release service compares versions numerically
+        /// </summary>
         [Fact]
         public void ReleaseService_ComparesVersionsNumerically()
         {
@@ -339,6 +383,10 @@ namespace Alis.App.Engine.Test
             Assert.True(HubReleaseService.CompareVersionTags("v2.0.0-beta", "v2.0.0-alpha") > 0);
         }
 
+        /// <summary>
+        /// Tests that release service fetch handles success http failure and cancellation
+        /// </summary>
+        /// <exception cref="HttpRequestException">offline</exception>
         [Fact]
         public async Task ReleaseService_FetchHandlesSuccessHttpFailureAndCancellation()
         {
@@ -384,6 +432,9 @@ namespace Alis.App.Engine.Test
             Assert.Contains("cancel", canceledResult.Error, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tests that installation manager scans sorts deletes inside root only and detects latest
+        /// </summary>
         [Fact]
         public void InstallationManager_ScansSortsDeletesInsideRootOnlyAndDetectsLatest()
         {
@@ -412,6 +463,9 @@ namespace Alis.App.Engine.Test
             Assert.Single(manager.ScanInstalled());
         }
 
+        /// <summary>
+        /// Tests that installation manager builds safe installer arguments and finds bundled installer
+        /// </summary>
         [Fact]
         public void InstallationManager_BuildsSafeInstallerArgumentsAndFindsBundledInstaller()
         {
@@ -441,6 +495,9 @@ namespace Alis.App.Engine.Test
             Assert.Null(HubEditorInstallationManager.FindInstallerPath(CreateTempDirectory("no-installer")));
         }
 
+        /// <summary>
+        /// Tests that installation section fetch failure can be retried non blocking
+        /// </summary>
         [Fact]
         public async Task InstallationSection_FetchFailureCanBeRetriedNonBlocking()
         {
@@ -491,6 +548,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that installation section start and delete flows report structured feedback
+        /// </summary>
         [Fact]
         public void InstallationSection_StartAndDeleteFlowsReportStructuredFeedback()
         {
@@ -537,6 +597,9 @@ namespace Alis.App.Engine.Test
 
         #region Learning and community content
 
+        /// <summary>
+        /// Tests that content catalog provides curated searchable resources and categories
+        /// </summary>
         [Fact]
         public void ContentCatalog_ProvidesCuratedSearchableResourcesAndCategories()
         {
@@ -568,6 +631,9 @@ namespace Alis.App.Engine.Test
             Assert.False(learning[0].Matches(null, HubContentKind.Community));
         }
 
+        /// <summary>
+        /// Tests that hub shell launcher rejects unsafe urls and builds platform commands
+        /// </summary>
         [Fact]
         public void HubShellLauncher_RejectsUnsafeUrlsAndBuildsPlatformCommands()
         {
@@ -597,6 +663,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal("x-terminal-emulator", terminalLinux.FileName);
         }
 
+        /// <summary>
+        /// Tests that learn and community sections handle invalid resource open requests
+        /// </summary>
         [Fact]
         public void LearnAndCommunitySections_HandleInvalidResourceOpenRequests()
         {
@@ -644,6 +713,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Tests that hub window notifications can be shown and dismissed
+        /// </summary>
         [Fact]
         public void HubWindow_NotificationsCanBeShownAndDismissed()
         {
@@ -662,6 +734,9 @@ namespace Alis.App.Engine.Test
 
         #region Native ImGui rendering
 
+        /// <summary>
+        /// Hubs the sections render projects popups and all shell sections
+        /// </summary>
         [NativeImGuiFact]
         public void HubSections_RenderProjectsPopupsAndAllShellSections()
         {
@@ -697,6 +772,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Hubs the sections render install popups and delete confirmation
+        /// </summary>
         [NativeImGuiFact]
         public void HubSections_RenderInstallPopupsAndDeleteConfirmation()
         {
@@ -745,6 +823,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Hubs the sections render learn and community resources with preview
+        /// </summary>
         [NativeImGuiFact]
         public void HubSections_RenderLearnAndCommunityResourcesWithPreview()
         {
@@ -781,6 +862,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Hubs the window renders all sections and modals
+        /// </summary>
         [NativeImGuiFact]
         public void HubWindow_RendersAllSectionsAndModals()
         {
@@ -809,15 +893,32 @@ namespace Alis.App.Engine.Test
 
         #endregion
 
+        /// <summary>
+        /// The stub http handler class
+        /// </summary>
+        /// <seealso cref="HttpMessageHandler"/>
         private sealed class StubHttpHandler : HttpMessageHandler
         {
+            /// <summary>
+            /// The handler
+            /// </summary>
             private readonly Func<HttpRequestMessage, HttpResponseMessage> _handler;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="StubHttpHandler"/> class
+            /// </summary>
+            /// <param name="handler">The handler</param>
             public StubHttpHandler(Func<HttpRequestMessage, HttpResponseMessage> handler)
             {
                 _handler = handler;
             }
 
+            /// <summary>
+            /// Sends the request
+            /// </summary>
+            /// <param name="request">The request</param>
+            /// <param name="cancellationToken">The cancellation token</param>
+            /// <returns>A task containing the http response message</returns>
             protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
                 CancellationToken cancellationToken)
             {

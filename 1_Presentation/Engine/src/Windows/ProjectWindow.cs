@@ -23,6 +23,9 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         public static string NameWindow => $"{FontAwesome5.Stream} {Loc.T("Project")}###ProjectWindow";
 
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _selectedSceneName = string.Empty;
 
         /// <summary>

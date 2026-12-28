@@ -413,6 +413,14 @@ namespace Alis.Core.Graphic.Backends
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Clamps the float value using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The float</returns>
         private static float ClampFloatValue(float value, float min, float max, float fallback)
         {
             if (float.IsNaN(value) || float.IsInfinity(value))
@@ -423,9 +431,22 @@ namespace Alis.Core.Graphic.Backends
             return value < min ? min : value > max ? max : value;
         }
 
+        /// <summary>
+        /// Clamps the int value using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="min">The min</param>
+        /// <param name="max">The max</param>
+        /// <returns>The int</returns>
         private static int ClampIntValue(int value, int min, int max) =>
             value < min ? min : value > max ? max : value;
 
+        /// <summary>
+        /// Ises the defined using the specified value
+        /// </summary>
+        /// <typeparam name="TEnum">The enum</typeparam>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private static bool IsDefined<TEnum>(TEnum value) where TEnum : struct, Enum
         {
 #if NET5_0_OR_GREATER
@@ -439,7 +460,13 @@ namespace Alis.Core.Graphic.Backends
     /// <summary>Process-wide active graphics options with thread-safe snapshots.</summary>
     public static class GraphicsRenderConfiguration
     {
+        /// <summary>
+        /// The gate
+        /// </summary>
         private static readonly object Gate = new object();
+        /// <summary>
+        /// The graphics render options
+        /// </summary>
         private static GraphicsRenderOptions _current = new GraphicsRenderOptions();
 
         /// <summary>Raised after the active options change.</summary>

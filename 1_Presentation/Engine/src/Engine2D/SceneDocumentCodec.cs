@@ -334,6 +334,11 @@ namespace Alis.App.Engine.Engine2D
             return TryDeserialize(json, out SceneDocument scene) ? scene : new SceneDocument();
         }
 
+        /// <summary>
+        /// Serializes the sorting layer using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="layer">The layer</param>
         private static void SerializeSortingLayer(StringBuilder builder, SceneSortingLayer layer)
         {
             if (layer == null)
@@ -350,6 +355,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Deserializes the sorting layer using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene sorting layer</returns>
         private static SceneSortingLayer DeserializeSortingLayer(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -361,6 +371,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Serializes the object using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="sceneObject">The scene object</param>
         private static void SerializeObject(StringBuilder builder, SceneObject sceneObject)
         {
             builder.Append('{');
@@ -501,6 +516,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Serializes the custom component using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="component">The component</param>
         private static void SerializeCustomComponent(StringBuilder builder, SceneCustomComponent component)
         {
             builder.Append('{');
@@ -538,6 +558,12 @@ namespace Alis.App.Engine.Engine2D
             builder.Append("]}");
         }
 
+        /// <summary>
+        /// Deserializes the custom component using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="usedLocalIds">The used local ids</param>
+        /// <returns>The component</returns>
         private static SceneCustomComponent DeserializeCustomComponent(string json, HashSet<int> usedLocalIds)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -591,6 +617,11 @@ namespace Alis.App.Engine.Engine2D
             return component;
         }
 
+        /// <summary>
+        /// Serializes the script attachment using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="attachment">The attachment</param>
         private static void SerializeScriptAttachment(StringBuilder builder, SceneScriptAttachment attachment)
         {
             builder.Append('{');
@@ -621,6 +652,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append("]}");
         }
 
+        /// <summary>
+        /// Deserializes the script attachment using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The attachment</returns>
         private static SceneScriptAttachment DeserializeScriptAttachment(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -650,6 +686,11 @@ namespace Alis.App.Engine.Engine2D
             return attachment;
         }
 
+        /// <summary>
+        /// Deserializes the object using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene object</returns>
         private static SceneObject DeserializeObject(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -776,6 +817,11 @@ namespace Alis.App.Engine.Engine2D
         }
 
 
+        /// <summary>
+        /// Serializes the component names using the specified components
+        /// </summary>
+        /// <param name="components">The components</param>
+        /// <returns>The string</returns>
         private static string SerializeComponentNames(List<SceneComponentKind> components)
         {
             if (components == null || components.Count == 0)
@@ -803,6 +849,11 @@ namespace Alis.App.Engine.Engine2D
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Parses the component names using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The components</returns>
         private static List<SceneComponentKind> ParseComponentNames(string raw)
         {
             List<SceneComponentKind> components = new List<SceneComponentKind>();
@@ -827,6 +878,11 @@ namespace Alis.App.Engine.Engine2D
             return components;
         }
 
+        /// <summary>
+        /// Serializes the node graph using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="graph">The graph</param>
         private static void SerializeNodeGraph(StringBuilder builder, SceneNodeGraph graph)
         {
             builder.Append('{');
@@ -869,6 +925,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append("]}");
         }
 
+        /// <summary>
+        /// Serializes the graph node using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="node">The node</param>
         private static void SerializeGraphNode(StringBuilder builder, SceneGraphNode node)
         {
             builder.Append('{');
@@ -892,6 +953,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Serializes the graph link using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="link">The link</param>
         private static void SerializeGraphLink(StringBuilder builder, SceneGraphLink link)
         {
             builder.Append('{');
@@ -904,6 +970,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Deserializes the node graph using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The graph</returns>
         private static SceneNodeGraph DeserializeNodeGraph(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -948,6 +1019,11 @@ namespace Alis.App.Engine.Engine2D
             return graph;
         }
 
+        /// <summary>
+        /// Deserializes the graph node using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene graph node</returns>
         private static SceneGraphNode DeserializeGraphNode(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -979,6 +1055,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Deserializes the graph link using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene graph link</returns>
         private static SceneGraphLink DeserializeGraphLink(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -992,6 +1073,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Serializes the joint using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="sceneJoint">The scene joint</param>
         private static void SerializeJoint(StringBuilder builder, SceneJoint sceneJoint)
         {
             builder.Append('{');
@@ -1015,6 +1101,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Deserializes the joint using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene joint</returns>
         private static SceneJoint DeserializeJoint(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -1044,6 +1135,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Serializes the behavior using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="behavior">The behavior</param>
         private static void SerializeBehavior(StringBuilder builder, SceneBehavior behavior)
         {
             builder.Append('{');
@@ -1081,6 +1177,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append("]}");
         }
 
+        /// <summary>
+        /// Deserializes the behavior using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The behavior</returns>
         private static SceneBehavior DeserializeBehavior(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -1115,6 +1216,11 @@ namespace Alis.App.Engine.Engine2D
             return behavior;
         }
 
+        /// <summary>
+        /// Serializes the action using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="action">The action</param>
         private static void SerializeAction(StringBuilder builder, SceneAction action)
         {
             builder.Append('{');
@@ -1128,6 +1234,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Deserializes the action using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene action</returns>
         private static SceneAction DeserializeAction(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -1148,6 +1259,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Serializes the animation clip using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="clip">The clip</param>
         private static void SerializeAnimationClip(StringBuilder builder, SceneAnimationClip clip)
         {
             builder.Append('{');
@@ -1190,6 +1306,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append("]}");
         }
 
+        /// <summary>
+        /// Serializes the animation event using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="animationEvent">The animation event</param>
         private static void SerializeAnimationEvent(StringBuilder builder, SceneAnimationEvent animationEvent)
         {
             builder.Append('{');
@@ -1200,6 +1321,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Deserializes the animation clip using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The clip</returns>
         private static SceneAnimationClip DeserializeAnimationClip(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -1234,6 +1360,11 @@ namespace Alis.App.Engine.Engine2D
             return clip;
         }
 
+        /// <summary>
+        /// Deserializes the animation event using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene animation event</returns>
         private static SceneAnimationEvent DeserializeAnimationEvent(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -1245,6 +1376,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Serializes the audio clip using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="clip">The clip</param>
         private static void SerializeAudioClip(StringBuilder builder, SceneAudioClip clip)
         {
             builder.Append('{');
@@ -1261,6 +1397,11 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Deserializes the audio clip using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <returns>The scene audio clip</returns>
         private static SceneAudioClip DeserializeAudioClip(string json)
         {
             Dictionary<string, string> values = JsonNativeAot.ParseJsonToDictionary(json);
@@ -1285,6 +1426,11 @@ namespace Alis.App.Engine.Engine2D
             };
         }
 
+        /// <summary>
+        /// Parses the int array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <param name="result">The result</param>
         private static void ParseIntArray(string raw, List<int> result)
         {
             if (string.IsNullOrWhiteSpace(raw))
@@ -1313,6 +1459,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Splits the object array using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <returns>The result</returns>
         private static List<string> SplitObjectArray(string raw)
         {
             List<string> result = new List<string>();
@@ -1389,6 +1540,12 @@ namespace Alis.App.Engine.Engine2D
             return result;
         }
 
+        /// <summary>
+        /// Appends the name using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
         private static void AppendName(StringBuilder builder, ref bool first, string name)
         {
             if (!first)
@@ -1400,6 +1557,13 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"').Append(name).Append("\":");
         }
 
+        /// <summary>
+        /// Appends the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendString(StringBuilder builder, ref bool first, string name, string value)
         {
             AppendName(builder, ref first, name);
@@ -1408,24 +1572,50 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Appends the float using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendFloat(StringBuilder builder, ref bool first, string name, float value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString("R", CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the int using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendInt(StringBuilder builder, ref bool first, string name, int value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value.ToString(CultureInfo.InvariantCulture));
         }
 
+        /// <summary>
+        /// Appends the bool using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="first">The first</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void AppendBool(StringBuilder builder, ref bool first, string name, bool value)
         {
             AppendName(builder, ref first, name);
             builder.Append(value ? "true" : "false");
         }
 
+        /// <summary>
+        /// Appends the escaped using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="value">The value</param>
         private static void AppendEscaped(StringBuilder builder, string value)
         {
             for (int i = 0; i < value.Length; i++)
@@ -1453,9 +1643,23 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Gets the string using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string GetString(Dictionary<string, string> values, string key, string fallback) =>
             values.TryGetValue(key, out string value) && value != null ? value : fallback;
 
+        /// <summary>
+        /// Gets the float using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static float GetFloat(Dictionary<string, string> values, string key, float fallback)
         {
             if (values.TryGetValue(key, out string value) &&
@@ -1467,6 +1671,13 @@ namespace Alis.App.Engine.Engine2D
             return fallback;
         }
 
+        /// <summary>
+        /// Gets the int using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static int GetInt(Dictionary<string, string> values, string key, int fallback)
         {
             if (values.TryGetValue(key, out string value) &&
@@ -1478,6 +1689,13 @@ namespace Alis.App.Engine.Engine2D
             return fallback;
         }
 
+        /// <summary>
+        /// Gets the bool using the specified values
+        /// </summary>
+        /// <param name="values">The values</param>
+        /// <param name="key">The key</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The fallback</returns>
         private static bool GetBool(Dictionary<string, string> values, string key, bool fallback)
         {
             if (values.TryGetValue(key, out string value) &&

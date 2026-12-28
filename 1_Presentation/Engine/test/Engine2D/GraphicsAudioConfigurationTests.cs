@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for advanced graphics/audio options, persistence, runtime application and software rendering.</summary>
     public class GraphicsAudioConfigurationTests
     {
+        /// <summary>
+        /// Tests that graphics options normalize presets render size and summary
+        /// </summary>
         [Fact]
         public void GraphicsOptions_NormalizePresetsRenderSizeAndSummary()
         {
@@ -104,6 +107,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotEqual(sizing.TargetFps, clone.TargetFps);
         }
 
+        /// <summary>
+        /// Tests that graphics configuration applies normalized snapshots and notifies
+        /// </summary>
         [Fact]
         public void GraphicsConfiguration_AppliesNormalizedSnapshotsAndNotifies()
         {
@@ -150,6 +156,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that preferences round trip graphics and audio settings and preserve migration
+        /// </summary>
         [Fact]
         public void Preferences_RoundTripGraphicsAndAudioSettingsAndPreserveMigration()
         {
@@ -279,6 +288,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that software renderer respects culling anti aliasing and color grading
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_RespectsCullingAntiAliasingAndColorGrading()
         {
@@ -359,6 +371,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(new Rgba32(255, 255, 255, 255), snapped.GetPixel(10, 10));
         }
 
+        /// <summary>
+        /// Tests that software framebuffer color grading and bilinear filtering
+        /// </summary>
         [Fact]
         public void SoftwareFramebuffer_ColorGradingAndBilinearFiltering()
         {
@@ -396,6 +411,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.InRange(linearPixel.B, 55, 75);
         }
 
+        /// <summary>
+        /// Tests that audio settings normalize apply capture and configuration
+        /// </summary>
         [Fact]
         public void AudioSettings_NormalizeApplyCaptureAndConfiguration()
         {
@@ -479,6 +497,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that scene audio system applies settings to mixer engine and live changes
+        /// </summary>
         [Fact]
         public void SceneAudioSystem_AppliesSettingsToMixerEngineAndLiveChanges()
         {
@@ -520,6 +541,9 @@ namespace Alis.App.Engine.Test.Engine2D
                 Assert.Equal(0.25f, audio.Mixer.GetVolume(AudioBus.Music), 3);
             }
         }
+        /// <summary>
+        /// Tests that graphics display settings applies vsync mode resolution and handles failures
+        /// </summary>
         [Fact]
         public void GraphicsDisplaySettings_AppliesVsyncModeResolutionAndHandlesFailures()
         {
@@ -564,10 +588,25 @@ namespace Alis.App.Engine.Test.Engine2D
             GraphicsBackendRegistry.Clear();
         }
 
+        /// <summary>
+        /// The fake backend class
+        /// </summary>
+        /// <seealso cref="IGraphicsBackend"/>
         private sealed class FakeBackend : IGraphicsBackend
         {
+            /// <summary>
+            /// The session
+            /// </summary>
             private readonly IGraphicsSession _session;
 
+            /// <summary>
+            /// Initializes a new instance of the <see cref="FakeBackend"/> class
+            /// </summary>
+            /// <param name="id">The id</param>
+            /// <param name="kind">The kind</param>
+            /// <param name="available">The available</param>
+            /// <param name="priority">The priority</param>
+            /// <param name="session">The session</param>
             public FakeBackend(string id, GraphicsBackendKind kind, bool available, int priority, IGraphicsSession session)
             {
                 Id = id;
@@ -577,29 +616,106 @@ namespace Alis.App.Engine.Test.Engine2D
                 _session = session;
             }
 
+            /// <summary>
+            /// Gets the value of the id
+            /// </summary>
             public string Id { get; }
+            /// <summary>
+            /// Gets the value of the display name
+            /// </summary>
             public string DisplayName => Id;
+            /// <summary>
+            /// Gets the value of the kind
+            /// </summary>
             public GraphicsBackendKind Kind { get; }
+            /// <summary>
+            /// Gets the value of the description
+            /// </summary>
             public string Description => "fake";
+            /// <summary>
+            /// Gets the value of the is available
+            /// </summary>
             public bool IsAvailable { get; }
+            /// <summary>
+            /// Gets the value of the status message
+            /// </summary>
             public string StatusMessage => string.Empty;
+            /// <summary>
+            /// Gets the value of the priority
+            /// </summary>
             public int Priority { get; }
+            /// <summary>
+            /// Creates the session
+            /// </summary>
+            /// <returns>The graphics session</returns>
             public IGraphicsSession CreateSession() => _session;
         }
 
+        /// <summary>
+        /// The fake display platform class
+        /// </summary>
+        /// <seealso cref="INativePlatform"/>
+        /// <seealso cref="ISwapIntervalPlatform"/>
+        /// <seealso cref="IWindowModePlatform"/>
         private sealed class FakeDisplayPlatform : INativePlatform, ISwapIntervalPlatform, IWindowModePlatform
         {
+            /// <summary>
+            /// The throw on apply
+            /// </summary>
             public bool ThrowOnApply;
+            /// <summary>
+            /// The swap interval
+            /// </summary>
             public int SwapInterval;
+            /// <summary>
+            /// The width
+            /// </summary>
             public int Width;
+            /// <summary>
+            /// The height
+            /// </summary>
             public int Height;
+            /// <summary>
+            /// Gets or sets the value of the is fullscreen
+            /// </summary>
             public bool IsFullscreen { get; private set; }
 
+            /// <summary>
+            /// Initializes the width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <param name="title">The title</param>
+            /// <returns>The bool</returns>
             public bool Initialize(int width, int height, string title) => true;
+            /// <summary>
+            /// Initializes the width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <param name="title">The title</param>
+            /// <param name="iconPath">The icon path</param>
+            /// <returns>The bool</returns>
             public bool Initialize(int width, int height, string title, string iconPath) => true;
+            /// <summary>
+            /// Shows the window
+            /// </summary>
             public void ShowWindow() { }
+            /// <summary>
+            /// Hides the window
+            /// </summary>
             public void HideWindow() { }
+            /// <summary>
+            /// Sets the title using the specified title
+            /// </summary>
+            /// <param name="title">The title</param>
             public void SetTitle(string title) { }
+            /// <summary>
+            /// Sets the size using the specified width
+            /// </summary>
+            /// <param name="width">The width</param>
+            /// <param name="height">The height</param>
+            /// <exception cref="InvalidOperationException">platform failure</exception>
             public void SetSize(int width, int height)
             {
                 if (ThrowOnApply)
@@ -611,22 +727,72 @@ namespace Alis.App.Engine.Test.Engine2D
                 Height = height;
             }
 
+            /// <summary>
+            /// Makes the context current
+            /// </summary>
             public void MakeContextCurrent() { }
+            /// <summary>
+            /// Swaps the buffers
+            /// </summary>
             public void SwapBuffers() { }
+            /// <summary>
+            /// Ises the window visible
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool IsWindowVisible() => true;
+            /// <summary>
+            /// Polls the events
+            /// </summary>
+            /// <returns>The bool</returns>
             public bool PollEvents() => true;
+            /// <summary>
+            /// Cleanups this instance
+            /// </summary>
             public void Cleanup() { }
+            /// <summary>
+            /// Gets the window width
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowWidth() => Width;
+            /// <summary>
+            /// Gets the window height
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowHeight() => Height;
+            /// <summary>
+            /// Gets the proc address using the specified proc name
+            /// </summary>
+            /// <param name="procName">The proc name</param>
+            /// <returns>The int ptr</returns>
             public IntPtr GetProcAddress(string procName) => IntPtr.Zero;
+            /// <summary>
+            /// Tries the get last key pressed using the specified key
+            /// </summary>
+            /// <param name="key">The key</param>
+            /// <returns>The bool</returns>
             public bool TryGetLastKeyPressed(out ConsoleKey key)
             {
                 key = default;
                 return false;
             }
 
+            /// <summary>
+            /// Ises the key down using the specified console key
+            /// </summary>
+            /// <param name="consoleKey">The console key</param>
+            /// <returns>The bool</returns>
             public bool IsKeyDown(ConsoleKey consoleKey) => false;
+            /// <summary>
+            /// Sets the window icon using the specified icon path
+            /// </summary>
+            /// <param name="iconPath">The icon path</param>
             public void SetWindowIcon(string iconPath) { }
+            /// <summary>
+            /// Gets the mouse state using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
+            /// <param name="buttons">The buttons</param>
             public void GetMouseState(out int x, out int y, out bool[] buttons)
             {
                 x = 0;
@@ -634,15 +800,41 @@ namespace Alis.App.Engine.Test.Engine2D
                 buttons = new bool[5];
             }
 
+            /// <summary>
+            /// Gets the mouse wheel
+            /// </summary>
+            /// <returns>The float</returns>
             public float GetMouseWheel() => 0f;
+            /// <summary>
+            /// Tries the get last input characters using the specified chars
+            /// </summary>
+            /// <param name="chars">The chars</param>
+            /// <returns>The bool</returns>
             public bool TryGetLastInputCharacters(out string chars)
             {
                 chars = null;
                 return false;
             }
 
+            /// <summary>
+            /// Gets the window position x
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowPositionX() => 0;
+            /// <summary>
+            /// Gets the window position y
+            /// </summary>
+            /// <returns>The int</returns>
             public int GetWindowPositionY() => 0;
+            /// <summary>
+            /// Gets the window metrics using the specified win x
+            /// </summary>
+            /// <param name="winX">The win</param>
+            /// <param name="winY">The win</param>
+            /// <param name="winW">The win</param>
+            /// <param name="winH">The win</param>
+            /// <param name="fbW">The fb</param>
+            /// <param name="fbH">The fb</param>
             public void GetWindowMetrics(out int winX, out int winY, out int winW, out int winH, out int fbW, out int fbH)
             {
                 winX = 0;
@@ -653,12 +845,22 @@ namespace Alis.App.Engine.Test.Engine2D
                 fbH = Height;
             }
 
+            /// <summary>
+            /// Gets the mouse position in view using the specified x
+            /// </summary>
+            /// <param name="x">The </param>
+            /// <param name="y">The </param>
             public void GetMousePositionInView(out float x, out float y)
             {
                 x = 0f;
                 y = 0f;
             }
 
+            /// <summary>
+            /// Sets the swap interval using the specified interval
+            /// </summary>
+            /// <param name="interval">The interval</param>
+            /// <exception cref="InvalidOperationException">platform failure</exception>
             public void SetSwapInterval(int interval)
             {
                 if (ThrowOnApply)
@@ -669,6 +871,11 @@ namespace Alis.App.Engine.Test.Engine2D
                 SwapInterval = interval;
             }
 
+            /// <summary>
+            /// Sets the fullscreen using the specified fullscreen
+            /// </summary>
+            /// <param name="fullscreen">The fullscreen</param>
+            /// <exception cref="InvalidOperationException">platform failure</exception>
             public void SetFullscreen(bool fullscreen)
             {
                 if (ThrowOnApply)

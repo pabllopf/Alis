@@ -13,22 +13,68 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Residual branch tests across codecs, camera, storage, preferences, saves, debug draw, physics, audio and runtime.</summary>
     public class Engine2DResidualCoverageTests
     {
+        /// <summary>
+        /// The optional player class
+        /// </summary>
+        /// <seealso cref="IPlayer"/>
         private sealed class OptionalPlayer : IPlayer
         {
+            /// <summary>
+            /// Gets or sets the value of the playing
+            /// </summary>
             public bool Playing { get; private set; }
+            /// <summary>
+            /// Gets or sets the value of the paused
+            /// </summary>
             public bool Paused { get; private set; }
+            /// <summary>
+            /// The finish on play
+            /// </summary>
             public bool FinishOnPlay;
+            /// <summary>
+            /// The volume calls
+            /// </summary>
             public int VolumeCalls;
             public event EventHandler PlaybackFinished;
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
             public Task Play(string fileName) { Playing = true; return Task.CompletedTask; }
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
             public Task PlayLoop(string fileName, bool loop) { Playing = true; return Task.CompletedTask; }
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
             public Task Pause() { Paused = true; return Task.CompletedTask; }
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
             public Task Resume() { Paused = false; return Task.CompletedTask; }
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
             public Task Stop() { Playing = false; return Task.CompletedTask; }
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
             public Task SetVolume(byte percent) { VolumeCalls++; return Task.CompletedTask; }
+            /// <summary>
+            /// Finishes this instance
+            /// </summary>
             public void Finish() { Playing = false; PlaybackFinished?.Invoke(this, EventArgs.Empty); }
         }
 
+        /// <summary>
+        /// Wraps the payload using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
+        /// <returns>The string</returns>
         private static string WrapPayload(string payload)
         {
             string checksum = SceneSaveCodec.ComputeChecksum(payload);
@@ -37,6 +83,9 @@ namespace Alis.App.Engine.Test.Engine2D
                    "\"}";
         }
 
+        /// <summary>
+        /// Tests that scene document codec covers separators escapes invalid fields and id counters
+        /// </summary>
         [Fact]
         public void SceneDocumentCodec_CoversSeparatorsEscapesInvalidFieldsAndIdCounters()
         {
@@ -99,6 +148,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, emptyFramesScene.AnimationClips[0].Frames.Count);
         }
 
+        /// <summary>
+        /// Tests that camera system covers reset nulls smoothing dead zone edges and clamp
+        /// </summary>
         [Fact]
         public void CameraSystem_CoversResetNullsSmoothingDeadZoneEdgesAndClamp()
         {
@@ -145,6 +197,9 @@ namespace Alis.App.Engine.Test.Engine2D
             runtime.Dispose();
         }
 
+        /// <summary>
+        /// Tests that storage and preferences cover error paths escapes default constructors and custom languages
+        /// </summary>
         [Fact]
         public void StorageAndPreferences_CoverErrorPathsEscapesDefaultConstructorsAndCustomLanguages()
         {
@@ -204,6 +259,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("a_b", SceneSaveStore.SanitizeSlot("a.b").Replace(".", "_"));
         }
 
+        /// <summary>
+        /// Tests that save codec and stores cover multiple participants invalid payload slices and backend errors
+        /// </summary>
         [Fact]
         public void SaveCodecAndStores_CoverMultipleParticipantsInvalidPayloadSlicesAndBackendErrors()
         {
@@ -249,6 +307,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that scene runtime debug draw audio and coded events cover residual branches
+        /// </summary>
         [Fact]
         public void SceneRuntimeDebugDrawAudioAndCodedEvents_CoverResidualBranches()
         {
@@ -282,6 +343,9 @@ namespace Alis.App.Engine.Test.Engine2D
             zero.Step(0f);
         }
 
+        /// <summary>
+        /// Tests that audio and physics and prefab residual branches
+        /// </summary>
         [Fact]
         public void AudioAndPhysicsAndPrefabResidualBranches()
         {

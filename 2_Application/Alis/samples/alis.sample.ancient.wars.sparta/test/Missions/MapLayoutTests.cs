@@ -153,11 +153,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             }
         }
 
+        /// <summary>
+        /// Maps the signature using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <returns>The string</returns>
         private static string MapSignature(MissionDef mission)
         {
             return mission.Map.Width + "x" + mission.Map.Height + ":" + string.Join("|", mission.Map.Tiles);
         }
 
+        /// <summary>
+        /// Ises the reachable using the specified mission
+        /// </summary>
+        /// <param name="mission">The mission</param>
+        /// <param name="start">The start</param>
+        /// <param name="goal">The goal</param>
+        /// <returns>The bool</returns>
         private static bool IsReachable(MissionDef mission, (int Col, int Row) start, (int Col, int Row) goal)
         {
             int width = mission.Map.Width;

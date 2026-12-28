@@ -34,6 +34,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
     [Collection("SaveStoreEnvironment")]
     public class RtsGameStateTests
     {
+        /// <summary>
+        /// Adds the game using the specified action
+        /// </summary>
+        /// <param name="action">The action</param>
         private static void WithGame(Action<RtsGame> action)
         {
             string directory = Path.Combine(Path.GetTempPath(), "alis_rts_state_" + Guid.NewGuid().ToString("N"));
@@ -66,6 +70,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             }
         }
 
+        /// <summary>
+        /// Frees the port
+        /// </summary>
+        /// <returns>The port</returns>
         private static int FreePort()
         {
             using System.Net.Sockets.TcpListener listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
@@ -75,6 +83,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             return port;
         }
 
+        /// <summary>
+        /// Pumps the games until using the specified condition
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <param name="timeoutMs">The timeout ms</param>
+        /// <param name="games">The games</param>
         private static void PumpGamesUntil(Func<bool> condition, int timeoutMs, params RtsGame[] games)
         {
             DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);

@@ -61,9 +61,21 @@ namespace Alis.App.Engine.Hub
         /// <summary>Default GitHub releases endpoint.</summary>
         public const string DefaultEndpoint = "https://api.github.com/repos/pabllopf/Alis/releases";
 
+        /// <summary>
+        /// The max response characters
+        /// </summary>
         private const int MaxResponseCharacters = 4 * 1024 * 1024;
+        /// <summary>
+        /// The endpoint
+        /// </summary>
         private readonly string _endpoint;
+        /// <summary>
+        /// The client
+        /// </summary>
         private readonly HttpClient _client;
+        /// <summary>
+        /// The owns client
+        /// </summary>
         private readonly bool _ownsClient;
 
         /// <summary>Initializes the release service with an optional endpoint and HTTP handler.</summary>
@@ -224,6 +236,11 @@ namespace Alis.App.Engine.Hub
             return string.Compare(left ?? string.Empty, right ?? string.Empty, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Parses the version parts using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The int array</returns>
         private static int[] ParseVersionParts(string text)
         {
             string value = (text ?? string.Empty).Trim().TrimStart('v', 'V');
@@ -244,6 +261,12 @@ namespace Alis.App.Engine.Hub
             return numbers.ToArray();
         }
 
+        /// <summary>
+        /// Reads the string using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         private static string ReadString(JsonElement item, string name)
         {
             return item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String
@@ -251,11 +274,22 @@ namespace Alis.App.Engine.Hub
                 : string.Empty;
         }
 
+        /// <summary>
+        /// Reads the bool using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
+        /// <param name="name">The name</param>
+        /// <returns>The bool</returns>
         private static bool ReadBool(JsonElement item, string name)
         {
             return item.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
         }
 
+        /// <summary>
+        /// Excerpts the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string Excerpt(string text)
         {
             string value = (text ?? string.Empty).Trim();
@@ -504,6 +538,13 @@ namespace Alis.App.Engine.Hub
             return string.Equals(version, newest, StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Tries the validate child path using the specified path
+        /// </summary>
+        /// <param name="path">The path</param>
+        /// <param name="fullPath">The full path</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private bool TryValidateChildPath(string path, out string fullPath, out string error)
         {
             fullPath = string.Empty;
@@ -535,6 +576,11 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Ises the safe version token using the specified version
+        /// </summary>
+        /// <param name="version">The version</param>
+        /// <returns>The bool</returns>
         private static bool IsSafeVersionToken(string version)
         {
             if (string.IsNullOrWhiteSpace(version) || version.Length > 64)

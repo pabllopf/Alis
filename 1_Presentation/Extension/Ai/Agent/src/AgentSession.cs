@@ -105,16 +105,49 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public sealed class AgentSession
     {
+        /// <summary>
+        /// The max messages
+        /// </summary>
         private const int MaxMessages = 400;
+        /// <summary>
+        /// The max transcript characters
+        /// </summary>
         private const int MaxTranscriptCharacters = 6000;
+        /// <summary>
+        /// The gate
+        /// </summary>
         private readonly object _gate = new object();
+        /// <summary>
+        /// The agent chat message
+        /// </summary>
         private readonly List<AgentChatMessage> _messages = new List<AgentChatMessage>();
+        /// <summary>
+        /// The create defaults
+        /// </summary>
         private List<AgentProfile> _agents = AgentProfileCatalog.CreateDefaults();
+        /// <summary>
+        /// The assistant id
+        /// </summary>
         private string _activeAgentId = AgentProfileCatalog.AssistantId;
+        /// <summary>
+        /// The build
+        /// </summary>
         private string _mode = AgentModes.Build;
+        /// <summary>
+        /// The idle
+        /// </summary>
         private AgentTaskState _state = AgentTaskState.Idle;
+        /// <summary>
+        /// The status message
+        /// </summary>
         private string _statusMessage = "Ready";
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _lastError = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _activePrompt = string.Empty;
 
         /// <summary>Gets whether a task is currently running.</summary>
@@ -560,6 +593,10 @@ namespace Alis.Extension.Ai.Agent
             return builder.ToString();
         }
 
+        /// <summary>
+        /// Appends the locked using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void AppendLocked(AgentChatMessage message)
         {
             _messages.Add(message);
@@ -569,6 +606,13 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Finds the profile id using the specified agents
+        /// </summary>
+        /// <param name="agents">The agents</param>
+        /// <param name="agentId">The agent id</param>
+        /// <param name="fallback">The fallback</param>
+        /// <returns>The string</returns>
         private static string FindProfileId(List<AgentProfile> agents, string agentId, bool fallback = true)
         {
             string id = AgentProfile.NormalizeId(agentId);
@@ -583,6 +627,11 @@ namespace Alis.Extension.Ai.Agent
             return fallback ? AgentProfileCatalog.AssistantId : string.Empty;
         }
 
+        /// <summary>
+        /// Trims the text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The string</returns>
         private static string Trim(string text)
         {
             string value = text ?? string.Empty;

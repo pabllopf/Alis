@@ -8,6 +8,16 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for anchors, container layout, clipping, hit testing, modals, focus, bindings, theme and text layout.</summary>
     public class SceneUiRuntimeTests
     {
+        /// <summary>
+        /// Buttons the canvas
+        /// </summary>
+        /// <param name="canvas">The canvas</param>
+        /// <param name="parent">The parent</param>
+        /// <param name="id">The id</param>
+        /// <param name="text">The text</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The node</returns>
         private static SceneUiNode Button(SceneUiCanvas canvas, SceneUiNode parent, int id, string text, float width = 120f,
             float height = 30f)
         {
@@ -24,6 +34,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return node;
         }
 
+        /// <summary>
+        /// Tests that anchors pin hud to corner across aspect ratios and layout invalidates
+        /// </summary>
         [Fact]
         public void Anchors_PinHudToCornerAcrossAspectRatios_AndLayoutInvalidates()
         {
@@ -68,6 +81,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(4, canvas.LayoutPassCount);
         }
 
+        /// <summary>
+        /// Tests that container layout stacks buttons without overlap and clip blocks clicks
+        /// </summary>
         [Fact]
         public void ContainerLayout_StacksButtonsWithoutOverlap_AndClipBlocksClicks()
         {
@@ -133,6 +149,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Null(canvas.HitTest(new Vector2F(950f, 950f), out _));
         }
 
+        /// <summary>
+        /// Tests that pointer routing disabled buttons do not click or focus and modal blocks gameplay
+        /// </summary>
         [Fact]
         public void PointerRouting_DisabledButtonsDoNotClickOrFocus_AndModalBlocksGameplay()
         {
@@ -214,6 +233,9 @@ namespace Alis.App.Engine.Test.Engine2D
             _ = down;
         }
 
+        /// <summary>
+        /// Tests that focus navigation tab directional explicit and restore
+        /// </summary>
         [Fact]
         public void FocusNavigation_TabDirectionalExplicitAndRestore()
         {
@@ -276,6 +298,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(a != null);
         }
 
+        /// <summary>
+        /// Tests that bindings update observable and unsubscribe on panel close
+        /// </summary>
         [Fact]
         public void Bindings_UpdateObservableAndUnsubscribeOnPanelClose()
         {
@@ -307,6 +332,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Throws<System.ArgumentNullException>(() => label.BindText(null));
         }
 
+        /// <summary>
+        /// Tests that theme and overrides resolve and change
+        /// </summary>
         [Fact]
         public void ThemeAndOverrides_ResolveAndChange()
         {
@@ -339,6 +367,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(22f, node.ResolveFontSize(canvas.Theme));
         }
 
+        /// <summary>
+        /// Tests that text layout wraps accents truncates and reports fallback
+        /// </summary>
         [Fact]
         public void TextLayout_WrapsAccentsTruncatesAndReportsFallback()
         {

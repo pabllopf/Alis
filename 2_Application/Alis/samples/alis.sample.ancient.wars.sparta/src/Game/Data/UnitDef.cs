@@ -6,47 +6,173 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Data
     /// <summary>Data-driven definition of a unit.</summary>
     public sealed class UnitDef
     {
+        /// <summary>
+        /// Gets or sets the value of the id
+        /// </summary>
         public string Id { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the name
+        /// </summary>
         public LocalizedText Name { get; set; } = new LocalizedText();
+        /// <summary>
+        /// Gets or sets the value of the faction
+        /// </summary>
         public string Faction { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the class
+        /// </summary>
         public string Class { get; set; } = "light"; // worker | light | medium | heavy | hero | support | siege
+        /// <summary>
+        /// Gets or sets the value of the description
+        /// </summary>
         public LocalizedText Description { get; set; } = new LocalizedText();
+        /// <summary>
+        /// Gets or sets the value of the food
+        /// </summary>
         public int Food { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the gold
+        /// </summary>
         public int Gold { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the wood
+        /// </summary>
         public int Wood { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the train seconds
+        /// </summary>
         public float TrainSeconds { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the hp
+        /// </summary>
         public float Hp { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the speed
+        /// </summary>
         public float Speed { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the armor
+        /// </summary>
         public float Armor { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the armor type
+        /// </summary>
         public string ArmorType { get; set; } = "light"; // light | medium | heavy
+        /// <summary>
+        /// Gets or sets the value of the sight
+        /// </summary>
         public float Sight { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the pop
+        /// </summary>
         public int Pop { get; set; } = 1;
+        /// <summary>
+        /// Gets or sets the value of the upkeep
+        /// </summary>
         public float Upkeep { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the carry capacity
+        /// </summary>
         public int CarryCapacity { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the gather rate
+        /// </summary>
         public float GatherRate { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the build power
+        /// </summary>
         public float BuildPower { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the default primary weapon
+        /// </summary>
         public string DefaultPrimaryWeapon { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the default secondary weapon
+        /// </summary>
         public string DefaultSecondaryWeapon { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the default shield
+        /// </summary>
         public string DefaultShield { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the can equip weapons
+        /// </summary>
         public bool CanEquipWeapons { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the can equip shield
+        /// </summary>
         public bool CanEquipShield { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the aura
+        /// </summary>
         public float Aura { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the aura damage multiplier
+        /// </summary>
         public float AuraDamageMultiplier { get; set; } = 1f;
+        /// <summary>
+        /// Gets or sets the value of the is hero
+        /// </summary>
         public bool IsHero { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability id
+        /// </summary>
         public string AbilityId { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the ability name
+        /// </summary>
         public LocalizedText AbilityName { get; set; } = new LocalizedText();
+        /// <summary>
+        /// Gets or sets the value of the ability cooldown
+        /// </summary>
         public float AbilityCooldown { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability duration
+        /// </summary>
         public float AbilityDuration { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability radius
+        /// </summary>
         public float AbilityRadius { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability multiplier
+        /// </summary>
         public float AbilityMultiplier { get; set; } = 1f;
+        /// <summary>
+        /// Gets or sets the value of the ability effect
+        /// </summary>
         public string AbilityEffect { get; set; } = string.Empty; // heal | areaDamage | blindBurn | armorPoison | healSummon
+        /// <summary>
+        /// Gets or sets the value of the ability value
+        /// </summary>
         public float AbilityValue { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability status
+        /// </summary>
         public string AbilityStatus { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the ability status value
+        /// </summary>
         public float AbilityStatusValue { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability status duration
+        /// </summary>
         public float AbilityStatusDuration { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability reveal radius
+        /// </summary>
         public float AbilityRevealRadius { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the ability summon
+        /// </summary>
         public string AbilitySummon { get; set; } = string.Empty;
+        /// <summary>
+        /// Gets or sets the value of the hero skills
+        /// </summary>
         public List<HeroSkillDef> HeroSkills { get; set; } = new List<HeroSkillDef>();
+        /// <summary>
+        /// Gets or sets the value of the sprite
+        /// </summary>
         public string Sprite { get; set; } = string.Empty;
 
         /// <summary>Machine operators needed before the unit can move or fight (0 for ordinary units).</summary>

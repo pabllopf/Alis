@@ -11,6 +11,9 @@ namespace Alis.Extension.Ai.Agent
     /// </summary>
     public static class OpenCodeConfigBuilder
     {
+        /// <summary>
+        /// The schema url
+        /// </summary>
         private const string SchemaUrl = "https://opencode.ai/config.json";
 
         /// <summary>Builds the OpenCode configuration object for the supplied project and settings.</summary>

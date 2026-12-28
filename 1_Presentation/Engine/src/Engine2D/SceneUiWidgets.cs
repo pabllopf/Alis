@@ -7,14 +7,41 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Built-in runtime UI widget kinds handled by <see cref="SceneUiCanvas" />.</summary>
     public enum SceneUiWidgetKind
     {
+        /// <summary>
+        /// The none scene ui widget kind
+        /// </summary>
         None,
+        /// <summary>
+        /// The label scene ui widget kind
+        /// </summary>
         Label,
+        /// <summary>
+        /// The button scene ui widget kind
+        /// </summary>
         Button,
+        /// <summary>
+        /// The toggle scene ui widget kind
+        /// </summary>
         Toggle,
+        /// <summary>
+        /// The slider scene ui widget kind
+        /// </summary>
         Slider,
+        /// <summary>
+        /// The progress bar scene ui widget kind
+        /// </summary>
         ProgressBar,
+        /// <summary>
+        /// The text input scene ui widget kind
+        /// </summary>
         TextInput,
+        /// <summary>
+        /// The dropdown scene ui widget kind
+        /// </summary>
         Dropdown,
+        /// <summary>
+        /// The scroll view scene ui widget kind
+        /// </summary>
         ScrollView
     }
 

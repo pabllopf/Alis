@@ -19,6 +19,9 @@ namespace Alis.App.Engine.Test.Menus
     /// </summary>
     public class MenuActionsBehaviorTests
     {
+        /// <summary>
+        /// Tests that editor menu catalog registers every action and new useful options
+        /// </summary>
         [Fact]
         public void EditorMenuCatalog_RegistersEveryActionAndNewUsefulOptions()
         {
@@ -72,6 +75,9 @@ namespace Alis.App.Engine.Test.Menus
                                              group.Items.Exists(item => item.ActionId == "Scene Summary"));
         }
 
+        /// <summary>
+        /// Tests that editor state supports multi selection rename view lock and history
+        /// </summary>
         [Fact]
         public void EditorState_SupportsMultiSelectionRenameViewLockAndHistory()
         {
@@ -181,6 +187,9 @@ namespace Alis.App.Engine.Test.Menus
             Assert.Equal(77.25f, atView.Position.Y, 3);
         }
 
+        /// <summary>
+        /// Tests that top menu actions execute real editor and graphics operations
+        /// </summary>
         [Fact]
         public void TopMenuActions_ExecuteRealEditorAndGraphicsOperations()
         {

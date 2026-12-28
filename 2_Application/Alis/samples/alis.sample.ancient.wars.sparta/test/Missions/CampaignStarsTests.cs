@@ -21,6 +21,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
     /// <summary>Tests mission star ratings, profile progression and campaign reward unlocks.</summary>
     public class CampaignStarsTests
     {
+        /// <summary>
+        /// Objectives the id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="primary">The primary</param>
+        /// <param name="kind">The kind</param>
+        /// <param name="state">The state</param>
+        /// <param name="building">The building</param>
+        /// <param name="owner">The owner</param>
+        /// <returns>The objective runtime</returns>
         private static ObjectiveRuntime Objective(string id, bool primary, string kind, ObjectiveState state, string building = "", int owner = 0)
         {
             return new ObjectiveRuntime
@@ -30,6 +40,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Missions
             };
         }
 
+        /// <summary>
+        /// Rewards the mission
+        /// </summary>
+        /// <returns>The mission</returns>
         private static MissionDef RewardMission()
         {
             MissionDef mission = TestWorld.FlatMission();

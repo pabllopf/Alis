@@ -78,6 +78,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
     /// <summary>Parsed JSON document backed by the Alis AOT-friendly parser.</summary>
     internal sealed class JsonDocument : IDisposable
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="JsonDocument"/> class
+        /// </summary>
+        /// <param name="root">The root</param>
         private JsonDocument(JsonElement root)
         {
             RootElement = root;
@@ -109,8 +113,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
     /// <summary>Immutable JSON value parsed from an <see cref="AlisJsonNode" />.</summary>
     internal readonly struct JsonElement
     {
+        /// <summary>
+        /// The node
+        /// </summary>
         private readonly AlisJsonNode _node;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="JsonElement"/> class
+        /// </summary>
+        /// <param name="node">The node</param>
         internal JsonElement(AlisJsonNode node)
         {
             _node = node;
@@ -276,6 +287,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return double.TryParse(_node.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
         }
 
+        /// <summary>
+        /// Ises the integer token using the specified text
+        /// </summary>
+        /// <param name="text">The text</param>
+        /// <returns>The bool</returns>
         private static bool IsIntegerToken(string text)
         {
             return !string.IsNullOrEmpty(text) && text.IndexOfAny(new[] { '.', 'e', 'E' }) < 0;
@@ -285,15 +301,33 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
     /// <summary>Internal tree node backing <see cref="JsonElement" />.</summary>
     internal sealed class AlisJsonNode
     {
+        /// <summary>
+        /// The undefined
+        /// </summary>
         public JsonValueKind Kind = JsonValueKind.Undefined;
+        /// <summary>
+        /// The empty
+        /// </summary>
         public string Text = string.Empty;
+        /// <summary>
+        /// The properties
+        /// </summary>
         public List<JsonProperty> Properties;
+        /// <summary>
+        /// The items
+        /// </summary>
         public List<JsonElement> Items;
     }
 
     /// <summary>Parses JSON through the Alis AOT-friendly parser and builds a small typed tree.</summary>
     internal static class AlisJsonParser
     {
+        /// <summary>
+        /// Parses the json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <exception cref="JsonException">The JSON root must be an object or an array.</exception>
+        /// <returns>The json element</returns>
         internal static JsonElement Parse(string json)
         {
             string clean = StripCommentsAndTrailingCommas(json.TrimStart('\uFEFF')).Trim();
@@ -306,6 +340,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return ParseRaw(root);
         }
 
+        /// <summary>
+        /// Parses the raw using the specified raw
+        /// </summary>
+        /// <param name="raw">The raw</param>
+        /// <exception cref="JsonException"></exception>
+        /// <exception cref="JsonException">Unexpected empty JSON value.</exception>
+        /// <returns>The json element</returns>
         private static JsonElement ParseRaw(string raw)
         {
             string token = raw.Trim();
@@ -354,6 +395,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             throw new JsonException("Unexpected JSON token '" + token + "'.");
         }
 
+        /// <summary>
+        /// Parses the object using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <exception cref="JsonException"></exception>
+        /// <returns>The json element</returns>
         private static JsonElement ParseObject(string json)
         {
             Dictionary<string, string> all;
@@ -391,6 +438,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             return new JsonElement(node);
         }
 
+        /// <summary>
+        /// Parses the array using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <exception cref="JsonException">Unexpected content after JSON array.</exception>
+        /// <exception cref="JsonException">Unterminated JSON array.</exception>
+        /// <returns>The json element</returns>
         private static JsonElement ParseArray(string json)
         {
             AlisJsonNode node = new AlisJsonNode
@@ -462,6 +516,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             throw new JsonException("Unterminated JSON array.");
         }
 
+        /// <summary>
+        /// Adds the array item using the specified node
+        /// </summary>
+        /// <param name="node">The node</param>
+        /// <param name="json">The json</param>
+        /// <param name="start">The start</param>
+        /// <param name="end">The end</param>
         private static void AddArrayItem(AlisJsonNode node, string json, int start, int end)
         {
             if (end <= start)
@@ -476,11 +537,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             }
         }
 
+        /// <summary>
+        /// Nodes the kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="text">The text</param>
+        /// <returns>The json element</returns>
         private static JsonElement Node(JsonValueKind kind, string text = "")
         {
             return new JsonElement(new AlisJsonNode { Kind = kind, Text = text ?? string.Empty });
         }
 
+        /// <summary>
+        /// Extracts the root token using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <exception cref="JsonException">Unexpected closing JSON delimiter.</exception>
+        /// <exception cref="JsonException">Unexpected content after the JSON root value.</exception>
+        /// <exception cref="JsonException">Unterminated JSON document.</exception>
+        /// <returns>The string</returns>
         private static string ExtractRootToken(string json)
         {
             int index = 0;
@@ -541,6 +616,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             throw new JsonException("Unterminated JSON document.");
         }
 
+        /// <summary>
+        /// Strips the comments and trailing commas using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <exception cref="JsonException">Unterminated JSON comment.</exception>
+        /// <returns>The string</returns>
         private static string StripCommentsAndTrailingCommas(string json)
         {
             StringBuilder withoutComments = new StringBuilder(json.Length);
@@ -668,16 +749,40 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
     /// <summary>Compact/indented JSON writer used instead of System.Text.Json writers.</summary>
     internal sealed class JsonWriter : IDisposable
     {
+        /// <summary>
+        /// The scope class
+        /// </summary>
         private sealed class Scope
         {
+            /// <summary>
+            /// The is array
+            /// </summary>
             public bool IsArray;
+            /// <summary>
+            /// The has items
+            /// </summary>
             public bool HasItems;
         }
 
+        /// <summary>
+        /// The stream
+        /// </summary>
         private readonly Stream _stream;
+        /// <summary>
+        /// The indented
+        /// </summary>
         private readonly bool _indented;
+        /// <summary>
+        /// The string builder
+        /// </summary>
         private readonly StringBuilder _builder = new StringBuilder();
+        /// <summary>
+        /// The scope
+        /// </summary>
         private readonly Stack<Scope> _scopes = new Stack<Scope>();
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Creates a writer over a stream.</summary>
@@ -848,6 +953,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             _disposed = true;
         }
 
+        /// <summary>
+        /// Befores the value using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
         private void BeforeValue(string name)
         {
             if (_scopes.Count > 0)
@@ -874,6 +983,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             }
         }
 
+        /// <summary>
+        /// Ends the scope using the specified closing
+        /// </summary>
+        /// <param name="closing">The closing</param>
+        /// <exception cref="JsonException">No open JSON container to close.</exception>
         private void EndScope(char closing)
         {
             if (_scopes.Count == 0)
@@ -891,6 +1005,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Core
             _builder.Append(closing);
         }
 
+        /// <summary>
+        /// Appends the quoted using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
         private void AppendQuoted(string value)
         {
             _builder.Append('"');

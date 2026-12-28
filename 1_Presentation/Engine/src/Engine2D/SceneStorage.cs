@@ -10,6 +10,9 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public static class SceneStorage
     {
+        /// <summary>
+        /// The browser prefix
+        /// </summary>
         private const string BrowserPrefix = "scene.";
 
         /// <summary>
@@ -128,6 +131,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Resolves the directory using the specified project root
+        /// </summary>
+        /// <param name="projectRoot">The project root</param>
+        /// <returns>The string</returns>
         private static string ResolveDirectory(string projectRoot)
         {
             if (!string.IsNullOrWhiteSpace(projectRoot) &&
@@ -191,6 +199,11 @@ namespace Alis.App.Engine.Engine2D
             return scenes;
         }
 
+        /// <summary>
+        /// Sanitizes the name using the specified name
+        /// </summary>
+        /// <param name="name">The name</param>
+        /// <returns>The string</returns>
         private static string SanitizeName(string name)
         {
             if (string.IsNullOrWhiteSpace(name))

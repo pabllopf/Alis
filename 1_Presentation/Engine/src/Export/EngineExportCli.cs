@@ -242,6 +242,10 @@ namespace Alis.App.Engine.Export
             }
         }
 
+        /// <summary>
+        /// Writes the usage using the specified error
+        /// </summary>
+        /// <param name="error">The error</param>
         private static void WriteUsage(TextWriter error)
         {
             error.WriteLine("usage: Alis.App.Engine --list-export-targets");

@@ -324,12 +324,21 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             Assert.Empty(nullList.Commands);
         }
 
+        /// <summary>
+        /// Decodes the request using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
+        /// <returns>The request</returns>
         private static LobbyJoinRequest DecodeRequest(string payload)
         {
             Assert.True(NetworkProtocol.TryDecodeJoinRequest(payload, out LobbyJoinRequest request));
             return request;
         }
 
+        /// <summary>
+        /// Rooms the defaults using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
         private static void RoomDefaults(string payload)
         {
             Assert.True(NetworkProtocol.TryDecodeRoomState(payload, out LobbyRoomState state));

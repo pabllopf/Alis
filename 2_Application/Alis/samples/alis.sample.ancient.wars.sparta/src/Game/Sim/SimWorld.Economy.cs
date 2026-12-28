@@ -20,7 +20,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         /// The salvage seconds
         /// </summary>
         private const float SalvageSeconds = 1.5f;
+        /// <summary>
+        /// The hunt rate factor
+        /// </summary>
         private const float HuntRateFactor = 1.5f;
+        /// <summary>
+        /// The repair wood per hp
+        /// </summary>
         private const float RepairWoodPerHp = 0.1f;
 
         /// <summary>Runs worker tasks, building production and automatic salvage.</summary>

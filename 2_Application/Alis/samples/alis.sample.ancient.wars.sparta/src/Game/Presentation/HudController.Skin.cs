@@ -16,12 +16,30 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Sim;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
 {
+    /// <summary>
+    /// The hud controller class
+    /// </summary>
     public sealed partial class HudController
     {
+        /// <summary>
+        /// The hud bar height
+        /// </summary>
         private const float HudBarHeight = 152f;
+        /// <summary>
+        /// The hud top height
+        /// </summary>
         private const float HudTopHeight = 42f;
+        /// <summary>
+        /// The hud objectives
+        /// </summary>
         internal const float HudObjectivesX = 56f;
+        /// <summary>
+        /// The hud top panel
+        /// </summary>
         internal const float HudTopPanelY = 50f;
+        /// <summary>
+        /// The hud panel gap
+        /// </summary>
         internal const float HudPanelGap = 12f;
 
         /// <summary>Responsive width of the left objectives/notifications column.</summary>
@@ -84,6 +102,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             return true;
         }
 
+        /// <summary>
+        /// Huds the action cell using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
+        /// <param name="icon">The icon</param>
+        /// <param name="portraitSprite">The portrait sprite</param>
+        /// <param name="tooltip">The tooltip</param>
+        /// <param name="onClick">The on click</param>
+        /// <param name="active">The active</param>
+        /// <param name="enabled">The enabled</param>
+        /// <param name="label">The label</param>
+        /// <param name="progress">The progress</param>
         private void HudActionCell(UiBatch ui, float x, float y, float w, float h, string icon, string portraitSprite, string tooltip, Action onClick,
             bool active = false, bool enabled = true, string label = null, float progress = -1f)
         {
@@ -119,6 +153,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Top HUD: hero access, menu shortcuts, speed and resources
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the top hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
         private void DrawTopHud(UiBatch ui, HudFrame frame, SimWorld world)
         {
             float w = frame.ViewportWidth;
@@ -241,6 +281,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the wind indicator using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
         private void DrawWindIndicator(UiBatch ui, HudFrame frame, SimWorld world)
         {
             float panelW = 132f;
@@ -282,6 +328,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             _regions.Add(new Region { X = x, Y = y, W = panelW, H = 32f, Tooltip = Loc.T("hud.wind_tip"), OnClick = () => { } });
         }
 
+        /// <summary>
+        /// Draws the resource box using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="icon">The icon</param>
+        /// <param name="accent">The accent</param>
+        /// <param name="value">The value</param>
+        /// <param name="extra">The extra</param>
         private void DrawResourceBox(UiBatch ui, float x, float y, float w, string icon, Color accent, string value, string extra)
         {
             ui.Rect(x + 3f, y + 3f, w, 32f, new Color(0, 0, 0, 110));
@@ -310,6 +367,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Objectives and notifications (left side)
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the objectives hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
         private void DrawObjectivesHud(UiBatch ui, HudFrame frame, SimWorld world)
         {
             if (world.Mission == null)
@@ -387,11 +450,24 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawNotificationsHudAt(ui, frame, x, notifyY, width);
         }
 
+        /// <summary>
+        /// Draws the notifications hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
         private void DrawNotificationsHud(UiBatch ui, HudFrame frame)
         {
             // Notifications are drawn under the objectives panel by DrawObjectivesHud.
         }
 
+        /// <summary>
+        /// Draws the notifications hud at using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
         private void DrawNotificationsHudAt(UiBatch ui, HudFrame frame, float x, float y, float width)
         {
             int shown = Math.Min(4, _notifications.Count);
@@ -451,6 +527,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
         // Bottom HUD: circular minimap, portrait, info, group portraits, grid
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Draws the bottom hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
         private void DrawBottomHud(UiBatch ui, HudFrame frame, SimWorld world)
         {
             float w = frame.ViewportWidth;
@@ -554,6 +636,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             DrawCommandGridHud(ui, world, humanId, ownUnits, ownBuilding, inspected, gridPanelX, bottom + 6f, 224f, 140f);
         }
 
+        /// <summary>
+        /// Draws the minimap hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="frame">The frame</param>
+        /// <param name="world">The world</param>
+        /// <param name="bottom">The bottom</param>
         private void DrawMinimapHud(UiBatch ui, HudFrame frame, SimWorld world, float bottom)
         {
             MapGrid map = world.Map;
@@ -698,6 +787,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Minimaps the army color using the specified player id
+        /// </summary>
+        /// <param name="playerId">The player id</param>
+        /// <returns>The color</returns>
         private static Color MinimapArmyColor(int playerId)
         {
             switch (((playerId % 3) + 3) % 3)
@@ -708,6 +802,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Minimaps the terrain color using the specified terrain
+        /// </summary>
+        /// <param name="terrain">The terrain</param>
+        /// <returns>The color</returns>
         private static Color MinimapTerrainColor(char terrain)
         {
             switch (terrain)
@@ -720,6 +819,23 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the selection info hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="humanId">The human id</param>
+        /// <param name="ownUnits">The own units</param>
+        /// <param name="ownBuilding">The own building</param>
+        /// <param name="inspected">The inspected</param>
+        /// <param name="portraitX">The portrait</param>
+        /// <param name="portraitY">The portrait</param>
+        /// <param name="portraitW">The portrait</param>
+        /// <param name="portraitH">The portrait</param>
+        /// <param name="infoX">The info</param>
+        /// <param name="infoY">The info</param>
+        /// <param name="infoW">The info</param>
+        /// <param name="infoH">The info</param>
         private void DrawSelectionInfoHud(UiBatch ui, SimWorld world, int humanId, List<Unit> ownUnits, Building ownBuilding, Unit inspected,
             float portraitX, float portraitY, float portraitW, float portraitH, float infoX, float infoY, float infoW, float infoH)
         {
@@ -913,6 +1029,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the hud equip row using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="label">The label</param>
+        /// <param name="equipmentId">The equipment id</param>
+        /// <param name="x">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="y">The </param>
         private void DrawHudEquipRow(UiBatch ui, SimWorld world, string label, string equipmentId, float x, float width, float y)
         {
             if (!string.IsNullOrEmpty(equipmentId))
@@ -929,6 +1055,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             ui.Text(UiTheme.FitText(name, MathF.Max(24f, width - 80f), 0.88f), x + 78f, y + 1f, string.IsNullOrEmpty(equipmentId) ? UiTheme.Muted : UiTheme.Parchment, 0.88f, UiTextAlign.Left, false);
         }
 
+        /// <summary>
+        /// Draws the retraining grid hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="unit">The unit</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawRetrainingGridHud(UiBatch ui, Unit unit, float x, float y, float w, float h)
         {
             float gx = x + 12f;
@@ -949,6 +1084,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the command grid hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="world">The world</param>
+        /// <param name="humanId">The human id</param>
+        /// <param name="ownUnits">The own units</param>
+        /// <param name="ownBuilding">The own building</param>
+        /// <param name="inspected">The inspected</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="w">The </param>
+        /// <param name="h">The </param>
         private void DrawCommandGridHud(UiBatch ui, SimWorld world, int humanId, List<Unit> ownUnits, Building ownBuilding, Unit inspected, float x, float y, float w, float h)
         {
             UiTheme.DrawPanel(ui, x, y, w, h, true);
@@ -1067,6 +1215,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             }
         }
 
+        /// <summary>
+        /// Draws the build grid hud using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="humanId">The human id</param>
+        /// <param name="add">The add</param>
         private void DrawBuildGridHud(SimWorld world, int humanId, Action<int, string, string, string, Action, bool, bool, float, string> add)
         {
             PlayerState player = world.Player(humanId);
@@ -1122,6 +1276,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Presentation
             add(11, "salvage", null, Loc.T("tip.auto_salvage"), _game.ToggleAutoSalvage, _game.AutoSalvage, true, -1f, null);
         }
 
+        /// <summary>
+        /// Draws the building grid hud using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="building">The building</param>
+        /// <param name="add">The add</param>
+        /// <param name="cell">The cell</param>
         private void DrawBuildingGridHud(SimWorld world, Building building, Action<int, string, string, string, Action, bool, bool, float, string> add, ref int cell)
         {
             if (!building.Complete)

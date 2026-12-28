@@ -423,6 +423,21 @@ namespace Alis.Core.Graphic.Ui
                 sourceX, sourceY, sourceWidth, sourceHeight, rotationDegrees);
         }
 
+        /// <summary>
+        /// Queues the image using the specified image
+        /// </summary>
+        /// <param name="image">The image</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <param name="tint">The tint</param>
+        /// <param name="background">The background</param>
+        /// <param name="sourceX">The source</param>
+        /// <param name="sourceY">The source</param>
+        /// <param name="sourceWidth">The source width</param>
+        /// <param name="sourceHeight">The source height</param>
+        /// <param name="rotationDegrees">The rotation degrees</param>
         private void QueueImage(GameImage image, float x, float y, float width, float height, Color tint, bool background,
             float sourceX, float sourceY, float sourceWidth, float sourceHeight, float rotationDegrees)
         {

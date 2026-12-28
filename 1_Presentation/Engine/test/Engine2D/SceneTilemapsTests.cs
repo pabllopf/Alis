@@ -8,6 +8,10 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for tilesets, sparse chunked tilemaps, brushes, autotile, data, animation, collisions and serialization.</summary>
     public class SceneTilemapsTests
     {
+        /// <summary>
+        /// Creates the tile set
+        /// </summary>
+        /// <returns>The set</returns>
         private static TileSet CreateTileSet()
         {
             TileSet set = new TileSet
@@ -48,6 +52,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return set;
         }
 
+        /// <summary>
+        /// Tests that tile set source rects and atlas replacement preserve ids
+        /// </summary>
         [Fact]
         public void TileSet_SourceRectsAndAtlasReplacementPreserveIds()
         {
@@ -68,6 +75,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Null(set.Find(99));
         }
 
+        /// <summary>
+        /// Tests that sparse chunks handle negative cells and serialize round trip
+        /// </summary>
         [Fact]
         public void SparseChunks_HandleNegativeCellsAndSerializeRoundTrip()
         {
@@ -102,6 +112,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(string.IsNullOrEmpty(error));
         }
 
+        /// <summary>
+        /// Tests that editor tools paint line rect copy paste flood and undo redo
+        /// </summary>
         [Fact]
         public void EditorTools_PaintLineRectCopyPasteFloodAndUndoRedo()
         {
@@ -150,11 +163,20 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, map.GetTile(0, 1, 1).TileId);
         }
 
+        /// <summary>
+        /// Counts the cells using the specified map
+        /// </summary>
+        /// <param name="map">The map</param>
+        /// <param name="layer">The layer</param>
+        /// <returns>The int</returns>
         private static int CountCells(TileMap map, int layer)
         {
             return map.GetCellsInBounds(layer, new Bounds2D(new Vector2F(-100000f, -100000f), new Vector2F(100000f, 100000f))).Count;
         }
 
+        /// <summary>
+        /// Tests that autotile updates neighbours across chunk boundary
+        /// </summary>
         [Fact]
         public void Autotile_UpdatesNeighboursAcrossChunkBoundary()
         {
@@ -180,6 +202,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, map.GetTile(0, 0, 0).TileId);
         }
 
+        /// <summary>
+        /// Tests that tile data queries do not depend on texture
+        /// </summary>
         [Fact]
         public void TileDataQueries_DoNotDependOnTexture()
         {
@@ -199,6 +224,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Null(map.GetTileData(0, 100, 100));
         }
 
+        /// <summary>
+        /// Tests that animated and random tiles are deterministic and collider stable
+        /// </summary>
         [Fact]
         public void AnimatedAndRandomTiles_AreDeterministicAndColliderStable()
         {
@@ -225,6 +253,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(v0, other.GetResolvedVisualTile(0, 5, 0, 0f));
         }
 
+        /// <summary>
+        /// Tests that orientation conversions round trip cell centres
+        /// </summary>
         [Fact]
         public void OrientationConversions_RoundTripCellCentres()
         {
@@ -251,6 +282,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that collision adapter syncs chunks incrementally and queries solids
+        /// </summary>
         [Fact]
         public void CollisionAdapter_SyncsChunksIncrementallyAndQueriesSolids()
         {

@@ -91,6 +91,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
             RevealPulseTests(world, map);
         }
 
+        /// <summary>
+        /// Reveals the pulse tests using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="map">The map</param>
         private static void RevealPulseTests(SimWorld world, MapGrid map)
         {
             int hiddenCol = 15;

@@ -106,6 +106,13 @@ namespace Alis.App.Engine.Engine2D
             return best;
         }
 
+        /// <summary>
+        /// Closests the on segment using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The vector</returns>
         internal static Vector2F ClosestOnSegment(Vector2F point, Vector2F a, Vector2F b)
         {
             float abx = b.X - a.X;
@@ -121,6 +128,11 @@ namespace Alis.App.Engine.Engine2D
             return new Vector2F(a.X + abx * t, a.Y + aby * t);
         }
 
+        /// <summary>
+        /// Computes the bounds using the specified vertices
+        /// </summary>
+        /// <param name="vertices">The vertices</param>
+        /// <returns>The bounds</returns>
         private static Bounds2D ComputeBounds(List<Vector2F> vertices)
         {
             if (vertices.Count == 0)
@@ -143,6 +155,11 @@ namespace Alis.App.Engine.Engine2D
             return new Bounds2D(new Vector2F(minX, minY), new Vector2F(maxX, maxY));
         }
 
+        /// <summary>
+        /// Computes the centroid using the specified vertices
+        /// </summary>
+        /// <param name="vertices">The vertices</param>
+        /// <returns>The vector</returns>
         private static Vector2F ComputeCentroid(List<Vector2F> vertices)
         {
             if (vertices.Count == 0)
@@ -161,6 +178,13 @@ namespace Alis.App.Engine.Engine2D
             return new Vector2F(x / vertices.Count, y / vertices.Count);
         }
 
+        /// <summary>
+        /// Crosses the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="c">The </param>
+        /// <returns>The float</returns>
         internal static float Cross(Vector2F a, Vector2F b, Vector2F c) =>
             (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
     }
@@ -202,7 +226,13 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneNavMesh
     {
+        /// <summary>
+        /// The epsilon
+        /// </summary>
         private const float Epsilon = 0.001f;
+        /// <summary>
+        /// The scene nav polygon
+        /// </summary>
         private readonly List<SceneNavPolygon> _polygons = new List<SceneNavPolygon>();
 
         /// <summary>Gets the navigation mesh polygons.</summary>
@@ -452,6 +482,11 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Finds the polygon object using the specified point
+        /// </summary>
+        /// <param name="point">The point</param>
+        /// <returns>The scene nav polygon</returns>
         private SceneNavPolygon FindPolygonObject(Vector2F point)
         {
             for (int i = 0; i < _polygons.Count; i++)
@@ -465,6 +500,11 @@ namespace Alis.App.Engine.Engine2D
             return null;
         }
 
+        /// <summary>
+        /// Finds the polygon by id using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The scene nav polygon</returns>
         private SceneNavPolygon FindPolygonById(int id)
         {
             for (int i = 0; i < _polygons.Count; i++)
@@ -478,6 +518,15 @@ namespace Alis.App.Engine.Engine2D
             return null;
         }
 
+        /// <summary>
+        /// Finds the polygon path using the specified start
+        /// </summary>
+        /// <param name="start">The start</param>
+        /// <param name="goal">The goal</param>
+        /// <param name="options">The options</param>
+        /// <param name="expanded">The expanded</param>
+        /// <param name="error">The error</param>
+        /// <returns>The chain</returns>
         private List<int> FindPolygonPath(SceneNavPolygon start, SceneNavPolygon goal, SceneNavPathOptions options,
             out int expanded, out string error)
         {
@@ -585,6 +634,11 @@ namespace Alis.App.Engine.Engine2D
             return chain;
         }
 
+        /// <summary>
+        /// Indexes the of using the specified polygon
+        /// </summary>
+        /// <param name="polygon">The polygon</param>
+        /// <returns>The int</returns>
         private int IndexOf(SceneNavPolygon polygon)
         {
             for (int i = 0; i < _polygons.Count; i++)
@@ -598,6 +652,14 @@ namespace Alis.App.Engine.Engine2D
             return -1;
         }
 
+        /// <summary>
+        /// Tries the get shared edge using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <param name="first">The first</param>
+        /// <param name="second">The second</param>
+        /// <returns>The bool</returns>
         private static bool TryGetSharedEdge(SceneNavPolygon a, SceneNavPolygon b, out Vector2F first, out Vector2F second)
         {
             first = default;
@@ -654,18 +716,37 @@ namespace Alis.App.Engine.Engine2D
             return false;
         }
 
+        /// <summary>
+        /// The portal
+        /// </summary>
         private readonly struct Portal
         {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="Portal"/> class
+            /// </summary>
+            /// <param name="left">The left</param>
+            /// <param name="right">The right</param>
             public Portal(Vector2F left, Vector2F right)
             {
                 Left = left;
                 Right = right;
             }
 
+            /// <summary>
+            /// Gets the value of the left
+            /// </summary>
             public Vector2F Left { get; }
+            /// <summary>
+            /// Gets the value of the right
+            /// </summary>
             public Vector2F Right { get; }
         }
 
+        /// <summary>
+        /// Strings the pull using the specified portals
+        /// </summary>
+        /// <param name="portals">The portals</param>
+        /// <param name="path">The path</param>
         private static void StringPull(List<Portal> portals, List<Vector2F> path)
         {
             path.Clear();
@@ -729,6 +810,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Cleans the vertices using the specified vertices
+        /// </summary>
+        /// <param name="vertices">The vertices</param>
+        /// <returns>The cleaned</returns>
         private static List<Vector2F> CleanVertices(IReadOnlyList<Vector2F> vertices)
         {
             List<Vector2F> cleaned = new List<Vector2F>();
@@ -759,6 +845,11 @@ namespace Alis.App.Engine.Engine2D
             return cleaned;
         }
 
+        /// <summary>
+        /// Ises the convex using the specified vertices
+        /// </summary>
+        /// <param name="vertices">The vertices</param>
+        /// <returns>The bool</returns>
         private static bool IsConvex(List<Vector2F> vertices)
         {
             bool positive = false;
@@ -787,9 +878,21 @@ namespace Alis.App.Engine.Engine2D
             return positive || negative;
         }
 
+        /// <summary>
+        /// Nears the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The bool</returns>
         private static bool Near(Vector2F a, Vector2F b) =>
             Math.Abs(a.X - b.X) <= Epsilon && Math.Abs(a.Y - b.Y) <= Epsilon;
 
+        /// <summary>
+        /// Distances the squared using the specified a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float DistanceSquared(Vector2F a, Vector2F b)
         {
             float dx = a.X - b.X;
@@ -797,8 +900,19 @@ namespace Alis.App.Engine.Engine2D
             return dx * dx + dy * dy;
         }
 
+        /// <summary>
+        /// Distances the a
+        /// </summary>
+        /// <param name="a">The </param>
+        /// <param name="b">The </param>
+        /// <returns>The float</returns>
         private static float Distance(Vector2F a, Vector2F b) => EngineMathF.Sqrt(DistanceSquared(a, b));
 
+        /// <summary>
+        /// Paths the length using the specified points
+        /// </summary>
+        /// <param name="points">The points</param>
+        /// <returns>The length</returns>
         private static float PathLength(List<Vector2F> points)
         {
             float length = 0f;

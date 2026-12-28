@@ -21,6 +21,9 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         public static string NameWindow => $"{FontAwesome5.Gamepad} {Loc.T("Game")}###GameWindow";
 
+        /// <summary>
+        /// The graphics render options
+        /// </summary>
         private static readonly GraphicsRenderOptions RenderOptionsScratch = new GraphicsRenderOptions();
 
         /// <summary>
@@ -67,6 +70,11 @@ namespace Alis.App.Engine.Windows
             ImGui.End();
         }
 
+        /// <summary>
+        /// Renders the status using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="aspect">The aspect</param>
         private static void RenderStatus(EditorState editor, EngineAspectRuntime aspect)
         {
             string state = editor.IsPlaying ? (editor.IsPaused ? Loc.T("Paused") : Loc.T("Playing")) : Loc.T("Edit Mode");
@@ -98,6 +106,11 @@ namespace Alis.App.Engine.Windows
             ImGui.TextDisabled(Loc.T("Playback controls are in the Edit menu."));
         }
 
+        /// <summary>
+        /// Renders the viewport using the specified editor
+        /// </summary>
+        /// <param name="editor">The editor</param>
+        /// <param name="projectRoot">The project root</param>
         private static void RenderViewport(EditorState editor, string projectRoot)
         {
             Vector2F available = ImGui.GetContentRegionAvail();

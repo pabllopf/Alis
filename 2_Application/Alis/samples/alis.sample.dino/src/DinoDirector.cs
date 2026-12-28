@@ -44,42 +44,146 @@ namespace Alis.Sample.Dino
     /// </summary>
     public sealed class DinoDirector : ImmediateModeGame
     {
+        /// <summary>
+        /// The dino game
+        /// </summary>
         private readonly DinoGame _game = new DinoGame();
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _dinoRun = new Image[4];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _dinoDuck = new Image[2];
+        /// <summary>
+        /// The image
+        /// </summary>
         private readonly Image[] _birdFrames = new Image[2];
+        /// <summary>
+        /// The dust puff
+        /// </summary>
         private readonly List<DustPuff> _dust = new List<DustPuff>();
+        /// <summary>
+        /// The music
+        /// </summary>
         private AudioSource _music;
+        /// <summary>
+        /// The dino jump
+        /// </summary>
         private Image _dinoJump;
+        /// <summary>
+        /// The dino hit
+        /// </summary>
         private Image _dinoHit;
+        /// <summary>
+        /// The cactus single
+        /// </summary>
         private Image _cactusSingle;
+        /// <summary>
+        /// The cactus double
+        /// </summary>
         private Image _cactusDouble;
+        /// <summary>
+        /// The cactus cluster
+        /// </summary>
         private Image _cactusCluster;
+        /// <summary>
+        /// The cloud large
+        /// </summary>
         private Image _cloudLarge;
+        /// <summary>
+        /// The cloud small
+        /// </summary>
         private Image _cloudSmall;
+        /// <summary>
+        /// The sun
+        /// </summary>
         private Image _sun;
+        /// <summary>
+        /// The ground tile
+        /// </summary>
         private Image _groundTile;
+        /// <summary>
+        /// The desert background
+        /// </summary>
         private Image _desertBackground;
+        /// <summary>
+        /// The dust sprite
+        /// </summary>
         private Image _dustSprite;
+        /// <summary>
+        /// The white overlay
+        /// </summary>
         private Image _whiteOverlay;
+        /// <summary>
+        /// The icon
+        /// </summary>
         private Image _icon;
+        /// <summary>
+        /// The ground scroll
+        /// </summary>
         private float _groundScroll;
+        /// <summary>
+        /// The visual time
+        /// </summary>
         private float _visualTime;
+        /// <summary>
+        /// The dust timer
+        /// </summary>
         private float _dustTimer;
+        /// <summary>
+        /// The was grounded
+        /// </summary>
         private bool _wasGrounded = true;
+        /// <summary>
+        /// The visual random
+        /// </summary>
         private uint _visualRandom = 0xD1A0F00Du;
 
+        /// <summary>
+        /// The dust puff class
+        /// </summary>
         private sealed class DustPuff
         {
+            /// <summary>
+            /// Gets or sets the value of the x
+            /// </summary>
             public float X { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the y
+            /// </summary>
             public float Y { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vx
+            /// </summary>
             public float Vx { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the vy
+            /// </summary>
             public float Vy { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the age
+            /// </summary>
             public float Age { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the duration
+            /// </summary>
             public float Duration { get; set; }
+            /// <summary>
+            /// Gets or sets the value of the size
+            /// </summary>
             public float Size { get; set; }
         }
 
+        /// <summary>
+        /// Adds the alpha using the specified r
+        /// </summary>
+        /// <param name="r">The </param>
+        /// <param name="g">The </param>
+        /// <param name="b">The </param>
+        /// <param name="alpha">The alpha</param>
+        /// <returns>The color</returns>
         private static Color WithAlpha(int r, int g, int b, byte alpha) => new Color(r, g, b, (int) alpha);
 
         /// <summary>Gets the pure game simulation.</summary>
@@ -253,6 +357,12 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Navigates the or activate using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="menu">The menu</param>
+        /// <param name="activate">The activate</param>
         private static void NavigateOrActivate(ConsoleKey key, UiMenu menu, Action activate)
         {
             if (key == ConsoleKey.UpArrow || key == ConsoleKey.W)
@@ -269,6 +379,9 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Activates the main menu
+        /// </summary>
         private void ActivateMainMenu()
         {
             string item = _game.MainMenu.SelectedItem;
@@ -282,6 +395,9 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Activates the pause menu
+        /// </summary>
         private void ActivatePauseMenu()
         {
             string item = _game.PauseMenu.SelectedItem;
@@ -299,6 +415,9 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Activates the game over menu
+        /// </summary>
         private void ActivateGameOverMenu()
         {
             string item = _game.GameOverMenu.SelectedItem;
@@ -312,6 +431,9 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Starts the run
+        /// </summary>
         private void StartRun()
         {
             _game.StartGame();
@@ -320,6 +442,9 @@ namespace Alis.Sample.Dino
             _wasGrounded = true;
         }
 
+        /// <summary>
+        /// Returns the to menu
+        /// </summary>
         private void ReturnToMenu()
         {
             _game.ReturnToMenu();
@@ -328,6 +453,9 @@ namespace Alis.Sample.Dino
             _wasGrounded = true;
         }
 
+        /// <summary>
+        /// Handles the pointer
+        /// </summary>
         private void HandlePointer()
         {
             if (Context == null || !Context.Pointer.WasPressed(PointerButton.Left))
@@ -350,6 +478,13 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Tries the pointer using the specified menu
+        /// </summary>
+        /// <param name="menu">The menu</param>
+        /// <param name="point">The point</param>
+        /// <param name="topY">The top</param>
+        /// <param name="activate">The activate</param>
         private static void TryPointer(UiMenu menu, Vector2F point, float topY, Action activate)
         {
             int hit = menu.HitTest(point.X, point.Y, 640f, topY);
@@ -360,6 +495,13 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Spawns the dust burst using the specified x
+        /// </summary>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <param name="count">The count</param>
+        /// <param name="scale">The scale</param>
         private void SpawnDustBurst(float x, float y, int count, float scale)
         {
             for (int i = 0; i < count; i++)
@@ -376,6 +518,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Updates the dust using the specified delta time
+        /// </summary>
+        /// <param name="deltaTime">The delta time</param>
         private void UpdateDust(float deltaTime)
         {
             for (int i = _dust.Count - 1; i >= 0; i--)
@@ -392,12 +538,22 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Nexts the visual
+        /// </summary>
+        /// <returns>The float</returns>
         private float NextVisual()
         {
             _visualRandom = _visualRandom * 1664525u + 1013904223u;
             return (_visualRandom >> 8 & 0x00FFFFFFu) / 16777216f;
         }
 
+        /// <summary>
+        /// Mods the value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <param name="span">The span</param>
+        /// <returns>The float</returns>
         private static float Mod(float value, float span)
         {
             float result = value % span;
@@ -436,6 +592,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the background using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawBackground(UiBatch ui)
         {
             if (_desertBackground != null)
@@ -448,6 +608,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the sky using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawSky(UiBatch ui)
         {
             if (_sun != null)
@@ -474,6 +638,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the ground using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawGround(UiBatch ui)
         {
             ui.Rect(0f, DinoGame.GroundY, DinoGame.DesignWidth, DinoGame.DesignHeight - DinoGame.GroundY,
@@ -499,6 +667,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the menu using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawMenu(UiBatch ui)
         {
             if (_cactusDouble != null)
@@ -538,6 +710,10 @@ namespace Alis.Sample.Dino
             _game.MainMenu.Draw(ui, 640f, 470f, "MAIN MENU");
         }
 
+        /// <summary>
+        /// Draws the dust using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDust(UiBatch ui)
         {
             for (int i = 0; i < _dust.Count; i++)
@@ -564,6 +740,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the dino using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawDino(UiBatch ui)
         {
             Image sprite;
@@ -607,6 +787,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the obstacles using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawObstacles(UiBatch ui)
         {
             int birdFrame = ((int) (_visualTime * 10f)) & 1;
@@ -645,6 +829,10 @@ namespace Alis.Sample.Dino
             }
         }
 
+        /// <summary>
+        /// Draws the hud using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
         private void DrawHud(UiBatch ui)
         {
             ui.Text("SCORE " + _game.Score, 24f, 22f, new Color(42, 48, 58, 255), 1.5f);
@@ -653,6 +841,11 @@ namespace Alis.Sample.Dino
                 new Color(86, 94, 102, 255), 1.2f, UiTextAlign.Center);
         }
 
+        /// <summary>
+        /// Draws the overlay using the specified ui
+        /// </summary>
+        /// <param name="ui">The ui</param>
+        /// <param name="alpha">The alpha</param>
         private void DrawOverlay(UiBatch ui, int alpha)
         {
             if (_whiteOverlay != null)

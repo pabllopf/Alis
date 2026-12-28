@@ -49,21 +49,69 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
         /// The wave number
         /// </summary>
         private int _waveNumber;
+        /// <summary>
+        /// The income scale
+        /// </summary>
         private readonly float _incomeScale;
+        /// <summary>
+        /// The wave interval scale
+        /// </summary>
         private readonly float _waveIntervalScale;
+        /// <summary>
+        /// The wave first scale
+        /// </summary>
         private readonly float _waveFirstScale;
+        /// <summary>
+        /// The wave size scale
+        /// </summary>
         private readonly float _waveSizeScale;
+        /// <summary>
+        /// The max units scale
+        /// </summary>
         private readonly float _maxUnitsScale;
+        /// <summary>
+        /// The train delay scale
+        /// </summary>
         private readonly float _trainDelayScale;
+        /// <summary>
+        /// The economy timer
+        /// </summary>
         private float _economyTimer;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _pendingBuildDef = string.Empty;
+        /// <summary>
+        /// The pending build timeout
+        /// </summary>
         private float _pendingBuildTimeout;
+        /// <summary>
+        /// The support train timer
+        /// </summary>
         private float _supportTrainTimer = 3f;
+        /// <summary>
+        /// The siege train timer
+        /// </summary>
         private float _siegeTrainTimer = 5f;
+        /// <summary>
+        /// The ability timer
+        /// </summary>
         private float _abilityTimer = 1.5f;
+        /// <summary>
+        /// The retreat timer
+        /// </summary>
         private float _retreatTimer = 1f;
+        /// <summary>
+        /// The revive timer
+        /// </summary>
         private float _reviveTimer = 4f;
+        /// <summary>
+        /// The support index
+        /// </summary>
         private int _supportIndex;
+        /// <summary>
+        /// The siege index
+        /// </summary>
         private int _siegeIndex;
 
         /// <summary>Player id controlled by this AI.</summary>
@@ -470,6 +518,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             }
         }
 
+        /// <summary>
+        /// Counts the owned using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
+        /// <param name="defId">The def id</param>
+        /// <returns>The count</returns>
         private int CountOwned(PlayerState ai, string defId)
         {
             int count = 0;
@@ -481,6 +535,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             return count;
         }
 
+        /// <summary>
+        /// Finds the ai node using the specified from
+        /// </summary>
+        /// <param name="from">The from</param>
+        /// <param name="hunt">The hunt</param>
+        /// <returns>The best id</returns>
         private int FindAiNode(Vector2 from, bool hunt)
         {
             int bestId = -1;
@@ -499,8 +559,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             return bestId;
         }
 
+        /// <summary>
+        /// Nodeses the by id is hunt using the specified node id
+        /// </summary>
+        /// <param name="nodeId">The node id</param>
+        /// <returns>The bool</returns>
         private bool NodesByIdIsHunt(int nodeId) => _world.NodesById.TryGetValue(nodeId, out ResourceNode node) && node.IsHunt;
 
+        /// <summary>
+        /// Tries the start ai build using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
+        /// <param name="def">The def</param>
+        /// <param name="hq">The hq</param>
         private void TryStartAiBuild(PlayerState ai, BuildingDef def, Building hq)
         {
             if (!_world.CanAfford(ai, def.Gold, def.Wood, 0) || !_world.IsBuildingUnlocked(ai, def))
@@ -540,6 +611,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             }
         }
 
+        /// <summary>
+        /// Finds the own gold node using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
+        /// <param name="hq">The hq</param>
+        /// <param name="def">The def</param>
+        /// <returns>The best</returns>
         private ResourceNode FindOwnGoldNode(PlayerState ai, Building hq, BuildingDef def)
         {
             ResourceNode best = null;
@@ -575,6 +653,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             return best;
         }
 
+        /// <summary>
+        /// Ises the closer to other base using the specified ai owner id
+        /// </summary>
+        /// <param name="aiOwnerId">The ai owner id</param>
+        /// <param name="hq">The hq</param>
+        /// <param name="position">The position</param>
+        /// <param name="ownDistance">The own distance</param>
+        /// <returns>The bool</returns>
         private bool IsCloserToOtherBase(int aiOwnerId, Building hq, Vector2 position, float ownDistance)
         {
             foreach (Building building in _world.Buildings)
@@ -853,6 +939,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             _siegeIndex = state.SiegeIndex;
         }
 
+        /// <summary>
+        /// Shoulds the save for extra building using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
+        /// <returns>The bool</returns>
         private bool ShouldSaveForExtraBuilding(PlayerState ai)
         {
             if (!string.IsNullOrEmpty(_config.SupportBuilding) && ClaimedBuilding(ai, _config.SupportBuilding) == 0 &&
@@ -870,6 +961,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             return false;
         }
 
+        /// <summary>
+        /// Claimeds the building using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
+        /// <param name="defId">The def id</param>
+        /// <returns>The count</returns>
         private int ClaimedBuilding(PlayerState ai, string defId)
         {
             int count = CountOwned(ai, defId);
@@ -887,6 +984,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             return count;
         }
 
+        /// <summary>
+        /// Chooses the adaptive unit using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
+        /// <param name="pool">The pool</param>
+        /// <param name="rotation">The rotation</param>
+        /// <returns>The string</returns>
         private string ChooseAdaptiveUnit(PlayerState ai, List<string> pool, int rotation)
         {
             if (pool == null || pool.Count == 0)
@@ -948,6 +1052,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             return string.IsNullOrEmpty(bestId) ? pool[rotation % pool.Count] : bestId;
         }
 
+        /// <summary>
+        /// Tries the train extra using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
+        /// <param name="buildingId">The building id</param>
+        /// <param name="unitPool">The unit pool</param>
+        /// <param name="maxCount">The max count</param>
+        /// <param name="index">The index</param>
         private void TryTrainExtra(PlayerState ai, string buildingId, List<string> unitPool, int maxCount, ref int index)
         {
             if (string.IsNullOrEmpty(buildingId) || unitPool == null || unitPool.Count == 0)
@@ -1005,6 +1117,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             _world.Enqueue(new TrainUnitCommand { PlayerId = ai.Id, BuildingId = producer.Id, UnitDefId = unitId });
         }
 
+        /// <summary>
+        /// Tries the learn hero skills using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
         private void TryLearnHeroSkills(PlayerState ai)
         {
             foreach (Unit hero in _world.Units)
@@ -1024,6 +1140,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             }
         }
 
+        /// <summary>
+        /// Tries the use support abilities using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
         private void TryUseSupportAbilities(PlayerState ai)
         {
             foreach (Unit caster in _world.Units)
@@ -1099,6 +1219,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             }
         }
 
+        /// <summary>
+        /// Tries the revive fallen hero using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
         private void TryReviveFallenHero(PlayerState ai)
         {
             if (ai.FallenHeroes.Count == 0)
@@ -1138,6 +1262,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Ai
             }
         }
 
+        /// <summary>
+        /// Tries the retreat wounded using the specified ai
+        /// </summary>
+        /// <param name="ai">The ai</param>
         private void TryRetreatWounded(PlayerState ai)
         {
             foreach (Unit unit in _world.Units)

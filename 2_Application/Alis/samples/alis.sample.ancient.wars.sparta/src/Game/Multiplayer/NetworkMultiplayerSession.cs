@@ -25,65 +25,215 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
     /// </summary>
     public sealed class NetworkMultiplayerSession : IDisposable
     {
+        /// <summary>
+        /// The inbound origin enum
+        /// </summary>
         private enum InboundOrigin
         {
+            /// <summary>
+            /// The server inbound origin
+            /// </summary>
             Server,
+            /// <summary>
+            /// The client inbound origin
+            /// </summary>
             Client,
+            /// <summary>
+            /// The probe inbound origin
+            /// </summary>
             Probe,
+            /// <summary>
+            /// The peer left inbound origin
+            /// </summary>
             PeerLeft,
+            /// <summary>
+            /// The control inbound origin
+            /// </summary>
             Control
         }
 
+        /// <summary>
+        /// The inbound item class
+        /// </summary>
         private sealed class InboundItem
         {
+            /// <summary>
+            /// The origin
+            /// </summary>
             public InboundOrigin Origin;
+            /// <summary>
+            /// The source
+            /// </summary>
             public object Source;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Channel = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string SenderId = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Payload = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Code = string.Empty;
+            /// <summary>
+            /// The empty
+            /// </summary>
             public string Arg = string.Empty;
         }
 
+        /// <summary>
+        /// The outbound item class
+        /// </summary>
         private sealed class OutboundItem
         {
+            /// <summary>
+            /// The send
+            /// </summary>
             public Func<CancellationToken, Task> Send;
         }
 
+        /// <summary>
+        /// The lobby
+        /// </summary>
         private readonly LocalLobby _lobby;
+        /// <summary>
+        /// The inbound item
+        /// </summary>
         private readonly ConcurrentQueue<InboundItem> _inbound = new ConcurrentQueue<InboundItem>();
+        /// <summary>
+        /// The outbound item
+        /// </summary>
         private readonly ConcurrentQueue<OutboundItem> _outbound = new ConcurrentQueue<OutboundItem>();
+        /// <summary>
+        /// The semaphore slim
+        /// </summary>
         private readonly SemaphoreSlim _outboundSignal = new SemaphoreSlim(0);
+        /// <summary>
+        /// The cancellation token source
+        /// </summary>
         private readonly CancellationTokenSource _lifetime = new CancellationTokenSource();
+        /// <summary>
+        /// The outbound task
+        /// </summary>
         private readonly Task _outboundTask;
+        /// <summary>
+        /// The sim command
+        /// </summary>
         private readonly List<SimCommand> _pendingCommands = new List<SimCommand>();
+        /// <summary>
+        /// The sim command
+        /// </summary>
         private readonly Dictionary<int, Dictionary<string, List<SimCommand>>> _hostTurns = new Dictionary<int, Dictionary<string, List<SimCommand>>>();
+        /// <summary>
+        /// The network game turn
+        /// </summary>
         private readonly SortedDictionary<int, NetworkGameTurn> _pendingClientTicks = new SortedDictionary<int, NetworkGameTurn>();
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly HashSet<string> _leftPlayers = new HashSet<string>(StringComparer.Ordinal);
+        /// <summary>
+        /// The network serializer
+        /// </summary>
         private static readonly NetworkSerializer PayloadSerializer = new NetworkSerializer();
 
+        /// <summary>
+        /// The server
+        /// </summary>
         private NetworkServerManager _server;
+        /// <summary>
+        /// The client
+        /// </summary>
         private NetworkClientManager _client;
+        /// <summary>
+        /// The probe client
+        /// </summary>
         private NetworkClientManager _probeClient;
+        /// <summary>
+        /// The probe cancellation
+        /// </summary>
         private CancellationTokenSource _probeCancellation;
+        /// <summary>
+        /// The host uri
+        /// </summary>
         private Uri _hostUri;
+        /// <summary>
+        /// The probe address
+        /// </summary>
         private Uri _probeAddress;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _localPlayerId = string.Empty;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _sessionId = string.Empty;
+        /// <summary>
+        /// The host
+        /// </summary>
         private bool _host;
+        /// <summary>
+        /// The joined
+        /// </summary>
         private bool _joined;
+        /// <summary>
+        /// The world attached
+        /// </summary>
         private bool _worldAttached;
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
+        /// <summary>
+        /// The connection lost
+        /// </summary>
         private bool _connectionLost;
+        /// <summary>
+        /// The pending match ready
+        /// </summary>
         private bool _pendingMatchReady;
+        /// <summary>
+        /// The max human slots
+        /// </summary>
         private int _roomCapacity = LocalLobby.MaxHumanSlots;
+        /// <summary>
+        /// The max human slots
+        /// </summary>
         private int _mapCapacity = LocalLobby.MaxHumanSlots;
+        /// <summary>
+        /// The map index
+        /// </summary>
         private int _mapIndex;
+        /// <summary>
+        /// The host tick
+        /// </summary>
         private int _hostTick;
+        /// <summary>
+        /// The client world tick
+        /// </summary>
         private int _clientWorldTick;
+        /// <summary>
+        /// The last turn sent tick
+        /// </summary>
         private int _lastTurnSentTick = -1;
+        /// <summary>
+        /// The outbound active
+        /// </summary>
         private int _outboundActive;
+        /// <summary>
+        /// The match config
+        /// </summary>
         private NetworkMatchConfig _matchConfig;
+        /// <summary>
+        /// The pending match
+        /// </summary>
         private NetworkMatchConfig _pendingMatch;
 
         /// <summary>Creates a network session that mutates the given lobby model.</summary>
@@ -673,6 +823,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Unwraps the payload using the specified serialized message
+        /// </summary>
+        /// <param name="serializedMessage">The serialized message</param>
+        /// <returns>The string</returns>
         private static string UnwrapPayload(string serializedMessage)
         {
             if (string.IsNullOrEmpty(serializedMessage))
@@ -691,6 +846,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Handles the server message using the specified channel
+        /// </summary>
+        /// <param name="channel">The channel</param>
+        /// <param name="senderId">The sender id</param>
+        /// <param name="payload">The payload</param>
         private void HandleServerMessage(string channel, string senderId, string payload)
         {
             if (!_host || _disposed)
@@ -721,6 +882,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Handles the client message using the specified channel
+        /// </summary>
+        /// <param name="channel">The channel</param>
+        /// <param name="senderId">The sender id</param>
+        /// <param name="payload">The payload</param>
         private void HandleClientMessage(string channel, string senderId, string payload)
         {
             if (_host || _disposed)
@@ -792,6 +959,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Handles the probe message using the specified source
+        /// </summary>
+        /// <param name="source">The source</param>
+        /// <param name="channel">The channel</param>
+        /// <param name="payload">The payload</param>
         private void HandleProbeMessage(object source, string channel, string payload)
         {
             if (_disposed || !ReferenceEquals(source, _probeClient))
@@ -818,6 +991,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Handles the control using the specified item
+        /// </summary>
+        /// <param name="item">The item</param>
         private void HandleControl(InboundItem item)
         {
             if (_disposed)
@@ -868,6 +1045,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Handles the query using the specified sender id
+        /// </summary>
+        /// <param name="senderId">The sender id</param>
         private void HandleQuery(string senderId)
         {
             if (_server == null)
@@ -905,6 +1086,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             EnqueueServerSend(server => server.SendMessageAsync(senderId, "lobby.summary", new NetworkPayloadMessage(payload)));
         }
 
+        /// <summary>
+        /// Handles the join request using the specified sender id
+        /// </summary>
+        /// <param name="senderId">The sender id</param>
+        /// <param name="payload">The payload</param>
         private void HandleJoinRequest(string senderId, string payload)
         {
             if (_server == null || string.IsNullOrEmpty(senderId) || !NetworkProtocol.TryDecodeJoinRequest(payload, out LobbyJoinRequest request))
@@ -967,6 +1153,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             BroadcastRoomState();
         }
 
+        /// <summary>
+        /// Handles the player action using the specified sender id
+        /// </summary>
+        /// <param name="senderId">The sender id</param>
+        /// <param name="payload">The payload</param>
         private void HandlePlayerAction(string senderId, string payload)
         {
             if (_server == null || string.IsNullOrEmpty(senderId) || !NetworkProtocol.TryDecodePlayerAction(payload, out LobbyPlayerAction action))
@@ -1006,6 +1197,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             BroadcastRoomState();
         }
 
+        /// <summary>
+        /// Handles the lobby chat request using the specified sender id
+        /// </summary>
+        /// <param name="senderId">The sender id</param>
+        /// <param name="payload">The payload</param>
         private void HandleLobbyChatRequest(string senderId, string payload)
         {
             if (_server == null || !NetworkProtocol.TryDecodeLobbyChat(payload, out LobbyChatMessage incoming))
@@ -1036,6 +1232,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             });
         }
 
+        /// <summary>
+        /// Handles the game turn using the specified sender id
+        /// </summary>
+        /// <param name="senderId">The sender id</param>
+        /// <param name="payload">The payload</param>
         private void HandleGameTurn(string senderId, string payload)
         {
             if (!IsMatchActive || _matchConfig == null || !NetworkProtocol.TryDecodeTurn(payload, out NetworkGameTurn turn))
@@ -1079,6 +1280,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             byPlayer[senderId] = sanitized;
         }
 
+        /// <summary>
+        /// Handles the game tick using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
         private void HandleGameTick(string payload)
         {
             if (!IsMatchActive || _matchConfig == null || !NetworkProtocol.TryDecodeTurn(payload, out NetworkGameTurn turn))
@@ -1099,6 +1304,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             _pendingClientTicks[turn.Tick] = turn;
         }
 
+        /// <summary>
+        /// Handles the game chat request using the specified sender id
+        /// </summary>
+        /// <param name="senderId">The sender id</param>
+        /// <param name="payload">The payload</param>
         private void HandleGameChatRequest(string senderId, string payload)
         {
             if (!IsMatchActive || _matchConfig == null || !NetworkProtocol.TryDecodeChat(payload, out NetworkChatMessage message))
@@ -1126,6 +1336,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             EnqueueServerSend(server => server.BroadcastToSessionAsync(_sessionId, "game.chat", new NetworkPayloadMessage(encoded), true, senderId));
         }
 
+        /// <summary>
+        /// Handles the room state using the specified payload
+        /// </summary>
+        /// <param name="payload">The payload</param>
         private void HandleRoomState(string payload)
         {
             if (!NetworkProtocol.TryDecodeRoomState(payload, out LobbyRoomState state))
@@ -1148,6 +1362,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Handles the peer left using the specified player id
+        /// </summary>
+        /// <param name="playerId">The player id</param>
         private void HandlePeerLeft(string playerId)
         {
             if (!_host || _server == null || string.IsNullOrEmpty(playerId) || string.Equals(playerId, _localPlayerId, StringComparison.Ordinal))
@@ -1181,6 +1399,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Sends the lobby error using the specified target player id
+        /// </summary>
+        /// <param name="targetPlayerId">The target player id</param>
+        /// <param name="code">The code</param>
         private void SendLobbyError(string targetPlayerId, string code)
         {
             if (_server == null || string.IsNullOrEmpty(targetPlayerId))
@@ -1192,6 +1415,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             EnqueueServerSend(server => server.SendMessageAsync(targetPlayerId, "lobby.error", new NetworkPayloadMessage(payload)));
         }
 
+        /// <summary>
+        /// Appends the and broadcast system chat using the specified body
+        /// </summary>
+        /// <param name="body">The body</param>
         private void AppendAndBroadcastSystemChat(string body)
         {
             if (string.IsNullOrWhiteSpace(body))
@@ -1207,6 +1434,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             });
         }
 
+        /// <summary>
+        /// Broadcasts the lobby chat message using the specified message
+        /// </summary>
+        /// <param name="message">The message</param>
         private void BroadcastLobbyChatMessage(LobbyChatMessage message)
         {
             if (!_host || _server == null)
@@ -1218,6 +1449,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             EnqueueServerSend(server => server.BroadcastToSessionAsync(_sessionId, "lobby.chat", new NetworkPayloadMessage(payload)));
         }
 
+        /// <summary>
+        /// Sends the client turn using the specified tick
+        /// </summary>
+        /// <param name="tick">The tick</param>
         private void SendClientTurn(int tick)
         {
             if (_client == null || !IsMatchActive || tick == _lastTurnSentTick)
@@ -1232,6 +1467,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             EnqueueClientSend(client => client.BroadcastMessageAsync("game.turn", new NetworkPayloadMessage(payload)));
         }
 
+        /// <summary>
+        /// Applies the commands using the specified world
+        /// </summary>
+        /// <param name="world">The world</param>
+        /// <param name="commands">The commands</param>
+        /// <param name="hostAuthoritative">The host authoritative</param>
         private static void ApplyCommands(SimWorld world, List<SimCommand> commands, bool hostAuthoritative)
         {
             if (commands == null)
@@ -1256,6 +1497,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Finds the local lobby player
+        /// </summary>
+        /// <returns>The lobby player</returns>
         private LobbyPlayer FindLocalLobbyPlayer()
         {
             int index = _lobby.LocalPlayerIndex;
@@ -1266,6 +1511,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
         // Network plumbing and disposal
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Registers the client or server handlers using the specified manager
+        /// </summary>
+        /// <param name="manager">The manager</param>
+        /// <param name="channels">The channels</param>
+        /// <param name="origin">The origin</param>
+        /// <param name="source">The source</param>
+        /// <param name="inbox">The inbox</param>
         private static void RegisterClientOrServerHandlers(INetworkManager manager, string[] channels, InboundOrigin origin, object source, ConcurrentQueue<InboundItem> inbox)
         {
             for (int i = 0; i < channels.Length; i++)
@@ -1286,11 +1539,22 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Registers the client or server handlers using the specified manager
+        /// </summary>
+        /// <param name="manager">The manager</param>
+        /// <param name="origin">The origin</param>
         private void RegisterClientOrServerHandlers(INetworkManager manager, InboundOrigin origin)
         {
             RegisterHandlers(manager, origin, manager);
         }
 
+        /// <summary>
+        /// Registers the handlers using the specified manager
+        /// </summary>
+        /// <param name="manager">The manager</param>
+        /// <param name="origin">The origin</param>
+        /// <param name="source">The source</param>
         private void RegisterHandlers(INetworkManager manager, InboundOrigin origin, object source)
         {
             if (origin == InboundOrigin.Server)
@@ -1309,6 +1573,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Enqueues the server send using the specified send
+        /// </summary>
+        /// <param name="send">The send</param>
         private void EnqueueServerSend(Func<NetworkServerManager, Task> send)
         {
             NetworkServerManager server = _server;
@@ -1320,6 +1588,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             EnqueueOutbound(ct => send(server));
         }
 
+        /// <summary>
+        /// Enqueues the client send using the specified send
+        /// </summary>
+        /// <param name="send">The send</param>
         private void EnqueueClientSend(Func<NetworkClientManager, Task> send)
         {
             NetworkClientManager client = _client;
@@ -1331,6 +1603,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             EnqueueOutbound(ct => send(client));
         }
 
+        /// <summary>
+        /// Enqueues the outbound using the specified send
+        /// </summary>
+        /// <param name="send">The send</param>
         private void EnqueueOutbound(Func<CancellationToken, Task> send)
         {
             if (_disposed)
@@ -1348,6 +1624,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Processes the outbound
+        /// </summary>
         private async Task ProcessOutboundAsync()
         {
             try
@@ -1384,6 +1663,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Enqueues the control using the specified origin
+        /// </summary>
+        /// <param name="origin">The origin</param>
+        /// <param name="senderOrCode">The sender or code</param>
+        /// <param name="arg">The arg</param>
+        /// <param name="payload">The payload</param>
+        /// <param name="source">The source</param>
         private void EnqueueControl(InboundOrigin origin, string senderOrCode, string arg, string payload, object source)
         {
             if (_disposed)
@@ -1402,11 +1689,19 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             });
         }
 
+        /// <summary>
+        /// Raises the status using the specified key
+        /// </summary>
+        /// <param name="key">The key</param>
+        /// <param name="arg">The arg</param>
         private void RaiseStatus(string key, string arg)
         {
             StatusChanged?.Invoke(key, arg ?? string.Empty);
         }
 
+        /// <summary>
+        /// Cancels the probe
+        /// </summary>
         private void CancelProbe()
         {
             NetworkClientManager probe = _probeClient;
@@ -1448,6 +1743,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Disposes the client
+        /// </summary>
         private void DisposeClient()
         {
             NetworkClientManager client = _client;

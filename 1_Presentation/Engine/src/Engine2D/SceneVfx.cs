@@ -10,16 +10,34 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Emission shape hint for CPU particle effects.</summary>
     public enum SceneVfxShape
     {
+        /// <summary>
+        /// The point scene vfx shape
+        /// </summary>
         Point,
+        /// <summary>
+        /// The circle scene vfx shape
+        /// </summary>
         Circle,
+        /// <summary>
+        /// The box scene vfx shape
+        /// </summary>
         Box,
+        /// <summary>
+        /// The edge scene vfx shape
+        /// </summary>
         Edge
     }
 
     /// <summary>Trigger that activates a nested sub-emitter effect.</summary>
     public enum SceneVfxSubEmitterTrigger
     {
+        /// <summary>
+        /// The on start scene vfx sub emitter trigger
+        /// </summary>
         OnStart,
+        /// <summary>
+        /// The on death scene vfx sub emitter trigger
+        /// </summary>
         OnDeath
     }
 
@@ -193,16 +211,52 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Live runtime CPU particle effect instance owned by a <see cref="SceneVfxSystem" />.</summary>
     public sealed class SceneVfxEffect
     {
+        /// <summary>
+        /// The particles
+        /// </summary>
         internal readonly ParticleSystem Particles;
+        /// <summary>
+        /// The config
+        /// </summary>
         internal readonly SceneVfxEmitter Config;
+        /// <summary>
+        /// The delay remaining
+        /// </summary>
         internal float DelayRemaining;
+        /// <summary>
+        /// The rate accumulator
+        /// </summary>
         internal float RateAccumulator;
+        /// <summary>
+        /// The cycle time
+        /// </summary>
         internal float CycleTime;
+        /// <summary>
+        /// The active elapsed
+        /// </summary>
         internal float ActiveElapsed;
+        /// <summary>
+        /// The cycle number
+        /// </summary>
         internal int CycleNumber;
+        /// <summary>
+        /// The start sub emitted
+        /// </summary>
         internal bool StartSubEmitted;
+        /// <summary>
+        /// The death sub emitted
+        /// </summary>
         internal bool DeathSubEmitted;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SceneVfxEffect"/> class
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="config">The config</param>
+        /// <param name="position">The position</param>
+        /// <param name="seed">The seed</param>
+        /// <param name="depth">The depth</param>
+        /// <param name="rootId">The root id</param>
         internal SceneVfxEffect(int id, SceneVfxEmitter config, Vector2F position, uint seed, int depth, int rootId)
         {
             Id = id;
@@ -261,7 +315,13 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public sealed class SceneVfxSystem
     {
+        /// <summary>
+        /// The scene vfx effect
+        /// </summary>
         private readonly List<SceneVfxEffect> _effects = new List<SceneVfxEffect>();
+        /// <summary>
+        /// The next effect id
+        /// </summary>
         private int _nextEffectId = 1;
 
         /// <summary>Gets or sets the global live-particle budget across all effects.</summary>
@@ -483,6 +543,11 @@ namespace Alis.App.Engine.Engine2D
             return drawn;
         }
 
+        /// <summary>
+        /// Advances the emission using the specified effect
+        /// </summary>
+        /// <param name="effect">The effect</param>
+        /// <param name="dt">The dt</param>
         private void AdvanceEmission(SceneVfxEffect effect, float dt)
         {
             SceneVfxEmitter config = effect.Config;
@@ -531,6 +596,13 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Emits the interval using the specified effect
+        /// </summary>
+        /// <param name="effect">The effect</param>
+        /// <param name="oldTime">The old time</param>
+        /// <param name="newTime">The new time</param>
+        /// <param name="firstCycle">The first cycle</param>
         private void EmitInterval(SceneVfxEffect effect, float oldTime, float newTime, bool firstCycle)
         {
             SceneVfxEmitter config = effect.Config;
@@ -570,6 +642,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Emits the effect
+        /// </summary>
+        /// <param name="effect">The effect</param>
+        /// <param name="requested">The requested</param>
         private void Emit(SceneVfxEffect effect, int requested)
         {
             if (requested <= 0)
@@ -623,6 +700,10 @@ namespace Alis.App.Engine.Engine2D
             effect.Particles.Emit(emitter);
         }
 
+        /// <summary>
+        /// Prewarms the effect
+        /// </summary>
+        /// <param name="effect">The effect</param>
         private void Prewarm(SceneVfxEffect effect)
         {
             effect.DelayRemaining = 0f;
@@ -636,6 +717,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Emits the sub emitters using the specified parent
+        /// </summary>
+        /// <param name="parent">The parent</param>
+        /// <param name="trigger">The trigger</param>
         private void EmitSubEmitters(SceneVfxEffect parent, SceneVfxSubEmitterTrigger trigger)
         {
             if (parent.Depth >= EngineMath.Max(0, MaxSubEmitterDepth))
@@ -674,11 +760,21 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Returns the color using the specified color
+        /// </summary>
+        /// <param name="color">The color</param>
+        /// <returns>The color</returns>
         private static Color ToColor(Vector4F color)
         {
             return new Color(ToByte(color.X), ToByte(color.Y), ToByte(color.Z), ToByte(color.W));
         }
 
+        /// <summary>
+        /// Returns the byte using the specified value
+        /// </summary>
+        /// <param name="value">The value</param>
+        /// <returns>The byte</returns>
         private static byte ToByte(float value)
         {
             float clamped = float.IsNaN(value) ? 0f : EngineMath.Clamp(value, 0f, 1f);
@@ -706,7 +802,13 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>CPU trail/ribbon history with distance or time sampling and teleport break.</summary>
     public sealed class SceneTrail
     {
+        /// <summary>
+        /// The vector
+        /// </summary>
         private readonly List<Vector2F> _positions = new List<Vector2F>();
+        /// <summary>
+        /// The list
+        /// </summary>
         private readonly List<float> _ages = new List<float>();
 
         /// <summary>Gets or sets the maximum number of samples.</summary>

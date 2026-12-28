@@ -21,6 +21,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
     /// <summary>Shared loopback networking, pump and world-building helpers.</summary>
     internal static class MultiplayerTestSupport
     {
+        /// <summary>
+        /// Frees the port
+        /// </summary>
+        /// <returns>The port</returns>
         public static int FreePort()
         {
             using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
@@ -30,8 +34,17 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             return port;
         }
 
+        /// <summary>
+        /// Loopbacks the uri using the specified port
+        /// </summary>
+        /// <param name="port">The port</param>
+        /// <returns>The uri</returns>
         public static Uri LoopbackUri(int port) => new Uri("ws://127.0.0.1:" + port + "/");
 
+        /// <summary>
+        /// Pumps the all using the specified sessions
+        /// </summary>
+        /// <param name="sessions">The sessions</param>
         public static void PumpAll(params NetworkMultiplayerSession[] sessions)
         {
             if (sessions == null)
@@ -45,6 +58,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Pumps the until using the specified condition
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <param name="timeoutMs">The timeout ms</param>
+        /// <param name="sessions">The sessions</param>
+        /// <returns>The bool</returns>
         public static bool PumpUntil(Func<bool> condition, int timeoutMs, params NetworkMultiplayerSession[] sessions)
         {
             DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
@@ -63,6 +83,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             return condition();
         }
 
+        /// <summary>
+        /// Pumps the until using the specified condition
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <param name="timeoutMs">The timeout ms</param>
+        /// <param name="sessions">The sessions</param>
+        /// <returns>A task containing the bool</returns>
         public static async Task<bool> PumpUntilAsync(Func<bool> condition, int timeoutMs, params NetworkMultiplayerSession[] sessions)
         {
             DateTime deadline = DateTime.UtcNow.AddMilliseconds(timeoutMs);
@@ -81,6 +108,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             return condition();
         }
 
+        /// <summary>
+        /// Asserts the pump until using the specified condition
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <param name="timeoutMs">The timeout ms</param>
+        /// <param name="sessions">The sessions</param>
+        /// <exception cref="Xunit.Sdk.XunitException"></exception>
         public static void AssertPumpUntil(Func<bool> condition, int timeoutMs, params NetworkMultiplayerSession[] sessions)
         {
             if (!PumpUntil(condition, timeoutMs, sessions))
@@ -89,6 +123,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Asserts the pump until using the specified condition
+        /// </summary>
+        /// <param name="condition">The condition</param>
+        /// <param name="timeoutMs">The timeout ms</param>
+        /// <param name="sessions">The sessions</param>
+        /// <exception cref="Xunit.Sdk.XunitException"></exception>
         public static async Task AssertPumpUntilAsync(Func<bool> condition, int timeoutMs, params NetworkMultiplayerSession[] sessions)
         {
             if (!await PumpUntilAsync(condition, timeoutMs, sessions))
@@ -97,6 +138,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Hosts the room using the specified host name
+        /// </summary>
+        /// <param name="hostName">The host name</param>
+        /// <param name="port">The port</param>
+        /// <param name="roomName">The room name</param>
+        /// <param name="mapIndex">The map index</param>
+        /// <param name="mapCapacity">The map capacity</param>
+        /// <param name="uri">The uri</param>
+        /// <returns>The host</returns>
         public static NetworkMultiplayerSession HostRoom(string hostName, int port, string roomName, int mapIndex, int mapCapacity, out Uri uri)
         {
             uri = LoopbackUri(port);
@@ -105,6 +156,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             return host;
         }
 
+        /// <summary>
+        /// Probes the and join using the specified host
+        /// </summary>
+        /// <param name="host">The host</param>
+        /// <param name="guestName">The guest name</param>
+        /// <param name="uri">The uri</param>
+        /// <param name="found">The found</param>
+        /// <param name="status">The status</param>
+        /// <returns>The guest</returns>
         public static NetworkMultiplayerSession ProbeAndJoin(NetworkMultiplayerSession host, string guestName, Uri uri, out LobbySessionInfo found, out string status)
         {
             LocalLobby lobby = new LocalLobby(guestName);
@@ -120,6 +180,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             return guest;
         }
 
+        /// <summary>
+        /// Seatses the config
+        /// </summary>
+        /// <param name="config">The config</param>
+        /// <returns>The seats</returns>
         public static List<SkirmishSeat> Seats(NetworkMatchConfig config)
         {
             List<SkirmishSeat> seats = new List<SkirmishSeat>();
@@ -140,6 +205,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             return seats;
         }
 
+        /// <summary>
+        /// Creates the match world using the specified db
+        /// </summary>
+        /// <param name="db">The db</param>
+        /// <param name="config">The config</param>
+        /// <param name="local">The local</param>
+        /// <param name="mission">The mission</param>
+        /// <returns>The world</returns>
         public static SimWorld CreateMatchWorld(GameDatabase db, NetworkMatchConfig config, NetworkMatchPlayer local, out MissionDef mission)
         {
             int mapIndex = Math.Clamp(config.MapIndex, 0, FrontEndCatalog.Maps.Length - 1);
@@ -149,6 +222,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             return world;
         }
 
+        /// <summary>
+        /// Describes the sessions
+        /// </summary>
+        /// <param name="sessions">The sessions</param>
+        /// <returns>The string</returns>
         private static string Describe(NetworkMultiplayerSession[] sessions)
         {
             if (sessions == null)

@@ -16,6 +16,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Sim
     /// <summary>Tests player teams, shared vision, allied targeting, traps and skirmish objectives.</summary>
     public class AllianceTests
     {
+        /// <summary>
+        /// Teams the mission
+        /// </summary>
+        /// <returns>The mission</returns>
         private static MissionDef TeamMission()
         {
             MissionDef mission = TestWorld.FlatMission(40, 30);

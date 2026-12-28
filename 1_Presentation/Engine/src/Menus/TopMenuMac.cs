@@ -14,9 +14,21 @@ namespace Alis.App.Engine.Menus
     /// <seealso cref="IMenu" />
     public class TopMenuMac : IMenu
     {
+        /// <summary>
+        /// The install attempted
+        /// </summary>
         private bool _installAttempted;
+        /// <summary>
+        /// The language subscribed
+        /// </summary>
         private bool _languageSubscribed;
+        /// <summary>
+        /// The installed with ai agent
+        /// </summary>
         private bool _installedWithAiAgent;
+        /// <summary>
+        /// The installed ai agent known
+        /// </summary>
         private bool _installedAiAgentKnown;
 
         /// <summary>
@@ -94,8 +106,17 @@ namespace Alis.App.Engine.Menus
             return !nativeMenuActive || fullscreen;
         }
 
+        /// <summary>
+        /// Gets or sets the value of the is mac os override
+        /// </summary>
         internal Func<bool> IsMacOsOverride { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the is fullscreen override
+        /// </summary>
         internal Func<bool> IsFullscreenOverride { get; set; }
+        /// <summary>
+        /// Gets or sets the value of the native menu installed override
+        /// </summary>
         internal Func<bool> NativeMenuInstalledOverride { get; set; }
 
         /// <summary>
@@ -148,6 +169,10 @@ namespace Alis.App.Engine.Menus
             InstallMenu(AiAgentExtension.IsAvailable(SpaceWork));
         }
 
+        /// <summary>
+        /// Installs the menu using the specified include ai agent
+        /// </summary>
+        /// <param name="includeAiAgent">The include ai agent</param>
         private void InstallMenu(bool includeAiAgent)
         {
             NativeAppMenu.Install(EditorMenuCatalog.BuildGroups(includeAiAgent), TopMenuAction.ExecuteMenuAction);
@@ -155,6 +180,10 @@ namespace Alis.App.Engine.Menus
             _installedAiAgentKnown = true;
         }
 
+        /// <summary>
+        /// Ons the language changed using the specified language
+        /// </summary>
+        /// <param name="language">The language</param>
         private void OnLanguageChanged(string language)
         {
             if (_installAttempted && SpaceWork?.Editor != null)

@@ -468,6 +468,13 @@ namespace Alis.Extension.Network.Client
             }
         }
 
+        /// <summary>
+        /// Assembles the message using the specified buffer
+        /// </summary>
+        /// <param name="buffer">The buffer</param>
+        /// <param name="result">The result</param>
+        /// <param name="cancellationToken">The cancellation token</param>
+        /// <returns>A task containing the web socket receive result result byte array buffer</returns>
         private async Task<(WebSocketReceiveResult Result, byte[] Buffer)> AssembleMessageAsync(byte[] buffer,
             WebSocketReceiveResult result, CancellationToken cancellationToken)
         {
@@ -498,6 +505,11 @@ namespace Alis.Extension.Network.Client
             return (new WebSocketReceiveResult(assembledBuffer.Length, result.MessageType, true), assembledBuffer);
         }
 
+        /// <summary>
+        /// Dispatches the message using the specified buffer
+        /// </summary>
+        /// <param name="buffer">The buffer</param>
+        /// <param name="count">The count</param>
         private async Task DispatchMessageAsync(byte[] buffer, int count)
         {
             string json = Encoding.UTF8.GetString(buffer, 0, count);

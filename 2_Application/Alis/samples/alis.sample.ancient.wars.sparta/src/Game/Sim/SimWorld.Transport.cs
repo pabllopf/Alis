@@ -11,6 +11,9 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Data;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
         // ------------------------------------------------------------------
@@ -75,6 +78,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return IsCellPassable(col, row, unit.OwnerId, unit.Def.IsNaval, unit.Def.CanCrossWalls);
         }
 
+        /// <summary>
+        /// Ises the line walkable for using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <param name="from">The from</param>
+        /// <param name="to">The to</param>
+        /// <returns>The bool</returns>
         private bool IsLineWalkableFor(Unit unit, Vector2 from, Vector2 to)
         {
             Map.ToCell(from, out int fromCol, out int fromRow);
@@ -92,6 +102,16 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return Physics == null || Physics.IsLineWalkableFor(unit, from, to);
         }
 
+        /// <summary>
+        /// Tries the find passable cell using the specified owner id
+        /// </summary>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="naval">The naval</param>
+        /// <param name="crossWalls">The cross walls</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="result">The result</param>
+        /// <returns>The bool</returns>
         private bool TryFindPassableCell(int ownerId, bool naval, bool crossWalls, Vector2 target, int maxRadius, out Vector2 result)
         {
             Map.ToCell(target, out int col, out int row);
@@ -138,11 +158,25 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return false;
         }
 
+        /// <summary>
+        /// Tries the find nearest cell for using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="result">The result</param>
+        /// <returns>The bool</returns>
         private bool TryFindNearestCellFor(Unit unit, Vector2 target, int maxRadius, out Vector2 result)
         {
             return TryFindPassableCell(unit.OwnerId, unit.Def.IsNaval, unit.Def.CanCrossWalls, target, maxRadius, out result);
         }
 
+        /// <summary>
+        /// Ises the spawn point free using the specified position
+        /// </summary>
+        /// <param name="position">The position</param>
+        /// <param name="ignoreUnitId">The ignore unit id</param>
+        /// <returns>The bool</returns>
         private bool IsSpawnPointFree(Vector2 position, int ignoreUnitId = -1)
         {
             for (int i = 0; i < Units.Count; i++)
@@ -162,6 +196,15 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return true;
         }
 
+        /// <summary>
+        /// Tries the find free position for def using the specified def
+        /// </summary>
+        /// <param name="def">The def</param>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="result">The result</param>
+        /// <returns>The bool</returns>
         private bool TryFindFreePositionForDef(UnitDef def, int ownerId, Vector2 target, int maxRadius, out Vector2 result)
         {
             Map.ToCell(target, out int col, out int row);
@@ -213,6 +256,14 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return false;
         }
 
+        /// <summary>
+        /// Tries the find free cell for using the specified unit
+        /// </summary>
+        /// <param name="unit">The unit</param>
+        /// <param name="target">The target</param>
+        /// <param name="maxRadius">The max radius</param>
+        /// <param name="result">The result</param>
+        /// <returns>The bool</returns>
         private bool TryFindFreeCellFor(Unit unit, Vector2 target, int maxRadius, out Vector2 result)
         {
             Map.ToCell(target, out int col, out int row);
@@ -406,6 +457,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Attaches the crew worker using the specified worker
+        /// </summary>
+        /// <param name="worker">The worker</param>
+        /// <param name="machine">The machine</param>
         private void AttachCrewWorker(Unit worker, Unit machine)
         {
             ReleaseUnitWork(worker);
@@ -422,6 +478,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             machine.CrewUnitIds.Add(worker.Id);
         }
 
+        /// <summary>
+        /// Releases the crew worker using the specified worker id
+        /// </summary>
+        /// <param name="workerId">The worker id</param>
+        /// <param name="machineId">The machine id</param>
         private void ReleaseCrewWorker(int workerId, int machineId)
         {
             if (machineId >= 0 && TryGetUnit(machineId, out Unit machine))
@@ -430,6 +491,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Boards the passenger using the specified passenger
+        /// </summary>
+        /// <param name="passenger">The passenger</param>
+        /// <param name="transport">The transport</param>
         private void BoardPassenger(Unit passenger, Unit transport)
         {
             ReleaseUnitWork(passenger);
@@ -472,6 +538,13 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Tries the find landing spot using the specified transport
+        /// </summary>
+        /// <param name="transport">The transport</param>
+        /// <param name="passenger">The passenger</param>
+        /// <param name="spot">The spot</param>
+        /// <returns>The bool</returns>
         private bool TryFindLandingSpot(Unit transport, Unit passenger, out Vector2 spot)
         {
             float best = float.MaxValue;
@@ -521,6 +594,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return false;
         }
 
+        /// <summary>
+        /// Unloads the passenger using the specified passenger
+        /// </summary>
+        /// <param name="passenger">The passenger</param>
+        /// <param name="transport">The transport</param>
         private void UnloadPassenger(Unit passenger, Unit transport)
         {
             if (!TryFindLandingSpot(transport, passenger, out Vector2 spot))
@@ -693,6 +771,10 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         // Command handlers
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Handles the crew using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
         private void HandleCrew(CrewCommand command)
         {
             if (!TryGetUnit(command.TargetId, out Unit machine) || machine.OwnerId != command.PlayerId || machine.Def == null ||
@@ -735,16 +817,31 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Handles the mount command using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
         private void HandleMountCommand(MountCommand command)
         {
             BoardOntoTransport(command.PlayerId, command.UnitIds, command.TargetId, animalsOnly: true);
         }
 
+        /// <summary>
+        /// Handles the embark command using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
         private void HandleEmbarkCommand(EmbarkCommand command)
         {
             BoardOntoTransport(command.PlayerId, command.UnitIds, command.TargetId, animalsOnly: false);
         }
 
+        /// <summary>
+        /// Boards the onto transport using the specified player id
+        /// </summary>
+        /// <param name="playerId">The player id</param>
+        /// <param name="unitIds">The unit ids</param>
+        /// <param name="targetId">The target id</param>
+        /// <param name="animalsOnly">The animals only</param>
         private void BoardOntoTransport(int playerId, int[] unitIds, int targetId, bool animalsOnly)
         {
             if (!TryGetUnit(targetId, out Unit transport) || transport.OwnerId != playerId || transport.IsDead ||
@@ -796,16 +893,32 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             }
         }
 
+        /// <summary>
+        /// Handles the dismount command using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
         private void HandleDismountCommand(DismountCommand command)
         {
             UnloadUnits(command.PlayerId, command.UnitIds);
         }
 
+        /// <summary>
+        /// Handles the disembark command using the specified command
+        /// </summary>
+        /// <param name="command">The command</param>
         private void HandleDisembarkCommand(DisembarkCommand command)
         {
             UnloadUnits(command.PlayerId, command.UnitIds);
         }
 
+        /// <summary>
+        /// Ises the footprint on coast using the specified col
+        /// </summary>
+        /// <param name="col">The col</param>
+        /// <param name="row">The row</param>
+        /// <param name="width">The width</param>
+        /// <param name="height">The height</param>
+        /// <returns>The bool</returns>
         private bool IsFootprintOnCoast(int col, int row, int width, int height)
         {
             for (int y = row - 1; y <= row + height; y++)
@@ -823,6 +936,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
             return false;
         }
 
+        /// <summary>
+        /// Unloads the units using the specified player id
+        /// </summary>
+        /// <param name="playerId">The player id</param>
+        /// <param name="unitIds">The unit ids</param>
         private void UnloadUnits(int playerId, int[] unitIds)
         {
             List<Unit> units = ResolveOwnedUnits(playerId, unitIds, includeInactive: true);
@@ -872,6 +990,9 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
         // Traps, splash and beast death effects
         // ------------------------------------------------------------------
 
+        /// <summary>
+        /// Updates the traps
+        /// </summary>
         private void UpdateTraps()
         {
             for (int i = 0; i < Buildings.Count; i++)

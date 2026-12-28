@@ -78,7 +78,13 @@ namespace Alis.Core.Graphic.Effects
     /// </summary>
     public sealed class WorldEffectsBatch
     {
+        /// <summary>
+        /// The shadow effect
+        /// </summary>
         private readonly List<ShadowEffect> shadows = new List<ShadowEffect>();
+        /// <summary>
+        /// The particle effect
+        /// </summary>
         private readonly List<ParticleEffect> particles = new List<ParticleEffect>();
 
         /// <summary>Queued ground shadows.</summary>

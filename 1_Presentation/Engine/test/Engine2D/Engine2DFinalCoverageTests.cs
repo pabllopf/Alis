@@ -13,34 +13,127 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Final residual coverage across rendering, UI, prefabs, diagnostics, persistence and playback edges.</summary>
     public class Engine2DFinalCoverageTests
     {
+        /// <summary>
+        /// The throwing stream class
+        /// </summary>
+        /// <seealso cref="Stream"/>
         private sealed class ThrowingStream : Stream
         {
+            /// <summary>
+            /// Gets the value of the can read
+            /// </summary>
             public override bool CanRead => false;
+            /// <summary>
+            /// Gets the value of the can seek
+            /// </summary>
             public override bool CanSeek => false;
+            /// <summary>
+            /// Gets the value of the can write
+            /// </summary>
             public override bool CanWrite => true;
+            /// <summary>
+            /// Gets the value of the length
+            /// </summary>
             public override long Length => 0;
+            /// <summary>
+            /// Gets or sets the value of the position
+            /// </summary>
             public override long Position { get => 0; set { } }
+            /// <summary>
+            /// Flushes this instance
+            /// </summary>
             public override void Flush() => throw new InvalidOperationException("flush failure");
+            /// <summary>
+            /// Reads the buffer
+            /// </summary>
+            /// <param name="buffer">The buffer</param>
+            /// <param name="offset">The offset</param>
+            /// <param name="count">The count</param>
+            /// <returns>The int</returns>
             public override int Read(byte[] buffer, int offset, int count) => 0;
+            /// <summary>
+            /// Seeks the offset
+            /// </summary>
+            /// <param name="offset">The offset</param>
+            /// <param name="origin">The origin</param>
+            /// <returns>The long</returns>
             public override long Seek(long offset, SeekOrigin origin) => 0;
+            /// <summary>
+            /// Sets the length using the specified value
+            /// </summary>
+            /// <param name="value">The value</param>
             public override void SetLength(long value) { }
+            /// <summary>
+            /// Writes the buffer
+            /// </summary>
+            /// <param name="buffer">The buffer</param>
+            /// <param name="offset">The offset</param>
+            /// <param name="count">The count</param>
             public override void Write(byte[] buffer, int offset, int count) { }
+            /// <summary>
+            /// Disposes the disposing
+            /// </summary>
+            /// <param name="disposing">The disposing</param>
             protected override void Dispose(bool disposing) => throw new InvalidOperationException("dispose failure");
         }
 
+        /// <summary>
+        /// The throwing player class
+        /// </summary>
+        /// <seealso cref="Alis.Core.Audio.Interfaces.IPlayer"/>
         private sealed class ThrowingPlayer : Alis.Core.Audio.Interfaces.IPlayer
         {
+            /// <summary>
+            /// Gets the value of the playing
+            /// </summary>
             public bool Playing => true;
+            /// <summary>
+            /// Gets the value of the paused
+            /// </summary>
             public bool Paused => false;
+            /// <summary>
+            /// The playback finished
+            /// </summary>
             public event EventHandler PlaybackFinished { add { } remove { } }
+            /// <summary>
+            /// Plays the file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <returns>The system threading tasks task</returns>
             public System.Threading.Tasks.Task Play(string fileName) => System.Threading.Tasks.Task.CompletedTask;
+            /// <summary>
+            /// Plays the loop using the specified file name
+            /// </summary>
+            /// <param name="fileName">The file name</param>
+            /// <param name="loop">The loop</param>
+            /// <returns>The system threading tasks task</returns>
             public System.Threading.Tasks.Task PlayLoop(string fileName, bool loop) => System.Threading.Tasks.Task.CompletedTask;
+            /// <summary>
+            /// Pauses this instance
+            /// </summary>
+            /// <returns>The system threading tasks task</returns>
             public System.Threading.Tasks.Task Pause() => System.Threading.Tasks.Task.CompletedTask;
+            /// <summary>
+            /// Resumes this instance
+            /// </summary>
+            /// <returns>The system threading tasks task</returns>
             public System.Threading.Tasks.Task Resume() => System.Threading.Tasks.Task.CompletedTask;
+            /// <summary>
+            /// Stops this instance
+            /// </summary>
+            /// <returns>The system threading tasks task</returns>
             public System.Threading.Tasks.Task Stop() => System.Threading.Tasks.Task.CompletedTask;
+            /// <summary>
+            /// Sets the volume using the specified percent
+            /// </summary>
+            /// <param name="percent">The percent</param>
+            /// <returns>The system threading tasks task</returns>
             public System.Threading.Tasks.Task SetVolume(byte percent) => System.Threading.Tasks.Task.CompletedTask;
         }
 
+        /// <summary>
+        /// Tests that vector collinear quad failure and miter bevel branch
+        /// </summary>
         [Fact]
         public void Vector_CollinearQuadFailureAndMiterBevelBranch()
         {
@@ -61,6 +154,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(mesh.Vertices.Count > 0);
         }
 
+        /// <summary>
+        /// Tests that culling far visible object is culled and node graph visited branch
+        /// </summary>
         [Fact]
         public void Culling_FarVisibleObjectIsCulledAndNodeGraphVisitedBranch()
         {
@@ -88,6 +184,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(graph.CanConnect(f.Id, 0, e.Id, 0, out string error), error);
         }
 
+        /// <summary>
+        /// Tests that ui modal miss focus fallback get focused and nested layout paths
+        /// </summary>
         [Fact]
         public void Ui_ModalMissFocusFallbackGetFocusedAndNestedLayoutPaths()
         {
@@ -148,6 +247,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(11, nestedCanvas.Root.FindById(12).Parent.Id);
         }
 
+        /// <summary>
+        /// Tests that software renderer cache overflow and load catch branches
+        /// </summary>
         [Fact]
         public void SoftwareRenderer_CacheOverflowAndLoadCatchBranches()
         {
@@ -196,9 +298,18 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Scenes the software renderer render using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="view">The view</param>
+        /// <returns>The software framebuffer</returns>
         private static SoftwareFramebuffer SceneSoftwareRenderer_Render(SceneDocument scene, SceneView view) =>
             SoftwareSceneRenderer.Render(scene, view, 32, 32, Path.Combine(Path.GetTempPath(), "alis_sw_none"));
 
+        /// <summary>
+        /// Tests that audio dispose catch via corrupted voice list
+        /// </summary>
         [Fact]
         public void Audio_DisposeCatchViaCorruptedVoiceList()
         {
@@ -214,6 +325,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotNull(audio);
         }
 
+        /// <summary>
+        /// Tests that save system file backend catch branches quiet delete and base dir fallbacks
+        /// </summary>
         [Fact]
         public void SaveSystem_FileBackendCatchBranchesQuietDeleteAndBaseDirFallbacks()
         {
@@ -296,6 +410,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that prefabs reflection malformed root and null override diagnostics
+        /// </summary>
         [Fact]
         public void Prefabs_ReflectionMalformedRootAndNullOverrideDiagnostics()
         {
@@ -319,6 +436,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(library.TryResolve("nulloverride", out _, out error), error);
         }
 
+        /// <summary>
+        /// Tests that scripting disposed instance guards via reflection
+        /// </summary>
         [Fact]
         public void Scripting_DisposedInstanceGuardsViaReflection()
         {
@@ -361,10 +481,17 @@ namespace Alis.App.Engine.Test.Engine2D
             runtime.CSharpScripts.Dispose();
         }
 
+        /// <summary>
+        /// The null script class
+        /// </summary>
+        /// <seealso cref="SceneScriptBehaviour"/>
         private sealed class NullScript : SceneScriptBehaviour
         {
         }
 
+        /// <summary>
+        /// Tests that diagnostics writer close catch guard closing braces and profiler multi export
+        /// </summary>
         [Fact]
         public void Diagnostics_WriterCloseCatchGuardClosingBracesAndProfilerMultiExport()
         {
@@ -407,6 +534,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Contains("\"c2\"", json);
         }
 
+        /// <summary>
+        /// Tests that tile maps rule iteration and set tile raw new chunk
+        /// </summary>
         [Fact]
         public void TileMaps_RuleIterationAndSetTileRawNewChunk()
         {
@@ -423,6 +553,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, map.GetTile(0, 3, 3).TileId);
         }
 
+        /// <summary>
+        /// Tests that cli null path runtime parse enum input unterminated and node depth guard
+        /// </summary>
         [Fact]
         public void CliNullPathRuntimeParseEnumInputUnterminatedAndNodeDepthGuard()
         {
@@ -457,6 +590,9 @@ namespace Alis.App.Engine.Test.Engine2D
             });
         }
 
+        /// <summary>
+        /// Tests that physics residual normal multi ray body create fallback polygon and joint errors
+        /// </summary>
         [Fact]
         public void Physics_ResidualNormalMultiRayBodyCreateFallbackPolygonAndJointErrors()
         {
@@ -534,6 +670,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(jointWorld.JointCount >= 0);
         }
 
+        /// <summary>
+        /// Tests that vfx span zero and non positive emit request branches
+        /// </summary>
         [Fact]
         public void Vfx_SpanZeroAndNonPositiveEmitRequestBranches()
         {

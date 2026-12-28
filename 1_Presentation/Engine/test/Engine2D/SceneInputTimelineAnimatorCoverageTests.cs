@@ -11,6 +11,13 @@ namespace Alis.App.Engine.Test.Engine2D
     /// </summary>
     public class SceneInputTimelineAnimatorCoverageTests
     {
+        /// <summary>
+        /// Adds the timeline object using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="physics">The physics</param>
+        /// <returns>The obj</returns>
         private static SceneObject AddTimelineObject(SceneDocument scene, int id, bool physics = false)
         {
             SceneObject obj = new SceneObject
@@ -32,6 +39,15 @@ namespace Alis.App.Engine.Test.Engine2D
             return obj;
         }
 
+        /// <summary>
+        /// Creates the move timeline using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="duration">The duration</param>
+        /// <param name="fromX">The from</param>
+        /// <param name="toX">The to</param>
+        /// <param name="mode">The mode</param>
+        /// <returns>The timeline</returns>
         private static SceneAnimationTimeline CreateMoveTimeline(int id, float duration, float fromX, float toX,
             SceneAnimationLoopMode mode = SceneAnimationLoopMode.Once)
         {
@@ -59,6 +75,11 @@ namespace Alis.App.Engine.Test.Engine2D
             return timeline;
         }
 
+        /// <summary>
+        /// Creates the all property timeline using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <returns>The timeline</returns>
         private static SceneAnimationTimeline CreateAllPropertyTimeline(int id)
         {
             SceneAnimationTimeline timeline = new SceneAnimationTimeline
@@ -114,6 +135,18 @@ namespace Alis.App.Engine.Test.Engine2D
             return timeline;
         }
 
+        /// <summary>
+        /// Creates the weighted timeline using the specified id
+        /// </summary>
+        /// <param name="id">The id</param>
+        /// <param name="endRotation">The end rotation</param>
+        /// <param name="endScale">The end scale</param>
+        /// <param name="endColor">The end color</param>
+        /// <param name="spriteFrame">The sprite frame</param>
+        /// <param name="flipX">The flip</param>
+        /// <param name="flipY">The flip</param>
+        /// <param name="active">The active</param>
+        /// <returns>The timeline</returns>
         private static SceneAnimationTimeline CreateWeightedTimeline(int id, float endRotation, float endScale,
             float endColor, int spriteFrame, bool flipX, bool flipY, bool active)
         {
@@ -160,6 +193,18 @@ namespace Alis.App.Engine.Test.Engine2D
             return timeline;
         }
 
+        /// <summary>
+        /// Animators the condition holds using the specified kind
+        /// </summary>
+        /// <param name="kind">The kind</param>
+        /// <param name="condition">The condition</param>
+        /// <param name="boolValue">The bool value</param>
+        /// <param name="intValue">The int value</param>
+        /// <param name="floatValue">The float value</param>
+        /// <param name="triggerValue">The trigger value</param>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
+        /// <returns>The bool</returns>
         private static bool AnimatorConditionHolds(SceneAnimatorParameterKind kind, SceneAnimatorCondition condition,
             bool boolValue = false, int intValue = 0, float floatValue = 0f, bool triggerValue = false)
         {
@@ -198,6 +243,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return machine.CurrentState == "B";
         }
 
+        /// <summary>
+        /// Tests that input coverage input control tokens parsing equality and cloning
+        /// </summary>
         [Fact]
         public void InputCoverage_InputControlTokensParsingEqualityAndCloning()
         {
@@ -306,6 +354,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(settingsClone.InvertY);
         }
 
+        /// <summary>
+        /// Tests that input coverage action map validation clone conflicts rebind and overrides
+        /// </summary>
         [Fact]
         public void InputCoverage_ActionMapValidationCloneConflictsRebindAndOverrides()
         {
@@ -479,6 +530,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1.25f, quotedLoaded.Bindings[0].Scale);
         }
 
+        /// <summary>
+        /// Tests that input coverage raw state tick state and viewport edges
+        /// </summary>
         [Fact]
         public void InputCoverage_RawStateTickStateAndViewportEdges()
         {
@@ -595,6 +649,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(mapping.CursorHidden);
         }
 
+        /// <summary>
+        /// Tests that input coverage scene input actions map switching snapshots modifiers and priority
+        /// </summary>
         [Fact]
         public void InputCoverage_SceneInputActionsMapSwitchingSnapshotsModifiersAndPriority()
         {
@@ -791,6 +848,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(modInput.Current.IsHeld("Broken"));
         }
 
+        /// <summary>
+        /// Tests that input coverage scene input actions deadzones axis bindings and projection
+        /// </summary>
         [Fact]
         public void InputCoverage_SceneInputActionsDeadzonesAxisBindingsAndProjection()
         {
@@ -964,6 +1024,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(projectionInput.Current.IsHeld("Move"));
         }
 
+        /// <summary>
+        /// Tests that timeline coverage track evaluation interpolation and timeline validation
+        /// </summary>
         [Fact]
         public void TimelineCoverage_TrackEvaluationInterpolationAndTimelineValidation()
         {
@@ -1242,6 +1305,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(tolerance.Validate(out error), error);
         }
 
+        /// <summary>
+        /// Tests that timeline coverage mixer cloning and event instances
+        /// </summary>
         [Fact]
         public void TimelineCoverage_MixerCloningAndEventInstances()
         {
@@ -1340,6 +1406,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(0f, emptyInstance.Time);
         }
 
+        /// <summary>
+        /// Tests that timeline coverage player registration playback stops and step guards
+        /// </summary>
         [Fact]
         public void TimelineCoverage_PlayerRegistrationPlaybackStopsAndStepGuards()
         {
@@ -1479,6 +1548,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Empty(clearPlayer.Events);
         }
 
+        /// <summary>
+        /// Tests that timeline coverage player properties physics retarget and weighted layers
+        /// </summary>
         [Fact]
         public void TimelineCoverage_PlayerPropertiesPhysicsRetargetAndWeightedLayers()
         {
@@ -1611,6 +1683,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(tieObj.Active);
         }
 
+        /// <summary>
+        /// Tests that timeline coverage player events loop ping pong reverse and clone
+        /// </summary>
         [Fact]
         public void TimelineCoverage_PlayerEventsLoopPingPongReverseAndClone()
         {
@@ -1702,6 +1777,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, pingBackPlayer.LastEvaluatedTracks);
         }
 
+        /// <summary>
+        /// Tests that timeline coverage flipbook edge cases
+        /// </summary>
         [Fact]
         public void TimelineCoverage_FlipbookEdgeCases()
         {
@@ -1744,6 +1822,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(2, variable.Evaluate(0.0005f));
         }
 
+        /// <summary>
+        /// Tests that animator coverage definitions cloning and initialization validation
+        /// </summary>
         [Fact]
         public void AnimatorCoverage_DefinitionsCloningAndInitializationValidation()
         {
@@ -1928,6 +2009,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(1, reset.TotalTransitions);
         }
 
+        /// <summary>
+        /// Tests that animator coverage typed parameters and condition evaluation modes
+        /// </summary>
         [Fact]
         public void AnimatorCoverage_TypedParametersAndConditionEvaluationModes()
         {
@@ -2125,6 +2209,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(t3.TriggerValue);
         }
 
+        /// <summary>
+        /// Tests that animator coverage update play self exit time triggers and priorities
+        /// </summary>
         [Fact]
         public void AnimatorCoverage_UpdatePlaySelfExitTimeTriggersAndPriorities()
         {
@@ -2288,6 +2375,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal("First", tie.CurrentState);
         }
 
+        /// <summary>
+        /// Tests that animator coverage blend space edge cases
+        /// </summary>
         [Fact]
         public void AnimatorCoverage_BlendSpaceEdgeCases()
         {

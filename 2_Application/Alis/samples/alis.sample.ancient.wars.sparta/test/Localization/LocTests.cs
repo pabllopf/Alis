@@ -300,6 +300,11 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Localization
             }
         }
 
+        /// <summary>
+        /// Asserts the fully localized using the specified what
+        /// </summary>
+        /// <param name="what">The what</param>
+        /// <param name="texts">The texts</param>
         private static void AssertFullyLocalized(string what, params LocalizedText[] texts)
         {
             foreach (LocalizedText text in texts)

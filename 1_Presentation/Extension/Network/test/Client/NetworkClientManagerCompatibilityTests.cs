@@ -20,11 +20,22 @@ namespace Alis.Extension.Network.Test.Client
     /// <summary>Covers client receive fragmentation, JSON escaping and serialized sends.</summary>
     public class NetworkClientManagerCompatibilityTests
     {
+        /// <summary>
+        /// Sets the field using the specified target
+        /// </summary>
+        /// <param name="target">The target</param>
+        /// <param name="name">The name</param>
+        /// <param name="value">The value</param>
         private static void SetField(object target, string name, object value)
         {
             target.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value);
         }
 
+        /// <summary>
+        /// Creates the socket mock using the specified setup receive
+        /// </summary>
+        /// <param name="setupReceive">The setup receive</param>
+        /// <returns>The socket</returns>
         private static Mock<WebSocket> CreateSocketMock(out Action<string> setupReceive)
         {
             Mock<WebSocket> socket = new Mock<WebSocket>();

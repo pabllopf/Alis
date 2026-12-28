@@ -14,6 +14,9 @@ namespace Alis.Extension.Graphic.Metal
         /// <summary>Stable backend identifier.</summary>
         public const string BackendId = "metal";
 
+        /// <summary>
+        /// The metal graphics backend
+        /// </summary>
         private static readonly MetalGraphicsBackend Instance = new MetalGraphicsBackend();
 
         /// <summary>Registers this backend module. Safe to call multiple times.</summary>
@@ -24,6 +27,9 @@ namespace Alis.Extension.Graphic.Metal
         }
 
 #pragma warning disable CA2255 // Graphics backend modules intentionally auto-register when their assembly is loaded.
+        /// <summary>
+        /// Autoes the register
+        /// </summary>
         [ModuleInitializer]
         internal static void AutoRegister()
         {
@@ -72,6 +78,10 @@ namespace Alis.Extension.Graphic.Metal
             throw new NotSupportedException(StatusMessage);
         }
 
+        /// <summary>
+        /// Probes the framework
+        /// </summary>
+        /// <returns>The bool</returns>
         private static bool ProbeFramework()
         {
             return NativeLibrary.TryLoad("/System/Library/Frameworks/Metal.framework/Metal", out IntPtr _);

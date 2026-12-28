@@ -7,9 +7,21 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Typed field kinds exposed by a precompiled C# script component.</summary>
     public enum SceneScriptFieldKind
     {
+        /// <summary>
+        /// The string scene script field kind
+        /// </summary>
         String,
+        /// <summary>
+        /// The int scene script field kind
+        /// </summary>
         Int,
+        /// <summary>
+        /// The float scene script field kind
+        /// </summary>
         Float,
+        /// <summary>
+        /// The bool scene script field kind
+        /// </summary>
         Bool
     }
 
@@ -158,6 +170,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Static AOT-friendly registry of precompiled C# script components.</summary>
     public sealed class SceneScriptRegistry
     {
+        /// <summary>
+        /// The ordinal
+        /// </summary>
         private readonly Dictionary<string, SceneScriptTypeDefinition> _types =
             new Dictionary<string, SceneScriptTypeDefinition>(StringComparer.Ordinal);
 
@@ -375,6 +390,11 @@ namespace Alis.App.Engine.Engine2D
             return true;
         }
 
+        /// <summary>
+        /// Applies the defaults using the specified definition
+        /// </summary>
+        /// <param name="definition">The definition</param>
+        /// <param name="attachment">The attachment</param>
         private static void ApplyDefaults(SceneScriptTypeDefinition definition, SceneScriptAttachment attachment)
         {
             for (int i = 0; i < definition.Fields.Count; i++)
@@ -392,6 +412,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Ises the default valid using the specified field
+        /// </summary>
+        /// <param name="field">The field</param>
+        /// <returns>The bool</returns>
         private static bool IsDefaultValid(SceneScriptFieldDefinition field)
         {
             SceneSaveValue value = field.Kind switch
@@ -408,6 +433,13 @@ namespace Alis.App.Engine.Engine2D
             return ValidateValue(field, value, out _);
         }
 
+        /// <summary>
+        /// Validates the value using the specified field
+        /// </summary>
+        /// <param name="field">The field</param>
+        /// <param name="value">The value</param>
+        /// <param name="error">The error</param>
+        /// <returns>The bool</returns>
         private static bool ValidateValue(SceneScriptFieldDefinition field, SceneSaveValue value, out string error)
         {
             error = string.Empty;
@@ -475,6 +507,12 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Execution context passed to a precompiled C# script behaviour.</summary>
     public sealed class SceneScriptContext
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SceneScriptContext"/> class
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="owner">The owner</param>
+        /// <param name="attachment">The attachment</param>
         internal SceneScriptContext(SceneRuntime runtime, SceneObject owner, SceneScriptAttachment attachment)
         {
             Runtime = runtime;
@@ -558,6 +596,12 @@ namespace Alis.App.Engine.Engine2D
         public bool SetString(string field, string value) =>
             TrySetField(field, SceneSaveValue.String(value));
 
+        /// <summary>
+        /// Tries the set field using the specified field
+        /// </summary>
+        /// <param name="field">The field</param>
+        /// <param name="value">The value</param>
+        /// <returns>The bool</returns>
         private bool TrySetField(string field, SceneSaveValue value) =>
             Runtime.CSharpScripts.Registry.TrySetField(Attachment, field, value, out _);
     }
@@ -644,28 +688,70 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Policy applied when a script callback throws an exception.</summary>
     public enum SceneScriptErrorPolicy
     {
+        /// <summary>
+        /// The log and continue scene script error policy
+        /// </summary>
         LogAndContinue,
+        /// <summary>
+        /// The disable script scene script error policy
+        /// </summary>
         DisableScript,
+        /// <summary>
+        /// The stop runtime scene script error policy
+        /// </summary>
         StopRuntime
     }
 
     /// <summary>Executes precompiled C# script behaviours with ordered lifecycle, error isolation and deferred destruction.</summary>
     public sealed class SceneScriptSystem : IDisposable
     {
+        /// <summary>
+        /// The script instance class
+        /// </summary>
         private sealed class ScriptInstance
         {
+            /// <summary>
+            /// The behaviour
+            /// </summary>
             public SceneScriptBehaviour Behaviour;
+            /// <summary>
+            /// The owner
+            /// </summary>
             public SceneObject Owner;
+            /// <summary>
+            /// The attachment
+            /// </summary>
             public SceneScriptAttachment Attachment;
+            /// <summary>
+            /// The enabled
+            /// </summary>
             public bool Enabled;
+            /// <summary>
+            /// The started
+            /// </summary>
             public bool Started;
+            /// <summary>
+            /// The disposed
+            /// </summary>
             public bool Disposed;
         }
 
+        /// <summary>
+        /// The script instance
+        /// </summary>
         private readonly Dictionary<(int ObjectId, int LocalId), ScriptInstance> _instances =
             new Dictionary<(int, int), ScriptInstance>();
+        /// <summary>
+        /// The hash set
+        /// </summary>
         private readonly HashSet<int> _pendingDestroy = new HashSet<int>();
+        /// <summary>
+        /// The scene script error
+        /// </summary>
         private readonly List<SceneScriptError> _errors = new List<SceneScriptError>();
+        /// <summary>
+        /// The disposed
+        /// </summary>
         private bool _disposed;
 
         /// <summary>Initializes the script system with a registry.</summary>
@@ -804,6 +890,11 @@ namespace Alis.App.Engine.Engine2D
             _disposed = true;
         }
 
+        /// <summary>
+        /// Syncs the lifecycle using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
+        /// <param name="dt">The dt</param>
         private void SyncLifecycle(SceneRuntime runtime, float dt)
         {
             HashSet<(int, int)> aliveKeys = new HashSet<(int, int)>();
@@ -912,6 +1003,10 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Processes the destruction barrier using the specified runtime
+        /// </summary>
+        /// <param name="runtime">The runtime</param>
         private void ProcessDestructionBarrier(SceneRuntime runtime)
         {
             if (_pendingDestroy.Count == 0)
@@ -951,6 +1046,11 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Destroys the instance using the specified instance
+        /// </summary>
+        /// <param name="instance">The instance</param>
+        /// <param name="dt">The dt</param>
         private void DestroyInstance(ScriptInstance instance, float dt)
         {
             if (instance.Disposed)
@@ -968,6 +1068,13 @@ namespace Alis.App.Engine.Engine2D
             instance.Disposed = true;
         }
 
+        /// <summary>
+        /// Invokes the instance
+        /// </summary>
+        /// <param name="instance">The instance</param>
+        /// <param name="phase">The phase</param>
+        /// <param name="dt">The dt</param>
+        /// <param name="callback">The callback</param>
         private void Invoke(ScriptInstance instance, string phase, float dt, Action callback)
         {
             if (Stopped || instance.Disposed)
@@ -1000,6 +1107,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Safes the invoke no context using the specified instance
+        /// </summary>
+        /// <param name="instance">The instance</param>
+        /// <param name="phase">The phase</param>
+        /// <param name="callback">The callback</param>
         private void SafeInvokeNoContext(ScriptInstance instance, string phase, Action callback)
         {
             try
@@ -1017,6 +1130,12 @@ namespace Alis.App.Engine.Engine2D
             }
         }
 
+        /// <summary>
+        /// Records the error using the specified instance
+        /// </summary>
+        /// <param name="instance">The instance</param>
+        /// <param name="phase">The phase</param>
+        /// <param name="exception">The exception</param>
         private void RecordError(ScriptInstance instance, string phase, Exception exception)
         {
             SceneScriptError error = new SceneScriptError
@@ -1037,8 +1156,19 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>A cancellable scheduler task scoped to an owner entity.</summary>
     public sealed class SceneScriptTask : IDisposable
     {
+        /// <summary>
+        /// The scheduler
+        /// </summary>
         private readonly SceneScriptScheduler _scheduler;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SceneScriptTask"/> class
+        /// </summary>
+        /// <param name="scheduler">The scheduler</param>
+        /// <param name="ownerId">The owner id</param>
+        /// <param name="ticks">The ticks</param>
+        /// <param name="seconds">The seconds</param>
+        /// <param name="callback">The callback</param>
         internal SceneScriptTask(SceneScriptScheduler scheduler, int ownerId, int ticks, float seconds,
             Action callback)
         {
@@ -1086,6 +1216,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Owner-scoped wait-tick and wait-seconds scheduler driven by runtime steps.</summary>
     public sealed class SceneScriptScheduler
     {
+        /// <summary>
+        /// The scene script task
+        /// </summary>
         private readonly List<SceneScriptTask> _tasks = new List<SceneScriptTask>();
 
         /// <summary>Gets the number of pending tasks.</summary>
@@ -1205,11 +1338,19 @@ namespace Alis.App.Engine.Engine2D
             _tasks.Clear();
         }
 
+        /// <summary>
+        /// Removes the task
+        /// </summary>
+        /// <param name="task">The task</param>
         internal void Remove(SceneScriptTask task)
         {
             _tasks.Remove(task);
         }
 
+        /// <summary>
+        /// Executes the task
+        /// </summary>
+        /// <param name="task">The task</param>
         private static void Execute(SceneScriptTask task)
         {
             try
@@ -1228,8 +1369,15 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Typed synchronous/deferred event channel subscription bound to an optional owner id.</summary>
     public sealed class SceneEventSubscription : IDisposable
     {
+        /// <summary>
+        /// The dispose
+        /// </summary>
         private Action _dispose;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SceneEventSubscription"/> class
+        /// </summary>
+        /// <param name="dispose">The dispose</param>
         internal SceneEventSubscription(Action dispose)
         {
             _dispose = dispose;
@@ -1247,20 +1395,47 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Typed owner-scoped synchronous and deferred event bus using explicit generic channels.</summary>
     public sealed class SceneEventBus
     {
+        /// <summary>
+        /// The channel class
+        /// </summary>
         private sealed class Channel<T>
         {
+            /// <summary>
+            /// The entry
+            /// </summary>
             public readonly List<Entry> Entries = new List<Entry>();
         }
 
+        /// <summary>
+        /// The entry class
+        /// </summary>
         private sealed class Entry
         {
+            /// <summary>
+            /// The owner id
+            /// </summary>
             public int OwnerId;
+            /// <summary>
+            /// The handler
+            /// </summary>
             public Action<object> Handler;
         }
 
+        /// <summary>
+        /// The type
+        /// </summary>
         private readonly Dictionary<Type, object> _channels = new Dictionary<Type, object>();
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly Dictionary<int, List<Action>> _ownerCleanup = new Dictionary<int, List<Action>>();
+        /// <summary>
+        /// The action
+        /// </summary>
         private readonly List<Action> _deferred = new List<Action>();
+        /// <summary>
+        /// The flushing
+        /// </summary>
         private bool _flushing;
 
         /// <summary>Gets the number of pending deferred emissions.</summary>
@@ -1398,6 +1573,11 @@ namespace Alis.App.Engine.Engine2D
             _deferred.Clear();
         }
 
+        /// <summary>
+        /// Gets the channel
+        /// </summary>
+        /// <typeparam name="T">The </typeparam>
+        /// <returns>A channel of t</returns>
         private Channel<T> GetChannel<T>()
         {
             if (!_channels.TryGetValue(typeof(T), out object raw))
@@ -1414,6 +1594,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Scoped runtime service registry with singleton semantics per runtime.</summary>
     public sealed class SceneServiceRegistry
     {
+        /// <summary>
+        /// The type
+        /// </summary>
         private readonly Dictionary<Type, object> _services = new Dictionary<Type, object>();
 
         /// <summary>Registers a service singleton; returns false when an instance is already registered unless replacing.</summary>

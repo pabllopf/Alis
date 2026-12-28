@@ -14,6 +14,9 @@ using Alis.Sample.Ancient.Wars.Sparta.Game.Persistence;
 
 namespace Alis.Sample.Ancient.Wars.Sparta.Game.Sim
 {
+    /// <summary>
+    /// The sim world class
+    /// </summary>
     public sealed partial class SimWorld
     {
         /// <summary>Captures the complete deterministic world state for saving.</summary>

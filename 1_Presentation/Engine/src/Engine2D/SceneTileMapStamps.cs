@@ -5,6 +5,9 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Reusable rectangular tile pattern (zero cells are empty).</summary>
     public sealed class TilePattern
     {
+        /// <summary>
+        /// The cells
+        /// </summary>
         private readonly int[] _cells;
 
         /// <summary>Initializes a pattern from row-major tile identifiers.</summary>

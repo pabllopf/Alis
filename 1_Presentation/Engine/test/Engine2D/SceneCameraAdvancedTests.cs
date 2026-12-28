@@ -7,6 +7,14 @@ namespace Alis.App.Engine.Test.Engine2D
     /// <summary>Tests for advanced camera dead-zone, look-ahead, shake, zoom limits, pixel snapping and codec.</summary>
     public class SceneCameraAdvancedTests
     {
+        /// <summary>
+        /// Adds the target using the specified scene
+        /// </summary>
+        /// <param name="scene">The scene</param>
+        /// <param name="id">The id</param>
+        /// <param name="x">The </param>
+        /// <param name="y">The </param>
+        /// <returns>The target</returns>
         private static SceneObject AddTarget(SceneDocument scene, int id, float x, float y)
         {
             SceneObject target = new SceneObject { Id = id, Name = "Target", Position = new Vector2F(x, y), PhysicsEnabled = false };
@@ -14,6 +22,9 @@ namespace Alis.App.Engine.Test.Engine2D
             return target;
         }
 
+        /// <summary>
+        /// Tests that dead zone keeps camera still until target exits then follows edges
+        /// </summary>
         [Fact]
         public void DeadZone_KeepsCameraStillUntilTargetExits_ThenFollowsEdges()
         {
@@ -43,6 +54,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that look ahead offsets by velocity and clamps max distance
+        /// </summary>
         [Fact]
         public void LookAhead_OffsetsByVelocity_AndClampsMaxDistance()
         {
@@ -75,6 +89,9 @@ namespace Alis.App.Engine.Test.Engine2D
             }
         }
 
+        /// <summary>
+        /// Tests that shake is deterministic bounded and decays to zero
+        /// </summary>
         [Fact]
         public void Shake_IsDeterministicBoundedAndDecaysToZero()
         {
@@ -115,6 +132,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(50f, center.Y, 3);
         }
 
+        /// <summary>
+        /// Tests that zoom limits and pixel snap are applied by runtime view
+        /// </summary>
         [Fact]
         public void ZoomLimitsAndPixelSnap_AreAppliedByRuntimeView()
         {
@@ -147,6 +167,9 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Equal(20.6f, center.Y, 4);
         }
 
+        /// <summary>
+        /// Tests that codec round trips advanced camera and collision settings
+        /// </summary>
         [Fact]
         public void Codec_RoundTripsAdvancedCameraAndCollisionSettings()
         {

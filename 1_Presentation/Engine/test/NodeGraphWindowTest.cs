@@ -15,6 +15,9 @@ namespace Alis.App.Engine.Test
     /// </summary>
     public class NodeGraphWindowTest
     {
+        /// <summary>
+        /// Tests that node graph window registers as tool window and exposes dedicated title
+        /// </summary>
         [Fact]
         public void NodeGraphWindow_RegistersAsToolWindowAndExposesDedicatedTitle()
         {
@@ -27,6 +30,9 @@ namespace Alis.App.Engine.Test
             Assert.True(manager.IsVisible(EditorToolWindowId.NodeGraph));
         }
 
+        /// <summary>
+        /// Nodes the graph window renders free graph and sample blueprint
+        /// </summary>
         [NativeImGuiFact]
         public void NodeGraphWindow_RendersFreeGraphAndSampleBlueprint()
         {
@@ -70,6 +76,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Nodes the graph window drag moves nodes at configured speed and undo restores position
+        /// </summary>
         [NativeImGuiFact]
         public void NodeGraphWindow_DragMovesNodesAtConfiguredSpeedAndUndoRestoresPosition()
         {
@@ -120,6 +129,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Nodes the graph window dragging node outside canvas keeps canvas anchored
+        /// </summary>
         [NativeImGuiFact]
         public void NodeGraphWindow_DraggingNodeOutsideCanvasKeepsCanvasAnchored()
         {
@@ -168,6 +180,9 @@ namespace Alis.App.Engine.Test
             }
         }
 
+        /// <summary>
+        /// Texts the unformatted contributes layout width for node content
+        /// </summary>
         [NativeImGuiFact]
         public void TextUnformatted_ContributesLayoutWidthForNodeContent()
         {
@@ -184,6 +199,9 @@ namespace Alis.App.Engine.Test
             Assert.True(itemSize.X > 20f, $"TextUnformatted item width was {itemSize.X}");
         }
 
+        /// <summary>
+        /// Tests that console window node commands create wire inspect remove and report errors
+        /// </summary>
         [Fact]
         public void ConsoleWindow_NodeCommandsCreateWireInspectRemoveAndReportErrors()
         {

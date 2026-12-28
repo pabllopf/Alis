@@ -134,6 +134,12 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Multiplayer
             }
         }
 
+        /// <summary>
+        /// Invokes the method
+        /// </summary>
+        /// <param name="method">The method</param>
+        /// <param name="target">The target</param>
+        /// <param name="args">The args</param>
         private static void Invoke(MethodInfo method, object target, params object[] args)
         {
             method.Invoke(target, args);

@@ -86,11 +86,29 @@ namespace Alis.App.Engine.Hub
         /// </summary>
         internal int selectedMenuItem;
 
+        /// <summary>
+        /// The open about requested
+        /// </summary>
         private bool _openAboutRequested;
+        /// <summary>
+        /// The open preferences requested
+        /// </summary>
         private bool _openPreferencesRequested;
+        /// <summary>
+        /// The show about modal
+        /// </summary>
         private bool _showAboutModal;
+        /// <summary>
+        /// The show preferences modal
+        /// </summary>
         private bool _showPreferencesModal;
+        /// <summary>
+        /// The empty
+        /// </summary>
         private string _notification = string.Empty;
+        /// <summary>
+        /// The notification is error
+        /// </summary>
         private bool _notificationIsError;
 
         /// <summary>Gets the currently selected Hub section index.</summary>
@@ -232,6 +250,9 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Handles the shortcuts
+        /// </summary>
         private void HandleShortcuts()
         {
             if (ImGui.GetIo().WantTextInput)
@@ -271,6 +292,9 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Renders the inline menu bar
+        /// </summary>
         private void RenderInlineMenuBar()
         {
             List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups(AiAgentExtension.IsAvailable(SpaceWork));
@@ -307,6 +331,9 @@ namespace Alis.App.Engine.Hub
             }
         }
 
+        /// <summary>
+        /// Renders the hub modals
+        /// </summary>
         private void RenderHubModals()
         {
             if (_openAboutRequested)
@@ -505,6 +532,9 @@ namespace Alis.App.Engine.Hub
             ImGui.EndChild();
         }
 
+        /// <summary>
+        /// Renders the main content header
+        /// </summary>
         private void RenderMainContentHeader()
         {
             string title;

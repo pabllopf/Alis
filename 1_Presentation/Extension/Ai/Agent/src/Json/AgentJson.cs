@@ -235,6 +235,14 @@ namespace Alis.Extension.Ai.Agent
         /// <summary>Gets whether a value is a JSON array.</summary>
         public static bool IsArray(object value) => value is List<object>;
 
+        /// <summary>
+        /// Parses the value using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException"></exception>
+        /// <exception cref="FormatException">Unexpected end of JSON.</exception>
+        /// <returns>The object</returns>
         private static object ParseValue(string json, ref int index)
         {
             SkipWhitespace(json, ref index);
@@ -272,6 +280,13 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Parses the object using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException">Unterminated JSON object.</exception>
+        /// <returns>A dictionary of string and object</returns>
         private static Dictionary<string, object> ParseObject(string json, ref int index)
         {
             Dictionary<string, object> result = new Dictionary<string, object>(StringComparer.Ordinal);
@@ -311,6 +326,13 @@ namespace Alis.Extension.Ai.Agent
             throw new FormatException("Unterminated JSON object.");
         }
 
+        /// <summary>
+        /// Parses the array using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException">Unterminated JSON array.</exception>
+        /// <returns>A list of object</returns>
         private static List<object> ParseArray(string json, ref int index)
         {
             List<object> result = new List<object>();
@@ -346,6 +368,17 @@ namespace Alis.Extension.Ai.Agent
             throw new FormatException("Unterminated JSON array.");
         }
 
+        /// <summary>
+        /// Parses the string using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException"></exception>
+        /// <exception cref="FormatException">Incomplete unicode escape sequence.</exception>
+        /// <exception cref="FormatException">Invalid unicode escape sequence.</exception>
+        /// <exception cref="FormatException">Unterminated JSON escape sequence.</exception>
+        /// <exception cref="FormatException">Unterminated JSON string.</exception>
+        /// <returns>The string</returns>
         private static string ParseString(string json, ref int index)
         {
             ExpectCharacter(json, ref index, '"');
@@ -419,6 +452,14 @@ namespace Alis.Extension.Ai.Agent
             throw new FormatException("Unterminated JSON string.");
         }
 
+        /// <summary>
+        /// Parses the number using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <exception cref="FormatException"></exception>
+        /// <exception cref="FormatException">Invalid JSON number.</exception>
+        /// <returns>The object</returns>
         private static object ParseNumber(string json, ref int index)
         {
             int start = index;
@@ -477,6 +518,13 @@ namespace Alis.Extension.Ai.Agent
             throw new FormatException("Invalid JSON number: " + raw);
         }
 
+        /// <summary>
+        /// Expects the literal using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <param name="literal">The literal</param>
+        /// <exception cref="FormatException"></exception>
         private static void ExpectLiteral(string json, ref int index, string literal)
         {
             if (index + literal.Length > json.Length ||
@@ -488,6 +536,13 @@ namespace Alis.Extension.Ai.Agent
             index += literal.Length;
         }
 
+        /// <summary>
+        /// Expects the character using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
+        /// <param name="expected">The expected</param>
+        /// <exception cref="FormatException"></exception>
         private static void ExpectCharacter(string json, ref int index, char expected)
         {
             if (index >= json.Length || json[index] != expected)
@@ -499,6 +554,11 @@ namespace Alis.Extension.Ai.Agent
             index++;
         }
 
+        /// <summary>
+        /// Skips the whitespace using the specified json
+        /// </summary>
+        /// <param name="json">The json</param>
+        /// <param name="index">The index</param>
         private static void SkipWhitespace(string json, ref int index)
         {
             while (index < json.Length)
@@ -537,6 +597,13 @@ namespace Alis.Extension.Ai.Agent
             }
         }
 
+        /// <summary>
+        /// Writes the value using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="value">The value</param>
+        /// <param name="indented">The indented</param>
+        /// <param name="depth">The depth</param>
         private static void WriteValue(StringBuilder builder, object value, bool indented, int depth)
         {
             if (value == null)
@@ -602,6 +669,13 @@ namespace Alis.Extension.Ai.Agent
             WriteString(builder, value.ToString() ?? string.Empty);
         }
 
+        /// <summary>
+        /// Writes the object using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="dictionary">The dictionary</param>
+        /// <param name="indented">The indented</param>
+        /// <param name="depth">The depth</param>
         private static void WriteObject(StringBuilder builder, IDictionary<string, object> dictionary, bool indented, int depth)
         {
             builder.Append('{');
@@ -634,6 +708,13 @@ namespace Alis.Extension.Ai.Agent
             builder.Append('}');
         }
 
+        /// <summary>
+        /// Writes the array using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="enumerable">The enumerable</param>
+        /// <param name="indented">The indented</param>
+        /// <param name="depth">The depth</param>
         private static void WriteArray(StringBuilder builder, IEnumerable enumerable, bool indented, int depth)
         {
             builder.Append('[');
@@ -664,6 +745,11 @@ namespace Alis.Extension.Ai.Agent
             builder.Append(']');
         }
 
+        /// <summary>
+        /// Writes the string using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="text">The text</param>
         private static void WriteString(StringBuilder builder, string text)
         {
             builder.Append('"');
@@ -710,6 +796,11 @@ namespace Alis.Extension.Ai.Agent
             builder.Append('"');
         }
 
+        /// <summary>
+        /// Appends the indent using the specified builder
+        /// </summary>
+        /// <param name="builder">The builder</param>
+        /// <param name="depth">The depth</param>
         private static void AppendIndent(StringBuilder builder, int depth)
         {
             for (int i = 0; i < depth; i++)
