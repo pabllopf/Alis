@@ -28,6 +28,7 @@ solution folder with both projects underneath it.
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | Zero-gravity flight with rotation/thrust/fuel, crystal collection, station docking, deliveries, asteroid damage, victory and menus. Uses `app.bmp`, soundtrack and generated ship/asteroid/crystal/station sprites. |
 | `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | Two-player split-screen duel with independent cameras, dashing, star race and menus. Uses player/tilemap sprites and soundtrack. |
+| `alis.sample.survival` | `Alis.Sample.Survival.Test` | **WILDERNESS - THE LAST SURVIVOR** - complete 2D survival sandbox: 192x192 seeded procedural island with five biomes (Green Forest, Sandy Beach, Rocky Mountains, Dark Swamp, Ancient Ruins), 16x16 streaming chunks, resource gathering with tools/durability/repair, hunger/thirst/health/energy/temperature and poison, 24-slot inventory with 8-slot hotbar, 31 recipes with crafting/smelting/cooking and four progression tiers, ten buildable structures including chests/doors/beds/furnaces/spike traps, wildlife and five hostile AI archetypes with line-of-sight and bounded A* navigation, day/night cycle, dynamic weather and lighting, cooking, save/load plus autosave, HUD/minimap/panels, F3 debug overlay, ALIS particle effects, mixer-driven audio and 25 tests. |
 | `alis.sample.tower.defense` | `Alis.Sample.TowerDefense.Test` | **LAST BASTION** - complete 2D strategy tower defense: 32x13 terrain grid with buildable plots and bridges, weighted A* pathfinding for two enemy gates, five tower archetypes (Archer, Cannon, Magic, Ice, Lightning) with three upgrade levels, four targeting priorities, seven enemy types including flying bats, dark mages and a boss, ten progressive waves with preparation phases, gold economy, build previews with route-blocking validation, fortress health, particle effects, medieval pixel-art assets, ALIS AudioEngine mixer, F3 debug overlay and 29 tests. |
 
 ## Asteroids sample visual presentation
@@ -374,6 +375,85 @@ solution folder with both projects underneath it.
   clearing/auto-advance/victory, game speed scaling, menus/options/pause, audio mixer/buses,
   particle limits, full UI rendering with debug and asset-pack completeness, plus a scripted
   wave-one defense integration test.
+
+## Survival sample: WILDERNESS - THE LAST SURVIVOR
+
+- `alis.sample.survival` (logical solution folder `Survival`, projects `Alis.Sample.Survival` and
+  `Alis.Sample.Survival.Test`) is a complete 2D survival sandbox sample built on ALIS
+  `ImmediateModeGame`/`UiBatch`, `UiMenu`, the deterministic ALIS `ParticleSystem` and the ALIS
+  `AudioEngine`/`AudioLibrary`/`AudioMixer` stack. It uses a 640x360 logical pixel-art canvas
+  that scales to the 1280x720 host window and follows the standard `src/` + `test/` +
+  `src/Assets/` sample layout.
+- World and chunks: `SurvivalWorldMap` generates a deterministic 192x192 tile island (16 px tiles,
+  3072x3072 px) from a configurable seed using radial island falloff, value-noise fBm and rotated
+  biome anchors for Green Forest, Sandy Beach, Rocky Mountains (rock/snow), Dark Swamp
+  (mud/shallow water) and Ancient Ruins. A winding wadeable shallow river crosses the island, the
+  border is deep ocean, and deterministic points of interest mark ruins, caves and wrecks. The
+  same seed always yields identical tiles, biomes, spawn point and chunk content. `SurvivalChunkManager`
+  streams a 5x5 ring of 16x16-tile chunks around the player, generates biome-appropriate resources,
+  landmarks and wild animals once from a seed+chunk-coordinate RNG, keeps `ChunkState` data across
+  unload/reload, and raises load/unload callbacks for the game's active entity lists.
+- Exploration and survival: Alex starts in the forest with a stone axe, stone pickaxe and berries.
+  WASD/arrows move, Shift runs (draining energy), Q dodge-rolls with i-frames, and tile collision
+  blocks deep water and solid resources/structures while shallow water is wadeable at reduced speed.
+  Vitals cover health, hunger, thirst, energy/stamina, body temperature (warmed by lit fires, chilled
+  at night/rain), poison and derived statuses; starvation, dehydration, poison and cold damage health,
+  while good food/water restores it. Food ages and spoils into spoiled food over time, and swamp
+  water can poison. The 24-slot inventory (first 8 slots are the hotbar) supports stacking, swapping,
+  splitting, dropping/pickup, water containers, armor equip/unequip, tool durability, repair with
+  materials and full inventory validation. E interacts/harvests with hold progress and tool checks;
+  resources include trees, pines, palms, dead/apple trees, rocks, iron/coal veins, crystal clusters,
+  fiber, berries, herbs, mushrooms, shells, ruin chests, shipwrecks and cave entrances, with depletion
+  and timed respawn. Fishing rods catch raw fish at water; E can drink/fill at fresh or swamp water.
+- Crafting, progression and building: 31 recipes cover processing, tools, weapons, medicine, armor,
+  cooking, smelting and structures with ingredients, station requirements, craft times and four
+  progression tiers (Primitive, Basic, Advanced, Industrial) unlocked by crafting, building, finding
+  iron ore and smelting the first ingot. Cooking (meat, fish, mushroom) and smelting (iron ingot) run
+  as timed station jobs on lit campfires/furnaces. Ten buildable structures (campfire, wooden wall,
+  wooden floor, wooden door, chest, workbench, furnace, bed, spike trap, torch) are placed on the
+  tile grid with a wooden hammer, material/tier checks, rotation, green/red ghost preview and error
+  reasons. Chests hold 16 stacks in a transfer panel, doors toggle solidity, beds set respawn points
+  and sleep to morning at night, campfires can be extinguished by rain and relit with wood, and
+  spike traps damage enemies.
+- Creatures and combat: wild rabbits, deer, wolves, boars and fish have per-species stats, drops and
+  state machines (idle, wander, flee, chase, attack, hurt, dead; fish swim in water). Five hostile
+  archetypes (Shadow Slime, Forest Goblin, Night Wolf, Dark Knight, Cave Monster) use idle, patrol,
+  detect, chase, attack, hurt, retreat and death states with line-of-sight checks, local bounded A*
+  pathfinding around obstacles, armor mitigation, knockback, night spawning scaled by day, cave
+  proximity variants, inactivity despawn and daylight burn/despawn for night creatures. Melee
+  attacks use a facing arc, selected weapon damage/reach/cooldown, tool durability, hit feedback,
+  particles, shake, loot drops, hunt/defeat statistics and player armor/dodge/invulnerability rules.
+- Day/night, weather and lighting: `WorldClock` cycles day (120 s), sunset (20 s), night (100 s)
+  and dawn (15 s) with configurable durations, clock label, phase progress, darkness alpha and a
+  sleep-to-morning jump. `WeatherSystem` deterministically rolls Sunny, Cloudy, Rainy, Storm and
+  Foggy states with smoothed rain/fog/darkness intensities, storm lightning flashes and thunder cues;
+  rain extinguishes lit campfires. The renderer applies night/weather darkness, warm radial campfire
+  and torch light, fog layers, slanted rain, lightning flashes, water ripples and ambient fireflies/
+  smoke/embers through the particle system.
+- UI, audio and presentation: main menu with title panorama, options with independent master/music/
+  SFX sliders and seed adjustment, pause and death menus, in-game HUD with vitals, status, day/time,
+  weather, progression tier, armor, selected item, hotbar and live minimap, plus inventory, crafting
+  (three category tabs with recipe details and craft progress), build, world map, chest storage and
+  station panels. F3 toggles a debug overlay with FPS/delta, player/chunk/biome info, entity counts,
+  state labels, detection radii, colliders, tile/chunk grid and selected slot info; F5 quick-saves,
+  F11 toggles fullscreen. Original 32-bit pixel-art BMP sprites were generated for 16 tiles, 33
+  resource sprites, 12 structure sprites, 14 animated 4-direction Alex animation sheets, 5 animal
+  sheets and 5 enemy sheets with six frames per direction, 35 item icons, HUD icons, app icon and a
+  640x360 title panorama. 27 synthesized WAV clips provide day/night music loops, rain ambience and
+  24 SFX for steps, gathering, crafting, building, UI, combat, weather, doors and sleep.
+- Persistence and tests: versioned key/value text saves (`SurvivalSaveManager`) persist seed, player
+  transform/vitals/status/hotbar/armor/inventory with durability/charges/age/contamination, structures
+  with rotation/lit/open/storage/jobs, resource yield/respawn overrides, clock/day/weather, discovery,
+  progression and run statistics; path is configurable and defaults under local application data;
+  optional autosave is enabled by the interactive director. `Alis.Sample.Survival.Test` contains 25
+  deterministic tests on both `net8.0` and `net10.0` covering catalogs, seed determinism, five biomes
+  and terrain coverage, chunk streaming and persistence, movement/collision/run/dodge, vitals/
+  statuses/spoilage, inventory/hotbar/water/armor/repair, harvesting and respawn, fishing, crafting/
+  workbench/tier progression, cooking/smelting/relighting, all ten structures/placement validation/
+  chests/doors/beds/respawn/traps, combat and armor/loot, enemy and wildlife AI plus night spawn and
+  dawn burn, line of sight/A* detours, clock/weather/campfire extinguish, save/load/autosave/corruption/
+  codec round-trip, menus/options/panels/death flow, UI layout hitboxes, audio buses/catalog, particle
+  limits, full screen/panel/weather/debug rendering and embedded asset-pack completeness.
 
 ## Generic engine additions
 
