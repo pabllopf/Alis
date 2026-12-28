@@ -229,6 +229,15 @@ namespace Alis.Sample.Asteroid
         /// <summary>Gets the most recent gameplay event.</summary>
         public AsteroidEvent LastEvent { get; private set; }
 
+        /// <summary>Gets the world X coordinate associated with the last event.</summary>
+        public float LastEventX { get; private set; }
+
+        /// <summary>Gets the world Y coordinate associated with the last event.</summary>
+        public float LastEventY { get; private set; }
+
+        /// <summary>Gets the visual size associated with the last event.</summary>
+        public float LastEventSize { get; private set; }
+
         /// <summary>Starts a fresh run.</summary>
         public void StartGame()
         {
@@ -288,15 +297,20 @@ namespace Alis.Sample.Asteroid
             float radians = ShipRotation * (float) Math.PI / 180f;
             float dirX = (float) Math.Cos(radians);
             float dirY = (float) Math.Sin(radians);
+            float spawnX = ShipX + dirX * 34f;
+            float spawnY = ShipY + dirY * 34f;
             _bullets.Add(new AsteroidBullet
             {
-                X = ShipX + dirX * 34f,
-                Y = ShipY + dirY * 34f,
+                X = spawnX,
+                Y = spawnY,
                 Vx = dirX * BulletSpeed + ShipVx * 0.5f,
                 Vy = dirY * BulletSpeed + ShipVy * 0.5f,
                 Life = 1.35f
             });
             _fireCooldown = 0.22f;
+            LastEventX = spawnX;
+            LastEventY = spawnY;
+            LastEventSize = 28f;
             LastEvent = AsteroidEvent.Fire;
             return true;
         }
@@ -441,6 +455,9 @@ namespace Alis.Sample.Asteroid
 
                     _bullets.RemoveAt(b);
                     _asteroids.RemoveAt(a);
+                    LastEventX = asteroid.X;
+                    LastEventY = asteroid.Y;
+                    LastEventSize = asteroid.Size;
                     int points = asteroid.Tier == 2 ? 20 : asteroid.Tier == 1 ? 30 : 50;
                     Score += points;
                     if (Score > BestScore)
@@ -487,6 +504,9 @@ namespace Alis.Sample.Asteroid
 
                 Lives--;
                 _invulnerable = 2.2f;
+                LastEventX = ShipX;
+                LastEventY = ShipY;
+                LastEventSize = ShipRadius * 2.6f;
                 ShipX = DesignWidth * 0.5f;
                 ShipY = DesignHeight * 0.5f;
                 ShipVx = 0f;
@@ -540,6 +560,9 @@ namespace Alis.Sample.Asteroid
                     (_wave + i) % 3 == 0 ? 1 : 2);
             }
 
+            LastEventX = DesignWidth * 0.5f;
+            LastEventY = DesignHeight * 0.5f;
+            LastEventSize = 0f;
             LastEvent = AsteroidEvent.Wave;
         }
 

@@ -14,7 +14,7 @@ solution folder with both projects underneath it.
 | Sample | Test project | Mechanics and menus |
 |---|---|---|
 | `alis.sample.ancient.wars.sparta` | `Alis.Sample.Ancient.Wars.Sparta.Test` | Existing complete RTS sample; verified and included in the solution. |
-| `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses `player.bmp`, `asteroid_*.bmp`, music and SFX. |
+| `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses high-resolution `ship_fighter.bmp`, `asteroid_rock_*.bmp`, `bullet_plasma.bmp`, animated `fx_thrust_*`/`fx_explosion_*`/`fx_shield.bmp`/`fx_spark.bmp`, `star_*.bmp`, `bg_nebula.bmp`, `bg_planet.bmp`, music and SFX. |
 | `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses `app.bmp`, `dino_assets.bmp` and soundtrack. |
 | `alis.sample.egg` | `Alis.Sample.Egg.Test` | Catch eggs, yolks and whites with the frying pan while avoiding glass; lives, score, pause and menus. Uses `sarten.bmp`, `egg.bmp`, `yema.bmp`, `clara.bmp`, `vitro.bmp` and audio. |
 | `alis.sample.empty` | `Alis.Sample.Empty.Test` | Minimal playable starter: dodge hazards and collect stars with lives and menus. Uses `app.bmp` and generated `soundtrack.wav`. |
@@ -27,6 +27,18 @@ solution folder with both projects underneath it.
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | Zero-gravity flight with rotation/thrust/fuel, crystal collection, station docking, deliveries, asteroid damage, victory and menus. Uses `app.bmp`, soundtrack and generated ship/asteroid/crystal/station sprites. |
 | `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | Two-player split-screen duel with independent cameras, dashing, star race and menus. Uses player/tilemap sprites and soundtrack. |
+
+## Asteroids sample visual presentation
+
+- `Assets/Sprites/` contains 21 added 32-bit alpha BMP sprites: a detailed fighter, four shaded
+  asteroid variants, a plasma bullet, animated thruster and explosion frames, an energy shield,
+  glow particles, three star sprites, a nebula backdrop and a ringed planet.
+- `AsteroidDirector` draws a layered space backdrop, parallax-style twinkling stars, a menu hero
+  ship with shield and thruster, HUD panels with ship life icons, rotating shaded asteroids,
+  directional plasma bullets, dynamic thruster flames/trails, muzzle flashes, shield bubbles and
+  explosion bursts driven by deterministic gameplay events.
+- `AsteroidGame` exposes `LastEventX`, `LastEventY` and `LastEventSize` so the visual director can
+  place impact effects without coupling game logic to rendering.
 
 ## Generic engine additions
 

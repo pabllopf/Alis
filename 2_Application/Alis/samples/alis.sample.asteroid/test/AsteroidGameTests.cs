@@ -27,6 +27,8 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
+using Alis.Core.Graphic;
 using Xunit;
 
 namespace Alis.Sample.Asteroid.Test
@@ -77,6 +79,10 @@ namespace Alis.Sample.Asteroid.Test
             Assert.Equal(20, game.Score);
             Assert.Equal(2, game.Asteroids.Count);
             Assert.All(game.Asteroids, asteroid => Assert.Equal(1, asteroid.Tier));
+            Assert.Equal(AsteroidEvent.Hit, game.LastEvent);
+            Assert.Equal(700f, game.LastEventX, 3);
+            Assert.Equal(360f, game.LastEventY, 3);
+            Assert.Equal(92f, game.LastEventSize, 3);
         }
 
         /// <summary>Verifies rotation, thrust and wrapping keep the ship in bounds.</summary>
@@ -113,6 +119,9 @@ namespace Alis.Sample.Asteroid.Test
 
             Assert.Equal(AsteroidScreen.GameOver, game.Screen);
             Assert.Equal(0, game.Lives);
+            Assert.Equal(AsteroidEvent.Damage, game.LastEvent);
+            Assert.Equal(600f, game.LastEventX, 3);
+            Assert.Equal(360f, game.LastEventY, 3);
         }
 
         /// <summary>Verifies pause and resume transitions.</summary>
@@ -127,6 +136,26 @@ namespace Alis.Sample.Asteroid.Test
             Assert.Equal(AsteroidScreen.Playing, game.Screen);
             game.ReturnToMenu();
             Assert.Equal(AsteroidScreen.Menu, game.Screen);
+        }
+
+        /// <summary>Verifies the new sprite set is embedded and decodes with the expected sizes and alpha.</summary>
+        [Fact]
+        public void Sprites_ShouldDecodeFromAssetPack()
+        {
+            Image ship = Image.LoadImageFromResources("ship_fighter.bmp");
+            Assert.Equal(80, ship.Width);
+            Assert.Equal(80, ship.Height);
+            Assert.True(Array.IndexOf(ship.Data, (byte) 0) >= 0);
+            Image asteroid = Image.LoadImageFromResources("asteroid_rock_0.bmp");
+            Assert.Equal(96, asteroid.Width);
+            Assert.Equal(96, asteroid.Height);
+            Assert.Equal(96, Image.LoadImageFromResources("fx_explosion_0.bmp").Width);
+            Assert.Equal(24, Image.LoadImageFromResources("bullet_plasma.bmp").Width);
+            Assert.Equal(32, Image.LoadImageFromResources("fx_thrust_0.bmp").Width);
+            Assert.Equal(128, Image.LoadImageFromResources("fx_shield.bmp").Width);
+            Assert.Equal(480, Image.LoadImageFromResources("bg_nebula.bmp").Width);
+            Assert.Equal(192, Image.LoadImageFromResources("bg_planet.bmp").Width);
+            Assert.Equal(24, Image.LoadImageFromResources("star_bright.bmp").Width);
         }
     }
 }
