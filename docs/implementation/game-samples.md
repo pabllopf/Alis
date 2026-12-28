@@ -14,6 +14,7 @@ solution folder with both projects underneath it.
 | Sample | Test project | Mechanics and menus |
 |---|---|---|
 | `alis.sample.ancient.wars.sparta` | `Alis.Sample.Ancient.Wars.Sparta.Test` | Existing complete RTS sample; verified and included in the solution. |
+| `alis.sample.beatemup` | `Alis.Sample.BeatEmUp.Test` | **NEON RAMPAGE** - complete 2D side-scrolling beat 'em up: Ryan, five zones (Downtown Streets, Underground Subway, Industrial District, Black Veil HQ, Rooftop Showdown), arena-locked waves, five enemy archetypes, three-phase boss The Executioner, combo chain with input buffer, heavy/uppercut/dash/jump attacks, block, blockable grabs, hitstop, screen shake, depth sorting, destructible/throwable props, pickups, HUD, title/story/character/options/pause/game-over/victory screens, five music loops, SFX, debug overlay and 42 tests. |
 | `alis.sample.asteroid` | `Alis.Sample.Asteroid.Test` | Rotating/thrusting ship, wrapping arena, bullets, splitting asteroid waves, lives, score, pause and menus. Uses high-resolution `ship_fighter.bmp`, `asteroid_rock_*.bmp`, `bullet_plasma.bmp`, animated `fx_thrust_*`/`fx_explosion_*`/`fx_shield.bmp`/`fx_spark.bmp`, `star_*.bmp`, `bg_nebula.bmp`, `bg_planet.bmp`, music and SFX. |
 | `alis.sample.dino` | `Alis.Sample.Dino.Test` | Endless runner with jump, duck, scrolling cacti/birds, increasing speed, score and menus. Uses animated `dino_run_*`/`dino_jump`/`dino_hit`/`dino_duck_*` sprites, `cactus_*`, animated `bird_*`, `cloud_*`, `sun.bmp`, `ground_tile.bmp`, `bg_desert.bmp`, `fx_dust.bmp`, `app.bmp` and soundtrack. |
 | `alis.sample.egg` | `Alis.Sample.Egg.Test` | Egg cooking challenge: choose between Classic, Double Yolk, Duck and Quail eggs, align the pan to crack the egg, move the pan on/off the burner to hit each type's perfect doneness window, score by quality, meet increasing round goals and beat the session record with three lives. Uses new `Sprites/` kitchen, egg, pan, flame, plate, heart and FX art with legacy `Assets/Player` fallbacks and audio. |
@@ -154,6 +155,82 @@ solution folder with both projects underneath it.
   covers dungeon generation, movement, combat, abilities, energy regeneration, level-ups,
   equipment, chests, potions, drops, floor themes, boss guarding, inventory and all three
   localization tables on both `net8.0` and `net10.0`.
+
+## Beat 'em up sample: NEON RAMPAGE
+
+- `alis.sample.beatemup` is the official beat 'em up showcase. It is built exclusively on ALIS
+  immediate-mode `ImmediateModeGame`/`UiBatch` rendering, ALIS math shapes (`RectangleF`,
+  `CircleF`, `Vector2F`), the ALIS deterministic `ParticleSystem` for visuals and the ALIS
+  `AudioEngine`/`AudioLibrary`/`AudioMixer` for audio. The sample lives under `src/` with
+  `Alis.Sample.BeatEmUp.csproj`, tests under `test/` with `Alis.Sample.BeatEmUp.Test.csproj`
+  and is registered in `alis.slnx` under `samples/BeatEmUp`.
+- Presentation: original pixel-art 32-bit BMP sprite sheets generated for the sample. Ryan has
+  dedicated sheets for all 19 clips (Idle, Walk, Run, Jump, Jump Attack, Light 1-3, Heavy,
+  Uppercut, Dash, Dash Attack, Hurt, Knockback, Fall, Get Up, Block, Death, Victory); each sheet
+  stores right-facing frames on the top row and mirrored left-facing frames on the bottom row,
+  so facing changes never distort sprite dimensions. Street Thug, Runner, Bruiser and Grappler
+  each have 11 sheets (idle/walk/light/heavy/grab/hurt/knockback/fall/get-up/block/dead) and
+  The Executioner has 10 boss sheets. Six 640x360 pixel-art backgrounds cover the title screen
+  and five zones; four destructible prop sprites, three pickup sprites and an icon complete the
+  art set.
+- Gameplay flow: Title -> animated Story intro -> Character Select (Ryan playable, two locked
+  silhouettes) -> five zones with arena locks -> Level Complete between zones -> Victory after
+  the rooftop boss. The title/options/pause/game-over/victory screens have clickable and
+  keyboard-driven `UiMenu`s; options adjust master/music/SFX volume and rebind all ten gameplay
+  actions (duplicate keys swap). The menu also supports `F11` fullscreen and `F3` debug.
+- Combat: data-driven `AttackCatalog` + `AnimationCatalog` tie hitboxes to frame events
+  (`HitboxOn`/`HitboxOff`, `Lunge`, `InvulnOn`/`InvulnOff`, `DashTrail`, `Footstep`, `Swing`,
+  `ChargeStart`/`ChargeEnd`, `Shockwave`). Light attacks chain Light 1 -> Light 2 -> Light 3
+  with a 0.3 s input buffer and cancel windows; Heavy and Up+Heavy Uppercut (launcher) follow;
+  Dash (energy cost 12, brief invulnerability) can chain into Dash Attack; Jump Attack is
+  available mid-air; holding Block reduces damage by 80% and guards light/medium hits, while
+  Grappler grabs bypass block and require mashing Light/Heavy/Jump to escape. Every attack
+  tracks hit targets per activation so one swing never double-hits a target, while area attacks
+  can hit multiple enemies. Hitstop freezes actors/animations briefly without freezing UI,
+  particles, camera shake or audio; screen shake scales with hit power.
+- Enemies and AI: each enemy owns a `FighterState` combat state and an `EnemyAiState` planning
+  state. Street Thugs approach, poke and sometimes guard; Runners flank quickly and retreat;
+  Bruisers have high health, knockback resistance and super-armor heavy windups; Grapplers aim
+  for grabs and retreat after; The Executioner has intro invulnerability, three health-based
+  phases (heavy punch, ground slam, charge attack, double strike, rage shockwave), telegraphed
+  hitbox warnings and recovery windows. `EnemyCoordinator` issues at most two attack tokens
+  (configurable), selects nearby targets and applies body separation so enemies fan out instead
+  of stacking. Enemies align both X and depth Y; knockback/launch responses scale with
+  archetype resistance.
+- World and effects: side-scrolling camera with deadzone, smoothing, vertical follow clamp,
+  stage/arena limits and shake; depth sorting draws entities lower on screen in front of those
+  higher up; arena triggers lock camera and movement bounds until every wave is cleared then
+  show a GO prompt and unlock progression. Props (crates, barrels, trash cans, cones) take
+  melee/thrown damage, break into debris particles with sound and may drop health/energy/score
+  pickups; pressing `E` near a prop picks it up and `E` again throws it toward the nearest enemy
+  with depth correction. `EffectsSystem` reuses ALIS `ParticleSystem` for hit sparks, rings,
+  dust, dash trails, debris, shockwaves and ambient zone emitters, plus floating combat text.
+- Audio: `BeatAudioCatalog` registers six looping music tracks (menu + one per zone) and twenty
+  sound-effect clips covering light/heavy/enemy/prop hits, player hurt, fall, get up, dash,
+  jump, death, pickup, prop break, combat start, boss roar/defeat, UI confirm/move, block, grab
+  and throw. `BeatAudio` applies master/music/SFX volumes through ALIS `AudioMixer`.
+- Controls and gamepad limitation: keyboard defaults are WASD move, J light, K heavy, L dash,
+  Space jump, I block, E pick up/throw, R run, Esc pause, F3 debug/fullscreen F11, all gameplay
+  keys rebindable in Options. Arrow keys also move. `BeatInputCollector` separates pressed edges
+  from held keys so actions never repeat on hold. ALIS' public native platform input contract
+  exposes keyboard, pointer and modifiers; browser gamepad state is internal to the WebAssembly
+  platform and not exposed through `Context`. The sample therefore ships `GamepadSnapshot` and
+  `IGamepadSource` plus full standard twin-stick mapping in `BeatInputCollector.ApplyGamepad`
+  (left stick move, X light, Y heavy, B dash, A jump, left shoulder block, right shoulder
+  interact, Start pause); `BeatDirector.GamepadSource` accepts a host provider so a backend
+  integration can merge real gamepad input without changing gameplay code.
+- Debug: `F3` toggles a debug overlay with smoothed FPS, frame delta, player position/state/
+  animation/attack, combo, hitstop, active enemy count, arena/wave/camera/shake, per-enemy AI
+  state, HP, distance and token/telegraph flags, world-space hitboxes (red), hurtboxes (green),
+  body colliders (cyan), attack direction arrows, hit-target markers and thrown-prop hitboxes.
+  It is off by default.
+- Tests: `Alis.Sample.BeatEmUp.Test` contains 42 deterministic tests covering menu/options/
+  input/gamepad mapping, movement and clamping, dash/jump, combo buffer timings, frame-event
+  hitboxes and duplicate-hit prevention, hitstop, screen shake, block, grabs and escape,
+  archetype stats/knockback resistance, token coordination, anti-clumping, depth alignment,
+  arena waves/locks/zone transition, boss intro/phases/telegraphs/combat victory, props/
+  pickups, lives/respawn/game over, animation priorities/events, attack/animation catalogs,
+  camera, depth sorting, particles, audio mixer, embedded asset completeness and debug toggle.
 
 ## Generic engine additions
 
