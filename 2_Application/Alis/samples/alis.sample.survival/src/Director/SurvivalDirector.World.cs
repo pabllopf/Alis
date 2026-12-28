@@ -37,6 +37,11 @@ namespace Alis.Sample.Survival
             return (float) Math.Round(worldY - _game.CameraY + SurvivalConfig.DesignHeight * 0.5f + _game.ShakeY);
         }
 
+        private static float Snap(float value)
+        {
+            return (float) Math.Round(value);
+        }
+
         private void DrawWorldWorld(UiBatch ui)
         {
             DrawGroundTiles(ui);
@@ -216,9 +221,9 @@ namespace Alis.Sample.Survival
             DrawStructureSprite(ui, structure, sx, sy, false);
             if (structure.HasActiveJob && structure.Kind != StructureKind.WoodenFloor)
             {
-                float width = 26f;
-                float bx = sx - width * 0.5f;
-                float by = sy - 30f;
+                float width = 24f;
+                float bx = Snap(sx - width * 0.5f);
+                float by = sy - 27f;
                 ui.Rect(bx - 1f, by - 1f, width + 2f, 6f, new Color(8, 10, 14, 220));
                 ui.Rect(bx, by, width, 4f, new Color(34, 32, 38, 255));
                 ui.Rect(bx, by, width * structure.JobProgress, 4f, new Color(255, 204, 96, 255));
@@ -259,31 +264,20 @@ namespace Alis.Sample.Survival
                 {
                     float gw = 16f;
                     float gh = 16f;
-                    ui.ImageRegion(image, sx - gw * 0.5f, sy - gh * 0.5f, gw, gh, 0f, 0f, image.Width,
+                    ui.ImageRegion(image, Snap(sx - gw * 0.5f), Snap(sy - gh * 0.5f), gw, gh, 0f, 0f, image.Width,
                         image.Height, tint, rotation);
                 }
                 else
                 {
-                    float w = image.Width * 1.15f;
-                    float h = image.Height * 1.15f;
-                    if (structure.Kind == StructureKind.Campfire || structure.Kind == StructureKind.Furnace)
-                    {
-                        w = 22f;
-                        h = 26f;
-                    }
-                    else if (structure.Kind == StructureKind.WoodenChest)
-                    {
-                        w = 20f;
-                        h = 18f;
-                    }
-
+                    float w = image.Width;
+                    float h = image.Height;
                     float flicker = structure.Kind == StructureKind.Campfire && structure.Lit
                         ? (float) Math.Sin(_time * 11f + structure.Id) * 0.6f
                         : 0f;
                     float bob = flicker + (structure.Kind == StructureKind.Campfire && structure.Lit
                         ? (float) Math.Sin(_time * 7f) * 0.7f
                         : 0f);
-                    ui.ImageRegion(image, sx - w * 0.5f, sy - h * 0.5f + 2f + bob, w, h, 0f, 0f,
+                    ui.ImageRegion(image, Snap(sx - w * 0.5f), Snap(sy - h * 0.5f + 2f + bob), w, h, 0f, 0f,
                         image.Width, image.Height, tint, rotation);
                 }
             }
@@ -302,7 +296,10 @@ namespace Alis.Sample.Survival
 
             if (!groundLayer && structure.HitFlashTimer > 0f)
             {
-                ui.Outline(sx - 11f, sy - 14f, 22f, 28f, 1.4f, new Color(255, 246, 210, 200));
+                float flashW = image != null ? image.Width + 2f : 18f;
+                float flashH = image != null ? image.Height + 2f : 20f;
+                ui.Outline(Snap(sx - flashW * 0.5f), Snap(sy - flashH * 0.5f),
+                    flashW, flashH, 1.4f, new Color(255, 246, 210, 200));
             }
         }
 
@@ -338,8 +335,8 @@ namespace Alis.Sample.Survival
                     new Color(0, 0, 0, node.IsDepleted ? 55 : 82));
             }
 
-            float width = def.DrawWidth * (node.IsDepleted && def.IsHarvestable ? 0.78f : 1f);
-            float height = def.DrawHeight * (node.IsDepleted && def.IsHarvestable ? 0.72f : 1f);
+            float width = image != null ? image.Width : def.DrawWidth;
+            float height = image != null ? image.Height : def.DrawHeight;
             Color tint = node.HitFlashTimer > 0f ? new Color(255, 252, 234, 255) : new Color(255, 255, 255, 255);
             if (node.Kind == ResourceKind.Tree || node.Kind == ResourceKind.PineTree || node.Kind == ResourceKind.AppleTree)
             {
@@ -353,7 +350,7 @@ namespace Alis.Sample.Survival
                              node.Kind == ResourceKind.AppleTree
                     ? (float) Math.Sin(_time * 1.7f + node.X * 0.05f) * 1.2f
                     : 0f;
-                ui.ImageRegion(image, sx + shakeX - width * 0.5f + sway, sy + 6f - height, width, height,
+                ui.ImageRegion(image, Snap(sx + shakeX - width * 0.5f + sway), Snap(sy + 6f - height), width, height,
                     0f, 0f, image.Width, image.Height, tint);
             }
             else
@@ -395,13 +392,14 @@ namespace Alis.Sample.Survival
             Image sheet = GetImage(def.SpriteResource);
             Color tint = animal.HitFlashTimer > 0f ? new Color(255, 250, 240, 255) :
                 animal.State == AnimalState.Hurt ? new Color(255, 186, 176, 255) : new Color(255, 255, 255, 255);
-            float size = def.DrawSize;
+            float drawWidth = def.FrameWidth;
+            float drawHeight = def.FrameHeight;
             float bob = def.IsAquatic ? (float) Math.Sin(_time * 4f + animal.Id) * 1.4f : 0f;
-            float drawX = sx - size * 0.5f;
-            float drawY = sy - size * 0.5f + bob;
+            float drawX = Snap(sx - drawWidth * 0.5f);
+            float drawY = Snap(sy - drawHeight * 0.5f + bob);
             if (sheet != null)
             {
-                ui.ImageRegion(sheet, drawX, drawY, size, size, col * def.FrameWidth, row * def.FrameHeight,
+                ui.ImageRegion(sheet, drawX, drawY, drawWidth, drawHeight, col * def.FrameWidth, row * def.FrameHeight,
                     def.FrameWidth, def.FrameHeight, tint);
             }
             else
@@ -413,15 +411,15 @@ namespace Alis.Sample.Survival
             {
                 float bw = Math.Max(12f, def.Radius * 2.4f);
                 float bx = sx - bw * 0.5f;
-                float by = sy - size * 0.55f - 5f;
-                ui.Rect(bx, by, bw, 2.5f, new Color(22, 16, 20, 190));
-                ui.Rect(bx, by, bw * (animal.Health / Math.Max(1f, animal.MaxHealth)), 2.5f,
+                float by = sy - drawHeight * 0.55f - 5f;
+                ui.Rect(Snap(bx), Snap(by), bw, 2.5f, new Color(22, 16, 20, 190));
+                ui.Rect(Snap(bx), Snap(by), bw * (animal.Health / Math.Max(1f, animal.MaxHealth)), 2.5f,
                     new Color(236, 124, 104, 255));
             }
 
             if (animal.Provoked && animal.IsAlive)
             {
-                ui.Text("!", sx, sy - size * 0.6f - 13f, new Color(255, 128, 108, 240), 0.55f, UiTextAlign.Center);
+                ui.Text("!", sx, sy - drawHeight * 0.6f - 13f, new Color(255, 128, 108, 240), 0.55f, UiTextAlign.Center);
             }
         }
 
@@ -462,10 +460,10 @@ namespace Alis.Sample.Survival
                 float alpha = Math.Max(0.2f, enemy.StateTimer / 0.34f);
                 int a = (int) (255f * Math.Min(1f, alpha));
                 Image deathSheet = GetImage(def.SpriteResource);
-                float deathSize = def.DrawSize * (1f + (1f - alpha) * 0.1f);
                 if (deathSheet != null)
                 {
-                    ui.ImageRegion(deathSheet, sx - deathSize * 0.5f, sy - deathSize * 0.5f, deathSize, deathSize,
+                    ui.ImageRegion(deathSheet, Snap(sx - def.FrameWidth * 0.5f), Snap(sy - def.FrameHeight * 0.5f),
+                        def.FrameWidth, def.FrameHeight,
                         5 * def.FrameWidth, (int) enemy.Facing * def.FrameHeight, def.FrameWidth, def.FrameHeight,
                         new Color(206, 188, 214, a));
                 }
@@ -492,13 +490,14 @@ namespace Alis.Sample.Survival
                 tint = new Color(255, 214, 190, 255);
             }
 
-            float size = def.DrawSize;
+            float drawWidth = def.FrameWidth;
+            float drawHeight = def.FrameHeight;
             float bob = (float) Math.Sin(enemy.AnimationTime * 4f + enemy.Id) * 1f;
-            float drawX = sx - size * 0.5f;
-            float drawY = sy - size * 0.5f + bob;
+            float drawX = Snap(sx - drawWidth * 0.5f);
+            float drawY = Snap(sy - drawHeight * 0.5f + bob);
             if (sheet != null)
             {
-                ui.ImageRegion(sheet, drawX, drawY, size, size, col * def.FrameWidth, row * def.FrameHeight,
+                ui.ImageRegion(sheet, drawX, drawY, drawWidth, drawHeight, col * def.FrameWidth, row * def.FrameHeight,
                     def.FrameWidth, def.FrameHeight, tint);
             }
             else
@@ -508,7 +507,7 @@ namespace Alis.Sample.Survival
 
             if (enemy.State == EnemyState.Detect)
             {
-                ui.Text("!", sx, sy - size * 0.6f - 12f, new Color(255, 104, 104, 255), 0.72f, UiTextAlign.Center);
+                ui.Text("!", sx, sy - drawHeight * 0.6f - 12f, new Color(255, 104, 104, 255), 0.72f, UiTextAlign.Center);
             }
             else if (enemy.State == EnemyState.Attack)
             {
@@ -518,15 +517,15 @@ namespace Alis.Sample.Survival
             }
             else if (enemy.State == EnemyState.Retreat)
             {
-                ui.Text("...", sx, sy - size * 0.6f - 12f, new Color(200, 210, 240, 210), 0.5f, UiTextAlign.Center);
+                ui.Text("...", sx, sy - drawHeight * 0.6f - 12f, new Color(200, 210, 240, 210), 0.5f, UiTextAlign.Center);
             }
 
             float bw = Math.Max(16f, def.Radius * 2.2f);
             float bx = sx - bw * 0.5f;
-            float by = sy - size * 0.55f - 5f;
-            ui.Rect(bx - 0.5f, by - 0.5f, bw + 1f, 3.6f, new Color(12, 10, 16, 210));
-            ui.Rect(bx, by, bw, 2.8f, new Color(42, 22, 28, 255));
-            ui.Rect(bx, by, bw * enemy.HealthRatio, 2.8f,
+            float by = sy - drawHeight * 0.55f - 5f;
+            ui.Rect(Snap(bx - 0.5f), Snap(by - 0.5f), bw + 1f, 3.6f, new Color(12, 10, 16, 210));
+            ui.Rect(Snap(bx), Snap(by), bw, 2.8f, new Color(42, 22, 28, 255));
+            ui.Rect(Snap(bx), Snap(by), bw * enemy.HealthRatio, 2.8f,
                 enemy.Kind == EnemyKind.CaveMonster ? new Color(236, 150, 72, 255) : new Color(234, 82, 100, 255));
         }
 
@@ -646,7 +645,32 @@ namespace Alis.Sample.Survival
                         ((int) (_time * 18f) & 1) == 0
                 ? 150
                 : 255;
-            DrawAlexSheet(ui, key, sx, sy, col, alpha);
+            float drawSx = sx;
+            float drawSy = sy;
+            float rotation = 0f;
+            Color? tint = null;
+            if (p.AnimState == PlayerAnimState.Build || p.AnimState == PlayerAnimState.PickUp)
+            {
+                if (col == 1 || col == 2)
+                {
+                    drawSy += 1f;
+                }
+            }
+            else if (p.AnimState == PlayerAnimState.Hurt)
+            {
+                drawSx += ((int) (p.AnimTime * 32f) & 1) == 0 ? -1f : 1f;
+                tint = new Color(255, 196, 188, 255);
+            }
+            else if (p.AnimState == PlayerAnimState.Dodge && p.DodgeTimer > 0f)
+            {
+                float progress = 1f - Math.Max(0f, p.DodgeTimer) / SurvivalConfig.DodgeDuration;
+                // The dodge sheet holds a single pose, so roll in crisp quarter turns instead of
+                // rotating pixel art by arbitrary angles.
+                rotation = Math.Min(3f, (float) Math.Floor(progress * 4f)) * 90f;
+                drawSy -= 1f;
+            }
+
+            DrawAlexSheet(ui, key, drawSx, drawSy, col, alpha, rotation, tint);
 
             if (p.AnimState == PlayerAnimState.Attack && p.AttackTimer > 0f)
             {
@@ -673,20 +697,25 @@ namespace Alis.Sample.Survival
             }
         }
 
-        private void DrawAlexSheet(UiBatch ui, string key, float sx, float sy, int col, int alpha = 255)
+        private void DrawAlexSheet(UiBatch ui, string key, float sx, float sy, int col, int alpha = 255,
+            float rotationDegrees = 0f, Color? tint = null)
         {
             Image sheet = GetImage("Characters/alex_" + key + ".bmp");
-            int frameWidth = 16;
-            int frameHeight = 24;
-            float drawW = 20f;
-            float drawH = 30f;
+            const int frameWidth = 16;
+            const int frameHeight = 24;
             int row = (int) _game.Player.Facing;
             if (sheet != null)
             {
                 int maxCols = Math.Max(1, sheet.Width / frameWidth);
+                int maxRows = Math.Max(1, sheet.Height / frameHeight);
                 col = Math.Max(0, col % maxCols);
-                ui.ImageRegion(sheet, sx - drawW * 0.5f, sy + 8f - drawH, drawW, drawH, col * frameWidth,
-                    row * frameHeight, frameWidth, frameHeight, new Color(255, 255, 255, alpha));
+                row = Math.Clamp(row, 0, maxRows - 1);
+                Color drawTint = tint.HasValue
+                    ? new Color(tint.Value.R, tint.Value.G, tint.Value.B, alpha)
+                    : new Color(255, 255, 255, alpha);
+                ui.ImageRegion(sheet, Snap(sx - frameWidth * 0.5f), Snap(sy + 8f - frameHeight), frameWidth,
+                    frameHeight, col * frameWidth, row * frameHeight, frameWidth, frameHeight,
+                    drawTint, rotationDegrees);
             }
             else
             {
@@ -711,12 +740,14 @@ namespace Alis.Sample.Survival
             }
 
             ui.Rect(sx - 6f, sy + 4f, 12f, 4f, new Color(0, 0, 0, 76));
-            ui.Rect(sx - 8f, sy - 8f + bob, 16f, 16f, new Color(255, 232, 150, 34));
+            float dropX = Snap(sx - 8f);
+            float dropY = Snap(sy - 8f + bob);
+            ui.Rect(dropX, dropY, 16f, 16f, new Color(255, 232, 150, 34));
             ItemDef def = drop.Def;
             Image icon = def != null ? GetImage(def.IconResource) : null;
             if (icon != null)
             {
-                ui.ImageRegion(icon, sx - 7f, sy - 7f + bob, 14f, 14f, 0f, 0f, icon.Width, icon.Height);
+                ui.ImageRegion(icon, dropX, dropY, icon.Width, icon.Height, 0f, 0f, icon.Width, icon.Height);
             }
             else
             {
@@ -949,10 +980,10 @@ namespace Alis.Sample.Survival
                 Image sprite = GetImage(def.SpriteResource);
                 if (sprite != null)
                 {
-                    float w = sprite.Width * 1.15f;
-                    float h = sprite.Height * 1.15f;
+                    float w = sprite.Width;
+                    float h = sprite.Height;
                     Color ghost = result.Valid ? new Color(224, 255, 230, 185) : new Color(255, 168, 168, 185);
-                    ui.ImageRegion(sprite, sx - w * 0.5f, sy - h * 0.5f + 2f, w, h, 0f, 0f, sprite.Width,
+                    ui.ImageRegion(sprite, Snap(sx - w * 0.5f), Snap(sy - h * 0.5f + 2f), w, h, 0f, 0f, sprite.Width,
                         sprite.Height, ghost, def.IsRotatable ? _game.PlacementRotation * 90f : 0f);
                 }
 

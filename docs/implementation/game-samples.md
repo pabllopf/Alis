@@ -31,7 +31,7 @@ solution folder with both projects underneath it.
 | `alis.sample.snake` | `Alis.Sample.Snake.Test` | Grid Snake with queued direction changes, food growth, wall collision, speed progression, pause and menus. Uses `app.bmp` and soundtrack. |
 | `alis.sample.space.simulator` | `Alis.Sample.Space.Simulator.Test` | **PLANETARY SYSTEM SIMULATOR** - interactive simulator of Earth's solar system: eight real planets plus Sun and Moon on Keplerian elliptical orbits, editable star/planet/moon properties, add/remove planets, time controls, compressed/true distance views, live derived telemetry, help field guide, generated planetary sprites/SFX and 16 tests. |
 | `alis.sample.splitcamera` | `Alis.Sample.SplitCamera.Test` | **SPLIT CAMERA - SHARED GARDEN** - two-player split-screen shared arena: independent 640x720 cameras, both heroes always drawn with distinct 4-direction animations and visible to each other, edge teammate markers, minimap, dash, 3-hit sword combo, arcane bolts, stars/hearts, downed/revive flow, shared Slime/Bat/Eye/Garden Warden boss waves, clipped tiled arena, HUD/banners/help/result screens, 52 sprites, 11 audio clips and 17 tests. |
-| `alis.sample.survival` | `Alis.Sample.Survival.Test` | **WILDERNESS - THE LAST SURVIVOR** - complete 2D survival sandbox: 192x192 seeded procedural island with five biomes (Green Forest, Sandy Beach, Rocky Mountains, Dark Swamp, Ancient Ruins), 16x16 streaming chunks, resource gathering with tools/durability/repair, hunger/thirst/health/energy/temperature and poison, 24-slot inventory with 8-slot hotbar, 31 recipes with crafting/smelting/cooking and four progression tiers, ten buildable structures including chests/doors/beds/furnaces/spike traps, wildlife and five hostile AI archetypes with line-of-sight and bounded A* navigation, day/night cycle, dynamic weather and lighting, cooking, save/load plus autosave, HUD/minimap/panels, F3 debug overlay, ALIS particle effects, mixer-driven audio and 25 tests. |
+| `alis.sample.survival` | `Alis.Sample.Survival.Test` | **WILDERNESS - THE LAST SURVIVOR** - complete 2D survival sandbox: 192x192 seeded procedural island with five biomes (Green Forest, Sandy Beach, Rocky Mountains, Dark Swamp, Ancient Ruins), 16x16 streaming chunks, resource gathering with tools/durability/repair, hunger/thirst/health/energy/temperature and poison, 24-slot inventory with 8-slot hotbar, 31 recipes with crafting/smelting/cooking and four progression tiers, ten buildable structures including chests/doors/beds/furnaces/spike traps, wildlife and five hostile AI archetypes with line-of-sight and bounded A* navigation, day/night cycle, dynamic weather and lighting, cooking, save/load plus autosave, HUD/minimap/panels, F3 debug overlay, ALIS particle effects, mixer-driven audio, native-resolution pixel-art sprites and 28 tests. |
 | `alis.sample.tower.defense` | `Alis.Sample.TowerDefense.Test` | **LAST BASTION** - complete 2D strategy tower defense: 32x13 terrain grid with buildable plots and bridges, weighted A* pathfinding for two enemy gates, five tower archetypes (Archer, Cannon, Magic, Ice, Lightning) with three upgrade levels, four targeting priorities, seven enemy types including flying bats, dark mages and a boss, ten progressive waves with preparation phases, gold economy, build previews with route-blocking validation, fortress health, particle effects, medieval pixel-art assets, ALIS AudioEngine mixer, F3 debug overlay and 29 tests. |
 
 ## Asteroids sample visual presentation
@@ -591,11 +591,18 @@ solution folder with both projects underneath it.
   sheets and 5 enemy sheets with six frames per direction, 35 item icons, HUD icons, app icon and a
   640x360 title panorama. 27 synthesized WAV clips provide day/night music loops, rain ambience and
   24 SFX for steps, gathering, crafting, building, UI, combat, weather, doors and sleep.
+- Pixel-perfect sprite presentation: actors, animals, enemies, resources, structures, item icons
+  and the title panorama draw at their authored pixel dimensions on integer coordinates with
+  nearest-neighbour sampling instead of fractional stretched quads, so 16x24 Alex frames,
+  rectangular enemy/animal frames and structure sprites stay crisp and aligned to the 16 px tile
+  grid. Sheets with single-pose states receive lightweight motion cues (build/pickup bob, hurt
+  shake plus tint, quarter-turn dodge roll, sleep Zzz, attack/fishing overlays) while sparse frames
+  cycle through their padded four-frame cadence.
 - Persistence and tests: versioned key/value text saves (`SurvivalSaveManager`) persist seed, player
   transform/vitals/status/hotbar/armor/inventory with durability/charges/age/contamination, structures
   with rotation/lit/open/storage/jobs, resource yield/respawn overrides, clock/day/weather, discovery,
   progression and run statistics; path is configurable and defaults under local application data;
-  optional autosave is enabled by the interactive director. `Alis.Sample.Survival.Test` contains 25
+  optional autosave is enabled by the interactive director. `Alis.Sample.Survival.Test` contains 28
   deterministic tests on both `net8.0` and `net10.0` covering catalogs, seed determinism, five biomes
   and terrain coverage, chunk streaming and persistence, movement/collision/run/dodge, vitals/
   statuses/spoilage, inventory/hotbar/water/armor/repair, harvesting and respawn, fishing, crafting/

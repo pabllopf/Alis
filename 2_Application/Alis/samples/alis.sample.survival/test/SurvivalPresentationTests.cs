@@ -515,5 +515,65 @@ namespace Alis.Sample.Survival.Test
             // Asset pack also contains no corrupt zero-byte files.
             Assert.All(archive.Entries, e => Assert.True(e.Length > 0 || string.IsNullOrEmpty(e.Name)));
         }
+
+        [Fact]
+        public void SpriteSheets_ShouldMatchAuthoredFrameGridsForCrispNativeRendering()
+        {
+            using Stream stream = typeof(SurvivalGame).Assembly.GetManifestResourceStream("Alis.Assets.assets.zip");
+            Assert.NotNull(stream);
+            using ZipArchive archive = new ZipArchive(stream, ZipArchiveMode.Read);
+            Dictionary<string, ZipArchiveEntry> entries = new Dictionary<string, ZipArchiveEntry>(StringComparer.OrdinalIgnoreCase);
+            foreach (ZipArchiveEntry entry in archive.Entries)
+            {
+                string name = entry.FullName.Replace('\\', '/');
+                entries[name] = entry;
+                entries[entry.Name] = entry;
+            }
+
+            (int width, int height) ReadSize(string resource)
+            {
+                string normalized = resource.Replace('\\', '/');
+                Assert.True(entries.ContainsKey(normalized) || entries.ContainsKey(Path.GetFileName(normalized)),
+                    "Missing asset: " + resource);
+                ZipArchiveEntry entry = entries.ContainsKey(normalized) ? entries[normalized] : entries[Path.GetFileName(normalized)];
+                using Stream imageStream = entry.Open();
+                using BinaryReader reader = new BinaryReader(imageStream);
+                reader.ReadBytes(18);
+                int width = reader.ReadInt32();
+                int height = Math.Abs(reader.ReadInt32());
+                return (width, height);
+            }
+
+            foreach (string state in new[]
+                     {
+                         "idle", "walk", "run", "attack", "gather", "chop", "mine", "build", "pickup", "hurt",
+                         "dodge", "sleep", "fishing", "death"
+                     })
+            {
+                (int width, int height) = ReadSize("Characters/alex_" + state + ".bmp");
+                Assert.Equal(64, width);
+                Assert.Equal(96, height);
+            }
+
+            foreach (AnimalDef def in AnimalCatalog.All.Values)
+            {
+                (int width, int height) = ReadSize(def.SpriteResource);
+                Assert.True(def.FrameWidth > 0 && def.FrameHeight > 0, def.SpriteResource);
+                Assert.Equal(def.FrameWidth * 6, width);
+                Assert.Equal(def.FrameHeight * 4, height);
+            }
+
+            foreach (EnemyDef def in EnemyCatalog.All.Values)
+            {
+                (int width, int height) = ReadSize(def.SpriteResource);
+                Assert.True(def.FrameWidth > 0 && def.FrameHeight > 0, def.SpriteResource);
+                Assert.Equal(def.FrameWidth * 6, width);
+                Assert.Equal(def.FrameHeight * 4, height);
+            }
+
+            (int titleWidth, int titleHeight) = ReadSize("UI/bg_title.bmp");
+            Assert.Equal(SurvivalConfig.DesignWidth, titleWidth);
+            Assert.Equal(SurvivalConfig.DesignHeight, titleHeight);
+        }
     }
 }

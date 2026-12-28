@@ -99,9 +99,9 @@ namespace Alis.Sample.Survival
             Image background = GetImage("UI/bg_title.bmp");
             if (background != null)
             {
-                float drift = (float) Math.Sin(_time * 0.2f) * 2.5f;
-                ui.BackgroundImage(background, -2f + drift * 0.4f, -1f, SurvivalConfig.DesignWidth + 4f,
-                    SurvivalConfig.DesignHeight + 2f);
+                // Keep the pixel-art panorama on its native 640x360 grid so nearest sampling does
+                // not duplicate or drop rows and columns while the menu animates.
+                ui.BackgroundImage(background, 0f, 0f, SurvivalConfig.DesignWidth, SurvivalConfig.DesignHeight);
             }
             else
             {
@@ -311,7 +311,7 @@ namespace Alis.Sample.Survival
             Image icon = GetImage("UI/" + iconResource);
             if (icon != null)
             {
-                ui.ImageRegion(icon, 8f, y - 1f, 10f, 10f, 0f, 0f, icon.Width, icon.Height);
+                ui.ImageRegion(icon, 8f, y - 2f, icon.Width, icon.Height, 0f, 0f, icon.Width, icon.Height);
             }
 
             ui.Text(label, 21f, y - 1f, new Color(206, 216, 234, 255), 0.4f);
@@ -631,15 +631,26 @@ namespace Alis.Sample.Survival
 
             ItemDef def = slot.Def;
             Image icon = def != null ? GetImage(def.IconResource) : null;
-            float iconX = rect.CenterX - iconSize * 0.5f;
-            float iconY = rect.CenterY - iconSize * 0.5f - 1f;
+            float drawWidth = iconSize;
+            float drawHeight = iconSize;
+            if (icon != null && icon.Width > 0 && icon.Height > 0)
+            {
+                int scaleX = Math.Max(1, (int) ((rect.Width - 4f) / icon.Width));
+                int scaleY = Math.Max(1, (int) ((rect.Height - 4f) / icon.Height));
+                int scale = Math.Max(1, Math.Min(scaleX, scaleY));
+                drawWidth = icon.Width * scale;
+                drawHeight = icon.Height * scale;
+            }
+
+            float iconX = (float) Math.Round(rect.CenterX - drawWidth * 0.5f);
+            float iconY = (float) Math.Round(rect.CenterY - drawHeight * 0.5f - 1f);
             if (icon != null)
             {
-                ui.ImageRegion(icon, iconX, iconY, iconSize, iconSize, 0f, 0f, icon.Width, icon.Height);
+                ui.ImageRegion(icon, iconX, iconY, drawWidth, drawHeight, 0f, 0f, icon.Width, icon.Height);
             }
             else
             {
-                ui.Rect(iconX + 4f, iconY + 4f, iconSize - 8f, iconSize - 8f,
+                ui.Rect(iconX + 4f, iconY + 4f, Math.Max(4f, drawWidth - 8f), Math.Max(4f, drawHeight - 8f),
                     def != null ? GetCategoryColor(def.Category) : GoldText);
             }
 
@@ -839,7 +850,11 @@ namespace Alis.Sample.Survival
             Image icon = GetImage(selectedDef.SpriteResource);
             if (icon != null)
             {
-                ui.ImageRegion(icon, 322f, 52f, 36f, 44f, 0f, 0f, icon.Width, icon.Height);
+                float previewW = icon.Width * 2f;
+                float previewH = icon.Height * 2f;
+                float previewX = (float) Math.Round(338f - previewW * 0.5f);
+                float previewY = (float) Math.Round(98f - previewH);
+                ui.ImageRegion(icon, previewX, previewY, previewW, previewH, 0f, 0f, icon.Width, icon.Height);
             }
 
             ui.Text(selectedDef.Name, 366f, 54f, GoldText, 0.62f);
