@@ -31,3 +31,18 @@ uploader in top-down row order.
 - Regression coverage in `EditorUiWorkflowTests.PreviewTexture_UsesUprightUvs` verifies the
   preview UV mapping, and `CoreGraphicContentTests` verifies top-down BMP decoding for both
   positive (bottom-up file) and negative (top-down file) height headers.
+
+## Runtime sprite and font orientation
+
+- Alis runtime world sprites use the same top-down texture convention as previews: the quad
+  mesh maps its top edge to `v=0` and its bottom edge to `v=1`, and `Sprite.SetSheetFrame`
+  computes `UvOffsetY = row / rows` so sprite-sheet rows stay in visual top-to-bottom order.
+  This fixes the vertically mirrored terrain, buildings, units and effects observed in games
+  such as `alis.sample.ancient.wars.sparta` after `Image.LoadFromStream` began normalizing
+  decoded BMP rows to top-down order.
+- The legacy `Font` quad vertices also map the top edge to `v=0` and the bottom edge to `v=1`
+  so `FontManager` text remains upright with top-down atlas textures.
+- Immediate-mode `UiRenderer` continues to map `SourceY` to the top edge (`vTop = SourceY /
+  height`), while Engine2D `SceneGlRenderer` and `SoftwareSceneRenderer` already draw with
+  top-down coordinates. Regression coverage was updated in `SpriteUvAnimationTests` and the
+  Sparta `AnimationTests` suite.

@@ -257,7 +257,7 @@ namespace Alis.Sample.Ancient.Wars.Sparta.Test.Presentation
             Assert.Equal(4f / AnimationLibrary.UnitColumns, sprite.UvOffsetX, 4);
             int linear = death.StartFrame + player.Frame;
             int row = linear / death.Columns;
-            Assert.Equal((AnimationLibrary.UnitRows - 1 - row) / (float) AnimationLibrary.UnitRows, sprite.UvOffsetY, 4);
+            Assert.Equal(row / (float) AnimationLibrary.UnitRows, sprite.UvOffsetY, 4);
 
             SpriteAnimationClip effect = AnimationLibrary.Effect("slash");
             Assert.True(player.Play(effect));

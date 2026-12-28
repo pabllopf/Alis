@@ -34,20 +34,20 @@ namespace Alis.Test.Core.Ecs.Components.Render
             Assert.Equal(1f, sprite.UvScaleY);
         }
 
-        /// <summary>Sheet frames are addressed top-to-bottom while OpenGL V coordinates grow upwards.</summary>
+        /// <summary>Sheet frames are addressed top-to-bottom in top-down texture coordinates.</summary>
         [Fact]
         public void SetSheetFrameComputesTopDownCellUvs()
         {
             Sprite sprite = new Sprite(new Context(), "units.bmp", 0);
             sprite.SetSheetFrame(2, 0, 4, 3);
             Assert.Equal(0.5f, sprite.UvOffsetX, 4);
-            Assert.Equal(2f / 3f, sprite.UvOffsetY, 4);
+            Assert.Equal(0f, sprite.UvOffsetY, 4);
             Assert.Equal(0.25f, sprite.UvScaleX, 4);
             Assert.Equal(1f / 3f, sprite.UvScaleY, 4);
 
             sprite.SetSheetFrame(0, 2, 4, 3);
             Assert.Equal(0f, sprite.UvOffsetX, 4);
-            Assert.Equal(0f, sprite.UvOffsetY, 4);
+            Assert.Equal(2f / 3f, sprite.UvOffsetY, 4);
         }
 
         /// <summary>Out-of-range cells clamp and invalid grids throw.</summary>
@@ -57,7 +57,7 @@ namespace Alis.Test.Core.Ecs.Components.Render
             Sprite sprite = new Sprite(new Context(), "units.bmp", 0);
             sprite.SetSheetFrame(-3, 99, 4, 2);
             Assert.Equal(0f, sprite.UvOffsetX, 4);
-            Assert.Equal(0f, sprite.UvOffsetY, 4);
+            Assert.Equal(0.5f, sprite.UvOffsetY, 4);
             Assert.Equal(0.25f, sprite.UvScaleX, 4);
             Assert.Equal(0.5f, sprite.UvScaleY, 4);
 

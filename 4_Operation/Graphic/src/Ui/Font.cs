@@ -211,10 +211,10 @@ namespace Alis.Core.Graphic.Ui
 
             float[] vertices =
             {
-                1 * scaleX, -1 * scaleY, 0.0f, 1.0f, 0.0f,
-                1 * scaleX, 1 * scaleY, 0.0f, 1.0f, 1.0f,
-                -1 * scaleX, 1 * scaleY, 0.0f, 0.0f, 1.0f,
-                -1 * scaleX, -1 * scaleY, 0.0f, 0.0f, 0.0f
+                1 * scaleX, -1 * scaleY, 0.0f, 1.0f, 1.0f,
+                1 * scaleX, 1 * scaleY, 0.0f, 1.0f, 0.0f,
+                -1 * scaleX, 1 * scaleY, 0.0f, 0.0f, 0.0f,
+                -1 * scaleX, -1 * scaleY, 0.0f, 0.0f, 1.0f
             };
 
             uint[] indices = {0, 1, 3, 1, 2, 3};
@@ -378,10 +378,10 @@ namespace Alis.Core.Graphic.Ui
                 Gl.GlUniform1I(flipLocation, 0);
                 float[] vertices =
                 {
-                    1, -1, 0.0f, u1, v0,
-                    1, 1, 0.0f, u1, v1,
-                    -1, 1, 0.0f, u0, v1,
-                    -1, -1, 0.0f, u0, v0
+                    1, -1, 0.0f, u1, v1,
+                    1, 1, 0.0f, u1, v0,
+                    -1, 1, 0.0f, u0, v0,
+                    -1, -1, 0.0f, u0, v1
                 };
                 Gl.GlBindBuffer(BufferTarget.ArrayBuffer, Vbo);
                 GCHandle localVerticesHandle = GCHandle.Alloc(vertices, GCHandleType.Pinned);

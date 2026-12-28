@@ -214,11 +214,11 @@ namespace Alis.Core.Ecs.Components.Render
         }
 
         /// <summary>
-        ///     Selects a rectangular region of the texture in normalised coordinates and renders
-        ///     only that region with the matching frame pixel size.
+        ///     Selects a rectangular region of the texture in normalised top-down coordinates and
+        ///     renders only that region with the matching frame pixel size.
         /// </summary>
         /// <param name="offsetX">Left edge in texture coordinates (0..1).</param>
-        /// <param name="offsetY">Bottom edge in texture coordinates (0..1).</param>
+        /// <param name="offsetY">Top edge in top-down texture coordinates (0..1).</param>
         /// <param name="scaleX">Width of the region in texture coordinates.</param>
         /// <param name="scaleY">Height of the region in texture coordinates.</param>
         public void SetUvRect(float offsetX, float offsetY, float scaleX, float scaleY)
@@ -266,7 +266,8 @@ namespace Alis.Core.Ecs.Components.Render
                 visualRow = rows - 1;
             }
             UvOffsetX = col / (float) columns;
-            UvOffsetY = (rows - 1 - visualRow) / (float) rows;
+            // Decoded image rows are stored top-down, so the first visual row starts at v=0.
+            UvOffsetY = visualRow / (float) rows;
             UvScaleX = 1f / columns;
             UvScaleY = 1f / rows;
         }
@@ -475,10 +476,12 @@ namespace Alis.Core.Ecs.Components.Render
 
             float[] vertices =
             {
-                1.0f, -1.0f, 0.0f, 1.0f, 0.0f,
-                1.0f, 1.0f, 0.0f, 1.0f, 1.0f,
-                -1.0f, 1.0f, 0.0f, 0.0f, 1.0f,
-                -1.0f, -1.0f, 0.0f, 0.0f, 0.0f
+                // Decoded images are uploaded top-down: the top edge of the quad samples v=0
+                // and the bottom edge samples v=1 so world sprites render upright.
+                1.0f, -1.0f, 0.0f, 1.0f, 1.0f,
+                1.0f, 1.0f, 0.0f, 1.0f, 0.0f,
+                -1.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+                -1.0f, -1.0f, 0.0f, 0.0f, 1.0f
             };
 
             uint[] indices = {0, 1, 3, 1, 2, 3};
