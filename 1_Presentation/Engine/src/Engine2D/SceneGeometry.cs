@@ -114,9 +114,14 @@ namespace Alis.App.Engine.Engine2D
         /// </summary>
         public static Vector2F[] GetWorldPolygon(SceneObject sceneObject, SceneDocument scene = null)
         {
+            return GetWorldPolygon(sceneObject, SceneHierarchy.Resolve(scene, sceneObject));
+        }
+
+        /// <summary>Returns the object's polygon in world coordinates using a pre-resolved transform.</summary>
+        public static Vector2F[] GetWorldPolygon(SceneObject sceneObject, SceneWorldTransform transform)
+        {
             Vector2F[] local = GetLocalPolygon(sceneObject);
             Vector2F[] world = new Vector2F[local.Length];
-            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
             for (int i = 0; i < local.Length; i++)
             {
                 world[i] = transform.TransformPoint(local[i]);
@@ -130,7 +135,12 @@ namespace Alis.App.Engine.Engine2D
         /// </summary>
         public static Bounds2D GetBounds(SceneObject sceneObject, SceneDocument scene = null)
         {
-            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
+            return GetBounds(sceneObject, SceneHierarchy.Resolve(scene, sceneObject));
+        }
+
+        /// <summary>Computes the axis-aligned world bounds of an object using a pre-resolved transform.</summary>
+        public static Bounds2D GetBounds(SceneObject sceneObject, SceneWorldTransform transform)
+        {
             // Fast allocation-free AABB for shapes whose local extents are exactly half-width/half-height.
             // Polygons and lines fall back to their actual vertices because their extents can differ.
             switch (sceneObject.Shape)
@@ -157,7 +167,7 @@ namespace Alis.App.Engine.Engine2D
                 }
             }
 
-            Vector2F[] points = GetWorldPolygon(sceneObject, scene);
+            Vector2F[] points = GetWorldPolygon(sceneObject, transform);
             float minX = points[0].X;
             float minY = points[0].Y;
             float maxX = points[0].X;
@@ -251,9 +261,16 @@ namespace Alis.App.Engine.Engine2D
         /// </summary>
         public static void GetLineEndpoints(SceneObject sceneObject, out Vector2F start, out Vector2F end, SceneDocument scene = null)
         {
+            GetLineEndpoints(sceneObject, SceneHierarchy.Resolve(scene, sceneObject), out start, out end);
+        }
+
+        /// <summary>Returns world-space line endpoints using a pre-resolved transform.</summary>
+        public static void GetLineEndpoints(SceneObject sceneObject, SceneWorldTransform transform, out Vector2F start,
+            out Vector2F end)
+        {
             float halfWidth = EngineMathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
-            start = LocalToWorld(scene, sceneObject, new Vector2F(-halfWidth, 0f));
-            end = LocalToWorld(scene, sceneObject, new Vector2F(halfWidth, 0f));
+            start = transform.TransformPoint(new Vector2F(-halfWidth, 0f));
+            end = transform.TransformPoint(new Vector2F(halfWidth, 0f));
         }
 
         /// <summary>
@@ -272,6 +289,12 @@ namespace Alis.App.Engine.Engine2D
         /// </summary>
         public static void FillWorldCorners(SceneObject sceneObject, Vector2F[] destination, SceneDocument scene = null)
         {
+            FillWorldCorners(sceneObject, destination, SceneHierarchy.Resolve(scene, sceneObject));
+        }
+
+        /// <summary>Fills world-space corners using a pre-resolved transform.</summary>
+        public static void FillWorldCorners(SceneObject sceneObject, Vector2F[] destination, SceneWorldTransform transform)
+        {
             if (destination == null)
             {
                 throw new ArgumentNullException(nameof(destination));
@@ -282,7 +305,6 @@ namespace Alis.App.Engine.Engine2D
                 throw new ArgumentException("Corner buffer must have at least four entries.", nameof(destination));
             }
 
-            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
             float halfWidth = EngineMathF.Max(0.001f, sceneObject.Size.X) * 0.5f;
             float halfHeight = EngineMathF.Max(0.001f, sceneObject.Size.Y) * 0.5f;
             destination[0] = transform.TransformPoint(new Vector2F(-halfWidth, -halfHeight));

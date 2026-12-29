@@ -122,8 +122,7 @@ namespace Alis.App.Engine.Engine2D
                 return LocalTransform(sceneObject);
             }
 
-            HashSet<int> visiting = new HashSet<int>();
-            return ResolveInternal(scene, sceneObject, visiting, 0);
+            return ResolveInternal(scene, sceneObject, 0);
         }
 
         /// <summary>Gets the resolved world position.</summary>
@@ -154,9 +153,9 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            HashSet<int> visited = new HashSet<int>();
             int currentId = candidate.ParentId;
-            while (currentId > 0 && visited.Add(currentId))
+            int depth = 0;
+            while (currentId > 0 && depth++ < MaxDepth)
             {
                 if (currentId == ancestorId)
                 {
@@ -386,8 +385,7 @@ namespace Alis.App.Engine.Engine2D
         }
 
         /// <summary>Resolves local transforms into world space with a cycle guard.</summary>
-        private static SceneWorldTransform ResolveInternal(SceneDocument scene, SceneObject sceneObject,
-            HashSet<int> visiting, int depth)
+        private static SceneWorldTransform ResolveInternal(SceneDocument scene, SceneObject sceneObject, int depth)
         {
             if (sceneObject == null || depth > MaxDepth)
             {
@@ -399,20 +397,13 @@ namespace Alis.App.Engine.Engine2D
                 return LocalTransform(sceneObject);
             }
 
-            if (!visiting.Add(sceneObject.Id))
-            {
-                return LocalTransform(sceneObject);
-            }
-
             SceneObject parent = scene.FindObject(sceneObject.ParentId);
             if (parent == null || parent.Id == sceneObject.Id)
             {
-                visiting.Remove(sceneObject.Id);
                 return LocalTransform(sceneObject);
             }
 
-            SceneWorldTransform parentWorld = ResolveInternal(scene, parent, visiting, depth + 1);
-            visiting.Remove(sceneObject.Id);
+            SceneWorldTransform parentWorld = ResolveInternal(scene, parent, depth + 1);
 
             Vector2F scaled = new Vector2F(
                 sceneObject.Position.X * parentWorld.Scale.X,
@@ -467,12 +458,16 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Returns whether following parent links from the candidate reaches the candidate itself.</summary>
         private static bool FormsCycle(SceneDocument scene, SceneObject candidate)
         {
-            HashSet<int> visited = new HashSet<int>();
-            visited.Add(candidate.Id);
             int currentId = candidate.ParentId;
+            int depth = 0;
             while (currentId > 0)
             {
-                if (!visited.Add(currentId))
+                if (currentId == candidate.Id)
+                {
+                    return true;
+                }
+
+                if (depth++ >= MaxDepth)
                 {
                     return true;
                 }

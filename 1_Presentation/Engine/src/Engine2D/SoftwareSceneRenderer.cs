@@ -201,16 +201,16 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < ordered.Count; i++)
             {
                 SceneObject sceneObject = ordered[i];
-                if (!SceneHierarchy.IsVisibleInHierarchy(scene, sceneObject) || sceneObject.Shape == SceneShapeKind.Empty)
+                SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
+                if (!transform.Visible || sceneObject.Shape == SceneShapeKind.Empty)
                 {
                     LastCulledObjects++;
                     continue;
                 }
 
-                SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
                 if (options.FrustumCulling)
                 {
-                    Bounds2D bounds = SceneGeometry.GetBounds(sceneObject, scene);
+                    Bounds2D bounds = SceneGeometry.GetBounds(sceneObject, transform);
                     if (!bounds.Intersects(cullBounds))
                     {
                         LastCulledObjects++;

@@ -8,6 +8,10 @@ namespace Alis.App.Engine.Engine2D
     /// </summary>
     public static class SceneRenderUtility
     {
+        /// <summary>Reusable thread-local comparer that caches sorting-layer orders per sort pass.</summary>
+        [ThreadStatic]
+        private static SortComparer _sortComparer;
+
         /// <summary>Returns scene objects in deterministic layer, order and id draw order.</summary>
         public static List<SceneObject> SortForRendering(SceneDocument scene)
         {
@@ -39,10 +43,84 @@ namespace Alis.App.Engine.Engine2D
                 destination.Add(source[i]);
             }
 
-            destination.Sort((a, b) =>
+            SortComparer comparer = _sortComparer ?? (_sortComparer = new SortComparer());
+            comparer.Prepare(scene);
+            destination.Sort(comparer.Comparison);
+        }
+
+        /// <summary>
+        ///     Allocation-free comparison over prepared sorting-layer orders. Both the comparer and
+        ///     its order dictionary are reused across frames on the current thread.
+        /// </summary>
+        private sealed class SortComparer : IComparer<SceneObject>
+        {
+            /// <summary>Cached comparison delegate so List.Sort does not allocate an adapter per frame.</summary>
+            public readonly Comparison<SceneObject> Comparison;
+            /// <summary>Sorting-layer orders captured at the start of one sort pass.</summary>
+            private readonly Dictionary<int, int> _layerOrders = new Dictionary<int, int>();
+
+            /// <summary>Initializes the cached comparison delegate.</summary>
+            public SortComparer()
             {
-                int sortingLayerOrder = scene.GetSortingLayerOrder(a.SortingLayerId)
-                    .CompareTo(scene.GetSortingLayerOrder(b.SortingLayerId));
+                Comparison = Compare;
+            }
+            /// <summary>Fallback order for the default sorting layer.</summary>
+            private int _defaultOrder;
+
+            /// <summary>Captures sorting-layer orders once per sort call to avoid per-comparison scans.</summary>
+            public void Prepare(SceneDocument scene)
+            {
+                _layerOrders.Clear();
+                _defaultOrder = 0;
+                List<SceneSortingLayer> layers = scene?.SortingLayers;
+                if (layers == null)
+                {
+                    return;
+                }
+
+                bool hasDefault = false;
+                for (int i = 0; i < layers.Count; i++)
+                {
+                    SceneSortingLayer layer = layers[i];
+                    if (layer == null)
+                    {
+                        continue;
+                    }
+
+                    if (!_layerOrders.ContainsKey(layer.Id))
+                    {
+                        _layerOrders[layer.Id] = layer.Order;
+                    }
+
+                    if (!hasDefault && layer.Id == SceneSortingLayer.DefaultId)
+                    {
+                        _defaultOrder = layer.Order;
+                        hasDefault = true;
+                    }
+                }
+            }
+
+            /// <summary>Compares two objects by resolved layer order, layer id, layer, order and id.</summary>
+            public int Compare(SceneObject a, SceneObject b)
+            {
+                if (ReferenceEquals(a, b))
+                {
+                    return 0;
+                }
+
+                if (a == null)
+                {
+                    return -1;
+                }
+
+                if (b == null)
+                {
+                    return 1;
+                }
+
+                int orderA = ResolveOrder(a.SortingLayerId);
+                int orderB = ResolveOrder(b.SortingLayerId);
+                int sortingLayerOrder = orderA.CompareTo(orderB);
                 if (sortingLayerOrder != 0)
                 {
                     return sortingLayerOrder;
@@ -67,7 +145,13 @@ namespace Alis.App.Engine.Engine2D
                 }
 
                 return a.Id.CompareTo(b.Id);
-            });
+            }
+
+            /// <summary>Resolves a layer id to its captured order or the default layer order.</summary>
+            private int ResolveOrder(int layerId)
+            {
+                return _layerOrders.TryGetValue(layerId, out int order) ? order : _defaultOrder;
+            }
         }
 
         /// <summary>

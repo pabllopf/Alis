@@ -154,6 +154,22 @@ namespace Alis.App.Engine.Engine2D
             return MaterialLibrary != null ? MaterialLibrary.Find(id) : null;
         }
 
+        /// <summary>Cached identifier-to-object entry validated against the live object list.</summary>
+        private struct ObjectIndexEntry
+        {
+            /// <summary>Index of the object in <see cref="Objects" />.</summary>
+            public int Index;
+            /// <summary>Object reference at the cached index.</summary>
+            public SceneObject Object;
+        }
+
+        /// <summary>Lazy identifier index over <see cref="Objects" /> for O(1) lookups.</summary>
+        private Dictionary<int, ObjectIndexEntry> _objectIndex;
+        /// <summary>List reference the index was built for.</summary>
+        private List<SceneObject> _objectIndexSource;
+        /// <summary>Object count observed when the index was built.</summary>
+        private int _objectIndexCount = -1;
+
         /// <summary>
         ///     Gets or sets the scene objects.
         /// </summary>
@@ -174,16 +190,81 @@ namespace Alis.App.Engine.Engine2D
         /// </summary>
         public List<SceneAudioClip> AudioClips { get; set; } = new List<SceneAudioClip>();
 
+        /// <summary>Rebuilds the lazy object identifier index from the current list.</summary>
+        private void RebuildObjectIndex()
+        {
+            if (_objectIndex == null)
+            {
+                _objectIndex = new Dictionary<int, ObjectIndexEntry>();
+            }
+
+            _objectIndex.Clear();
+            _objectIndexSource = Objects;
+            _objectIndexCount = Objects != null ? Objects.Count : 0;
+            if (Objects == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < Objects.Count; i++)
+            {
+                SceneObject candidate = Objects[i];
+                if (candidate == null || _objectIndex.ContainsKey(candidate.Id))
+                {
+                    continue;
+                }
+
+                _objectIndex[candidate.Id] = new ObjectIndexEntry {Index = i, Object = candidate};
+            }
+        }
+
         /// <summary>
-        ///     Finds an object by identifier.
+        ///     Finds an object by identifier using a validated O(1) index. External list mutations
+        ///     are detected by reference/count checks and by validating the cached entry.
         /// </summary>
         public SceneObject FindObject(int id)
         {
+            if (Objects == null)
+            {
+                return null;
+            }
+
+            if (_objectIndex == null || !ReferenceEquals(_objectIndexSource, Objects) ||
+                _objectIndexCount != Objects.Count)
+            {
+                RebuildObjectIndex();
+            }
+
+            if (_objectIndex.TryGetValue(id, out ObjectIndexEntry entry))
+            {
+                if (entry.Index >= 0 && entry.Index < Objects.Count &&
+                    ReferenceEquals(Objects[entry.Index], entry.Object))
+                {
+                    return entry.Object;
+                }
+
+                // The cached slot no longer contains the indexed reference (in-place insert,
+                // removal or replacement). Rebuild and validate the refreshed entry.
+                RebuildObjectIndex();
+                if (_objectIndex.TryGetValue(id, out entry) &&
+                    entry.Index >= 0 && entry.Index < Objects.Count &&
+                    ReferenceEquals(Objects[entry.Index], entry.Object))
+                {
+                    return entry.Object;
+                }
+
+                return null;
+            }
+
+            // A miss can be a genuine missing id or a same-count in-place replacement whose index
+            // was never observed before. Scan once for correctness and rebuild when found.
             for (int i = 0; i < Objects.Count; i++)
             {
-                if (Objects[i] != null && Objects[i].Id == id)
+                SceneObject candidate = Objects[i];
+                if (candidate != null && candidate.Id == id)
                 {
-                    return Objects[i];
+                    RebuildObjectIndex();
+                    return candidate;
                 }
             }
 

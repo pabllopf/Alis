@@ -65,6 +65,22 @@ namespace Alis.App.Engine.Engine2D
         /// The cost
         /// </summary>
         private readonly float[] _cost;
+        /// <summary>Maximum cell count accepted for a grid to avoid overflow and runaway memory.</summary>
+        private const int MaxGridCells = 16 * 1024 * 1024;
+        /// <summary>Reusable A* score buffers for this grid.</summary>
+        private float[] _gScore;
+        /// <summary>Reusable A* heuristic buffers for this grid.</summary>
+        private float[] _hScore;
+        /// <summary>Reusable A* parent index buffers for this grid.</summary>
+        private int[] _cameFrom;
+        /// <summary>Reusable A* closed-set buffers for this grid.</summary>
+        private bool[] _closed;
+        /// <summary>Reusable open heap for A* queries.</summary>
+        private MinHeap _heap;
+        /// <summary>Reusable path reconstruction scratch list.</summary>
+        private readonly List<int> _indicesScratch = new List<int>();
+        /// <summary>Lowest cell traversal cost currently present in the grid.</summary>
+        private float _minCost = 1f;
 
         /// <summary>Initializes an open rectangular grid.</summary>
         public SceneNavGrid(int width, int height, float cellSize = 1f, float originX = 0f, float originY = 0f)
@@ -74,13 +90,20 @@ namespace Alis.App.Engine.Engine2D
                 throw new ArgumentOutOfRangeException(nameof(width), "Grid dimensions must be positive.");
             }
 
+            long totalCells = (long)width * height;
+            if (totalCells > MaxGridCells)
+            {
+                throw new ArgumentOutOfRangeException(nameof(width), "Grid dimensions exceed the supported cell limit.");
+            }
+
             Width = width;
             Height = height;
             CellSize = cellSize > 0.0001f ? cellSize : 1f;
             OriginX = originX;
             OriginY = originY;
-            _blocked = new bool[width * height];
-            _cost = new float[width * height];
+            int count = (int)totalCells;
+            _blocked = new bool[count];
+            _cost = new float[count];
             for (int i = 0; i < _cost.Length; i++)
             {
                 _cost[i] = 1f;
@@ -157,12 +180,37 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
+            float previous = _cost[index];
             _cost[index] = safe;
+            if (safe < _minCost)
+            {
+                _minCost = safe;
+            }
+            else if (previous <= _minCost + 0.00001f && safe > previous)
+            {
+                RecomputeMinCost();
+            }
+
             Version++;
             return true;
         }
 
-        /// <summary>Returns the world-space center of a cell.</summary>
+        /// <summary>Recomputes the lowest traversal cost after raising the previous minimum cell.</summary>
+        private void RecomputeMinCost()
+        {
+            float min = float.PositiveInfinity;
+            for (int i = 0; i < _cost.Length; i++)
+            {
+                if (_cost[i] < min)
+                {
+                    min = _cost[i];
+                }
+            }
+
+            _minCost = float.IsInfinity(min) || min <= 0f ? 1f : min;
+        }
+
+        /// <summary>Returns the world-space center of a cell.</summary>        /// <summary>Returns the world-space center of a cell.</summary>
         public Vector2F CellToWorldCenter(int x, int y)
         {
             if (SourceMap != null)
@@ -211,33 +259,62 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            int minX = int.MaxValue;
-            int minY = int.MaxValue;
-            int maxX = int.MinValue;
-            int maxY = int.MinValue;
+            long minX = int.MaxValue;
+            long minY = int.MaxValue;
+            long maxX = int.MinValue;
+            long maxY = int.MinValue;
             int chunkSize = map.EffectiveChunkSize;
             foreach (TileChunk chunk in layer.LoadedChunks)
             {
-                minX = EngineMath.Min(minX, chunk.X * chunkSize);
-                minY = EngineMath.Min(minY, chunk.Y * chunkSize);
-                maxX = EngineMath.Max(maxX, chunk.X * chunkSize + chunkSize - 1);
-                maxY = EngineMath.Max(maxY, chunk.Y * chunkSize + chunkSize - 1);
+                long chunkMinX = (long)chunk.X * chunkSize;
+                long chunkMinY = (long)chunk.Y * chunkSize;
+                if (chunkMinX < minX)
+                {
+                    minX = chunkMinX;
+                }
+
+                if (chunkMinY < minY)
+                {
+                    minY = chunkMinY;
+                }
+
+                if (chunkMinX + chunkSize - 1 > maxX)
+                {
+                    maxX = chunkMinX + chunkSize - 1;
+                }
+
+                if (chunkMinY + chunkSize - 1 > maxY)
+                {
+                    maxY = chunkMinY + chunkSize - 1;
+                }
             }
 
-            int width = maxX - minX + 1;
-            int height = maxY - minY + 1;
+            long widthLong = maxX - minX + 1;
+            long heightLong = maxY - minY + 1;
+            if (widthLong <= 0 || heightLong <= 0 || widthLong > MaxGridCells || heightLong > MaxGridCells ||
+                widthLong * heightLong > MaxGridCells ||
+                minX < int.MinValue || minY < int.MinValue || maxX > int.MaxValue || maxY > int.MaxValue)
+            {
+                error = "Tilemap bounds exceed the supported navigation grid size.";
+                return false;
+            }
+
+            int width = (int)widthLong;
+            int height = (int)heightLong;
+            int mapMinX = (int)minX;
+            int mapMinY = (int)minY;
             SceneNavGrid result = new SceneNavGrid(width, height, map.TileSet.TileWidth > 0 ? map.TileSet.TileWidth : 1f)
             {
                 SourceMap = map,
-                MapOriginX = minX,
-                MapOriginY = minY
+                MapOriginX = mapMinX,
+                MapOriginY = mapMinY
             };
             bool[] rawBlocked = new bool[width * height];
             for (int y = 0; y < height; y++)
             {
                 for (int x = 0; x < width; x++)
                 {
-                    TileCell cell = map.GetTile(layerIndex, minX + x, minY + y);
+                    TileCell cell = map.GetTile(layerIndex, mapMinX + x, mapMinY + y);
                     if (cell.IsEmpty)
                     {
                         continue;
@@ -330,25 +407,26 @@ namespace Alis.App.Engine.Engine2D
             }
 
             int count = Width * Height;
-            float[] gScore = new float[count];
-            float[] hScore = new float[count];
-            int[] cameFrom = new int[count];
-            bool[] closed = new bool[count];
-            bool[] inOpen = new bool[count];
+            EnsureSearchBuffers(count);
+            float[] gScore = _gScore;
+            float[] hScore = _hScore;
+            int[] cameFrom = _cameFrom;
+            bool[] closed = _closed;
             for (int i = 0; i < count; i++)
             {
                 gScore[i] = float.PositiveInfinity;
                 hScore[i] = float.PositiveInfinity;
                 cameFrom[i] = -1;
+                closed[i] = false;
             }
 
             int startIndex = startY * Width + startX;
             int goalIndex = goalY * Width + goalX;
             gScore[startIndex] = 0f;
             hScore[startIndex] = Heuristic(startX, startY, goalX, goalY, options);
-            MinHeap heap = new MinHeap(count * 2);
+            MinHeap heap = _heap;
+            heap.Reset();
             heap.Push(startIndex, gScore[startIndex] + hScore[startIndex], hScore[startIndex], startY, startX);
-            inOpen[startIndex] = true;
             int expanded = 0;
             int bestIndex = startIndex;
             float bestHeuristic = hScore[startIndex];
@@ -358,7 +436,6 @@ namespace Alis.App.Engine.Engine2D
             {
                 HeapNode node = heap.Pop();
                 int currentIndex = node.Index;
-                inOpen[currentIndex] = false;
                 if (closed[currentIndex])
                 {
                     continue;
@@ -423,7 +500,6 @@ namespace Alis.App.Engine.Engine2D
                         cameFrom[neighborIndex] = currentIndex;
                         hScore[neighborIndex] = Heuristic(nx, ny, goalX, goalY, options);
                         heap.Push(neighborIndex, tentative + hScore[neighborIndex], hScore[neighborIndex], ny, nx);
-                        inOpen[neighborIndex] = true;
                     }
                 }
             }
@@ -446,7 +522,8 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            List<int> indices = new List<int>();
+            List<int> indices = _indicesScratch;
+            indices.Clear();
             int cursor = goalIndex;
             while (cursor != -1)
             {
@@ -577,7 +654,7 @@ namespace Alis.App.Engine.Engine2D
         /// <param name="goalY">The goal</param>
         /// <param name="options">The options</param>
         /// <returns>The float</returns>
-        private static float Heuristic(int x, int y, int goalX, int goalY, SceneNavPathOptions options)
+        private float Heuristic(int x, int y, int goalX, int goalY, SceneNavPathOptions options)
         {
             int dx = EngineMath.Abs(goalX - x);
             int dy = EngineMath.Abs(goalY - y);
@@ -593,7 +670,22 @@ namespace Alis.App.Engine.Engine2D
                 value = dx + dy;
             }
 
-            return value * options.HeuristicWeight;
+            // Scale the geometric distance by the cheapest cell cost so the heuristic stays
+            // admissible even when cells with costs below 1 are authored.
+            return value * options.HeuristicWeight * _minCost;
+        }
+
+        /// <summary>Allocates or reuses the per-grid A* search buffers.</summary>
+        private void EnsureSearchBuffers(int count)
+        {
+            if (_gScore == null || _gScore.Length < count)
+            {
+                _gScore = new float[count];
+                _hScore = new float[count];
+                _cameFrom = new int[count];
+                _closed = new bool[count];
+                _heap = new MinHeap(EngineMath.Min(count, 64));
+            }
         }
 
         /// <summary>
@@ -686,6 +778,12 @@ namespace Alis.App.Engine.Engine2D
             /// Gets or sets the value of the count
             /// </summary>
             public int Count { get; private set; }
+
+            /// <summary>Clears the heap while retaining its allocated storage for the next query.</summary>
+            public void Reset()
+            {
+                Count = 0;
+            }
 
             /// <summary>
             /// Pushes the index

@@ -736,8 +736,9 @@ namespace Alis.App.Engine.Engine2D
                 BodyBinding binding = pair.Value;
                 Body body = binding.Body;
                 SceneObject sceneObject = binding.SceneObject;
+                SceneWorldTransform current = SceneHierarchy.Resolve(_scene, sceneObject);
                 SceneHierarchy.SetWorldTransform(_scene, sceneObject, ToScene(body.Position),
-                    body.Rotation / SceneGeometry.DegreesToRadians, SceneHierarchy.GetWorldScale(_scene, sceneObject));
+                    body.Rotation / SceneGeometry.DegreesToRadians, current.Scale);
                 sceneObject.Velocity = ToScene(body.LinearVelocity);
                 sceneObject.AngularVelocity = body.AngularVelocity / SceneGeometry.DegreesToRadians;
             }

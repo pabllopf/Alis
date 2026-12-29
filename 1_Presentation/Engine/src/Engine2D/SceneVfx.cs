@@ -319,10 +319,37 @@ namespace Alis.App.Engine.Engine2D
         /// The scene vfx effect
         /// </summary>
         private readonly List<SceneVfxEffect> _effects = new List<SceneVfxEffect>();
+        /// <summary>Thread-local reusable draw list so software VFX drawing is allocation-free after warm-up.</summary>
+        [ThreadStatic]
+        private static List<VfxDrawItem> _drawScratch;
         /// <summary>
         /// The next effect id
         /// </summary>
         private int _nextEffectId = 1;
+
+        /// <summary>Prepared software draw item ordered by depth then stable insertion order.</summary>
+        private struct VfxDrawItem
+        {
+            /// <summary>Sorting depth captured from the effect/particle.</summary>
+            public int Depth;
+            /// <summary>Monotonic insertion order used as a stable tie-breaker.</summary>
+            public int Sequence;
+            /// <summary>Screen-space center X.</summary>
+            public float X;
+            /// <summary>Screen-space center Y.</summary>
+            public float Y;
+            /// <summary>Screen-space particle radius.</summary>
+            public float Radius;
+            /// <summary>Normalized particle color.</summary>
+            public Vector4F Color;
+        }
+
+        /// <summary>Compares draw items by depth then insertion order.</summary>
+        private static int CompareDrawItems(VfxDrawItem left, VfxDrawItem right)
+        {
+            int byDepth = left.Depth.CompareTo(right.Depth);
+            return byDepth != 0 ? byDepth : left.Sequence.CompareTo(right.Sequence);
+        }
 
         /// <summary>Gets or sets the global live-particle budget across all effects.</summary>
         public int GlobalParticleBudget { get; set; } = 2000;
@@ -489,10 +516,10 @@ namespace Alis.App.Engine.Engine2D
             }
 
             float dt = EngineMathF.Min(deltaTime, 1f);
-            List<SceneVfxEffect> snapshot = new List<SceneVfxEffect>(_effects);
-            for (int i = 0; i < snapshot.Count; i++)
+            int effectCount = _effects.Count;
+            for (int i = 0; i < effectCount; i++)
             {
-                SceneVfxEffect effect = snapshot[i];
+                SceneVfxEffect effect = _effects[i];
                 float remaining = dt;
                 if (effect.DelayRemaining > 0f)
                 {
@@ -522,25 +549,42 @@ namespace Alis.App.Engine.Engine2D
                 throw new ArgumentNullException(nameof(framebuffer));
             }
 
-            int drawn = 0;
             float safeZoom = EngineMathF.Max(0.0001f, zoom);
+            List<VfxDrawItem> items = _drawScratch ?? (_drawScratch = new List<VfxDrawItem>());
+            items.Clear();
+            int sequence = 0;
             for (int e = 0; e < _effects.Count; e++)
             {
                 SceneVfxEffect effect = _effects[e];
-                for (int i = 0; i < effect.Particles.Particles.Count; i++)
+                int effectDepth = effect.Config != null ? effect.Config.Depth : 0;
+                IReadOnlyList<Particle> particles = effect.Particles.Particles;
+                for (int i = 0; i < particles.Count; i++)
                 {
-                    Particle particle = effect.Particles.Particles[i];
+                    Particle particle = particles[i];
                     float screenX = framebuffer.Width * 0.5f + (particle.Position.X - cameraCenter.X) * safeZoom;
                     float screenY = framebuffer.Height * 0.5f + (particle.Position.Y - cameraCenter.Y) * safeZoom;
                     float radius = EngineMathF.Max(0.5f, particle.CurrentSize * safeZoom * 0.5f * EngineMathF.Max(0.05f, particle.Stretch));
                     Color color = particle.CurrentColor;
-                    Vector4F normalized = new Vector4F(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f);
-                    framebuffer.FillCircle(screenX, screenY, radius, normalized);
-                    drawn++;
+                    items.Add(new VfxDrawItem
+                    {
+                        Depth = effectDepth + particle.Depth,
+                        Sequence = sequence++,
+                        X = screenX,
+                        Y = screenY,
+                        Radius = radius,
+                        Color = new Vector4F(color.R / 255f, color.G / 255f, color.B / 255f, color.A / 255f)
+                    });
                 }
             }
 
-            return drawn;
+            items.Sort(CompareDrawItems);
+            for (int i = 0; i < items.Count; i++)
+            {
+                VfxDrawItem item = items[i];
+                framebuffer.FillCircle(item.X, item.Y, item.Radius, item.Color);
+            }
+
+            return items.Count;
         }
 
         /// <summary>

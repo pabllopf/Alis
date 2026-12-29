@@ -86,7 +86,33 @@ the existing assemblies.
   being swallowed silently.
 - **Tests:** `EngineHardeningTests` added and an existing nested-modal expectation updated.
 
-## Phase 3 — Engine2D runtime performance (pending)
+## Phase 3 — Engine2D runtime performance (done)
+
+- **O(1) scene object lookup:** `SceneDocument.FindObject` now uses a lazy
+  identifier→object index validated against the live list reference, count and cached slot
+  reference. In-place list mutations and list reassignment are detected and rebuild the index,
+  while repeated lookups across hierarchy resolution, ECS sync, culling, gameplay, validation
+  and physics avoid linear scans.
+- **Allocation-free hierarchy resolution:** `SceneHierarchy.Resolve` no longer allocates a
+  `HashSet<int>` per call; the existing depth guard bounds corrupt cyclic links, and ancestor
+  checks also use the bounded walk without allocating.
+- **Allocation-free render sorting:** `SceneRenderUtility.FillSortedForRendering` reuses a
+  thread-local comparer with a cached comparison delegate and captures sorting-layer orders
+  once per sort pass instead of scanning layers per comparison and allocating a closure.
+- **Single transform resolution per object:** `SceneGeometry` exposes transform overloads for
+  world polygons, bounds, corners and line endpoints; the software renderer, GL renderer,
+  culling system and physics synchronization resolve each parented object once instead of
+  3–5 times per frame.
+- **Navigation hardening:** grid cells are bounded and overflow-checked in the constructor and
+  tilemap adapter; A* score/closed buffers, heap and reconstruction list are reused per grid;
+  the heuristic scales by the lowest cell cost so costs below `1` remain admissible.
+- **VFX runtime:** `Update` iterates a count snapshot instead of copying the effect list every
+  frame, and `DrawToSoftware` uses a reusable thread-local sorted draw list honoring effect and
+  particle depth with stable insertion order.
+- **Tilemap bounds queries:** `GetCellsInBounds` rejects chunks whose conservative world bounds
+  cannot intersect the query rectangle before iterating their cells.
+- **Tests:** `EngineRuntimePerformanceTests` covers index invalidation, allocation budgets after
+  warm-up, geometry overload parity, navigation overflow/low-cost paths and VFX depth ordering.
 
 ## Phase 4 — Editor and core reliability (pending)
 
@@ -97,4 +123,6 @@ the existing assemblies.
 - Phase 1: `dotnet build alis.slnx -c Debug` — 0 warnings, 0 errors;
   `Alis.App.Engine.Test` — 2484 passed, 0 failed.
 - Phase 2: `dotnet build alis.slnx -c Debug` — 0 warnings, 0 errors;
-  `Alis.App.Engine.Test` — 2489 passed, 0 failed (pending full run in this phase).
+  `Alis.App.Engine.Test` — 2489 passed, 0 failed.
+- Phase 3: `dotnet build alis.slnx -c Debug` — 0 warnings, 0 errors;
+  `Alis.App.Engine.Test` — 2493 passed, 0 failed.

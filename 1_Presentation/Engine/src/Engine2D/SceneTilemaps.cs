@@ -1061,12 +1061,32 @@ namespace Alis.App.Engine.Engine2D
             int size = EffectiveChunkSize;
             foreach (TileChunk chunk in layer.Chunks.Values)
             {
+                int baseX = chunk.X * size;
+                int baseY = chunk.Y * size;
+                Vector2F c00 = CellToWorldCenter(baseX, baseY);
+                Vector2F c10 = CellToWorldCenter(baseX + size - 1, baseY);
+                Vector2F c01 = CellToWorldCenter(baseX, baseY + size - 1);
+                Vector2F c11 = CellToWorldCenter(baseX + size - 1, baseY + size - 1);
+                Vector2F stepX = CellToWorldCenter(baseX + 1, baseY) - c00;
+                Vector2F stepY = CellToWorldCenter(baseX, baseY + 1) - c00;
+                float margin = EngineMathF.Abs(stepX.X) + EngineMathF.Abs(stepX.Y) +
+                               EngineMathF.Abs(stepY.X) + EngineMathF.Abs(stepY.Y) + 0.001f;
+                float chunkMinX = EngineMathF.Min(EngineMathF.Min(c00.X, c10.X), EngineMathF.Min(c01.X, c11.X)) - margin;
+                float chunkMinY = EngineMathF.Min(EngineMathF.Min(c00.Y, c10.Y), EngineMathF.Min(c01.Y, c11.Y)) - margin;
+                float chunkMaxX = EngineMathF.Max(EngineMathF.Max(c00.X, c10.X), EngineMathF.Max(c01.X, c11.X)) + margin;
+                float chunkMaxY = EngineMathF.Max(EngineMathF.Max(c00.Y, c10.Y), EngineMathF.Max(c01.Y, c11.Y)) + margin;
+                if (chunkMaxX < worldBounds.Min.X || chunkMinX > worldBounds.Max.X ||
+                    chunkMaxY < worldBounds.Min.Y || chunkMinY > worldBounds.Max.Y)
+                {
+                    continue;
+                }
+
                 foreach (KeyValuePair<int, TileCell> pair in chunk.Cells)
                 {
                     int localX = pair.Key % size;
                     int localY = pair.Key / size;
-                    int x = chunk.X * size + localX;
-                    int y = chunk.Y * size + localY;
+                    int x = baseX + localX;
+                    int y = baseY + localY;
                     Vector2F center = CellToWorldCenter(x, y);
                     if (!worldBounds.Contains(center))
                     {
