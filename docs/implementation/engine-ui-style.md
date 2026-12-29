@@ -100,6 +100,11 @@ Learn/Community catalog.
   a 2 px blue marker for open tool windows and a neutral icon tone when hidden.
 - **Tool windows:** `Panel` background, `PanelAlt` active title, `Background` inactive title and
   menu bar; tabs use `Background` for the strip and `PanelAlt` for the active tab.
+- **Top playback bar:** keeps the menu bar `Background` and shows only three centered rounded
+  `Surface` buttons — Play, Pause and Step Forward — with semantic hover states and localized
+  tooltips. Hamburger, history arrows, solution selector and editor shortcut buttons are no longer
+  rendered in this strip; menus remain in the native macOS menu bar or in-window menu groups on
+  other hosts.
 - **Asset browser:** selected tiles use `Selection` with `SelectionBorder`; hovered tiles use
   `SurfaceHover`; resting tiles use `PanelAlt` with a `Border` outline. Folder rows and list rows
   follow the same selected/hover colours.

@@ -96,6 +96,27 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     The dock space top bar renders only the centered play, pause and step controls.
+        /// </summary>
+        [NativeImGuiFact]
+        public void DockSpaceMenu_Update_RendersCompactPlaybackBar()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWork();
+            DockSpaceMenu menu = new DockSpaceMenu(spaceWork);
+
+            ImDrawData drawData = session.RenderWindow(() =>
+            {
+                ImGui.Begin("DockSpace Demo");
+                menu.Update();
+                ImGui.End();
+            });
+
+            Assert.True(drawData.Valid != 0);
+            Assert.True(drawData.TotalVtxCount > 0);
+        }
+
+        /// <summary>
         ///     Initializing the top menu wires the space work into the shared menu action dispatcher.
         /// </summary>
         [Fact]

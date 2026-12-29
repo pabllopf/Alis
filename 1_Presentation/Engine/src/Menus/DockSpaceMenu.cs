@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Data.Localization;
@@ -100,41 +101,11 @@ namespace Alis.App.Engine.Menus
         }
 
         /// <summary>
-        ///     Renders the menu bar content
+        ///     Renders the menu bar content.
         /// </summary>
         private void RenderMenuBarContent()
         {
-            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Surface);
-
-            if (ImGui.Button($"{FontAwesome5.Bars}"))
-            {
-                Logger.Info("Show normal menu...");
-            }
-
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.ArrowLeft}"))
-            {
-                Logger.Info("Retrocediendo...");
-            }
-
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.ArrowRight}"))
-            {
-                Logger.Info("Avanzando...");
-            }
-
-            ImGui.SameLine();
-
-            RenderSolutionCombo();
-
-            ImGui.SameLine();
-
             RenderControlButtons();
-            
-            ImGui.PopStyleColor(2);
         }
 
         /// <summary>
@@ -155,89 +126,58 @@ namespace Alis.App.Engine.Menus
         }
 
         /// <summary>
-        ///     Renders the solution combo box
-        /// </summary>
-        private static void RenderSolutionCombo()
-        {
-            ImGui.SetNextItemWidth(100);
-            if (ImGui.BeginCombo("##Solution Name", $"{FontAwesome5.Font} {Loc.T("Sample")}", ImGuiComboFlags.HeightLarge))
-            {
-                ImGui.Separator();
-                _ = ImGui.Selectable($"{FontAwesome5.Plus} {Loc.T("New Solution")}");
-
-                _ = ImGui.Selectable($"{FontAwesome5.FolderOpen} {Loc.T("Open Solution")}");
-
-                ImGui.Separator();
-                ImGui.TextDisabled(Loc.T("Recent Solutions"));
-                _ = ImGui.Selectable(Loc.T("Sample Solution"));
-
-                ImGui.EndCombo();
-            }
-        }
-
-        /// <summary>
         ///     Renders the control buttons
         /// </summary>
         private void RenderControlButtons()
         {
-            float controlOffset = ImGui.GetWindowWidth() * 0.5f - 65;
-            ImGui.SameLine(controlOffset);
+            const float buttonWidth = 44f;
+            const float buttonHeight = 24f;
+            const float spacing = 6f;
+            float totalWidth = (buttonWidth * 3f) + (spacing * 2f);
+            float controlOffset = MathF.Max(0f, (ImGui.GetWindowWidth() - totalWidth) * 0.5f);
+            ImGui.SetCursorPosX(controlOffset);
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.SurfaceHover);
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.SurfacePressed);
+            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f);
 
-            if (ImGui.Button($"{FontAwesome5.Play}"))
+            if (ImGui.Button($"{FontAwesome5.Play}##TopBarPlay", new Vector2F(buttonWidth, buttonHeight)))
             {
                 SpaceWork?.Editor?.Play();
                 Logger.Info("Iniciando...");
             }
 
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.Stop}"))
+            if (ImGui.IsItemHovered())
             {
-                SpaceWork?.Editor?.Stop();
-                Logger.Info("Deteniendo...");
+                ImGui.SetTooltip(Loc.T("Play"));
             }
 
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.Pause}"))
+            ImGui.SameLine(0f, spacing);
+            if (ImGui.Button($"{FontAwesome5.Pause}##TopBarPause", new Vector2F(buttonWidth, buttonHeight)))
             {
                 SpaceWork?.Editor?.TogglePause();
                 Logger.Info("Pausando...");
             }
 
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.Pen}"))
+            if (ImGui.IsItemHovered())
             {
-                if (SpaceWork?.Editor != null)
-                {
-                    SpaceWork.Editor.Tool = EditorTool.Move;
-                }
-
-                Logger.Info("Editando...");
+                ImGui.SetTooltip(Loc.T("Pause"));
             }
 
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.Save}"))
+            ImGui.SameLine(0f, spacing);
+            if (ImGui.Button($"{FontAwesome5.StepForward}##TopBarStep", new Vector2F(buttonWidth, buttonHeight)))
             {
-                SpaceWork?.Editor?.SaveScene(SpaceWork.Project.Path);
-                Logger.Info("Saving...");
+                SpaceWork?.Editor?.Step();
+                Logger.Info("Paso...");
             }
 
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.FileCode}"))
+            if (ImGui.IsItemHovered())
             {
-                Logger.Info("Code...");
+                ImGui.SetTooltip(Loc.T("Step"));
             }
 
-            ImGui.SameLine();
-
-            if (ImGui.Button($"{FontAwesome5.Cog}"))
-            {
-                Logger.Info("Settings...");
-            }
+            ImGui.PopStyleVar();
+            ImGui.PopStyleColor(3);
         }
 
         /// <summary>
