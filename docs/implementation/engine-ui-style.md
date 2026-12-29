@@ -131,6 +131,12 @@ Learn/Community catalog.
   `Background` results list using `Selection` highlights and semantic type icons, a `Canvas`
   preview pane with line numbers, and a footer with the result path plus an accent
   **Open In Right Split** link button. See [search-everywhere.md](search-everywhere.md).
+- **Git windows:** the Changes and History windows follow Rider's Git tool window: a dark inner
+  navigation rail (`Local Changes`, `Branches`, `Log`, `Console`), flat toolbar icon/text buttons,
+  a branch selector pill, Rider-style filter bar and commit table with colored graph lanes, ref
+  badges and date groups, a commit details card with changed files, and a Local Changes view with
+  grouped staged/unstaged rows, commit composer and tinted unified diff card. See
+  [git-window.md](git-window.md).
 - **Settings and Preferences:** both the editor Settings window and the Hub Preferences section
   share `Editor/PreferencesUi.cs`. They use a `Background` category sidebar with live search,
   icon rows and blue `Selection` highlights, a `Panel` content pane with a large heading and

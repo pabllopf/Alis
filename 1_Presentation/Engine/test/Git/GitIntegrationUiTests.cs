@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using Alis.App.Engine.Core;
@@ -116,6 +117,64 @@ namespace Alis.App.Engine.Test.Git
                 Assert.True(history.Branches.Count >= 1);
                 Assert.True(history.Commits.Count >= 1);
                 Assert.Equal("initial scene", history.Commits[0].Subject);
+            }
+            finally
+            {
+                DeleteDirectory(root);
+            }
+        }
+
+        /// <summary>
+        ///     Git windows expose Rider-style sections, filter the commit log and load changed files.
+        /// </summary>
+        [NativeImGuiFact]
+        public void GitWindows_FilterCommitLogListFilesAndSwitchSections()
+        {
+            if (!GitService.IsAvailable)
+            {
+                return;
+            }
+
+            string root = Path.Combine(Path.GetTempPath(), "alis-git-filter-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(root);
+            try
+            {
+                Assert.True(GitService.Init(root).Success);
+                ConfigureIdentity(root);
+                File.WriteAllText(Path.Combine(root, "scene.json"), "{}\n");
+                Assert.True(GitService.StageAll(root).Success);
+                Assert.True(GitService.Commit(root, "initial scene").Success);
+                File.WriteAllText(Path.Combine(root, "notes.txt"), "notes\n");
+                Assert.True(GitService.StageAll(root).Success);
+                Assert.True(GitService.Commit(root, "add notes").Success);
+
+                using NativeImGuiSession session = NativeImGuiSession.Create();
+                SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+                spaceWork.Project = new Project("Git UI", root, "Local", "now", "1.0.0");
+
+                HistoryWindow history = new HistoryWindow(spaceWork);
+                ImDrawData logData = session.RenderWindow(history.Render);
+                Assert.True(logData.Valid != 0);
+                Assert.Equal(2, history.Commits.Count);
+                Assert.Equal(2, history.FilteredCommitCount);
+
+                history.SetLogFiltersForTests("Tester", "initial", 0);
+                Assert.Equal(1, history.FilteredCommitCount);
+                Assert.Equal("add notes", history.Commits[0].Subject);
+                Assert.Equal("initial scene", history.Commits[1].Subject);
+                List<GitCommitFileChange> files = GitService.GetCommitFiles(root, history.Commits[1].Hash, out _);
+                Assert.Contains(files, file => file.Path == "scene.json" && file.Status == "A");
+                ImDrawData filteredData = session.RenderWindow(history.Render);
+                Assert.True(filteredData.Valid != 0);
+
+                history.SetLogFiltersForTests(string.Empty, string.Empty, 1);
+                Assert.Equal(2, history.FilteredCommitCount);
+                history.ShowSection(GitSection.Branches);
+                Assert.Equal(GitSection.Branches, history.Section);
+                ImDrawData branchesData = session.RenderWindow(history.Render);
+                Assert.True(branchesData.Valid != 0);
+                history.ShowSection(GitSection.Log);
+                Assert.Equal(GitSection.Log, history.Section);
             }
             finally
             {

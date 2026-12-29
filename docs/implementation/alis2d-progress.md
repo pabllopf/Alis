@@ -166,6 +166,16 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 - **Verification**: `Engine.Test` 303; `Alis.Test` 1114 + 4 skipped; `Hub.Test` 108; `Alis` Release `netstandard2.0`
   succeeded; Release AOT publish `osx-arm64` and `browser-wasm` succeeded. Commit: `4f5b0bd7a`.
 
+### Rider-style Git window refresh (29/12/2026)
+
+- `ChangesWindow` and `HistoryWindow` were redesigned around shared `GitUi` primitives (inner
+  navigation rail, flat toolbar buttons, branch selector, badges and cards) to match Rider's Git
+  tool window. The Log section adds branch/user/date/text filters, date-grouped rows with graph
+  lanes and ref chips, and a changed-files details panel; the Local Changes section adds grouped
+  staged/unstaged rows, commit composer, compact stage/discard actions and a tinted diff card.
+  `GitService` adds revision-scoped history and commit file listing. See
+  [git-window.md](git-window.md).
+
 
 ## Cross-platform engine export (26/12/2026)
 

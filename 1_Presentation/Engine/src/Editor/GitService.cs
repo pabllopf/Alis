@@ -244,6 +244,16 @@ namespace Alis.App.Engine.Editor
         public string Subject { get; internal set; } = string.Empty;
     }
 
+    /// <summary>One file touched by a commit, as reported by <c>git show --name-status</c>.</summary>
+    public sealed class GitCommitFileChange
+    {
+        /// <summary>Gets the status letter or status pair (for example <c>M</c> or <c>R100</c>).</summary>
+        public string Status { get; internal set; } = string.Empty;
+
+        /// <summary>Gets the repository-relative path (or rename source/target pair).</summary>
+        public string Path { get; internal set; } = string.Empty;
+    }
+
     /// <summary>
     ///     Safe, dependency-free Git/GitHub integration built on the system <c>git</c> CLI.
     ///     Every operation is non-throwing, uses argument lists (no shell expansion), disables
@@ -536,7 +546,13 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>Returns recent commits in reverse chronological order with limit/branch filtering.</summary>
         public static List<GitCommitInfo> GetHistory(string repositoryRoot, int limit, bool allBranches,
-            out string error)
+            out string error) => GetHistory(repositoryRoot, limit, allBranches, string.Empty, out error);
+
+        /// <summary>
+        ///     Returns recent commits in reverse chronological order, optionally scoped to one ref or tag.
+        /// </summary>
+        public static List<GitCommitInfo> GetHistory(string repositoryRoot, int limit, bool allBranches,
+            string revision, out string error)
         {
             error = string.Empty;
             List<GitCommitInfo> commits = new List<GitCommitInfo>();
@@ -549,6 +565,10 @@ namespace Alis.App.Engine.Editor
             if (allBranches)
             {
                 args.Add("--all");
+            }
+            else if (!string.IsNullOrWhiteSpace(revision))
+            {
+                args.Add(revision.Trim());
             }
 
             GitCommandResult result = RunRaw(repositoryRoot, args.ToArray(), 20000);
@@ -594,6 +614,55 @@ namespace Alis.App.Engine.Editor
             }
 
             return commits;
+        }
+
+        /// <summary>Returns the files changed by a commit using <c>git show --name-status</c>.</summary>
+        public static List<GitCommitFileChange> GetCommitFiles(string repositoryRoot, string hash, out string error)
+        {
+            error = string.Empty;
+            List<GitCommitFileChange> files = new List<GitCommitFileChange>();
+            string commit = (hash ?? string.Empty).Trim();
+            if (commit.Length == 0 || commit.StartsWith("-", StringComparison.Ordinal))
+            {
+                return files;
+            }
+
+            GitCommandResult result = RunRaw(repositoryRoot,
+                new[] {"show", "--no-color", "--name-status", "--format=", commit}, 15000);
+            if (!result.Success)
+            {
+                error = string.IsNullOrWhiteSpace(result.Error) ? result.Summary : result.Error.Trim();
+                return files;
+            }
+
+            string[] lines = (result.Output ?? string.Empty).Split(new[] {'\r', '\n'},
+                StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string line = lines[i].Trim();
+                int tab = line.IndexOf('\t');
+                if (tab <= 0)
+                {
+                    continue;
+                }
+
+                string status = line.Substring(0, tab).Trim();
+                string path = line.Substring(tab + 1).Trim();
+                int secondTab = path.IndexOf('\t');
+                if (secondTab > 0)
+                {
+                    path = path.Substring(0, secondTab).Trim() + " <- " + path.Substring(secondTab + 1).Trim();
+                }
+
+                if (path.Length == 0)
+                {
+                    continue;
+                }
+
+                files.Add(new GitCommitFileChange {Status = status, Path = path});
+            }
+
+            return files;
         }
 
         /// <summary>Returns a unified diff for one path, optionally from the index.</summary>
