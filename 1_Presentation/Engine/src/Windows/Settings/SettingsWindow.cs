@@ -643,6 +643,17 @@ namespace Alis.App.Engine.Windows.Settings
             PreferencesUi.ValueRow(Loc.T("Search"), Shortcuts.Search);
             PreferencesUi.ValueRow(Loc.T("Preferences"), Shortcuts.Preferences);
             PreferencesUi.Hint(Loc.T("Shortcuts follow the active desktop platform. Scene hotkeys: Q/W/E/R switch tools, F frames the selection, Home frames the scene and arrow keys nudge."));
+            if (PreferencesUi.RowButton(Loc.T("Shortcuts"), Loc.T("Open Shortcuts Window"), "settingsOpenShortcuts", 260f))
+            {
+                SpaceWork?.ShortcutsWindow?.Open();
+            }
+
+            if (PreferencesUi.RowButton(Loc.T("Shortcuts"), Loc.T("Reset defaults"), "settingsResetShortcuts", 260f))
+            {
+                ShortcutManager.ResetDefaults();
+                _preferences.ShortcutOverridesJson = ShortcutManager.SerializeOverrides();
+                ApplyAndSaveDiagnostics(false);
+            }
 
             PreferencesUi.GroupHeader(Loc.T("Input overrides"));
             string overrides = _preferences.InputOverridesJson ?? string.Empty;

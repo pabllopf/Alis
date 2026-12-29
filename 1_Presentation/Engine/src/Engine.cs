@@ -43,6 +43,7 @@ using Alis.App.Engine.Demos;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Menus;
+using Alis.App.Engine.Shortcut;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
 using Alis.Core.Aspect.Fluent;
@@ -1718,6 +1719,7 @@ namespace Alis.App.Engine
             _spaceWork.TopMenuMac.EnsureInstalled();
                 
             _spaceWork.DockSpaceMenu.Update();
+            ShortcutManager.ProcessInput(_spaceWork);
                
             bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
             float sidebarStripWidth = GetSidebarStripWidth();

@@ -120,6 +120,9 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets or sets persisted input binding overrides JSON.</summary>
         public string InputOverridesJson { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets persisted editor shortcut overrides JSON.</summary>
+        public string ShortcutOverridesJson { get; set; } = string.Empty;
+
         /// <summary>Gets or sets the minimum trace level name (Off/Critical/Error/Warning/Info/Debug/Trace).</summary>
         public string TraceLevel { get; set; } = "Info";
 
@@ -427,6 +430,12 @@ namespace Alis.App.Engine.Engine2D
                 changed = true;
             }
 
+            if (ShortcutOverridesJson == null)
+            {
+                ShortcutOverridesJson = string.Empty;
+                changed = true;
+            }
+
             LogLevel traceLevel;
             if (!EngineDiagnostics.TryParseLevel(TraceLevel, out traceLevel))
             {
@@ -677,6 +686,7 @@ namespace Alis.App.Engine.Engine2D
             SyntaxHighlighting = true;
             AutoClosingPairs = true;
             InputOverridesJson = string.Empty;
+            ShortcutOverridesJson = string.Empty;
         }
 
         /// <summary>Resets diagnostics and trace preferences to defaults.</summary>
@@ -742,6 +752,7 @@ namespace Alis.App.Engine.Engine2D
             Gamma = Gamma,
             Vignette = Vignette,
             InputOverridesJson = InputOverridesJson,
+            ShortcutOverridesJson = ShortcutOverridesJson,
             TraceLevel = TraceLevel,
             EnableDebugValidation = EnableDebugValidation,
             StrictValidation = StrictValidation,
@@ -932,6 +943,7 @@ namespace Alis.App.Engine.Engine2D
             AppendBool(builder, ref first, "ShowGrid", preferences.ShowGrid);
             AppendFloat(builder, ref first, "UiScale", preferences.UiScale);
             AppendString(builder, ref first, "InputOverridesJson", preferences.InputOverridesJson);
+            AppendString(builder, ref first, "ShortcutOverridesJson", preferences.ShortcutOverridesJson);
             AppendString(builder, ref first, "TraceLevel", preferences.TraceLevel);
             AppendBool(builder, ref first, "EnableDebugValidation", preferences.EnableDebugValidation);
             AppendBool(builder, ref first, "StrictValidation", preferences.StrictValidation);
@@ -1050,6 +1062,7 @@ namespace Alis.App.Engine.Engine2D
                     Gamma = GetFloat(root, "Gamma", 1f),
                     Vignette = GetFloat(root, "Vignette", 0f),
                     InputOverridesJson = GetString(root, "InputOverridesJson", string.Empty),
+                    ShortcutOverridesJson = GetString(root, "ShortcutOverridesJson", string.Empty),
                     TraceLevel = GetString(root, "TraceLevel", "Info"),
                     EnableDebugValidation = GetBool(root, "EnableDebugValidation", true),
                     StrictValidation = GetBool(root, "StrictValidation", true),

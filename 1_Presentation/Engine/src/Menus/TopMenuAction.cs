@@ -10,6 +10,7 @@ using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Extensions;
 using Alis.App.Engine.Localization;
+using Alis.App.Engine.Shortcut;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
@@ -84,6 +85,7 @@ namespace Alis.App.Engine.Menus
         {
             MenuActions["About Alis"] = AboutAlis;
             MenuActions["Preferences"] = Preferences;
+            MenuActions["Shortcuts..."] = OpenShortcutsWindow;
             MenuActions["Quit Alis"] = QuitAlis;
             MenuActions["Open Hub"] = OpenHub;
             MenuActions["Open Editor"] = OpenEditor;
@@ -211,6 +213,19 @@ namespace Alis.App.Engine.Menus
             MenuActions["Animation Editor"] = ShowInspector;
             MenuActions["Scene Summary"] = ShowSceneSummary;
             MenuActions["Console Command Help"] = ConsoleCommandHelp;
+            MenuActions["Select Tool"] = () => SetTool(EditorTool.Select);
+            MenuActions["Move Tool"] = () => SetTool(EditorTool.Move);
+            MenuActions["Rotate Tool"] = () => SetTool(EditorTool.Rotate);
+            MenuActions["Scale Tool"] = () => SetTool(EditorTool.Scale);
+            MenuActions["Nudge Left"] = () => NudgeSelected(-1f, 0f);
+            MenuActions["Nudge Right"] = () => NudgeSelected(1f, 0f);
+            MenuActions["Nudge Up"] = () => NudgeSelected(0f, -1f);
+            MenuActions["Nudge Down"] = () => NudgeSelected(0f, 1f);
+            MenuActions["Layout: 2 by 3"] = () => RequestWorkspaceLayout(EditorWorkspaceLayout.TwoByThree);
+            MenuActions["Layout: 4 Split"] = () => RequestWorkspaceLayout(EditorWorkspaceLayout.FourSplit);
+            MenuActions["Layout: Default"] = () => RequestWorkspaceLayout(EditorWorkspaceLayout.Default);
+            MenuActions["Layout: Tall"] = () => RequestWorkspaceLayout(EditorWorkspaceLayout.Tall);
+            MenuActions["Layout: Wide"] = () => RequestWorkspaceLayout(EditorWorkspaceLayout.Wide);
             MenuActions["Open Node Graph Editor"] = ShowNodeGraph;
             MenuActions["Open Script Editor"] = ShowScriptEditor;
             MenuActions["Extensions..."] = ShowExtensions;
@@ -622,6 +637,49 @@ namespace Alis.App.Engine.Menus
 
             ShowWindow(EditorToolWindowId.Settings);
             Status(Loc.T("Preferences opened in Settings."));
+        }
+
+        /// <summary>Opens the editor Shortcuts configuration window.</summary>
+        private static void OpenShortcutsWindow()
+        {
+            _spaceWork?.ShortcutsWindow?.Open();
+        }
+
+        /// <summary>Sets the active scene manipulation tool.</summary>
+        private static void SetTool(EditorTool tool)
+        {
+            if (_spaceWork?.Editor == null)
+            {
+                return;
+            }
+
+            _spaceWork.Editor.Tool = tool;
+            Status(Loc.F("Tool: {0}", tool));
+        }
+
+        /// <summary>Nudges the selected object by one snap step in the requested direction.</summary>
+        private static void NudgeSelected(float x, float y)
+        {
+            EditorState editor = _spaceWork?.Editor;
+            if (editor == null || editor.GetSelectedObject() == null)
+            {
+                return;
+            }
+
+            float step = editor.SnapEnabled ? editor.SnapSize : 1f;
+            if (ImGui.GetIo().KeyShift)
+            {
+                step *= 4f;
+            }
+
+            editor.NudgeSelected(new Vector2F(x * step, y * step));
+        }
+
+        /// <summary>Requests a named workspace dock layout for the next frame.</summary>
+        private static void RequestWorkspaceLayout(EditorWorkspaceLayout layout)
+        {
+            _spaceWork?.ToolWindows?.RequestLayout(layout);
+            Status(Loc.F("Layout: {0}", EditorWorkspaceLayouts.GetLabelKey(layout)));
         }
 
         /// <summary>

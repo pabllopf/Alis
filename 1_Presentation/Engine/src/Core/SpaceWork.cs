@@ -204,6 +204,7 @@ namespace Alis.App.Engine.Core
             ConsoleWindow = new ConsoleWindow(this);
             GameWindow = new GameWindow(this);
             SettingsWindow = new SettingsWindow(this);
+            ShortcutsWindow = new ShortcutsWindow(this);
             InspectorWindow = new InspectorWindow(this);
             NodeGraphWindow = new NodeGraphWindow(this);
             ScriptEditorWindow = new ScriptEditorWindow(this);
@@ -545,6 +546,9 @@ namespace Alis.App.Engine.Core
         /// </summary>
         internal GameWindow GameWindow { get; }
 
+        /// <summary>Gets the standalone Shortcuts configuration window.</summary>
+        public ShortcutsWindow ShortcutsWindow { get; }
+
         /// <summary>
         ///     Gets the value of the inspector window
         /// </summary>
@@ -707,6 +711,7 @@ namespace Alis.App.Engine.Core
             ExportWindow.Initialize();
             NotificationsWindow.Initialize();
             SettingsWindow.Initialize();
+            ShortcutsWindow.Initialize();
             HubWindow.OnInit();
         }
         
@@ -750,6 +755,7 @@ namespace Alis.App.Engine.Core
             ExportWindow.Start();
             NotificationsWindow.Start();
             SettingsWindow.Start();
+            ShortcutsWindow.Start();
             HubWindow.OnStart();
         }
 
@@ -952,6 +958,7 @@ namespace Alis.App.Engine.Core
                 MetricsWindow.Render();
             }
 
+            ShortcutsWindow.Render();
             BottomMenu.RenderInline();
         }
     }

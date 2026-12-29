@@ -210,6 +210,11 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   documentation results. The `Documentation` modal uses the same dark modal style with result
   cards, an inline markdown viewer, Esc/Close/Back controls and an indexed-document counter. See
   [help-menu.md](help-menu.md).
+- **Shortcuts window:** Alis → **Shortcuts...** opens a Unity-style configuration window with a
+  key-state legend, keyboard/mouse visualization, category browser, searchable Command / Context
+  / Type / Shortcut table, Default/Custom preset selector and Import/Export/Reset actions;
+  shortcuts are configurable for 151 editor commands and persisted in preferences. See
+  [shortcuts-window.md](shortcuts-window.md).
 - **Search Everywhere:** the toolbar magnifier opens a large rounded `Panel` modal with a tab
   strip (All, Classes, Files, Symbols, Actions, Text, Assets, Scene), a blue-bordered focused
   search field, a `Background` results list with two-line rows, kind badges, selection accents

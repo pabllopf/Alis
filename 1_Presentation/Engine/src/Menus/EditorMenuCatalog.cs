@@ -23,6 +23,7 @@ namespace Alis.App.Engine.Menus
             AppMenuGroup alis = Group("Alis");
             Add(alis, "About Alis", "About Alis", Shortcuts.AboutAlis);
             Add(alis, "Preferences...", "Preferences", Shortcuts.Preferences);
+            Add(alis, "Shortcuts...", "Shortcuts...", ShortcutManager.GetShortcut("Shortcuts..."));
             Separator(alis);
             Add(alis, "Open Hub", "Open Hub", "Cmd+0");
             Add(alis, "Open Editor", "Open Editor");
@@ -285,7 +286,40 @@ namespace Alis.App.Engine.Menus
             Add(help, "Report a Bug...", "Report Bug");
             groups.Add(help);
 
+            ApplyShortcutOverrides(groups);
             return groups;
+        }
+
+        private static void ApplyShortcutOverrides(List<AppMenuGroup> groups)
+        {
+            for (int g = 0; g < groups.Count; g++)
+            {
+                ApplyShortcutOverrides(groups[g].Items);
+            }
+        }
+
+        private static void ApplyShortcutOverrides(List<AppMenuItem> items)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                AppMenuItem item = items[i];
+                if (item == null || item.Separator)
+                {
+                    continue;
+                }
+
+                if (item.HasChildren)
+                {
+                    ApplyShortcutOverrides(item.Children);
+                    continue;
+                }
+
+                ShortcutDefinition definition = ShortcutManager.FindByAction(item.ActionId);
+                if (definition != null)
+                {
+                    item.Shortcut = ShortcutManager.GetShortcut(definition.Id);
+                }
+            }
         }
 
         /// <summary>

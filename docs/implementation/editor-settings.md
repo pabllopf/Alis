@@ -21,7 +21,9 @@ through `ScenePreferencesStore` and applied immediately to the running editor.
 - **Code Editor:** line numbers, syntax highlighting and auto-closing pairs for the built-in C#
   script editor.
 - **Shortcuts & Input:** mouse wheel zoom, inverted zoom direction, zoom step, pan speed, the
-  platform shortcut reference and the persisted input-overrides JSON.
+  live shortcut reference (reflecting custom bindings), **Open Shortcuts Window**, shortcut
+  defaults reset and the persisted input-overrides JSON; see
+  [shortcuts-window.md](shortcuts-window.md).
 - **Graphics:** quality preset, VSync, target FPS, render scale, window mode, resolution, texture
   filtering, culling, batching, pixel-perfect mode and post-processing controls.
 - **Audio:** master, music, ambience, effects and voices mixers with per-bus mute toggles, spatial

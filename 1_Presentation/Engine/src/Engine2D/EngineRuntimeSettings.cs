@@ -1,5 +1,6 @@
 using System;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Shortcut;
 using Alis.Core.Audio;
 using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Platforms;
@@ -57,6 +58,7 @@ namespace Alis.App.Engine.Engine2D
             AudioConfiguration.Apply(ToAudioSettings(preferences));
             EditorTheme.ApplyPreferences(preferences);
             CodeEditorView.ApplyPreferences(preferences);
+            ShortcutManager.LoadOverrides(preferences.ShortcutOverridesJson);
         }
 
         /// <summary>Captures the active runtime configuration back into a preferences object.</summary>
@@ -68,6 +70,7 @@ namespace Alis.App.Engine.Engine2D
             }
 
             EngineDiagnostics.CapturePreferences(preferences);
+            preferences.ShortcutOverridesJson = ShortcutManager.SerializeOverrides();
             preferences.UiScale = UiScale;
             GraphicsRenderOptions graphics = GraphicsRenderConfiguration.Current;
             preferences.GraphicsQuality = graphics.Quality.ToString();
