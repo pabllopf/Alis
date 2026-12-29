@@ -1513,8 +1513,7 @@ namespace Alis.App.Engine.Menus
         {
             TextureLibrary.Clear();
             SoftwareSceneRenderer.ClearTextureCache();
-            _spaceWork?.AssetsWindow?.RefreshAssets();
-            Status(Loc.T("Reimported assets."));
+            _spaceWork?.AssetsWindow?.ReimportAssets();
         }
 
         /// <summary>

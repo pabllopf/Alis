@@ -41,6 +41,38 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         internal readonly string[] ignorePatterns = {"*.meta", "*.tmp", ".DS_Store"};
 
+        /// <summary>Returns whether an asset file name matches an ignore pattern (including *.ext globs).</summary>
+        internal bool IsIgnoredAssetFileName(string name)
+        {
+            if (string.IsNullOrEmpty(name) || ignorePatterns == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < ignorePatterns.Length; i++)
+            {
+                string pattern = ignorePatterns[i];
+                if (string.IsNullOrEmpty(pattern))
+                {
+                    continue;
+                }
+
+                if (pattern.StartsWith("*.", StringComparison.Ordinal))
+                {
+                    if (name.EndsWith(pattern.Substring(1), StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+                else if (string.Equals(name, pattern, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>
         ///     The directory separator based project asset path.
         /// </summary>
@@ -83,6 +115,10 @@ namespace Alis.App.Engine.Windows
         /// The last embedded mode
         /// </summary>
         private bool _lastEmbeddedMode;
+        /// <summary>Project root whose assets were last auto-imported.</summary>
+        private string _assetImportRoot = "\0";
+        /// <summary>Result of the most recent editor asset import pass.</summary>
+        private EditorAssetImportResult _lastAssetImport = new EditorAssetImportResult();
         /// <summary>
         /// The embedded dirty
         /// </summary>
@@ -383,6 +419,8 @@ namespace Alis.App.Engine.Windows
                     IsDefaultSize = true;
                 }
 
+                EnsureProjectAssetsImported(projectRoot, embeddedMode);
+
                 RenderToolbar();
                 ImGui.Separator();
                 RenderMainColumns(projectRoot, embeddedMode);
@@ -424,7 +462,14 @@ namespace Alis.App.Engine.Windows
             if (EditorIcons.Button("assetsRefresh", EditorIconKind.Refresh, Loc.T("Refresh assets")))
             {
                 _embeddedDirty = true;
+                InvalidateSearchCache();
                 SpaceWork?.Editor?.SetStatus(Loc.T("Assets refreshed"));
+            }
+
+            ImGui.SameLine();
+            if (EditorIcons.Button("assetsReimport", EditorIconKind.Check, Loc.T("Reimport assets and metadata")))
+            {
+                ReimportAssets();
             }
 
             ImGui.SameLine();
@@ -776,7 +821,7 @@ namespace Alis.App.Engine.Windows
                 else if (slash < 0)
                 {
                     string name = remainder;
-                    if (ignorePatterns.Any(pattern => name.Equals(pattern, StringComparison.OrdinalIgnoreCase)))
+                    if (IsIgnoredAssetFileName(name))
                     {
                         continue;
                     }
@@ -1489,7 +1534,15 @@ namespace Alis.App.Engine.Windows
             ImGui.Separator();
             string relative = GetRelativeAssetPath(_selectedFile, _lastEmbeddedMode);
             long size = GetSelectedSize(_lastProjectRoot, _lastEmbeddedMode);
-            ImGui.TextDisabled(size > 0 ? $"{relative}  ·  {FormatFileSize(size)}" : relative);
+            string metadataLabel = string.Empty;
+            if (!_lastEmbeddedMode && EditorAssetImportService.TryReadMetadata(_lastProjectRoot, relative,
+                    out AssetMetadata metadata))
+            {
+                string id = metadata.AssetId ?? string.Empty;
+                metadataLabel = "  ·  " + (id.Length > 8 ? id.Substring(0, 8) : id) + " · " + metadata.ImporterId;
+            }
+
+            ImGui.TextDisabled((size > 0 ? $"{relative}  ·  {FormatFileSize(size)}" : relative) + metadataLabel);
             ImGui.SameLine();
             ImGui.TextDisabled("  ·  " + Loc.T("Drag to the Scene to place"));
             AssetPreviewController preview = _preview;
@@ -1498,6 +1551,70 @@ namespace Alis.App.Engine.Windows
                 ImGui.SameLine();
                 ImGui.TextDisabled("  ·  " + Loc.T("Double-click to play in its dedicated window"));
             }
+        }
+
+        /// <summary>Gets the result of the most recent automatic or explicit asset import pass.</summary>
+        public EditorAssetImportResult LastAssetImport => _lastAssetImport;
+
+        /// <summary>
+        ///     Runs the project asset import pipeline, refreshes browser caches and reports the
+        ///     resulting imported/up-to-date/failed counts in the editor status bar.
+        /// </summary>
+        public EditorAssetImportResult ReimportAssets()
+        {
+            string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
+            EditorAssetImportResult result = RunProjectAssetImport(projectRoot);
+            RefreshAssets();
+            TextureLibrary.Clear();
+            SoftwareSceneRenderer.ClearTextureCache();
+            if (!string.IsNullOrWhiteSpace(result.Message))
+            {
+                SpaceWork?.Editor?.SetStatus(result.Message);
+            }
+            else if (result.Available)
+            {
+                SpaceWork?.Editor?.SetStatus(Loc.F("Assets imported: {0} updated, {1} up to date, {2} failed",
+                    result.ImportedCount, result.UpToDateCount, result.FailedCount));
+            }
+            else
+            {
+                SpaceWork?.Editor?.SetStatus(result.Message);
+            }
+
+            return result;
+        }
+
+        /// <summary>Runs asset import once per project root when Assets is rendered for a desktop project.</summary>
+        private void EnsureProjectAssetsImported(string projectRoot, bool embeddedMode)
+        {
+            if (embeddedMode || BrowserLocalFileSystem.Current.CanUseFiles || OperatingSystem.IsBrowser() ||
+                string.IsNullOrWhiteSpace(projectRoot) || projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (string.Equals(_assetImportRoot, projectRoot, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _assetImportRoot = projectRoot;
+            RunProjectAssetImport(projectRoot);
+        }
+
+        /// <summary>Runs the import pipeline and stores the aggregate result.</summary>
+        private EditorAssetImportResult RunProjectAssetImport(string projectRoot)
+        {
+            EditorAssetImportService service = new EditorAssetImportService(projectRoot);
+            EditorAssetImportResult result = service.ImportAll();
+            _lastAssetImport = result;
+            if (result.HasChanges || result.FailedCount > 0)
+            {
+                InvalidateSearchCache();
+                _embeddedDirty = true;
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -1792,7 +1909,7 @@ namespace Alis.App.Engine.Windows
                             for (int i = 0; i < children.Length; i++)
                             {
                                 string name = Path.GetFileName(children[i]);
-                                if (ignorePatterns.Any(pattern => name.Equals(pattern, StringComparison.OrdinalIgnoreCase)))
+                                if (IsIgnoredAssetFileName(name))
                                 {
                                     continue;
                                 }

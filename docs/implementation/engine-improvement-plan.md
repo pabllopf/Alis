@@ -151,7 +151,27 @@ the existing assemblies.
   size limits and package file commits are atomic.
 - **Tests:** `EngineReliabilityTests` added (8 tests); full suite remains green.
 
-## Phase 5 — Editor asset import integration (pending)
+## Phase 5 — Editor asset import integration (done)
+
+- **Service:** new `Editor/EditorAssetImportService.cs` wraps `AssetImportPipeline` for
+  desktop projects. It deterministically walks `Assets/` (skipping dot-directories, symlinked
+  directories, `.meta`, `.tmp`, generated outputs and hidden files), supports the built-in
+  texture/data/audio source extensions, preserves each asset's existing `SettingsJson` and
+  target from its `.meta` sidecar, imports with the pipeline's cache/transaction semantics
+  and aggregates imported/up-to-date/failed/unsupported counts.
+- **Assets window:** automatically imports a desktop project's assets once per project root
+  when the window first renders; exposes `ReimportAssets()` for explicit reimports, clears
+  preview/search/texture caches when assets change, reports the summary in the status bar,
+  and displays the selected asset's persistent GUID prefix and importer in the footer. A
+  toolbar **Reimport** button is added beside refresh, and the existing **Reimport** /
+  **Reimport All** menu actions now drive the real pipeline.
+- **Correct ignore patterns:** the Assets browser now matches `*.meta` / `*.tmp` globs
+  correctly, so generated sidecars no longer appear as draggable assets or shift grid tile
+  hit-testing after auto-import.
+- **Tests:** `EditorAssetImportTests` covers first import, cache hits, source-change
+  reimports, settings preservation, generated/unsupported skips, automatic window import,
+  per-frame stability and explicit reimport; `AssetPlacementTests` remains green with
+  sidecars present.
 
 ## Verification log
 
@@ -163,3 +183,5 @@ the existing assemblies.
   `Alis.App.Engine.Test` — 2493 passed, 0 failed.
 - Phase 4: `dotnet build alis.slnx -c Debug` — 0 warnings, 0 errors;
   `Alis.App.Engine.Test` — 2500 passed, 0 failed.
+- Phase 5: `dotnet build alis.slnx -c Debug` — 0 warnings, 0 errors;
+  `Alis.App.Engine.Test` — 2502 passed, 0 failed.
