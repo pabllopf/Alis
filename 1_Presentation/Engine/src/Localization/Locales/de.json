@@ -1351,5 +1351,14 @@
   "{0} results": "{0} Ergebnisse",
   "{0} x {1} px": "{0} x {1} px",
   "Create folder failed.": "Ordner konnte nicht erstellt werden.",
-  "Open and grant permission to a local project folder first.": "Öffnen Sie zuerst einen lokalen Projektordner und erteilen Sie die Berechtigung."
+  "Open and grant permission to a local project folder first.": "Öffnen Sie zuerst einen lokalen Projektordner und erteilen Sie die Berechtigung.",
+  "Demos": "Demos",
+  "Icon Demo": "Icon-Demo",
+  "Dear ImGui Demo": "Dear-ImGui-Demo",
+  "ImPlot Demo": "ImPlot-Demo",
+  "Node Editor Demo": "Knoteneditor-Demo",
+  "ImGuizmo Demo": "ImGuizmo-Demo",
+  "Close All Demos": "Alle Demos schließen",
+  "Closed all demo windows.": "Alle Demo-Fenster wurden geschlossen.",
+  "Opened demo: {0}": "Demo geöffnet: {0}"
 }

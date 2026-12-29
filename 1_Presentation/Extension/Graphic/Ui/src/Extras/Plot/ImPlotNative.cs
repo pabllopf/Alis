@@ -4474,7 +4474,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="pOpen">The open</param>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "ImPlot_ShowDemoWindow")]
-        internal static extern void ImPlot_ShowDemoWindow(byte pOpen);
+        internal static extern void ImPlot_ShowDemoWindow(IntPtr pOpen);
 
         /// <summary>
         ///     Ims the plot show input map selector using the specified label

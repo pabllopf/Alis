@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Runtime.InteropServices;
 using System.Text;
 using Alis.Core.Aspect.Math.Vector;
 
@@ -1299,7 +1300,7 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// </summary>
         public static void ShowDemoWindow()
         {
-            ImPlotNative.ImPlot_ShowDemoWindow(0);
+            ImPlotNative.ImPlot_ShowDemoWindow(IntPtr.Zero);
         }
 
         /// <summary>
@@ -1308,9 +1309,17 @@ namespace Alis.Extension.Graphic.Ui.Extras.Plot
         /// <param name="pOpen">The open</param>
         public static void ShowDemoWindow(ref bool pOpen)
         {
-            byte nativePOpenVal = pOpen ? (byte) 1 : (byte) 0;
-            ImPlotNative.ImPlot_ShowDemoWindow(nativePOpenVal);
-            pOpen = nativePOpenVal != 0;
+            IntPtr nativeOpen = Marshal.AllocHGlobal(1);
+            try
+            {
+                Marshal.WriteByte(nativeOpen, pOpen ? (byte) 1 : (byte) 0);
+                ImPlotNative.ImPlot_ShowDemoWindow(nativeOpen);
+                pOpen = Marshal.ReadByte(nativeOpen) != 0;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(nativeOpen);
+            }
         }
 
         /// <summary>

@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Alis.App.Engine.Core;
@@ -37,6 +38,8 @@ using Alis.App.Engine.Demos;
 using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
+using Alis.Core.Aspect.Data.Localization;
+using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
 using Xunit;
 
@@ -519,7 +522,60 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
-        ///     Every demo Run method renders inside a framed ImGui context.
+        ///     Every demo starts closed and only opens from Window → Demos menu actions.
+        /// </summary>
+        [Fact]
+        public void Demos_DefaultClosedAndWindowMenuExposesDemosSection()
+        {
+            SpaceWork spaceWork = new SpaceWork();
+            SpaceWork previous = null;
+            try
+            {
+                Assert.NotNull(spaceWork.Demos);
+                Assert.False(spaceWork.Demos.IsAnyOpen);
+                Assert.False(spaceWork.IconDemo.IsOpen);
+                Assert.False(spaceWork.ImGuiDemo.IsOpen);
+                Assert.False(spaceWork.ImPlotDemo.IsOpen);
+                Assert.False(spaceWork.ImNodeDemo.IsOpen);
+                Assert.False(spaceWork.ImGuizmoDemo.IsOpen);
+
+                List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups();
+                AppMenuGroup window = Assert.Single(groups, group => group.Title == "Window");
+                AppMenuItem demos = Assert.Single(window.Items, item => item.ActionId == "Demos");
+                Assert.True(demos.HasChildren);
+                Assert.Contains(demos.Children, item => item.ActionId == "Open Icon Demo");
+                Assert.Contains(demos.Children, item => item.ActionId == "Open Dear ImGui Demo");
+                Assert.Contains(demos.Children, item => item.ActionId == "Open ImPlot Demo");
+                Assert.Contains(demos.Children, item => item.ActionId == "Open Node Editor Demo");
+                Assert.Contains(demos.Children, item => item.ActionId == "Open ImGuizmo Demo");
+                Assert.Contains(demos.Children, item => item.ActionId == "Close All Demos");
+
+                TopMenuAction.SetSpaceWork(spaceWork);
+                TopMenuAction.ExecuteMenuAction("Open Icon Demo");
+                Assert.True(spaceWork.Demos.IsOpen(DemoWindowId.IconDemo));
+                TopMenuAction.ExecuteMenuAction("Open Dear ImGui Demo");
+                Assert.True(spaceWork.Demos.IsOpen(DemoWindowId.ImGuiDemo));
+                TopMenuAction.ExecuteMenuAction("Open ImPlot Demo");
+                Assert.True(spaceWork.Demos.IsOpen(DemoWindowId.ImPlotDemo));
+                TopMenuAction.ExecuteMenuAction("Open Node Editor Demo");
+                Assert.True(spaceWork.Demos.IsOpen(DemoWindowId.NodeEditorDemo));
+                TopMenuAction.ExecuteMenuAction("Open ImGuizmo Demo");
+                Assert.True(spaceWork.Demos.IsOpen(DemoWindowId.ImGuizmoDemo));
+                TopMenuAction.ExecuteMenuAction("Close All Demos");
+                Assert.False(spaceWork.Demos.IsAnyOpen);
+
+                TopMenuAction.ExecuteMenuAction("Open Icon Demo");
+                TopMenuAction.ExecuteMenuAction("Reset Layout");
+                Assert.False(spaceWork.Demos.IsAnyOpen);
+            }
+            finally
+            {
+                TopMenuAction.SetSpaceWork(previous);
+            }
+        }
+
+        /// <summary>
+        ///     Every opened demo Run method renders inside a framed ImGui context.
         /// </summary>
         [NativeImGuiFact(true)]
         public void Demos_Run_WithFramedContext_ShouldRenderWithoutThrowing()
@@ -527,11 +583,21 @@ namespace Alis.App.Engine.Test
             using NativeImGuiSession session = NativeImGuiSession.Create();
             session.BeginFrame();
 
-            new IconDemo().Run();
-            new ImGuiDemo().Run();
-            new ImGuizmoDemo().Run();
-            new ImNodeDemo().Run();
-            new ImPlotDemo().Run();
+            IconDemo icon = new IconDemo();
+            icon.Open();
+            icon.Run();
+            ImGuiDemo imGui = new ImGuiDemo();
+            imGui.Open();
+            imGui.Run();
+            ImGuizmoDemo guizmo = new ImGuizmoDemo();
+            guizmo.Open();
+            guizmo.Run();
+            ImNodeDemo node = new ImNodeDemo();
+            node.Open();
+            node.Run();
+            ImPlotDemo plot = new ImPlotDemo();
+            plot.Open();
+            plot.Run();
 
             ImDrawData drawData = session.RenderFrame();
             Assert.True(drawData.Valid != 0);

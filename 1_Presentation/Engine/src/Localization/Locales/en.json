@@ -1351,5 +1351,14 @@
   "{0} results": "{0} results",
   "{0} x {1} px": "{0} x {1} px",
   "Create folder failed.": "Create folder failed.",
-  "Open and grant permission to a local project folder first.": "Open and grant permission to a local project folder first."
+  "Open and grant permission to a local project folder first.": "Open and grant permission to a local project folder first.",
+  "Demos": "Demos",
+  "Icon Demo": "Icon Demo",
+  "Dear ImGui Demo": "Dear ImGui Demo",
+  "ImPlot Demo": "ImPlot Demo",
+  "Node Editor Demo": "Node Editor Demo",
+  "ImGuizmo Demo": "ImGuizmo Demo",
+  "Close All Demos": "Close All Demos",
+  "Closed all demo windows.": "Closed all demo windows.",
+  "Opened demo: {0}": "Opened demo: {0}"
 }

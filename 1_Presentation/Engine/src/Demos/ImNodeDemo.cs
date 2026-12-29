@@ -37,8 +37,41 @@ namespace Alis.App.Engine.Demos
     ///     The im node demo class
     /// </summary>
     /// <seealso cref="IDemo" />
-    public class ImNodeDemo : IDemo
+    public class ImNodeDemo : IDemoWindow
     {
+        private bool _isOpen;
+        private bool _focusRequested;
+
+        /// <summary>Gets whether the node editor demo is currently open.</summary>
+        public bool IsOpen => _isOpen;
+
+        /// <summary>Opens and focuses the node editor demo.</summary>
+        public void Open()
+        {
+            _isOpen = true;
+            _focusRequested = true;
+        }
+
+        /// <summary>Closes the node editor demo.</summary>
+        public void Close()
+        {
+            _isOpen = false;
+            _focusRequested = false;
+        }
+
+        /// <summary>Toggles the node editor demo window.</summary>
+        public void Toggle()
+        {
+            if (_isOpen)
+            {
+                Close();
+            }
+            else
+            {
+                Open();
+            }
+        }
+
         /// <summary>
         ///     Initializes this instance
         /// </summary>
@@ -58,7 +91,10 @@ namespace Alis.App.Engine.Demos
         /// </summary>
         public void Run()
         {
-            DefaultDemo();
+            if (_isOpen)
+            {
+                DefaultDemo();
+            }
         }
 
         /// <summary>
@@ -67,26 +103,38 @@ namespace Alis.App.Engine.Demos
         [Conditional("DEBUG")]
         internal void DefaultDemo()
         {
-            ImGui.Begin("simple node editor");
+            if (!_isOpen)
+            {
+                return;
+            }
 
-            ImNodes.BeginNodeEditor();
-            ImNodes.BeginNode(1);
+            if (_focusRequested)
+            {
+                ImGui.SetNextWindowFocus();
+                _focusRequested = false;
+            }
 
-            ImNodes.BeginNodeTitleBar();
-            ImGui.TextUnformatted("simple node :)");
-            ImNodes.EndNodeTitleBar();
+            if (ImGui.Begin("simple node editor", ref _isOpen))
+            {
+                ImNodes.BeginNodeEditor();
+                ImNodes.BeginNode(1);
 
-            ImNodes.BeginInputAttribute(2);
-            ImGui.Text("input");
-            ImNodes.EndInputAttribute();
+                ImNodes.BeginNodeTitleBar();
+                ImGui.TextUnformatted("simple node :)");
+                ImNodes.EndNodeTitleBar();
 
-            ImNodes.BeginOutputAttribute(3);
-            ImGui.Indent(40);
-            ImGui.Text("output");
-            ImNodes.EndOutputAttribute();
+                ImNodes.BeginInputAttribute(2);
+                ImGui.Text("input");
+                ImNodes.EndInputAttribute();
 
-            ImNodes.EndNode();
-            ImNodes.EndNodeEditor();
+                ImNodes.BeginOutputAttribute(3);
+                ImGui.Indent(40);
+                ImGui.Text("output");
+                ImNodes.EndOutputAttribute();
+
+                ImNodes.EndNode();
+                ImNodes.EndNodeEditor();
+            }
 
             ImGui.End();
         }

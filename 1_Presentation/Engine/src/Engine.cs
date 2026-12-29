@@ -2407,8 +2407,6 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(ProjectWindow.NameWindow, dockIdLeftTop);
             ImGui.DockBuilderDockWindow(SolutionWindow.NameWindow, dockIdLeftTop);
 
-            ImGui.DockBuilderDockWindow(IconDemo.Name, dockIdLeftBottom);
-
             ImGui.DockBuilderDockWindow(InspectorWindow.NameWindow, dockIdRightTop);
             ImGui.DockBuilderDockWindow(SettingsWindow.WindowName, dockIdRightTop);
             ImGui.DockBuilderDockWindow(ExtensionsWindow.WindowName, dockIdRightTop);
@@ -2424,13 +2422,6 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(VideoPlayerWindow.WindowName, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(NodeGraphWindow.WindowName, dockIdCenterTop);
             ImGui.DockBuilderDockWindow(ScriptEditorWindow.WindowName, dockIdCenterTop);
-
-            
-            ImGui.DockBuilderDockWindow("Gizmo", dockIdCenterTop);
-            ImGui.DockBuilderDockWindow("Simple plot", dockIdCenterTop);
-            ImGui.DockBuilderDockWindow("ImPlot Demo", dockIdCenterTop);
-            ImGui.DockBuilderDockWindow("Dear ImGui Demo", dockIdCenterTop);
-            ImGui.DockBuilderDockWindow("simple node editor", dockIdCenterTop);
 
             ImGui.DockBuilderDockWindow(AssetsWindow.WindowName, dockIdCenterBottomLeft);
             ImGui.DockBuilderDockWindow(ConsoleWindow.NameWindow, dockIdCenterBottomLeft);

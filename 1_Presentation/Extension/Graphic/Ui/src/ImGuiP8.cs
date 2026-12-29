@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Runtime.InteropServices;
 using System.Text;
 using Alis.Core.Aspect.Math.Vector;
 
@@ -91,9 +92,17 @@ namespace Alis.Extension.Graphic.Ui
         /// <param name="pOpen">The open</param>
         public static void ShowDemoWindow(ref bool pOpen)
         {
-            byte nativePOpenVal = pOpen ? (byte) 1 : (byte) 0;
-            ImGuiNative.igShowDemoWindow(new IntPtr(nativePOpenVal));
-            pOpen = nativePOpenVal != 0;
+            IntPtr nativeOpen = Marshal.AllocHGlobal(1);
+            try
+            {
+                Marshal.WriteByte(nativeOpen, pOpen ? (byte) 1 : (byte) 0);
+                ImGuiNative.igShowDemoWindow(nativeOpen);
+                pOpen = Marshal.ReadByte(nativeOpen) != 0;
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(nativeOpen);
+            }
         }
 
         /// <summary>

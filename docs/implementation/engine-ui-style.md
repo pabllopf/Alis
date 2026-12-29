@@ -107,7 +107,9 @@ The default workspace docks the **Hierarchy** (with Project) in the left column 
 Scene, Game, Preview, Video Player, Node Graph and Script Editor share the centre area; Assets,
 Console, Changes, History and Export share the bottom dock. The left/right sidebar tool groups
 match this layout (Hierarchy on the left, Inspector on the right), and the `play` automation
-preset also keeps Hierarchy on the left and Inspector on the right.
+preset also keeps Hierarchy on the left and Inspector on the right. Optional ImGui sample demos
+start closed, are not docked with production windows and open only from **Window → Demos**; see
+[demo-windows.md](demo-windows.md).
 
 ## Metrics and geometry
 

@@ -1351,5 +1351,14 @@
   "{0} results": "{0} resultados",
   "{0} x {1} px": "{0} x {1} px",
   "Create folder failed.": "Falha ao criar a pasta.",
-  "Open and grant permission to a local project folder first.": "Abra e conceda permissão a uma pasta local de projeto primeiro."
+  "Open and grant permission to a local project folder first.": "Abra e conceda permissão a uma pasta local de projeto primeiro.",
+  "Demos": "Demos",
+  "Icon Demo": "Demo de ícones",
+  "Dear ImGui Demo": "Demo do Dear ImGui",
+  "ImPlot Demo": "Demo do ImPlot",
+  "Node Editor Demo": "Demo do editor de nós",
+  "ImGuizmo Demo": "Demo do ImGuizmo",
+  "Close All Demos": "Fechar todas as demos",
+  "Closed all demo windows.": "Todas as janelas de demo foram fechadas.",
+  "Opened demo: {0}": "Demo aberta: {0}"
 }

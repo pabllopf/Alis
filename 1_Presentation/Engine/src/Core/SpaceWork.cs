@@ -108,6 +108,9 @@ namespace Alis.App.Engine.Core
         /// </summary>
         public readonly ImPlotDemo ImPlotDemo = new ImPlotDemo();
 
+        /// <summary>Gets the optional demo window manager shared by the Window → Demos menu.</summary>
+        public DemoWindowManager Demos { get; }
+
         /// <summary>
         ///     The settings window
         /// </summary>
@@ -184,6 +187,7 @@ namespace Alis.App.Engine.Core
             ToolWindows = new EditorToolWindowManager();
             Editor = new EditorState();
             AssetPreview = new AssetPreviewController();
+            Demos = new DemoWindowManager(IconDemo, ImGuiDemo, ImPlotDemo, ImNodeDemo, ImGuizmoDemo);
             TopMenuAction.SetSpaceWork(this);
             TopMenu = new TopMenu(this);
             TopMenuMac = new TopMenuMac(this);

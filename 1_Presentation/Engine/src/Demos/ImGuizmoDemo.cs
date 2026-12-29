@@ -39,7 +39,7 @@ namespace Alis.App.Engine.Demos
     ///     The im guizmo demo class
     /// </summary>
     /// <seealso cref="IDemo" />
-    public class ImGuizmoDemo : IDemo
+    public class ImGuizmoDemo : IDemoWindow
     {
         /// <summary>
         ///     The camera projection
@@ -78,6 +78,39 @@ namespace Alis.App.Engine.Demos
         ///     The is open
         /// </summary>
         private bool isOpen;
+
+        /// <summary>Whether the demo should take keyboard/window focus on its next frame.</summary>
+        private bool _focusRequested;
+
+        /// <summary>Gets whether the gizmo demo is currently open.</summary>
+        public bool IsOpen => isOpen;
+
+        /// <summary>Opens and focuses the gizmo demo window.</summary>
+        public void Open()
+        {
+            isOpen = true;
+            _focusRequested = true;
+        }
+
+        /// <summary>Closes the gizmo demo window.</summary>
+        public void Close()
+        {
+            isOpen = false;
+            _focusRequested = false;
+        }
+
+        /// <summary>Toggles the gizmo demo window.</summary>
+        public void Toggle()
+        {
+            if (isOpen)
+            {
+                Close();
+            }
+            else
+            {
+                Open();
+            }
+        }
 
         /// <summary>
         ///     The matrix
@@ -139,7 +172,10 @@ namespace Alis.App.Engine.Demos
         /// </summary>
         public void Run()
         {
-            SimpleSample();
+            if (isOpen)
+            {
+                SimpleSample();
+            }
         }
 
         /// <summary>
@@ -148,6 +184,17 @@ namespace Alis.App.Engine.Demos
         [Conditional("DEBUG")]
      internal void SimpleSample()
         {
+            if (!isOpen)
+            {
+                return;
+            }
+
+            if (_focusRequested)
+            {
+                ImGui.SetNextWindowFocus();
+                _focusRequested = false;
+            }
+
             if (ImGui.Begin("Gizmo", ref isOpen))
             {
                 ImGuizMo.Enable(true);

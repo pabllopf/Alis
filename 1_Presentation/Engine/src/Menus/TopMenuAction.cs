@@ -5,6 +5,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Security;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Demos;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Extensions;
@@ -242,6 +243,13 @@ namespace Alis.App.Engine.Menus
             MenuActions["Runtime Metrics"] = ShowMetrics;
             MenuActions["Settings"] = ShowSettings;
             MenuActions["Notifications"] = ShowNotifications;
+            MenuActions["Demos"] = () => { };
+            MenuActions["Open Icon Demo"] = () => OpenDemo(DemoWindowId.IconDemo);
+            MenuActions["Open Dear ImGui Demo"] = () => OpenDemo(DemoWindowId.ImGuiDemo);
+            MenuActions["Open ImPlot Demo"] = () => OpenDemo(DemoWindowId.ImPlotDemo);
+            MenuActions["Open Node Editor Demo"] = () => OpenDemo(DemoWindowId.NodeEditorDemo);
+            MenuActions["Open ImGuizmo Demo"] = () => OpenDemo(DemoWindowId.ImGuizmoDemo);
+            MenuActions["Close All Demos"] = CloseAllDemos;
 
             MenuActions["Show Changes"] = ShowChanges;
             MenuActions["Show History"] = ShowHistory;
@@ -1359,8 +1367,48 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void ResetLayout()
         {
+            _spaceWork?.Demos?.CloseAll();
             _spaceWork?.ToolWindows?.RequestResetLayout();
             Status(Loc.T("Layout reset requested."));
+        }
+
+        /// <summary>Opens and focuses one optional demo window outside the production tool-window docks.</summary>
+        private static void OpenDemo(DemoWindowId id)
+        {
+            if (_spaceWork?.Demos == null)
+            {
+                return;
+            }
+
+            _spaceWork.Demos.Open(id);
+            string label;
+            switch (id)
+            {
+                case DemoWindowId.IconDemo:
+                    label = Loc.T("Icon Demo");
+                    break;
+                case DemoWindowId.ImGuiDemo:
+                    label = Loc.T("Dear ImGui Demo");
+                    break;
+                case DemoWindowId.ImPlotDemo:
+                    label = Loc.T("ImPlot Demo");
+                    break;
+                case DemoWindowId.NodeEditorDemo:
+                    label = Loc.T("Node Editor Demo");
+                    break;
+                default:
+                    label = Loc.T("ImGuizmo Demo");
+                    break;
+            }
+
+            Status(Loc.F("Opened demo: {0}", label));
+        }
+
+        /// <summary>Closes every optional demo window without touching production editor windows.</summary>
+        private static void CloseAllDemos()
+        {
+            _spaceWork?.Demos?.CloseAll();
+            Status(Loc.T("Closed all demo windows."));
         }
 
         /// <summary>

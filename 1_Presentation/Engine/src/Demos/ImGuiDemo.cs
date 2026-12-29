@@ -36,8 +36,41 @@ namespace Alis.App.Engine.Demos
     ///     The im gui demo class
     /// </summary>
     /// <seealso cref="IDemo" />
-    public class ImGuiDemo : IDemo
+    public class ImGuiDemo : IDemoWindow
     {
+        private bool _isOpen;
+        private bool _focusRequested;
+
+        /// <summary>Gets whether the Dear ImGui demo window is currently open.</summary>
+        public bool IsOpen => _isOpen;
+
+        /// <summary>Opens and focuses the Dear ImGui demo window.</summary>
+        public void Open()
+        {
+            _isOpen = true;
+            _focusRequested = true;
+        }
+
+        /// <summary>Closes the Dear ImGui demo window.</summary>
+        public void Close()
+        {
+            _isOpen = false;
+            _focusRequested = false;
+        }
+
+        /// <summary>Toggles the Dear ImGui demo window.</summary>
+        public void Toggle()
+        {
+            if (_isOpen)
+            {
+                Close();
+            }
+            else
+            {
+                Open();
+            }
+        }
+
         /// <summary>
         ///     Initializes this instance
         /// </summary>
@@ -57,7 +90,10 @@ namespace Alis.App.Engine.Demos
         /// </summary>
         public void Run()
         {
-            DefaultDemo();
+            if (_isOpen)
+            {
+                DefaultDemo();
+            }
         }
 
         /// <summary>
@@ -66,7 +102,18 @@ namespace Alis.App.Engine.Demos
         [Conditional("DEBUG")]
         internal void DefaultDemo()
         {
-            ImGui.ShowDemoWindow();
+            if (!_isOpen)
+            {
+                return;
+            }
+
+            if (_focusRequested)
+            {
+                ImGui.SetNextWindowFocus();
+                _focusRequested = false;
+            }
+
+            ImGui.ShowDemoWindow(ref _isOpen);
         }
     }
 }

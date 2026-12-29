@@ -37,8 +37,44 @@ namespace Alis.App.Engine.Demos
     ///     The im plot demo class
     /// </summary>
     /// <seealso cref="IDemo" />
-    public class ImPlotDemo : IDemo
+    public class ImPlotDemo : IDemoWindow
     {
+        private bool _imPlotWindowOpen;
+        private bool _simplePlotOpen;
+        private bool _focusRequested;
+
+        /// <summary>Gets whether either ImPlot demo window is currently open.</summary>
+        public bool IsOpen => _imPlotWindowOpen || _simplePlotOpen;
+
+        /// <summary>Opens and focuses both ImPlot demo windows.</summary>
+        public void Open()
+        {
+            _imPlotWindowOpen = true;
+            _simplePlotOpen = true;
+            _focusRequested = true;
+        }
+
+        /// <summary>Closes both ImPlot demo windows.</summary>
+        public void Close()
+        {
+            _imPlotWindowOpen = false;
+            _simplePlotOpen = false;
+            _focusRequested = false;
+        }
+
+        /// <summary>Toggles the ImPlot demo windows.</summary>
+        public void Toggle()
+        {
+            if (IsOpen)
+            {
+                Close();
+            }
+            else
+            {
+                Open();
+            }
+        }
+
         /// <summary>
         ///     Initializes this instance
         /// </summary>
@@ -68,7 +104,18 @@ namespace Alis.App.Engine.Demos
         [Conditional("DEBUG")]
         internal void DefaultDemo()
         {
-            ImPlot.ShowDemoWindow();
+            if (!_imPlotWindowOpen)
+            {
+                return;
+            }
+
+            if (_focusRequested)
+            {
+                ImGui.SetNextWindowFocus();
+                _focusRequested = false;
+            }
+
+            ImPlot.ShowDemoWindow(ref _imPlotWindowOpen);
         }
 
         /// <summary>
@@ -77,15 +124,28 @@ namespace Alis.App.Engine.Demos
         [Conditional("DEBUG")]
         internal void SimplePlot()
         {
-            ImGui.Begin("Simple plot");
-            ImGui.Text("Demonstrating a basic bar plot with horizontal and vertical bars.");
-            float[] data = new float[10] {3, 2, 4, 4, 5, 6, 6, 8, 9, 10};
-            float[] lineData = new float[10] {3, 2, 4, 4, 5, 6, 6, 8, 9, 10};
-            if (ImPlot.BeginPlot("Bar Plot"))
+            if (!_simplePlotOpen)
             {
-                ImPlot.PlotBars("Horizontal", data, 10, 0.7, 1, ImPlotBarsFlags.None);
-                ImPlot.PlotLine("Vertical", lineData, 10, 1, 1, ImPlotLineFlags.None, 0);
-                ImPlot.EndPlot();
+                return;
+            }
+
+            if (_focusRequested)
+            {
+                ImGui.SetNextWindowFocus();
+                _focusRequested = false;
+            }
+
+            if (ImGui.Begin("Simple plot", ref _simplePlotOpen))
+            {
+                ImGui.Text("Demonstrating a basic bar plot with horizontal and vertical bars.");
+                float[] data = new float[10] {3, 2, 4, 4, 5, 6, 6, 8, 9, 10};
+                float[] lineData = new float[10] {3, 2, 4, 4, 5, 6, 6, 8, 9, 10};
+                if (ImPlot.BeginPlot("Bar Plot"))
+                {
+                    ImPlot.PlotBars("Horizontal", data, 10, 0.7, 1, ImPlotBarsFlags.None);
+                    ImPlot.PlotLine("Vertical", lineData, 10, 1, 1, ImPlotLineFlags.None, 0);
+                    ImPlot.EndPlot();
+                }
             }
 
             ImGui.End();

@@ -37,12 +37,45 @@ namespace Alis.App.Engine.Demos
     ///     The icon demo class
     /// </summary>
     /// <seealso cref="IDemo" />
-    public class IconDemo : IDemo
+    public class IconDemo : IDemoWindow
     {
+        private bool _isOpen;
+        private bool _focusRequested;
+
         /// <summary>
         ///     Gets the value of the name
         /// </summary>
         public static string Name => "Icon Demo";
+
+        /// <summary>Gets whether the demo window is currently open.</summary>
+        public bool IsOpen => _isOpen;
+
+        /// <summary>Opens and focuses the icon demo.</summary>
+        public void Open()
+        {
+            _isOpen = true;
+            _focusRequested = true;
+        }
+
+        /// <summary>Closes the icon demo.</summary>
+        public void Close()
+        {
+            _isOpen = false;
+            _focusRequested = false;
+        }
+
+        /// <summary>Toggles the icon demo window.</summary>
+        public void Toggle()
+        {
+            if (_isOpen)
+            {
+                Close();
+            }
+            else
+            {
+                Open();
+            }
+        }
 
         /// <summary>
         ///     Starts this instance
@@ -56,7 +89,10 @@ namespace Alis.App.Engine.Demos
         /// </summary>
         public void Run()
         {
-            SimpleIcons();
+            if (_isOpen)
+            {
+                SimpleIcons();
+            }
         }
 
         /// <summary>
@@ -72,7 +108,18 @@ namespace Alis.App.Engine.Demos
         [Conditional("DEBUG")]
         internal void SimpleIcons()
         {
-            if (ImGui.Begin(Name))
+            if (!_isOpen)
+            {
+                return;
+            }
+
+            if (_focusRequested)
+            {
+                ImGui.SetNextWindowFocus();
+                _focusRequested = false;
+            }
+
+            if (ImGui.Begin(Name, ref _isOpen))
             {
                 ImGui.Separator();
                 ImGui.Text("Font Awesome 5");

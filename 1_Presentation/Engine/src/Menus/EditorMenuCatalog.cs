@@ -235,6 +235,16 @@ namespace Alis.App.Engine.Menus
             Add(window, "Settings", "Settings");
             Add(window, "Notifications", "Notifications");
             Separator(window);
+            AppMenuItem demos = AppMenuItem.Submenu(Loc.T("Demos"), "Demos");
+            demos.AddChild(AppMenuItem.Command(Loc.T("Icon Demo"), "Open Icon Demo"));
+            demos.AddChild(AppMenuItem.Command(Loc.T("Dear ImGui Demo"), "Open Dear ImGui Demo"));
+            demos.AddChild(AppMenuItem.Command(Loc.T("ImPlot Demo"), "Open ImPlot Demo"));
+            demos.AddChild(AppMenuItem.Command(Loc.T("Node Editor Demo"), "Open Node Editor Demo"));
+            demos.AddChild(AppMenuItem.Command(Loc.T("ImGuizmo Demo"), "Open ImGuizmo Demo"));
+            demos.AddChild(AppMenuItem.SeparatorItem());
+            demos.AddChild(AppMenuItem.Command(Loc.T("Close All Demos"), "Close All Demos"));
+            window.Items.Add(demos);
+            Separator(window);
             Add(window, "Show All Tool Windows", "Show All Tool Windows");
             Add(window, "Reset Layout", "Reset Layout");
             groups.Add(window);
