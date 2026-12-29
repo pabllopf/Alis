@@ -203,10 +203,8 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 
 ## Alis app icon redesign (29/12/2026)
 
-- Redesigned the Alis logo while preserving its original essence: warm cream circular badge
-  with espresso rim, bold gamepad controller (top pills, D-pad, action buttons and **ALIS**
-  wordmark) and an overlapping espresso trophy cup with cream halo, handles, stem, stepped
-  base, rim line, highlight and star. The cream/espresso palette matches the original identity.
+- Replaced the legacy cream circular gamepad logo with a modern rounded-square blue gradient app
+  icon featuring a bold white geometric **A** monogram, subtle facet shading and sparkle accent.
 - Regenerated all branding assets in `1_Presentation/Engine/src/Assets/Logo/`: 512×512 RGBA PNG
   for engine and Hub, six-size Windows ICO (16–256 px), multi-resolution macOS ICNS (16–1024 px)
   and 256×256 32-bit BMP for Linux. See [alis-logo.md](alis-logo.md).
