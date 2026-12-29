@@ -506,6 +506,7 @@ namespace Alis.App.Engine.Windows
         public void Render()
         {
             bool open = ImGui.Begin(NameWindow, flags);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Console);
             if (open)
             {
                 RenderConsoleToolbar();

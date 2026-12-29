@@ -163,6 +163,7 @@ namespace Alis.App.Engine.Windows
         {
             EditorState editor = SpaceWork?.Editor;
             ImGui.Begin(NameWindow, ImGuiWindowFlags.MenuBar | ImGuiWindowFlags.NoCollapse);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Scene);
             if (editor == null)
             {
                 ImGui.End();

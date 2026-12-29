@@ -160,6 +160,7 @@ namespace Alis.App.Engine.Windows.Settings
         public void Render()
         {
             bool open = ImGui.Begin(WindowName, ImGuiWindowFlags.NoCollapse);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Settings);
             if (!open)
             {
                 ImGui.End();

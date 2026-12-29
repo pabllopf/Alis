@@ -53,6 +53,7 @@ namespace Alis.App.Engine.Windows
         public void Render()
         {
             bool open = ImGui.Begin(WindowName, flags);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Preview);
             if (open)
             {
                 _view.RenderImagePanel();

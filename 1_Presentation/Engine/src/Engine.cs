@@ -1791,6 +1791,7 @@ namespace Alis.App.Engine
             }
 
             _lastDockContentSize = dockSize;
+            _spaceWork.ToolWindows?.SetDockAreaBounds(ImGui.GetCursorScreenPos(), dockSize);
 
             uint dockSpaceId = ImGui.GetId("MyDockSpace");
             ImGui.DockSpace(dockSpaceId, dockSize);

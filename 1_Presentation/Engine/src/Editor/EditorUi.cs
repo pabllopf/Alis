@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
+using Alis.App.Engine.Core;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
@@ -63,6 +64,22 @@ namespace Alis.App.Engine.Editor
         internal static Vector4F GetSceneToolbarPressedColor(bool active)
         {
             return active ? EditorTheme.AccentPressed : EditorTheme.Accent;
+        }
+
+        /// <summary>
+        ///     Observes the current tool window bounds from inside its Begin/End block so the
+        ///     sidebar buttons can follow the real dock position after a user drags/docks a window.
+        /// </summary>
+        internal static void ObserveToolWindowBounds(SpaceWork spaceWork, EditorToolWindowId id)
+        {
+            if (spaceWork?.ToolWindows == null)
+            {
+                return;
+            }
+
+            Vector2F pos = ImGui.GetWindowPos();
+            Vector2F size = ImGui.GetWindowSize();
+            spaceWork.ToolWindows.ObserveWindowBounds(id, pos, size, ImGui.IsWindowDocked());
         }
 
         /// <summary>

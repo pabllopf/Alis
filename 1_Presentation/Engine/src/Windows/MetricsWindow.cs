@@ -226,6 +226,7 @@ namespace Alis.App.Engine.Windows
         public void Render()
         {
             ImGui.Begin(NameWindow, ImGuiWindowFlags.NoCollapse);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Metrics);
             EditorState editor = SpaceWork?.Editor;
             if (editor == null)
             {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
 namespace Alis.App.Engine.Editor
@@ -200,6 +201,15 @@ namespace Alis.App.Engine.Editor
         private EditorWorkspaceLayout _requestedLayout = EditorWorkspaceLayout.Default;
         /// <summary>Whether the pending layout request also resets sidebar ordering.</summary>
         private bool _resetSidebarRequested;
+        /// <summary>Origin of the current dockspace content area used to classify moved windows.</summary>
+        private Vector2F _dockAreaPos;
+        /// <summary>Size of the current dockspace content area used to classify moved windows.</summary>
+        private Vector2F _dockAreaSize;
+        /// <summary>Whether a valid dockspace content rectangle has been supplied.</summary>
+        private bool _hasDockArea;
+        /// <summary>Last dock quadrant observed for each tool window.</summary>
+        private readonly Dictionary<EditorToolWindowId, int> _observedRegions =
+            new Dictionary<EditorToolWindowId, int>();
 
         /// <summary>
         ///     Initializes every tool window as visible in its default sidebar.
@@ -231,6 +241,58 @@ namespace Alis.App.Engine.Editor
         public EditorToolWindowSidebar GetSidebar(EditorToolWindowId id)
         {
             return _rightSidebar.Contains(id) ? EditorToolWindowSidebar.Right : EditorToolWindowSidebar.Left;
+        }
+
+        /// <summary>
+        ///     Sets the current dockspace content rectangle used to map docked tool windows to the
+        ///     sidebar section nearest their actual position.
+        /// </summary>
+        public void SetDockAreaBounds(Vector2F position, Vector2F size)
+        {
+            _dockAreaPos = position;
+            _dockAreaSize = size;
+            _hasDockArea = size.X > 1f && size.Y > 1f;
+        }
+
+        /// <summary>
+        ///     Updates the hosting sidebar side and top/bottom section from an observed docked tool
+        ///     window rectangle. Moving a window to another dock region (for example bottom-right)
+        ///     moves its sidebar button to the matching sidebar section automatically.
+        /// </summary>
+        public void ObserveWindowBounds(EditorToolWindowId id, Vector2F windowPos, Vector2F windowSize,
+            bool docked)
+        {
+            if (!docked || !_hasDockArea || windowSize.X < 8f || windowSize.Y < 8f)
+            {
+                return;
+            }
+
+            float centerX = windowPos.X + (windowSize.X * 0.5f);
+            float centerY = windowPos.Y + (windowSize.Y * 0.5f);
+            float middleX = _dockAreaPos.X + (_dockAreaSize.X * 0.5f);
+            float middleY = _dockAreaPos.Y + (_dockAreaSize.Y * 0.5f);
+            EditorToolWindowSidebar side = centerX < middleX
+                ? EditorToolWindowSidebar.Left
+                : EditorToolWindowSidebar.Right;
+            EditorToolWindowSection section = centerY < middleY
+                ? EditorToolWindowSection.Top
+                : EditorToolWindowSection.Bottom;
+            int region = ((int) side * 2) + (int) section;
+            bool firstObservation = !_observedRegions.TryGetValue(id, out int previousRegion);
+            _observedRegions[id] = region;
+            if (!firstObservation && previousRegion == region)
+            {
+                // Keep a user's manual sidebar ordering until the window itself moves to
+                // another dock quadrant.
+                return;
+            }
+
+            if (GetSidebar(id) == side && GetSidebarSection(id) == section)
+            {
+                return;
+            }
+
+            MoveToolWindowToSection(id, side, section);
         }
 
         /// <summary>
@@ -355,6 +417,8 @@ namespace Alis.App.Engine.Editor
             {
                 _sections[id] = GetDefaultSection(id);
             }
+
+            _observedRegions.Clear();
         }
 
         /// <summary>
@@ -560,6 +624,7 @@ namespace Alis.App.Engine.Editor
                 _focusPending.Remove(id);
             }
 
+            _observedRegions.Clear();
             ActiveLayout = layout;
             return true;
         }
@@ -656,6 +721,7 @@ namespace Alis.App.Engine.Editor
 
             _restorePending.Clear();
             _focusPending.Clear();
+            _observedRegions.Clear();
             _layoutRequested = false;
             _resetSidebarRequested = false;
             ShowToolWindowNames = state.ShowToolWindowNames;
@@ -697,6 +763,7 @@ namespace Alis.App.Engine.Editor
             _restorePending.Clear();
             _focusPending.Clear();
             _dockIds.Clear();
+            _observedRegions.Clear();
             _layoutRequested = false;
             _resetSidebarRequested = false;
             ActiveLayout = EditorWorkspaceLayout.Default;
