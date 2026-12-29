@@ -121,6 +121,51 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Play, stop/pause and reset playback buttons render with state colors in every mode.
+        /// </summary>
+        [NativeImGuiFact]
+        public void DockSpaceMenu_PlaybackButtons_RenderInStoppedPlayingAndPausedStates()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWork();
+            DockSpaceMenu menu = new DockSpaceMenu(spaceWork);
+
+            ImDrawData RenderMenu()
+            {
+                return session.RenderWindow(() =>
+                {
+                    ImGui.Begin("DockSpace Demo");
+                    menu.Update();
+                    ImGui.End();
+                });
+            }
+
+            ImDrawData stopped = RenderMenu();
+            Assert.True(stopped.Valid != 0);
+            Assert.True(stopped.TotalVtxCount > 0);
+
+            spaceWork.Editor.Play();
+            ImDrawData playing = RenderMenu();
+            Assert.True(playing.Valid != 0);
+            Assert.True(playing.TotalVtxCount > 0);
+            Assert.True(spaceWork.Editor.IsPlaying);
+            Assert.False(spaceWork.Editor.IsPaused);
+
+            spaceWork.Editor.StopAtCurrentFrame();
+            ImDrawData paused = RenderMenu();
+            Assert.True(paused.Valid != 0);
+            Assert.True(paused.TotalVtxCount > 0);
+            Assert.True(spaceWork.Editor.IsPlaying);
+            Assert.True(spaceWork.Editor.IsPaused);
+
+            spaceWork.Editor.ResetPlay();
+            ImDrawData reset = RenderMenu();
+            Assert.True(reset.Valid != 0);
+            Assert.True(reset.TotalVtxCount > 0);
+            Assert.False(spaceWork.Editor.IsPlaying);
+        }
+
+        /// <summary>
         ///     In-window menus use two rows (application menu row and play/build toolbar row), while
         ///     native macOS windowed mode keeps only the single control bar.
         /// </summary>

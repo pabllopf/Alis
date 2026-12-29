@@ -237,17 +237,36 @@ namespace Alis.App.Engine.Menus
         ///     Draws the same square vector stop glyph used by the audio/video transport controls
         ///     centered inside the top-bar Stop button.
         /// </summary>
-        private static void DrawTopBarStopIcon(Vector2F buttonMin, Vector2F buttonMax, bool highlighted)
+        private static void DrawTopBarStopIcon(Vector2F buttonMin, Vector2F buttonMax, Vector4F colorValue)
         {
             const float iconSide = 18f;
             Vector2F center = new Vector2F((buttonMin.X + buttonMax.X) * 0.5f,
                 (buttonMin.Y + buttonMax.Y) * 0.5f);
             Vector2F iconMin = new Vector2F(center.X - (iconSide * 0.5f), center.Y - (iconSide * 0.5f));
             Vector2F iconMax = new Vector2F(center.X + (iconSide * 0.5f), center.Y + (iconSide * 0.5f));
-            uint color = ImGui.GetColorU32(highlighted
-                ? EditorTheme.TextPrimary
-                : EditorIcons.ColorFor(EditorIconKind.Stop));
-            EditorIcons.Draw(ImGui.GetWindowDrawList(), EditorIconKind.Stop, iconMin, iconMax, color);
+            EditorIcons.Draw(ImGui.GetWindowDrawList(), EditorIconKind.Stop, iconMin, iconMax,
+                ImGui.GetColorU32(colorValue));
+        }
+
+        private static Vector4F ShiftColor(Vector4F color, float delta)
+        {
+            return new Vector4F(
+                Math.Clamp(color.X + delta, 0f, 1f),
+                Math.Clamp(color.Y + delta, 0f, 1f),
+                Math.Clamp(color.Z + delta, 0f, 1f),
+                color.W);
+        }
+
+        private static bool RenderPlaybackButton(string label, Vector2F size, Vector4F background,
+            Vector4F hovered, Vector4F pressed, Vector4F iconColor)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Button, background);
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, hovered);
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, pressed);
+            ImGui.PushStyleColor(ImGuiCol.Text, iconColor);
+            bool clicked = ImGui.Button(label, size);
+            ImGui.PopStyleColor(4);
+            return clicked;
         }
 
         /// <summary>
@@ -261,12 +280,20 @@ namespace Alis.App.Engine.Menus
             float totalWidth = (buttonWidth * 3f) + (spacing * 2f);
             float controlOffset = MathF.Max(0f, (ImGui.GetWindowWidth() - totalWidth) * 0.5f);
             ImGui.SetCursorPosX(controlOffset);
-            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
-            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.SurfaceHover);
-            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.SurfacePressed);
             ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f);
 
-            if (ImGui.Button($"{FontAwesome5.Play}##TopBarPlay", new Vector2F(buttonWidth, buttonHeight)))
+            EditorState playbackEditor = SpaceWork?.Editor;
+            bool playing = playbackEditor != null && playbackEditor.IsPlaying;
+            bool paused = playing && playbackEditor.IsPaused;
+            bool running = playing && !paused;
+            Vector2F buttonSize = new Vector2F(buttonWidth, buttonHeight);
+
+            Vector4F playBackground = playing ? EditorTheme.Success : EditorTheme.Surface;
+            if (RenderPlaybackButton($"{FontAwesome5.Play}##TopBarPlay", buttonSize,
+                    playBackground,
+                    playing ? ShiftColor(EditorTheme.Success, 0.08f) : EditorTheme.SurfaceHover,
+                    playing ? ShiftColor(EditorTheme.Success, -0.08f) : EditorTheme.SurfacePressed,
+                    playing ? EditorTheme.TextPrimary : EditorTheme.Success))
             {
                 SpaceWork?.PlayAndFocusGame();
                 Logger.Info("Playing...");
@@ -278,22 +305,35 @@ namespace Alis.App.Engine.Menus
             }
 
             ImGui.SameLine(0f, spacing);
-            if (ImGui.Button("##TopBarStop", new Vector2F(buttonWidth, buttonHeight)))
+            Vector4F stopStateColor = running ? EditorTheme.Error : paused ? EditorTheme.Warning : EditorTheme.Surface;
+            bool stopStateActive = running || paused;
+            if (RenderPlaybackButton("##TopBarStop", buttonSize,
+                    stopStateColor,
+                    stopStateActive ? ShiftColor(stopStateColor, 0.08f) : EditorTheme.SurfaceHover,
+                    stopStateActive ? ShiftColor(stopStateColor, -0.08f) : EditorTheme.SurfacePressed,
+                    stopStateActive ? EditorTheme.TextPrimary : EditorTheme.Error))
             {
                 SpaceWork?.Editor?.StopAtCurrentFrame();
                 Logger.Info("Stopped at current frame.");
             }
 
+            bool stopHovered = ImGui.IsItemHovered();
+            bool stopHeld = ImGui.IsItemActive();
             DrawTopBarStopIcon(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(),
-                ImGui.IsItemHovered() || ImGui.IsItemActive());
+                stopStateActive || stopHovered || stopHeld ? EditorTheme.TextPrimary : EditorTheme.Error);
 
-            if (ImGui.IsItemHovered())
+            if (stopHovered)
             {
                 ImGui.SetTooltip(Loc.T("Stop"));
             }
 
             ImGui.SameLine(0f, spacing);
-            if (ImGui.Button($"{FontAwesome5.RedoAlt}##TopBarReset", new Vector2F(buttonWidth, buttonHeight)))
+            Vector4F resetBackground = playing ? EditorTheme.Accent : EditorTheme.Surface;
+            if (RenderPlaybackButton($"{FontAwesome5.RedoAlt}##TopBarReset", buttonSize,
+                    resetBackground,
+                    playing ? ShiftColor(EditorTheme.Accent, 0.08f) : EditorTheme.SurfaceHover,
+                    playing ? ShiftColor(EditorTheme.Accent, -0.08f) : EditorTheme.SurfacePressed,
+                    playing ? EditorTheme.TextPrimary : EditorTheme.Accent))
             {
                 SpaceWork?.ResetPlayAndFocusGame();
                 Logger.Info("Play mode reset.");
@@ -305,7 +345,6 @@ namespace Alis.App.Engine.Menus
             }
 
             ImGui.PopStyleVar();
-            ImGui.PopStyleColor(3);
 
             EngineExportTarget target = ResolveSelectedTarget();
             string targetLabel = FormatTargetLabel(target);

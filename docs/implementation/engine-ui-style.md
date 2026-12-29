@@ -153,7 +153,11 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   keeping that runtime snapshot visible; pressing Play resumes from the frozen frame. **Reset**
   immediately stops play mode, resets the scene to its editor snapshot and returns to edit mode
   ready for the next Play without starting it automatically. Starting Play or resetting the
-  scene focuses the Game window. The bar uses a taller frame padding and 30 px controls so it reads as a
+  scene focuses the Game window. Like Rider, playback buttons are semantically state-coloured:
+  Play is solid green with a white icon while playing, Stop is solid red while running and solid
+  amber while paused/frozen with a white stop glyph, Reset is solid accent-blue during active
+  play, and all three use neutral `Surface` buttons with coloured icons when stopped (Play green,
+  Stop red, Reset blue). The bar uses a taller frame padding and 30 px controls so it reads as a
   proper desktop toolbar instead of a thin strip. In in-window menu layouts the playback/tool
   bar is a dedicated second row below the application menu row; in native macOS windowed mode
   it is the only in-window top row. On the right at the same height sits the IDE-style work toolbar: a build button, the
