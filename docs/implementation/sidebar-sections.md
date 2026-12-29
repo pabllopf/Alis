@@ -23,7 +23,9 @@ bottom sections of a sidebar.
   top/bottom section at that position.
 - The existing sidebar drop zone and `DrawSidebarDropZone` helper still append dropped buttons to
   the bottom section.
-- Clicking still opens/focuses a tool window; Shift+click hides it.
+- Clicking still opens/focuses a tool window; Shift+click or the button context-menu **Hide**
+  hides the window and removes its sidebar button immediately. Hidden windows are reopened from
+  the top **Window** menu, which lists every tool window including Changes, History and Export.
 - **Reset tool window layout** restores default sides, ordering and top/bottom section membership.
 - `EditorToolWindowManager` exposes `GetSidebarSection`, `GetSidebarItems(side, section)` and
   `MoveToolWindowToSection(..., prepend)` alongside the existing flat move/reorder APIs.

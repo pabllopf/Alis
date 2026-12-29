@@ -256,6 +256,9 @@ namespace Alis.App.Engine.Menus
             MenuActions["Preview"] = ShowPreview;
             MenuActions["Video Player"] = ShowVideoPlayer;
             MenuActions["Runtime Metrics"] = ShowMetrics;
+            MenuActions["Changes"] = ShowChanges;
+            MenuActions["History"] = ShowHistory;
+            MenuActions["Export"] = ShowExport;
             MenuActions["Settings"] = ShowSettings;
             MenuActions["Notifications"] = ShowNotifications;
             MenuActions["Demos"] = () => { };

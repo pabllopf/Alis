@@ -1897,7 +1897,7 @@ namespace Alis.App.Engine
             int count = 0;
             for (int i = 0; i < items.Count; i++)
             {
-                if (_spaceWork.IsToolWindowAvailable(items[i]))
+                if (_spaceWork.IsToolWindowAvailable(items[i]) && _spaceWork.ToolWindows.IsVisible(items[i]))
                 {
                     count++;
                 }
@@ -1917,7 +1917,7 @@ namespace Alis.App.Engine
             for (int i = 0; i < items.Count; i++)
             {
                 EditorToolWindowId id = items[i];
-                if (!_spaceWork.IsToolWindowAvailable(id))
+                if (!_spaceWork.IsToolWindowAvailable(id) || !_spaceWork.ToolWindows.IsVisible(id))
                 {
                     continue;
                 }

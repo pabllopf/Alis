@@ -1,6 +1,7 @@
 using System;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Menus;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
@@ -83,6 +84,63 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(spaceWork.ToolWindows.ShowToolWindowNames);
             engine.ToggleSidebarToolWindowNames();
             Assert.False(spaceWork.ToolWindows.ShowToolWindowNames);
+        }
+
+        /// <summary>
+        ///     Hiding a tool window removes its sidebar button immediately; reopening from the
+        ///     Window menu restores it.
+        /// </summary>
+        [NativeImGuiFact]
+        public void SidebarButtons_HiddenToolWindowRemovedAndReopenedFromWindowMenu()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            Engine engine = new Engine();
+            PrepareEngine(session, engine);
+            TopMenuAction.SetSpaceWork(engine._spaceWork);
+
+            ImDrawData before = session.RenderWindow(engine.DrawLeftSidebar);
+            Assert.True(before.TotalVtxCount > 0);
+
+            engine.HideSidebarToolWindow(EditorToolWindowId.Hierarchy);
+            Assert.False(engine._spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Hierarchy));
+            ImDrawData hidden = session.RenderWindow(engine.DrawLeftSidebar);
+            Assert.True(hidden.Valid != 0);
+            Assert.True(hidden.TotalVtxCount < before.TotalVtxCount);
+
+            TopMenuAction.ExecuteMenuAction("Hierarchy");
+            Assert.True(engine._spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Hierarchy));
+            ImDrawData reopened = session.RenderWindow(engine.DrawLeftSidebar);
+            Assert.True(reopened.TotalVtxCount > hidden.TotalVtxCount);
+        }
+
+        /// <summary>
+        ///     The Window menu exposes an entry for every sidebar tool window, including Git and
+        ///     Export windows that can be hidden from the sidebars.
+        /// </summary>
+        [Fact]
+        public void WindowMenu_ListsEveryToolWindowToReopenHiddenWindows()
+        {
+            Alis.Core.Graphic.Platforms.AppMenuGroup window = null;
+            foreach (Alis.Core.Graphic.Platforms.AppMenuGroup group in EditorMenuCatalog.BuildGroups())
+            {
+                if (group.Title == "Window")
+                {
+                    window = group;
+                    break;
+                }
+            }
+
+            Assert.NotNull(window);
+            foreach (string action in new[]
+                     {
+                         "Hierarchy", "Project", "Inspector", "Node Graph", "Script Editor", "Extensions",
+                         "Agents", "Assets", "Preview", "Console", "Audio Player", "Video Player", "Settings",
+                         "Scene View", "Game View", "Runtime Metrics", "Changes", "History", "Export",
+                         "Notifications"
+                     })
+            {
+                Assert.Contains(window.Items, item => item.ActionId == action);
+            }
         }
 
         /// <summary>Tool window names are derived from localized toolbar tooltips.</summary>
