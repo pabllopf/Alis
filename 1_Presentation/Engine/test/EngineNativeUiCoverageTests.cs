@@ -117,6 +117,60 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Search Everywhere renders the tab strip, results list, preview pane and footer actions.
+        /// </summary>
+        [NativeImGuiFact]
+        public void SearchEverywhere_Render_WithOpenAction_ProducesDrawData()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            TopMenuAction.SetSpaceWork(spaceWork);
+            TopMenuAction.ExecuteMenuAction("Search");
+
+            ImDrawData drawData = session.RenderWindow(() =>
+            {
+                ImGui.Begin("SearchHost");
+                TopMenuAction.RenderModals();
+                ImGui.End();
+            });
+
+            Assert.True(drawData.Valid != 0);
+            Assert.True(drawData.TotalVtxCount > 0);
+        }
+
+        /// <summary>
+        ///     Search Everywhere filters menu actions, classes, files and symbols by query and tab.
+        /// </summary>
+        [NativeImGuiFact]
+        public void SearchEverywhere_FiltersMenuActionsAndSymbols()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            TopMenuAction.SetSpaceWork(spaceWork);
+            string objectName = spaceWork.Editor.Scene.Objects[0].Name;
+            TopMenuAction.ExecuteMenuAction("Search");
+            SearchEverywherePopup.SetQueryForTests("Play", 4);
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("SearchHost");
+                TopMenuAction.RenderModals();
+                ImGui.End();
+            });
+            Assert.True(SearchEverywherePopup.VisibleResultCount > 0);
+
+            SearchEverywherePopup.Open();
+            SearchEverywherePopup.SetQueryForTests(objectName, 3);
+            session.RenderWindow(() =>
+            {
+                ImGui.Begin("SearchHost");
+                TopMenuAction.RenderModals();
+                ImGui.End();
+            });
+            Assert.True(SearchEverywherePopup.VisibleResultCount > 0);
+            Assert.Equal(objectName, SearchEverywherePopup.FirstResultTitle);
+        }
+
+        /// <summary>
         ///     Initializing the top menu wires the space work into the shared menu action dispatcher.
         /// </summary>
         [Fact]

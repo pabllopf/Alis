@@ -42,10 +42,6 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static bool _showRename;
         /// <summary>
-        /// The show search
-        /// </summary>
-        private static bool _showSearch;
-        /// <summary>
         /// The show remove unused
         /// </summary>
         private static bool _showRemoveUnused;
@@ -57,10 +53,6 @@ namespace Alis.App.Engine.Menus
         /// The rename buffer
         /// </summary>
         private static UiTextBuffer _renameBuffer;
-        /// <summary>
-        /// The search buffer
-        /// </summary>
-        private static UiTextBuffer _searchBuffer;
         /// <summary>
         /// The scene object
         /// </summary>
@@ -82,10 +74,6 @@ namespace Alis.App.Engine.Menus
         /// Gets the value of the rename buffer
         /// </summary>
         private static UiTextBuffer RenameBuffer => _renameBuffer ?? (_renameBuffer = new UiTextBuffer(128));
-        /// <summary>
-        /// Gets the value of the search query buffer
-        /// </summary>
-        private static UiTextBuffer SearchQueryBuffer => _searchBuffer ?? (_searchBuffer = new UiTextBuffer(128));
 
         /// <summary>
         /// Initializes a new instance of the <see cref="TopMenuAction"/> class
@@ -462,87 +450,11 @@ namespace Alis.App.Engine.Menus
         }
 
         /// <summary>
-        /// Renders the search modal
+        /// Renders the search-everywhere modal.
         /// </summary>
         private static void RenderSearchModal()
         {
-            if (_showSearch)
-            {
-                _showSearch = false;
-                ImGui.OpenPopup(Loc.T("Search Scene"));
-            }
-
-            if (!ImGui.BeginPopupModal(Loc.T("Search Scene")))
-            {
-                return;
-            }
-
-            ImGui.SetNextItemWidth(320f);
-            SearchQueryBuffer.InputText("##SceneSearchInput", 128);
-            ImGui.TextDisabled(Loc.T("Search objects by name."));
-            EditorState editor = _spaceWork?.Editor;
-            bool picked = false;
-            if (editor != null)
-            {
-                string query = SearchQueryBuffer.Text.Trim();
-                int shown = 0;
-                int matches = 0;
-                for (int i = 0; i < editor.Scene.Objects.Count; i++)
-                {
-                    SceneObject candidate = editor.Scene.Objects[i];
-                    if (candidate == null ||
-                        (query.Length > 0 &&
-                         candidate.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) < 0))
-                    {
-                        continue;
-                    }
-
-                    matches++;
-                    if (shown >= 16)
-                    {
-                        continue;
-                    }
-
-                    if (ImGui.Selectable($"{candidate.Name} (#{candidate.Id})##sceneSearch{shown}", false))
-                    {
-                        editor.SelectObject(candidate.Id);
-                        ShowWindow(EditorToolWindowId.Scene);
-                        Status(Loc.F("Selected {0}.", candidate.Name));
-                        picked = true;
-                        break;
-                    }
-
-                    shown++;
-                }
-
-                if (picked)
-                {
-                    SearchQueryBuffer.Write(string.Empty);
-                    ImGui.CloseCurrentPopup();
-                }
-                else if (matches == 0)
-                {
-                    ImGui.TextDisabled(query.Length == 0
-                        ? Loc.T("The scene is empty.")
-                        : Loc.T("No matching objects."));
-                }
-                else if (matches > shown)
-                {
-                    ImGui.TextDisabled(Loc.F("...and {0} more matches", matches - shown));
-                }
-            }
-            else
-            {
-                ImGui.TextDisabled(Loc.T("No editor is available."));
-            }
-
-            ImGui.Separator();
-            if (ImGui.Button(Loc.T("Close")))
-            {
-                ImGui.CloseCurrentPopup();
-            }
-
-            ImGui.EndPopup();
+            SearchEverywherePopup.Render(_spaceWork);
         }
 
         /// <summary>
@@ -1197,8 +1109,7 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void OpenSearchModal()
         {
-            SearchQueryBuffer.Write(string.Empty);
-            _showSearch = true;
+            SearchEverywherePopup.Open();
         }
 
         /// <summary>

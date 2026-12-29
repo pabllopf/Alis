@@ -131,9 +131,9 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
 - **Multi-selection** (`EditorState`): selection set with compatible primary selection, Ctrl/Shift click in
   scene/hierarchy, batch delete/copy/paste/cut/duplicate/offset, multi clipboard, compound selection frame, view lock to selection,
   clear history and alignment/move-to-view helpers.
-- **Modals** (`TopMenuAction`): Undo History with counters and clear, Rename Object, Search Scene by name and
-  Remove Unused Assets confirmation; Build Profiles shows build profile + graphics options and New Project creates
-  a new project folder.
+- **Modals** (`TopMenuAction`): Undo History with counters and clear, Rename Object, Rider-style Search Everywhere
+  across classes/files/symbols/actions/text with preview and Remove Unused Assets confirmation; Build Profiles
+  shows build profile + graphics options and New Project creates a new project folder.
 - **Assets**: `SceneAssetReferences` normalizes references, detects used textures/audio/clips and locates/deletes
   only unreferenced files inside `Assets/`; `AssetsWindow.RefreshAssets` invalidates previews and caches.
 - **Console**: `ConsoleWindow.WriteLine` lets menu commands publish summaries and help; translations were added

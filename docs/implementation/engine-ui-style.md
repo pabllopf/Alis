@@ -126,6 +126,11 @@ Learn/Community catalog.
   changing the current selection until an option is chosen.
 - **Media previews:** canvas `#191A1C`, checkerboard built from `PanelAlt`/`SurfaceHover`, amber
   selection frame and blue zoom/transport actions.
+- **Search Everywhere:** the toolbar magnifier opens a large rounded `Panel` modal with a tab
+  strip (All, Classes, Files, Symbols, Actions, Text), a blue-bordered focused search field, a
+  `Background` results list using `Selection` highlights and semantic type icons, a `Canvas`
+  preview pane with line numbers, and a footer with the result path plus an accent
+  **Open In Right Split** link button. See [search-everywhere.md](search-everywhere.md).
 - **Settings and Preferences:** both the editor Settings window and the Hub Preferences section
   share `Editor/PreferencesUi.cs`. They use a `Background` category sidebar with live search,
   icon rows and blue `Selection` highlights, a `Panel` content pane with a large heading and
