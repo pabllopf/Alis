@@ -149,16 +149,21 @@ namespace Alis.App.Engine.Hub
         /// <inheritdoc />
         public override void OnRender(float scale)
         {
+            bool inlineMenu = SpaceWork?.TopMenuMac == null || SpaceWork.TopMenuMac.ShouldUseInWindowMenuBar;
             Vector2F screenSize = ImGui.GetIo().DisplaySize;
             ImGui.SetNextWindowPos(Vector2F.Zero);
             ImGui.SetNextWindowSize(screenSize);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, Vector2F.Zero);
 
-            ImGui.Begin("##MainWindow",
-                ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove |
-                ImGuiWindowFlags.MenuBar);
+            ImGuiWindowFlags hubWindowFlags = ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize |
+                                              ImGuiWindowFlags.NoMove;
+            if (inlineMenu)
+            {
+                hubWindowFlags |= ImGuiWindowFlags.MenuBar;
+            }
 
-            bool inlineMenu = SpaceWork?.TopMenuMac == null || SpaceWork.TopMenuMac.ShouldUseInWindowMenuBar;
+            ImGui.Begin("##MainWindow", hubWindowFlags);
+
             if (inlineMenu && ImGui.BeginMenuBar())
             {
                 RenderInlineMenuBar();

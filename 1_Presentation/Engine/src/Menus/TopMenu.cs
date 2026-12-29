@@ -66,10 +66,16 @@ namespace Alis.App.Engine.Menus
         {
             ApplyTopMenuStyling();
             ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(10f, 11f));
-            LastMenuBarHeight = ImGui.GetFontSize() + 22f;
-            ImGui.BeginMainMenuBar();
-            RenderMenuBarItems();
-            ImGui.EndMainMenuBar();
+            float estimatedHeight = ImGui.GetFontSize() + 22f;
+            LastMenuBarHeight = estimatedHeight;
+            if (ImGui.BeginMainMenuBar())
+            {
+                RenderMenuBarItems();
+                float renderedHeight = ImGui.GetWindowSize().Y;
+                LastMenuBarHeight = renderedHeight > 0f ? renderedHeight : estimatedHeight;
+                ImGui.EndMainMenuBar();
+            }
+
             ImGui.PopStyleVar(3);
             ImGui.PopStyleColor(3);
         }

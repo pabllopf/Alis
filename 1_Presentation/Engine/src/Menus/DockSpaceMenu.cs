@@ -112,6 +112,12 @@ namespace Alis.App.Engine.Menus
         /// <summary>Gets whether the separate control bar window rendered on the last update.</summary>
         internal bool ControlBarRenderedLastFrame { get; private set; }
 
+        /// <summary>Gets the screen-space position of the control bar rendered on the last update.</summary>
+        internal Vector2F LastControlBarPos { get; private set; }
+
+        /// <summary>Gets the size of the control bar rendered on the last update.</summary>
+        internal Vector2F LastControlBarSize { get; private set; }
+
         /// <summary>
         ///     Updates this instance
         /// </summary>
@@ -161,11 +167,20 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
-            Vector2F viewportPos = SpaceWork.Viewport.WorkPos;
-            Vector2F viewportSize = SpaceWork.Viewport.Size;
+            Vector2F viewportPos = EditorChromeLayout.GetWorkPos(SpaceWork.Viewport);
+            Vector2F viewportSize = EditorChromeLayout.GetWorkSize(SpaceWork.Viewport);
             float menuBarHeight = SpaceWork.TopMenu?.LastMenuBarHeight ?? 36f;
-            ImGui.SetNextWindowPos(new Vector2F(viewportPos.X, viewportPos.Y + menuBarHeight));
-            ImGui.SetNextWindowSize(new Vector2F(MathF.Max(1f, viewportSize.X), ControlBarHeight));
+            Vector2F barPos = new Vector2F(viewportPos.X, viewportPos.Y + menuBarHeight);
+            Vector2F barSize = new Vector2F(MathF.Max(1f, viewportSize.X), ControlBarHeight);
+            LastControlBarPos = barPos;
+            LastControlBarSize = barSize;
+            if (SpaceWork.Viewport.NativePtr != IntPtr.Zero && SpaceWork.Viewport.Id != 0)
+            {
+                ImGui.SetNextWindowViewport(SpaceWork.Viewport.Id);
+            }
+
+            ImGui.SetNextWindowPos(barPos, ImGuiCond.Always);
+            ImGui.SetNextWindowSize(barSize, ImGuiCond.Always);
             ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
             ImGui.PushStyleColor(ImGuiCol.Border, EditorTheme.Border);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 1f);
@@ -179,11 +194,12 @@ namespace Alis.App.Engine.Menus
                                                                   ImGuiWindowFlags.NoScrollWithMouse |
                                                                   ImGuiWindowFlags.NoSavedSettings |
                                                                   ImGuiWindowFlags.NoDocking |
-                                                                  ImGuiWindowFlags.NoBringToFrontOnFocus |
                                                                   ImGuiWindowFlags.NoNavFocus);
             if (open)
             {
                 ControlBarRenderedLastFrame = true;
+                LastControlBarPos = ImGui.GetWindowPos();
+                LastControlBarSize = ImGui.GetWindowSize();
                 ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
                 ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
                 ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);

@@ -122,6 +122,8 @@ namespace Alis.App.Engine
         private int _layoutSavePollCounter;
         /// <summary>Persisted layout awaiting a dock-builder pass because its ini data was empty.</summary>
         private EditorWorkspaceLayout? _pendingLayoutBuild;
+        /// <summary>Last dockspace content size measured from ImGui for layout rebuilds.</summary>
+        private Vector2F _lastDockContentSize;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="Engine" /> class in the requested workspace mode.
@@ -462,7 +464,6 @@ namespace Alis.App.Engine
                 _lastClickPos[i] = new Vector2F(0, 0);
             }
             
-            dockspaceflags |= ImGuiWindowFlags.MenuBar;
             dockspaceflags |= ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoCollapse | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoMove;
             dockspaceflags |= ImGuiWindowFlags.NoBringToFrontOnFocus | ImGuiWindowFlags.NoNavFocus;
 
@@ -1712,53 +1713,34 @@ namespace Alis.App.Engine
                 return;
             }
             
-            ImGui.SetNextWindowPos(_spaceWork.Viewport.WorkPos);
-            ImGui.SetNextWindowSize(_spaceWork.Viewport.Size);
-            ImGui.Begin("DockSpace Demo", dockspaceflags);
-            TopMenuAction.RenderModals();
-            _spaceWork.TopMenuMac.EnsureInstalled();
-                
-            _spaceWork.DockSpaceMenu.Update();
-            ShortcutManager.ProcessInput(_spaceWork);
-               
-            bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
-            float sidebarStripWidth = GetSidebarStripWidth();
-            float topOffset = useNativeMacMenuLayout ? 0f : _spaceWork.DockSpaceMenu.TopRowsHeight;
-            Vector2F dockSize = new Vector2F(
-                MathF.Max(1f, _spaceWork.Viewport.Size.X - 5f - (sidebarStripWidth * 2f)),
-                MathF.Max(1f, _spaceWork.Viewport.Size.Y - topOffset - 70f));
-            ImGui.SetWindowPos(new Vector2F(sidebarStripWidth, topOffset));
-
-            uint dockSpaceId = ImGui.GetId("MyDockSpace");
-            ImGui.DockSpace(dockSpaceId, dockSize);
-
-            _spaceWork.OnRender(scaleFactor);
-            RenderProject();
-
-            if (_spaceWork.ToolWindows != null &&
-                _spaceWork.ToolWindows.ConsumeLayoutRequest(out EditorWorkspaceLayout requestedLayout))
+            RenderEditorDockHost(() =>
             {
-                BuildWorkspaceLayout(requestedLayout);
-                IsInit = true;
-                MarkLayoutReady();
-            }
-            else if (_pendingLayoutBuild.HasValue)
-            {
-                EditorWorkspaceLayout pendingLayout = _pendingLayoutBuild.Value;
-                _pendingLayoutBuild = null;
-                BuildWorkspaceLayout(pendingLayout);
-                IsInit = true;
-                MarkLayoutReady();
-            }
-            else if (!IsInit && (FrameCounter >= 2))
-            {
-                BuildWorkspaceLayout(EditorWorkspaceLayout.Default);
-                ImGui.SetWindowFocus(SceneWindow.NameWindow);
-                IsInit = true;
-                MarkLayoutReady();
-            }
-                
-            ImGui.End();
+                _spaceWork.OnRender(scaleFactor);
+                RenderProject();
+
+                if (_spaceWork.ToolWindows != null &&
+                    _spaceWork.ToolWindows.ConsumeLayoutRequest(out EditorWorkspaceLayout requestedLayout))
+                {
+                    BuildWorkspaceLayout(requestedLayout);
+                    IsInit = true;
+                    MarkLayoutReady();
+                }
+                else if (_pendingLayoutBuild.HasValue)
+                {
+                    EditorWorkspaceLayout pendingLayout = _pendingLayoutBuild.Value;
+                    _pendingLayoutBuild = null;
+                    BuildWorkspaceLayout(pendingLayout);
+                    IsInit = true;
+                    MarkLayoutReady();
+                }
+                else if (!IsInit && (FrameCounter >= 2))
+                {
+                    BuildWorkspaceLayout(EditorWorkspaceLayout.Default);
+                    ImGui.SetWindowFocus(SceneWindow.NameWindow);
+                    IsInit = true;
+                    MarkLayoutReady();
+                }
+            });
 
             ImGui.Render();
             ImDrawData drawData = ImGui.GetDrawData();
@@ -1767,11 +1749,68 @@ namespace Alis.App.Engine
 
             if (!IsInit)
             {
-                FrameCounter++;  
+                FrameCounter++;
             }
         }
-        
-       /// <summary>
+
+        /// <summary>
+        ///     Renders the editor top rows, dockspace host and workspace content with viewport-aware
+        ///     geometry. The host window bounds are set before Begin so its background cannot paint
+        ///     over the in-window menu/control rows, including in macOS fullscreen.
+        /// </summary>
+        internal void RenderEditorDockHost(Action renderWorkspaceContent)
+        {
+            _spaceWork.TopMenuMac.EnsureInstalled();
+            bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
+            if (!useNativeMacMenuLayout)
+            {
+                // In-window top rows must be rendered before the dockspace host so its background
+                // starts below both rows and cannot cover the control toolbar.
+                _spaceWork.DockSpaceMenu.Update();
+            }
+
+            EditorChromeLayout chrome = EditorChromeLayout.Calculate(
+                _spaceWork.Viewport,
+                useNativeMacMenuLayout,
+                _spaceWork.DockSpaceMenu.TopRowsHeight,
+                GetSidebarStripWidth());
+            if (_spaceWork.Viewport.NativePtr != IntPtr.Zero && _spaceWork.Viewport.Id != 0)
+            {
+                ImGui.SetNextWindowViewport(_spaceWork.Viewport.Id);
+            }
+
+            ImGuiWindowFlags currentDockFlags = dockspaceflags;
+            if (useNativeMacMenuLayout)
+            {
+                currentDockFlags |= ImGuiWindowFlags.MenuBar;
+            }
+
+            ImGui.SetNextWindowPos(chrome.DockWindowPos, ImGuiCond.Always);
+            ImGui.SetNextWindowSize(chrome.DockWindowSize, ImGuiCond.Always);
+            ImGui.Begin("DockSpace Demo", currentDockFlags);
+            TopMenuAction.RenderModals();
+            if (useNativeMacMenuLayout)
+            {
+                _spaceWork.DockSpaceMenu.Update();
+            }
+
+            ShortcutManager.ProcessInput(_spaceWork);
+            Vector2F dockSize = ImGui.GetContentRegionAvail();
+            if (dockSize.X < 1f || dockSize.Y < 1f)
+            {
+                dockSize = chrome.DockContentSize;
+            }
+
+            _lastDockContentSize = dockSize;
+
+            uint dockSpaceId = ImGui.GetId("MyDockSpace");
+            ImGui.DockSpace(dockSpaceId, dockSize);
+
+            renderWorkspaceContent?.Invoke();
+            ImGui.End();
+        }
+
+        /// <summary>
         ///     Renders the project
         /// </summary>
         public void RenderProject()
@@ -2033,19 +2072,25 @@ namespace Alis.App.Engine
 
             bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
             float sidebarStripWidth = GetSidebarStripWidth();
-            float topOffset = useNativeMacMenuLayout ? 0f : _spaceWork.DockSpaceMenu.TopRowsHeight;
-            float height = MathF.Max(1f, _spaceWork.Viewport.Size.Y - topOffset -
-                                         (useNativeMacMenuLayout ? 65f : 65f));
+            EditorChromeLayout chrome = EditorChromeLayout.Calculate(
+                _spaceWork.Viewport,
+                useNativeMacMenuLayout,
+                _spaceWork.DockSpaceMenu.TopRowsHeight,
+                sidebarStripWidth);
+            Vector2F sidebarPos = right ? chrome.RightSidebarPos : chrome.LeftSidebarPos;
+            if (_spaceWork.Viewport.NativePtr != IntPtr.Zero && _spaceWork.Viewport.Id != 0)
+            {
+                ImGui.SetNextWindowViewport(_spaceWork.Viewport.Id);
+            }
+
+            ImGui.SetNextWindowPos(sidebarPos, ImGuiCond.Always);
+            ImGui.SetNextWindowSize(chrome.SidebarSize, ImGuiCond.Always);
             ImGui.Begin(name, ImGuiWindowFlags.NoTitleBar |
                                ImGuiWindowFlags.NoResize |
                                ImGuiWindowFlags.NoMove |
                                ImGuiWindowFlags.NoScrollbar |
                                ImGuiWindowFlags.NoScrollWithMouse);
 
-            float x = right ? _spaceWork.Viewport.Size.X - sidebarStripWidth : 0f;
-            float y = useNativeMacMenuLayout ? 40f : topOffset + 6f;
-            ImGui.SetWindowPos(new Vector2F(x, y));
-            ImGui.SetWindowSize(new Vector2F(sidebarStripWidth, height));
             if (right && _spaceWork.ToolWindows.ShowToolWindowNames)
             {
                 float padding = ImGui.GetStyle().WindowPadding.X;
@@ -2663,7 +2708,17 @@ namespace Alis.App.Engine
         internal void BuildWorkspaceLayout(EditorWorkspaceLayout layout)
         {
             uint dockspaceId = ImGui.GetId("MyDockSpace");
-            Vector2F fullSize = _spaceWork.Viewport.Size;
+            Vector2F fullSize = _lastDockContentSize;
+            if (fullSize.X < 1f || fullSize.Y < 1f)
+            {
+                bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
+                fullSize = EditorChromeLayout.Calculate(
+                    _spaceWork.Viewport,
+                    useNativeMacMenuLayout,
+                    _spaceWork.DockSpaceMenu.TopRowsHeight,
+                    GetSidebarStripWidth()).DockContentSize;
+            }
+
             ImGui.DockBuilderRemoveNode(dockspaceId);
             ImGui.DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags.NoWindowMenuButton);
             ImGui.DockBuilderSetNodeSize(dockspaceId, fullSize);

@@ -47,11 +47,19 @@ current sidebar ordering.
   `ProjectLayoutStore` (`Settings/editor-layout.json`).
 - `Editor/EditorToolWindowManager.cs`: `RequestLayout` / `ConsumeLayoutRequest`, active layout
   tracking, `CaptureLayoutState` / `ApplyLayoutState` and `ResetToStartupDefaults`.
-- `Engine.cs`: `BuildWorkspaceLayout` dock-builder definitions for all five presets,
+- `Engine.cs`: `RenderEditorDockHost` viewport-aware top-row/dockspace ordering,
+  `BuildWorkspaceLayout` dock-builder definitions for all five presets,
   `EnsureProjectLayoutLoaded`, periodic `UpdateLayoutPersistence` and exit save.
-- `Menus/DockSpaceMenu.cs`: toolbar Layout button and popup menu.
+- `Editor/EditorChromeLayout.cs`: shared work-area rectangles for the two top rows, DockSpace
+  host, both sidebar strips and bottom status bar across native macOS windowed mode and
+  in-window fullscreen.
+- `Menus/DockSpaceMenu.cs`: toolbar Layout button, two-row top chrome and popup menu.
 
 `WorkspaceLayoutTests` covers menu ordering/parsing, codec/store round-trips and project
 isolation, sidebar/visibility capture and restore, distinct dock trees for all five presets,
 and reopening a project restores the saved docked window layout from disk. The ImGui
 `SaveIniSettingsToMemory` interop was fixed to marshal the native UTF-8 pointer/size correctly.
+`EditorFullscreenLayoutTests` verifies the shared chrome geometry with offset viewports and
+renders real frames in native macOS windowed and in-window fullscreen modes to ensure the
+DockSpace host background never covers the control toolbar and switching modes rebuilds the
+chrome layout.

@@ -139,11 +139,11 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
-            Vector2F viewportSize = SpaceWork.Viewport.Size;
-            Vector2F workPos = SpaceWork.Viewport.WorkPos;
+            Vector2F viewportSize = EditorChromeLayout.GetWorkSize(SpaceWork.Viewport);
+            Vector2F workPos = EditorChromeLayout.GetWorkPos(SpaceWork.Viewport);
             float x = workPos.X;
             float width = viewportSize.X;
-            float y = workPos.Y + viewportSize.Y - bottomMenuHeight - 4f;
+            float y = workPos.Y + viewportSize.Y - bottomMenuHeight - EditorChromeLayout.BottomGap;
             ImDrawListPtr drawList = ImGui.GetForegroundDrawList();
 
             drawList.AddRectFilled(new Vector2F(x, y), new Vector2F(x + width, y + bottomMenuHeight), ImGui.GetColorU32(BarBackground));
@@ -639,10 +639,10 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         internal void SetupNextWindowProperties()
         {
-            Vector2F viewportSize = SpaceWork.Viewport.Size;
-            Vector2F workPos = SpaceWork.Viewport.WorkPos;
+            Vector2F viewportSize = EditorChromeLayout.GetWorkSize(SpaceWork.Viewport);
+            Vector2F workPos = EditorChromeLayout.GetWorkPos(SpaceWork.Viewport);
             Vector2F menuSize = new Vector2F(viewportSize.X, bottomMenuHeight);
-            float y = workPos.Y + viewportSize.Y - bottomMenuHeight - 4f;
+            float y = workPos.Y + viewportSize.Y - bottomMenuHeight - EditorChromeLayout.BottomGap;
             ImGui.SetNextWindowPos(new Vector2F(workPos.X, y));
             ImGui.SetNextWindowSize(menuSize);
         }

@@ -218,13 +218,13 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
-            Vector2F viewportSize = SpaceWork.Viewport.Size;
-            Vector2F workPos = SpaceWork.Viewport.WorkPos;
+            Vector2F viewportSize = EditorChromeLayout.GetWorkSize(SpaceWork.Viewport);
+            Vector2F workPos = EditorChromeLayout.GetWorkPos(SpaceWork.Viewport);
             float width = Math.Clamp(viewportSize.X - 24f, 420f, 940f);
             float maxHeight = MathF.Max(190f, viewportSize.Y * 0.6f);
             float desiredHeight = 58f + (active.Count * 102f) + 10f;
             float height = MathF.Min(maxHeight, desiredHeight);
-            float barTop = workPos.Y + viewportSize.Y - bottomMenuHeight - 4f;
+            float barTop = workPos.Y + viewportSize.Y - bottomMenuHeight - EditorChromeLayout.BottomGap;
             float x = workPos.X + ((viewportSize.X - width) * 0.5f);
             float y = MathF.Max(workPos.Y + 8f, barTop - height - 8f);
 

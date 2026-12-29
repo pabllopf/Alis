@@ -131,6 +131,11 @@ namespace Alis.App.Engine.Menus
                 return false;
             }
 
+            if (NativeMenuInstalledOverride != null)
+            {
+                return NativeMenuInstalledOverride();
+            }
+
             if (NativeAppMenu.IsInstalled)
             {
                 bool currentAiAgent = AiAgentExtension.IsAvailable(SpaceWork);

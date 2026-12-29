@@ -84,8 +84,8 @@ namespace Alis.App.Engine.Windows
 
             if (_centerPending && SpaceWork?.Viewport != null)
             {
-                Vector2F workPos = SpaceWork.Viewport.WorkPos;
-                Vector2F workSize = SpaceWork.Viewport.Size;
+                Vector2F workPos = EditorChromeLayout.GetWorkPos(SpaceWork.Viewport);
+                Vector2F workSize = EditorChromeLayout.GetWorkSize(SpaceWork.Viewport);
                 Vector2F desired = new Vector2F(1080f, 760f);
                 Vector2F pos = new Vector2F(
                     workPos.X + MathF.Max(0f, (workSize.X - desired.X) * 0.5f),
