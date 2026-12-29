@@ -128,6 +128,8 @@ namespace Alis.App.Engine.Windows
         private string _componentSearch = string.Empty;
         /// <summary>Requests the Add Component popup to open on the next render (used by tests).</summary>
         private bool _requestComponentPopupForTests;
+        /// <summary>Requests the GameObject icon popup to open on the next render (used by tests).</summary>
+        private bool _requestIconPopupForTests;
 
         /// <summary>Collapsed inspector component sections, keyed by object and component identifier.</summary>
         private readonly HashSet<string> _collapsedSections = new HashSet<string>(StringComparer.Ordinal);
@@ -461,8 +463,9 @@ namespace Alis.App.Engine.Windows
         {
             ImGui.PushId("ObjectHeader" + selected.Id);
             float iconSize = 26f;
-            if (ImGui.InvisibleButton("##ObjectIcon", new Vector2F(iconSize, 24f)))
+            if (ImGui.InvisibleButton("##ObjectIcon", new Vector2F(iconSize, 24f)) || _requestIconPopupForTests)
             {
+                _requestIconPopupForTests = false;
                 ImGui.OpenPopup("##ObjectIconPicker");
             }
 
@@ -479,10 +482,13 @@ namespace Alis.App.Engine.Windows
             }
 
             bool neutralIcon = selected.Icon == SceneObjectIcon.Auto || selected.Icon == SceneObjectIcon.Cube;
-            Vector4F? iconOverride = neutralIcon && iconHovered ? EditorTheme.TextPrimary : (Vector4F?) null;
+            bool hasCustomColor = GameObjectIcons.IsValidHexColor(selected.IconColor);
+            Vector4F? iconOverride = neutralIcon && iconHovered && !hasCustomColor
+                ? EditorTheme.TextPrimary
+                : (Vector4F?) null;
             GameObjectIcons.Draw(headerDrawList, selected.Icon,
                 new Vector2F(iconScreenMin.X + 2f, iconScreenMin.Y + 1f),
-                new Vector2F(iconScreenMax.X - 2f, iconScreenMax.Y - 1f), iconOverride);
+                new Vector2F(iconScreenMax.X - 2f, iconScreenMax.Y - 1f), iconOverride, selected.IconColor);
             if (iconHovered)
             {
                 ImGui.SetTooltip(Loc.T("Change icon"));
@@ -657,7 +663,8 @@ namespace Alis.App.Engine.Windows
 
                 GameObjectIcons.Draw(drawList, option,
                     new Vector2F(cellMin.X + 5f, cellMin.Y + 5f),
-                    new Vector2F(cellMax.X - 5f, cellMax.Y - 5f));
+                    new Vector2F(cellMax.X - 5f, cellMax.Y - 5f), null,
+                    active ? selected.IconColor : null);
                 if (hovered)
                 {
                     ImGui.SetTooltip(GameObjectIcons.Label(option));
@@ -678,7 +685,104 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.PopStyleVar();
+            RenderObjectIconColorPicker(editor, selected);
             ImGui.EndPopup();
+        }
+
+        /// <summary>Renders the palette and custom color picker for the selected object icon.</summary>
+        private static void RenderObjectIconColorPicker(EditorState editor, SceneObject selected)
+        {
+            ImGui.Dummy(new Vector2F(0f, 3f));
+            ImGui.TextDisabled(Loc.T("Icon Color"));
+            ImGui.Separator();
+            const int columns = 7;
+            const float swatch = 22f;
+            ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2F(4f, 4f));
+            for (int i = 0; i < GameObjectIcons.ColorPalette.Length; i++)
+            {
+                string hex = GameObjectIcons.ColorPalette[i].Hex;
+                if (i % columns != 0)
+                {
+                    ImGui.SameLine();
+                }
+
+                ImGui.PushId("IconColorSwatch" + i);
+                Vector2F min = ImGui.GetCursorScreenPos();
+                bool clicked = ImGui.InvisibleButton("##IconColorSwatch", new Vector2F(swatch, swatch));
+                bool hovered = ImGui.IsItemHovered();
+                Vector2F max = new Vector2F(min.X + swatch, min.Y + swatch);
+                Vector4F color = hex.Length == 0
+                    ? GameObjectIcons.ColorFor(selected.Icon)
+                    : EditorTheme.FromHex(hex, EditorTheme.TextPrimary);
+                ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+                drawList.AddRectFilled(min, max, ImGui.GetColorU32(color), 3f);
+                bool activeSwatch = hex.Length == 0
+                    ? !GameObjectIcons.IsValidHexColor(selected.IconColor)
+                    : string.Equals(hex, selected.IconColor, StringComparison.OrdinalIgnoreCase);
+                if (activeSwatch)
+                {
+                    drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.TextPrimary), 3f,
+                        ImDrawFlags.None, 2f);
+                }
+                else if (hovered)
+                {
+                    drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.AccentHover), 3f,
+                        ImDrawFlags.None, 1.5f);
+                }
+                else
+                {
+                    drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.BorderStrong), 3f,
+                        ImDrawFlags.None, 1f);
+                }
+
+                if (hex.Length == 0)
+                {
+                    drawList.AddLine(new Vector2F(min.X + 5f, max.Y - 5f),
+                        new Vector2F(max.X - 5f, min.Y + 5f), ImGui.GetColorU32(EditorTheme.Background), 2f);
+                }
+
+                if (hovered)
+                {
+                    ImGui.SetTooltip(hex.Length == 0 ? Loc.T("Default") : hex);
+                }
+
+                if (clicked)
+                {
+                    if (!string.Equals(selected.IconColor, hex, StringComparison.OrdinalIgnoreCase))
+                    {
+                        editor.BeforeChange();
+                        selected.IconColor = hex;
+                    }
+                }
+
+                ImGui.PopId();
+            }
+
+            ImGui.PopStyleVar();
+            Vector4F effective = GameObjectIcons.ResolveColor(selected.Icon, selected.IconColor);
+            Vector4F custom = new Vector4F(effective.X, effective.Y, effective.Z, 1f);
+            ImGui.Dummy(new Vector2F(0f, 2f));
+            ImGui.TextDisabled(Loc.T("Custom Color"));
+            bool colorEdited = EditorUi.ColorEdit("##ObjectIconCustomColor", ref custom);
+            bool changeStarted = ImGui.IsItemActivated();
+            if (changeStarted)
+            {
+                editor.BeforeChange();
+            }
+
+            if (colorEdited)
+            {
+                string hexColor = EditorTheme.ToHex(new Vector4F(custom.X, custom.Y, custom.Z, 1f));
+                if (!string.Equals(selected.IconColor, hexColor, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (!changeStarted)
+                    {
+                        editor.BeforeChange();
+                    }
+
+                    selected.IconColor = hexColor;
+                }
+            }
         }
 
         /// <summary>Renders inline controls to create and assign a new project tag.</summary>
@@ -1402,6 +1506,12 @@ namespace Alis.App.Engine.Windows
             }
 
             return matches.Count == 1 ? matches[0] : (SceneComponentKind?) null;
+        }
+
+        /// <summary>Opens the GameObject icon popup on the next render; used by native UI tests.</summary>
+        internal void RequestIconPickerForTests()
+        {
+            _requestIconPopupForTests = true;
         }
 
         /// <summary>Gets or sets the current component search text; used by native UI tests.</summary>

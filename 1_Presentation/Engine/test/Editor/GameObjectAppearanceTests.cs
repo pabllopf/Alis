@@ -7,6 +7,7 @@ using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
 using Alis.App.Engine.Windows;
+using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Xunit;
 
@@ -146,17 +147,21 @@ namespace Alis.App.Engine.Test
             {
                 Id = 7,
                 Name = "Boss",
-                Icon = SceneObjectIcon.Enemy
+                Icon = SceneObjectIcon.Enemy,
+                IconColor = "#F75464"
             };
             SceneObject clone = source.Clone();
             Assert.Equal(SceneObjectIcon.Enemy, clone.Icon);
+            Assert.Equal("#F75464", clone.IconColor);
 
             SceneDocument scene = new SceneDocument();
             scene.Objects.Add(source);
             string json = SceneDocumentCodec.Serialize(scene);
             Assert.Contains("\"Icon\":\"Enemy\"", json);
+            Assert.Contains("\"IconColor\":\"#F75464\"", json);
             Assert.True(SceneDocumentCodec.TryDeserialize(json, out SceneDocument restored));
             Assert.Equal(SceneObjectIcon.Enemy, restored.Objects[0].Icon);
+            Assert.Equal("#F75464", restored.Objects[0].IconColor);
 
             string legacy = SceneDocumentCodec.SerializeObjectJson(new SceneObject { Id = 8, Name = "Legacy" })
                 .Replace(",\"Icon\":\"Auto\"", string.Empty);
@@ -172,6 +177,9 @@ namespace Alis.App.Engine.Test
             Assert.True(PrefabFieldAccess.TryCopyField(source, target, "Icon"));
             Assert.Equal(SceneObjectIcon.Enemy, target.Icon);
             Assert.Equal("Enemy", PrefabFieldAccess.Describe(source, "Icon"));
+            Assert.True(PrefabFieldAccess.TryCopyField(source, target, "IconColor"));
+            Assert.Equal("#F75464", target.IconColor);
+            Assert.Equal("#F75464", PrefabFieldAccess.Describe(source, "IconColor"));
 
             source.Icon = SceneObjectIcon.Star;
             string starJson = SceneDocumentCodec.SerializeObjectJson(source);
@@ -179,6 +187,18 @@ namespace Alis.App.Engine.Test
             Assert.Equal(SceneObjectIcon.Star, star.Icon);
             Assert.NotEmpty(GameObjectIcons.GetGlyph(SceneObjectIcon.Star));
             Assert.Contains(SceneObjectIcon.Camera, GameObjectIcons.Options);
+            Assert.Contains(SceneObjectIcon.Palette, GameObjectIcons.Options);
+            Assert.Contains(SceneObjectIcon.Rocket, GameObjectIcons.Options);
+            Assert.Contains(SceneObjectIcon.Crosshairs, GameObjectIcons.Options);
+            Assert.True(GameObjectIcons.Options.Length >= 48);
+            Assert.True(GameObjectIcons.IsValidHexColor("#4CB8C4"));
+            Assert.False(GameObjectIcons.IsValidHexColor("bad"));
+            Vector4F resolved = GameObjectIcons.ResolveColor(SceneObjectIcon.Light, "#4CB8C4");
+            Vector4F cyan = Alis.App.Engine.Editor.EditorTheme.FromHex("#4CB8C4", default);
+            Assert.Equal(cyan.X, resolved.X, 3);
+            Assert.Equal(cyan.Y, resolved.Y, 3);
+            Assert.Equal(cyan.Z, resolved.Z, 3);
+            Assert.True(GameObjectIcons.ResolveColor(SceneObjectIcon.Audio, string.Empty).Y > 0.5f);
         }
 
         /// <summary>The Inspector and Hierarchy render custom icon/tag/layer data without errors.</summary>
@@ -197,9 +217,11 @@ namespace Alis.App.Engine.Test
                 SceneObject selected = spaceWork.Editor.Scene.Objects[0];
                 selected.Tag = tag;
                 selected.Layer = layer;
-                selected.Icon = SceneObjectIcon.Camera;
+                selected.Icon = SceneObjectIcon.Palette;
+                selected.IconColor = "#4CB8C4";
                 spaceWork.Editor.SelectObject(selected.Id);
 
+                spaceWork.InspectorWindow.RequestIconPickerForTests();
                 ImDrawData inspectorData = session.RenderWindow(spaceWork.InspectorWindow.Render);
                 Assert.True(inspectorData.Valid != 0);
                 Assert.True(inspectorData.TotalVtxCount > 0);

@@ -164,6 +164,11 @@ namespace Alis.App.Engine.Engine2D
         public SceneObjectIcon Icon { get; set; } = SceneObjectIcon.Auto;
 
         /// <summary>
+        ///     Gets or sets the optional custom #RRGGBB icon color (empty uses the icon semantic color).
+        /// </summary>
+        public string IconColor { get; set; } = string.Empty;
+
+        /// <summary>
         ///     Gets or sets the sprite texture path or embedded resource name.
         /// </summary>
         public string TexturePath { get; set; } = string.Empty;
@@ -460,6 +465,7 @@ namespace Alis.App.Engine.Engine2D
             CollisionGroup = CollisionGroup,
             Tag = Tag,
             Icon = Icon,
+            IconColor = IconColor,
             TexturePath = TexturePath,
             SpriteColumns = SpriteColumns,
             SpriteRows = SpriteRows,

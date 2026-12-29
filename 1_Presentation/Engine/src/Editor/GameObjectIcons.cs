@@ -36,8 +36,85 @@ namespace Alis.App.Engine.Editor
             SceneObjectIcon.Light,
             SceneObjectIcon.Heart,
             SceneObjectIcon.Star,
-            SceneObjectIcon.Flag
+            SceneObjectIcon.Flag,
+            SceneObjectIcon.Diamond,
+            SceneObjectIcon.Document,
+            SceneObjectIcon.Palette,
+            SceneObjectIcon.Warning,
+            SceneObjectIcon.Bolt,
+            SceneObjectIcon.Key,
+            SceneObjectIcon.Rocket,
+            SceneObjectIcon.Shield,
+            SceneObjectIcon.Crown,
+            SceneObjectIcon.Ghost,
+            SceneObjectIcon.Bomb,
+            SceneObjectIcon.Tree,
+            SceneObjectIcon.Snowflake,
+            SceneObjectIcon.Fire,
+            SceneObjectIcon.Anchor,
+            SceneObjectIcon.Bell,
+            SceneObjectIcon.Book,
+            SceneObjectIcon.Bug,
+            SceneObjectIcon.Cloud,
+            SceneObjectIcon.Gift,
+            SceneObjectIcon.Globe,
+            SceneObjectIcon.Lock,
+            SceneObjectIcon.Map,
+            SceneObjectIcon.Phone,
+            SceneObjectIcon.Plane,
+            SceneObjectIcon.Puzzle,
+            SceneObjectIcon.Crosshairs
         };
+
+        /// <summary>Palette offered by the Inspector icon color picker; empty means semantic default.</summary>
+        public static readonly (string Hex, string Label)[] ColorPalette =
+        {
+            ("", "Default"),
+            ("#DFE1E5", "White"),
+            ("#57A05C", "Green"),
+            ("#4CB8C4", "Cyan"),
+            ("#3574F0", "Blue"),
+            ("#9876CF", "Purple"),
+            ("#D5759B", "Pink"),
+            ("#F75464", "Red"),
+            ("#D9824C", "Orange"),
+            ("#E5A13A", "Amber"),
+            ("#D6B45C", "Gold"),
+            ("#4CC38A", "Mint"),
+            ("#B4B8BF", "Gray")
+        };
+
+        /// <summary>Returns whether a string is a valid #RRGGBB color.</summary>
+        public static bool IsValidHexColor(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+
+            string s = value.Trim();
+            if (s.Length != 7 || s[0] != '#')
+            {
+                return false;
+            }
+
+            for (int i = 1; i < s.Length; i++)
+            {
+                if (!Uri.IsHexDigit(s[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Resolves an object's custom icon color or the semantic icon color when unset/invalid.</summary>
+        public static Vector4F ResolveColor(SceneObjectIcon icon, string customColor)
+        {
+            Vector4F fallback = ColorFor(icon);
+            return IsValidHexColor(customColor) ? EditorTheme.FromHex(customColor.Trim(), fallback) : fallback;
+        }
 
         /// <summary>Returns the localized display label for an icon.</summary>
         public static string Label(SceneObjectIcon icon)
@@ -92,6 +169,60 @@ namespace Alis.App.Engine.Editor
                     return FontAwesome5.Star;
                 case SceneObjectIcon.Flag:
                     return FontAwesome5.Flag;
+                case SceneObjectIcon.Diamond:
+                    return FontAwesome5.Gem;
+                case SceneObjectIcon.Document:
+                    return FontAwesome5.FileAlt;
+                case SceneObjectIcon.Palette:
+                    return FontAwesome5.Palette;
+                case SceneObjectIcon.Warning:
+                    return FontAwesome5.ExclamationTriangle;
+                case SceneObjectIcon.Bolt:
+                    return FontAwesome5.Bolt;
+                case SceneObjectIcon.Key:
+                    return FontAwesome5.Key;
+                case SceneObjectIcon.Rocket:
+                    return FontAwesome5.Rocket;
+                case SceneObjectIcon.Shield:
+                    return FontAwesome5.ShieldAlt;
+                case SceneObjectIcon.Crown:
+                    return FontAwesome5.Crown;
+                case SceneObjectIcon.Ghost:
+                    return FontAwesome5.Ghost;
+                case SceneObjectIcon.Bomb:
+                    return FontAwesome5.Bomb;
+                case SceneObjectIcon.Tree:
+                    return FontAwesome5.Tree;
+                case SceneObjectIcon.Snowflake:
+                    return FontAwesome5.Snowflake;
+                case SceneObjectIcon.Fire:
+                    return FontAwesome5.Fire;
+                case SceneObjectIcon.Anchor:
+                    return FontAwesome5.Anchor;
+                case SceneObjectIcon.Bell:
+                    return FontAwesome5.Bell;
+                case SceneObjectIcon.Book:
+                    return FontAwesome5.Book;
+                case SceneObjectIcon.Bug:
+                    return FontAwesome5.Bug;
+                case SceneObjectIcon.Cloud:
+                    return FontAwesome5.Cloud;
+                case SceneObjectIcon.Gift:
+                    return FontAwesome5.Gift;
+                case SceneObjectIcon.Globe:
+                    return FontAwesome5.Globe;
+                case SceneObjectIcon.Lock:
+                    return FontAwesome5.Lock;
+                case SceneObjectIcon.Map:
+                    return FontAwesome5.Map;
+                case SceneObjectIcon.Phone:
+                    return FontAwesome5.Phone;
+                case SceneObjectIcon.Plane:
+                    return FontAwesome5.Plane;
+                case SceneObjectIcon.Puzzle:
+                    return FontAwesome5.PuzzlePiece;
+                case SceneObjectIcon.Crosshairs:
+                    return FontAwesome5.Crosshairs;
                 default:
                     return FontAwesome5.Cube;
             }
@@ -135,7 +266,43 @@ namespace Alis.App.Engine.Editor
                 case SceneObjectIcon.Star:
                     return EditorTheme.Gold;
                 case SceneObjectIcon.Light:
+                case SceneObjectIcon.Warning:
+                case SceneObjectIcon.Lock:
                     return EditorTheme.Warning;
+                case SceneObjectIcon.Diamond:
+                case SceneObjectIcon.Snowflake:
+                case SceneObjectIcon.Plane:
+                case SceneObjectIcon.Shield:
+                case SceneObjectIcon.Cloud:
+                    return EditorTheme.Cyan;
+                case SceneObjectIcon.Document:
+                case SceneObjectIcon.Book:
+                    return EditorTheme.TextPrimary;
+                case SceneObjectIcon.Palette:
+                case SceneObjectIcon.Gift:
+                    return EditorTheme.Pink;
+                case SceneObjectIcon.Bolt:
+                case SceneObjectIcon.Key:
+                case SceneObjectIcon.Crown:
+                case SceneObjectIcon.Bell:
+                    return EditorTheme.Gold;
+                case SceneObjectIcon.Rocket:
+                case SceneObjectIcon.Fire:
+                    return EditorTheme.Orange;
+                case SceneObjectIcon.Ghost:
+                case SceneObjectIcon.Puzzle:
+                    return EditorTheme.Purple;
+                case SceneObjectIcon.Bomb:
+                case SceneObjectIcon.Bug:
+                case SceneObjectIcon.Crosshairs:
+                    return EditorTheme.Error;
+                case SceneObjectIcon.Tree:
+                case SceneObjectIcon.Map:
+                case SceneObjectIcon.Phone:
+                    return EditorTheme.Success;
+                case SceneObjectIcon.Anchor:
+                case SceneObjectIcon.Globe:
+                    return EditorTheme.Info;
                 default:
                     return EditorTheme.TextSecondary;
             }
@@ -143,9 +310,9 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>Draws the selected GameObject icon into a screen rectangle.</summary>
         public static void Draw(ImDrawListPtr drawList, SceneObjectIcon icon, Vector2F min, Vector2F max,
-            Vector4F? colorOverride = null)
+            Vector4F? colorOverride = null, string customColor = null)
         {
-            Vector4F baseColor = colorOverride ?? ColorFor(icon);
+            Vector4F baseColor = colorOverride ?? ResolveColor(icon, customColor);
             uint color = ImGui.GetColorU32(baseColor);
             SceneObjectIcon resolved = icon == SceneObjectIcon.Auto ? SceneObjectIcon.Cube : icon;
             switch (resolved)

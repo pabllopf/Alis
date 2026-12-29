@@ -328,18 +328,10 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SameLine(0f, 4f);
-            string icon = sceneObject.Icon == SceneObjectIcon.Auto
-                ? GetShapeIcon(sceneObject.Shape)
-                : GameObjectIcons.GetGlyph(sceneObject.Icon);
             bool selected = editor.IsSelected(sceneObject.Id);
             bool activeInHierarchy = SceneHierarchy.IsActiveInHierarchy(editor.Scene, sceneObject);
-            if (!activeInHierarchy)
-            {
-                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextMuted);
-            }
-
             float selectableWidth = MathF.Max(60f, ImGui.GetContentRegionAvail().X - 2f);
-            if (ImGui.Selectable($"{icon} {sceneObject.Name}##{sceneObject.Id}", selected, ImGuiSelectableFlags.None,
+            if (ImGui.Selectable($"##HierarchyObject{sceneObject.Id}", selected, ImGuiSelectableFlags.None,
                     new Vector2F(selectableWidth, rowHeight)))
             {
                 ImGuiIoPtr io = ImGui.GetIo();
@@ -361,11 +353,8 @@ namespace Alis.App.Engine.Windows
             Vector2F rowMin = ImGui.GetItemRectMin();
             Vector2F rowMax = ImGui.GetItemRectMax();
             LastObjectRowCenter = new Vector2F((rowMin.X + rowMax.X) * 0.5f, (rowMin.Y + rowMax.Y) * 0.5f);
-
-            if (!activeInHierarchy)
-            {
-                ImGui.PopStyleColor();
-            }
+            DrawHierarchyObjectRowContent(ImGui.GetWindowDrawList(), sceneObject, rowMin, rowMax,
+                rowHeight, selected, activeInHierarchy);
 
             if (ImGui.BeginPopupContextItem("##ObjectContext", ImGuiPopupFlags.MouseButtonRight))
             {
@@ -390,6 +379,35 @@ namespace Alis.App.Engine.Windows
             }
 
             return true;
+        }
+
+        /// <summary>Draws the colored GameObject icon and name inside a hierarchy row.</summary>
+        private static void DrawHierarchyObjectRowContent(ImDrawListPtr drawList, SceneObject sceneObject,
+            Vector2F rowMin, Vector2F rowMax, float rowHeight, bool selected, bool activeInHierarchy)
+        {
+            const float iconSize = 16f;
+            Vector2F iconMin = new Vector2F(rowMin.X + 3f, rowMin.Y + ((rowHeight - iconSize) * 0.5f));
+            Vector2F iconMax = new Vector2F(iconMin.X + iconSize, iconMin.Y + iconSize);
+            Vector4F iconColor = GameObjectIcons.ResolveColor(sceneObject.Icon, sceneObject.IconColor);
+            if (sceneObject.Icon == SceneObjectIcon.Auto)
+            {
+                string shapeIcon = GetShapeIcon(sceneObject.Shape);
+                EditorUi.DrawTextCentered(drawList, shapeIcon, iconMin, iconMax, ImGui.GetColorU32(iconColor));
+            }
+            else
+            {
+                GameObjectIcons.Draw(drawList, sceneObject.Icon, iconMin, iconMax, null, sceneObject.IconColor);
+            }
+
+            float textY = rowMin.Y + ((rowHeight - ImGui.GetFontSize()) * 0.5f);
+            Vector4F textColor = !activeInHierarchy
+                ? EditorTheme.TextMuted
+                : selected
+                    ? EditorTheme.TextPrimary
+                    : EditorTheme.TextSecondary;
+            float textWidth = MathF.Max(20f, rowMax.X - rowMin.X - 26f);
+            EditorUi.DrawTextEllipsized(drawList, sceneObject.Name,
+                new Vector2F(rowMin.X + 24f, textY), textWidth, ImGui.GetColorU32(textColor));
         }
 
         /// <summary>Allows dragging hierarchy objects onto other objects to parent them.</summary>

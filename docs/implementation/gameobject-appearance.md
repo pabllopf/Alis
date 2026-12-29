@@ -7,15 +7,23 @@ name and active/static flags.
 
 - Click the icon button at the left of the Inspector object header (next to the active checkbox)
   to open a grid of selectable GameObject icons.
-- Available icons: **Auto** (shape-based Hierarchy icon and cube Inspector glyph), Cube, Circle,
-  Triangle, Capsule, Sprite, Image, Audio, Video, Text, Script, Config, Scene, Camera, Player,
-  Enemy, Item, Light, Heart, Star and Flag.
-- Selecting an icon records an undoable change (`EditorState.BeforeChange`) and updates both the
-  Inspector header and the Hierarchy row icon. `Auto` restores the previous shape-derived
-  Hierarchy glyph.
-- Icons are stored as `SceneObject.Icon` (`SceneObjectIcon`) and serialized in scene JSON as
-  `"Icon":"<Name>"`. Cloning, prefab field overrides (`PrefabFieldAccess` field `Icon`) and scene
-  save/load preserve the selection. Legacy scenes without an `Icon` field default to `Auto`.
+- Available icons (48 options): **Auto** (shape-based Hierarchy icon and cube Inspector glyph),
+  Cube, Circle, Triangle, Capsule, Sprite, Image, Audio, Video, Text, Script, Config, Scene,
+  Camera, Player, Enemy, Item, Light, Heart, Star, Flag, Diamond, Document, Palette, Warning,
+  Bolt, Key, Rocket, Shield, Crown, Ghost, Bomb, Tree, Snowflake, Fire, Anchor, Bell, Book, Bug,
+  Cloud, Gift, Globe, Lock, Map, Phone, Plane, Puzzle and Crosshairs.
+- The popup also contains an **Icon Color** palette (Default semantic color, white, green, cyan,
+  blue, purple, pink, red, orange, amber, gold, mint, gray) and a **Custom Color** picker. The
+  chosen color is applied to the icon in both the Inspector header and the Hierarchy row
+  (including Auto shape icons).
+- Selecting an icon/color records an undoable change (`EditorState.BeforeChange`) and updates both
+  the Inspector header and the Hierarchy row icon. `Auto` restores the previous shape-derived
+  Hierarchy glyph while keeping the custom color.
+- Icons are stored as `SceneObject.Icon` (`SceneObjectIcon`) and `SceneObject.IconColor`
+  (`#RRGGBB`, empty = semantic default), serialized in scene JSON as `"Icon":"<Name>"` and
+  `"IconColor":"#RRGGBB"`. Cloning, prefab field overrides (`PrefabFieldAccess` fields `Icon` and
+  `IconColor`) and scene save/load preserve both values. Legacy scenes without these fields
+  default to `Auto` and the semantic color.
 
 ## Custom project tags
 
@@ -47,9 +55,10 @@ always available even without a project file, and malformed/unknown entries are 
 load.
 
 UI code lives in `Windows/InspectorWindow.cs` (`RenderObjectHeader`, `RenderTagAndLayerRow`,
-`RenderObjectIconPicker`, `RenderAddTagControls`, `RenderAddLayerControls`) and the shared icon
-metadata/drawing in `Editor/GameObjectIcons.cs`. `SolutionWindow` reads the custom icon for
-Hierarchy rows.
+`RenderObjectIconPicker`, `RenderObjectIconColorPicker`, `RenderAddTagControls`,
+`RenderAddLayerControls`) and the shared icon metadata/color palette/drawing in
+`Editor/GameObjectIcons.cs`. `SolutionWindow.DrawHierarchyObjectRowContent` draws the selected
+icon with its custom/default color to the left of every Hierarchy object name.
 
 `GameObjectAppearanceTests` covers tag/layer creation and validation, the 32-layer limit,
 codec/store round-trips and project isolation, scene/prefab/clone icon persistence, and native

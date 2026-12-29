@@ -33,9 +33,10 @@ transforms.
   the default editor layout the Hierarchy is docked on the left; the Inspector is docked on the
   right. Search keeps matching objects, their ancestor path and descendants of matching parents.
 - Object rows no longer show per-object eye (visibility) and lock buttons; visibility and lock
-  state remain editable from the Inspector object header. Left-clicking selects/toggles
-  selection, double-clicking frames the object, and the full GameObject context menu opens
-  strictly on right-click.
+  state remain editable from the Inspector object header. Each row renders the object's selected
+  icon/color (or shape icon for Auto) to the left of its name using the color configured in the
+  Inspector icon picker. Left-clicking selects/toggles selection, double-clicking frames the
+  object, and the full GameObject context menu opens strictly on right-click.
 - Dragging one hierarchy object onto another parents the dragged object under the drop target
   while preserving its world transform.
 - The GameObject context menu adds **Set Parent** (including **None** to unparent) and

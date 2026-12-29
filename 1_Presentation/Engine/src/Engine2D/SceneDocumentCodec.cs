@@ -420,6 +420,7 @@ namespace Alis.App.Engine.Engine2D
             AppendInt(builder, ref first, "CollisionGroup", sceneObject.CollisionGroup);
             AppendString(builder, ref first, "Tag", sceneObject.Tag);
             AppendString(builder, ref first, "Icon", sceneObject.Icon.ToString());
+            AppendString(builder, ref first, "IconColor", sceneObject.IconColor ?? string.Empty);
             AppendString(builder, ref first, "TexturePath", sceneObject.TexturePath);
             AppendInt(builder, ref first, "SpriteColumns", sceneObject.SpriteColumns);
             AppendInt(builder, ref first, "SpriteRows", sceneObject.SpriteRows);
@@ -748,6 +749,7 @@ namespace Alis.App.Engine.Engine2D
                 CollisionGroup = GetInt(values, "CollisionGroup", 0),
                 Tag = GetString(values, "Tag", "Untagged"),
                 Icon = parsedIcon,
+                IconColor = GetString(values, "IconColor", string.Empty),
                 TexturePath = GetString(values, "TexturePath", string.Empty),
                 SpriteColumns = EngineMath.Max(1, GetInt(values, "SpriteColumns", 1)),
                 SpriteRows = EngineMath.Max(1, GetInt(values, "SpriteRows", 1)),

@@ -47,6 +47,60 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Star icon.</summary>
         Star,
         /// <summary>Flag icon.</summary>
-        Flag
+        Flag,
+        /// <summary>Diamond icon.</summary>
+        Diamond,
+        /// <summary>Document icon.</summary>
+        Document,
+        /// <summary>Palette icon.</summary>
+        Palette,
+        /// <summary>Warning icon.</summary>
+        Warning,
+        /// <summary>Bolt icon.</summary>
+        Bolt,
+        /// <summary>Key icon.</summary>
+        Key,
+        /// <summary>Rocket icon.</summary>
+        Rocket,
+        /// <summary>Shield icon.</summary>
+        Shield,
+        /// <summary>Crown icon.</summary>
+        Crown,
+        /// <summary>Ghost icon.</summary>
+        Ghost,
+        /// <summary>Bomb icon.</summary>
+        Bomb,
+        /// <summary>Tree icon.</summary>
+        Tree,
+        /// <summary>Snowflake icon.</summary>
+        Snowflake,
+        /// <summary>Fire icon.</summary>
+        Fire,
+        /// <summary>Anchor icon.</summary>
+        Anchor,
+        /// <summary>Bell icon.</summary>
+        Bell,
+        /// <summary>Book icon.</summary>
+        Book,
+        /// <summary>Bug icon.</summary>
+        Bug,
+        /// <summary>Cloud icon.</summary>
+        Cloud,
+        /// <summary>Gift icon.</summary>
+        Gift,
+        /// <summary>Globe icon.</summary>
+        Globe,
+        /// <summary>Lock icon.</summary>
+        Lock,
+        /// <summary>Map icon.</summary>
+        Map,
+        /// <summary>Phone icon.</summary>
+        Phone,
+        /// <summary>Plane icon.</summary>
+        Plane,
+        /// <summary>Puzzle icon.</summary>
+        Puzzle,
+        /// <summary>Crosshairs icon.</summary>
+        Crosshairs
     }
 }
