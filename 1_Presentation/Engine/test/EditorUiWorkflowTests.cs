@@ -28,16 +28,18 @@ namespace Alis.App.Engine.Test
             IReadOnlyList<EditorToolWindowId> left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
             IReadOnlyList<EditorToolWindowId> right = manager.GetSidebarItems(EditorToolWindowSidebar.Right);
 
-            Assert.Equal(12, left.Count);
-            Assert.Equal(8, right.Count);
+            Assert.Equal(11, left.Count);
+            Assert.Equal(9, right.Count);
             Assert.Equal(EditorToolWindowId.Hierarchy, left[0]);
             Assert.Equal(EditorToolWindowId.Export, left[left.Count - 1]);
             Assert.Equal(EditorToolWindowId.Notifications, right[0]);
             Assert.Equal(EditorToolWindowId.Settings, right[1]);
             Assert.Equal(EditorToolWindowId.Extensions, right[2]);
             Assert.Equal(EditorToolWindowId.Agents, right[3]);
+            Assert.Equal(EditorToolWindowId.Inspector, right[5]);
             Assert.Equal(EditorToolWindowId.Scene, right[right.Count - 1]);
             Assert.Equal(EditorToolWindowSidebar.Left, manager.GetSidebar(EditorToolWindowId.Hierarchy));
+            Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Inspector));
             Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Game));
 
             manager.MoveToolWindow(EditorToolWindowId.Inspector, EditorToolWindowSidebar.Right, 2);
@@ -70,9 +72,9 @@ namespace Alis.App.Engine.Test
             Assert.Equal(EditorToolWindowSection.Top, manager.GetSidebarSection(EditorToolWindowId.Settings));
             Assert.Equal(EditorToolWindowSection.Bottom, manager.GetSidebarSection(EditorToolWindowId.Console));
             Assert.Equal(EditorToolWindowSection.Bottom, manager.GetSidebarSection(EditorToolWindowId.Game));
-            Assert.Equal(8, manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Top).Count);
+            Assert.Equal(7, manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Top).Count);
             Assert.Equal(4, manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Bottom).Count);
-            Assert.Equal(5, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Top).Count);
+            Assert.Equal(6, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Top).Count);
             Assert.Equal(3, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Bottom).Count);
 
             manager.MoveToolWindowToSection(EditorToolWindowId.Hierarchy, EditorToolWindowSidebar.Left,
@@ -120,8 +122,8 @@ namespace Alis.App.Engine.Test
 
             manager.MoveToolWindowRelative(EditorToolWindowId.Hierarchy, EditorToolWindowSidebar.Left, EditorToolWindowId.VideoPlayer, true);
             IReadOnlyList<EditorToolWindowId> left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);
-            Assert.Equal(EditorToolWindowId.VideoPlayer, left[6]);
-            Assert.Equal(EditorToolWindowId.Hierarchy, left[7]);
+            Assert.Equal(EditorToolWindowId.VideoPlayer, left[5]);
+            Assert.Equal(EditorToolWindowId.Hierarchy, left[6]);
 
             manager.MoveToolWindowRelative(EditorToolWindowId.Export, EditorToolWindowSidebar.Left, EditorToolWindowId.Project, false);
             left = manager.GetSidebarItems(EditorToolWindowSidebar.Left);

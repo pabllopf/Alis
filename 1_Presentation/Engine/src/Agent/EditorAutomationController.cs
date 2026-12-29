@@ -357,8 +357,7 @@ namespace Alis.App.Engine.Agent
                 case "playtest":
                     leftTop = new[]
                     {
-                        EditorToolWindowId.Inspector, EditorToolWindowId.Hierarchy, EditorToolWindowId.Project,
-                        EditorToolWindowId.Assets
+                        EditorToolWindowId.Hierarchy, EditorToolWindowId.Project, EditorToolWindowId.Assets
                     };
                     leftBottom = new[]
                     {
@@ -367,8 +366,8 @@ namespace Alis.App.Engine.Agent
                     };
                     rightTop = new[]
                     {
-                        EditorToolWindowId.Game, EditorToolWindowId.Scene, EditorToolWindowId.Agents,
-                        EditorToolWindowId.Extensions
+                        EditorToolWindowId.Inspector, EditorToolWindowId.Game, EditorToolWindowId.Scene,
+                        EditorToolWindowId.Agents, EditorToolWindowId.Extensions
                     };
                     rightBottom = new[]
                     {

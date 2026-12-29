@@ -2404,12 +2404,12 @@ namespace Alis.App.Engine
 
             ImGui.DockBuilderSplitNode(dockIdCenterBottom, ImGuiDir.Left, 0.50f, null, out uint dockIdCenterBottomLeft);
 
-            ImGui.DockBuilderDockWindow(InspectorWindow.NameWindow, dockIdLeftTop);
             ImGui.DockBuilderDockWindow(ProjectWindow.NameWindow, dockIdLeftTop);
             ImGui.DockBuilderDockWindow(SolutionWindow.NameWindow, dockIdLeftTop);
 
             ImGui.DockBuilderDockWindow(IconDemo.Name, dockIdLeftBottom);
 
+            ImGui.DockBuilderDockWindow(InspectorWindow.NameWindow, dockIdRightTop);
             ImGui.DockBuilderDockWindow(SettingsWindow.WindowName, dockIdRightTop);
             ImGui.DockBuilderDockWindow(ExtensionsWindow.WindowName, dockIdRightTop);
             ImGui.DockBuilderDockWindow(AgentsWindow.WindowName, dockIdRightTop);
@@ -2442,7 +2442,7 @@ namespace Alis.App.Engine
             {
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Hierarchy, dockIdLeftTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Project, dockIdLeftTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Inspector, dockIdLeftTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Inspector, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Settings, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Extensions, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Agents, dockIdRightTop);

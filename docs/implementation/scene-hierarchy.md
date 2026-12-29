@@ -24,7 +24,8 @@ transforms.
 
 ## Hierarchy window and context menu
 
-- The Hierarchy window renders a nested tree with expand/collapse arrows and indentation.
+- The Hierarchy window renders a nested tree with expand/collapse arrows and indentation. In the
+  default editor layout it is docked on the left; the Inspector is docked on the right.
   Search keeps matching objects, their ancestor path and descendants of matching parents.
 - Dragging one hierarchy object onto another parents the dragged object under the drop target
   while preserving its world transform.

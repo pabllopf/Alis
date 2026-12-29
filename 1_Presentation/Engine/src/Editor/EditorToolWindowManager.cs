@@ -134,7 +134,6 @@ namespace Alis.App.Engine.Editor
         {
             EditorToolWindowId.Hierarchy,
             EditorToolWindowId.Project,
-            EditorToolWindowId.Inspector,
             EditorToolWindowId.NodeGraph,
             EditorToolWindowId.ScriptEditor,
             EditorToolWindowId.Assets,
@@ -156,6 +155,7 @@ namespace Alis.App.Engine.Editor
             EditorToolWindowId.Extensions,
             EditorToolWindowId.Agents,
             EditorToolWindowId.AudioPlayer,
+            EditorToolWindowId.Inspector,
             EditorToolWindowId.Game,
             EditorToolWindowId.Metrics,
             EditorToolWindowId.Scene
