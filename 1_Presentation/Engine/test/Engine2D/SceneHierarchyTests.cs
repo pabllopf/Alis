@@ -241,5 +241,44 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.True(drawData.Valid != 0);
             Assert.True(drawData.TotalVtxCount > 0);
         }
+
+        /// <summary>The object context menu opens on right click only, never on a normal left click.</summary>
+        [NativeImGuiFact]
+        public void SolutionWindow_ObjectContextMenu_OpensOnRightClickOnly()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            EditorState editor = spaceWork.Editor;
+            editor.Scene.Objects.Clear();
+            editor.Scene.NextId = 1;
+            editor.CreateObject(SceneShapeKind.Rectangle, new Vector2F(20f, 20f));
+            SolutionWindow window = new SolutionWindow(spaceWork);
+            session.RenderWindow(window.Render);
+            Vector2F rowCenter = window.LastObjectRowCenter;
+            Assert.True(rowCenter.X > 0f && rowCenter.Y > 0f);
+
+            ImGuiIoPtr io = ImGui.GetIo();
+            io.AddMousePosEvent(rowCenter.X, rowCenter.Y);
+            session.RenderWindow(window.Render);
+            io.AddMouseButtonEvent(0, true);
+            session.RenderWindow(window.Render);
+            io.AddMouseButtonEvent(0, false);
+            session.RenderWindow(window.Render);
+            session.RenderWindow(window.Render);
+            Assert.False(window.ObjectContextMenuVisible);
+
+            io.AddMouseButtonEvent(1, true);
+            session.RenderWindow(window.Render);
+            io.AddMouseButtonEvent(1, false);
+            session.RenderWindow(window.Render);
+            bool opened = window.ObjectContextMenuVisible;
+            for (int i = 0; i < 3 && !opened; i++)
+            {
+                session.RenderWindow(window.Render);
+                opened = window.ObjectContextMenuVisible;
+            }
+
+            Assert.True(opened);
+        }
     }
 }

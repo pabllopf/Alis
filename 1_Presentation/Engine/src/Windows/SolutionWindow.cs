@@ -40,6 +40,12 @@ namespace Alis.App.Engine.Windows
             set => _sceneRootCollapsed = value;
         }
 
+        /// <summary>Gets whether the object context menu was opened during the last render frame.</summary>
+        internal bool ObjectContextMenuVisible { get; private set; }
+
+        /// <summary>Gets the screen center of the last rendered hierarchy object row; used by tests.</summary>
+        internal Vector2F LastObjectRowCenter { get; private set; }
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="SolutionWindow" /> class.
         /// </summary>
@@ -143,6 +149,7 @@ namespace Alis.App.Engine.Windows
         /// <param name="filter">The filter</param>
         private void RenderObjects(EditorState editor, string filter)
         {
+            ObjectContextMenuVisible = false;
             List<SceneObject> roots = SceneHierarchy.GetRoots(editor.Scene);
             bool filtering = !string.IsNullOrEmpty(filter);
             HashSet<int> filterMatches = null;
@@ -205,7 +212,9 @@ namespace Alis.App.Engine.Windows
             bool rendered = false;
             for (int i = 0; i < roots.Count; i++)
             {
-                rendered |= RenderObjectNode(editor, roots[i], filterMatches, 1, filtering);
+                bool[] ancestorLines = new bool[Math.Max(8, roots.Count + 4)];
+                rendered |= RenderObjectNode(editor, roots[i], filterMatches, 1, filtering,
+                    i < roots.Count - 1, ancestorLines);
             }
 
             if (!rendered && filtering)
@@ -263,9 +272,9 @@ namespace Alis.App.Engine.Windows
             ImGui.TextDisabled(message);
         }
 
-        /// <summary>Renders one hierarchy row and its children recursively.</summary>
+        /// <summary>Renders one hierarchy tree row and its children recursively with guide lines.</summary>
         private bool RenderObjectNode(EditorState editor, SceneObject sceneObject, HashSet<int> filterMatches,
-            int depth, bool forceExpanded)
+            int depth, bool forceExpanded, bool hasNextSibling, bool[] ancestorLines)
         {
             if (sceneObject == null || (filterMatches != null && !filterMatches.Contains(sceneObject.Id)))
             {
@@ -276,9 +285,30 @@ namespace Alis.App.Engine.Windows
             bool hasChildren = children.Count > 0;
             bool collapsed = !forceExpanded && _collapsedObjects.Contains(sceneObject.Id);
             float baseX = ImGui.GetCursorPosX();
+            float rowTop = ImGui.GetCursorScreenPos().Y;
+            float rowHeight = MathF.Max(22f, ImGui.GetFrameHeight());
             const float arrowWidth = 18f;
-            const float indentWidth = 14f;
-            ImGui.SetCursorPosX(baseX + depth * indentWidth);
+            const float indentWidth = 16f;
+            float contentStartX = baseX + (depth * indentWidth);
+            ImDrawListPtr guides = ImGui.GetWindowDrawList();
+            uint guideColor = ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.BorderStrong, 0.9f));
+            for (int level = 1; level < depth; level++)
+            {
+                if (level < ancestorLines.Length && ancestorLines[level])
+                {
+                    float x = baseX + ((level - 1) * indentWidth) + 8f;
+                    guides.AddLine(new Vector2F(x, rowTop), new Vector2F(x, rowTop + rowHeight), guideColor, 1f);
+                }
+            }
+
+            float ownGuideX = baseX + ((depth - 1) * indentWidth) + 8f;
+            float rowMid = rowTop + (rowHeight * 0.5f);
+            guides.AddLine(new Vector2F(ownGuideX, rowTop),
+                new Vector2F(ownGuideX, hasNextSibling ? rowTop + rowHeight : rowMid), guideColor, 1f);
+            guides.AddLine(new Vector2F(ownGuideX, rowMid),
+                new Vector2F(contentStartX - 2f, rowMid), guideColor, 1f);
+
+            ImGui.SetCursorPosX(contentStartX);
             ImGui.PushId(sceneObject.Id);
 
             if (hasChildren)
@@ -294,7 +324,7 @@ namespace Alis.App.Engine.Windows
             }
             else
             {
-                ImGui.Dummy(new Vector2F(arrowWidth, ImGui.GetFrameHeight()));
+                ImGui.Dummy(new Vector2F(arrowWidth, rowHeight));
             }
 
             ImGui.SameLine(0f, 4f);
@@ -308,10 +338,9 @@ namespace Alis.App.Engine.Windows
                 ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextMuted);
             }
 
-            float rowWidth = ImGui.GetContentRegionAvail().X;
-            float selectableWidth = MathF.Max(60f, rowWidth - 68f);
+            float selectableWidth = MathF.Max(60f, ImGui.GetContentRegionAvail().X - 2f);
             if (ImGui.Selectable($"{icon} {sceneObject.Name}##{sceneObject.Id}", selected, ImGuiSelectableFlags.None,
-                    new Vector2F(selectableWidth, 0f)))
+                    new Vector2F(selectableWidth, rowHeight)))
             {
                 ImGuiIoPtr io = ImGui.GetIo();
                 bool additive = io.KeyCtrl || io.KeySuper || io.KeyShift;
@@ -329,44 +358,34 @@ namespace Alis.App.Engine.Windows
                 }
             }
 
+            Vector2F rowMin = ImGui.GetItemRectMin();
+            Vector2F rowMax = ImGui.GetItemRectMax();
+            LastObjectRowCenter = new Vector2F((rowMin.X + rowMax.X) * 0.5f, (rowMin.Y + rowMax.Y) * 0.5f);
+
             if (!activeInHierarchy)
             {
                 ImGui.PopStyleColor();
             }
 
-            if (ImGui.BeginPopupContextItem("##ObjectContext"))
+            if (ImGui.BeginPopupContextItem("##ObjectContext", ImGuiPopupFlags.MouseButtonRight))
             {
+                ObjectContextMenuVisible = true;
                 GameObjectContextMenu.Render(SpaceWork, editor, sceneObject);
                 ImGui.EndPopup();
             }
 
             RenderHierarchyDragDrop(editor, sceneObject);
-
-            ImGui.SameLine();
-            string visibleIcon = sceneObject.Visible ? FontAwesome5.Eye : FontAwesome5.EyeSlash;
-            if (EditorUi.ToolbarButton($"{visibleIcon}##Vis{sceneObject.Id}",
-                    sceneObject.Visible ? Loc.T("Hide") : Loc.T("Show"), false, !editor.IsPlaying))
-            {
-                editor.BeforeChange();
-                sceneObject.Visible = !sceneObject.Visible;
-            }
-
-            ImGui.SameLine();
-            string lockIcon = sceneObject.Locked ? FontAwesome5.Lock : FontAwesome5.Unlock;
-            if (EditorUi.ToolbarButton($"{lockIcon}##Lock{sceneObject.Id}",
-                    sceneObject.Locked ? Loc.T("Unlock") : Loc.T("Lock"), false, !editor.IsPlaying))
-            {
-                editor.BeforeChange();
-                sceneObject.Locked = !sceneObject.Locked;
-            }
-
             ImGui.PopId();
 
             if (hasChildren && !collapsed)
             {
+                bool[] childLines = new bool[Math.Max(ancestorLines.Length, depth + 2)];
+                Array.Copy(ancestorLines, childLines, ancestorLines.Length);
+                childLines[depth] = hasNextSibling;
                 for (int i = 0; i < children.Count; i++)
                 {
-                    RenderObjectNode(editor, children[i], filterMatches, depth + 1, forceExpanded);
+                    RenderObjectNode(editor, children[i], filterMatches, depth + 1, forceExpanded,
+                        i < children.Count - 1, childLines);
                 }
             }
 

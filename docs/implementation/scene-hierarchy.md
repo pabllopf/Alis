@@ -26,12 +26,16 @@ transforms.
 
 - The Hierarchy window renders the active scene as a Unity-style scene root row: a foldout
   arrow, an isometric scene cube glyph and the scene name (`SampleScene`, etc.), with the scene
-  objects nested underneath as indented parent/child rows. The list has a muted `Name` header;
-  collapsing the scene root hides all object rows and clicking it again expands them. Search
-  forces the scene root expanded to show matches, and revealing a hierarchy object clears a
-  collapsed scene root. In the default editor layout the Hierarchy is docked on the left; the
-  Inspector is docked on the right. Search keeps matching objects, their ancestor path and
-  descendants of matching parents.
+  objects nested underneath as a tree with vertical ancestor guide lines and elbow connectors
+  for every parent/child level. The list has a muted `Name` header; collapsing the scene root
+  hides all object rows and clicking it again expands them. Search forces the scene root
+  expanded to show matches, and revealing a hierarchy object clears a collapsed scene root. In
+  the default editor layout the Hierarchy is docked on the left; the Inspector is docked on the
+  right. Search keeps matching objects, their ancestor path and descendants of matching parents.
+- Object rows no longer show per-object eye (visibility) and lock buttons; visibility and lock
+  state remain editable from the Inspector object header. Left-clicking selects/toggles
+  selection, double-clicking frames the object, and the full GameObject context menu opens
+  strictly on right-click.
 - Dragging one hierarchy object onto another parents the dragged object under the drop target
   while preserving its world transform.
 - The GameObject context menu adds **Set Parent** (including **None** to unparent) and
@@ -44,4 +48,5 @@ transforms.
 `SceneHierarchyTests` covers transform composition, inherited active/visible state, reparenting
 with world-transform preservation, cycle rejection, codec round-trip and corrupt-link
 normalization, editor create/duplicate/delete/undo behavior, scene-root/nested hierarchy
-rendering, collapsed scene reveal and empty-scene rendering.
+rendering, scene tree guide rendering, collapsed scene reveal, empty-scene rendering, and
+right-click-only object context menu activation.

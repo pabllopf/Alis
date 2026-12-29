@@ -432,7 +432,7 @@ namespace Alis.App.Engine.Windows
                     BeginCapture(definition.Id);
                 }
 
-                if (ImGui.BeginPopupContextItem("##ShortcutContext"))
+                if (ImGui.BeginPopupContextItem("##ShortcutContext", ImGuiPopupFlags.MouseButtonRight))
                 {
                     if (ImGui.Selectable(Loc.T("Edit Shortcut") + "##ShortcutEdit"))
                     {
