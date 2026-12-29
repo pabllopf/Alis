@@ -130,7 +130,6 @@ namespace Alis.App.Engine.Windows
         public void Render()
         {
             bool open = ImGui.Begin(WindowName, flags);
-            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.AudioPlayer);
             if (!open)
             {
                 ImGui.End();

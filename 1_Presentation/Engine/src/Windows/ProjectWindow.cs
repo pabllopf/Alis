@@ -58,7 +58,6 @@ namespace Alis.App.Engine.Windows
         public void Render()
         {
             ImGui.Begin(NameWindow, ImGuiWindowFlags.MenuBar | ImGuiWindowFlags.NoCollapse);
-            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Project);
             EditorState editor = SpaceWork?.Editor;
             if (editor == null)
             {

@@ -230,9 +230,7 @@ namespace Alis.App.Engine.Windows
         /// <inheritdoc />
         public void Render()
         {
-            bool open = ImGui.Begin(WindowName, ImGuiWindowFlags.NoCollapse);
-            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Export);
-            if (!open)
+            if (!ImGui.Begin(WindowName, ImGuiWindowFlags.NoCollapse))
             {
                 ImGui.End();
                 return;
