@@ -66,7 +66,7 @@ heading, two-column property rows with toggle switches and sliders, and a footer
 status plus **Reset defaults** and **Save** actions. Every change applies to runtime services
 through `EngineRuntimeSettings` and saves automatically.
 
-- **General:** language selector (applied immediately and persisted through localization),
+- **General:** language selector (the only language setting entry point; applied immediately and persisted through localization, not exposed as a top-level menu),
   interface scale slider plus Compact/Default/Large presets (applied to editor and Hub layout via
   `EngineRuntimeSettings.UiScale`), recent-project count and safe **Clear Recent Projects** action
   (project files are never deleted).

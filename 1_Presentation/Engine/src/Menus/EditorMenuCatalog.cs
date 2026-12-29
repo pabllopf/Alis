@@ -275,14 +275,6 @@ namespace Alis.App.Engine.Menus
             Add(help, "Report a Bug...", "Report Bug");
             groups.Add(help);
 
-            AppMenuGroup language = Group("Language");
-            foreach (LanguageInfo info in Loc.Languages)
-            {
-                language.Items.Add(AppMenuItem.Command(info.NativeName, "language:" + info.Code));
-            }
-
-            groups.Add(language);
-
             return groups;
         }
 

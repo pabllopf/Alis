@@ -70,7 +70,7 @@ namespace Alis.App.Engine.Test
                 Assert.Equal("File", Loc.T("File"));
                 Assert.False(Loc.SetLanguage("xx-unknown"));
                 List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups();
-                Assert.Contains(groups, group => group.Title == "Lingua" && group.Items.Exists(item => item.ActionId == "language:es"));
+                Assert.DoesNotContain(groups, group => group.Items.Exists(item => item.ActionId.StartsWith("language:", StringComparison.OrdinalIgnoreCase)));
             }
             finally
             {

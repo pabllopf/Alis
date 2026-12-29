@@ -58,7 +58,7 @@ namespace Alis.App.Engine.Test
                 Loc.SetLanguage("es");
                 List<AppMenuGroup> groups = EditorMenuCatalog.BuildGroups();
                 Assert.Contains(groups, group => group.Title == "Archivo");
-                Assert.Contains(groups, group => group.Title == "Idioma");
+                Assert.DoesNotContain(groups, group => group.Title == "Idioma");
             }
             finally
             {
