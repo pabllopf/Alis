@@ -172,10 +172,13 @@ Learn/Community catalog.
   cards, an inline markdown viewer, Esc/Close/Back controls and an indexed-document counter. See
   [help-menu.md](help-menu.md).
 - **Search Everywhere:** the toolbar magnifier opens a large rounded `Panel` modal with a tab
-  strip (All, Classes, Files, Symbols, Actions, Text), a blue-bordered focused search field, a
-  `Background` results list using `Selection` highlights and semantic type icons, a `Canvas`
-  preview pane with line numbers, and a footer with the result path plus an accent
-  **Open In Right Split** link button. See [search-everywhere.md](search-everywhere.md).
+  strip (All, Classes, Files, Symbols, Actions, Text, Assets, Scene), a blue-bordered focused
+  search field, a `Background` results list with two-line rows, kind badges, selection accents
+  and semantic type icons, a `Canvas` preview pane with metadata/syntax lines and media cards,
+  and a footer with the result path plus a contextual accent action link. Double-click or Enter
+  opens scripts, reveals assets, selects and frames scene objects in Scene/Hierarchy/Inspector,
+  or plays audio/video in their editor windows. See
+  [search-everywhere.md](search-everywhere.md).
 - **Notifications:** the Notifications tool window uses a dark `Background` surface with a bold
   header, more/minimize icon buttons, `Timeline` caption with a blue `Clear all` link and rounded
   `PanelAlt` cards containing circular severity icons, messages and `HH:mm` timestamps. The right

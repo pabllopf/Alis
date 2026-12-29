@@ -125,6 +125,175 @@ namespace Alis.App.Engine.Windows
         /// <summary>Gets the current assets folder relative to <c>Assets/</c> using forward slashes.</summary>
         public string CurrentRelativeFolder => GetRelativeFolder();
 
+        /// <summary>
+        ///     Navigates to an asset under <c>Assets/</c> and selects it. When the asset is an
+        ///     image, audio or video file the preview opens in its dedicated editor window; when
+        ///     <paramref name="activateMedia" /> is true, audio and video start playing.
+        /// </summary>
+        public bool RevealAsset(string assetPath, bool activateMedia = false, bool showWindow = true)
+        {
+            if (string.IsNullOrWhiteSpace(assetPath))
+            {
+                return false;
+            }
+
+            string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
+            bool embeddedMode = IsEmbeddedMode(projectRoot);
+            bool browserLocal = BrowserLocalFileSystem.Current.CanUseFiles;
+            string normalized = assetPath.Replace('\\', '/').Trim();
+            if (normalized.Length == 0)
+            {
+                return false;
+            }
+
+            if (Path.IsPathRooted(assetPath) && !browserLocal && !embeddedMode &&
+                !string.IsNullOrWhiteSpace(projectRoot))
+            {
+                try
+                {
+                    string full = Path.GetFullPath(assetPath);
+                    string root = Path.GetFullPath(projectRoot).TrimEnd(Path.DirectorySeparatorChar,
+                        Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
+                    if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+
+                    normalized = full.Substring(root.Length).Replace('\\', '/');
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+
+            if (!normalized.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+            {
+                normalized = "Assets/" + normalized.TrimStart('/');
+            }
+            else
+            {
+                normalized = "Assets/" + normalized.Substring("Assets/".Length);
+            }
+
+            string relative = normalized.Substring("Assets/".Length);
+            if (relative.Length == 0)
+            {
+                return false;
+            }
+
+            int slash = relative.LastIndexOf('/');
+            string folder = slash >= 0 ? relative.Substring(0, slash) : string.Empty;
+            string fileName = slash >= 0 ? relative.Substring(slash + 1) : relative;
+            if (fileName.Length == 0)
+            {
+                return false;
+            }
+
+            string key;
+            long size = 0;
+            if (browserLocal)
+            {
+                key = normalized;
+                bool exists = false;
+                IReadOnlyList<BrowserLocalFileInfo> files = BrowserLocalFileSystem.ListFiles();
+                for (int i = 0; i < files.Count; i++)
+                {
+                    if (string.Equals(files[i].RelativePath, normalized, StringComparison.OrdinalIgnoreCase))
+                    {
+                        exists = true;
+                        size = files[i].Size;
+                        break;
+                    }
+                }
+
+                if (!exists)
+                {
+                    return false;
+                }
+            }
+            else if (embeddedMode)
+            {
+                EnsureEmbeddedEntries();
+                key = string.Empty;
+                for (int i = 0; i < _embeddedEntries.Count; i++)
+                {
+                    string candidate = _embeddedEntries[i];
+                    if (string.Equals(candidate, relative, StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(candidate, normalized, StringComparison.OrdinalIgnoreCase))
+                    {
+                        key = candidate;
+                        try
+                        {
+                            size = AssetRegistry.GetResourceLength(candidate);
+                        }
+                        catch
+                        {
+                            size = 0;
+                        }
+
+                        break;
+                    }
+                }
+
+                if (key.Length == 0)
+                {
+                    return false;
+                }
+            }
+            else
+            {
+                try
+                {
+                    key = Path.GetFullPath(Path.Combine(projectRoot,
+                        normalized.Replace('/', Path.DirectorySeparatorChar)));
+                    if (!File.Exists(key))
+                    {
+                        return false;
+                    }
+
+                    size = new FileInfo(key).Length;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+
+            _lastProjectRoot = projectRoot;
+            _lastEmbeddedMode = embeddedMode;
+            SetCurrentFolder(folder);
+            _selectedDirectory = string.Empty;
+            _selectedFile = key;
+            string previewRelative = embeddedMode ? key : relative;
+            AssetItem item = new AssetItem
+            {
+                Key = key,
+                Name = fileName,
+                RelativePath = previewRelative,
+                IsDirectory = false,
+                Size = size,
+                Embedded = embeddedMode
+            };
+            bool media = EditorIcons.IsImagePath(fileName) || EditorIcons.IsAudioPath(fileName) ||
+                         EditorIcons.IsVideoPath(fileName);
+            OpenPreview(item, activateMedia && media, true);
+            if (showWindow)
+            {
+                if (activateMedia && media)
+                {
+                    SpaceWork?.ToolWindows?.Show(EditorToolWindowId.Assets);
+                }
+                else
+                {
+                    SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Assets);
+                }
+            }
+
+            SpaceWork?.Editor?.SetStatus(Loc.F("Selected asset: {0}", relative));
+            return true;
+        }
+
         /// <summary>Marks the asset browser for a refresh and closes stale previews.</summary>
         public void RefreshAssets(bool clearPreview = true)
         {

@@ -141,6 +141,14 @@ namespace Alis.App.Engine.Windows
         /// <summary>Opens or focuses a script by project-relative path.</summary>
         public bool OpenScript(string path)
         {
+            return OpenScript(path, 0);
+        }
+
+        /// <summary>
+        ///     Opens or focuses a script and optionally moves the caret to a one-based line number.
+        /// </summary>
+        public bool OpenScript(string path, int lineNumber)
+        {
             string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
             if (!ScriptStorage.TryResolveScriptPath(projectRoot, path, out string relativePath))
             {
@@ -152,6 +160,7 @@ namespace Alis.App.Engine.Windows
             if (existing != null)
             {
                 _current = existing;
+                GoToLine(existing, lineNumber);
                 _editorView.Focus();
                 return true;
             }
@@ -168,6 +177,7 @@ namespace Alis.App.Engine.Windows
             _current = entry;
             _feedback = "Opened script: " + relativePath;
             _feedbackIsError = false;
+            GoToLine(entry, lineNumber);
             _editorView.Focus();
             SpaceWork?.Editor?.SetStatus(_feedback);
             return true;
@@ -175,6 +185,14 @@ namespace Alis.App.Engine.Windows
 
         /// <summary>Opens a script selected from another editor window such as Assets.</summary>
         public bool OpenFromAssetPath(string assetPath)
+        {
+            return OpenFromAssetPath(assetPath, 0);
+        }
+
+        /// <summary>
+        ///     Opens a script from another window and optionally jumps to a one-based line.
+        /// </summary>
+        public bool OpenFromAssetPath(string assetPath, int lineNumber)
         {
             string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
             if (!ScriptStorage.TryResolveScriptPath(projectRoot, assetPath, out string relativePath))
@@ -184,7 +202,27 @@ namespace Alis.App.Engine.Windows
             }
 
             SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.ScriptEditor);
-            return OpenScript(relativePath);
+            return OpenScript(relativePath, lineNumber);
+        }
+
+        /// <summary>Moves the code editor caret to a one-based source line when valid.</summary>
+        private void GoToLine(ScriptEditorDocumentEntry entry, int lineNumber)
+        {
+            if (entry?.Document == null || lineNumber <= 0)
+            {
+                return;
+            }
+
+            int lineIndex = Math.Clamp(lineNumber - 1, 0, Math.Max(0, entry.Document.LineCount - 1));
+            int index = entry.Document.GetLineStart(lineIndex);
+            if (ImGui.GetCurrentContext() != IntPtr.Zero)
+            {
+                _editorView.GoToPosition(entry.Document, index);
+            }
+            else
+            {
+                entry.Document.MoveCursor(index);
+            }
         }
 
         /// <summary>Creates a new script in Assets/Scripts and opens it.</summary>

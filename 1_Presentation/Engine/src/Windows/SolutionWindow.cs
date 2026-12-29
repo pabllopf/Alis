@@ -366,6 +366,42 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>
+        ///     Clears the hierarchy filter, expands ancestors and selects the requested scene object.
+        /// </summary>
+        public bool RevealObject(EditorState editor, int objectId)
+        {
+            if (editor?.Scene == null)
+            {
+                return false;
+            }
+
+            SceneObject sceneObject = editor.Scene.FindObject(objectId);
+            if (sceneObject == null)
+            {
+                return false;
+            }
+
+            _searchBuffer.Write(string.Empty);
+            int parentId = sceneObject.ParentId;
+            int guard = 0;
+            while (parentId != 0 && guard++ < 1024)
+            {
+                _collapsedObjects.Remove(parentId);
+                SceneObject parent = editor.Scene.FindObject(parentId);
+                if (parent == null)
+                {
+                    break;
+                }
+
+                parentId = parent.ParentId;
+            }
+
+            _collapsedObjects.Remove(sceneObject.Id);
+            SelectHierarchyObject(editor, sceneObject);
+            return true;
+        }
+
         /// <summary>Selects a hierarchy object and reveals its Inspector components.</summary>
         internal void SelectHierarchyObject(EditorState editor, SceneObject sceneObject)
         {

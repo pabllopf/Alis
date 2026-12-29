@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
+using Alis.App.Engine.Windows;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.Core.Graphic;
 using Alis.Core.Graphic.Platforms;
 using Alis.Extension.Graphic.Ui;
 using Alis.Extension.Graphic.Ui.Fonts;
@@ -32,7 +35,9 @@ namespace Alis.App.Engine.Menus
             Files,
             Symbols,
             Actions,
-            Text
+            Text,
+            Assets,
+            Scene
         }
 
         private enum SearchResultKind
@@ -57,12 +62,22 @@ namespace Alis.App.Engine.Menus
             public string ActionId = string.Empty;
             public int LineNumber;
             public SceneObject Object;
+            public string Badge = string.Empty;
+            public string AssetPath = string.Empty;
+            public string ActivationHint = string.Empty;
+            public long Size;
+            public bool IsProjectAsset;
+            public bool IsScript;
+            public bool IsAudio;
+            public bool IsVideo;
+            public bool IsImage;
         }
 
         private sealed class IndexedFile
         {
             public string FullPath = string.Empty;
             public string RelativePath = string.Empty;
+            public long Size;
         }
 
         private sealed class ClassEntry
@@ -71,12 +86,14 @@ namespace Alis.App.Engine.Menus
             public string FullPath = string.Empty;
             public string RelativePath = string.Empty;
             public string Declaration = string.Empty;
+            public string Kind = "class";
             public int LineNumber;
         }
 
         private static readonly SearchTab[] Tabs =
         {
-            SearchTab.All, SearchTab.Classes, SearchTab.Files, SearchTab.Symbols, SearchTab.Actions, SearchTab.Text
+            SearchTab.All, SearchTab.Classes, SearchTab.Files, SearchTab.Symbols, SearchTab.Actions, SearchTab.Text,
+            SearchTab.Assets, SearchTab.Scene
         };
 
         private static readonly string[] TextExtensions =
@@ -135,9 +152,81 @@ namespace Alis.App.Engine.Menus
         internal static void SetQueryForTests(string query, int tabIndex)
         {
             _query = query ?? string.Empty;
-            _activeTab = (SearchTab) Math.Clamp(tabIndex, 0, (int) SearchTab.Text);
+            _activeTab = (SearchTab) Math.Clamp(tabIndex, 0, (int) SearchTab.Scene);
             _selectedIndex = 0;
             _resultsDirty = true;
+        }
+
+        /// <summary>Gets result titles visible for the current query and tab (test helper).</summary>
+        internal static IReadOnlyList<string> ResultTitlesForTests()
+        {
+            List<string> titles = new List<string>();
+            for (int i = 0; i < _results.Count; i++)
+            {
+                titles.Add(_results[i].Title);
+            }
+
+            return titles;
+        }
+
+        /// <summary>Gets result badges visible for the current query and tab (test helper).</summary>
+        internal static IReadOnlyList<string> ResultBadgesForTests()
+        {
+            List<string> badges = new List<string>();
+            for (int i = 0; i < _results.Count; i++)
+            {
+                badges.Add(_results[i].Badge);
+            }
+
+            return badges;
+        }
+
+        /// <summary>Gets whether the active result at an index points to a project asset (test helper).</summary>
+        internal static bool ResultIsProjectAssetForTests(int index)
+        {
+            return index >= 0 && index < _results.Count && _results[index].IsProjectAsset;
+        }
+
+        /// <summary>Builds the current query results without an ImGui frame (test helper).</summary>
+        internal static void PrepareForTests(SpaceWork spaceWork)
+        {
+            EnsureIndex(spaceWork);
+            EnsureResults(spaceWork);
+        }
+
+        /// <summary>
+        ///     Builds results for the current query and activates one result by index without
+        ///     requiring an ImGui mouse interaction. Returns false when no result exists.
+        /// </summary>
+        internal static bool ActivateResultAtForTests(SpaceWork spaceWork, int index)
+        {
+            PrepareForTests(spaceWork);
+            if (index < 0 || index >= _results.Count)
+            {
+                return false;
+            }
+
+            _selectedIndex = index;
+            ActivateResult(spaceWork, _results[index]);
+            return true;
+        }
+
+        /// <summary>Builds results and activates the first exact title match (test helper).</summary>
+        internal static bool ActivateResultForTests(SpaceWork spaceWork, string query, int tabIndex, string title)
+        {
+            SetQueryForTests(query, tabIndex);
+            PrepareForTests(spaceWork);
+            for (int i = 0; i < _results.Count; i++)
+            {
+                if (string.Equals(_results[i].Title, title, StringComparison.OrdinalIgnoreCase))
+                {
+                    _selectedIndex = i;
+                    ActivateResult(spaceWork, _results[i]);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Renders the search-everywhere modal when opened by the menu action.</summary>
@@ -191,7 +280,7 @@ namespace Alis.App.Engine.Menus
             if (_showPreview)
             {
                 ImGui.Dummy(new Vector2F(0f, 6f));
-                RenderPreview(previewHeight);
+                RenderPreview(spaceWork, previewHeight);
             }
 
             RenderFooter(spaceWork);
@@ -211,14 +300,17 @@ namespace Alis.App.Engine.Menus
         {
             float rowStartX = ImGui.GetCursorPosX();
             float rowWidth = MathF.Max(320f, ImGui.GetContentRegionAvail().X);
+            float tabsWidth = 0f;
             for (int i = 0; i < Tabs.Length; i++)
             {
+                string label = Loc.T(TabLabel(Tabs[i]));
+                tabsWidth += (i > 0 ? 4f : 0f) + TabButtonWidth(label);
                 if (i > 0)
                 {
                     ImGui.SameLine(0f, 4f);
                 }
 
-                if (DrawTabButton(Tabs[i], Loc.T(TabLabel(Tabs[i]))))
+                if (DrawTabButton(Tabs[i], label))
                 {
                     _activeTab = Tabs[i];
                     _selectedIndex = 0;
@@ -229,7 +321,15 @@ namespace Alis.App.Engine.Menus
             float checkWidth = ImGui.GetFrameHeight() + EditorUi.MeasureText(Loc.T("Include non-project items")).X + 8f;
             float rightWidth = checkWidth + 8f + 24f + 4f + 24f;
             float rightX = rowStartX + MathF.Max(0f, rowWidth - rightWidth);
-            ImGui.SameLine(rightX);
+            if (tabsWidth + rightWidth + 16f <= rowWidth)
+            {
+                ImGui.SameLine(rightX);
+            }
+            else
+            {
+                ImGui.Dummy(new Vector2F(0f, 2f));
+            }
+
             bool include = _includeNonProjectItems;
             if (ImGui.Checkbox(Loc.T("Include non-project items") + "##SearchIncludeNonProject", ref include))
             {
@@ -330,17 +430,24 @@ namespace Alis.App.Engine.Menus
                     ? Loc.T("Start typing to search the project.")
                     : Loc.T("No results found."));
                 ImGui.PopStyleColor();
+                if (_query.Trim().Length == 0)
+                {
+                    ImGui.Dummy(new Vector2F(0f, 2f));
+                    ImGui.TextDisabled(Loc.T("Search assets, scripts, scene objects, actions, classes and text."));
+                    ImGui.TextDisabled(Loc.T("Double-click a result to reveal, open, select or play it."));
+                }
             }
             else
             {
                 float width = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
-                const float rowHeight = 28f;
+                const float rowHeight = 38f;
                 for (int i = 0; i < _results.Count; i++)
                 {
                     SearchResult result = _results[i];
                     Vector2F rowStart = ImGui.GetCursorScreenPos();
                     bool clicked = ImGui.InvisibleButton("##SearchResult" + i, new Vector2F(width, rowHeight));
                     bool hovered = ImGui.IsItemHovered();
+                    bool doubleClicked = hovered && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left);
                     if (i == _selectedIndex)
                     {
                         ImGui.SetScrollHereY(0.45f);
@@ -353,37 +460,40 @@ namespace Alis.App.Engine.Menus
                         drawList.AddRectFilled(rowStart, rowEnd, ImGui.GetColorU32(EditorTheme.Selection), 4f);
                         drawList.AddRect(rowStart, rowEnd,
                             ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.SelectionBorder, 0.65f)), 4f);
+                        drawList.AddRectFilled(new Vector2F(rowStart.X + 1f, rowStart.Y + 6f),
+                            new Vector2F(rowStart.X + 4f, rowEnd.Y - 6f),
+                            ImGui.GetColorU32(EditorTheme.AccentHover), 2f);
                     }
                     else if (hovered)
                     {
                         drawList.AddRectFilled(rowStart, rowEnd, ImGui.GetColorU32(EditorTheme.SurfaceHover), 4f);
                     }
 
-                    Vector2F iconMin = new Vector2F(rowStart.X + 8f, rowStart.Y + 6f);
-                    Vector2F iconMax = new Vector2F(iconMin.X + 16f, iconMin.Y + 16f);
+                    Vector2F iconMin = new Vector2F(rowStart.X + 12f, rowStart.Y + 10f);
+                    Vector2F iconMax = new Vector2F(iconMin.X + 18f, iconMin.Y + 18f);
                     DrawResultIcon(drawList, result, iconMin, iconMax);
-                    float textY = rowStart.Y + ((rowHeight - ImGui.GetFontSize()) * 0.5f);
+                    float textX = rowStart.X + 38f;
                     Vector4F titleColor = i == _selectedIndex ? EditorTheme.TextPrimary : EditorTheme.TextSecondary;
-                    float titleMax = MathF.Min(280f, MathF.Max(80f, width * 0.36f));
-                    float titleWidth = MathF.Min(titleMax, EditorUi.MeasureText(result.Title).X);
-                    EditorUi.DrawTextEllipsized(drawList, result.Title, new Vector2F(rowStart.X + 32f, textY),
-                        titleMax, ImGui.GetColorU32(titleColor));
-                    float subtitleX = rowStart.X + 32f + titleWidth + 14f;
-                    float subtitleWidth = MathF.Max(20f, rowEnd.X - subtitleX - 10f);
-                    if (subtitleWidth > 20f && !string.IsNullOrEmpty(result.Subtitle))
+                    Vector4F subtitleColor = i == _selectedIndex ? EditorTheme.TextSecondary : EditorTheme.TextMuted;
+                    float badgeWidth = DrawResultBadge(drawList, result, rowEnd, rowStart.Y);
+                    float textWidth = MathF.Max(40f, rowEnd.X - textX - badgeWidth - 14f);
+                    EditorUi.DrawTextEllipsized(drawList, result.Title, new Vector2F(textX, rowStart.Y + 4f),
+                        textWidth, ImGui.GetColorU32(titleColor));
+                    if (!string.IsNullOrEmpty(result.Subtitle))
                     {
-                        EditorUi.DrawTextEllipsized(drawList, result.Subtitle, new Vector2F(subtitleX, textY),
-                            subtitleWidth, ImGui.GetColorU32(i == _selectedIndex ? EditorTheme.TextSecondary : EditorTheme.TextMuted));
+                        EditorUi.DrawTextEllipsized(drawList, result.Subtitle, new Vector2F(textX, rowStart.Y + 20f),
+                            textWidth, ImGui.GetColorU32(subtitleColor));
+                    }
+
+                    if (doubleClicked)
+                    {
+                        _selectedIndex = i;
+                        ActivateResult(spaceWork, result);
+                        break;
                     }
 
                     if (clicked)
                     {
-                        if (_selectedIndex == i && ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
-                        {
-                            ActivateResult(spaceWork, result);
-                            break;
-                        }
-
                         _selectedIndex = i;
                     }
                 }
@@ -394,7 +504,7 @@ namespace Alis.App.Engine.Menus
             ImGui.PopStyleColor(2);
         }
 
-        private static void RenderPreview(float height)
+        private static void RenderPreview(SpaceWork spaceWork, float height)
         {
             ImGui.PushStyleColor(ImGuiCol.ChildBg, EditorTheme.Canvas);
             ImGui.PushStyleColor(ImGuiCol.Border, EditorTheme.Border);
@@ -406,6 +516,7 @@ namespace Alis.App.Engine.Menus
             if (result == null)
             {
                 DrawDynamicText(EditorTheme.TextDisabled, Loc.T("Select a result to preview."));
+                DrawDynamicText(EditorTheme.TextMuted, Loc.T("Assets, scripts and media can be opened or played with a double-click."));
             }
             else if (result.Kind == SearchResultKind.SceneObject || result.Kind == SearchResultKind.SceneSymbol)
             {
@@ -417,7 +528,7 @@ namespace Alis.App.Engine.Menus
             }
             else
             {
-                RenderFilePreview(result);
+                RenderFilePreview(result, spaceWork);
             }
 
             ImGui.EndChild();
@@ -425,7 +536,47 @@ namespace Alis.App.Engine.Menus
             ImGui.PopStyleColor(2);
         }
 
-        private static void RenderFilePreview(SearchResult result)
+        private static float DrawResultBadge(ImDrawListPtr drawList, SearchResult result, Vector2F rowEnd, float rowY)
+        {
+            if (string.IsNullOrEmpty(result.Badge))
+            {
+                return 0f;
+            }
+
+            string badge = result.Badge;
+            float textWidth = EditorUi.MeasureText(badge).X;
+            float badgeWidth = MathF.Min(130f, textWidth + 14f);
+            float badgeX = rowEnd.X - badgeWidth - 8f;
+            Vector2F min = new Vector2F(badgeX, rowY + 10f);
+            Vector2F max = new Vector2F(badgeX + badgeWidth, rowY + 26f);
+            Vector4F accent = ResultAccent(result);
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(accent, 0.16f)), 4f);
+            drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(accent, 0.35f)), 4f);
+            EditorUi.DrawTextCentered(drawList, EditorUi.Ellipsize(badge, badgeWidth - 8f), min, max,
+                ImGui.GetColorU32(accent));
+            return badgeWidth + 8f;
+        }
+
+        private static Vector4F ResultAccent(SearchResult result)
+        {
+            switch (result.Kind)
+            {
+                case SearchResultKind.Class:
+                    return EditorTheme.Success;
+                case SearchResultKind.Action:
+                    return EditorTheme.Warning;
+                case SearchResultKind.Text:
+                    return EditorTheme.Purple;
+                case SearchResultKind.SceneObject:
+                    return EditorTheme.AccentHover;
+                case SearchResultKind.SceneSymbol:
+                    return EditorTheme.Info;
+                default:
+                    return EditorIcons.ColorFor(EditorIcons.ForPath(result.FullPath));
+            }
+        }
+
+        private static void RenderFilePreview(SearchResult result, SpaceWork spaceWork)
         {
             if (string.IsNullOrEmpty(result.FullPath) || !File.Exists(result.FullPath))
             {
@@ -433,6 +584,39 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
+            FileInfo info = new FileInfo(result.FullPath);
+            long size = info.Exists ? info.Length : 0;
+            string fileName = Path.GetFileName(result.FullPath);
+            string assetRelative = result.RelativePath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase)
+                ? result.RelativePath.Substring("Assets/".Length)
+                : result.RelativePath;
+            string projectRoot = spaceWork?.Project.Path ?? string.Empty;
+
+            if (result.IsImage)
+            {
+                RenderImageFilePreview(result, fileName, assetRelative, projectRoot, size);
+                return;
+            }
+
+            if (result.IsAudio || result.IsVideo)
+            {
+                RenderMediaFilePreview(result, fileName, size, info);
+                return;
+            }
+
+            if (!IsPreviewTextFile(result.FullPath))
+            {
+                RenderBinaryFilePreview(result, fileName, size, info);
+                return;
+            }
+
+            DrawDynamicText(EditorTheme.AccentHover,
+                fileName + (result.LineNumber > 0 ? ":" + result.LineNumber : string.Empty));
+            DrawDynamicText(EditorTheme.TextMuted,
+                string.IsNullOrEmpty(result.RelativePath)
+                    ? FormatFileSize(size)
+                    : result.RelativePath + "  ·  " + FormatFileSize(size));
+            ImGui.Dummy(new Vector2F(0f, 2f));
             if (!string.Equals(_previewCachePath, result.FullPath, StringComparison.Ordinal))
             {
                 try
@@ -480,6 +664,91 @@ namespace Alis.App.Engine.Menus
             }
         }
 
+        private static void RenderImageFilePreview(SearchResult result, string fileName, string assetRelative,
+            string projectRoot, long size)
+        {
+            DrawDynamicText(EditorTheme.AccentHover, fileName + "  ·  " + Loc.T("Image"));
+            DrawDynamicText(EditorTheme.TextSecondary, result.RelativePath);
+            DrawDynamicText(EditorTheme.TextMuted, FormatFileSize(size));
+            string lookupPath = result.IsProjectAsset ? assetRelative : result.FullPath;
+            IntPtr texture = TextureLibrary.GetOrLoad(lookupPath, projectRoot);
+            if (texture != IntPtr.Zero &&
+                TextureLibrary.TryGetImageSize(lookupPath, projectRoot, out int width, out int height) &&
+                width > 0 && height > 0)
+            {
+                DrawDynamicText(EditorTheme.TextSecondary,
+                    Loc.F("{0} x {1} px", width, height));
+                float availableWidth = MathF.Max(80f, ImGui.GetContentRegionAvail().X);
+                float availableHeight = MathF.Max(40f, MathF.Min(128f, ImGui.GetContentRegionAvail().Y - 52f));
+                float scale = MathF.Min(availableWidth / width, availableHeight / height);
+                float drawWidth = MathF.Max(1f, width * scale);
+                float drawHeight = MathF.Max(1f, height * scale);
+                Vector2F cursor = ImGui.GetCursorScreenPos();
+                Vector2F imageMin = new Vector2F(cursor.X + ((availableWidth - drawWidth) * 0.5f), cursor.Y + 2f);
+                Vector2F imageMax = new Vector2F(imageMin.X + drawWidth, imageMin.Y + drawHeight);
+                ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+                drawList.AddRectFilled(new Vector2F(cursor.X, cursor.Y),
+                    new Vector2F(cursor.X + availableWidth, cursor.Y + drawHeight + 4f),
+                    ImGui.GetColorU32(EditorTheme.Background), 4f);
+                AssetPreviewView.DrawPreviewTexture(drawList, texture, imageMin, imageMax);
+                drawList.AddRect(imageMin, imageMax, ImGui.GetColorU32(EditorTheme.BorderStrong));
+                ImGui.Dummy(new Vector2F(availableWidth, drawHeight + 6f));
+            }
+
+            DrawDynamicText(EditorTheme.Info, Loc.T("Double-click to open in Preview"));
+        }
+
+        private static void RenderMediaFilePreview(SearchResult result, string fileName, long size, FileInfo info)
+        {
+            string mediaType = result.IsAudio ? Loc.T("Audio") : Loc.T("Video");
+            DrawDynamicText(EditorTheme.AccentHover, fileName + "  ·  " + mediaType);
+            DrawDynamicText(EditorTheme.TextSecondary, result.RelativePath);
+            DrawDynamicText(EditorTheme.TextMuted,
+                FormatFileSize(size) + "  ·  " +
+                info.LastWriteTimeUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC");
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            DrawDynamicText(EditorTheme.Info, result.IsAudio
+                ? Loc.T("Double-click to play in Audio Player")
+                : Loc.T("Double-click to play in Video Player"));
+            DrawDynamicText(EditorTheme.TextSecondary,
+                Loc.T("The asset is revealed in the Assets window and playback opens in its editor."));
+        }
+
+        private static void RenderBinaryFilePreview(SearchResult result, string fileName, long size, FileInfo info)
+        {
+            DrawDynamicText(EditorTheme.AccentHover,
+                fileName + "  ·  " + EditorIcons.DescribeAssetType(result.FullPath));
+            DrawDynamicText(EditorTheme.TextSecondary, result.RelativePath);
+            DrawDynamicText(EditorTheme.TextMuted,
+                FormatFileSize(size) + "  ·  " +
+                info.LastWriteTimeUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC");
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            DrawDynamicText(EditorTheme.TextDisabled, Loc.T("Binary preview is not available."));
+            DrawDynamicText(EditorTheme.Info, result.IsProjectAsset
+                ? Loc.T("Double-click to reveal in the Assets window.")
+                : Loc.T("Double-click to open the file location."));
+        }
+
+        private static string FormatFileSize(long bytes)
+        {
+            if (bytes < 1024)
+            {
+                return bytes.ToString(CultureInfo.InvariantCulture) + " B";
+            }
+
+            if (bytes < 1024L * 1024L)
+            {
+                return (bytes / 1024f).ToString("0.0", CultureInfo.InvariantCulture) + " KB";
+            }
+
+            if (bytes < 1024L * 1024L * 1024L)
+            {
+                return (bytes / (1024f * 1024f)).ToString("0.0", CultureInfo.InvariantCulture) + " MB";
+            }
+
+            return (bytes / (1024f * 1024f * 1024f)).ToString("0.0", CultureInfo.InvariantCulture) + " GB";
+        }
+
         private static void RenderSymbolPreview(SearchResult result)
         {
             if (result.Kind == SearchResultKind.SceneObject && result.Object != null)
@@ -499,6 +768,12 @@ namespace Alis.App.Engine.Menus
                 DrawDynamicText(EditorTheme.TextSecondary, "Components: " + components);
                 DrawDynamicText(EditorTheme.TextMuted,
                     "Visible: " + selected.Visible + "  ·  Active: " + selected.Active + "  ·  Locked: " + selected.Locked);
+                if (!string.IsNullOrEmpty(result.ActivationHint))
+                {
+                    ImGui.Dummy(new Vector2F(0f, 2f));
+                    DrawDynamicText(EditorTheme.Info, result.ActivationHint);
+                }
+
                 return;
             }
 
@@ -507,6 +782,12 @@ namespace Alis.App.Engine.Menus
             if (!string.IsNullOrEmpty(result.Description))
             {
                 DrawDynamicText(EditorTheme.TextSecondary, result.Description);
+            }
+
+            if (!string.IsNullOrEmpty(result.ActivationHint))
+            {
+                ImGui.Dummy(new Vector2F(0f, 2f));
+                DrawDynamicText(EditorTheme.Info, result.ActivationHint);
             }
         }
 
@@ -519,6 +800,11 @@ namespace Alis.App.Engine.Menus
             {
                 DrawDynamicText(EditorTheme.TextSecondary, result.Description);
             }
+
+            if (!string.IsNullOrEmpty(result.ActivationHint))
+            {
+                DrawDynamicText(EditorTheme.Info, result.ActivationHint);
+            }
         }
 
         private static void RenderFooter(SpaceWork spaceWork)
@@ -527,7 +813,7 @@ namespace Alis.App.Engine.Menus
             string path = result == null ? string.Empty : FooterPath(result);
             float rowStartX = ImGui.GetCursorPosX();
             float available = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
-            string buttonLabel = Loc.T("Open In Right Split");
+            string buttonLabel = ResultActionLabel(result);
             float buttonWidth = EditorUi.MeasureText(buttonLabel).X + 18f;
             ImGui.AlignTextToFramePadding();
             if (!string.IsNullOrEmpty(path))
@@ -540,9 +826,58 @@ namespace Alis.App.Engine.Menus
 
             ImGui.SetCursorPosX(rowStartX + MathF.Max(0f, available - buttonWidth));
             bool clicked = DrawLinkButton(buttonLabel, "SearchOpenInRightSplit", buttonWidth, 24f);
+            if (ImGui.IsItemHovered() && result != null && !string.IsNullOrEmpty(result.ActivationHint))
+            {
+                ImGui.SetTooltip(result.ActivationHint);
+            }
+
             if (clicked && result != null)
             {
                 ActivateResult(spaceWork, result);
+            }
+        }
+
+        private static string ResultActionLabel(SearchResult result)
+        {
+            if (result == null)
+            {
+                return Loc.T("Open");
+            }
+
+            if (result.IsScript)
+            {
+                return Loc.T("Open Script");
+            }
+
+            if (result.IsAudio)
+            {
+                return Loc.T("Play Audio");
+            }
+
+            if (result.IsVideo)
+            {
+                return Loc.T("Play Video");
+            }
+
+            if (result.IsImage)
+            {
+                return Loc.T("Preview Image");
+            }
+
+            switch (result.Kind)
+            {
+                case SearchResultKind.SceneObject:
+                    return Loc.T("Select in Scene");
+                case SearchResultKind.SceneSymbol:
+                    return Loc.T("Show in Scene");
+                case SearchResultKind.Action:
+                    return Loc.T("Run Action");
+                case SearchResultKind.Class:
+                    return Loc.T("Open Script");
+                case SearchResultKind.Text:
+                    return result.IsProjectAsset ? Loc.T("Reveal in Assets") : Loc.T("Open Script");
+                default:
+                    return result.IsProjectAsset ? Loc.T("Reveal in Assets") : Loc.T("Open");
             }
         }
 
@@ -579,52 +914,143 @@ namespace Alis.App.Engine.Menus
             }
 
             EditorState editor = spaceWork?.Editor;
+            bool projectAsset = result.IsProjectAsset && !string.IsNullOrEmpty(result.AssetPath);
             switch (result.Kind)
             {
                 case SearchResultKind.SceneObject:
                     if (editor != null && result.Object != null)
                     {
-                        editor.SelectObject(result.Object.Id);
-                        editor.SetStatus(Loc.F("Selected {0}.", result.Object.Name));
+                        SceneObject live = editor.Scene.FindObject(result.Object.Id);
+                        if (live != null)
+                        {
+                            bool revealed = spaceWork?.SolutionWindow?.RevealObject(editor, live.Id) == true;
+                            if (!revealed)
+                            {
+                                editor.SelectObject(live.Id);
+                            }
+
+                            editor.FrameSelected();
+                            EditorToolWindowManager tools = spaceWork?.ToolWindows;
+                            if (tools != null)
+                            {
+                                tools.Show(EditorToolWindowId.Scene);
+                                tools.Show(EditorToolWindowId.Hierarchy);
+                                tools.Show(EditorToolWindowId.Inspector);
+                                tools.ShowAndFocus(EditorToolWindowId.Scene);
+                            }
+
+                            editor.SetStatus(Loc.F("Selected {0} in Scene, Hierarchy and Inspector.", live.Name));
+                        }
                     }
 
-                    spaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Scene);
                     break;
-                case SearchResultKind.Class:
-                case SearchResultKind.File:
-                case SearchResultKind.Text:
-                    if (!string.IsNullOrEmpty(result.RelativePath) &&
-                        result.RelativePath.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) &&
-                        spaceWork?.ScriptEditorWindow != null)
+                case SearchResultKind.SceneSymbol:
+                    if (projectAsset)
                     {
-                        if (spaceWork.ScriptEditorWindow.OpenFromAssetPath(result.RelativePath))
-                        {
-                            spaceWork.ToolWindows?.ShowAndFocus(EditorToolWindowId.ScriptEditor);
-                            editor?.SetStatus("Opened script: " + result.RelativePath);
-                        }
-                        else
-                        {
-                            spaceWork.ToolWindows?.ShowAndFocus(EditorToolWindowId.Assets);
-                        }
+                        ActivateAssetResult(spaceWork, result, editor);
                     }
                     else
                     {
-                        spaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Assets);
-                        editor?.SetStatus(string.IsNullOrEmpty(result.RelativePath)
-                            ? "Opened asset."
-                            : "Located asset: " + result.RelativePath);
+                        spaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Scene);
+                        editor?.SetStatus(string.IsNullOrEmpty(result.Title)
+                            ? "Scene symbol selected."
+                            : "Selected scene symbol: " + result.Title);
                     }
 
                     break;
                 case SearchResultKind.Action:
                     TopMenuAction.ExecuteMenuAction(result.ActionId);
                     break;
+                case SearchResultKind.Class:
+                case SearchResultKind.File:
+                case SearchResultKind.Text:
+                    if (result.IsScript && !string.IsNullOrEmpty(result.RelativePath) &&
+                        spaceWork?.ScriptEditorWindow != null)
+                    {
+                        if (projectAsset)
+                        {
+                            spaceWork.AssetsWindow?.RevealAsset(result.AssetPath, false, false);
+                        }
+
+                        if (spaceWork.ScriptEditorWindow.OpenFromAssetPath(result.RelativePath, result.LineNumber))
+                        {
+                            editor?.SetStatus(Loc.F("Opened script: {0}", result.RelativePath) +
+                                              (result.LineNumber > 0 ? ":" + result.LineNumber : string.Empty));
+                            break;
+                        }
+                    }
+
+                    if (projectAsset)
+                    {
+                        ActivateAssetResult(spaceWork, result, editor);
+                        break;
+                    }
+
+                    if (!string.IsNullOrEmpty(result.RelativePath) &&
+                        result.RelativePath.StartsWith("docs/", StringComparison.OrdinalIgnoreCase) &&
+                        result.RelativePath.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+                    {
+                        HelpDocumentationPopup.OpenDocument(spaceWork, result.RelativePath);
+                        break;
+                    }
+
+                    spaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Assets);
+                    editor?.SetStatus(string.IsNullOrEmpty(result.RelativePath)
+                        ? "No file location is available for this result."
+                        : "File is outside the active project Assets folder: " + result.RelativePath);
+                    break;
                 default:
                     spaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Scene);
                     break;
             }
 
-            ImGui.CloseCurrentPopup();
+            if (ImGui.GetCurrentContext() != IntPtr.Zero)
+            {
+                ImGui.CloseCurrentPopup();
+            }
+        }
+
+        private static bool ActivateAssetResult(SpaceWork spaceWork, SearchResult result, EditorState editor)
+        {
+            if (result == null || !result.IsProjectAsset || string.IsNullOrEmpty(result.AssetPath))
+            {
+                return false;
+            }
+
+            AssetsWindow assets = spaceWork?.AssetsWindow;
+            if (assets == null)
+            {
+                return false;
+            }
+
+            bool media = result.IsAudio || result.IsVideo || result.IsImage;
+            if (!assets.RevealAsset(result.AssetPath, media, true))
+            {
+                editor?.SetStatus(Loc.F("Asset was not found: {0}", result.AssetPath));
+                return false;
+            }
+
+            if (editor != null)
+            {
+                if (result.IsAudio)
+                {
+                    editor.SetStatus(Loc.F("Playing audio: {0}", result.AssetPath));
+                }
+                else if (result.IsVideo)
+                {
+                    editor.SetStatus(Loc.F("Playing video: {0}", result.AssetPath));
+                }
+                else if (result.IsImage)
+                {
+                    editor.SetStatus(Loc.F("Previewing image: {0}", result.AssetPath));
+                }
+                else
+                {
+                    editor.SetStatus(Loc.F("Revealed in Assets: {0}", result.AssetPath));
+                }
+            }
+
+            return true;
         }
 
         private static SearchResult SelectedResult()
@@ -638,9 +1064,14 @@ namespace Alis.App.Engine.Menus
             return _results[_selectedIndex];
         }
 
+        private static float TabButtonWidth(string label)
+        {
+            return MathF.Max(44f, EditorUi.MeasureText(label).X + 24f);
+        }
+
         private static bool DrawTabButton(SearchTab tab, string label)
         {
-            float width = MathF.Max(44f, EditorUi.MeasureText(label).X + 24f);
+            float width = TabButtonWidth(label);
             Vector2F start = ImGui.GetCursorScreenPos();
             bool clicked = ImGui.InvisibleButton("##SearchTab_" + tab, new Vector2F(width, 28f));
             bool hovered = ImGui.IsItemHovered();
@@ -748,6 +1179,10 @@ namespace Alis.App.Engine.Menus
                     return "Actions";
                 case SearchTab.Text:
                     return "Text";
+                case SearchTab.Assets:
+                    return "Assets";
+                case SearchTab.Scene:
+                    return "Scene";
                 default:
                     return "All";
             }
@@ -826,7 +1261,7 @@ namespace Alis.App.Engine.Menus
                 for (int i = 0; i < files.Length && IndexedFiles.Count < maxFiles; i++)
                 {
                     string file = files[i];
-                    if (string.Equals(Path.GetFileName(file), ".DS_Store", StringComparison.OrdinalIgnoreCase))
+                    if (ShouldSkipFile(file))
                     {
                         continue;
                     }
@@ -837,8 +1272,18 @@ namespace Alis.App.Engine.Menus
                         continue;
                     }
 
+                    long size = 0;
+                    try
+                    {
+                        size = new FileInfo(full).Length;
+                    }
+                    catch
+                    {
+                        size = 0;
+                    }
+
                     string relative = MakeRelativePath(displayRoot, full);
-                    IndexedFiles.Add(new IndexedFile { FullPath = full, RelativePath = relative });
+                    IndexedFiles.Add(new IndexedFile { FullPath = full, RelativePath = relative, Size = size });
                     if (full.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
                     {
                         ScanClasses(full, relative);
@@ -925,6 +1370,7 @@ namespace Alis.App.Engine.Menus
                                 FullPath = fullPath,
                                 RelativePath = relativePath,
                                 Declaration = trimmed.Length > 160 ? trimmed.Substring(0, 160) : trimmed,
+                                Kind = keywords[k].Trim(),
                                 LineNumber = lineNumber
                             });
                             break;
@@ -955,10 +1401,15 @@ namespace Alis.App.Engine.Menus
 
             if (_activeTab == SearchTab.All || _activeTab == SearchTab.Files)
             {
-                AddFileResults(query, results);
+                AddFileResults(query, results, false);
             }
 
-            if (_activeTab == SearchTab.All || _activeTab == SearchTab.Symbols)
+            if (_activeTab == SearchTab.Assets)
+            {
+                AddFileResults(query, results, true);
+            }
+
+            if (_activeTab == SearchTab.All || _activeTab == SearchTab.Symbols || _activeTab == SearchTab.Scene)
             {
                 AddSymbolResults(spaceWork, query, results);
             }
@@ -993,16 +1444,22 @@ namespace Alis.App.Engine.Menus
                     continue;
                 }
 
+                bool projectAsset = TryGetProjectAssetPath(entry.RelativePath, out string assetPath);
                 results.Add(new SearchResult
                 {
                     Kind = SearchResultKind.Class,
                     Category = SearchTab.Classes,
                     Title = entry.Name,
-                    Subtitle = entry.RelativePath,
+                    Subtitle = entry.RelativePath + ":" + entry.LineNumber.ToString(CultureInfo.InvariantCulture),
+                    Badge = Capitalize(entry.Kind),
                     FullPath = entry.FullPath,
                     RelativePath = entry.RelativePath,
+                    AssetPath = assetPath,
                     Description = entry.Declaration,
-                    LineNumber = entry.LineNumber
+                    LineNumber = entry.LineNumber,
+                    IsProjectAsset = projectAsset,
+                    IsScript = true,
+                    ActivationHint = Loc.F("Open script at line {0}", entry.LineNumber)
                 });
                 if (query.Length == 0 && results.Count >= 80)
                 {
@@ -1011,11 +1468,17 @@ namespace Alis.App.Engine.Menus
             }
         }
 
-        private static void AddFileResults(string query, List<SearchResult> results)
+        private static void AddFileResults(string query, List<SearchResult> results, bool assetsOnly)
         {
             for (int i = 0; i < IndexedFiles.Count; i++)
             {
                 IndexedFile entry = IndexedFiles[i];
+                bool projectAsset = TryGetProjectAssetPath(entry.RelativePath, out string assetPath);
+                if (assetsOnly && !projectAsset)
+                {
+                    continue;
+                }
+
                 string fileName = Path.GetFileName(entry.FullPath);
                 if (!MatchesQuery(query, fileName, entry.RelativePath))
                 {
@@ -1028,16 +1491,47 @@ namespace Alis.App.Engine.Menus
                     directory = ".";
                 }
 
+                bool isScript = ScriptStorage.IsCSharpScriptPath(fileName);
+                bool isAudio = EditorIcons.IsAudioPath(fileName);
+                bool isVideo = EditorIcons.IsVideoPath(fileName);
+                bool isImage = EditorIcons.IsImagePath(fileName);
+                string subtitle = directory.Replace('\\', '/');
+                if (entry.Size > 0)
+                {
+                    subtitle += "  ·  " + FormatFileSize(entry.Size);
+                }
+
+                string badge = isScript ? Loc.T("Script") : EditorIcons.DescribeAssetType(fileName);
+                string hint = isScript
+                    ? Loc.T("Open in Script Editor")
+                    : isAudio
+                        ? Loc.T("Recall in Assets and play in Audio Player")
+                        : isVideo
+                            ? Loc.T("Recall in Assets and play in Video Player")
+                            : isImage
+                                ? Loc.T("Recall in Assets and open Preview")
+                                : projectAsset
+                                    ? Loc.T("Reveal in Assets")
+                                    : Loc.T("Open file location");
                 results.Add(new SearchResult
                 {
                     Kind = SearchResultKind.File,
-                    Category = SearchTab.Files,
+                    Category = assetsOnly ? SearchTab.Assets : SearchTab.Files,
                     Title = fileName,
-                    Subtitle = directory.Replace('\\', '/'),
+                    Subtitle = subtitle,
+                    Badge = badge,
                     FullPath = entry.FullPath,
-                    RelativePath = entry.RelativePath
+                    RelativePath = entry.RelativePath,
+                    AssetPath = assetPath,
+                    Size = entry.Size,
+                    IsProjectAsset = projectAsset,
+                    IsScript = isScript,
+                    IsAudio = isAudio,
+                    IsVideo = isVideo,
+                    IsImage = isImage,
+                    ActivationHint = hint
                 });
-                if (query.Length == 0 && results.Count >= 100)
+                if (query.Length == 0 && results.Count >= 120)
                 {
                     return;
                 }
@@ -1056,11 +1550,34 @@ namespace Alis.App.Engine.Menus
             for (int i = 0; i < editor.Scene.Objects.Count; i++)
             {
                 SceneObject candidate = editor.Scene.Objects[i];
-                if (candidate == null ||
-                    !MatchesQuery(query, candidate.Name, sceneName + " " + candidate.Tag + " " + candidate.Shape) &&
-                    query.Length > 0 && !MatchesQuery(query, candidate.Tag, candidate.Shape.ToString()))
+                if (candidate == null)
                 {
                     continue;
+                }
+
+                SceneObject parent = candidate.ParentId > 0 ? editor.Scene.FindObject(candidate.ParentId) : null;
+                string parentName = parent?.Name ?? string.Empty;
+                string components = candidate.Components != null && candidate.Components.Count > 0
+                    ? string.Join(", ", candidate.Components)
+                    : string.Empty;
+                string context = sceneName + " " + candidate.Tag + " " + candidate.Layer + " " + candidate.Shape +
+                                 " #" + candidate.Id + " " + parentName + " " + components;
+                if (!MatchesQuery(query, candidate.Name, context))
+                {
+                    continue;
+                }
+
+                string subtitle = "Scene / " + sceneName + "  ·  #" + candidate.Id;
+                if (!string.IsNullOrEmpty(parentName))
+                {
+                    subtitle += "  ·  Parent: " + parentName;
+                }
+
+                string details = "Tag: " + candidate.Tag + "  ·  Layer: " + candidate.Layer +
+                                 "  ·  Shape: " + candidate.Shape;
+                if (!string.IsNullOrEmpty(components))
+                {
+                    details += "  ·  Components: " + components;
                 }
 
                 results.Add(new SearchResult
@@ -1068,8 +1585,10 @@ namespace Alis.App.Engine.Menus
                     Kind = SearchResultKind.SceneObject,
                     Category = SearchTab.Symbols,
                     Title = candidate.Name,
-                    Subtitle = "Scene / " + sceneName + "  ·  #" + candidate.Id,
-                    Description = candidate.Tag + " · " + candidate.Shape,
+                    Subtitle = subtitle,
+                    Badge = Loc.T("GameObject"),
+                    Description = details,
+                    ActivationHint = Loc.T("Select and frame in Scene, Hierarchy and Inspector"),
                     Object = candidate
                 });
             }
@@ -1087,7 +1606,9 @@ namespace Alis.App.Engine.Menus
                             Category = SearchTab.Symbols,
                             Title = material.Name,
                             Subtitle = "Scene material / " + sceneName,
-                            Description = "Scene material definition."
+                            Badge = Loc.T("Material"),
+                            Description = "Scene material definition.",
+                            ActivationHint = Loc.T("Show the scene material context")
                         });
                     }
                 }
@@ -1106,7 +1627,9 @@ namespace Alis.App.Engine.Menus
                             Category = SearchTab.Symbols,
                             Title = layer.Name,
                             Subtitle = "Sorting layer / " + sceneName,
-                            Description = "Order id: " + layer.Order + "."
+                            Badge = Loc.T("Sorting layer"),
+                            Description = "Order id: " + layer.Order + ".",
+                            ActivationHint = Loc.T("Show sorting layers in the Scene window")
                         });
                     }
                 }
@@ -1123,7 +1646,9 @@ namespace Alis.App.Engine.Menus
                         Category = SearchTab.Symbols,
                         Title = clip.Name,
                         Subtitle = "Animation clip / " + sceneName,
-                        Description = "Frames: " + clip.Frames.Count + " · " + clip.FramesPerSecond.ToString("0.##") + " FPS."
+                        Badge = Loc.T("Animation"),
+                        Description = "Frames: " + clip.Frames.Count + " · " + clip.FramesPerSecond.ToString("0.##") + " FPS.",
+                        ActivationHint = Loc.T("Show the animation clip in the Scene window")
                     });
                 }
             }
@@ -1131,15 +1656,25 @@ namespace Alis.App.Engine.Menus
             for (int i = 0; i < editor.Scene.AudioClips.Count; i++)
             {
                 SceneAudioClip clip = editor.Scene.AudioClips[i];
-                if (clip != null && MatchesQuery(query, clip.Name, sceneName + " audio clip"))
+                if (clip != null && MatchesQuery(query, clip.Name, sceneName + " audio clip " + clip.Resource))
                 {
+                    bool isAudio = !string.IsNullOrEmpty(clip.Resource) && EditorIcons.IsAudioPath(clip.Resource);
+                    bool projectAsset = TryResolveAssetReference(clip.Resource, out string assetPath) &&
+                                        ProjectAssetExists(spaceWork, assetPath);
                     results.Add(new SearchResult
                     {
                         Kind = SearchResultKind.SceneSymbol,
                         Category = SearchTab.Symbols,
                         Title = clip.Name,
                         Subtitle = "Audio clip / " + sceneName,
-                        Description = string.IsNullOrEmpty(clip.Resource) ? "Audio clip." : "Resource: " + clip.Resource
+                        Badge = Loc.T("Audio clip"),
+                        Description = string.IsNullOrEmpty(clip.Resource) ? "Audio clip." : "Resource: " + clip.Resource,
+                        AssetPath = projectAsset ? assetPath : string.Empty,
+                        IsProjectAsset = projectAsset,
+                        IsAudio = isAudio,
+                        ActivationHint = projectAsset && isAudio
+                            ? Loc.T("Reveal in Assets and play in Audio Player")
+                            : Loc.T("Show the audio clip in the Scene window")
                     });
                 }
             }
@@ -1190,8 +1725,10 @@ namespace Alis.App.Engine.Menus
                     Category = SearchTab.Actions,
                     Title = item.Label,
                     Subtitle = subtitle,
+                    Badge = Loc.T("Action"),
                     ActionId = item.ActionId,
-                    Description = "Editor menu action."
+                    Description = "Editor menu action.",
+                    ActivationHint = Loc.T("Run this editor action")
                 });
             }
         }
@@ -1233,15 +1770,30 @@ namespace Alis.App.Engine.Menus
                             trimmed = trimmed.Substring(0, 120) + "...";
                         }
 
+                        bool projectAsset = TryGetProjectAssetPath(file.RelativePath, out string assetPath);
+                        bool isScript = ScriptStorage.IsCSharpScriptPath(file.RelativePath);
+                        bool isAudio = EditorIcons.IsAudioPath(file.RelativePath);
+                        bool isVideo = EditorIcons.IsVideoPath(file.RelativePath);
+                        bool isImage = EditorIcons.IsImagePath(file.RelativePath);
                         results.Add(new SearchResult
                         {
                             Kind = SearchResultKind.Text,
                             Category = SearchTab.Text,
                             Title = trimmed,
-                            Subtitle = file.RelativePath + ":" + (lineIndex + 1),
+                            Subtitle = file.RelativePath + ":" + (lineIndex + 1).ToString(CultureInfo.InvariantCulture),
+                            Badge = Loc.T("Text"),
                             FullPath = file.FullPath,
                             RelativePath = file.RelativePath,
-                            LineNumber = lineIndex + 1
+                            AssetPath = assetPath,
+                            LineNumber = lineIndex + 1,
+                            IsProjectAsset = projectAsset,
+                            IsScript = isScript,
+                            IsAudio = isAudio,
+                            IsVideo = isVideo,
+                            IsImage = isImage,
+                            ActivationHint = isScript
+                                ? Loc.F("Open script at line {0}", lineIndex + 1)
+                                : projectAsset ? Loc.T("Reveal in Assets") : Loc.T("Open file location")
                         });
                         matches++;
                     }
@@ -1330,7 +1882,8 @@ namespace Alis.App.Engine.Menus
             }
         }
 
-        private static bool IsTextFile(string path)
+        /// <summary>Returns whether the file extension is indexed as text content.</summary>
+        internal static bool IsTextFile(string path)
         {
             string extension = Path.GetExtension(path ?? string.Empty).ToLowerInvariant();
             for (int i = 0; i < TextExtensions.Length; i++)
@@ -1342,6 +1895,135 @@ namespace Alis.App.Engine.Menus
             }
 
             return false;
+        }
+
+        /// <summary>
+        ///     Returns whether a file can be shown as a text preview. Binary files and media are
+        ///     excluded before reading lines so previews never display control-character noise.
+        /// </summary>
+        internal static bool IsPreviewTextFile(string path)
+        {
+            if (!IsTextFile(path))
+            {
+                return false;
+            }
+
+            try
+            {
+                using FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                byte[] buffer = new byte[(int) Math.Min(2048L, stream.Length)];
+                int read = stream.Read(buffer, 0, buffer.Length);
+                if (read == 0)
+                {
+                    return true;
+                }
+
+                int suspicious = 0;
+                for (int i = 0; i < read; i++)
+                {
+                    byte value = buffer[i];
+                    if (value == 0)
+                    {
+                        return false;
+                    }
+
+                    if (value < 0x09 || (value > 0x0D && value < 0x20))
+                    {
+                        suspicious++;
+                    }
+                }
+
+                return read <= 8 || suspicious <= read / 10;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static bool TryGetProjectAssetPath(string relativePath, out string assetPath)
+        {
+            assetPath = string.Empty;
+            if (string.IsNullOrWhiteSpace(relativePath))
+            {
+                return false;
+            }
+
+            string normalized = relativePath.Replace('\\', '/').TrimStart('/');
+            if (!normalized.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            assetPath = "Assets/" + normalized.Substring("Assets/".Length);
+            return assetPath.Length > "Assets/".Length;
+        }
+
+        private static bool TryResolveAssetReference(string reference, out string assetPath)
+        {
+            if (TryGetProjectAssetPath(reference, out assetPath))
+            {
+                return true;
+            }
+
+            assetPath = string.Empty;
+            if (string.IsNullOrWhiteSpace(reference))
+            {
+                return false;
+            }
+
+            string normalized = reference.Replace('\\', '/').TrimStart('/');
+            if (normalized.Length == 0)
+            {
+                return false;
+            }
+
+            assetPath = "Assets/" + normalized;
+            return true;
+        }
+
+        private static bool ProjectAssetExists(SpaceWork spaceWork, string assetPath)
+        {
+            string projectRoot = spaceWork?.Project.Path ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(projectRoot) || !Directory.Exists(projectRoot) ||
+                !assetPath.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
+            try
+            {
+                string full = Path.Combine(projectRoot, assetPath.Replace('/', Path.DirectorySeparatorChar));
+                return File.Exists(full);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static string Capitalize(string value)
+        {
+            string text = (value ?? string.Empty).Trim();
+            if (text.Length == 0)
+            {
+                return string.Empty;
+            }
+
+            return char.ToUpperInvariant(text[0]) + text.Substring(1);
+        }
+
+        private static bool ShouldSkipFile(string path)
+        {
+            string name = Path.GetFileName(path ?? string.Empty);
+            if (string.IsNullOrEmpty(name) || name.StartsWith(".", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            return name.EndsWith(".meta", StringComparison.OrdinalIgnoreCase) ||
+                   name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase) ||
+                   name.EndsWith(".alispkg", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool ShouldSkipDirectory(string name)

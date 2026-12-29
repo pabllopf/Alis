@@ -455,6 +455,20 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Opens a tool window without changing the active keyboard focus.
+        /// </summary>
+        public void Show(EditorToolWindowId id)
+        {
+            if (IsVisible(id))
+            {
+                return;
+            }
+
+            _visible[id] = true;
+            _restorePending.Add(id);
+        }
+
+        /// <summary>
         ///     Opens and focuses a tool window.
         /// </summary>
         public void ShowAndFocus(EditorToolWindowId id)
