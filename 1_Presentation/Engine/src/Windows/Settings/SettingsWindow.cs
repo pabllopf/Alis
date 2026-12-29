@@ -77,20 +77,20 @@ namespace Alis.App.Engine.Windows.Settings
         private static readonly string[] CategoryKeys =
         {
             "General", "Appearance", "Colors", "2D Scene View", "Code Editor", "Shortcuts & Input",
-            "Graphics", "Audio", "Extensions", "Diagnostics", "ImGui Style"
+            "Graphics", "Audio", "Extensions", "Diagnostics"
         };
 
         private static readonly string[] CategoryIcons =
         {
             FontAwesome5.SlidersH, FontAwesome5.PaintBrush, FontAwesome5.Tint, FontAwesome5.LayerGroup,
             FontAwesome5.Code, FontAwesome5.Keyboard, FontAwesome5.Palette, FontAwesome5.VolumeUp,
-            FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList, FontAwesome5.Cogs
+            FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList
         };
 
         private static readonly string[] CategorySearchTerms =
         {
             "language translations interface scale ui tool windows workspace layout reset compact default large",
-            "theme preset dark midnight nord light high contrast dracula monokai solarized gruvbox one dark classic saved styles library custom density corner radius rounding personalization appearance styling",
+            "theme preset dark midnight nord light high contrast dracula monokai solarized gruvbox one dark classic saved styles library custom density corner radius rounding personalization appearance styling imgui style variables metrics padding spacing border scrollbar tab anti aliased tessellation alpha disabled alpha cursor scale imgui colors palette",
             "colors palette accent background panel canvas text selection success warning error syntax keyword type method string number comment preprocessor custom hex",
             "2d scene view grid snapping snap step gravity selection gizmos outline handles reset view frame scene zoom",
             "code editor line numbers syntax highlighting auto closing brackets quotes scripts csharp source",
@@ -98,8 +98,7 @@ namespace Alis.App.Engine.Windows.Settings
             "graphics api renderer quality vsync fps fps limit render scale anti aliasing window mode resolution texture filter culling batching pixel perfect brightness contrast saturation gamma vignette post processing",
             "audio mixer master music ambience effects sfx voices volume mute spatial max voices",
             "extensions plugins agents mcp opencode manage",
-            "diagnostics traces log logs debug validation strict console file warnings errors statistics watermark buffer capacity",
-            "imgui style variables metrics padding spacing rounding border scrollbar tab anti aliased tessellation alpha disabled alpha cursor scale colors palette custom saved style"
+            "diagnostics traces log logs debug validation strict console file warnings errors statistics watermark buffer capacity"
         };
 
         /// <summary>Gets the number of settings categories.</summary>
@@ -255,9 +254,6 @@ namespace Alis.App.Engine.Windows.Settings
                     break;
                 case 9:
                     RenderDiagnosticsPreferences();
-                    break;
-                case 10:
-                    RenderImGuiStylePreferences();
                     break;
                 default:
                     RenderGeneralPreferences();
@@ -510,6 +506,8 @@ namespace Alis.App.Engine.Windows.Settings
                 EditorTheme.ApplyPreferences(_preferences);
                 ApplyAndSaveDiagnostics(false);
             }
+
+            RenderImGuiStylePreferences();
         }
 
         /// <summary>Loads the global user style library once per settings session.</summary>

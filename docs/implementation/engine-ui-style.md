@@ -263,11 +263,11 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   subtle accent divider, two-column property rows (label column plus sliders, drags, combos,
   color pickers, toggle switches or action buttons), Rider-style extension cards with enable
   toggles, and a footer with status text and Reset defaults / Cancel / OK or Save actions.
-  The editor Settings window exposes eleven categories: General (language and interface scale
+  The editor Settings window exposes ten categories: General (language and interface scale
   presets), Appearance (built-in and saved theme presets, style library, corner radius, compact
-  density), Colors (interface and syntax `#RRGGBB` pickers), 2D Scene View (grid, snap, gizmos,
+  density plus the complete ImGui Style editor with all 40 ImGui style variables and all 55 ImGui
+  colors), Colors (interface and syntax `#RRGGBB` pickers), 2D Scene View (grid, snap, gizmos,
   gravity, view actions), Code Editor (line numbers, syntax highlighting, auto-closing pairs),
-  Shortcuts & Input (zoom/pan, shortcut reference, input overrides), Graphics, Audio, Extensions,
-  Diagnostics and ImGui Style (all 40 ImGui style variables and all 55 ImGui colors). All options
-  persist through `ScenePreferences` or the global user style library and apply live; see
-  [editor-settings.md](editor-settings.md).
+  Shortcuts & Input (zoom/pan, shortcut reference, input overrides), Graphics, Audio, Extensions
+  and Diagnostics. All options persist through `ScenePreferences` or the global user style library
+  and apply live; see [editor-settings.md](editor-settings.md).

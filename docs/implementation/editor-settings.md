@@ -12,8 +12,11 @@ through `ScenePreferencesStore` and applied immediately to the running editor.
 - **Appearance:** built-in theme presets (**Dark**, **Midnight**, **Nord**, **Light**,
   **High contrast**, **Dracula**, **Monokai**, **Solarized dark**, **Solarized light**, **Gruvbox**,
   **One Dark**, **Classic** and **Custom**), saved custom styles from the user style library
-  (apply, save the current style under a name, delete), corner radius and compact density. Theme
-  and layout changes are applied live to the ImGui style and every editor panel.
+  (apply, save the current style under a name, delete), corner radius, compact density and the
+  complete ImGui style editor (all 40 style variables and all 55 ImGui colors). Editing any ImGui
+  style value switches the theme to **Custom**; **Reset ImGui style** clears overrides and returns
+  to the derived palette defaults. Theme and layout changes are applied live to the ImGui style
+  and every editor panel.
 - **Colors:** individual `#RRGGBB` pickers for interface chrome (accent, background, panels, canvas,
   primary text, selection, success, warning and error) and C# syntax tokens (keyword, type name,
   method, string, number, comment and preprocessor). Editing any color switches the preset to
@@ -33,10 +36,6 @@ through `ScenePreferencesStore` and applied immediately to the running editor.
 - **Extensions:** per-project extension enable cards from the extension catalog.
 - **Diagnostics:** trace level, debug validation, strict validation, console/file logging, optional
   log file path, log buffer capacity, live log counters and status actions.
-- **ImGui Style:** every ImGui style variable (layout/spacing, rounding/borders, sizing, alignment,
-  easing/tessellation and misc toggles) and all 55 ImGui colors. Editing any value switches the
-  theme to **Custom**; **Reset ImGui style** clears overrides and returns to the derived palette
-  defaults.
 
 ## Persistence and live application
 
