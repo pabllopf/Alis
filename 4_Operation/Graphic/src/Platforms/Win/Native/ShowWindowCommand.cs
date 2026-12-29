@@ -45,6 +45,10 @@ namespace Alis.Core.Graphic.Platforms.Win.Native
 
         /// <summary>
         /// </summary>
+        Maximize = 3,
+
+        /// <summary>
+        /// </summary>
         Show = 5
     }
 }

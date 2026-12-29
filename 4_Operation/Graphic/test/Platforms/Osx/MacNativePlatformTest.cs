@@ -29,6 +29,7 @@
 
 #if osxarm64 || osxarm || osxx64 || osx
 using System;
+using Alis.Core.Graphic.Platforms;
 using Alis.Core.Graphic.Platforms.Osx;
 using Xunit;
 
@@ -55,6 +56,18 @@ namespace Alis.Core.Graphic.Test.Platforms.Osx
             Assert.Equal(0.0f, platform.GetMouseWheel(), 5);
             Assert.False(platform.TryGetLastInputCharacters(out string chars));
             Assert.Equal(string.Empty, chars);
+        }
+
+        /// <summary>
+        ///     The macOS platform supports work-area filling and is safe before initialization.
+        /// </summary>
+        [Fact]
+        public void FillWorkArea_IsSupportedAndSafeBeforeInitialization()
+        {
+            MacNativePlatform platform = new MacNativePlatform();
+            Assert.IsAssignableFrom<IWindowPlacementPlatform>(platform);
+            platform.FillWorkArea();
+            Assert.False(platform.IsFullscreen);
         }
 
         /// <summary>

@@ -239,6 +239,16 @@ namespace Alis.Core.Graphic.Platforms
     }
 
     /// <summary>
+    ///     Optional platform contract for sizing a windowed desktop application to fill the
+    ///     available work area while keeping window chrome and the taskbar/Dock visible.
+    /// </summary>
+    public interface IWindowPlacementPlatform
+    {
+        /// <summary>Positions and sizes the window to fill the available desktop work area in windowed mode.</summary>
+        void FillWorkArea();
+    }
+
+    /// <summary>
     ///     Optional platform contract exposing keyboard press/release transitions in arrival order.
     ///     Event-driven hosts can drain all transitions between frames without losing fast taps.
     /// </summary>

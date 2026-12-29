@@ -143,6 +143,28 @@ namespace Alis.Core.Graphic.Platforms.Osx.Native
             }
         }
 
+        /// <summary>
+        ///     Resizes and positions the windowed frame to fill the visible desktop work area,
+        ///     keeping the title bar and the menu bar/Dock visible.
+        /// </summary>
+        public void FillVisibleWorkArea()
+        {
+            if (Handle == IntPtr.Zero)
+            {
+                return;
+            }
+
+            if (!TryGetVisibleDesktop(out NsRect visible, out int maxWidth, out int maxHeight))
+            {
+                return;
+            }
+
+            ObjectiveCInterop.objc_msgSend_void_Double_Double(Handle, ObjectiveCInterop.Sel("setContentSize:"), maxWidth, maxHeight);
+            ObjectiveCInterop.objc_msgSend_void_Double_Double(Handle, ObjectiveCInterop.Sel("setFrameOrigin:"), visible.x, visible.y);
+            Width = maxWidth;
+            Height = maxHeight;
+        }
+
         private bool TryGetVisibleDesktop(out NsRect visible, out int maxWidth, out int maxHeight)
         {
             visible = default(NsRect);

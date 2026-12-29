@@ -11,6 +11,36 @@ namespace Alis.App.Engine.Test.Engine2D
     public class GraphicsAudioConfigurationTests
     {
         /// <summary>
+        ///     Desktop startup preferences normalize fullscreen modes to windowed while mobile/browser hosts are untouched.
+        /// </summary>
+        [Fact]
+        public void NormalizeDesktopStartupWindowMode_ForcesWindowedOnDesktopOnly()
+        {
+            ScenePreferences desktop = new ScenePreferences
+            {
+                WindowMode = "BorderlessFullscreen",
+                Fullscreen = true,
+                ResolutionWidth = 1920,
+                ResolutionHeight = 1080
+            };
+            Assert.True(EngineRuntimeSettings.NormalizeDesktopStartupWindowMode(desktop, true));
+            Assert.False(desktop.Fullscreen);
+            Assert.Equal("Windowed", desktop.WindowMode);
+            Assert.Equal(1920, desktop.ResolutionWidth);
+            Assert.False(EngineRuntimeSettings.NormalizeDesktopStartupWindowMode(desktop, true));
+
+            ScenePreferences nonDesktop = new ScenePreferences
+            {
+                WindowMode = "BorderlessFullscreen",
+                Fullscreen = true
+            };
+            Assert.False(EngineRuntimeSettings.NormalizeDesktopStartupWindowMode(nonDesktop, false));
+            Assert.True(nonDesktop.Fullscreen);
+            Assert.Equal("BorderlessFullscreen", nonDesktop.WindowMode);
+            Assert.False(EngineRuntimeSettings.NormalizeDesktopStartupWindowMode(null, true));
+        }
+
+        /// <summary>
         /// Tests that graphics options normalize presets render size and summary
         /// </summary>
         [Fact]

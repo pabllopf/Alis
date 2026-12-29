@@ -44,7 +44,7 @@ namespace Alis.Core.Graphic.Platforms.Linux
     /// The linux native platform class
     /// </summary>
     /// <seealso cref="INativePlatform"/>
-    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IKeyTransitionSource, IMouseButtonTransitionSource
+    public class LinuxNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IWindowPlacementPlatform, IKeyTransitionSource, IMouseButtonTransitionSource
     {
         /// <summary>True while the X11 window hides its system pointer for the custom game cursor.</summary>
         private bool cursorHidden;
@@ -301,6 +301,22 @@ namespace Alis.Core.Graphic.Platforms.Linux
         [DllImport("libX11.so.6")]
         private static extern int XSendEvent(IntPtr display, IntPtr window, bool propagate, long eventMask, ref XEvent sendEvent);
 
+        /// <summary>Maximizes the windowed frame using the window manager's work area.</summary>
+        public void FillWorkArea()
+        {
+            if (display == IntPtr.Zero || window == IntPtr.Zero)
+            {
+                return;
+            }
+
+            if (isFullscreen)
+            {
+                SetFullscreen(false);
+            }
+
+            SendWindowState("_NET_WM_STATE_MAXIMIZED_VERT", "_NET_WM_STATE_MAXIMIZED_HORZ", 1);
+        }
+
         /// <summary>True while the window manager holds the X11 window in fullscreen state.</summary>
         public bool IsFullscreen => isFullscreen;
 
@@ -340,6 +356,40 @@ namespace Alis.Core.Graphic.Platforms.Linux
             XSendEvent(display, root, false, substructureMask, ref xev);
             XFlush(display);
             isFullscreen = fullscreen;
+        }
+
+        /// <summary>Sends an EWMH _NET_WM_STATE client message for one or two state atoms.</summary>
+        private void SendWindowState(string firstAtomName, string secondAtomName, int action)
+        {
+            IntPtr stateAtom = XInternAtom(display, "_NET_WM_STATE", false);
+            IntPtr firstAtom = XInternAtom(display, firstAtomName, false);
+            IntPtr secondAtom = string.IsNullOrEmpty(secondAtomName)
+                ? IntPtr.Zero
+                : XInternAtom(display, secondAtomName, false);
+            IntPtr root = XRootWindow(display, XDefaultScreen(display));
+            if (stateAtom == IntPtr.Zero || firstAtom == IntPtr.Zero || root == IntPtr.Zero)
+            {
+                return;
+            }
+
+            const int clientMessage = 33;
+            const long substructureMask = 0x00100000L | 0x00080000L;
+            XEvent xev = new XEvent();
+            xev.type = clientMessage;
+            xev.xclient.type = clientMessage;
+            xev.xclient.serial = UIntPtr.Zero;
+            xev.xclient.send_event = 1;
+            xev.xclient.display = display;
+            xev.xclient.window = new UIntPtr((ulong) window.ToInt64());
+            xev.xclient.message_type = new UIntPtr((ulong) stateAtom.ToInt64());
+            xev.xclient.format = 32;
+            xev.xclient.data0 = new IntPtr(action);
+            xev.xclient.data1 = firstAtom;
+            xev.xclient.data2 = secondAtom;
+            xev.xclient.data3 = IntPtr.Zero;
+            xev.xclient.data4 = IntPtr.Zero;
+            XSendEvent(display, root, false, substructureMask, ref xev);
+            XFlush(display);
         }
 
         /// <summary>

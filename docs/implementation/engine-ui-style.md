@@ -50,6 +50,14 @@ Asset icon accents: folders use cool grey `#A7B1C2`; images use cyan `#4CB8C4`; 
 `#D5759B`; audio uses green `#57965C`; video/archive use orange `#D9824C`; code uses purple
 `#9876CF`; fonts use gold `#D6B45C`; shaders and config use blue `#3574F0`.
 
+## Desktop startup window
+
+On macOS, Windows and Linux the application starts in normal windowed mode even when
+saved preferences contain a fullscreen mode. During startup the stored window mode is
+normalized to windowed and the native window is sized to fill the available desktop work
+area (keeping the title bar and the menu bar/Dock/taskbar visible). `Toggle Fullscreen` in
+the View menu still switches to fullscreen at runtime.
+
 ## macOS fullscreen menu bar
 
 On windowed macOS the editor and Hub use the native global AppKit menu bar and hide the

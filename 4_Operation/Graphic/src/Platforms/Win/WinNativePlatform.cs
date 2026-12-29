@@ -43,7 +43,7 @@ namespace Alis.Core.Graphic.Platforms.Win
     ///     Provides a Win32 implementation for native platform window and OpenGL context management.
     ///     Designed for scalability and maintainability.
     /// </summary>
-    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IKeyTransitionSource, IMouseButtonTransitionSource
+    public class WinNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IWindowPlacementPlatform, IKeyTransitionSource, IMouseButtonTransitionSource
     {
         /// <summary>True while the Win32 system pointer was hidden for the custom game cursor.</summary>
         private bool cursorHidden;
@@ -520,6 +520,23 @@ namespace Alis.Core.Graphic.Platforms.Win
                 User32.SetCursor(IntPtr.Zero);
                 cursorHidden = true;
             }
+        }
+
+        /// <summary>Maximizes the windowed frame to the monitor work area.</summary>
+        public void FillWorkArea()
+        {
+            if (hWnd == IntPtr.Zero)
+            {
+                return;
+            }
+
+            if (isFullscreen)
+            {
+                SetFullscreen(false);
+            }
+
+            User32.ShowWindow(hWnd, (int) ShowWindowCommand.Maximize);
+            User32.UpdateWindow(hWnd);
         }
 
         /// <summary>True while the Win32 window is borderless fullscreen.</summary>

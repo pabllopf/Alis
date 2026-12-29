@@ -282,11 +282,20 @@ namespace Alis.App.Engine
         /// </summary>
         public void Run()
         {
+            bool desktopHost = OperatingSystem.IsMacOS() || OperatingSystem.IsWindows() || OperatingSystem.IsLinux();
             ScenePreferences preferences = _spaceWork.Aspect.CreateDefaultPreferences();
             try
             {
                 ScenePreferencesStore preferencesStore = new ScenePreferencesStore();
                 preferences = preferencesStore.LoadOrDefault(out string preferenceDiagnostic);
+                if (EngineRuntimeSettings.NormalizeDesktopStartupWindowMode(preferences, desktopHost))
+                {
+                    if (!preferencesStore.Save(preferences, out string startupPreferenceError))
+                    {
+                        EngineDiagnostics.Warning("Engine", "PREFERENCES_SAVE_FAILED", startupPreferenceError);
+                    }
+                }
+
                 EngineRuntimeSettings.Apply(preferences);
                 if (!string.IsNullOrEmpty(preferenceDiagnostic) &&
                     preferenceDiagnostic.IndexOf("not found", StringComparison.OrdinalIgnoreCase) < 0)
@@ -296,6 +305,7 @@ namespace Alis.App.Engine
             }
             catch (Exception exception)
             {
+                EngineRuntimeSettings.NormalizeDesktopStartupWindowMode(preferences, desktopHost);
                 EngineRuntimeSettings.Apply(preferences);
                 EngineDiagnostics.Warning("Engine", "PREFERENCES_LOAD_FAILED", exception.Message);
             }
@@ -382,6 +392,10 @@ namespace Alis.App.Engine
 
             platform.ShowWindow();
             platform.SetTitle(EngineBuildInfo.DecorateTitle(HostWindowTitle));
+            if (desktopHost && platform is IWindowPlacementPlatform windowPlacement)
+            {
+                windowPlacement.FillWorkArea();
+            }
 
             _spaceWork.io = ImGui.GetIo();
             Logger.Info($"IMGUI VERSION {ImGui.GetVersion()}");

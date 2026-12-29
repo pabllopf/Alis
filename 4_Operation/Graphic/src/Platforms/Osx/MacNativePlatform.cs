@@ -42,10 +42,13 @@ namespace Alis.Core.Graphic.Platforms.Osx
     /// <summary>
     ///     Native platform for macOS, coordinating the window and OpenGL context
     /// </summary>
-    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, ISwapIntervalPlatform, IKeyTransitionSource, IMouseButtonTransitionSource
+    public class MacNativePlatform : INativePlatform, ISpanNativePlatform, IModifierKeySource, ICursorVisibilityPlatform, IWindowModePlatform, IWindowPlacementPlatform, ISwapIntervalPlatform, IKeyTransitionSource, IMouseButtonTransitionSource
     {
         /// <summary>True while the native system pointer was hidden for the custom game cursor.</summary>
         private bool cursorHidden;
+        /// <summary>Fills the visible desktop work area with the windowed frame.</summary>
+        public void FillWorkArea() => window?.FillVisibleWorkArea();
+
         /// <summary>True while waiting for AppKit to finish an asynchronous fullscreen transition.</summary>
         private bool fullscreenTransitionPending;
         /// <summary>Last fullscreen mode requested by the game.</summary>

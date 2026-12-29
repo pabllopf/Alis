@@ -102,6 +102,31 @@ namespace Alis.App.Engine.Engine2D
             preferences.SpatialAudioEnabled = audio.SpatialAudioEnabled;
         }
 
+        /// <summary>
+        ///     Normalizes desktop startup preferences to windowed mode so the app opens in a
+        ///     normal window filling the available work area instead of persisted fullscreen.
+        ///     Returns true when the preference values changed.
+        /// </summary>
+        public static bool NormalizeDesktopStartupWindowMode(ScenePreferences preferences, bool desktopHost)
+        {
+            if (!desktopHost || preferences == null)
+            {
+                return false;
+            }
+
+            bool changed = preferences.Fullscreen ||
+                !string.Equals(preferences.WindowMode, "Windowed", StringComparison.OrdinalIgnoreCase);
+            if (!changed)
+            {
+                return false;
+            }
+
+            preferences.Fullscreen = false;
+            preferences.WindowMode = "Windowed";
+            preferences.Normalize();
+            return true;
+        }
+
         /// <summary>Converts persisted preferences into normalized graphics options.</summary>
         public static GraphicsRenderOptions ToGraphicsOptions(ScenePreferences preferences)
         {
