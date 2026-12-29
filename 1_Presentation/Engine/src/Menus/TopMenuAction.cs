@@ -12,6 +12,7 @@ using Alis.App.Engine.Localization;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
+using Alis.App.Engine.Windows;
 using Alis.Core.Graphic;
 using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
@@ -161,8 +162,8 @@ namespace Alis.App.Engine.Menus
 
             MenuActions["Create"] = ShowAssets;
             MenuActions["Import New Asset..."] = ShowAssets;
-            MenuActions["Import Package..."] = ShowAssets;
-            MenuActions["Export Package..."] = ShowAssets;
+            MenuActions["Import Package..."] = OpenImportPackageDialog;
+            MenuActions["Export Package..."] = OpenExportPackageDialog;
             MenuActions["Find References In Scene"] = FindReferencesInScene;
             MenuActions["Open Asset..."] = ShowAssets;
             MenuActions["Reimport"] = ReimportAssets;
@@ -340,6 +341,7 @@ namespace Alis.App.Engine.Menus
             RenderRenameModal();
             RenderSearchModal();
             RenderRemoveUnusedModal();
+            AssetPackageDialogs.Render(_spaceWork);
             HelpDocumentationPopup.Render(_spaceWork);
         }
 
@@ -1368,6 +1370,20 @@ namespace Alis.App.Engine.Menus
         {
             ShowWindow(EditorToolWindowId.Assets);
             Status(Loc.T("Assets window opened."));
+        }
+
+        /// <summary>Opens the Import Package dialog with the Assets window visible.</summary>
+        private static void OpenImportPackageDialog()
+        {
+            ShowWindow(EditorToolWindowId.Assets);
+            AssetPackageDialogs.OpenImport(_spaceWork);
+        }
+
+        /// <summary>Opens the Export Package dialog with the Assets window visible.</summary>
+        private static void OpenExportPackageDialog()
+        {
+            ShowWindow(EditorToolWindowId.Assets);
+            AssetPackageDialogs.OpenExport(_spaceWork);
         }
 
         /// <summary>

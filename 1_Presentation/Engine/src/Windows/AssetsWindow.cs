@@ -122,6 +122,9 @@ namespace Alis.App.Engine.Windows
         public string SelectedAssetRelativePath =>
             string.IsNullOrEmpty(_selectedFile) ? string.Empty : GetRelativeAssetPath(_selectedFile, _lastEmbeddedMode);
 
+        /// <summary>Gets the current assets folder relative to <c>Assets/</c> using forward slashes.</summary>
+        public string CurrentRelativeFolder => GetRelativeFolder();
+
         /// <summary>Marks the asset browser for a refresh and closes stale previews.</summary>
         public void RefreshAssets(bool clearPreview = true)
         {
@@ -305,6 +308,17 @@ namespace Alis.App.Engine.Windows
             {
                 _embeddedDirty = true;
                 SpaceWork?.Editor?.SetStatus(Loc.T("Assets refreshed"));
+            }
+
+            ImGui.Separator();
+            if (ImGui.Selectable(Loc.T("Import Package...")))
+            {
+                AssetPackageDialogs.OpenImport(SpaceWork);
+            }
+
+            if (ImGui.Selectable(Loc.T("Export Package...")))
+            {
+                AssetPackageDialogs.OpenExport(SpaceWork);
             }
         }
 

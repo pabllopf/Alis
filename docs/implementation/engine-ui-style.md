@@ -136,7 +136,10 @@ Learn/Community catalog.
   this strip; menus remain in the native macOS menu bar or in-window menu groups on other hosts.
 - **Asset browser:** selected tiles use `Selection` with `SelectionBorder`; hovered tiles use
   `SurfaceHover`; resting tiles use `PanelAlt` with a `Border` outline. Folder rows and list rows
-  follow the same selected/hover colours.
+  follow the same selected/hover colours. **Import Package...** and **Export Package...** open
+  modal dialogs for portable `.alispkg` asset packages with selection lists, conflict policies,
+  SHA-256 verification and metadata sidecar preservation; see
+  [asset-packages.md](asset-packages.md).
 - **Console:** trace muted, info green, standard output primary, warnings amber, errors red;
   command prompt uses the informational blue.
 - **Inspector:** keeps the standard `Panel` window background. The selected object header shows
