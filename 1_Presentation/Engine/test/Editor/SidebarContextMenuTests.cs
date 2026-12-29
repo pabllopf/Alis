@@ -158,6 +158,112 @@ namespace Alis.App.Engine.Test.Editor
             Assert.False(ContainsColor(hiddenData, accentColor) || ContainsColor(hiddenData, accentHoverColor));
         }
 
+        /// <summary>
+        ///     Only the focused tool window is highlighted blue; other visible but unfocused
+        ///     windows keep the dark sidebar style.
+        /// </summary>
+        [NativeImGuiFact]
+        public void SidebarButtons_HighlightOnlyFocusedVisibleWindow()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            Engine engine = new Engine();
+            PrepareEngine(session, engine);
+            EditorToolWindowManager manager = engine._spaceWork.ToolWindows;
+            manager.Show(EditorToolWindowId.Inspector);
+            manager.Show(EditorToolWindowId.Settings);
+            manager.Show(EditorToolWindowId.AudioPlayer);
+
+            ImDrawData RenderButton(EditorToolWindowId id)
+            {
+                return session.RenderWindow(() =>
+                {
+                    ImGui.SetNextWindowPos(new Vector2F(100f, 100f));
+                    ImGui.SetNextWindowSize(new Vector2F(140f, 140f));
+                    ImGui.Begin("SidebarFocusProbe", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize |
+                                                      ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar);
+                    ImGui.SetCursorPos(new Vector2F(10f, 10f));
+                    engine.DrawSidebarToolButton(id, EditorToolWindowSidebar.Right,
+                        Engine.GetSidebarIcon(id), "Tool");
+                    ImGui.End();
+                });
+            }
+
+            manager.BeginFocusFrame();
+            manager.SetFocusedWindow(EditorToolWindowId.Inspector);
+            uint accent = 0;
+            uint accentHover = 0;
+            ImDrawData inspectorData = RenderButton(EditorToolWindowId.Inspector);
+            accent = ImGui.GetColorU32(EditorTheme.Accent);
+            accentHover = ImGui.GetColorU32(EditorTheme.AccentHover);
+            Assert.True(ContainsColor(inspectorData, accent) || ContainsColor(inspectorData, accentHover));
+            ImDrawData settingsData = RenderButton(EditorToolWindowId.Settings);
+            Assert.False(ContainsColor(settingsData, accent) || ContainsColor(settingsData, accentHover));
+            ImDrawData audioData = RenderButton(EditorToolWindowId.AudioPlayer);
+            Assert.False(ContainsColor(audioData, accent) || ContainsColor(audioData, accentHover));
+
+            manager.BeginFocusFrame();
+            manager.SetFocusedWindow(EditorToolWindowId.AudioPlayer);
+            Assert.True(manager.IsVisible(EditorToolWindowId.AudioPlayer));
+            Assert.True(manager.IsFocused(EditorToolWindowId.AudioPlayer));
+            ImDrawData audioFocused = RenderButton(EditorToolWindowId.AudioPlayer);
+            Assert.True(ContainsColor(audioFocused, accent) || ContainsColor(audioFocused, accentHover));
+            ImDrawData inspectorUnfocused = RenderButton(EditorToolWindowId.Inspector);
+            Assert.False(ContainsColor(inspectorUnfocused, accent) || ContainsColor(inspectorUnfocused, accentHover));
+
+            manager.BeginFocusFrame();
+            ImDrawData noneFocused = RenderButton(EditorToolWindowId.AudioPlayer);
+            Assert.False(ContainsColor(noneFocused, accent) || ContainsColor(noneFocused, accentHover));
+        }
+
+        /// <summary>
+        ///     Tool window rendering records the real ImGui focused window and clears focus when no
+        ///     tool window owns it.
+        /// </summary>
+        [NativeImGuiFact]
+        public void ObserveToolWindowBounds_TracksFocusedImGuiWindow()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            Engine engine = new Engine();
+            PrepareEngine(session, engine);
+            EditorToolWindowManager manager = engine._spaceWork.ToolWindows;
+
+            Vector2F center = default;
+            void DrawProbe(bool focusWindow)
+            {
+                session.RenderWindow(() =>
+                {
+                    if (focusWindow)
+                    {
+                        ImGui.SetWindowFocus("SidebarFocusTrackProbe");
+                    }
+
+                    ImGui.SetNextWindowPos(new Vector2F(100f, 100f));
+                    ImGui.SetNextWindowSize(new Vector2F(200f, 160f));
+                    ImGui.Begin("SidebarFocusTrackProbe", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize |
+                                                           ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar);
+                    EditorUi.ObserveToolWindowBounds(engine._spaceWork, EditorToolWindowId.Inspector);
+                    center = ImGui.GetCursorScreenPos();
+                    ImGui.End();
+                });
+            }
+
+            DrawProbe(false);
+            DrawProbe(true);
+            DrawProbe(true);
+            Assert.True(manager.IsFocused(EditorToolWindowId.Inspector));
+
+            manager.BeginFocusFrame();
+            session.RenderWindow(() =>
+            {
+                ImGui.SetNextWindowPos(new Vector2F(400f, 100f));
+                ImGui.SetNextWindowSize(new Vector2F(200f, 160f));
+                ImGui.Begin("OtherProbe", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize |
+                                             ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar);
+                ImGui.End();
+            });
+            Assert.False(manager.IsFocused(EditorToolWindowId.Inspector));
+        }
+
         private static bool ContainsColor(ImDrawData drawData, uint color)
         {
             for (int i = 0; i < drawData.CmdListsCount; i++)

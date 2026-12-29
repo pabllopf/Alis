@@ -90,6 +90,10 @@ namespace Alis.App.Engine.Editor
             }
 
             spaceWork.ToolWindows.ObserveWindowBounds(id, pos, size, docked);
+            if (ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows))
+            {
+                spaceWork.ToolWindows.SetFocusedWindow(id);
+            }
         }
 
         /// <summary>

@@ -169,9 +169,11 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
 ## Components
 
 - **Tool strips:** inactive buttons are transparent on `Background` with secondary/muted icons;
-  open tool windows display a rounded `Accent` blue button with a light outline and white icon.
-  Clicking a button toggles its window open/closed (closing releases the docked space); the
-  context-menu Hide action removes the button and the window reopens from the top **Window** menu.
+  only the focused/active tool window displays a rounded `Accent` blue button with a light
+  outline and white icon, while other visible but unfocused windows stay dark. Clicking a
+  button opens/focuses its window or closes it when already focused (releasing the docked space);
+  the context-menu Hide action removes the button and the window reopens from the top **Window**
+  menu.
 - **Tool windows:** `Panel` background, `PanelAlt` active title, `Background` inactive title and
   menu bar; tabs use `Background` for the strip and `PanelAlt` for the active tab.
 - **Top playback bar:** keeps the menu bar `Background` and shows three centered rounded

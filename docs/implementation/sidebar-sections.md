@@ -44,9 +44,12 @@ sidebar placement.
   top/bottom section at that position.
 - The existing sidebar drop zone and `DrawSidebarDropZone` helper still append dropped buttons to
   the bottom section.
-- Clicking a closed tool window button opens/focuses the window and highlights the button with
-  the blue accent active style. Clicking the same active button again closes the window, releases
-  its docked space and returns the button to the normal dark style while keeping it available.
+- Only the tool window that currently owns focus is highlighted with the blue accent active
+  style. Other visible but unfocused tool windows keep the normal dark button style. Clicking a
+  closed or visible-but-unfocused tool window button opens/focuses the window and marks its button
+  blue; clicking the focused window's button again closes the window, releases its docked space
+  and returns the button to the normal dark style while keeping it available. Clicking inside a
+  docked tool window tab moves the blue highlight to that window via the observed ImGui focus.
 - Shift+click or the button context-menu **Hide** hides the window and removes its sidebar button
   immediately. Removed windows are reopened from the top **Window** menu, which lists every tool
   window including Changes, History and Export and restores the sidebar button when opened.

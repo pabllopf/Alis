@@ -212,6 +212,10 @@ namespace Alis.App.Engine.Editor
             new Dictionary<EditorToolWindowId, int>();
         /// <summary>Tool window buttons explicitly removed from the sidebars.</summary>
         private readonly HashSet<EditorToolWindowId> _sidebarHidden = new HashSet<EditorToolWindowId>();
+        /// <summary>Tool window that currently owns the active focus.</summary>
+        private EditorToolWindowId _focusedWindow;
+        /// <summary>Whether a visible tool window currently owns focus.</summary>
+        private bool _hasFocusedWindow;
 
         /// <summary>
         ///     Initializes every tool window as visible in its default sidebar.
@@ -242,6 +246,31 @@ namespace Alis.App.Engine.Editor
         ///     by clicking its sidebar button keeps the button; the Hide action removes it.
         /// </summary>
         public bool IsSidebarButtonVisible(EditorToolWindowId id) => !_sidebarHidden.Contains(id);
+
+        /// <summary>
+        ///     Gets whether the tool window is currently the focused/active tool window. Only the
+        ///     focused window is highlighted in blue on the sidebars.
+        /// </summary>
+        public bool IsFocused(EditorToolWindowId id) =>
+            _hasFocusedWindow && _focusedWindow == id && IsVisible(id);
+
+        /// <summary>Clears the per-frame focus observation before tool windows render.</summary>
+        public void BeginFocusFrame()
+        {
+            _hasFocusedWindow = false;
+        }
+
+        /// <summary>Records the currently focused tool window observed during its render pass.</summary>
+        public void SetFocusedWindow(EditorToolWindowId id)
+        {
+            if (!IsVisible(id))
+            {
+                return;
+            }
+
+            _focusedWindow = id;
+            _hasFocusedWindow = true;
+        }
 
         /// <summary>
         ///     Gets the sidebar that currently hosts the tool window button.
@@ -563,6 +592,9 @@ namespace Alis.App.Engine.Editor
             }
 
             _focusPending.Add(id);
+            // Optimistically mark the requested window as focused for the current frame; the
+            // next frame observes the real ImGui focus state.
+            SetFocusedWindow(id);
         }
 
         /// <summary>
@@ -573,6 +605,10 @@ namespace Alis.App.Engine.Editor
             _visible[id] = false;
             _focusPending.Remove(id);
             _restorePending.Remove(id);
+            if (_hasFocusedWindow && _focusedWindow == id)
+            {
+                _hasFocusedWindow = false;
+            }
         }
 
         /// <summary>
@@ -645,6 +681,7 @@ namespace Alis.App.Engine.Editor
 
             _observedRegions.Clear();
             _sidebarHidden.Clear();
+            _hasFocusedWindow = false;
             ActiveLayout = layout;
             return true;
         }
@@ -764,6 +801,7 @@ namespace Alis.App.Engine.Editor
             _restorePending.Clear();
             _focusPending.Clear();
             _observedRegions.Clear();
+            _hasFocusedWindow = false;
             _layoutRequested = false;
             _resetSidebarRequested = false;
             ShowToolWindowNames = state.ShowToolWindowNames;
@@ -807,6 +845,7 @@ namespace Alis.App.Engine.Editor
             _dockIds.Clear();
             _observedRegions.Clear();
             _sidebarHidden.Clear();
+            _hasFocusedWindow = false;
             _layoutRequested = false;
             _resetSidebarRequested = false;
             ActiveLayout = EditorWorkspaceLayout.Default;

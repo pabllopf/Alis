@@ -2138,10 +2138,10 @@ namespace Alis.App.Engine
         internal void DrawSidebarToolButton(EditorToolWindowId id, EditorToolWindowSidebar side, string icon, string tooltip)
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
-            bool visible = manager.IsVisible(id);
+            bool focused = manager.IsFocused(id);
             bool sidebarButtonVisible = manager.IsSidebarButtonVisible(id);
             bool notificationsButton = id == EditorToolWindowId.Notifications;
-            if (visible)
+            if (focused)
             {
                 ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Accent);
                 ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.AccentHover);
@@ -2159,7 +2159,7 @@ namespace Alis.App.Engine
             bool hovered = ImGui.IsItemHovered();
             Vector2F min = ImGui.GetItemRectMin();
             Vector2F max = ImGui.GetItemRectMax();
-            if (visible)
+            if (focused)
             {
                 ImGui.PopStyleVar();
                 ImGui.PopStyleColor(5);
@@ -2195,14 +2195,15 @@ namespace Alis.App.Engine
                 {
                     manager.HideFromSidebar(id);
                 }
-                else if (visible)
+                else if (focused)
                 {
-                    // Second click closes the window and releases its docked space, keeping the
-                    // sidebar button available to reopen it.
+                    // Clicking the focused tool window's button closes it and releases its
+                    // docked space while keeping the button available.
                     manager.Hide(id);
                 }
                 else
                 {
+                    // Open or activate a visible but unfocused tool window.
                     manager.ShowAndFocus(id);
                 }
             }

@@ -901,6 +901,7 @@ namespace Alis.App.Engine.Core
             IconDemo.Run();
 
             EditorToolWindowManager toolWindows = ToolWindows;
+            toolWindows?.BeginFocusFrame();
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Settings))
             {
                 SettingsWindow.Render();
