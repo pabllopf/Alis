@@ -1251,8 +1251,6 @@
   "Interface presets": "Oberflächenvoreinstellungen",
   "Workspace": "Arbeitsbereich",
   "Show selection gizmos": "Auswahl-Gizmos anzeigen",
-  "Show debug watermark": "Debug-Wasserzeichen anzeigen",
-  "The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location.": "Das Debug-Wasserzeichen wird nur in Debug-Builds angezeigt. Der Pfad der Protokolldatei ist optional; leer verwendet den Standardpfad für Benutzerdaten.",
   "Log file path": "Pfad der Protokolldatei",
   "Log buffer capacity": "Protokollpufferkapazität",
   "Alis Asset Packages": "Alis-Asset-Pakete",
@@ -1371,5 +1369,6 @@
   "{0} results across all folders": "{0} Ergebnisse in allen Ordnern",
   "Folder": "Ordner",
   "Click to open this location": "Klicken, um diesen Ort zu öffnen",
-  "Located asset: {0}": "Asset gefunden: {0}"
+  "Located asset: {0}": "Asset gefunden: {0}",
+  "The log file path is optional; empty uses the default user-data log location.": "Der Pfad der Protokolldatei ist optional; leer verwendet den Standardpfad für Benutzerdaten."
 }

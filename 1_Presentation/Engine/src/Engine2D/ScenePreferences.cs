@@ -138,9 +138,6 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets or sets the optional log file path.</summary>
         public string LogFilePath { get; set; } = string.Empty;
 
-        /// <summary>Gets or sets whether the debug watermark is drawn by desktop hosts.</summary>
-        public bool ShowDebugWatermark { get; set; } = true;
-
         /// <summary>Gets or sets the diagnostic ring-buffer capacity.</summary>
         public int LogBufferCapacity { get; set; } = 1024;
 
@@ -691,7 +688,6 @@ namespace Alis.App.Engine.Engine2D
             WriteLogsToConsole = true;
             WriteLogsToFile = false;
             LogFilePath = string.Empty;
-            ShowDebugWatermark = true;
             LogBufferCapacity = 1024;
         }
 
@@ -752,7 +748,6 @@ namespace Alis.App.Engine.Engine2D
             WriteLogsToConsole = WriteLogsToConsole,
             WriteLogsToFile = WriteLogsToFile,
             LogFilePath = LogFilePath,
-            ShowDebugWatermark = ShowDebugWatermark,
             LogBufferCapacity = LogBufferCapacity,
             ThemePreset = ThemePreset,
             AccentColor = AccentColor,
@@ -943,7 +938,6 @@ namespace Alis.App.Engine.Engine2D
             AppendBool(builder, ref first, "WriteLogsToConsole", preferences.WriteLogsToConsole);
             AppendBool(builder, ref first, "WriteLogsToFile", preferences.WriteLogsToFile);
             AppendString(builder, ref first, "LogFilePath", preferences.LogFilePath);
-            AppendBool(builder, ref first, "ShowDebugWatermark", preferences.ShowDebugWatermark);
             AppendInt(builder, ref first, "LogBufferCapacity", preferences.LogBufferCapacity);
             AppendString(builder, ref first, "ThemePreset", preferences.ThemePreset);
             AppendString(builder, ref first, "AccentColor", preferences.AccentColor);
@@ -1062,7 +1056,6 @@ namespace Alis.App.Engine.Engine2D
                     WriteLogsToConsole = GetBool(root, "WriteLogsToConsole", true),
                     WriteLogsToFile = GetBool(root, "WriteLogsToFile", false),
                     LogFilePath = GetString(root, "LogFilePath", string.Empty),
-                    ShowDebugWatermark = GetBool(root, "ShowDebugWatermark", true),
                     LogBufferCapacity = GetInt(root, "LogBufferCapacity", 1024),
                     ThemePreset = GetString(root, "ThemePreset", "Dark"),
                     AccentColor = GetString(root, "AccentColor", "#3574F0"),

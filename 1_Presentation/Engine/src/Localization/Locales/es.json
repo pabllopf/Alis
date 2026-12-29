@@ -1251,8 +1251,6 @@
   "Interface presets": "Ajustes predefinidos de interfaz",
   "Workspace": "Espacio de trabajo",
   "Show selection gizmos": "Mostrar gizmos de selección",
-  "Show debug watermark": "Mostrar marca de agua de depuración",
-  "The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location.": "La marca de agua de depuración solo se muestra en compilaciones Debug. La ruta del archivo de registro es opcional; vacía usa la ubicación predeterminada de datos de usuario.",
   "Log file path": "Ruta del archivo de registro",
   "Log buffer capacity": "Capacidad del búfer de registro",
   "Alis Asset Packages": "Paquetes de assets de Alis",
@@ -1371,5 +1369,6 @@
   "{0} results across all folders": "{0} resultados en todas las carpetas",
   "Folder": "Carpeta",
   "Click to open this location": "Haz clic para abrir esta ubicación",
-  "Located asset: {0}": "Asset localizado: {0}"
+  "Located asset: {0}": "Asset localizado: {0}",
+  "The log file path is optional; empty uses the default user-data log location.": "La ruta del archivo de registro es opcional; vacía usa la ubicación predeterminada de datos de usuario."
 }

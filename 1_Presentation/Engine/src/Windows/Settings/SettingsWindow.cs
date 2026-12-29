@@ -805,13 +805,6 @@ namespace Alis.App.Engine.Windows.Settings
                 ApplyAndSaveDiagnostics();
             }
 
-            bool watermark = _preferences.ShowDebugWatermark;
-            if (PreferencesUi.ToggleRow(Loc.T("Show debug watermark"), ref watermark))
-            {
-                _preferences.ShowDebugWatermark = watermark;
-                ApplyAndSaveDiagnostics();
-            }
-
             int bufferCapacity = _preferences.LogBufferCapacity;
             if (PreferencesUi.SliderIntRow(Loc.T("Log buffer capacity"), ref bufferCapacity, 64, 16384, "%d lines"))
             {
@@ -819,7 +812,7 @@ namespace Alis.App.Engine.Windows.Settings
                 ApplyAndSaveDiagnostics();
             }
 
-            PreferencesUi.Hint(Loc.T("The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location."));
+            PreferencesUi.Hint(Loc.T("The log file path is optional; empty uses the default user-data log location."));
 
             EngineDiagnosticsStatistics stats = EngineDiagnostics.GetStatistics();
             PreferencesUi.GroupHeader(Loc.T("Statistics"));

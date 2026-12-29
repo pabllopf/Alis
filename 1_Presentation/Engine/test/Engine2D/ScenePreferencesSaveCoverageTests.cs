@@ -203,7 +203,6 @@ namespace Alis.App.Engine.Test.Engine2D
                 ShowLineNumbers = false,
                 SyntaxHighlighting = false,
                 AutoClosingPairs = false,
-                ShowDebugWatermark = false,
                 LogBufferCapacity = 4096
             };
             string json = ScenePreferencesCodec.Serialize(prefs);
@@ -223,7 +222,6 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(restored.ShowLineNumbers);
             Assert.False(restored.SyntaxHighlighting);
             Assert.False(restored.AutoClosingPairs);
-            Assert.False(restored.ShowDebugWatermark);
             Assert.Equal(4096, restored.LogBufferCapacity);
 
             ScenePreferences invalid = new ScenePreferences

@@ -1251,8 +1251,6 @@
   "Interface presets": "Préréglages de l'interface",
   "Workspace": "Espace de travail",
   "Show selection gizmos": "Afficher les gizmos de sélection",
-  "Show debug watermark": "Afficher le filigrane de débogage",
-  "The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location.": "Le filigrane de débogage s'affiche uniquement dans les builds Debug. Le chemin du fichier journal est facultatif ; vide utilise l'emplacement par défaut des données utilisateur.",
   "Log file path": "Chemin du fichier journal",
   "Log buffer capacity": "Capacité de la mémoire tampon des journaux",
   "Alis Asset Packages": "Paquets d'assets Alis",
@@ -1371,5 +1369,6 @@
   "{0} results across all folders": "{0} résultats dans tous les dossiers",
   "Folder": "Dossier",
   "Click to open this location": "Cliquez pour ouvrir cet emplacement",
-  "Located asset: {0}": "Asset localisé : {0}"
+  "Located asset: {0}": "Asset localisé : {0}",
+  "The log file path is optional; empty uses the default user-data log location.": "Le chemin du fichier journal est facultatif ; vide utilise l'emplacement par défaut des données utilisateur."
 }

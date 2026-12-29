@@ -28,7 +28,7 @@ through `ScenePreferencesStore` and applied immediately to the running editor.
   audio, maximum voice count and **Reset audio**.
 - **Extensions:** per-project extension enable cards from the extension catalog.
 - **Diagnostics:** trace level, debug validation, strict validation, console/file logging, optional
-  log file path, debug watermark, log buffer capacity, live log counters and status actions.
+  log file path, log buffer capacity, live log counters and status actions.
 
 ## Persistence and live application
 

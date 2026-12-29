@@ -182,7 +182,7 @@ namespace Alis.App.Engine.Test
 
             string engine = File.ReadAllText(Path.Combine(root, "1_Presentation", "Engine", "src", "Engine.cs"));
             Assert.Contains("EngineBuildInfo.DecorateTitle", engine);
-            Assert.Contains("DrawDebugBuildWatermark", engine);
+            Assert.DoesNotContain("DrawDebugBuildWatermark", engine);
             Assert.Contains("EngineDiagnostics", engine);
             Assert.Contains("HostMode.Hub", engine);
             string hubWindow = File.ReadAllText(

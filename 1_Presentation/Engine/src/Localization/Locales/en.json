@@ -1251,8 +1251,6 @@
   "Interface presets": "Interface presets",
   "Workspace": "Workspace",
   "Show selection gizmos": "Show selection gizmos",
-  "Show debug watermark": "Show debug watermark",
-  "The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location.": "The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location.",
   "Log file path": "Log file path",
   "Log buffer capacity": "Log buffer capacity",
   "Alis Asset Packages": "Alis Asset Packages",
@@ -1371,5 +1369,6 @@
   "{0} results across all folders": "{0} results across all folders",
   "Folder": "Folder",
   "Click to open this location": "Click to open this location",
-  "Located asset: {0}": "Located asset: {0}"
+  "Located asset: {0}": "Located asset: {0}",
+  "The log file path is optional; empty uses the default user-data log location.": "The log file path is optional; empty uses the default user-data log location."
 }

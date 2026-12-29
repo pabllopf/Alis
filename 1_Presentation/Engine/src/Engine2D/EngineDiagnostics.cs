@@ -151,9 +151,6 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets or sets the in-memory ring buffer capacity.</summary>
         public int BufferCapacity { get; set; } = 1024;
 
-        /// <summary>Gets or sets whether the debug watermark is drawn by desktop hosts.</summary>
-        public bool ShowDebugWatermark { get; set; } = true;
-
         /// <summary>Gets or sets an optional custom console sink (tests/tooling).</summary>
         public Action<string> ConsoleSink { get; set; }
 
@@ -167,7 +164,6 @@ namespace Alis.App.Engine.Engine2D
             WriteToFile = WriteToFile,
             LogFilePath = LogFilePath,
             BufferCapacity = BufferCapacity,
-            ShowDebugWatermark = ShowDebugWatermark,
             ConsoleSink = ConsoleSink
         };
 
@@ -538,7 +534,6 @@ namespace Alis.App.Engine.Engine2D
             options.WriteToConsole = preferences.WriteLogsToConsole;
             options.WriteToFile = preferences.WriteLogsToFile;
             options.LogFilePath = preferences.LogFilePath ?? string.Empty;
-            options.ShowDebugWatermark = preferences.ShowDebugWatermark;
             options.BufferCapacity = preferences.LogBufferCapacity;
             Configure(options);
         }
@@ -558,7 +553,6 @@ namespace Alis.App.Engine.Engine2D
             preferences.WriteLogsToConsole = options.WriteToConsole;
             preferences.WriteLogsToFile = options.WriteToFile;
             preferences.LogFilePath = options.LogFilePath;
-            preferences.ShowDebugWatermark = options.ShowDebugWatermark;
             preferences.LogBufferCapacity = options.BufferCapacity;
         }
 

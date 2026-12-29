@@ -90,7 +90,7 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   strict mode, console/file logs and displays counters; they are persisted in `ScenePreferences`.
 - **Integration**: Runtime/Physics/Audio/Scripting/EventBus/Save/NodeGraph/VFX/Storage validate inputs and
   isolate errors with traceability; console/profiler/CLI report build and status.
-- **Debug build**: `EngineBuildInfo` marks window title, visual watermark, CLI (`info`), log banner and
+- **Debug build**: `EngineBuildInfo` marks window title, CLI (`info`), log banner and
   `EngineBuildInfo.EnsurePublishAllowed()`. Engine and Hub projects block `publish/pack` in Debug with the
   MSBuild error `ALIS001` (can be bypassed only with `-p:AllowDebugPublish=true` for local diagnostics).
 

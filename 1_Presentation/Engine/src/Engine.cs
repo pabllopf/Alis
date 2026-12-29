@@ -1681,10 +1681,6 @@ namespace Alis.App.Engine
             _spaceWork.io = ImGui.GetIo();
             
             ImGui.NewFrame();
-            if (EngineBuildInfo.IsDebugBuild && EngineDiagnostics.Options.ShowDebugWatermark)
-            {
-                DrawDebugBuildWatermark();
-            }
 
             if (_spaceWork.Mode != lastHostMode)
             {
@@ -1996,29 +1992,6 @@ namespace Alis.App.Engine
                 EditorToolWindowId.Scene => "Scene View (Shift+click to hide)",
                 _ => "Inspector (Shift+click to hide)"
             };
-        }
-
-        /// <summary>
-        /// Draws the debug build watermark
-        /// </summary>
-        private void DrawDebugBuildWatermark()
-        {
-            try
-            {
-                ImDrawListPtr foreground = ImGui.GetForegroundDrawList();
-                string label = EngineBuildInfo.DistributionLabel;
-                Vector2F textSize = EditorUi.MeasureText(label);
-                Vector2F viewportPos = _spaceWork.Viewport.WorkPos;
-                Vector2F viewportSize = _spaceWork.Viewport.Size;
-                Vector2F min = new Vector2F(viewportPos.X + viewportSize.X - textSize.X - 28f, viewportPos.Y + 32f);
-                Vector2F max = new Vector2F(min.X + textSize.X + 16f, min.Y + textSize.Y + 10f);
-                foreground.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Error, 0.90f)), 4f);
-                foreground.AddText(new Vector2F(min.X + 8f, min.Y + 5f), ImGui.GetColorU32(EditorTheme.TextPrimary), label);
-            }
-            catch (Exception exception)
-            {
-                EngineDiagnostics.Error("Engine", "DEBUG_WATERMARK_FAILED", exception.Message, exception);
-            }
         }
 
         /// <summary>

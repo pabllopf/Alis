@@ -1251,8 +1251,6 @@
   "Interface presets": "Preimpostazioni dell'interfaccia",
   "Workspace": "Area di lavoro",
   "Show selection gizmos": "Mostra gizmo di selezione",
-  "Show debug watermark": "Mostra filigrana di debug",
-  "The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location.": "La filigrana di debug viene mostrata solo nelle build Debug. Il percorso del file di log è facoltativo; vuoto usa il percorso predefinito dei dati utente.",
   "Log file path": "Percorso del file di log",
   "Log buffer capacity": "Capacità del buffer dei log",
   "Alis Asset Packages": "Pacchetti asset Alis",
@@ -1371,5 +1369,6 @@
   "{0} results across all folders": "{0} risultati in tutte le cartelle",
   "Folder": "Cartella",
   "Click to open this location": "Fai clic per aprire questa posizione",
-  "Located asset: {0}": "Asset individuato: {0}"
+  "Located asset: {0}": "Asset individuato: {0}",
+  "The log file path is optional; empty uses the default user-data log location.": "Il percorso del file di log è facoltativo; vuoto usa il percorso predefinito dei dati utente."
 }
