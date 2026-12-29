@@ -54,6 +54,38 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        /// Tests that every sample app project declares explicit Android and iOS mobile metadata in its csproj
+        /// </summary>
+        [Fact]
+        public void SampleProjects_DeclareAndroidAndIosConfiguration()
+        {
+            string root = FindRoot();
+            string samplesDirectory = Path.Combine(root, "2_Application", "Alis", "samples");
+            string[] projects = Directory.GetFiles(samplesDirectory, "*.csproj", SearchOption.AllDirectories);
+            int sampleCount = 0;
+            foreach (string project in projects)
+            {
+                string normalized = project.Replace('\\', '/');
+                if (!normalized.Contains("/src/") || normalized.Contains("/obj/") || normalized.Contains("/bin/")) continue;
+                sampleCount++;
+                string text = File.ReadAllText(project);
+                Assert.Contains("Label=\"Mobile (Android and iOS)\"", text);
+                Assert.Contains("<ApplicationTitle Condition=\"'$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true'\">", text);
+                Assert.Contains("<ApplicationId Condition=\"'$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true'\">", text);
+                Assert.Contains("<SupportedOSPlatformVersion Condition=\"'$(_AlisIsAndroid)' == 'true'\">21.0</SupportedOSPlatformVersion>", text);
+                Assert.Contains("<SupportedOSPlatformVersion Condition=\"'$(_AlisIsIos)' == 'true'\">13.0</SupportedOSPlatformVersion>", text);
+                Assert.Contains("<AndroidPackageFormat Condition=\"'$(_AlisIsAndroid)' == 'true'\">apk</AndroidPackageFormat>", text);
+                Assert.Contains("<UseInterpreter Condition=\"'$(_AlisIsIos)' == 'true'\">true</UseInterpreter>", text);
+                Assert.Contains("<MtouchLink Condition=\"'$(_AlisIsIos)' == 'true'\">None</MtouchLink>", text);
+                Assert.Contains("<ValidateXcodeVersion Condition=\"'$(_AlisIsIos)' == 'true'\">false</ValidateXcodeVersion>", text);
+            }
+
+            Assert.True(sampleCount >= 31, "Expected at least 31 sample application projects, found " + sampleCount);
+            string rogueLoc = File.ReadAllText(Path.Combine(samplesDirectory, "alis.sample.rogue", "src", "RogueLoc.cs"));
+            Assert.Contains("typeof(RogueLoc).Assembly.GetManifestResourceStream(\"Alis.Assets.assets.zip\")", rogueLoc);
+        }
+
+        /// <summary>
         /// Tests that native platform, app host and audio implementations exist for both mobile OSes
         /// </summary>
         [Fact]

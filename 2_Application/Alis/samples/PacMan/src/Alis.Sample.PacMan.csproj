@@ -12,6 +12,21 @@
         <ApplicationIcon Condition="Exists('$(ProjectDir)Assets/app.ico')">Assets/app.ico</ApplicationIcon>
     </PropertyGroup>
 
+    <!-- Mobile platform configuration (Android and iOS). Config.props resolves _AlisIsAndroid/_AlisIsIos from Configuration, Platform or RID;
+         Config.targets maps the selected mobile OS to net10.0-android/net10.0-ios and injects the shared native host. -->
+    <PropertyGroup Label="Mobile (Android and iOS)">
+        <ApplicationTitle Condition="'$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true'">Pac-Man The Maze Master</ApplicationTitle>
+        <ApplicationId Condition="'$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true'">com.alis.$(AssemblyName.ToLowerInvariant())</ApplicationId>
+        <ApplicationVersion Condition="'$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true'">1</ApplicationVersion>
+        <ApplicationDisplayVersion Condition="'$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true'">1.0</ApplicationDisplayVersion>
+        <SupportedOSPlatformVersion Condition="'$(_AlisIsAndroid)' == 'true'">21.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="'$(_AlisIsIos)' == 'true'">13.0</SupportedOSPlatformVersion>
+        <AndroidPackageFormat Condition="'$(_AlisIsAndroid)' == 'true'">apk</AndroidPackageFormat>
+        <UseInterpreter Condition="'$(_AlisIsIos)' == 'true'">true</UseInterpreter>
+        <MtouchLink Condition="'$(_AlisIsIos)' == 'true'">None</MtouchLink>
+        <ValidateXcodeVersion Condition="'$(_AlisIsIos)' == 'true'">false</ValidateXcodeVersion>
+    </PropertyGroup>
+
      <PropertyGroup>
         <DefineConstants Condition="'$(RuntimeIdentifier)' != ''">$(DefineConstants);$([System.String]::Copy('$(RuntimeIdentifier)').Replace('-',''));</DefineConstants>
 

@@ -81,6 +81,12 @@ with the normal `dotnet test` workflow.
 
 Android and iOS builds are selected with the `Android` and `Ios` configurations
 plus `arm64`, `x64`, `simulator_arm64` or `simulator_x64` platforms, or with an
-`android-*` / `ios-*` runtime identifier. See
+`android-*` / `ios-*` runtime identifier. Each sample application `.csproj` also
+contains its own `Mobile (Android and iOS)` property group declaring the display
+title, `com.alis.<assembly>` application id, version, `SupportedOSPlatformVersion`
+(Android `21.0`, iOS `13.0`), `AndroidPackageFormat=apk`, and iOS `UseInterpreter`,
+`MtouchLink=None` and `ValidateXcodeVersion=false`; the shared profile in
+`.config/Config.props` and `.config/Config.targets` supplies the target framework,
+native host and signing-independent simulator defaults. See
 [mobile-platforms.md](mobile-platforms.md) for host architecture, touch controls,
 APK/app bundle output, signing notes and export targets.

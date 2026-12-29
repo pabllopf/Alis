@@ -2,13 +2,19 @@
 
 ALIS ships with native Android and iOS application profiles so every sample under
 `2_Application/Alis/samples` can be built and launched without adding a per-sample
-platform head, and games exported through the engine can target mobile devices.
+platform head, and games exported through the engine can target mobile devices. Every
+sample application `.csproj` also declares its own explicit Android/iOS metadata block
+(`ApplicationTitle`, `ApplicationId`, version, supported OS versions, APK package format
+and iOS interpreter/linking settings) so the mobile configuration is visible and
+maintainable in each project while the shared `.config` files supply the common host,
+target-framework selection and native build profile.
 
 ## Implementation plan and status
 
 | Area | Implementation | Status |
 | --- | --- | --- |
 | Build matrix | Shared `.config/Config.props`, `Library.props` and `Config.targets` select `net10.0-android` / `net10.0-ios` for configuration (`Android` / `Ios`), platform (`arm64`, `x64`, `simulator_arm64`, `simulator_x64`) or RID (`android-*`, `ios-*`) selection. `AlisTargetOs=Android|Ios` is an explicit global override used by the exporter. | Done |
+| Per-sample project metadata | Every sample `src/*.csproj` contains a `Mobile (Android and iOS)` property group with its display title, `com.alis.<assembly>` application id, version `1`/`1.0`, `SupportedOSPlatformVersion` `21.0` for Android and `13.0` for iOS, `AndroidPackageFormat` `apk`, and iOS `UseInterpreter`, `MtouchLink=None` and `ValidateXcodeVersion=false`. | Done |
 | Shared libraries | `Alis`, `Alis.Core*` and `Alis.Extension.*` retarget to the mobile TFM when the target OS is mobile; desktop/web builds remain unchanged. | Done |
 | Android host | `.config/mobile/android/AlisMainActivity.cs` launches `AlisAndroidActivity`, which hosts a `GLSurfaceView` (GLES3), forwards lifecycle, touch and hardware back/key events, and invokes the sample's `Program.Main` by reflection. | Done |
 | iOS host | `.config/mobile/ios/AlisMobileMain.cs` and `Info.plist` launch `AlisIosAppDelegate`, which hosts a `GLKViewController`/`GLKView` (EAGL OpenGL ES 3), forwards multi-touch and invokes `Program.Main` by reflection. | Done |
@@ -87,14 +93,24 @@ package paths (`.apk` / `.app`) are added to `EngineExportResult.Artifacts`.
 
 ## Verification
 
-- All 20 sample projects under `2_Application/Alis/samples/*/src` compile and
-  package for `Android|arm64` (APK) and `Ios|simulator_arm64` (`.app` bundle).
-- All 20 iOS sample apps were installed and launched on an iPhone 17 Pro iOS 26.5
-  simulator without crash. The Egg sample main menu rendered with GLES3 shaders
-  and the virtual touch controls overlay, including the exported game bundle.
+- All 31 sample projects under `2_Application/Alis/samples/*/src` compile and
+  package for `Android|arm64` (signed APK) and `Ios|simulator_arm64` (`.app` bundle)
+  with zero warnings and zero errors.
+- All 31 iOS sample apps were installed and launched on the booted iPhone 17 Pro
+  simulator (iOS 26.5) and verified still running after startup, including the new
+  Pool Legends, Farming Simulator, Spherical, Project Z, Tetris, Pac-Man,
+  Minesweeper, Grandmaster Chess, Mechanic Empire, Circuit Master and Breakout
+  samples. Built app bundles expose the per-project display names and bundle ids
+  from their csproj mobile blocks.
+- Android packages were verified with `aapt2 dump badging`: each signed APK uses
+  `com.alis.<assembly>`, `minSdkVersion 21`, target API 36, the per-sample label and
+  `arm64-v8a` native code. No Android emulator or `adb` device was available on the
+  verification machine, so Android runtime launch should be checked on a
+  device/emulator when available.
+- The Rogue localization fallback reads `Alis.Assets.assets.zip` from its own
+  assembly instead of depending on an analyzer-generated anchor class, so it
+  compiles and runs on both Android and iOS targets.
 - Android `EngineExportService` and CLI export paths were exercised end to end and
-  produced signed APKs for both Debug and Release configurations. No Android
-  emulator was available on the verification machine, so Android runtime launch
-  should be checked on a device/emulator when available.
+  produced signed APKs for both Debug and Release configurations.
 - Normal desktop/web builds and tests remain unchanged; mobile code is guarded by
   `ANDROID`/`IOS` compilation constants or mobile target framework selection.
