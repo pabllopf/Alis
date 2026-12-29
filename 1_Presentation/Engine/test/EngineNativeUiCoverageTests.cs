@@ -204,7 +204,9 @@ namespace Alis.App.Engine.Test
             });
 
             Assert.False(menu.UsesTwoRowTopBar);
-            Assert.False(menu.ControlBarRenderedLastFrame);
+            Assert.True(menu.ControlBarRenderedLastFrame);
+            Assert.Equal(0f, menu.LastControlBarPos.Y, 2);
+            Assert.Equal(DockSpaceMenu.ControlBarHeight, menu.LastControlBarSize.Y, 2);
             Assert.True(nativeData.Valid != 0);
             Assert.True(nativeData.TotalVtxCount > 0);
         }

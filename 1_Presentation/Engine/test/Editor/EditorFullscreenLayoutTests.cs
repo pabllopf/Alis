@@ -1,6 +1,7 @@
 using System;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Menus;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 using Xunit;
@@ -29,17 +30,20 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(new Vector2F(52f, 122f), fullscreen.DockWindowPos);
             Assert.Equal(new Vector2F(1820f, 1040f - topRows - EditorTheme.StatusBarHeight -
                 EditorChromeLayout.BottomGap), fullscreen.DockWindowSize);
-            Assert.Equal(new Vector2F(12f, 128f), fullscreen.LeftSidebarPos);
-            Assert.Equal(new Vector2F(12f + 1900f - 40f, 128f), fullscreen.RightSidebarPos);
+            Assert.Equal(new Vector2F(12f, 122f), fullscreen.LeftSidebarPos);
+            Assert.Equal(new Vector2F(12f + 1900f - 40f, 122f), fullscreen.RightSidebarPos);
+            Assert.Equal(fullscreen.DockWindowPos.Y, fullscreen.LeftSidebarPos.Y, 3);
             Assert.Equal(fullscreen.DockWindowPos.Y + fullscreen.DockWindowSize.Y,
                 fullscreen.StatusBarTop, 3);
             Assert.Equal(fullscreen.StatusBarTop,
                 fullscreen.LeftSidebarPos.Y + fullscreen.SidebarSize.Y, 3);
 
-            EditorChromeLayout native = new EditorChromeLayout(workPos, workSize, true, topRows, sidebar);
-            Assert.Equal(0f, native.TopOffset);
-            Assert.Equal(new Vector2F(52f, 30f), native.DockWindowPos);
-            Assert.Equal(new Vector2F(12f, 30f + EditorChromeLayout.NativeSidebarTop), native.LeftSidebarPos);
+            EditorChromeLayout native = new EditorChromeLayout(workPos, workSize, true,
+                DockSpaceMenu.ControlBarHeight, sidebar);
+            Assert.Equal(DockSpaceMenu.ControlBarHeight, native.TopOffset);
+            Assert.Equal(new Vector2F(52f, 30f + DockSpaceMenu.ControlBarHeight), native.DockWindowPos);
+            Assert.Equal(new Vector2F(12f, 30f + DockSpaceMenu.ControlBarHeight), native.LeftSidebarPos);
+            Assert.Equal(native.DockWindowPos.Y, native.LeftSidebarPos.Y, 3);
             Assert.Equal(native.StatusBarTop,
                 native.LeftSidebarPos.Y + native.SidebarSize.Y, 3);
         }
@@ -123,7 +127,15 @@ namespace Alis.App.Engine.Test.Editor
             session.RenderWindow(() => engine.RenderEditorDockHost(() => { }));
             Assert.True(engine._spaceWork.TopMenuMac.UseNativeMacMenuLayout);
             Assert.False(engine._spaceWork.DockSpaceMenu.UsesTwoRowTopBar);
-            Assert.False(engine._spaceWork.DockSpaceMenu.ControlBarRenderedLastFrame);
+            Assert.True(engine._spaceWork.DockSpaceMenu.ControlBarRenderedLastFrame);
+            Assert.Equal(0f, engine._spaceWork.DockSpaceMenu.LastControlBarPos.Y, 2);
+            Assert.Equal(DockSpaceMenu.ControlBarHeight,
+                engine._spaceWork.DockSpaceMenu.LastControlBarSize.Y, 2);
+            Assert.Equal(EditorChromeLayout.GetWorkSize(engine._spaceWork.Viewport).X,
+                engine._spaceWork.DockSpaceMenu.LastControlBarSize.X, 2);
+            Assert.Equal(DockSpaceMenu.ControlBarHeight,
+                engine._spaceWork.DockSpaceMenu.LastControlBarPos.Y +
+                engine._spaceWork.DockSpaceMenu.LastControlBarSize.Y, 2);
 
             engine._spaceWork.TopMenuMac.IsFullscreenOverride = () => true;
             ImDrawData fullscreen = session.RenderWindow(() => engine.RenderEditorDockHost(() => { }));
@@ -131,11 +143,14 @@ namespace Alis.App.Engine.Test.Editor
             Assert.False(engine._spaceWork.TopMenuMac.UseNativeMacMenuLayout);
             Assert.True(engine._spaceWork.DockSpaceMenu.UsesTwoRowTopBar);
             Assert.True(engine._spaceWork.DockSpaceMenu.ControlBarRenderedLastFrame);
+            Assert.Equal(engine._spaceWork.TopMenu.LastMenuBarHeight,
+                engine._spaceWork.DockSpaceMenu.LastControlBarPos.Y, 2);
 
             engine._spaceWork.TopMenuMac.IsFullscreenOverride = () => false;
             session.RenderWindow(() => engine.RenderEditorDockHost(() => { }));
             Assert.True(engine._spaceWork.TopMenuMac.UseNativeMacMenuLayout);
-            Assert.False(engine._spaceWork.DockSpaceMenu.ControlBarRenderedLastFrame);
+            Assert.True(engine._spaceWork.DockSpaceMenu.ControlBarRenderedLastFrame);
+            Assert.Equal(0f, engine._spaceWork.DockSpaceMenu.LastControlBarPos.Y, 2);
         }
     }
 }

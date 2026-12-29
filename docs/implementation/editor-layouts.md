@@ -50,9 +50,10 @@ current sidebar ordering.
 - `Engine.cs`: `RenderEditorDockHost` viewport-aware top-row/dockspace ordering,
   `BuildWorkspaceLayout` dock-builder definitions for all five presets,
   `EnsureProjectLayoutLoaded`, periodic `UpdateLayoutPersistence` and exit save.
-- `Editor/EditorChromeLayout.cs`: shared work-area rectangles for the two top rows, DockSpace
-  host, both sidebar strips and bottom status bar across native macOS windowed mode and
-  in-window fullscreen.
+- `Editor/EditorChromeLayout.cs`: shared work-area rectangles for the full-width top chrome,
+  DockSpace host, both sidebar strips and bottom status bar across native macOS windowed mode
+  and in-window fullscreen. Sidebar strips and the DockSpace host share the same top edge below
+  the toolbar so their buttons align with the docked windows' tab rows.
 - `Menus/DockSpaceMenu.cs`: toolbar Layout button, two-row top chrome and popup menu.
 
 `WorkspaceLayoutTests` covers menu ordering/parsing, codec/store round-trips and project

@@ -1762,12 +1762,11 @@ namespace Alis.App.Engine
         {
             _spaceWork.TopMenuMac.EnsureInstalled();
             bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
-            if (!useNativeMacMenuLayout)
-            {
-                // In-window top rows must be rendered before the dockspace host so its background
-                // starts below both rows and cannot cover the control toolbar.
-                _spaceWork.DockSpaceMenu.Update();
-            }
+
+            // The full-width top chrome row(s) are always rendered before the dockspace host so
+            // their controls cover the full window width and the host background starts below
+            // them instead of painting over the toolbar.
+            _spaceWork.DockSpaceMenu.Update();
 
             EditorChromeLayout chrome = EditorChromeLayout.Calculate(
                 _spaceWork.Viewport,
@@ -1779,20 +1778,10 @@ namespace Alis.App.Engine
                 ImGui.SetNextWindowViewport(_spaceWork.Viewport.Id);
             }
 
-            ImGuiWindowFlags currentDockFlags = dockspaceflags;
-            if (useNativeMacMenuLayout)
-            {
-                currentDockFlags |= ImGuiWindowFlags.MenuBar;
-            }
-
             ImGui.SetNextWindowPos(chrome.DockWindowPos, ImGuiCond.Always);
             ImGui.SetNextWindowSize(chrome.DockWindowSize, ImGuiCond.Always);
-            ImGui.Begin("DockSpace Demo", currentDockFlags);
+            ImGui.Begin("DockSpace Demo", dockspaceflags);
             TopMenuAction.RenderModals();
-            if (useNativeMacMenuLayout)
-            {
-                _spaceWork.DockSpaceMenu.Update();
-            }
 
             ShortcutManager.ProcessInput(_spaceWork);
             Vector2F dockSize = ImGui.GetContentRegionAvail();
@@ -2097,7 +2086,7 @@ namespace Alis.App.Engine
                 ImGui.SetCursorPosX(MathF.Max(0f, sidebarStripWidth - EditorTheme.ToolButtonSize - padding));
             }
 
-            ImGui.SetCursorPosY(6f);
+            ImGui.SetCursorPosY(EditorChromeLayout.DockWindowPadding);
         }
 
         /// <summary>Gets the active sidebar width, expanded when tool window names are shown.</summary>

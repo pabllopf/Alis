@@ -85,12 +85,14 @@ play/stop/reset and build/target/run/debug/search/settings toolbar. They are nev
 one row. The actual rendered menu bar height (captured from ImGui, not estimated) plus the 56 px
 control bar height shifts the DockSpace host, sidebar strips and bottom status bar offsets
 through the shared `EditorChromeLayout`, so panels always begin below both rows and end above
-the status bar. The in-window toolbar is a separate top-level window rendered before the
+the status bar. The toolbar is a separate full-width top-level window rendered before the
 DockSpace host; the host window's bounds are set with `SetNextWindowPos`/`SetNextWindowSize`
 before `Begin`, so its background cannot paint over the toolbar during a native macOS fullscreen
 transition or after a UI-scale change. Native macOS windowed mode keeps only the second toolbar
-row inside the window because the application menus live in the system menu bar; the host
-enables ImGui's `MenuBar` flag only for that native layout.
+row inside the window because the application menus live in the system menu bar, but that row
+still spans the full window width and the dockspace host and sidebar strips both begin directly
+below it, removing the corner gaps above the sidebars and aligning the sidebar tool buttons with
+the docked window tab rows.
 
 ## Hub surface
 

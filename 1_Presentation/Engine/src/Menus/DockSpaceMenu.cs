@@ -93,7 +93,7 @@ namespace Alis.App.Engine.Menus
         {
         }
 
-        /// <summary>Height of the separate play/build toolbar row in in-window menu layouts.</summary>
+        /// <summary>Height of the full-width play/build toolbar row.</summary>
         internal const float ControlBarHeight = 56f;
 
         /// <summary>Gets whether the application menus and controls use two in-window rows.</summary>
@@ -106,8 +106,10 @@ namespace Alis.App.Engine.Menus
             }
         }
 
-        /// <summary>Gets the combined height of the menu row and the control bar row.</summary>
-        internal float TopRowsHeight => (SpaceWork?.TopMenu?.LastMenuBarHeight ?? 36f) + ControlBarHeight;
+        /// <summary>Gets the combined height reserved by the top chrome rows.</summary>
+        internal float TopRowsHeight => (UsesTwoRowTopBar
+            ? (SpaceWork?.TopMenu?.LastMenuBarHeight ?? 36f)
+            : 0f) + ControlBarHeight;
 
         /// <summary>Gets whether the separate control bar window rendered on the last update.</summary>
         internal bool ControlBarRenderedLastFrame { get; private set; }
@@ -125,41 +127,19 @@ namespace Alis.App.Engine.Menus
         {
             if (UsesTwoRowTopBar)
             {
-                RenderInWindowTopRows();
+                SpaceWork?.TopMenu?.Render();
+                float menuBarHeight = SpaceWork?.TopMenu?.LastMenuBarHeight ?? 36f;
+                RenderControlBarWindow(menuBarHeight);
                 return;
             }
 
-            ControlBarRenderedLastFrame = false;
-            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
-            
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0);
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
-            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(10f, 11f));
-
-            if (ImGui.BeginMenuBar())
-            {
-                RenderMenuBarContent();
-                ImGui.EndMenuBar();
-            }
-
-            ImGui.PopStyleColor(3);
-            ImGui.PopStyleVar(3);
-        }
-
-        /// <summary>
-        ///     Renders the application menu row and the play/build toolbar in two separate rows:
-        ///     the main menu bar at the top and a fixed control bar directly below it.
-        /// </summary>
-        private void RenderInWindowTopRows()
-        {
-            SpaceWork?.TopMenu?.Render();
-            RenderControlBarWindow();
+            // Native macOS windowed mode keeps the system menu bar; only the full-width
+            // play/build toolbar is drawn inside the window at the content origin.
+            RenderControlBarWindow(0f);
         }
 
         /// <summary>Renders the play/build toolbar in its own non-docked fixed window.</summary>
-        private void RenderControlBarWindow()
+        private void RenderControlBarWindow(float topInset)
         {
             ControlBarRenderedLastFrame = false;
             if (SpaceWork?.Viewport == null)
@@ -169,8 +149,7 @@ namespace Alis.App.Engine.Menus
 
             Vector2F viewportPos = EditorChromeLayout.GetWorkPos(SpaceWork.Viewport);
             Vector2F viewportSize = EditorChromeLayout.GetWorkSize(SpaceWork.Viewport);
-            float menuBarHeight = SpaceWork.TopMenu?.LastMenuBarHeight ?? 36f;
-            Vector2F barPos = new Vector2F(viewportPos.X, viewportPos.Y + menuBarHeight);
+            Vector2F barPos = new Vector2F(viewportPos.X, viewportPos.Y + MathF.Max(0f, topInset));
             Vector2F barSize = new Vector2F(MathF.Max(1f, viewportSize.X), ControlBarHeight);
             LastControlBarPos = barPos;
             LastControlBarSize = barSize;

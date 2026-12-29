@@ -17,12 +17,6 @@ namespace Alis.App.Engine.Editor
         /// <summary>Vertical gap kept above the bottom status bar.</summary>
         public const float BottomGap = 4f;
 
-        /// <summary>Top inset used by the native macOS windowed sidebar strips.</summary>
-        public const float NativeSidebarTop = 40f;
-
-        /// <summary>Small top inset used by in-window sidebar strips below the two top rows.</summary>
-        public const float InWindowSidebarInset = 6f;
-
         /// <summary>Initializes a new chrome layout snapshot.</summary>
         public EditorChromeLayout(Vector2F workPos, Vector2F workSize, bool useNativeMacMenuLayout,
             float topRowsHeight, float sidebarWidth)
@@ -31,7 +25,7 @@ namespace Alis.App.Engine.Editor
             WorkSize = new Vector2F(MathF.Max(1f, workSize.X), MathF.Max(1f, workSize.Y));
             UseNativeMacMenuLayout = useNativeMacMenuLayout;
             SidebarWidth = MathF.Max(1f, sidebarWidth);
-            TopOffset = useNativeMacMenuLayout ? 0f : MathF.Max(0f, topRowsHeight);
+            TopOffset = MathF.Max(0f, topRowsHeight);
 
             float bottomLimit = WorkPos.Y + WorkSize.Y - EditorTheme.StatusBarHeight - BottomGap;
             float dockHeight = MathF.Max(1f, bottomLimit - (WorkPos.Y + TopOffset));
@@ -41,7 +35,9 @@ namespace Alis.App.Engine.Editor
                 MathF.Max(1f, DockWindowSize.X - (DockWindowPadding * 2f)),
                 MathF.Max(1f, DockWindowSize.Y - (DockWindowPadding * 2f)));
 
-            float sidebarTop = WorkPos.Y + (useNativeMacMenuLayout ? NativeSidebarTop : TopOffset + InWindowSidebarInset);
+            // Sidebar strips start at the same top edge as the docked window host so their
+            // buttons line up with the first tab row instead of hanging below it.
+            float sidebarTop = WorkPos.Y + TopOffset;
             float sidebarHeight = MathF.Max(1f, bottomLimit - sidebarTop);
             LeftSidebarPos = new Vector2F(WorkPos.X, sidebarTop);
             RightSidebarPos = new Vector2F(WorkPos.X + WorkSize.X - SidebarWidth, sidebarTop);
