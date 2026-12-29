@@ -30,7 +30,10 @@ compatibility from `netstandard2.0` through `net10.0` and the supported desktop/
   `Func<string, string>` reader and all sample directors pass `ResourceAnchor.ReadText`, removing
   `Type.Assembly` from game code. Rogue localization uses the generated `LoadAsset` archive
   accessor. The assembly-based overload remains for tests/compatibility. Generated accessibility
-  output is marked generated and skipped by the ALIS analyzer.
+  output is marked generated and skipped by the ALIS analyzer. Mobile SDKs compile app assemblies
+  as Roslyn `DynamicallyLinkedLibrary`, so the generator also reads compiler-visible
+  `OutputType` and `AndroidApplication` MSBuild properties and accepts mobile app projects while
+  keeping class-library generation disabled.
 - **Core sample without metadata lookups**: `Alis.Core.Sample` formats exception names through a
   pattern-matching `ExceptionNames` helper instead of `GetType().Name`, uses the generated
   `CoreModuleManifest.AssemblyName` instead of `Assembly.GetName()`, and checks the interface flag

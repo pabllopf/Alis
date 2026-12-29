@@ -27,6 +27,7 @@
 // 
 //  --------------------------------------------------------------------------
 
+using System;
 using System.Text;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.Text;
@@ -61,13 +62,27 @@ namespace Alis.Core.Aspect.Memory.Generator
         /// <param name="context">The context</param>
         public void Initialize(IncrementalGeneratorInitializationContext context)
         {
-            IncrementalValueProvider<(string AssemblyName, OutputKind OutputKind)> provider = context.CompilationProvider.Select(
-                static (compilation, _) => (compilation.AssemblyName, compilation.Options.OutputKind));
+            IncrementalValueProvider<(string AssemblyName, OutputKind OutputKind, string TargetFramework, string OutputType, string AndroidApplication)> provider =
+                context.CompilationProvider.Combine(context.AnalyzerConfigOptionsProvider).Select(
+                    static (pair, _) =>
+                    {
+                        string targetFramework = null;
+                        string outputType = null;
+                        string androidApplication = null;
+                        pair.Right.GlobalOptions.TryGetValue("build_property.TargetFramework", out targetFramework);
+                        pair.Right.GlobalOptions.TryGetValue("build_property.OutputType", out outputType);
+                        pair.Right.GlobalOptions.TryGetValue("build_property.AndroidApplication", out androidApplication);
+                        return (
+                            pair.Left.AssemblyName ?? "DefaultAssembly",
+                            pair.Left.Options.OutputKind,
+                            targetFramework,
+                            outputType,
+                            androidApplication);
+                    });
 
             context.RegisterSourceOutput(provider, static (spc, data) =>
             {
-                if ((data.OutputKind != OutputKind.ConsoleApplication) &&
-                    (data.OutputKind != OutputKind.WindowsApplication))
+                if (!IsExecutableProject(data.OutputKind, data.TargetFramework, data.OutputType, data.AndroidApplication))
                 {
                     DiagnosticDescriptor descInfo = new DiagnosticDescriptor(
                         "ALIS0013",
@@ -80,10 +95,37 @@ namespace Alis.Core.Aspect.Memory.Generator
                     return;
                 }
 
-                string assemblyName = data.AssemblyName ?? "DefaultAssembly";
-                string generated = GenerateRegistrationLoader(assemblyName);
+                string generated = GenerateRegistrationLoader(data.AssemblyName);
                 spc.AddSource("AssemblyLoader.g.cs", SourceText.From(generated, Encoding.UTF8));
             });
+        }
+
+        /// <summary>
+        ///     Determines whether the compilation belongs to an executable project.
+        ///     Desktop executables use ConsoleApplication/WindowsApplication output kinds.
+        ///     Mobile SDKs compile executable app assemblies as DynamicallyLinkedLibrary, so
+        ///     mobile targets also accept a Roslyn library output when MSBuild OutputType is Exe.
+        /// </summary>
+        private static bool IsExecutableProject(OutputKind outputKind, string targetFramework, string outputType, string androidApplication)
+        {
+            if ((outputKind == OutputKind.ConsoleApplication) || (outputKind == OutputKind.WindowsApplication))
+            {
+                return true;
+            }
+
+            if (outputKind != OutputKind.DynamicallyLinkedLibrary)
+            {
+                return false;
+            }
+
+            bool isMobileTarget = (targetFramework != null) &&
+                (targetFramework.IndexOf("-android", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 targetFramework.IndexOf("-ios", StringComparison.OrdinalIgnoreCase) >= 0);
+            bool isExecutableOutputType = string.Equals(outputType, "Exe", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(outputType, "WinExe", StringComparison.OrdinalIgnoreCase);
+            bool isAndroidApplication = string.Equals(androidApplication, "true", StringComparison.OrdinalIgnoreCase);
+
+            return isMobileTarget && (isExecutableOutputType || isAndroidApplication);
         }
 
         /// <summary>

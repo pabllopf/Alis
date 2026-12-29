@@ -25,6 +25,40 @@ target-framework selection and native build profile.
 | Engine export | `EngineExportService` exposes `android-arm64`, `android-x64`, `ios-arm64`, `ios-simulator-arm64` and `ios-simulator-x64` targets. Android produces APKs, iOS device builds publish an app bundle, and simulator builds use `dotnet build` and package the `.app`. CLI and Export window list them automatically. | Done |
 | Tests and docs | Host-side touch/input tests, export target/argument tests, mobile config/implementation contract tests and this document. | Done |
 
+## macOS arm64 prerequisites
+
+The mobile profiles are verified on macOS arm64 with .NET SDK 10.0.203, the
+`android` and `ios` workloads, Xcode with installed iOS simulator runtimes,
+JDK 17 and Android SDK Platform 36. The Android SDK and JDK used by Alis live at
+`~/Library/Android/sdk` and `~/Library/Android/jdk`; the standard Android
+command-line tools are exposed through the shell environment:
+
+```bash
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+export ANDROID_SDK_ROOT="$HOME/Library/Android/sdk"
+export JAVA_HOME="$HOME/Library/Android/jdk"
+export PATH="$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$ANDROID_HOME/cmdline-tools/19.0/bin:$JAVA_HOME/bin:$PATH"
+```
+
+To recreate the Android toolchain on an Apple Silicon Mac (after installing the
+Android command-line tools and JDK 17 into the standard locations):
+
+```bash
+dotnet workload install android ios
+yes | sdkmanager --licenses
+sdkmanager --install \
+  "platform-tools" "platforms;android-36" "build-tools;36.0.0" \
+  "cmdline-tools;19.0" "emulator" "system-images;android-36;google_apis;arm64-v8a"
+echo no | avdmanager create avd -n Alis_Pixel_ARM64 \
+  -k "system-images;android-36;google_apis;arm64-v8a" -d pixel_6 --force
+```
+
+The `cmdline-tools;19.0` package provides `sdkmanager` and `avdmanager`; the
+emulator package plus the `arm64-v8a` system image provides `emulator` and the
+`adb` device bridge through `platform-tools`. iOS simulator support needs only an
+Xcode installation with iOS runtimes (`xcrun simctl list runtimes`); `Simulator.app`
+is optional because the Alis launcher works through `xcrun simctl` headlessly.
+
 ## Building and running a sample
 
 Android (requires the Android SDK and a JDK; the .NET Android workload can install
@@ -41,6 +75,30 @@ The APK is written to
 `2_Application/Alis/samples/alis.sample.egg/src/bin/Android/net10.0-android/android-arm64/com.alis.alis.sample.egg.apk`.
 Use `-p:Platform=x64` for x64 emulators. The application id defaults to
 `com.alis.<assembly-name-lowercase>` and can be overridden with `-p:ApplicationId=...`.
+
+For `-c Android`, the Android SDK defaults to fast deployment: the APK omits the
+managed assemblies until a deploy target pushes them to the device. Start the
+arm64 emulator and deploy/launch the sample with `-t:Run`:
+
+```bash
+emulator -avd Alis_Pixel_ARM64 -no-snapshot -no-audio &
+adb wait-for-device
+dotnet build 2_Application/Alis/samples/alis.sample.egg/src/Alis.Sample.Egg.csproj \
+  -c Android -p:Platform=arm64 -t:Run \
+  -p:AndroidSdkDirectory="$HOME/Library/Android/sdk" \
+  -p:JavaSdkDirectory="$HOME/Library/Android/jdk"
+```
+
+To produce a standalone APK that can be installed directly with `adb install`, add
+`-p:EmbedAssembliesIntoApk=true` to the build command:
+
+```bash
+dotnet build 2_Application/Alis/samples/alis.sample.egg/src/Alis.Sample.Egg.csproj \
+  -c Android -p:Platform=arm64 -p:EmbedAssembliesIntoApk=true \
+  -p:AndroidSdkDirectory="$HOME/Library/Android/sdk" \
+  -p:JavaSdkDirectory="$HOME/Library/Android/jdk"
+adb install -r 2_Application/Alis/samples/alis.sample.egg/src/bin/Android/net10.0-android/android-arm64/com.alis.alis.sample.egg-Signed.apk
+```
 
 iOS Simulator (on Apple Silicon):
 
@@ -126,9 +184,16 @@ package paths (`.apk` / `.app`) are added to `EngineExportResult.Artifacts`.
   from their csproj mobile blocks.
 - Android packages were verified with `aapt2 dump badging`: each signed APK uses
   `com.alis.<assembly>`, `minSdkVersion 21`, target API 36, the per-sample label and
-  `arm64-v8a` native code. No Android emulator or `adb` device was available on the
-  verification machine, so Android runtime launch should be checked on a
-  device/emulator when available.
+  `arm64-v8a` native code. On macOS arm64, the `Alis_Pixel_ARM64` Android 16
+  (`arm64-v8a`) emulator launched the Empty sample through `dotnet build -t:Run` and
+  the Flappy Bird sample from a standalone `EmbedAssembliesIntoApk=true` APK.
+- `ResourceAccessorGenerator` generates `ResourceAnchor` for mobile app heads even
+  though the Android/iOS SDKs compile them as Roslyn `DynamicallyLinkedLibrary`;
+  `.config/Config.props` exposes `OutputType` and `AndroidApplication` to source
+  generators so apps still receive the generated accessor while class libraries skip it.
+- iOS Simulator builds launch through `.config/mobile/ios/launch_ios_simulator.sh` via
+  `xcrun simctl install`/`launch` on the booted arm64 simulator even when `Simulator.app`
+  is not present in the Xcode bundle.
 - The Rogue localization fallback uses the generated
   `Alis.Core.Aspect.Memory.Generator.ResourceAnchor.LoadAsset()` accessor to read
   `Alis.Assets.assets.zip` from its own assembly. Sample initialization likewise uses

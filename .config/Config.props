@@ -182,6 +182,17 @@
         <EmccExtraLDFlags>-lGL -lopenal</EmccExtraLDFlags>
     </PropertyGroup>
 
+    <!--
+        Expose MSBuild app metadata to source generators. Mobile SDKs compile app
+        assemblies with Roslyn OutputKind DynamicallyLinkedLibrary; iOS keeps OutputType=Exe
+        while the Android SDK converts OutputType to Library and sets AndroidApplication=true.
+        Generators need these properties to tell mobile apps from libraries.
+    -->
+    <ItemGroup>
+        <CompilerVisibleProperty Include="OutputType" />
+        <CompilerVisibleProperty Include="AndroidApplication" />
+    </ItemGroup>
+
     <!-- Source library packaging, references and TFM matrix live in Library.props. -->
     <Import Project="$(MSBuildThisFileDirectory)Library.props" Condition="'$(AlisLibraryMode)' == 'true'"/>
 </Project>

@@ -34,6 +34,8 @@ namespace Alis.App.Engine.Test
             Assert.Contains("ANDROID", props);
             Assert.Contains("IOS", props);
             Assert.Contains("AlisTargetOs", props);
+            Assert.Contains("<CompilerVisibleProperty Include=\"OutputType\" />", props);
+            Assert.Contains("<CompilerVisibleProperty Include=\"AndroidApplication\" />", props);
 
             string targets = File.ReadAllText(Path.Combine(root, ".config", "Config.targets"));
             Assert.Contains("net10.0-android", targets);
