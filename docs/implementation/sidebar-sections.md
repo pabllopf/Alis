@@ -17,6 +17,24 @@ bottom sections of a sidebar.
   appends it to the Top section; dragging into the lower half prepends it to the Bottom section.
   The appropriate drop line is highlighted while dragging.
 
+## Automatic placement from docked windows
+
+Sidebar buttons also follow where tool windows are actually docked. Every tool window reports its
+rect and docked state while it renders (`EditorUi.ObserveToolWindowBounds`), and
+`EditorToolWindowManager.ObserveWindowBounds` classifies the center of that rect against the
+DockSpace work area:
+
+- left half / top half -> **Left Top**
+- left half / bottom half -> **Left Bottom**
+- right half / top half -> **Right Top**
+- right half / bottom half -> **Right Bottom**
+
+When a window is dragged/docked into another quadrant (for example Audio Player or Preview moved
+to the bottom-right area), its sidebar button moves automatically to the matching sidebar and
+section so the available tools are obvious. A manual sidebar drag/reorder is preserved while the
+window stays in the same dock quadrant; moving the window to another quadrant updates it again.
+Floating windows and hidden/unavailable windows do not rewrite sidebar placement.
+
 ## Dragging behavior
 
 - Dropping a button before/after a target button moves it into the target button's sidebar and
@@ -34,3 +52,6 @@ bottom sections of a sidebar.
   restoring defaults on reset.
 - `SidebarDragDropTests` performs real ImGui drags between sidebars, within a sidebar, into the
   bottom section and onto the drop zone, rejecting invalid payloads.
+- `SidebarPlacementSyncTests` verifies quadrant mapping, preservation of manual placement while a
+  window stays in its quadrant, and real docked Preview/Audio Player windows updating their
+  sidebar buttons from the 4 Split layout regions.

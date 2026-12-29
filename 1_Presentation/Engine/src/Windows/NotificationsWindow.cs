@@ -46,6 +46,7 @@ namespace Alis.App.Engine.Windows
             ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2F(14f, 12f));
             bool open = ImGui.Begin(WindowName, ImGuiWindowFlags.NoCollapse);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Notifications);
             if (open)
             {
                 RenderContent();

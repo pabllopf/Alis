@@ -354,6 +354,7 @@ namespace Alis.App.Engine.Windows
         public void Render()
         {
             bool open = ImGui.Begin(WindowName);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.Assets);
             if (open)
             {
                 BrowserLocalFileSystem.RefreshStatus();

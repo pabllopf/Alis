@@ -165,6 +165,7 @@ namespace Alis.App.Engine.Windows
         public void Render()
         {
             bool open = ImGui.Begin(WindowName, ImGuiWindowFlags.NoCollapse);
+            EditorUi.ObserveToolWindowBounds(SpaceWork, EditorToolWindowId.History);
             if (open)
             {
                 EnsureLoaded();

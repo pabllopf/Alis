@@ -18,7 +18,9 @@ with these options, in order:
 Selecting an option rebuilds the dock layout immediately and marks all tool windows visible so
 the chosen panes are populated. After choosing a layout the user can freely drag, dock, tab or
 float any window; those manual changes are not reverted. The active preset remains highlighted
-until another preset is selected.
+until another preset is selected. Moving a tool window to another dock quadrant also moves its
+sidebar button to the matching sidebar/section so the sidebars reflect the tools available in
+each region.
 
 ## Per-project persistence
 
