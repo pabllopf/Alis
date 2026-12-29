@@ -57,6 +57,10 @@ namespace Alis.App.Engine.Engine2D
         /// The scene animation event instance
         /// </summary>
         private readonly List<SceneAnimationEventInstance> _events = new List<SceneAnimationEventInstance>();
+        /// <summary>
+        /// Scratch list used to prune states whose objects were removed from the scene.
+        /// </summary>
+        private readonly List<int> _staleStates = new List<int>();
 
         /// <summary>
         /// The animation state class
@@ -83,6 +87,11 @@ namespace Alis.App.Engine.Engine2D
             /// The first step
             /// </summary>
             public bool FirstStep;
+            /// <summary>
+            /// Whether the clip was started explicitly through <see cref="Play(int, int)" /> instead
+            /// of auto-playing the object's assigned clip.
+            /// </summary>
+            public bool ExplicitClip;
         }
 
         /// <summary>
@@ -103,7 +112,7 @@ namespace Alis.App.Engine.Engine2D
                 SceneAnimationClip clip = _scene.FindAnimationClip(sceneObject.AnimationClipId);
                 if (clip != null && clip.Frames != null && clip.Frames.Count > 0)
                 {
-                    StartInternal(sceneObject, clip);
+                    StartInternal(sceneObject, clip, false);
                 }
             }
         }
@@ -123,7 +132,7 @@ namespace Alis.App.Engine.Engine2D
                 int count = 0;
                 foreach (KeyValuePair<int, AnimationState> pair in _states)
                 {
-                    if (pair.Value.Playing)
+                    if (pair.Value.Playing && _scene.FindObject(pair.Key) != null)
                     {
                         count++;
                     }
@@ -144,22 +153,29 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            return Play(objectId, sceneObject.AnimationClipId);
+            return PlayInternal(sceneObject, sceneObject.AnimationClipId, false);
         }
 
         /// <summary>
-        ///     Starts a clip on an object from the beginning.
+        ///     Starts a clip on an object from the beginning. The explicitly started clip keeps
+        ///     advancing even when it differs from the object's assigned animation clip.
         /// </summary>
         public bool Play(int objectId, int clipId)
         {
             SceneObject sceneObject = _scene.FindObject(objectId);
+            return PlayInternal(sceneObject, clipId, true);
+        }
+
+        /// <summary>Starts an internal clip state with explicit or assigned-clip semantics.</summary>
+        private bool PlayInternal(SceneObject sceneObject, int clipId, bool explicitClip)
+        {
             SceneAnimationClip clip = _scene.FindAnimationClip(clipId);
             if (sceneObject == null || clip == null || clip.Frames == null || clip.Frames.Count == 0)
             {
                 return false;
             }
 
-            StartInternal(sceneObject, clip);
+            StartInternal(sceneObject, clip, explicitClip);
             return true;
         }
 
@@ -218,26 +234,65 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = _scene.Objects[i];
-                if (sceneObject == null || !SceneHierarchy.IsActiveInHierarchy(_scene, sceneObject) ||
-                    sceneObject.AnimationClipId <= 0)
+                if (sceneObject == null || !SceneHierarchy.IsActiveInHierarchy(_scene, sceneObject))
                 {
                     continue;
                 }
 
-                SceneAnimationClip clip = _scene.FindAnimationClip(sceneObject.AnimationClipId);
-                if (clip == null || clip.Frames == null || clip.Frames.Count == 0)
+                SceneAnimationClip clip;
+                if (_states.TryGetValue(sceneObject.Id, out AnimationState state))
                 {
-                    continue;
-                }
+                    if (state.ExplicitClip)
+                    {
+                        clip = state.ClipId > 0 ? _scene.FindAnimationClip(state.ClipId) : null;
+                    }
+                    else if (sceneObject.AnimationClipId > 0)
+                    {
+                        if (state.ClipId != sceneObject.AnimationClipId)
+                        {
+                            if (!sceneObject.AnimationAutoPlay)
+                            {
+                                continue;
+                            }
 
-                if (!_states.TryGetValue(sceneObject.Id, out AnimationState state) || state.ClipId != sceneObject.AnimationClipId)
-                {
-                    if (!sceneObject.AnimationAutoPlay)
+                            clip = _scene.FindAnimationClip(sceneObject.AnimationClipId);
+                            if (clip == null || clip.Frames == null || clip.Frames.Count == 0)
+                            {
+                                continue;
+                            }
+
+                            StartInternal(sceneObject, clip, false);
+                            state = _states[sceneObject.Id];
+                        }
+                        else
+                        {
+                            clip = _scene.FindAnimationClip(sceneObject.AnimationClipId);
+                        }
+                    }
+                    else
                     {
                         continue;
                     }
 
-                    StartInternal(sceneObject, clip);
+                    if (clip == null || clip.Frames == null || clip.Frames.Count == 0)
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (sceneObject.AnimationClipId <= 0 || !sceneObject.AnimationAutoPlay)
+                    {
+                        continue;
+                    }
+
+                    clip = _scene.FindAnimationClip(sceneObject.AnimationClipId);
+                    if (clip == null || clip.Frames == null || clip.Frames.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    StartInternal(sceneObject, clip, false);
                     state = _states[sceneObject.Id];
                 }
 
@@ -248,6 +303,20 @@ namespace Alis.App.Engine.Engine2D
 
                 StepState(sceneObject, clip, state, dt);
             }
+
+            _staleStates.Clear();
+            foreach (KeyValuePair<int, AnimationState> pair in _states)
+            {
+                if (_scene.FindObject(pair.Key) == null)
+                {
+                    _staleStates.Add(pair.Key);
+                }
+            }
+
+            for (int i = 0; i < _staleStates.Count; i++)
+            {
+                _states.Remove(_staleStates[i]);
+            }
         }
 
         /// <summary>
@@ -255,7 +324,8 @@ namespace Alis.App.Engine.Engine2D
         /// </summary>
         /// <param name="sceneObject">The scene object</param>
         /// <param name="clip">The clip</param>
-        private void StartInternal(SceneObject sceneObject, SceneAnimationClip clip)
+        /// <param name="explicitClip">Whether this state was explicitly started with a clip id</param>
+        private void StartInternal(SceneObject sceneObject, SceneAnimationClip clip, bool explicitClip)
         {
             AnimationState state = new AnimationState
             {
@@ -263,7 +333,8 @@ namespace Alis.App.Engine.Engine2D
                 Elapsed = 0f,
                 FramePosition = 0,
                 Playing = true,
-                FirstStep = true
+                FirstStep = true,
+                ExplicitClip = explicitClip
             };
             _states[sceneObject.Id] = state;
             sceneObject.SpriteFrame = clip.Frames[0];

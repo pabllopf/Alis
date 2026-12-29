@@ -417,42 +417,43 @@ namespace Alis.App.Engine.Engine2D
         /// <returns>The image</returns>
         private static Image LoadImage(string texturePath, string projectRoot)
         {
+            string safePath = (texturePath ?? string.Empty).Trim().Replace('\\', '/');
+            if (!AssetPathSafety.IsSafeRelativePath(safePath))
+            {
+                return null;
+            }
+
             if (!Engine2DPlatform.IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
                 !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
             {
-                string relative = texturePath.Replace('/', Path.DirectorySeparatorChar);
-                string[] candidates =
-                {
-                    Path.Combine(projectRoot, "Assets", relative),
-                    Path.Combine(projectRoot, relative),
-                    Path.Combine(projectRoot, texturePath)
-                };
-                for (int i = 0; i < candidates.Length; i++)
+                string[] relativeCandidates = {"Assets/" + safePath, safePath};
+                for (int i = 0; i < relativeCandidates.Length; i++)
                 {
                     try
                     {
-                        if (File.Exists(candidates[i]))
+                        if (AssetPathSafety.TryResolveUnderRoot(projectRoot, relativeCandidates[i],
+                                out string fullPath) && File.Exists(fullPath))
                         {
-                            return TextureImageLoader.LoadFile(candidates[i]);
+                            return TextureImageLoader.LoadFile(fullPath);
                         }
                     }
                     catch
                     {
-                        // Continue with embedded fallback.
+                        // Continue with peer candidates or the embedded fallback.
                     }
                 }
             }
 
             try
             {
-                return TextureImageLoader.LoadEmbedded(texturePath);
+                return TextureImageLoader.LoadEmbedded(safePath);
             }
             catch
             {
                 try
                 {
-                    string fileName = Path.GetFileName(texturePath);
-                    return !string.Equals(fileName, texturePath, StringComparison.Ordinal)
+                    string fileName = Path.GetFileName(safePath);
+                    return !string.Equals(fileName, safePath, StringComparison.Ordinal)
                         ? TextureImageLoader.LoadEmbedded(fileName)
                         : null;
                 }

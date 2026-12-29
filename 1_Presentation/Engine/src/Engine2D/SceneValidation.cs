@@ -90,16 +90,23 @@ namespace Alis.App.Engine.Engine2D
                 result.Add(SceneValidationSeverity.Warning, "Scene has no display name.");
             }
 
-            if (scene.WorldSize.X <= 0f || scene.WorldSize.Y <= 0f || float.IsNaN(scene.WorldSize.X) ||
-                float.IsNaN(scene.WorldSize.Y))
+            if (scene.WorldSize.X <= 0f || scene.WorldSize.Y <= 0f ||
+                !IsFinite(scene.WorldSize.X) || !IsFinite(scene.WorldSize.Y))
             {
                 result.Add(SceneValidationSeverity.Error, "World size must be positive and finite.");
             }
 
-            HashSet<int> objectIds = new HashSet<int>();
-            for (int i = 0; i < scene.Objects.Count; i++)
+            List<SceneObject> objects = scene.Objects;
+            if (objects == null)
             {
-                SceneObject obj = scene.Objects[i];
+                result.Add(SceneValidationSeverity.Error, "Scene objects list is null.");
+                objects = new List<SceneObject>();
+            }
+
+            HashSet<int> objectIds = new HashSet<int>();
+            for (int i = 0; i < objects.Count; i++)
+            {
+                SceneObject obj = objects[i];
                 if (obj == null)
                 {
                     result.Add(SceneValidationSeverity.Error, "Object at index " + i + " is null.");
@@ -151,9 +158,16 @@ namespace Alis.App.Engine.Engine2D
                         "Object #" + obj.Id + " references missing audio clip " + obj.AudioClipId + ".");
                 }
 
-                for (int b = 0; b < obj.Behaviors.Count; b++)
+                List<SceneBehavior> behaviors = obj.Behaviors;
+                if (behaviors == null)
                 {
-                    SceneBehavior behavior = obj.Behaviors[b];
+                    result.Add(SceneValidationSeverity.Warning, "Object #" + obj.Id + " has a null behavior list.");
+                    behaviors = new List<SceneBehavior>();
+                }
+
+                for (int b = 0; b < behaviors.Count; b++)
+                {
+                    SceneBehavior behavior = behaviors[b];
                     if (behavior == null)
                     {
                         result.Add(SceneValidationSeverity.Error, "Object #" + obj.Id + " has a null behavior.");
@@ -167,9 +181,17 @@ namespace Alis.App.Engine.Engine2D
                             behavior.TargetObjectId + ".");
                     }
 
-                    for (int a = 0; a < behavior.Actions.Count; a++)
+                    List<SceneAction> actions = behavior.Actions;
+                    if (actions == null)
                     {
-                        SceneAction action = behavior.Actions[a];
+                        result.Add(SceneValidationSeverity.Warning,
+                            "Object #" + obj.Id + " behavior '" + behavior.Name + "' has a null action list.");
+                        actions = new List<SceneAction>();
+                    }
+
+                    for (int a = 0; a < actions.Count; a++)
+                    {
+                        SceneAction action = actions[a];
                         if (action != null && action.TargetObjectId > 0 && scene.FindObject(action.TargetObjectId) == null)
                         {
                             result.Add(SceneValidationSeverity.Error,
@@ -185,9 +207,16 @@ namespace Alis.App.Engine.Engine2D
                 }
 
                 HashSet<int> scriptIds = new HashSet<int>();
-                for (int s = 0; s < obj.Scripts.Count; s++)
+                List<SceneScriptAttachment> scripts = obj.Scripts;
+                if (scripts == null)
                 {
-                    SceneScriptAttachment script = obj.Scripts[s];
+                    result.Add(SceneValidationSeverity.Warning, "Object #" + obj.Id + " has a null script list.");
+                    scripts = new List<SceneScriptAttachment>();
+                }
+
+                for (int s = 0; s < scripts.Count; s++)
+                {
+                    SceneScriptAttachment script = scripts[s];
                     if (script == null)
                     {
                         result.Add(SceneValidationSeverity.Error, "Object #" + obj.Id + " has a null script attachment.");
@@ -219,9 +248,16 @@ namespace Alis.App.Engine.Engine2D
             }
 
             HashSet<int> jointIds = new HashSet<int>();
-            for (int i = 0; i < scene.Joints.Count; i++)
+            List<SceneJoint> joints = scene.Joints;
+            if (joints == null)
             {
-                SceneJoint joint = scene.Joints[i];
+                result.Add(SceneValidationSeverity.Error, "Scene joints list is null.");
+                joints = new List<SceneJoint>();
+            }
+
+            for (int i = 0; i < joints.Count; i++)
+            {
+                SceneJoint joint = joints[i];
                 if (joint == null)
                 {
                     result.Add(SceneValidationSeverity.Error, "Joint at index " + i + " is null.");
@@ -241,9 +277,16 @@ namespace Alis.App.Engine.Engine2D
             }
 
             HashSet<int> clipIds = new HashSet<int>();
-            for (int i = 0; i < scene.AnimationClips.Count; i++)
+            List<SceneAnimationClip> animationClips = scene.AnimationClips;
+            if (animationClips == null)
             {
-                SceneAnimationClip clip = scene.AnimationClips[i];
+                result.Add(SceneValidationSeverity.Error, "Scene animation clip list is null.");
+                animationClips = new List<SceneAnimationClip>();
+            }
+
+            for (int i = 0; i < animationClips.Count; i++)
+            {
+                SceneAnimationClip clip = animationClips[i];
                 if (clip == null)
                 {
                     result.Add(SceneValidationSeverity.Error, "Animation clip at index " + i + " is null.");
@@ -266,9 +309,16 @@ namespace Alis.App.Engine.Engine2D
             }
 
             HashSet<int> audioIds = new HashSet<int>();
-            for (int i = 0; i < scene.AudioClips.Count; i++)
+            List<SceneAudioClip> audioClips = scene.AudioClips;
+            if (audioClips == null)
             {
-                SceneAudioClip clip = scene.AudioClips[i];
+                result.Add(SceneValidationSeverity.Error, "Scene audio clip list is null.");
+                audioClips = new List<SceneAudioClip>();
+            }
+
+            for (int i = 0; i < audioClips.Count; i++)
+            {
+                SceneAudioClip clip = audioClips[i];
                 if (clip == null || clip.Id <= 0 || !audioIds.Add(clip.Id))
                 {
                     result.Add(SceneValidationSeverity.Error, "Audio clip has duplicate/invalid id.");
@@ -277,5 +327,8 @@ namespace Alis.App.Engine.Engine2D
 
             return result;
         }
+
+        /// <summary>Returns whether a float value is finite.</summary>
+        private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }

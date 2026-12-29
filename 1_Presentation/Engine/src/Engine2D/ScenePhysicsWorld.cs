@@ -640,9 +640,11 @@ namespace Alis.App.Engine.Engine2D
                     joint.CollideConnected = sceneJoint.CollideConnected;
                     _jointsById[sceneJoint.Id] = joint;
                 }
-                catch
+                catch (Exception exception)
                 {
-                    // Ignore invalid joint configurations.
+                    EngineDiagnostics.Warning("Physics", "PHYSICS_JOINT_CREATE_FAILED",
+                        "Could not create physics joint: " + exception.Message,
+                        "joint=" + sceneJoint.Id + ", a=" + sceneJoint.BodyAId + ", b=" + sceneJoint.BodyBId);
                 }
             }
         }

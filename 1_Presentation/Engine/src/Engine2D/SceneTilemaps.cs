@@ -583,6 +583,12 @@ namespace Alis.App.Engine.Engine2D
     /// <summary>Sparse chunked tile map supporting negative cells, layers, autotiling and orientation transforms.</summary>
     public sealed class TileMap
     {
+        /// <summary>Maximum number of decoded layers accepted from one map document.</summary>
+        private const int MaxDecodedLayers = 256;
+        /// <summary>Maximum number of decoded chunks accepted per layer.</summary>
+        private const int MaxDecodedChunksPerLayer = 65536;
+        /// <summary>Maximum total number of decoded cells accepted from one map document.</summary>
+        private const int MaxDecodedCells = 1000000;
         /// <summary>
         /// The tile chunk position
         /// </summary>
@@ -1165,6 +1171,12 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
+            if (json.Length > 64 * 1024 * 1024)
+            {
+                error = "Tile map JSON is too large.";
+                return false;
+            }
+
             try
             {
                 Dictionary<string, string> root = JsonSimple.ParseObject(json);
@@ -1191,6 +1203,13 @@ namespace Alis.App.Engine.Engine2D
                 if (root.TryGetValue("Layers", out string layersRaw))
                 {
                     List<string> layerObjects = SplitArray(layersRaw);
+                    if (layerObjects.Count > MaxDecodedLayers)
+                    {
+                        error = "Tile map has too many layers.";
+                        return false;
+                    }
+
+                    int totalCells = 0;
                     for (int l = 0; l < layerObjects.Count; l++)
                     {
                         Dictionary<string, string> layerData = JsonSimple.ParseObject(layerObjects[l]);
@@ -1200,6 +1219,12 @@ namespace Alis.App.Engine.Engine2D
                         if (layerData.TryGetValue("Chunks", out string chunksRaw))
                         {
                             List<string> chunkObjects = SplitArray(chunksRaw);
+                            if (chunkObjects.Count > MaxDecodedChunksPerLayer)
+                            {
+                                error = "Tile map layer has too many chunks.";
+                                return false;
+                            }
+
                             for (int c = 0; c < chunkObjects.Count; c++)
                             {
                                 Dictionary<string, string> chunkData = JsonSimple.ParseObject(chunkObjects[c]);
@@ -1210,18 +1235,43 @@ namespace Alis.App.Engine.Engine2D
 
                                 List<string> cellObjects = SplitArray(cellsRaw);
                                 int size = result.EffectiveChunkSize;
+                                int cellsPerChunk = size * size;
+                                if (cellObjects.Count > cellsPerChunk)
+                                {
+                                    error = "Tile chunk has too many cells.";
+                                    return false;
+                                }
+
+                                totalCells += cellObjects.Count;
+                                if (totalCells > MaxDecodedCells)
+                                {
+                                    error = "Tile map has too many cells.";
+                                    return false;
+                                }
+
+                                int chunkX = GetInt(chunkData, "X", 0);
+                                int chunkY = GetInt(chunkData, "Y", 0);
                                 for (int k = 0; k < cellObjects.Count; k++)
                                 {
                                     Dictionary<string, string> cellData = JsonSimple.ParseObject(cellObjects[k]);
                                     int key = GetInt(cellData, "Key", -1);
-                                    if (key < 0 || key >= size * size)
+                                    if (key < 0 || key >= cellsPerChunk)
                                     {
                                         error = "Tile cell local key out of range: " + key;
                                         return false;
                                     }
 
-                                    int globalX = GetInt(chunkData, "X", 0) * size + key % size;
-                                    int globalY = GetInt(chunkData, "Y", 0) * size + key / size;
+                                    long globalXLong = (long)chunkX * size + (key % size);
+                                    long globalYLong = (long)chunkY * size + (key / size);
+                                    if (globalXLong < int.MinValue || globalXLong > int.MaxValue ||
+                                        globalYLong < int.MinValue || globalYLong > int.MaxValue)
+                                    {
+                                        error = "Tile cell coordinate overflows the supported range.";
+                                        return false;
+                                    }
+
+                                    int globalX = (int)globalXLong;
+                                    int globalY = (int)globalYLong;
                                     result.SetTile(layerIndex, globalX, globalY,
                                         TileCell.Create(GetInt(cellData, "TileId", 0),
                                             GetBool(cellData, "FlipX", false), GetBool(cellData, "FlipY", false),
@@ -1552,12 +1602,42 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < safe.Length; i++)
             {
                 char c = safe[i];
-                if (c == '"' || c == '\\')
+                switch (c)
                 {
-                    builder.Append('\\');
-                }
+                    case '"':
+                        builder.Append("\\\"");
+                        break;
+                    case '\\':
+                        builder.Append("\\\\");
+                        break;
+                    case '\b':
+                        builder.Append("\\b");
+                        break;
+                    case '\f':
+                        builder.Append("\\f");
+                        break;
+                    case '\n':
+                        builder.Append("\\n");
+                        break;
+                    case '\r':
+                        builder.Append("\\r");
+                        break;
+                    case '\t':
+                        builder.Append("\\t");
+                        break;
+                    default:
+                        if (c < 0x20)
+                        {
+                            builder.Append("\\u");
+                            builder.Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                        }
+                        else
+                        {
+                            builder.Append(c);
+                        }
 
-                builder.Append(c);
+                        break;
+                }
             }
 
             builder.Append('"');
@@ -1625,21 +1705,34 @@ namespace Alis.App.Engine.Engine2D
 
             int depth = 0;
             bool inString = false;
+            bool escaped = false;
             int start = 1;
             for (int i = 1; i < text.Length - 1; i++)
             {
                 char c = text[i];
-                if (c == '"' && text[i - 1] != '\\')
-                {
-                    inString = !inString;
-                }
-
                 if (inString)
                 {
+                    if (escaped)
+                    {
+                        escaped = false;
+                    }
+                    else if (c == '\\')
+                    {
+                        escaped = true;
+                    }
+                    else if (c == '"')
+                    {
+                        inString = false;
+                    }
+
                     continue;
                 }
 
-                if (c == '{' || c == '[')
+                if (c == '"')
+                {
+                    inString = true;
+                }
+                else if (c == '{' || c == '[')
                 {
                     depth++;
                 }
@@ -1791,22 +1884,24 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Paints a rectangular area inclusively, rejecting excessively large regions.</summary>
         public bool PaintRectangle(int x0, int y0, int x1, int y1, int maxCells = 65536)
         {
-            int minX = EngineMath.Min(x0, x1);
-            int maxX = EngineMath.Max(x0, x1);
-            int minY = EngineMath.Min(y0, y1);
-            int maxY = EngineMath.Max(y0, y1);
-            long count = (long)(maxX - minX + 1) * (maxY - minY + 1);
-            if (count > maxCells)
+            long minX = EngineMath.Min(x0, x1);
+            long maxX = EngineMath.Max(x0, x1);
+            long minY = EngineMath.Min(y0, y1);
+            long maxY = EngineMath.Max(y0, y1);
+            long width = maxX - minX + 1;
+            long height = maxY - minY + 1;
+            if (width <= 0 || height <= 0 || maxCells < 0 ||
+                width > maxCells || height > maxCells || width * height > maxCells)
             {
                 return false;
             }
 
-            List<TilePaint> paints = new List<TilePaint>((int)count);
-            for (int y = minY; y <= maxY; y++)
+            List<TilePaint> paints = new List<TilePaint>((int)(width * height));
+            for (long y = minY; y <= maxY; y++)
             {
-                for (int x = minX; x <= maxX; x++)
+                for (long x = minX; x <= maxX; x++)
                 {
-                    paints.Add(new TilePaint(x, y, Brush));
+                    paints.Add(new TilePaint((int)x, (int)y, Brush));
                 }
             }
 
@@ -2021,17 +2116,21 @@ namespace Alis.App.Engine.Engine2D
         /// <returns>The bool</returns>
         private bool ApplyPaints(List<TilePaint> paints)
         {
+            if (Map == null || Map.GetLayer(LayerIndex) == null)
+            {
+                return false;
+            }
+
             TileEditOperation operation = new TileEditOperation();
             for (int i = 0; i < paints.Count; i++)
             {
                 TilePaint paint = paints[i];
                 TileCell current = Map.GetTile(LayerIndex, paint.X, paint.Y);
-                if (current == paint.Cell)
+                if (current == paint.Cell || !Map.SetTile(LayerIndex, paint.X, paint.Y, paint.Cell))
                 {
                     continue;
                 }
 
-                Map.SetTile(LayerIndex, paint.X, paint.Y, paint.Cell);
                 operation.Changes.Add(new TileCellChange(LayerIndex, paint.X, paint.Y, current, paint.Cell));
             }
 

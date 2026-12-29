@@ -440,17 +440,32 @@ namespace Alis.App.Engine.Engine2D
             }
 
             int passCount = Passes.Count;
+            int enabledPassCount = 0;
             List<int>[] outgoing = new List<int>[passCount];
             int[] indegree = new int[passCount];
             for (int i = 0; i < passCount; i++)
             {
                 outgoing[i] = new List<int>();
+                if (Passes[i] != null && Passes[i].Enabled)
+                {
+                    enabledPassCount++;
+                }
             }
 
             for (int from = 0; from < passCount; from++)
             {
+                if (!Passes[from].Enabled)
+                {
+                    continue;
+                }
+
                 for (int to = from + 1; to < passCount; to++)
                 {
+                    if (!Passes[to].Enabled)
+                    {
+                        continue;
+                    }
+
                     if (HasHazard(Passes[from], Passes[to]))
                     {
                         outgoing[from].Add(to);
@@ -462,7 +477,7 @@ namespace Alis.App.Engine.Engine2D
             List<int> ready = new List<int>();
             for (int i = 0; i < passCount; i++)
             {
-                if (indegree[i] == 0)
+                if (Passes[i].Enabled && indegree[i] == 0)
                 {
                     ready.Add(i);
                 }
@@ -494,7 +509,7 @@ namespace Alis.App.Engine.Engine2D
                 }
             }
 
-            if (ordered.Count != passCount)
+            if (ordered.Count != enabledPassCount)
             {
                 plan.IsValid = false;
                 plan.Diagnostics.Add("Render graph contains a cycle between passes.");

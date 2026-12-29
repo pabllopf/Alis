@@ -826,8 +826,11 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.Single(nestedFocusables);
             Assert.Equal(9, nestedFocusables[0].Id);
             Assert.True(modalCanvas.CloseModal());
-            Assert.Equal(0, modalCanvas.ModalNodeId);
+            Assert.Equal(4, modalCanvas.ModalNodeId);
             Assert.Equal(6, modalCanvas.FocusedNodeId);
+            Assert.True(modalCanvas.CloseModal());
+            Assert.Equal(0, modalCanvas.ModalNodeId);
+            Assert.Equal(1, modalCanvas.FocusedNodeId);
             Assert.False(modalCanvas.CloseModal());
             Assert.Equal(0, aClicks);
 

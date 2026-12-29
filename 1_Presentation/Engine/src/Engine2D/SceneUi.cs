@@ -160,8 +160,45 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets the ordered children (later children draw on top).</summary>
         public IReadOnlyList<SceneUiNode> Children => _children;
 
+        /// <summary>Backing field for <see cref="Visible" />.</summary>
+        private bool _visible = true;
+        /// <summary>Backing field for <see cref="ClipChildren" />.</summary>
+        private bool _clipChildren;
+        /// <summary>Backing field for <see cref="AnchorMin" />.</summary>
+        private Vector2F _anchorMin;
+        /// <summary>Backing field for <see cref="AnchorMax" />.</summary>
+        private Vector2F _anchorMax;
+        /// <summary>Backing field for <see cref="Pivot" />.</summary>
+        private Vector2F _pivot = new Vector2F(0.5f, 0.5f);
+        /// <summary>Backing field for <see cref="AnchoredPosition" />.</summary>
+        private Vector2F _anchoredPosition;
+        /// <summary>Backing field for <see cref="SizeDelta" />.</summary>
+        private Vector2F _sizeDelta = new Vector2F(100f, 30f);
+        /// <summary>Backing field for <see cref="MinSize" />.</summary>
+        private Vector2F _minSize;
+        /// <summary>Backing field for <see cref="MaxSize" />.</summary>
+        private Vector2F _maxSize = new Vector2F(float.MaxValue, float.MaxValue);
+        /// <summary>Backing field for <see cref="LayoutMode" />.</summary>
+        private SceneUiLayoutMode _layoutMode = SceneUiLayoutMode.None;
+        /// <summary>Backing field for <see cref="Padding" />.</summary>
+        private float _padding;
+        /// <summary>Backing field for <see cref="Spacing" />.</summary>
+        private float _spacing;
+        /// <summary>Backing field for <see cref="GridColumns" />.</summary>
+        private int _gridColumns = 2;
+        /// <summary>Backing field for <see cref="MainAlignment" />.</summary>
+        private SceneUiAlign _mainAlignment = SceneUiAlign.Start;
+        /// <summary>Backing field for <see cref="RightToLeft" />.</summary>
+        private bool _rightToLeft;
+        /// <summary>Backing field for <see cref="ScrollOffset" />.</summary>
+        private float _scrollOffset;
+
         /// <summary>Gets or sets whether the node is visible.</summary>
-        public bool Visible { get; set; } = true;
+        public bool Visible
+        {
+            get => _visible;
+            set => SetLayoutValue(ref _visible, value);
+        }
 
         /// <summary>Gets or sets whether the node accepts pointer input.</summary>
         public bool Interactable { get; set; } = true;
@@ -170,43 +207,95 @@ namespace Alis.App.Engine.Engine2D
         public bool Focusable { get; set; }
 
         /// <summary>Gets or sets whether child content is clipped to this node's rect.</summary>
-        public bool ClipChildren { get; set; }
+        public bool ClipChildren
+        {
+            get => _clipChildren;
+            set => SetLayoutValue(ref _clipChildren, value);
+        }
 
         /// <summary>Gets or sets the anchor minimum in normalized parent coordinates.</summary>
-        public Vector2F AnchorMin { get; set; }
+        public Vector2F AnchorMin
+        {
+            get => _anchorMin;
+            set => SetLayoutValue(ref _anchorMin, value);
+        }
 
         /// <summary>Gets or sets the anchor maximum in normalized parent coordinates.</summary>
-        public Vector2F AnchorMax { get; set; }
+        public Vector2F AnchorMax
+        {
+            get => _anchorMax;
+            set => SetLayoutValue(ref _anchorMax, value);
+        }
 
         /// <summary>Gets or sets the pivot for non-stretched axes.</summary>
-        public Vector2F Pivot { get; set; } = new Vector2F(0.5f, 0.5f);
+        public Vector2F Pivot
+        {
+            get => _pivot;
+            set => SetLayoutValue(ref _pivot, value);
+        }
 
         /// <summary>Gets or sets the anchored position offset.</summary>
-        public Vector2F AnchoredPosition { get; set; }
+        public Vector2F AnchoredPosition
+        {
+            get => _anchoredPosition;
+            set => SetLayoutValue(ref _anchoredPosition, value);
+        }
 
         /// <summary>Gets or sets the size when anchors are not stretched (or the size delta when stretched).</summary>
-        public Vector2F SizeDelta { get; set; } = new Vector2F(100f, 30f);
+        public Vector2F SizeDelta
+        {
+            get => _sizeDelta;
+            set => SetLayoutValue(ref _sizeDelta, value);
+        }
 
         /// <summary>Gets or sets minimum allowed size.</summary>
-        public Vector2F MinSize { get; set; }
+        public Vector2F MinSize
+        {
+            get => _minSize;
+            set => SetLayoutValue(ref _minSize, value);
+        }
 
         /// <summary>Gets or sets maximum allowed size.</summary>
-        public Vector2F MaxSize { get; set; } = new Vector2F(float.MaxValue, float.MaxValue);
+        public Vector2F MaxSize
+        {
+            get => _maxSize;
+            set => SetLayoutValue(ref _maxSize, value);
+        }
 
         /// <summary>Gets or sets the child layout mode.</summary>
-        public SceneUiLayoutMode LayoutMode { get; set; } = SceneUiLayoutMode.None;
+        public SceneUiLayoutMode LayoutMode
+        {
+            get => _layoutMode;
+            set => SetLayoutValue(ref _layoutMode, value);
+        }
 
         /// <summary>Gets or sets inner padding for child layout.</summary>
-        public float Padding { get; set; }
+        public float Padding
+        {
+            get => _padding;
+            set => SetLayoutValue(ref _padding, value);
+        }
 
         /// <summary>Gets or sets spacing between arranged children.</summary>
-        public float Spacing { get; set; }
+        public float Spacing
+        {
+            get => _spacing;
+            set => SetLayoutValue(ref _spacing, value);
+        }
 
         /// <summary>Gets or sets column count for grid layout.</summary>
-        public int GridColumns { get; set; } = 2;
+        public int GridColumns
+        {
+            get => _gridColumns;
+            set => SetLayoutValue(ref _gridColumns, value);
+        }
 
         /// <summary>Gets or sets main-axis alignment for horizontal/vertical layout.</summary>
-        public SceneUiAlign MainAlignment { get; set; } = SceneUiAlign.Start;
+        public SceneUiAlign MainAlignment
+        {
+            get => _mainAlignment;
+            set => SetLayoutValue(ref _mainAlignment, value);
+        }
 
         /// <summary>Gets or sets label/button text.</summary>
         public string Text { get; set; } = string.Empty;
@@ -230,7 +319,11 @@ namespace Alis.App.Engine.Engine2D
         public SceneUiWidgetKind Widget { get; set; } = SceneUiWidgetKind.None;
 
         /// <summary>Gets or sets whether this container lays out horizontal children right-to-left.</summary>
-        public bool RightToLeft { get; set; }
+        public bool RightToLeft
+        {
+            get => _rightToLeft;
+            set => SetLayoutValue(ref _rightToLeft, value);
+        }
 
         /// <summary>Gets or sets the checked state of toggle widgets.</summary>
         public bool IsChecked { get; set; }
@@ -257,7 +350,11 @@ namespace Alis.App.Engine.Engine2D
         public int SelectedIndex { get; set; }
 
         /// <summary>Gets or sets the vertical scroll offset for scroll-view widgets.</summary>
-        public float ScrollOffset { get; set; }
+        public float ScrollOffset
+        {
+            get => _scrollOffset;
+            set => SetLayoutValue(ref _scrollOffset, value);
+        }
 
         /// <summary>Gets or sets the wheel/step scroll amount in logical pixels.</summary>
         public float ScrollStep { get; set; } = 32f;
@@ -340,12 +437,32 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets whether the node has keyboard focus.</summary>
         public bool IsFocused { get; internal set; }
 
+        /// <summary>Updates a layout-affecting field and invalidates the canvas layout when it changes.</summary>
+        private void SetLayoutValue<T>(ref T field, T value)
+        {
+            if (EqualityComparer<T>.Default.Equals(field, value))
+            {
+                return;
+            }
+
+            field = value;
+            InvalidateLayout();
+        }
+
         /// <summary>Adds a child node and invalidates ancestors.</summary>
         public SceneUiNode Add(SceneUiNode child)
         {
             if (child == null)
             {
                 throw new ArgumentNullException(nameof(child));
+            }
+
+            for (SceneUiNode ancestor = this; ancestor != null; ancestor = ancestor.Parent)
+            {
+                if (ReferenceEquals(ancestor, child))
+                {
+                    throw new InvalidOperationException("Adding this node would create a UI hierarchy cycle.");
+                }
             }
 
             if (child.Parent != null)
@@ -359,7 +476,7 @@ namespace Alis.App.Engine.Engine2D
             return child;
         }
 
-        /// <summary>Removes a child node and its bindings.</summary>
+        /// <summary>Removes a child node and disposes its bindings.</summary>
         public bool Remove(SceneUiNode child)
         {
             if (child == null)
@@ -370,6 +487,7 @@ namespace Alis.App.Engine.Engine2D
             if (_children.Remove(child))
             {
                 child.Parent = null;
+                child.Dispose();
                 InvalidateLayout();
                 return true;
             }
@@ -638,6 +756,10 @@ namespace Alis.App.Engine.Engine2D
         /// The focus before modal
         /// </summary>
         private int _focusBeforeModal;
+        /// <summary>
+        /// Previously active modal identifiers used to restore nested modals.
+        /// </summary>
+        private readonly Stack<int> _modalStack = new Stack<int>();
         /// <summary>
         /// The pressed node
         /// </summary>
@@ -1116,11 +1238,8 @@ namespace Alis.App.Engine.Engine2D
             }
 
             _focusBeforeModal = _focusedNodeId;
-            if (_focusedNodeId != 0)
-            {
-                _focusStack.Push(_focusedNodeId);
-            }
-
+            _focusStack.Push(_focusedNodeId);
+            _modalStack.Push(_modalNodeId);
             _modalNodeId = nodeId;
             SceneUiNode first = FindFirstFocusable(modal);
             if (first != null)
@@ -1147,7 +1266,7 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            _modalNodeId = 0;
+            _modalNodeId = _modalStack.Count > 0 ? _modalStack.Pop() : 0;
             int restore = _focusStack.Count > 0 ? _focusStack.Pop() : _focusBeforeModal;
             _focusBeforeModal = 0;
             if (restore != 0 && !SetFocusInternal(restore, false))

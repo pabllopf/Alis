@@ -1586,16 +1586,31 @@ namespace Alis.App.Engine.Engine2D
         {
             int depth = 0;
             bool inString = false;
+            bool escaped = false;
             while (index < json.Length)
             {
                 char c = json[index++];
-                if (c == '"' && (index < 2 || json[index - 2] != '\\'))
-                {
-                    inString = !inString;
-                }
-
                 if (inString)
                 {
+                    if (escaped)
+                    {
+                        escaped = false;
+                    }
+                    else if (c == '\\')
+                    {
+                        escaped = true;
+                    }
+                    else if (c == '"')
+                    {
+                        inString = false;
+                    }
+
+                    continue;
+                }
+
+                if (c == '"')
+                {
+                    inString = true;
                     continue;
                 }
 
@@ -1636,13 +1651,25 @@ namespace Alis.App.Engine.Engine2D
                 if (c == '\\' && index < json.Length)
                 {
                     char escaped = json[index++];
-                    builder.Append(escaped switch
+                    if (escaped == 'u' && index + 4 <= json.Length &&
+                        int.TryParse(json.Substring(index, 4), NumberStyles.HexNumber,
+                            CultureInfo.InvariantCulture, out int codePoint))
                     {
-                        'n' => '\n',
-                        'r' => '\r',
-                        't' => '\t',
-                        _ => escaped
-                    });
+                        builder.Append((char)codePoint);
+                        index += 4;
+                    }
+                    else
+                    {
+                        builder.Append(escaped switch
+                        {
+                            'n' => '\n',
+                            'r' => '\r',
+                            't' => '\t',
+                            'b' => '\b',
+                            'f' => '\f',
+                            _ => escaped
+                        });
+                    }
                 }
                 else
                 {

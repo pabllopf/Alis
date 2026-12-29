@@ -159,14 +159,29 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            if (Tint.X < 0f || Tint.X > 1f || Tint.Y < 0f || Tint.Y > 1f || Tint.Z < 0f || Tint.Z > 1f ||
-                Tint.W < 0f || Tint.W > 1f || Opacity < 0f || Opacity > 1f || AlphaCutoff < 0f || AlphaCutoff > 1f)
+            if (!IsUnitRange(Tint.X) || !IsUnitRange(Tint.Y) || !IsUnitRange(Tint.Z) || !IsUnitRange(Tint.W) ||
+                !IsUnitRange(Opacity) || !IsUnitRange(AlphaCutoff))
             {
-                error = "Material color and opacity values must be within 0..1.";
+                error = "Material color and opacity values must be finite and within 0..1.";
                 return false;
             }
 
+            foreach (KeyValuePair<string, float> pair in FloatProperties)
+            {
+                if (string.IsNullOrWhiteSpace(pair.Key) || float.IsNaN(pair.Value) || float.IsInfinity(pair.Value))
+                {
+                    error = "Material float properties must have finite names and values.";
+                    return false;
+                }
+            }
+
             return true;
+        }
+
+        /// <summary>Returns whether a material scalar is finite and inside the inclusive 0..1 range.</summary>
+        private static bool IsUnitRange(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0f && value <= 1f;
         }
 
         /// <summary>Multiplies an object tint by this material's tint and opacity.</summary>

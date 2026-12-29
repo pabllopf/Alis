@@ -271,11 +271,17 @@ namespace Alis.Core.Graphic
         /// <returns>The image</returns>
         private static Image LoadImage(string texturePath, string projectRoot)
         {
+            string safePath = (texturePath ?? string.Empty).Trim().Replace('\\', '/');
+            if (!AssetPathSafety.IsSafeRelativePath(safePath))
+            {
+                return null;
+            }
+
             if (BrowserFileReader != null)
             {
                 try
                 {
-                    byte[] bytes = BrowserFileReader(texturePath, projectRoot);
+                    byte[] bytes = BrowserFileReader(safePath, projectRoot);
                     if (bytes != null && bytes.Length > 0)
                     {
                         return TextureImageLoader.LoadBytes(bytes);
@@ -290,21 +296,15 @@ namespace Alis.Core.Graphic
             if (!IsBrowser() && !string.IsNullOrWhiteSpace(projectRoot) &&
                 !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
             {
-                string relative = texturePath.Replace('/', Path.DirectorySeparatorChar);
-                string[] candidates =
-                {
-                    Path.Combine(projectRoot, "Assets", relative),
-                    Path.Combine(projectRoot, relative),
-                    Path.Combine(projectRoot, texturePath)
-                };
-
-                for (int i = 0; i < candidates.Length; i++)
+                string[] relativeCandidates = {"Assets/" + safePath, safePath};
+                for (int i = 0; i < relativeCandidates.Length; i++)
                 {
                     try
                     {
-                        if (File.Exists(candidates[i]))
+                        if (AssetPathSafety.TryResolveUnderRoot(projectRoot, relativeCandidates[i],
+                                out string fullPath) && File.Exists(fullPath))
                         {
-                            return TextureImageLoader.LoadFile(candidates[i]);
+                            return TextureImageLoader.LoadFile(fullPath);
                         }
                     }
                     catch
@@ -316,14 +316,14 @@ namespace Alis.Core.Graphic
 
             try
             {
-                return TextureImageLoader.LoadEmbedded(texturePath);
+                return TextureImageLoader.LoadEmbedded(safePath);
             }
             catch
             {
                 try
                 {
-                    string fileName = Path.GetFileName(texturePath);
-                    if (!string.Equals(fileName, texturePath, StringComparison.Ordinal))
+                    string fileName = Path.GetFileName(safePath);
+                    if (!string.Equals(fileName, safePath, StringComparison.Ordinal))
                     {
                         return TextureImageLoader.LoadEmbedded(fileName);
                     }

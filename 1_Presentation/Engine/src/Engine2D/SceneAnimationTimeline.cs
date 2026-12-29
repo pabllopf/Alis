@@ -360,15 +360,30 @@ namespace Alis.App.Engine.Engine2D
                 float max = 0f;
                 for (int i = 0; i < Tracks.Count; i++)
                 {
-                    for (int k = 0; k < Tracks[i].Keys.Count; k++)
+                    SceneAnimationTrack track = Tracks[i];
+                    if (track == null || track.Keys == null)
                     {
-                        max = EngineMathF.Max(max, Tracks[i].Keys[k].Time);
+                        continue;
+                    }
+
+                    for (int k = 0; k < track.Keys.Count; k++)
+                    {
+                        SceneAnimationKey key = track.Keys[k];
+                        if (key != null && !float.IsNaN(key.Time) && !float.IsInfinity(key.Time))
+                        {
+                            max = EngineMathF.Max(max, key.Time);
+                        }
                     }
                 }
 
                 for (int i = 0; i < Events.Count; i++)
                 {
-                    max = EngineMathF.Max(max, Events[i].Time);
+                    SceneAnimationTimelineEvent timelineEvent = Events[i];
+                    if (timelineEvent != null && !float.IsNaN(timelineEvent.Time) &&
+                        !float.IsInfinity(timelineEvent.Time))
+                    {
+                        max = EngineMathF.Max(max, timelineEvent.Time);
+                    }
                 }
 
                 return EngineMathF.Max(0.001f, max);
@@ -379,12 +394,26 @@ namespace Alis.App.Engine.Engine2D
         public bool Validate(out string error)
         {
             error = string.Empty;
+            if (float.IsNaN(Duration) || float.IsInfinity(Duration) || Duration < 0f)
+            {
+                error = "Timeline duration must be finite and non-negative.";
+                return false;
+            }
+
             bool hasContent = Duration > 0f || Events.Count > 0;
             for (int i = 0; i < Tracks.Count && !hasContent; i++)
             {
-                if (Tracks[i] != null && Tracks[i].Keys.Count > 0)
+                SceneAnimationTrack track = Tracks[i];
+                if (track != null && track.Keys != null)
                 {
-                    hasContent = true;
+                    for (int k = 0; k < track.Keys.Count; k++)
+                    {
+                        if (track.Keys[k] != null)
+                        {
+                            hasContent = true;
+                            break;
+                        }
+                    }
                 }
             }
 
@@ -394,10 +423,11 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
+            float duration = EffectiveDuration;
             for (int i = 0; i < Tracks.Count; i++)
             {
                 SceneAnimationTrack track = Tracks[i];
-                if (track == null || track.Keys.Count == 0)
+                if (track == null || track.Keys == null || track.Keys.Count == 0)
                 {
                     error = "Timeline track at index " + i + " has no keys.";
                     return false;
@@ -405,13 +435,20 @@ namespace Alis.App.Engine.Engine2D
 
                 for (int k = 0; k < track.Keys.Count; k++)
                 {
-                    if (track.Keys[k].Time < -0.0001f || track.Keys[k].Time > EffectiveDuration + 0.001f)
+                    SceneAnimationKey key = track.Keys[k];
+                    if (key == null || float.IsNaN(key.Time) || float.IsInfinity(key.Time))
                     {
-                        error = "Track key time " + track.Keys[k].Time + " is outside timeline duration.";
+                        error = "Timeline track key at index " + k + " has an invalid time.";
                         return false;
                     }
 
-                    if (k > 0 && track.Keys[k].Time < track.Keys[k - 1].Time - 0.0001f)
+                    if (key.Time < -0.0001f || key.Time > duration + 0.001f)
+                    {
+                        error = "Track key time " + key.Time + " is outside timeline duration.";
+                        return false;
+                    }
+
+                    if (k > 0 && key.Time < track.Keys[k - 1].Time - 0.0001f)
                     {
                         error = "Track keys must be sorted by time.";
                         return false;
@@ -421,7 +458,10 @@ namespace Alis.App.Engine.Engine2D
 
             for (int i = 0; i < Events.Count; i++)
             {
-                if (Events[i] == null || Events[i].Time < -0.0001f || Events[i].Time > EffectiveDuration + 0.001f)
+                SceneAnimationTimelineEvent timelineEvent = Events[i];
+                if (timelineEvent == null || float.IsNaN(timelineEvent.Time) ||
+                    float.IsInfinity(timelineEvent.Time) || timelineEvent.Time < -0.0001f ||
+                    timelineEvent.Time > duration + 0.001f)
                 {
                     error = "Timeline event time is outside timeline duration.";
                     return false;
