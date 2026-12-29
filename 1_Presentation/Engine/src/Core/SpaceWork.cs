@@ -71,6 +71,14 @@ namespace Alis.App.Engine.Core
         /// </summary>
         private Project _project;
         /// <summary>
+        /// The cached project tag/layer settings
+        /// </summary>
+        private ProjectTagLayerSettings _tagLayerSettings;
+        /// <summary>
+        /// The project root used to load the cached tag/layer settings
+        /// </summary>
+        private string _tagLayerSettingsRoot = "\0";
+        /// <summary>
         /// The extension state initialized
         /// </summary>
         private bool _extensionStateInitialized;
@@ -399,6 +407,7 @@ namespace Alis.App.Engine.Core
             }
 
             Project = project;
+            ReloadTagLayerSettings();
             if (OperatingSystem.IsBrowser() && BrowserLocalFileSystem.TryGetProjectId(project.Path, out string localId) &&
                 BrowserLocalFileSystem.Current.CanUseFiles &&
                 !string.Equals(BrowserLocalFileSystem.Current.Id, localId, StringComparison.OrdinalIgnoreCase))
@@ -408,6 +417,58 @@ namespace Alis.App.Engine.Core
 
             RefreshExtensionStates(true);
             OpenEditor();
+        }
+
+        /// <summary>
+        ///     Gets the project-wide tags and logical layers loaded from <c>project.tags-layers.json</c>.
+        /// </summary>
+        public ProjectTagLayerSettings TagLayerSettings
+        {
+            get
+            {
+                string root = Project.Path ?? string.Empty;
+                if (_tagLayerSettings == null ||
+                    !string.Equals(_tagLayerSettingsRoot, root, StringComparison.Ordinal))
+                {
+                    _tagLayerSettings = ProjectTagLayerStore.Load(root);
+                    _tagLayerSettingsRoot = root;
+                }
+
+                return _tagLayerSettings;
+            }
+        }
+
+        /// <summary>Reloads project tag/layer settings from the active project root.</summary>
+        public void ReloadTagLayerSettings()
+        {
+            _tagLayerSettings = null;
+            _tagLayerSettingsRoot = "\0";
+        }
+
+        /// <summary>Adds or selects a tag in the active project and persists the settings.</summary>
+        public bool TryAddTag(string name, out string tag, out string error)
+        {
+            tag = string.Empty;
+            ProjectTagLayerSettings settings = TagLayerSettings;
+            if (!settings.TryAddTag(name, out tag, out error))
+            {
+                return false;
+            }
+
+            return ProjectTagLayerStore.Save(Project.Path ?? string.Empty, settings, out error);
+        }
+
+        /// <summary>Adds or selects a layer in the active project and persists the settings.</summary>
+        public bool TryAddLayer(string name, out int layer, out string error)
+        {
+            layer = 0;
+            ProjectTagLayerSettings settings = TagLayerSettings;
+            if (!settings.TryAddLayer(name, out layer, out error))
+            {
+                return false;
+            }
+
+            return ProjectTagLayerStore.Save(Project.Path ?? string.Empty, settings, out error);
         }
 
         /// <summary>Gets whether the optional ai.agent extension is compiled and enabled for the active project.</summary>

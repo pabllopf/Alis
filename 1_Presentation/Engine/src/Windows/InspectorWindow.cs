@@ -126,11 +126,17 @@ namespace Alis.App.Engine.Windows
         /// <summary>Collapsed inspector component sections, keyed by object and component identifier.</summary>
         private readonly HashSet<string> _collapsedSections = new HashSet<string>(StringComparer.Ordinal);
 
-        /// <summary>Default Unity-style object tags offered by the inspector header.</summary>
-        private static readonly string[] ObjectTagOptions =
-        {
-            "Untagged", "Respawn", "Finish", "EditorOnly", "MainCamera", "Player", "GameController"
-        };
+        /// <summary>Draft name for creating a project tag from the Inspector.</summary>
+        private string _newTagName = string.Empty;
+
+        /// <summary>Draft name for creating a project layer from the Inspector.</summary>
+        private string _newLayerName = string.Empty;
+
+        /// <summary>Validation message shown in the add-tag popup.</summary>
+        private string _tagError = string.Empty;
+
+        /// <summary>Validation message shown in the add-layer popup.</summary>
+        private string _layerError = string.Empty;
 
         /// <summary>Visual icon used by a Unity-style inspector component header.</summary>
         private enum InspectorIconKind
@@ -449,11 +455,33 @@ namespace Alis.App.Engine.Windows
         {
             ImGui.PushId("ObjectHeader" + selected.Id);
             float iconSize = 26f;
-            Vector2F iconScreenMin = ImGui.GetCursorScreenPos();
-            ImGui.Dummy(new Vector2F(iconSize, 24f));
-            DrawObjectCubeIcon(ImGui.GetWindowDrawList(),
+            if (ImGui.InvisibleButton("##ObjectIcon", new Vector2F(iconSize, 24f)))
+            {
+                ImGui.OpenPopup("##ObjectIconPicker");
+            }
+
+            bool iconHovered = ImGui.IsItemHovered();
+            Vector2F iconScreenMin = ImGui.GetItemRectMin();
+            Vector2F iconScreenMax = ImGui.GetItemRectMax();
+            ImDrawListPtr headerDrawList = ImGui.GetWindowDrawList();
+            if (iconHovered)
+            {
+                headerDrawList.AddRectFilled(iconScreenMin, iconScreenMax,
+                    ImGui.GetColorU32(EditorTheme.SurfaceHover), 4f);
+                headerDrawList.AddRect(iconScreenMin, iconScreenMax,
+                    ImGui.GetColorU32(EditorTheme.BorderStrong), 4f, ImDrawFlags.None, 1f);
+            }
+
+            bool neutralIcon = selected.Icon == SceneObjectIcon.Auto || selected.Icon == SceneObjectIcon.Cube;
+            Vector4F? iconOverride = neutralIcon && iconHovered ? EditorTheme.TextPrimary : (Vector4F?) null;
+            GameObjectIcons.Draw(headerDrawList, selected.Icon,
                 new Vector2F(iconScreenMin.X + 2f, iconScreenMin.Y + 1f),
-                new Vector2F(iconScreenMin.X + iconSize - 2f, iconScreenMin.Y + 23f));
+                new Vector2F(iconScreenMax.X - 2f, iconScreenMax.Y - 1f), iconOverride);
+            if (iconHovered)
+            {
+                ImGui.SetTooltip(Loc.T("Change icon"));
+            }
+
             ImGui.SameLine(0f, 6f);
 
             bool active = selected.Active;
@@ -512,12 +540,14 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.Dummy(new Vector2F(0f, 2f));
+            RenderObjectIconPicker(editor, selected);
             ImGui.PopId();
         }
 
         /// <summary>Renders the tag and layer dropdowns below the object header.</summary>
         private void RenderTagAndLayerRow(EditorState editor, SceneObject selected)
         {
+            ProjectTagLayerSettings settings = SpaceWork?.TagLayerSettings ?? ProjectTagLayerSettings.CreateDefault();
             float available = MathF.Max(160f, ImGui.GetContentRegionAvail().X);
             float tagLabelWidth = EditorUi.MeasureText(Loc.T("Tag")).X;
             float layerLabelWidth = EditorUi.MeasureText(Loc.T("Layer")).X;
@@ -529,16 +559,18 @@ namespace Alis.App.Engine.Windows
             string currentTag = string.IsNullOrWhiteSpace(selected.Tag) ? "Untagged" : selected.Tag;
             if (ImGui.BeginCombo("##ObjectTag", currentTag))
             {
+                List<string> allTags = settings.GetAllTags();
                 bool hasCurrent = false;
-                for (int i = 0; i < ObjectTagOptions.Length; i++)
+                for (int i = 0; i < allTags.Count; i++)
                 {
-                    string tag = ObjectTagOptions[i];
-                    if (string.Equals(tag, currentTag, StringComparison.Ordinal))
+                    string tag = allTags[i];
+                    bool isCurrent = string.Equals(tag, currentTag, StringComparison.Ordinal);
+                    if (isCurrent)
                     {
                         hasCurrent = true;
                     }
 
-                    if (ImGui.Selectable(tag + "##ObjectTagItem" + i, string.Equals(tag, currentTag, StringComparison.Ordinal)))
+                    if (ImGui.Selectable(tag + "##ObjectTagItem" + i, isCurrent))
                     {
                         editor.BeforeChange();
                         selected.Tag = tag;
@@ -551,6 +583,7 @@ namespace Alis.App.Engine.Windows
                     selected.Tag = currentTag;
                 }
 
+                RenderAddTagControls(editor, selected);
                 ImGui.EndCombo();
             }
 
@@ -559,19 +592,163 @@ namespace Alis.App.Engine.Windows
             ImGui.TextColored(EditorTheme.TextSecondary, Loc.T("Layer"));
             ImGui.SameLine(0f, 4f);
             ImGui.SetNextItemWidth(MathF.Max(56f, ImGui.GetContentRegionAvail().X));
-            if (ImGui.BeginCombo("##ObjectLayer", LayerName(selected.Layer)))
+            if (ImGui.BeginCombo("##ObjectLayer", LayerName(settings, selected.Layer)))
             {
-                for (int i = 0; i < 32; i++)
+                for (int i = 0; i < ProjectTagLayerSettings.LayerCount; i++)
                 {
-                    if (ImGui.Selectable(LayerName(i) + "##ObjectLayerItem" + i, i == selected.Layer))
+                    if (ImGui.Selectable(LayerName(settings, i) + "##ObjectLayerItem" + i, i == selected.Layer))
                     {
                         editor.BeforeChange();
                         selected.Layer = i;
                     }
                 }
 
+                RenderAddLayerControls(editor, selected);
                 ImGui.EndCombo();
             }
+        }
+
+        /// <summary>Renders the icon picker popup opened from the object header icon button.</summary>
+        private void RenderObjectIconPicker(EditorState editor, SceneObject selected)
+        {
+            if (!ImGui.BeginPopup("##ObjectIconPicker"))
+            {
+                return;
+            }
+
+            ImGui.TextDisabled(Loc.T("Change icon"));
+            ImGui.Separator();
+            const int columns = 6;
+            const float cell = 28f;
+            ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new Vector2F(4f, 4f));
+            for (int i = 0; i < GameObjectIcons.Options.Length; i++)
+            {
+                SceneObjectIcon option = GameObjectIcons.Options[i];
+                if (i % columns != 0)
+                {
+                    ImGui.SameLine();
+                }
+
+                ImGui.PushId("ObjectIconOption" + (int) option);
+                Vector2F cellMin = ImGui.GetCursorScreenPos();
+                bool clicked = ImGui.InvisibleButton("##IconOption", new Vector2F(cell, cell));
+                bool hovered = ImGui.IsItemHovered();
+                Vector2F cellMax = new Vector2F(cellMin.X + cell, cellMin.Y + cell);
+                ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+                bool active = option == selected.Icon;
+                if (active)
+                {
+                    drawList.AddRectFilled(cellMin, cellMax, ImGui.GetColorU32(EditorTheme.Selection), 4f);
+                    drawList.AddRect(cellMin, cellMax, ImGui.GetColorU32(EditorTheme.Accent), 4f,
+                        ImDrawFlags.None, 1f);
+                }
+                else if (hovered)
+                {
+                    drawList.AddRectFilled(cellMin, cellMax, ImGui.GetColorU32(EditorTheme.SurfaceHover), 4f);
+                    drawList.AddRect(cellMin, cellMax, ImGui.GetColorU32(EditorTheme.BorderStrong), 4f,
+                        ImDrawFlags.None, 1f);
+                }
+
+                GameObjectIcons.Draw(drawList, option,
+                    new Vector2F(cellMin.X + 5f, cellMin.Y + 5f),
+                    new Vector2F(cellMax.X - 5f, cellMax.Y - 5f));
+                if (hovered)
+                {
+                    ImGui.SetTooltip(GameObjectIcons.Label(option));
+                }
+
+                if (clicked)
+                {
+                    if (selected.Icon != option)
+                    {
+                        editor.BeforeChange();
+                        selected.Icon = option;
+                    }
+
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.PopId();
+            }
+
+            ImGui.PopStyleVar();
+            ImGui.EndPopup();
+        }
+
+        /// <summary>Renders inline controls to create and assign a new project tag.</summary>
+        private void RenderAddTagControls(EditorState editor, SceneObject selected)
+        {
+            ImGui.Separator();
+            ImGui.TextDisabled(Loc.T("Add new tag"));
+            ImGui.SetNextItemWidth(176f);
+            bool submitted = ImGui.InputTextWithHint("##NewTagName", Loc.T("New tag name"),
+                ref _newTagName, (uint) ProjectTagLayerSettings.MaxNameLength,
+                ImGuiInputTextFlags.EnterReturnsTrue);
+            bool clicked = ImGui.Button(Loc.T("Add") + "##AddTagButton");
+            if ((submitted || clicked) && TryAddTagFromInspector(editor, selected))
+            {
+                ImGui.CloseCurrentPopup();
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(_tagError))
+            {
+                ImGui.TextColored(EditorTheme.Error, Loc.T(_tagError));
+            }
+        }
+
+        /// <summary>Renders inline controls to create and assign a new project layer.</summary>
+        private void RenderAddLayerControls(EditorState editor, SceneObject selected)
+        {
+            ImGui.Separator();
+            ImGui.TextDisabled(Loc.T("Add new layer"));
+            ImGui.SetNextItemWidth(176f);
+            bool submitted = ImGui.InputTextWithHint("##NewLayerName", Loc.T("New layer name"),
+                ref _newLayerName, (uint) ProjectTagLayerSettings.MaxNameLength,
+                ImGuiInputTextFlags.EnterReturnsTrue);
+            bool clicked = ImGui.Button(Loc.T("Add") + "##AddLayerButton");
+            if ((submitted || clicked) && TryAddLayerFromInspector(editor, selected))
+            {
+                ImGui.CloseCurrentPopup();
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(_layerError))
+            {
+                ImGui.TextColored(EditorTheme.Error, Loc.T(_layerError));
+            }
+        }
+
+        private bool TryAddTagFromInspector(EditorState editor, SceneObject selected)
+        {
+            string error = string.Empty;
+            if (SpaceWork == null || !SpaceWork.TryAddTag(_newTagName, out string tag, out error))
+            {
+                _tagError = error ?? string.Empty;
+                return false;
+            }
+
+            editor.BeforeChange();
+            selected.Tag = tag;
+            _newTagName = string.Empty;
+            _tagError = string.Empty;
+            return true;
+        }
+
+        private bool TryAddLayerFromInspector(EditorState editor, SceneObject selected)
+        {
+            string error = string.Empty;
+            if (SpaceWork == null || !SpaceWork.TryAddLayer(_newLayerName, out int layer, out error))
+            {
+                _layerError = error ?? string.Empty;
+                return false;
+            }
+
+            editor.BeforeChange();
+            selected.Layer = layer;
+            _newLayerName = string.Empty;
+            _layerError = string.Empty;
+            return true;
         }
 
         /// <summary>Renders the always-present Transform component as a collapsible Unity-style card.</summary>
@@ -2544,24 +2721,24 @@ namespace Alis.App.Engine.Windows
                 ImGui.GetColorU32(EditorTheme.Info), 1.8f);
         }
 
-        /// <summary>Returns the display name of a Unity-style layer index.</summary>
-        private static string LayerName(int layer)
+        /// <summary>Returns the display name of a logical layer index, including project custom layers.</summary>
+        private string LayerName(ProjectTagLayerSettings settings, int layer)
         {
-            switch (layer)
+            string custom = settings != null ? settings.GetCustomLayerName(layer) : string.Empty;
+            if (!string.IsNullOrEmpty(custom))
             {
-                case 0:
-                    return Loc.T("Default");
-                case 1:
-                    return "TransparentFX";
-                case 2:
-                    return "Ignore Raycast";
-                case 4:
-                    return "Water";
-                case 5:
-                    return "UI";
-                default:
-                    return Loc.T("Layer") + " " + layer;
+                return custom;
             }
+
+            if (layer == 0)
+            {
+                return Loc.T("Default");
+            }
+
+            string defaultName = ProjectTagLayerSettings.GetDefaultLayerName(layer);
+            return defaultName.StartsWith("Layer ", StringComparison.Ordinal)
+                ? Loc.T("Layer") + defaultName.Substring(5)
+                : defaultName;
         }
 
         /// <summary>Draws a label/checkbox inspector row.</summary>

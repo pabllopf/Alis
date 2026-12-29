@@ -1520,7 +1520,7 @@ namespace Alis.App.Engine.Engine2D
             "Name", "Active", "Visible", "Locked", "Layer", "SortingLayerId", "Order", "MaterialId", "Shape", "Position",
             "Rotation", "Scale", "Size", "Color", "CornerRadius", "PhysicsEnabled", "Static", "IsTrigger", "Density",
             "FixedRotation", "Velocity", "AngularVelocity", "GravityScale", "Restitution", "Friction", "Tag",
-            "TexturePath", "SpriteColumns", "SpriteRows", "SpriteFrame", "FlipX", "FlipY", "LineThickness",
+            "Icon", "TexturePath", "SpriteColumns", "SpriteRows", "SpriteFrame", "FlipX", "FlipY", "LineThickness",
             "PolygonSides", "Text", "FontSize", "AnimationClipId", "AnimationAutoPlay", "AnimationSpeed",
             "AudioClipId", "AudioEnabled", "AudioSpatial", "AudioPlayOnStart", "AudioVolume", "AudioMaxDistance"
         };
@@ -1620,6 +1620,15 @@ namespace Alis.App.Engine.Engine2D
                     return true;
                 case "Tag":
                     target.Tag = value.StringValue;
+                    return true;
+                case "Icon":
+                    if (!Enum.TryParse(value.StringValue, true, out SceneObjectIcon icon))
+                    {
+                        error = "Invalid icon: " + value.StringValue;
+                        return false;
+                    }
+
+                    target.Icon = icon;
                     return true;
                 case "TexturePath":
                     target.TexturePath = value.StringValue;
@@ -1727,6 +1736,7 @@ namespace Alis.App.Engine.Engine2D
                 case "Restitution": return PrefabOverride.SetFloat(source.Id, field, source.Restitution);
                 case "Friction": return PrefabOverride.SetFloat(source.Id, field, source.Friction);
                 case "Tag": return PrefabOverride.SetString(source.Id, field, source.Tag);
+                case "Icon": return PrefabOverride.SetString(source.Id, field, source.Icon.ToString());
                 case "TexturePath": return PrefabOverride.SetString(source.Id, field, source.TexturePath);
                 case "SpriteColumns": return PrefabOverride.SetInt(source.Id, field, source.SpriteColumns);
                 case "SpriteRows": return PrefabOverride.SetInt(source.Id, field, source.SpriteRows);
@@ -1796,7 +1806,7 @@ namespace Alis.App.Engine.Engine2D
             }
 
             if (value.Field == "Name" || value.Field == "Shape" || value.Field == "Tag" ||
-                value.Field == "TexturePath" || value.Field == "Text")
+                value.Field == "Icon" || value.Field == "TexturePath" || value.Field == "Text")
             {
                 return value.StringValue ?? string.Empty;
             }

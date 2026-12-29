@@ -232,7 +232,9 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.SameLine(0f, 4f);
-            string icon = GetShapeIcon(sceneObject.Shape);
+            string icon = sceneObject.Icon == SceneObjectIcon.Auto
+                ? GetShapeIcon(sceneObject.Shape)
+                : GameObjectIcons.GetGlyph(sceneObject.Icon);
             bool selected = editor.IsSelected(sceneObject.Id);
             bool activeInHierarchy = SceneHierarchy.IsActiveInHierarchy(editor.Scene, sceneObject);
             if (!activeInHierarchy)

@@ -419,6 +419,7 @@ namespace Alis.App.Engine.Engine2D
             AppendInt(builder, ref first, "CollisionMask", (int) (sceneObject.CollisionMask & 0x7FFFFFFFu));
             AppendInt(builder, ref first, "CollisionGroup", sceneObject.CollisionGroup);
             AppendString(builder, ref first, "Tag", sceneObject.Tag);
+            AppendString(builder, ref first, "Icon", sceneObject.Icon.ToString());
             AppendString(builder, ref first, "TexturePath", sceneObject.TexturePath);
             AppendInt(builder, ref first, "SpriteColumns", sceneObject.SpriteColumns);
             AppendInt(builder, ref first, "SpriteRows", sceneObject.SpriteRows);
@@ -703,6 +704,12 @@ namespace Alis.App.Engine.Engine2D
                 shape = parsedShape;
             }
 
+            string iconValue = GetString(values, "Icon", nameof(SceneObjectIcon.Auto));
+            if (!Enum.TryParse(iconValue, true, out SceneObjectIcon parsedIcon))
+            {
+                parsedIcon = SceneObjectIcon.Auto;
+            }
+
             SceneObject sceneObject = new SceneObject
             {
                 Id = GetInt(values, "Id", 0),
@@ -740,6 +747,7 @@ namespace Alis.App.Engine.Engine2D
                 CollisionMask = (uint) GetInt(values, "CollisionMask", 0x7FFFFFFF) & 0x7FFFFFFFu,
                 CollisionGroup = GetInt(values, "CollisionGroup", 0),
                 Tag = GetString(values, "Tag", "Untagged"),
+                Icon = parsedIcon,
                 TexturePath = GetString(values, "TexturePath", string.Empty),
                 SpriteColumns = EngineMath.Max(1, GetInt(values, "SpriteColumns", 1)),
                 SpriteRows = EngineMath.Max(1, GetInt(values, "SpriteRows", 1)),

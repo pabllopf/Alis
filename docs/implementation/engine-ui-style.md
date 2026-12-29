@@ -174,8 +174,10 @@ see [sidebar-context-menu.md](sidebar-context-menu.md).
 - **Console:** trace muted, info green, standard output primary, warnings amber, errors red;
   command prompt uses the informational blue.
 - **Inspector:** keeps the standard `Panel` window background. The selected object header shows
-  a cube glyph, active checkbox, name field, static toggle, tag/layer selectors and visibility/lock
-  flags. Transform and attached components render as collapsible `PanelAlt` header cards with
+  a clickable GameObject icon glyph (opens an icon picker grid), active checkbox, name field,
+  static toggle, tag/layer selectors and visibility/lock flags. The Tag and Layer dropdowns also
+  include inline controls to add new project tags and layers; see
+  [gameobject-appearance.md](gameobject-appearance.md). Transform and attached components render as collapsible `PanelAlt` header cards with
   foldout arrows, semantic icons, header checkboxes and three-dot component menus. Property rows
   align a left label column with right-side controls, use colored X/Y/Z axis labels for vector
   fields, and end with a centered **Add Component** button.

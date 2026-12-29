@@ -159,6 +159,11 @@ namespace Alis.App.Engine.Engine2D
         public string Tag { get; set; } = "Untagged";
 
         /// <summary>
+        ///     Gets or sets the editor icon assigned to the GameObject.
+        /// </summary>
+        public SceneObjectIcon Icon { get; set; } = SceneObjectIcon.Auto;
+
+        /// <summary>
         ///     Gets or sets the sprite texture path or embedded resource name.
         /// </summary>
         public string TexturePath { get; set; } = string.Empty;
@@ -454,6 +459,7 @@ namespace Alis.App.Engine.Engine2D
             CollisionMask = CollisionMask,
             CollisionGroup = CollisionGroup,
             Tag = Tag,
+            Icon = Icon,
             TexturePath = TexturePath,
             SpriteColumns = SpriteColumns,
             SpriteRows = SpriteRows,
