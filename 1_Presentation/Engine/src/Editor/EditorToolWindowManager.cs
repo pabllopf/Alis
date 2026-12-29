@@ -212,6 +212,9 @@ namespace Alis.App.Engine.Editor
             ResetSidebarOrder();
         }
 
+        /// <summary>Gets or sets whether sidebar buttons display their tool window names.</summary>
+        public bool ShowToolWindowNames { get; set; }
+
         /// <summary>
         ///     Gets whether the tool window is currently open.
         /// </summary>

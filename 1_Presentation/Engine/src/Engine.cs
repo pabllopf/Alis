@@ -1712,6 +1712,7 @@ namespace Alis.App.Engine
             _spaceWork.DockSpaceMenu.Update();
                
             bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
+            float sidebarStripWidth = GetSidebarStripWidth();
             Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 95);
 
             if (useNativeMacMenuLayout)
@@ -1719,15 +1720,15 @@ namespace Alis.App.Engine
                 dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 70);
             }
 
-            dockSize = dockSize - new Vector2F(80, 0);
+            dockSize = dockSize - new Vector2F(sidebarStripWidth * 2f, 0);
 
             if (useNativeMacMenuLayout)
             {
-                ImGui.SetWindowPos(new Vector2F(40, 0));
+                ImGui.SetWindowPos(new Vector2F(sidebarStripWidth, 0));
             }
             else
             {
-                ImGui.SetWindowPos(new Vector2F(40, 25));
+                ImGui.SetWindowPos(new Vector2F(sidebarStripWidth, 25));
             }
 
             uint dockSpaceId = ImGui.GetId("MyDockSpace");
@@ -2043,23 +2044,33 @@ namespace Alis.App.Engine
             ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
 
             bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
-            Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 95);
-            if (useNativeMacMenuLayout)
-            {
-                dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 65);
-            }
-
+            float sidebarStripWidth = GetSidebarStripWidth();
+            float height = _spaceWork.Viewport.Size.Y - (useNativeMacMenuLayout ? 65f : 95f);
             ImGui.Begin(name, ImGuiWindowFlags.NoTitleBar |
                                ImGuiWindowFlags.NoResize |
                                ImGuiWindowFlags.NoMove |
                                ImGuiWindowFlags.NoScrollbar |
                                ImGuiWindowFlags.NoScrollWithMouse);
 
-            float x = right ? dockSize.X - 35 : 0f;
+            float x = right ? _spaceWork.Viewport.Size.X - sidebarStripWidth : 0f;
             float y = useNativeMacMenuLayout ? 40f : 66f;
             ImGui.SetWindowPos(new Vector2F(x, y));
-            ImGui.SetWindowSize(new Vector2F(EditorTheme.ToolStripWidth, dockSize.Y));
+            ImGui.SetWindowSize(new Vector2F(sidebarStripWidth, height));
+            if (right && _spaceWork.ToolWindows.ShowToolWindowNames)
+            {
+                float padding = ImGui.GetStyle().WindowPadding.X;
+                ImGui.SetCursorPosX(MathF.Max(0f, sidebarStripWidth - EditorTheme.ToolButtonSize - padding));
+            }
+
             ImGui.SetCursorPosY(6f);
+        }
+
+        /// <summary>Gets the active sidebar width, expanded when tool window names are shown.</summary>
+        private float GetSidebarStripWidth()
+        {
+            return _spaceWork.ToolWindows != null && _spaceWork.ToolWindows.ShowToolWindowNames
+                ? 184f
+                : EditorTheme.ToolStripWidth;
         }
 
         /// <summary>
@@ -2143,12 +2154,156 @@ namespace Alis.App.Engine
                 }
             }
 
+            if (manager.ShowToolWindowNames)
+            {
+                DrawSidebarToolWindowName(side, tooltip, min, max);
+            }
+
+            string contextPopupId = "##sidebarContext" + id;
+            if (hovered && ImGui.IsMouseReleased(ImGuiMouseButton.Right))
+            {
+                ImGui.OpenPopup(contextPopupId);
+            }
+
+            if (ImGui.BeginPopup(contextPopupId))
+            {
+                SidebarContextMenuId = contextPopupId;
+                if (ImGui.MenuItem(Loc.T("Hide") + "##sidebarHide", string.Empty, false, visible))
+                {
+                    HideSidebarToolWindow(id);
+                }
+
+                ImGui.Separator();
+                if (ImGui.BeginMenu(Loc.T("Move to") + "##sidebarMoveTo"))
+                {
+                    EditorToolWindowSidebar currentSide = manager.GetSidebar(id);
+                    EditorToolWindowSection currentSection = manager.GetSidebarSection(id);
+                    if (ImGui.MenuItem(Loc.T("Left") + "##sidebarMoveLeft", string.Empty,
+                            currentSide == EditorToolWindowSidebar.Left,
+                            currentSide != EditorToolWindowSidebar.Left))
+                    {
+                        MoveSidebarToolWindow(id, EditorToolWindowSidebar.Left, currentSection);
+                    }
+
+                    if (ImGui.MenuItem(Loc.T("Right") + "##sidebarMoveRight", string.Empty,
+                            currentSide == EditorToolWindowSidebar.Right,
+                            currentSide != EditorToolWindowSidebar.Right))
+                    {
+                        MoveSidebarToolWindow(id, EditorToolWindowSidebar.Right, currentSection);
+                    }
+
+                    ImGui.Separator();
+                    if (ImGui.MenuItem(Loc.T("Top") + "##sidebarMoveTop", string.Empty,
+                            currentSection == EditorToolWindowSection.Top,
+                            currentSection != EditorToolWindowSection.Top))
+                    {
+                        MoveSidebarToolWindow(id, currentSide, EditorToolWindowSection.Top);
+                    }
+
+                    if (ImGui.MenuItem(Loc.T("Bottom") + "##sidebarMoveBottom", string.Empty,
+                            currentSection == EditorToolWindowSection.Bottom,
+                            currentSection != EditorToolWindowSection.Bottom))
+                    {
+                        MoveSidebarToolWindow(id, currentSide, EditorToolWindowSection.Bottom);
+                    }
+
+                    ImGui.EndMenu();
+                }
+
+                ImGui.Separator();
+                if (ImGui.MenuItem(Loc.T("Show Tool Window Names") + "##sidebarShowNames", string.Empty,
+                        manager.ShowToolWindowNames))
+                {
+                    ToggleSidebarToolWindowNames();
+                }
+
+                ImGui.EndPopup();
+            }
+            else if (string.Equals(SidebarContextMenuId, contextPopupId, StringComparison.Ordinal))
+            {
+                SidebarContextMenuId = string.Empty;
+            }
+
             if (hovered)
             {
                 ImGui.BeginTooltip();
                 ImGui.TextUnformatted(tooltip);
                 ImGui.EndTooltip();
             }
+        }
+
+        /// <summary>Gets the popup identifier currently rendered for a sidebar context menu.</summary>
+        internal string SidebarContextMenuId { get; private set; } = string.Empty;
+
+        /// <summary>Hides a tool window from the sidebar context menu.</summary>
+        internal void HideSidebarToolWindow(EditorToolWindowId id)
+        {
+            _spaceWork?.ToolWindows?.Hide(id);
+        }
+
+        /// <summary>Moves a tool window to the requested sidebar and section.</summary>
+        internal void MoveSidebarToolWindow(EditorToolWindowId id, EditorToolWindowSidebar side,
+            EditorToolWindowSection section)
+        {
+            EditorToolWindowManager manager = _spaceWork?.ToolWindows;
+            if (manager == null)
+            {
+                return;
+            }
+
+            manager.MoveToolWindowToSection(id, side, section);
+        }
+
+        /// <summary>Toggles displaying tool window names next to sidebar buttons.</summary>
+        internal void ToggleSidebarToolWindowNames()
+        {
+            if (_spaceWork?.ToolWindows != null)
+            {
+                _spaceWork.ToolWindows.ShowToolWindowNames = !_spaceWork.ToolWindows.ShowToolWindowNames;
+            }
+        }
+
+        /// <summary>Returns the visible tool window name from a sidebar tooltip title.</summary>
+        internal static string GetSidebarDisplayName(string tooltip)
+        {
+            string text = (tooltip ?? string.Empty).Trim();
+            int suffix = text.IndexOf(" (", StringComparison.Ordinal);
+            return suffix > 0 ? text.Substring(0, suffix) : text;
+        }
+
+        /// <summary>Draws a compact tool window name pill beside a sidebar button.</summary>
+        private static void DrawSidebarToolWindowName(EditorToolWindowSidebar side, string tooltip, Vector2F buttonMin,
+            Vector2F buttonMax)
+        {
+            string label = GetSidebarDisplayName(tooltip);
+            if (label.Length == 0)
+            {
+                return;
+            }
+
+            Vector2F windowPos = ImGui.GetWindowPos();
+            float windowWidth = ImGui.GetWindowSize().X;
+            float available = side == EditorToolWindowSidebar.Left
+                ? windowPos.X + windowWidth - (buttonMax.X + 4f) - 8f
+                : buttonMin.X - (windowPos.X + 8f) - 10f;
+            if (available < 28f)
+            {
+                return;
+            }
+
+            string displayed = EditorUi.Ellipsize(label, available - 14f);
+            Vector2F textSize = EditorUi.MeasureText(displayed);
+            float height = MathF.Max(22f, textSize.Y + 8f);
+            float width = MathF.Min(available, textSize.X + 14f);
+            float x = side == EditorToolWindowSidebar.Left ? buttonMax.X + 4f : buttonMin.X - 10f - width;
+            float y = buttonMin.Y + ((buttonMax.Y - buttonMin.Y - height) * 0.5f);
+            Vector2F min = new Vector2F(x, y);
+            Vector2F max = new Vector2F(x + width, y + height);
+            ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.PanelAlt), 5f);
+            drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.BorderStrong), 5f);
+            drawList.AddText(new Vector2F(min.X + 7f, min.Y + ((height - textSize.Y) * 0.5f)),
+                ImGui.GetColorU32(EditorTheme.TextPrimary), displayed);
         }
 
         /// <summary>

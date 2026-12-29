@@ -1360,5 +1360,11 @@
   "ImGuizmo Demo": "Demo de ImGuizmo",
   "Close All Demos": "Cerrar todas las demos",
   "Closed all demo windows.": "Se cerraron todas las ventanas de demo.",
-  "Opened demo: {0}": "Demo abierta: {0}"
+  "Opened demo: {0}": "Demo abierta: {0}",
+  "Move to": "Mover a",
+  "Show Tool Window Names": "Mostrar nombres de ventanas de herramientas",
+  "Left": "Izquierda",
+  "Right": "Derecha",
+  "Top": "Arriba",
+  "Bottom": "Abajo"
 }

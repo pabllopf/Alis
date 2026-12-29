@@ -109,7 +109,9 @@ Console, Changes, History and Export share the bottom dock. The left/right sideb
 match this layout (Hierarchy on the left, Inspector on the right), and the `play` automation
 preset also keeps Hierarchy on the left and Inspector on the right. Optional ImGui sample demos
 start closed, are not docked with production windows and open only from **Window → Demos**; see
-[demo-windows.md](demo-windows.md).
+[demo-windows.md](demo-windows.md). Right-clicking a sidebar tool window button opens a
+context menu with **Hide**, **Move to** (Left/Right/Top/Bottom) and **Show Tool Window Names**;
+see [sidebar-context-menu.md](sidebar-context-menu.md).
 
 ## Metrics and geometry
 
