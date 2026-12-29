@@ -131,6 +131,9 @@ Learn/Community catalog.
   `Background` results list using `Selection` highlights and semantic type icons, a `Canvas`
   preview pane with line numbers, and a footer with the result path plus an accent
   **Open In Right Split** link button. See [search-everywhere.md](search-everywhere.md).
+- **Brand icon:** the Alis application icon is a rounded-square blue gradient tile with a bold
+  white geometric **A** monogram, ice-blue facet and sparkle accent, matching modern game-engine
+  icon conventions. See [alis-logo.md](alis-logo.md).
 - **Notifications:** the Notifications tool window uses a dark `Background` surface with a bold
   header, more/minimize icon buttons, `Timeline` caption with a blue `Clear all` link and rounded
   `PanelAlt` cards containing circular severity icons, messages and `HH:mm` timestamps. The right
