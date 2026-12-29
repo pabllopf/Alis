@@ -108,6 +108,9 @@ namespace Alis.App.Engine.Export
         /// <summary>Gets or sets an optional callback receiving dotnet output lines.</summary>
         public Action<string> OnLog { get; set; }
 
+        /// <summary>Gets or sets an optional callback receiving the started dotnet publish process.</summary>
+        public Action<Process> OnProcessStarted { get; set; }
+
         /// <summary>Gets or sets a cancellation token that aborts the publish process.</summary>
         public CancellationToken CancellationToken { get; set; }
     }
@@ -250,6 +253,57 @@ namespace Alis.App.Engine.Export
                 Description = "iOS Simulator app bundle for Intel Macs."
             }
         };
+
+        /// <summary>
+        /// Pauses or resumes a running exported process using the host OS signal APIs.
+        /// Returns false when the process is unavailable or the platform cannot be controlled.
+        /// </summary>
+        public static bool TrySetProcessPaused(Process process, bool paused)
+        {
+            if (process == null || OperatingSystem.IsBrowser())
+            {
+                return false;
+            }
+
+            try
+            {
+                if (process.HasExited)
+                {
+                    return false;
+                }
+
+                if (OperatingSystem.IsWindows())
+                {
+                    IntPtr handle = process.Handle;
+                    return (paused ? NtSuspendProcess(handle) : NtResumeProcess(handle)) == 0;
+                }
+
+                if (OperatingSystem.IsLinux())
+                {
+                    return Kill(process.Id, paused ? 19 : 18) == 0;
+                }
+
+                if (OperatingSystem.IsMacOS())
+                {
+                    return Kill(process.Id, paused ? 17 : 19) == 0;
+                }
+            }
+            catch
+            {
+                // Process control is best-effort.
+            }
+
+            return false;
+        }
+
+        [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "kill", SetLastError = true)]
+        private static extern int Kill(int pid, int signal);
+
+        [System.Runtime.InteropServices.DllImport("ntdll.dll")]
+        private static extern int NtSuspendProcess(IntPtr processHandle);
+
+        [System.Runtime.InteropServices.DllImport("ntdll.dll")]
+        private static extern int NtResumeProcess(IntPtr processHandle);
 
         /// <summary>Gets available export targets with host-specific NativeAOT preferences resolved.</summary>
         public static IReadOnlyList<EngineExportTarget> GetTargets()
@@ -708,6 +762,15 @@ namespace Alis.App.Engine.Export
                     result.Message = "Could not start dotnet.";
                     result.DurationSeconds = stopwatch.Elapsed.TotalSeconds;
                     return result;
+                }
+
+                try
+                {
+                    request.OnProcessStarted?.Invoke(process);
+                }
+                catch
+                {
+                    // Consumer callbacks must not crash the export process.
                 }
 
                 process.BeginOutputReadLine();

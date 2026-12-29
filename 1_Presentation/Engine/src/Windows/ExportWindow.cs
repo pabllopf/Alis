@@ -59,6 +59,16 @@ namespace Alis.App.Engine.Windows
         /// The ui text buffer
         /// </summary>
         private readonly UiTextBuffer _outputBuffer = new UiTextBuffer(512);
+        /// <summary>The gate guarding active export process state.</summary>
+        private readonly object _exportProcessGate = new object();
+        /// <summary>The active background process identifier.</summary>
+        private int _activeProcessId;
+        /// <summary>The active dotnet publish process.</summary>
+        private Process _activeExportProcess;
+        /// <summary>Whether the active export process is paused.</summary>
+        private bool _activeExportPaused;
+        /// <summary>Number of log lines received for the active export.</summary>
+        private int _activeExportLogCount;
         /// <summary>
         /// The active task
         /// </summary>
@@ -804,8 +814,131 @@ namespace Alis.App.Engine.Windows
             _activeTargetId = targetId;
             _lastResult = null;
             _activeCts = new CancellationTokenSource();
+            EngineExportTarget target = EngineExportService.FindTarget(targetId);
+            string title = target != null
+                ? Loc.F("Building {0}", target.DisplayName)
+                : Loc.F("Building {0}", targetId);
+            string detail = string.IsNullOrEmpty(_projectFile)
+                ? targetId
+                : _projectFile + "  ·  " + targetId;
+            _activeExportLogCount = 0;
+            lock (_exportProcessGate)
+            {
+                _activeExportProcess = null;
+                _activeExportPaused = false;
+            }
+
+            BackgroundProcess process = SpaceWork?.BackgroundProcesses?.Begin(title,
+                Loc.T("Preparing build..."), detail, true, true, OnActiveExportPauseChanged);
+            _activeProcessId = process != null ? process.Id : 0;
             EngineExportRequest request = CreateExportRequest(targetId, _activeCts.Token);
+            request.OnProcessStarted = HandleExportProcessStarted;
+            Action<string> baseLog = request.OnLog;
+            request.OnLog = line =>
+            {
+                baseLog?.Invoke(line);
+                UpdateActiveExportProcessFromLog(line);
+            };
             _activeTask = EngineExportService.ExportAsync(request);
+        }
+
+        /// <summary>Stores the started dotnet process and applies a pending pause request.</summary>
+        private void HandleExportProcessStarted(Process process)
+        {
+            bool paused;
+            lock (_exportProcessGate)
+            {
+                _activeExportProcess = process;
+                paused = _activeExportPaused;
+            }
+
+            if (paused && process != null)
+            {
+                EngineExportService.TrySetProcessPaused(process, true);
+            }
+        }
+
+        /// <summary>Updates the background process entry from dotnet publish output lines.</summary>
+        private void UpdateActiveExportProcessFromLog(string line)
+        {
+            int processId = _activeProcessId;
+            if (processId == 0 || string.IsNullOrWhiteSpace(line))
+            {
+                return;
+            }
+
+            string detail = line.Trim();
+            if (detail.Length > 190)
+            {
+                detail = detail.Substring(0, 187) + "...";
+            }
+
+            int count = Interlocked.Increment(ref _activeExportLogCount);
+            float progress = Math.Clamp(0.10f + (count * 0.015f), 0.10f, 0.88f);
+            SpaceWork?.BackgroundProcesses?.Update(processId, progress, Loc.T("Building project..."), detail, false);
+        }
+
+        /// <summary>Pauses or resumes the active dotnet publish process.</summary>
+        private void OnActiveExportPauseChanged(bool paused)
+        {
+            Process process;
+            int processId = _activeProcessId;
+            lock (_exportProcessGate)
+            {
+                _activeExportPaused = paused;
+                process = _activeExportProcess;
+            }
+
+            if (processId != 0)
+            {
+                SpaceWork?.BackgroundProcesses?.Update(processId,
+                    status: paused ? Loc.T("Build paused.") : Loc.T("Building project..."));
+            }
+
+            if (process != null)
+            {
+                EngineExportService.TrySetProcessPaused(process, paused);
+            }
+        }
+
+        /// <summary>Marks the active background process finished with the export result.</summary>
+        private void FinishActiveExportProcess(EngineExportResult result)
+        {
+            int processId = _activeProcessId;
+            _activeProcessId = 0;
+            lock (_exportProcessGate)
+            {
+                _activeExportProcess = null;
+                _activeExportPaused = false;
+            }
+
+            if (processId == 0)
+            {
+                return;
+            }
+
+            BackgroundProcessCenter processes = SpaceWork?.BackgroundProcesses;
+            if (processes == null)
+            {
+                return;
+            }
+
+            if (result == null)
+            {
+                processes.Fail(processId, Loc.T("Build failed."));
+            }
+            else if (result.Success)
+            {
+                processes.Complete(processId, result.Message);
+            }
+            else if (result.Cancelled)
+            {
+                processes.Cancel(processId, result.Message);
+            }
+            else
+            {
+                processes.Fail(processId, result.Message);
+            }
         }
 
         /// <summary>
@@ -837,6 +970,7 @@ namespace Alis.App.Engine.Windows
                 : Loc.F("Export failed: {0}", result.Message);
             SpaceWork?.Editor?.SetStatus(status);
             SpaceWork?.ConsoleWindow?.WriteLine(status, !result.Success);
+            FinishActiveExportProcess(result);
             NotifyBuildResult(result.Success);
 
             _activeTask = null;
@@ -866,6 +1000,12 @@ namespace Alis.App.Engine.Windows
         private void CancelExport()
         {
             _queue.Clear();
+            if (_activeProcessId != 0)
+            {
+                SpaceWork?.BackgroundProcesses?.Update(_activeProcessId,
+                    status: Loc.T("Cancelling build..."));
+            }
+
             try
             {
                 _activeCts?.Cancel();

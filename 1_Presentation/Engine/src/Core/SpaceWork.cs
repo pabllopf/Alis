@@ -552,6 +552,9 @@ namespace Alis.App.Engine.Core
         /// <summary>Gets the editor notification timeline center.</summary>
         public NotificationCenter Notifications { get; } = new NotificationCenter();
 
+        /// <summary>Gets the active background process tracker shown in the status bar.</summary>
+        public BackgroundProcessCenter BackgroundProcesses { get; } = new BackgroundProcessCenter();
+
         /// <summary>Gets the Rider-style Notifications tool window.</summary>
         internal NotificationsWindow NotificationsWindow { get; }
 

@@ -5,8 +5,10 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Extensions;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Extension.Ai.Agent;
 
 namespace Alis.App.Engine.Agent
@@ -333,7 +335,12 @@ namespace Alis.App.Engine.Agent
                 _taskCancellation = cancellation;
             }
 
-            Task.Run(() => RunTaskCore(systemPrompt, snapshot, mode, history, registry, cancellation));
+            string processDetail = text.Length > 180 ? text.Substring(0, 177) + "..." : text;
+            BackgroundProcess tracked = _spaceWork?.BackgroundProcesses?.Begin(Loc.T("AI agent task"),
+                Loc.T("Running assistant task..."), processDetail, true, false);
+            int processId = tracked != null ? tracked.Id : 0;
+            Task.Run(() => RunTaskCore(systemPrompt, snapshot, mode, history, registry, cancellation,
+                processId));
             return true;
         }
 
@@ -400,7 +407,8 @@ namespace Alis.App.Engine.Agent
         }
 
         private void RunTaskCore(string systemPrompt, AgentSettings settings, string mode,
-            List<AgentChatMessage> history, McpToolRegistry registry, CancellationTokenSource cancellation)
+            List<AgentChatMessage> history, McpToolRegistry registry, CancellationTokenSource cancellation,
+            int processId)
         {
             CancellationToken token = cancellation.Token;
             string finalStatus;
@@ -452,6 +460,22 @@ namespace Alis.App.Engine.Agent
                 }
 
                 cancellation.Dispose();
+            }
+
+            if (processId != 0 && _spaceWork?.BackgroundProcesses != null)
+            {
+                if (_session.State == AgentTaskState.Completed)
+                {
+                    _spaceWork.BackgroundProcesses.Complete(processId, finalStatus);
+                }
+                else if (_session.State == AgentTaskState.Cancelled)
+                {
+                    _spaceWork.BackgroundProcesses.Cancel(processId, finalStatus);
+                }
+                else
+                {
+                    _spaceWork.BackgroundProcesses.Fail(processId, finalStatus);
+                }
             }
 
             EditorAutomationController automation = _editorAutomation;
