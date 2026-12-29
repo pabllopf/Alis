@@ -236,8 +236,9 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   changing the current selection until an option is chosen.
 - **Media previews:** canvas `#191A1C`, checkerboard built from `PanelAlt`/`SurfaceHover`, amber
   selection frame and blue zoom/transport actions.
-- **Background processes:** active background tasks render in the bottom status bar as a muted
-  title, thin rounded progress track with accent blue fill (animated when indeterminate, amber
+- **Background processes:** active background tasks render in the bottom status bar directly
+  left of the red error counter as a muted title, thin rounded progress track with accent blue
+  fill (animated when indeterminate, amber
   when paused) and a circular pause/play button. Clicking the widget opens a rounded dark
   `Background` **Processes** popup anchored above the bar with centered title, minimize dash,
   scrollable process rows, progress bars, pause buttons and two muted detail lines. See

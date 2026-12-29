@@ -7,7 +7,9 @@ full Processes panel is opened only by clicking that widget.
 
 ## Status bar widget
 
-`BottomMenu.DrawOverlayProcessWidget` draws the compact entry on the bottom status bar:
+`BottomMenu.DrawOverlayProcessWidget` draws the compact entry on the bottom status bar,
+right-aligned immediately beside the red error and amber warning counters so build/background
+failures and progress are visible without scanning the middle of the bar:
 
 - Process title (single line, ellipsized) followed by a thin rounded progress track (`4 px`)
   with a blue accent fill. Indeterminate running processes show an animated short blue segment;

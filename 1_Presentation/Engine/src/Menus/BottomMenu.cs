@@ -172,7 +172,6 @@ namespace Alis.App.Engine.Menus
                 DrawOverlayText(drawList, ref cursor, y, Loc.F("{0} joints", editor.Scene.Joints.Count), TextDim, 4f);
             }
 
-            DrawOverlayProcessWidget(drawList, ref cursor, y, x, width);
             ConsoleMetrics metrics = SpaceWork.ConsoleWindow != null ? SpaceWork.ConsoleWindow.Metrics : default;
             float rightCursor = x + width - 6f;
 
@@ -211,6 +210,8 @@ namespace Alis.App.Engine.Menus
                 EditorTheme.Warning, Loc.T("Open console filtered to warnings"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Warnings);
             DrawOverlayStatusButton(drawList, ref rightCursor, y, x, width, $"{FontAwesome5.TimesCircle} {metrics.Errors}",
                 EditorTheme.Error, Loc.T("Open console filtered to errors"), tools, SpaceWork.ConsoleWindow, ConsoleFilter.Errors);
+            LastErrorsButtonMinX = rightCursor + 5f;
+            DrawOverlayProcessWidget(drawList, ref rightCursor, y, cursor);
             RenderProcessPopup();
         }
 

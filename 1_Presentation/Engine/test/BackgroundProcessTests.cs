@@ -63,6 +63,11 @@ namespace Alis.App.Engine.Test
             Assert.True(compact.Valid != 0);
             Assert.True(compact.TotalVtxCount > 0);
             Assert.False(menu.IsProcessPopupOpen);
+            Assert.True(menu.LastProcessWidgetMax.X > 0f);
+            Assert.True(menu.LastProcessWidgetMax.X <= menu.LastErrorsButtonMinX,
+                "Process widget must sit to the left of the error status button.");
+            Assert.True(menu.LastErrorsButtonMinX - menu.LastProcessWidgetMax.X <= 24f,
+                "Process widget must sit directly beside the error status button.");
 
             menu.SetProcessPopupOpenForTests(true);
             ImDrawData popup = session.RenderWindow(menu.RenderInline);

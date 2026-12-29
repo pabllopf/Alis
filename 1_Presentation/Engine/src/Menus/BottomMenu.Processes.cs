@@ -26,6 +26,15 @@ namespace Alis.App.Engine.Menus
         /// <summary>Gets whether the Processes popup is open.</summary>
         internal bool IsProcessPopupOpen => _processPopupOpen;
 
+        /// <summary>Gets the screen-space top-left of the last rendered process widget.</summary>
+        internal Vector2F LastProcessWidgetMin { get; private set; }
+
+        /// <summary>Gets the screen-space bottom-right of the last rendered process widget.</summary>
+        internal Vector2F LastProcessWidgetMax { get; private set; }
+
+        /// <summary>Gets the left edge of the error status button rendered in the last frame.</summary>
+        internal float LastErrorsButtonMinX { get; private set; }
+
         /// <summary>Opens or closes the Processes popup for focused rendering tests.</summary>
         internal void SetProcessPopupOpenForTests(bool open)
         {
@@ -34,12 +43,14 @@ namespace Alis.App.Engine.Menus
         }
 
         /// <summary>
-        /// Draws the compact background process indicator on the bottom bar. Clicking the
+        /// Draws the compact background process indicator on the bottom bar, right-aligned
+        /// immediately to the left of the error/warning status buttons. Clicking the
         /// title/progress area opens the Processes popup; the round button pauses/resumes.
         /// </summary>
-        private void DrawOverlayProcessWidget(ImDrawListPtr drawList, ref float cursor, float y, float barStart,
-            float barWidth)
+        private void DrawOverlayProcessWidget(ImDrawListPtr drawList, ref float rightCursor, float y, float leftLimit)
         {
+            LastProcessWidgetMin = default;
+            LastProcessWidgetMax = default;
             BackgroundProcessCenter center = SpaceWork?.BackgroundProcesses;
             if (center == null)
             {
@@ -61,23 +72,21 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
-            float rightReserve = 430f;
-            float maxLeft = barStart + barWidth - rightReserve;
-            float available = maxLeft - cursor - 12f;
+            float rightEdge = rightCursor - 3f;
+            float available = rightEdge - leftLimit - 8f;
             if (available < 130f)
             {
                 return;
             }
 
-            DrawOverlaySeparator(drawList, ref cursor, y);
             float widgetWidth = MathF.Min(320f, available);
             if (_processPopupOpen)
             {
                 string hideText = Loc.F("Hide processes ({0})", activeCount);
                 Vector2F hideSize = MeasureOverlayText(hideText);
                 float hideWidth = MathF.Min(widgetWidth, hideSize.X + 10f);
-                Vector2F hideMin = new Vector2F(cursor, y + 3f);
-                Vector2F hideMax = new Vector2F(cursor + hideWidth, y + 23f);
+                Vector2F hideMin = new Vector2F(rightEdge - hideWidth, y + 3f);
+                Vector2F hideMax = new Vector2F(rightEdge, y + 23f);
                 bool hideHovered = ImGui.IsMouseHoveringRect(hideMin, hideMax);
                 if (hideHovered)
                 {
@@ -92,12 +101,14 @@ namespace Alis.App.Engine.Menus
                 drawList.AddText(
                     new Vector2F(hideMin.X + 5f, y + ((bottomMenuHeight - hideSize.Y) * 0.5f)),
                     ImGui.GetColorU32(hideHovered ? TextBright : EditorTheme.TextSecondary), hideText);
-                cursor += hideWidth + 8f;
+                LastProcessWidgetMin = hideMin;
+                LastProcessWidgetMax = hideMax;
+                rightCursor = hideMin.X - 8f;
                 return;
             }
 
-            Vector2F start = new Vector2F(cursor, y + 2f);
-            Vector2F end = new Vector2F(cursor + widgetWidth, y + 24f);
+            Vector2F start = new Vector2F(rightEdge - widgetWidth, y + 2f);
+            Vector2F end = new Vector2F(rightEdge, y + 24f);
             bool hovered = ImGui.IsMouseHoveringRect(start, end);
             bool canPause = current.CanPause;
             Vector2F pauseCenter = new Vector2F(end.X - 14f, start.Y + 11f);
@@ -144,7 +155,9 @@ namespace Alis.App.Engine.Menus
                     ImGui.GetColorU32(iconColor));
             }
 
-            cursor += widgetWidth + 8f;
+            LastProcessWidgetMin = start;
+            LastProcessWidgetMax = end;
+            rightCursor = start.X - 8f;
         }
 
         /// <summary>Draws the shared thin progress bar used by the status widget and popup.</summary>
