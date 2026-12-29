@@ -201,17 +201,41 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.NotNull(editor.Scene.FindObject(parent.Id));
         }
 
-        /// <summary>The hierarchy window renders nested parent/child rows with collapse arrows.</summary>
+        /// <summary>The hierarchy window renders the scene root and nested parent/child rows with collapse arrows.</summary>
         [NativeImGuiFact]
         public void SolutionWindow_RendersNestedHierarchy()
         {
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
             EditorState editor = spaceWork.Editor;
+            editor.Scene.Name = "SampleScene";
             editor.Scene.Objects.Clear();
             editor.Scene.NextId = 1;
             SceneObject parent = editor.CreateObject(SceneShapeKind.Empty, new Vector2F(50f, 50f));
-            editor.CreateChildObject(parent, SceneShapeKind.Rectangle, "Child");
+            SceneObject child = editor.CreateChildObject(parent, SceneShapeKind.Rectangle, "Child");
+            SolutionWindow window = new SolutionWindow(spaceWork);
+            ImDrawData drawData = session.RenderWindow(window.Render);
+            Assert.True(drawData.Valid != 0);
+            Assert.True(drawData.TotalVtxCount > 0);
+
+            window.SceneRootCollapsed = true;
+            ImDrawData collapsedData = session.RenderWindow(window.Render);
+            Assert.True(collapsedData.Valid != 0);
+            Assert.True(collapsedData.TotalVtxCount > 0);
+
+            Assert.True(window.RevealObject(editor, child.Id));
+            Assert.False(window.SceneRootCollapsed);
+        }
+
+        /// <summary>The hierarchy window still renders its scene root row for an empty scene.</summary>
+        [NativeImGuiFact]
+        public void SolutionWindow_EmptyScene_RendersSceneRootRow()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            EditorState editor = spaceWork.Editor;
+            editor.Scene.Name = "EmptyScene";
+            editor.Scene.Objects.Clear();
             SolutionWindow window = new SolutionWindow(spaceWork);
             ImDrawData drawData = session.RenderWindow(window.Render);
             Assert.True(drawData.Valid != 0);

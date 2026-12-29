@@ -28,8 +28,17 @@ namespace Alis.App.Engine.Windows
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
         /// <summary>Objects whose hierarchy subtrees are collapsed.</summary>
         private readonly HashSet<int> _collapsedObjects = new HashSet<int>();
+        /// <summary>Whether the active scene root row is collapsed in the hierarchy.</summary>
+        private bool _sceneRootCollapsed;
         /// <summary>ImGui drag-drop payload type for hierarchy drag and drop.</summary>
         internal const string HierarchyPayloadType = "ALIS_HIERARCHY_OBJECT";
+
+        /// <summary>Gets or sets whether the scene root row is collapsed; used by tests.</summary>
+        internal bool SceneRootCollapsed
+        {
+            get => _sceneRootCollapsed;
+            set => _sceneRootCollapsed = value;
+        }
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="SolutionWindow" /> class.
@@ -74,6 +83,7 @@ namespace Alis.App.Engine.Windows
             _searchBuffer.InputText("##HierarchySearch", 128, ImGuiInputTextFlags.None);
             string filter = _searchBuffer.Text.Trim();
             ImGui.Separator();
+            ImGui.TextDisabled(Loc.T("Name"));
 
             ImGui.BeginChild("##HierarchyList", ImGui.GetContentRegionAvail(), false, ImGuiWindowFlags.HorizontalScrollbar);
             RenderObjects(editor, filter);
@@ -134,14 +144,9 @@ namespace Alis.App.Engine.Windows
         private void RenderObjects(EditorState editor, string filter)
         {
             List<SceneObject> roots = SceneHierarchy.GetRoots(editor.Scene);
-            if (roots.Count == 0)
-            {
-                ImGui.TextDisabled(Loc.T("The scene is empty."));
-                return;
-            }
-
+            bool filtering = !string.IsNullOrEmpty(filter);
             HashSet<int> filterMatches = null;
-            if (!string.IsNullOrEmpty(filter))
+            if (filtering)
             {
                 filterMatches = new HashSet<int>();
                 for (int i = 0; i < editor.Scene.Objects.Count; i++)
@@ -185,16 +190,77 @@ namespace Alis.App.Engine.Windows
                 }
             }
 
+            bool sceneExpanded = RenderSceneRootRow(editor, filtering);
+            if (!sceneExpanded)
+            {
+                return;
+            }
+
+            if (roots.Count == 0)
+            {
+                RenderIndentedEmptyMessage(Loc.T("The scene is empty."));
+                return;
+            }
+
             bool rendered = false;
             for (int i = 0; i < roots.Count; i++)
             {
-                rendered |= RenderObjectNode(editor, roots[i], filterMatches, 0, !string.IsNullOrEmpty(filter));
+                rendered |= RenderObjectNode(editor, roots[i], filterMatches, 1, filtering);
             }
 
-            if (!rendered)
+            if (!rendered && filtering)
             {
-                ImGui.TextDisabled(Loc.T("No matching objects."));
+                RenderIndentedEmptyMessage(Loc.T("No matching objects."));
             }
+        }
+
+        /// <summary>Renders the Unity-style scene root row with its scene cube glyph and foldout.</summary>
+        private bool RenderSceneRootRow(EditorState editor, bool filtering)
+        {
+            bool collapsed = _sceneRootCollapsed && !filtering;
+            const float iconWidth = 16f;
+            ImGui.PushId("HierarchySceneRoot");
+
+            if (ImGui.ArrowButton("##HierarchySceneExpand", collapsed ? ImGuiDir.Right : ImGuiDir.Down) && !filtering)
+            {
+                _sceneRootCollapsed = !_sceneRootCollapsed;
+                collapsed = _sceneRootCollapsed;
+            }
+
+            ImGui.SameLine(0f, 4f);
+            Vector2F iconMin = ImGui.GetCursorScreenPos();
+            float frameHeight = ImGui.GetFrameHeight();
+            Vector2F iconMax = new Vector2F(iconMin.X + iconWidth, iconMin.Y + frameHeight);
+            ImGui.Dummy(new Vector2F(iconWidth, frameHeight));
+            string sceneName = string.IsNullOrWhiteSpace(editor.Scene.Name) ? Loc.T("Untitled Scene") : editor.Scene.Name;
+            GameObjectIcons.Draw(ImGui.GetWindowDrawList(), SceneObjectIcon.Cube,
+                new Vector2F(iconMin.X + 1f, iconMin.Y + 2f),
+                new Vector2F(iconMax.X - 1f, iconMax.Y - 2f),
+                EditorTheme.TextPrimary);
+
+            ImGui.SameLine(0f, 4f);
+            float available = MathF.Max(80f, ImGui.GetContentRegionAvail().X);
+            if (ImGui.Selectable($"{sceneName}##HierarchySceneName", false, ImGuiSelectableFlags.None,
+                    new Vector2F(available, 0f)) && !filtering)
+            {
+                _sceneRootCollapsed = !_sceneRootCollapsed;
+                collapsed = _sceneRootCollapsed;
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(sceneName);
+            }
+
+            ImGui.PopId();
+            return !collapsed;
+        }
+
+        /// <summary>Renders an indented empty-state message below the scene root row.</summary>
+        private static void RenderIndentedEmptyMessage(string message)
+        {
+            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + 22f);
+            ImGui.TextDisabled(message);
         }
 
         /// <summary>Renders one hierarchy row and its children recursively.</summary>
@@ -385,6 +451,7 @@ namespace Alis.App.Engine.Windows
             }
 
             _searchBuffer.Write(string.Empty);
+            _sceneRootCollapsed = false;
             int parentId = sceneObject.ParentId;
             int guard = 0;
             while (parentId != 0 && guard++ < 1024)

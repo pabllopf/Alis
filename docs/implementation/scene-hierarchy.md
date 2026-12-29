@@ -24,9 +24,14 @@ transforms.
 
 ## Hierarchy window and context menu
 
-- The Hierarchy window renders a nested tree with expand/collapse arrows and indentation. In the
-  default editor layout it is docked on the left; the Inspector is docked on the right.
-  Search keeps matching objects, their ancestor path and descendants of matching parents.
+- The Hierarchy window renders the active scene as a Unity-style scene root row: a foldout
+  arrow, an isometric scene cube glyph and the scene name (`SampleScene`, etc.), with the scene
+  objects nested underneath as indented parent/child rows. The list has a muted `Name` header;
+  collapsing the scene root hides all object rows and clicking it again expands them. Search
+  forces the scene root expanded to show matches, and revealing a hierarchy object clears a
+  collapsed scene root. In the default editor layout the Hierarchy is docked on the left; the
+  Inspector is docked on the right. Search keeps matching objects, their ancestor path and
+  descendants of matching parents.
 - Dragging one hierarchy object onto another parents the dragged object under the drop target
   while preserving its world transform.
 - The GameObject context menu adds **Set Parent** (including **None** to unparent) and
@@ -38,4 +43,5 @@ transforms.
 
 `SceneHierarchyTests` covers transform composition, inherited active/visible state, reparenting
 with world-transform preservation, cycle rejection, codec round-trip and corrupt-link
-normalization, editor create/duplicate/delete/undo behavior and nested hierarchy rendering.
+normalization, editor create/duplicate/delete/undo behavior, scene-root/nested hierarchy
+rendering, collapsed scene reveal and empty-scene rendering.
