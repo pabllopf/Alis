@@ -55,6 +55,10 @@ namespace Alis.App.Engine.Windows
         /// The ui text buffer
         /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
+        /// <summary>Cache key for the global asset search results.</summary>
+        private string _searchCacheKey = string.Empty;
+        /// <summary>Cached recursive search results for the current query.</summary>
+        private readonly List<AssetItem> _searchCache = new List<AssetItem>();
         /// <summary>
         /// The preview
         /// </summary>
@@ -298,6 +302,7 @@ namespace Alis.App.Engine.Windows
         public void RefreshAssets(bool clearPreview = true)
         {
             _embeddedDirty = true;
+            InvalidateSearchCache();
             if (clearPreview)
             {
                 _previewKey = string.Empty;
@@ -359,6 +364,7 @@ namespace Alis.App.Engine.Windows
                     _lastProjectRoot = projectRoot;
                     _lastEmbeddedMode = embeddedMode;
                     _embeddedDirty = true;
+                    InvalidateSearchCache();
                     currentPath = $"{Path.DirectorySeparatorChar}Assets";
                     _selectedDirectory = string.Empty;
                     ClearSelection();
@@ -501,6 +507,7 @@ namespace Alis.App.Engine.Windows
             if (_searchBuffer.InputText("##SearchBar", 128))
             {
                 searchText = _searchBuffer.Text.Trim();
+                InvalidateSearchCache();
             }
 
             if (ImGui.IsItemHovered())
@@ -517,6 +524,7 @@ namespace Alis.App.Engine.Windows
                 {
                     _searchBuffer.Write(string.Empty);
                     searchText = string.Empty;
+                    InvalidateSearchCache();
                 }
             }
             else
@@ -831,27 +839,28 @@ namespace Alis.App.Engine.Windows
             bool childOpen = ImGui.BeginChild("FilesAndFoldersRegion", new Vector2F(0f, filesHeight), true, ImGuiWindowFlags.HorizontalScrollbar);
             if (childOpen)
             {
-                List<AssetItem> folders = GetItems(GetRelativeFolder(), projectRoot, embeddedMode, true);
-                List<AssetItem> files = GetItems(GetRelativeFolder(), projectRoot, embeddedMode, false);
-                string filter = searchText;
-                if (!string.IsNullOrEmpty(filter))
+                if (!string.IsNullOrWhiteSpace(searchText))
                 {
-                    folders = folders.Where(item => item.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
-                    files = files.Where(item => item.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToList();
-                }
-
-                if (folders.Count == 0 && files.Count == 0)
-                {
-                    ImGui.Spacing();
-                    ImGui.TextDisabled(Loc.T("No assets found in this folder."));
-                }
-                else if (_listView)
-                {
-                    RenderListView(folders, files);
+                    List<AssetItem> searchResults = CollectSearchItems(searchText, projectRoot, embeddedMode);
+                    RenderSearchResults(searchResults);
                 }
                 else
                 {
-                    RenderGridView(folders, files);
+                    List<AssetItem> folders = GetItems(GetRelativeFolder(), projectRoot, embeddedMode, true);
+                    List<AssetItem> files = GetItems(GetRelativeFolder(), projectRoot, embeddedMode, false);
+                    if (folders.Count == 0 && files.Count == 0)
+                    {
+                        ImGui.Spacing();
+                        ImGui.TextDisabled(Loc.T("No assets found in this folder."));
+                    }
+                    else if (_listView)
+                    {
+                        RenderListView(folders, files);
+                    }
+                    else
+                    {
+                        RenderGridView(folders, files);
+                    }
                 }
             }
 
@@ -871,6 +880,224 @@ namespace Alis.App.Engine.Windows
             {
                 ImGui.TextDisabled(Loc.F("Folder: {0}", _selectedDirectory));
             }
+        }
+
+        /// <summary>Clears cached recursive asset search results.</summary>
+        private void InvalidateSearchCache()
+        {
+            _searchCacheKey = string.Empty;
+            _searchCache.Clear();
+        }
+
+        /// <summary>Clears the active asset search query and its cached results.</summary>
+        private void ClearSearch()
+        {
+            _searchBuffer.Write(string.Empty);
+            searchText = string.Empty;
+            InvalidateSearchCache();
+        }
+
+        /// <summary>
+        ///     Recursively searches every folder under Assets for files and folders matching all
+        ///     whitespace-separated query tokens. Cached by query, project root and browser revision.
+        /// </summary>
+        private List<AssetItem> CollectSearchItems(string query, string projectRoot, bool embeddedMode)
+        {
+            string normalizedQuery = (query ?? string.Empty).Trim();
+            if (normalizedQuery.Length == 0)
+            {
+                return new List<AssetItem>();
+            }
+
+            string cacheKey = (projectRoot ?? string.Empty) + "|" + (embeddedMode ? "1" : "0") + "|" +
+                              BrowserLocalFileSystem.Current.Revision.ToString(CultureInfo.InvariantCulture) + "|" +
+                              normalizedQuery;
+            if (string.Equals(_searchCacheKey, cacheKey, StringComparison.Ordinal))
+            {
+                return _searchCache;
+            }
+
+            _searchCacheKey = cacheKey;
+            _searchCache.Clear();
+            string[] tokens = normalizedQuery.Split(new[] {' ', '\t'}, StringSplitOptions.RemoveEmptyEntries);
+            HashSet<string> visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            CollectSearchItemsInFolder(string.Empty, 0, tokens, projectRoot, embeddedMode, visited);
+            _searchCache.Sort((left, right) =>
+            {
+                if (left.IsDirectory != right.IsDirectory)
+                {
+                    return left.IsDirectory ? -1 : 1;
+                }
+
+                return string.Compare(left.RelativePath, right.RelativePath, StringComparison.OrdinalIgnoreCase);
+            });
+            return _searchCache;
+        }
+
+        /// <summary>Recursively walks one assets folder and collects matching search options.</summary>
+        private void CollectSearchItemsInFolder(string folder, int depth, string[] tokens, string projectRoot,
+            bool embeddedMode, HashSet<string> visited)
+        {
+            if (depth > 32 || _searchCache.Count >= 500 || !visited.Add(folder))
+            {
+                return;
+            }
+
+            List<AssetItem> files = GetItems(folder, projectRoot, embeddedMode, false);
+            for (int i = 0; i < files.Count && _searchCache.Count < 500; i++)
+            {
+                if (MatchesAssetSearch(files[i], tokens))
+                {
+                    _searchCache.Add(files[i]);
+                }
+            }
+
+            List<AssetItem> folders = GetItems(folder, projectRoot, embeddedMode, true);
+            for (int i = 0; i < folders.Count && _searchCache.Count < 500; i++)
+            {
+                AssetItem child = folders[i];
+                if (MatchesAssetSearch(child, tokens))
+                {
+                    _searchCache.Add(child);
+                }
+
+                CollectSearchItemsInFolder(child.RelativePath, depth + 1, tokens, projectRoot, embeddedMode, visited);
+            }
+        }
+
+        /// <summary>Returns whether a file or folder matches every search token in its name or path.</summary>
+        private static bool MatchesAssetSearch(AssetItem item, string[] tokens)
+        {
+            string haystack = (item.Name ?? string.Empty) + " " + (item.RelativePath ?? string.Empty);
+            for (int i = 0; i < tokens.Length; i++)
+            {
+                if (haystack.IndexOf(tokens[i], StringComparison.OrdinalIgnoreCase) < 0)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Renders global search results with full paths and click-to-locate navigation.</summary>
+        private void RenderSearchResults(List<AssetItem> results)
+        {
+            if (results.Count == 0)
+            {
+                ImGui.Spacing();
+                ImGui.TextDisabled(Loc.F("No assets match \"{0}\".", searchText));
+                return;
+            }
+
+            ImGui.TextDisabled(Loc.F("{0} results across all folders", results.Count));
+            ImGui.Separator();
+            float width = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
+            const float rowHeight = 40f;
+            for (int i = 0; i < results.Count; i++)
+            {
+                AssetItem item = results[i];
+                Vector2F rowStart = ImGui.GetCursorScreenPos();
+                bool clicked = ImGui.InvisibleButton("##assetSearchResult" + i, new Vector2F(width, rowHeight));
+                bool hovered = ImGui.IsItemHovered();
+                Vector2F rowEnd = new Vector2F(rowStart.X + width, rowStart.Y + rowHeight);
+                ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+                if (hovered)
+                {
+                    drawList.AddRectFilled(rowStart, rowEnd, ImGui.GetColorU32(EditorTheme.SurfaceHover), 4f);
+                }
+
+                EditorIconKind icon = item.IsDirectory ? EditorIconKind.Folder : EditorIcons.ForPath(item.Name);
+                EditorIcons.Draw(drawList, icon, new Vector2F(rowStart.X + 8f, rowStart.Y + 10f),
+                    new Vector2F(rowStart.X + 28f, rowStart.Y + 30f), ImGui.GetColorU32(EditorIcons.ColorFor(icon)));
+                string detail = item.IsDirectory
+                    ? Loc.T("Folder")
+                    : EditorIcons.DescribeAssetType(item.Name) +
+                      (item.Size > 0 ? "  ·  " + FormatFileSize(item.Size) : string.Empty);
+                float detailWidth = EditorUi.MeasureText(detail).X;
+                float textWidth = MathF.Max(40f, width - detailWidth - 56f);
+                EditorUi.DrawTextEllipsized(drawList, item.Name, new Vector2F(rowStart.X + 34f, rowStart.Y + 4f),
+                    textWidth, ImGui.GetColorU32(hovered ? EditorTheme.TextPrimary : EditorTheme.TextSecondary));
+                string location = item.IsDirectory
+                    ? "Assets/" + item.RelativePath + "/"
+                    : "Assets/" + item.RelativePath;
+                EditorUi.DrawTextEllipsized(drawList, location, new Vector2F(rowStart.X + 34f, rowStart.Y + 21f),
+                    MathF.Max(40f, width - 46f), ImGui.GetColorU32(EditorTheme.TextMuted));
+                drawList.AddText(new Vector2F(rowEnd.X - detailWidth - 8f, rowStart.Y + 11f),
+                    ImGui.GetColorU32(EditorTheme.TextMuted), detail);
+                if (hovered)
+                {
+                    ImGui.SetTooltip(Loc.T("Click to open this location"));
+                }
+
+                if (clicked)
+                {
+                    ActivateSearchItem(item);
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Navigates from a global search result to its folder and selects/reveals a file result.
+        /// </summary>
+        private void ActivateSearchItem(AssetItem item)
+        {
+            if (item == null)
+            {
+                return;
+            }
+
+            string relative = (item.RelativePath ?? string.Empty).Replace('\\', '/').TrimStart('/');
+            if (item.IsDirectory)
+            {
+                ClearSearch();
+                SetCurrentFolder(relative);
+                SpaceWork?.Editor?.SetStatus(Loc.F("Folder: {0}", relative));
+                return;
+            }
+
+            int slash = relative.LastIndexOf('/');
+            string folder = slash >= 0 ? relative.Substring(0, slash) : string.Empty;
+            ClearSearch();
+            SetCurrentFolder(folder);
+            _selectedDirectory = string.Empty;
+            _selectedFile = item.Key;
+            OpenPreview(item, false, true);
+            SpaceWork?.Editor?.SetStatus(Loc.F("Located asset: {0}", relative));
+        }
+
+        /// <summary>Returns matching asset paths across all folders for tests.</summary>
+        internal List<string> GetSearchResultPathsForTests(string query, string projectRoot)
+        {
+            searchText = query ?? string.Empty;
+            bool embeddedMode = IsEmbeddedMode(projectRoot);
+            List<AssetItem> results = CollectSearchItems(searchText, projectRoot, embeddedMode);
+            List<string> paths = new List<string>();
+            for (int i = 0; i < results.Count; i++)
+            {
+                paths.Add(results[i].RelativePath);
+            }
+
+            return paths;
+        }
+
+        /// <summary>Clicks a global search result by relative path for tests.</summary>
+        internal bool ActivateSearchResultForTests(string query, string projectRoot, string relativePath)
+        {
+            searchText = query ?? string.Empty;
+            bool embeddedMode = IsEmbeddedMode(projectRoot);
+            List<AssetItem> results = CollectSearchItems(searchText, projectRoot, embeddedMode);
+            for (int i = 0; i < results.Count; i++)
+            {
+                if (string.Equals(results[i].RelativePath, relativePath, StringComparison.OrdinalIgnoreCase))
+                {
+                    ActivateSearchItem(results[i]);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -1266,6 +1493,7 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         private void CreateNewFolder()
         {
+            InvalidateSearchCache();
             if (BrowserLocalFileSystem.Current.CanUseFiles)
             {
 

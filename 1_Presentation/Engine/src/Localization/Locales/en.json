@@ -1366,5 +1366,10 @@
   "Left": "Left",
   "Right": "Right",
   "Top": "Top",
-  "Bottom": "Bottom"
+  "Bottom": "Bottom",
+  "No assets match \"{0}\".": "No assets match \"{0}\".",
+  "{0} results across all folders": "{0} results across all folders",
+  "Folder": "Folder",
+  "Click to open this location": "Click to open this location",
+  "Located asset: {0}": "Located asset: {0}"
 }

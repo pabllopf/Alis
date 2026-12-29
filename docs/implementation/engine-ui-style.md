@@ -160,7 +160,10 @@ see [sidebar-context-menu.md](sidebar-context-menu.md).
   this strip; menus remain in the native macOS menu bar or in-window menu groups on other hosts.
 - **Asset browser:** selected tiles use `Selection` with `SelectionBorder`; hovered tiles use
   `SurfaceHover`; resting tiles use `PanelAlt` with a `Border` outline. Folder rows and list rows
-  follow the same selected/hover colours. **Import Package...** and **Export Package...** open
+  follow the same selected/hover colours. The search field recursively searches every folder
+  under `Assets/`, shows matching folders/files with full paths and navigates to the folder and
+  selected file when a result is clicked; see
+  [asset-browser-search.md](asset-browser-search.md). **Import Package...** and **Export Package...** open
   modal dialogs for portable `.alispkg` asset packages with selection lists, conflict policies,
   SHA-256 verification and metadata sidecar preservation; see
   [asset-packages.md](asset-packages.md).

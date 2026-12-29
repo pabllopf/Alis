@@ -1366,5 +1366,10 @@
   "Left": "Esquerda",
   "Right": "Direita",
   "Top": "Topo",
-  "Bottom": "Base"
+  "Bottom": "Base",
+  "No assets match \"{0}\".": "Nenhum asset corresponde a \"{0}\".",
+  "{0} results across all folders": "{0} resultados em todas as pastas",
+  "Folder": "Pasta",
+  "Click to open this location": "Clique para abrir este local",
+  "Located asset: {0}": "Asset localizado: {0}"
 }
