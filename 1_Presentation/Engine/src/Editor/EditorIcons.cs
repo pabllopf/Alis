@@ -760,6 +760,132 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Triangulates a simple polygon (convex or concave) with ear clipping so fills never
+        ///     overdraw wedges or leave holes in folder and other custom vector icons.
+        /// </summary>
+        internal static int[] TriangulatePolygon(Vector2F[] points, out int triangleCount)
+        {
+            triangleCount = 0;
+            if (points == null || points.Length < 3)
+            {
+                return Array.Empty<int>();
+            }
+
+            int count = points.Length;
+            float area = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                Vector2F a = points[i];
+                Vector2F b = points[(i + 1) % count];
+                area += (a.X * b.Y) - (b.X * a.Y);
+            }
+
+            if (MathF.Abs(area) < 0.0001f)
+            {
+                return Array.Empty<int>();
+            }
+
+            float orientation = area >= 0f ? 1f : -1f;
+            int[] indices = new int[count];
+            for (int i = 0; i < count; i++)
+            {
+                indices[i] = i;
+            }
+
+            int[] triangles = new int[(count - 2) * 3];
+            int write = 0;
+            int guard = 0;
+            while (count > 3 && guard < points.Length * points.Length)
+            {
+                bool clipped = false;
+                for (int i = 0; i < count; i++)
+                {
+                    int ia = indices[(i + count - 1) % count];
+                    int ib = indices[i];
+                    int ic = indices[(i + 1) % count];
+                    Vector2F a = points[ia];
+                    Vector2F b = points[ib];
+                    Vector2F c = points[ic];
+                    if (Cross(a, b, c) * orientation <= 0.0001f)
+                    {
+                        continue;
+                    }
+
+                    bool containsPoint = false;
+                    for (int j = 0; j < count; j++)
+                    {
+                        int ip = indices[j];
+                        if (ip == ia || ip == ib || ip == ic)
+                        {
+                            continue;
+                        }
+
+                        if (PointInTriangle(points[ip], a, b, c, orientation))
+                        {
+                            containsPoint = true;
+                            break;
+                        }
+                    }
+
+                    if (containsPoint)
+                    {
+                        continue;
+                    }
+
+                    triangles[write++] = ia;
+                    triangles[write++] = ib;
+                    triangles[write++] = ic;
+                    for (int k = i; k < count - 1; k++)
+                    {
+                        indices[k] = indices[k + 1];
+                    }
+
+                    count--;
+                    guard++;
+                    clipped = true;
+                    break;
+                }
+
+                if (!clipped)
+                {
+                    // Fallback for degenerate input so a malformed path still produces a fill.
+                    for (int i = 1; i < count - 1; i++)
+                    {
+                        triangles[write++] = indices[0];
+                        triangles[write++] = indices[i];
+                        triangles[write++] = indices[i + 1];
+                    }
+
+                    count = 0;
+                    break;
+                }
+            }
+
+            if (count == 3)
+            {
+                triangles[write++] = indices[0];
+                triangles[write++] = indices[1];
+                triangles[write++] = indices[2];
+            }
+
+            triangleCount = write / 3;
+            return triangles;
+        }
+
+        private static float Cross(Vector2F a, Vector2F b, Vector2F c)
+        {
+            return ((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X));
+        }
+
+        private static bool PointInTriangle(Vector2F point, Vector2F a, Vector2F b, Vector2F c, float orientation)
+        {
+            float c1 = Cross(a, b, point) * orientation;
+            float c2 = Cross(b, c, point) * orientation;
+            float c3 = Cross(c, a, point) * orientation;
+            return c1 >= -0.0001f && c2 >= -0.0001f && c3 >= -0.0001f;
+        }
+
+        /// <summary>
         /// Draws the folder using the specified c
         /// </summary>
         /// <param name="c">The </param>
@@ -1434,15 +1560,22 @@ namespace Alis.App.Engine.Editor
             /// <param name="alpha">The alpha</param>
             public void FillPoly(Vector2F[] points, float alpha = 1f)
             {
-                if (points.Length < 3)
+                int[] triangles = TriangulatePolygon(points, out int triangleCount);
+                if (triangleCount <= 0)
                 {
                     return;
                 }
 
                 uint color = alpha >= 1f ? Color : ColorWithAlpha(alpha);
-                for (int i = 1; i < points.Length - 1; i++)
+                Vector2F uv = ImGui.GetFontTexUvWhitePixel();
+                // Raw non-anti-aliased interior triangles avoid overlapping alpha seams between
+                // adjacent triangles; the outline stroke supplies the crisp icon silhouette.
+                _drawList.PrimReserve(triangleCount * 3, triangleCount * 3);
+                for (int i = 0; i < triangleCount; i++)
                 {
-                    _drawList.AddTriangleFilled(points[0], points[i], points[i + 1], color);
+                    _drawList.PrimVtx(points[triangles[(i * 3)]], uv, color);
+                    _drawList.PrimVtx(points[triangles[(i * 3) + 1]], uv, color);
+                    _drawList.PrimVtx(points[triangles[(i * 3) + 2]], uv, color);
                 }
             }
 
@@ -1458,15 +1591,14 @@ namespace Alis.App.Engine.Editor
                     return;
                 }
 
-                for (int i = 0; i < points.Length - 1; i++)
+                if (points.Length == 2)
                 {
-                    _drawList.AddLine(points[i], points[i + 1], Color, _thickness);
+                    _drawList.AddLine(points[0], points[1], Color, _thickness);
+                    return;
                 }
 
-                if (closed)
-                {
-                    _drawList.AddLine(points[points.Length - 1], points[0], Color, _thickness);
-                }
+                _drawList.AddPolyline(ref points[0], points.Length, Color,
+                    closed ? ImDrawFlags.Closed : ImDrawFlags.None, _thickness);
             }
 
             /// <summary>

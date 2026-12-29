@@ -24,7 +24,9 @@ project.
    node graph) and visual content (scene viewport, asset tiles, media previews). Viewports and
    media backdrops use the darkest canvas tone.
 5. **Crisp vector iconography** — asset and action icons are drawn from ImDrawList primitives at a
-   24-unit grid, so they stay sharp on desktop and WebGL2 without an external atlas.
+   24-unit grid, so they stay sharp on desktop and WebGL2 without an external atlas. Concave
+   silhouettes such as folders and documents use ear-clipped, non-overlapping fill triangles and
+   joined polylines so icons are never clipped, holed or covered by stray fill wedges.
 
 ## Palette
 

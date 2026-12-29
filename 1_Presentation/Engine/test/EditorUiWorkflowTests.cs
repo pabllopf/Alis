@@ -481,6 +481,54 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Concave folder polygons triangulate without overlapping fills or covering the notch
+        ///     area outside the folder shoulder.
+        /// </summary>
+        [Fact]
+        public void EditorIcons_TriangulatesConcaveFolderPolygonCleanly()
+        {
+            Vector2F[] closedFolder =
+            {
+                new Vector2F(2.5f, 6f), new Vector2F(2.5f, 19f), new Vector2F(21.5f, 19f),
+                new Vector2F(21.5f, 8.5f), new Vector2F(11.5f, 8.5f), new Vector2F(9.5f, 6f)
+            };
+            int[] triangles = EditorIcons.TriangulatePolygon(closedFolder, out int triangleCount);
+            Assert.Equal(4, triangleCount);
+
+            float polygonArea = 0f;
+            for (int i = 0; i < closedFolder.Length; i++)
+            {
+                Vector2F a = closedFolder[i];
+                Vector2F b = closedFolder[(i + 1) % closedFolder.Length];
+                polygonArea += (a.X * b.Y) - (b.X * a.Y);
+            }
+
+            polygonArea = MathF.Abs(polygonArea) * 0.5f;
+            float triangleArea = 0f;
+            Vector2F outsideNotch = new Vector2F(15f, 8.3f);
+            for (int i = 0; i < triangleCount; i++)
+            {
+                Vector2F a = closedFolder[triangles[i * 3]];
+                Vector2F b = closedFolder[triangles[(i * 3) + 1]];
+                Vector2F c = closedFolder[triangles[(i * 3) + 2]];
+                triangleArea += MathF.Abs(((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X))) * 0.5f;
+                Assert.False(PointInTriangle(outsideNotch, a, b, c));
+            }
+
+            Assert.Equal(polygonArea, triangleArea, 3);
+        }
+
+        private static bool PointInTriangle(Vector2F point, Vector2F a, Vector2F b, Vector2F c)
+        {
+            float d1 = ((point.X - b.X) * (a.Y - b.Y)) - ((a.X - b.X) * (point.Y - b.Y));
+            float d2 = ((point.X - c.X) * (b.Y - c.Y)) - ((b.X - c.X) * (point.Y - c.Y));
+            float d3 = ((point.X - a.X) * (c.Y - a.Y)) - ((c.X - a.X) * (point.Y - a.Y));
+            bool hasNegative = d1 < 0f || d2 < 0f || d3 < 0f;
+            bool hasPositive = d1 > 0f || d2 > 0f || d3 > 0f;
+            return !(hasNegative && hasPositive);
+        }
+
+        /// <summary>
         /// Tests that asset preview controller parses wav metadata
         /// </summary>
         [Fact]
