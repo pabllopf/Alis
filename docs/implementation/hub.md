@@ -60,17 +60,20 @@ repository and releases. The legacy `Gallery` entity remains available for compa
 ## Preferences
 
 `PreferencesSection` is a complete Hub section backed by the same persisted `ScenePreferences`
-document used by the editor (`ScenePreferencesStore`). Every change applies to runtime services
-through `EngineRuntimeSettings` and saves automatically; the footer also offers explicit **Save**
-and **Reset defaults** actions plus live saved/error status.
+document used by the editor (`ScenePreferencesStore`). It uses the shared modern preferences
+layout from `Editor/PreferencesUi.cs`: a dark category sidebar with live search, a large category
+heading, two-column property rows with toggle switches and sliders, and a footer with saved/error
+status plus **Reset defaults** and **Save** actions. Every change applies to runtime services
+through `EngineRuntimeSettings` and saves automatically.
 
-- **General:** language chips (applied immediately and persisted through localization), interface
-  scale slider/presets (applied to editor and Hub layout via `EngineRuntimeSettings.UiScale`),
-  recent-project count and safe **Clear Recent Projects** action (project files are never deleted).
-- **Graphics:** quality presets, VSync, target FPS, render scale, window mode, resolution, texture
-  filtering, brightness/contrast/saturation/gamma/vignette and **Reset graphics**.
-- **Audio:** master, music, ambience, effects and voices mixers with per-bus mute, spatial audio,
-  max voice count and **Reset audio**.
+- **General:** language selector (applied immediately and persisted through localization),
+  interface scale slider plus Compact/Default/Large presets (applied to editor and Hub layout via
+  `EngineRuntimeSettings.UiScale`), recent-project count and safe **Clear Recent Projects** action
+  (project files are never deleted).
+- **Graphics:** quality preset, VSync, target FPS, render scale, window mode, resolution,
+  brightness/contrast/saturation/gamma/vignette and **Reset graphics**.
+- **Audio:** master, music, ambience, effects and voices mixers with per-bus mute toggles, spatial
+  audio, max voice count and **Reset audio**.
 - **Editor:** grid visibility, trace level, debug validations, console/file logging toggles and
   **Reset Tool Window Layout**. Diagnostics and audio changes are forwarded to active runtime
   services immediately when available.

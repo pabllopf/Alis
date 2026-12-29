@@ -126,3 +126,9 @@ Learn/Community catalog.
   changing the current selection until an option is chosen.
 - **Media previews:** canvas `#191A1C`, checkerboard built from `PanelAlt`/`SurfaceHover`, amber
   selection frame and blue zoom/transport actions.
+- **Settings and Preferences:** both the editor Settings window and the Hub Preferences section
+  share `Editor/PreferencesUi.cs`. They use a `Background` category sidebar with live search,
+  icon rows and blue `Selection` highlights, a `Panel` content pane with a large heading and
+  subtle accent divider, two-column property rows (label column plus sliders, drags, combos,
+  toggle switches or action buttons), Rider-style extension cards with enable toggles, and a
+  footer with status text and Reset defaults / Cancel / OK or Save actions.

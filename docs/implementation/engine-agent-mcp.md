@@ -50,7 +50,7 @@ Example `project.agent.json`:
 ### Agents tool window
 
 - Open **Agents** from the right sidebar, **Tools → Agents...**, **Window → Agents**,
-  **Settings → Agents → Manage agents...**, or the `Open Agents` menu alias.
+  **Settings → Extensions → Agents → Manage agents...**, or the `Open Agents` menu alias.
 - Controls:
   - Enable/disable the MCP server for the project and start it automatically with the engine.
   - Configure host, port, optional bearer token, file write/delete permissions and max file size.

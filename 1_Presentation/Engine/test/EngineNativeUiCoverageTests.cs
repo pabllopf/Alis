@@ -303,6 +303,25 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Every settings category renders with the modern sidebar/content layout.
+        /// </summary>
+        [NativeImGuiFact]
+        public void SettingsWindow_Render_AllCategories_ProduceDrawData()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            SettingsWindow window = new SettingsWindow(spaceWork);
+            for (int category = 0; category < 6; category++)
+            {
+                window.SelectCategory(category);
+                Assert.Equal(category, window.ActiveCategory);
+                ImDrawData drawData = session.RenderWindow(window.Render);
+                Assert.True(drawData.Valid != 0);
+                Assert.True(drawData.TotalVtxCount > 0);
+            }
+        }
+
+        /// <summary>
         ///     The assets window renders a real project tree on its first visible frame and leaves
         ///     the default column sizing state.
         /// </summary>

@@ -58,6 +58,32 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         private string _preferenceError = string.Empty;
 
+        private static readonly string[] CategoryKeys =
+        {
+            "General", "2D Scene View", "Graphics", "Audio", "Extensions", "Diagnostics"
+        };
+
+        private static readonly string[] CategoryIcons =
+        {
+            FontAwesome5.SlidersH, FontAwesome5.LayerGroup, FontAwesome5.Palette,
+            FontAwesome5.VolumeUp, FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList
+        };
+
+        private static readonly string[] CategorySearchTerms =
+        {
+            "language translations interface tool windows workspace layout",
+            "grid snapping snap gravity scene view reset view frame scene zoom",
+            "graphics api renderer quality vsync fps fps limit render scale anti aliasing window mode resolution texture filter culling batching pixel perfect brightness contrast saturation gamma vignette post processing",
+            "audio mixer master music ambience effects sfx voices volume mute spatial max voices",
+            "extensions plugins agents mcp opencode manage",
+            "diagnostics traces log logs debug validation strict console file warnings errors statistics"
+        };
+
+        private int _activeCategory;
+        private string _searchQuery = string.Empty;
+        private string _statusMessage = string.Empty;
+        private ScenePreferences _sessionSnapshot;
+
         /// <summary>
         ///     The window name.
         /// </summary>
@@ -72,6 +98,15 @@ namespace Alis.App.Engine.Windows.Settings
         ///     Gets the space work.
         /// </summary>
         public SpaceWork SpaceWork { get; }
+
+        /// <summary>Gets the active preferences category index.</summary>
+        internal int ActiveCategory => _activeCategory;
+
+        /// <summary>Selects a preferences category for rendering or tests.</summary>
+        internal void SelectCategory(int index)
+        {
+            _activeCategory = Math.Clamp(index, 0, CategoryKeys.Length - 1);
+        }
 
         /// <summary>
         ///     Initializes this instance.
@@ -88,7 +123,8 @@ namespace Alis.App.Engine.Windows.Settings
         }
 
         /// <summary>
-        ///     Renders the settings window.
+        ///     Renders the settings window with a searchable category sidebar, main content pane
+        ///     and persistent footer actions.
         /// </summary>
         public void Render()
         {
@@ -106,7 +142,148 @@ namespace Alis.App.Engine.Windows.Settings
                 return;
             }
 
-            EditorUi.Section(Loc.T("Language"));
+            EnsureDiagnosticsPreferences();
+            if (_sessionSnapshot == null)
+            {
+                _sessionSnapshot = _preferences.Clone();
+            }
+
+            float footerHeight = 46f;
+            float bodyHeight = MathF.Max(160f, ImGui.GetContentRegionAvail().Y - footerHeight);
+            float sidebarWidth = PreferencesUi.SidebarWidth(ImGui.GetContentRegionAvail().X);
+            RenderSidebar(sidebarWidth, bodyHeight);
+            ImGui.SameLine(0f, 0f);
+            RenderContent(editor, bodyHeight);
+            RenderFooter();
+            ImGui.End();
+        }
+
+        /// <summary>Renders the preferences category sidebar with live filtering.</summary>
+        private void RenderSidebar(float width, float height)
+        {
+            PreferencesUi.BeginSidebar("##SettingsSidebar", new Vector2F(width, height));
+            PreferencesUi.SearchBox("SettingsSearch", ref _searchQuery, Loc.T("Search") + "...");
+            ImGui.Dummy(new Vector2F(0f, 6f));
+            bool hasMatch = false;
+            float itemWidth = MathF.Max(80f, ImGui.GetContentRegionAvail().X);
+            for (int i = 0; i < CategoryKeys.Length; i++)
+            {
+                string title = Loc.T(CategoryKeys[i]);
+                if (!PreferencesUi.Matches(_searchQuery, title, CategorySearchTerms[i]))
+                {
+                    continue;
+                }
+
+                hasMatch = true;
+                if (PreferencesUi.CategoryItem("settings_" + i, CategoryIcons[i], title, i == _activeCategory,
+                        itemWidth, 32f))
+                {
+                    _activeCategory = i;
+                }
+            }
+
+            if (!hasMatch)
+            {
+                ImGui.TextDisabled(Loc.T("No results"));
+            }
+
+            PreferencesUi.EndSidebar();
+        }
+
+        /// <summary>Renders the active preferences category content.</summary>
+        private void RenderContent(EditorState editor, float height)
+        {
+            PreferencesUi.BeginContent("##SettingsContent", new Vector2F(0f, height));
+            PreferencesUi.PageTitle(SpaceWork, CategoryIcons[_activeCategory], Loc.T(CategoryKeys[_activeCategory]));
+            switch (_activeCategory)
+            {
+                case 1:
+                    Render2DScenePreferences(editor);
+                    break;
+                case 2:
+                    RenderGraphicsPreferences();
+                    break;
+                case 3:
+                    RenderAudioPreferences();
+                    break;
+                case 4:
+                    RenderExtensionsPreferences();
+                    break;
+                case 5:
+                    RenderDiagnosticsPreferences();
+                    break;
+                default:
+                    RenderGeneralPreferences();
+                    break;
+            }
+
+            PreferencesUi.EndContent();
+        }
+
+        /// <summary>Renders the footer with status, reset defaults, cancel and apply actions.</summary>
+        private void RenderFooter()
+        {
+            ImGui.Separator();
+            string message = !string.IsNullOrEmpty(_preferenceError) ? _preferenceError : _statusMessage;
+            if (!string.IsNullOrEmpty(message))
+            {
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextColored(!string.IsNullOrEmpty(_preferenceError) ? EditorTheme.Error : EditorTheme.Success,
+                    (!string.IsNullOrEmpty(_preferenceError) ? FontAwesome5.ExclamationCircle : FontAwesome5.CheckCircle) +
+                    "  " + message);
+                ImGui.SameLine();
+            }
+
+            float height = 28f;
+            float resetWidth = 146f;
+            float cancelWidth = 92f;
+            float okWidth = 92f;
+            float spacing = 8f;
+            float total = resetWidth + cancelWidth + okWidth + (spacing * 2f);
+            float startX = MathF.Max(0f, ImGui.GetWindowWidth() - total - 14f);
+            ImGui.SetCursorPosX(startX);
+            if (PreferencesUi.SecondaryButton(Loc.T("Reset defaults"), "settingsResetDefaults", resetWidth, height))
+            {
+                _preferences.ResetAll();
+                ApplyAndSaveDiagnostics(true);
+                _sessionSnapshot = _preferences.Clone();
+            }
+
+            ImGui.SameLine(0f, spacing);
+            if (PreferencesUi.SecondaryButton(Loc.T("Cancel"), "settingsCancel", cancelWidth, height))
+            {
+                CancelSettings();
+            }
+
+            ImGui.SameLine(0f, spacing);
+            if (PreferencesUi.PrimaryButton(Loc.T("OK"), "settingsOk", okWidth, height))
+            {
+                ApplyAndSaveDiagnostics(false);
+                _sessionSnapshot = _preferences.Clone();
+                SpaceWork?.ToolWindows?.Hide(EditorToolWindowId.Settings);
+            }
+        }
+
+        /// <summary>Discards changes made during the current settings session.</summary>
+        private void CancelSettings()
+        {
+            if (_sessionSnapshot != null)
+            {
+                _preferences = _sessionSnapshot.Clone();
+                _preferences.Normalize();
+                ApplyAndSaveDiagnostics(true);
+                _sessionSnapshot = _preferences.Clone();
+            }
+
+            _preferenceError = string.Empty;
+            _statusMessage = string.Empty;
+            SpaceWork?.ToolWindows?.Hide(EditorToolWindowId.Settings);
+        }
+
+        /// <summary>Renders general application and editor preferences.</summary>
+        private void RenderGeneralPreferences()
+        {
+            PreferencesUi.GroupHeader(Loc.T("Language"));
             LanguageInfo currentLanguage = null;
             IReadOnlyList<LanguageInfo> languages = Loc.Languages;
             for (int i = 0; i < languages.Count; i++)
@@ -118,130 +295,164 @@ namespace Alis.App.Engine.Windows.Settings
                 }
             }
 
-            ImGui.SetNextItemWidth(240f);
-            if (ImGui.BeginCombo("##EditorLanguage", currentLanguage != null ? currentLanguage.NativeName : Loc.CurrentLanguage))
+            string languageLabel = currentLanguage != null ? currentLanguage.NativeName : Loc.CurrentLanguage;
+            if (PreferencesUi.BeginComboRow(Loc.T("Language") + "##settingsLanguage", languageLabel))
             {
                 for (int i = 0; i < languages.Count; i++)
                 {
                     LanguageInfo info = languages[i];
-                    if (ImGui.Selectable(info.NativeName, info.Code == Loc.CurrentLanguage))
+                    if (ImGui.Selectable(info.NativeName + "##settingsLanguageItem" + info.Code,
+                            info.Code == Loc.CurrentLanguage))
                     {
                         EngineLocalization.SetLanguage(info.Code);
+                        _preferences.LanguageCode = info.Code;
+                        ApplyAndSaveDiagnostics(false);
                     }
                 }
 
                 ImGui.EndCombo();
             }
 
-            ImGui.TextDisabled(Loc.T("Choose the interface language. Changes apply immediately."));
-            if (!OperatingSystem.IsBrowser() && ImGui.SmallButton(Loc.T("Reload external translations") + "##reloadLocales"))
+            if (!OperatingSystem.IsBrowser() &&
+                PreferencesUi.RowButton(Loc.T("Language"), Loc.T("Reload external translations"), "reloadLocales", 250f))
             {
                 EngineLocalization.ReloadExternalCatalogs();
             }
 
-            EditorUi.Section(Loc.T("2D Scene View"));
+            PreferencesUi.GroupHeader(Loc.T("Tool Windows"));
+            PreferencesUi.Hint(Loc.T("Use the sidebar buttons to open and focus tool windows. Shift+click hides a tool window. Clicking diagnostics in the status bar opens the console filtered by severity."));
+            if (PreferencesUi.RowButton(Loc.T("Workspace"), Loc.T("Reset Tool Window Layout"), "settingsResetLayout", 250f))
+            {
+                SpaceWork?.ToolWindows?.RequestResetLayout();
+            }
+        }
+
+        /// <summary>Renders the 2D scene view and snapping preferences.</summary>
+        private void Render2DScenePreferences(EditorState editor)
+        {
+            PreferencesUi.GroupHeader(Loc.T("2D Scene View"));
             bool showGrid = editor.ShowGrid;
-            if (ImGui.Checkbox(Loc.T("Show Grid"), ref showGrid))
+            if (PreferencesUi.ToggleRow(Loc.T("Show Grid"), ref showGrid))
             {
                 editor.ShowGrid = showGrid;
+                _preferences.ShowGrid = showGrid;
+                ApplyAndSaveDiagnostics(false);
             }
 
             bool snap = editor.SnapEnabled;
-            if (ImGui.Checkbox(Loc.T("Snap to Grid"), ref snap))
+            if (PreferencesUi.ToggleRow(Loc.T("Snap to Grid"), ref snap))
             {
                 editor.SnapEnabled = snap;
             }
 
             float gridSize = editor.GridSize;
-            if (ImGui.DragFloat(Loc.T("Grid Size"), ref gridSize, 0.5f, 4f, 512f))
+            if (PreferencesUi.DragFloatRow(Loc.T("Grid Size"), ref gridSize, 0.5f, 4f, 512f))
             {
                 editor.GridSize = gridSize;
             }
 
             float snapSize = editor.SnapSize;
-            if (ImGui.DragFloat(Loc.T("Snap Step"), ref snapSize, 0.5f, 1f, 256f))
+            if (PreferencesUi.DragFloatRow(Loc.T("Snap Step"), ref snapSize, 0.5f, 1f, 256f))
             {
                 editor.SnapSize = snapSize;
             }
 
-            EditorUi.Section(Loc.T("Scene"));
+            PreferencesUi.GroupHeader(Loc.T("Scene"));
             float gravity = editor.Scene.Gravity;
-            if (ImGui.DragFloat(Loc.T("Gravity"), ref gravity, 1f, -10000f, 10000f))
+            if (PreferencesUi.DragFloatRow(Loc.T("Gravity"), ref gravity, 1f, -10000f, 10000f))
             {
                 editor.Scene.Gravity = gravity;
             }
 
-            ImGui.TextDisabled(Loc.F("Frames: {0}", ImGui.GetFrameCount()));
-
-            EditorUi.Section(Loc.T("View"));
-            if (ImGui.Button(Loc.T("Reset View")))
+            PreferencesUi.ValueRow(Loc.T("Frames"), ImGui.GetFrameCount().ToString());
+            PreferencesUi.GroupHeader(Loc.T("View"));
+            int clicked = PreferencesUi.RowButtons(Loc.T("View"), Loc.T("Reset View"), "settingsResetView",
+                Loc.T("Frame Scene"), "settingsFrameScene");
+            if (clicked == 1)
             {
                 editor.ResetView();
             }
-
-            ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Frame Scene")))
+            else if (clicked == 2)
             {
                 editor.FrameScene();
             }
+        }
 
-            GraphicsBackendSettings.RegisterBackends();
-            EditorUi.Section(Loc.T("Graphics API"));
-            IGraphicsBackend activeBackend = GraphicsRuntime.Backend;
-            ImGui.TextWrapped(Loc.F("Active: {0}", activeBackend != null ? activeBackend.DisplayName + " (" + activeBackend.Id + ")" : Loc.T("None")));
-            ImGui.TextDisabled(Loc.T("The active API is selected at startup; the preference is applied on the next launch."));
-            string preferredId = GraphicsBackendSettings.GetPreferredBackendId();
-            IReadOnlyList<IGraphicsBackend> backends = GraphicsBackendRegistry.GetBackends();
-            for (int i = 0; i < backends.Count; i++)
+        /// <summary>Renders extensions as Rider-style cards with enable toggles.</summary>
+        private void RenderExtensionsPreferences()
+        {
+            ExtensionsWindow extensionsWindow = SpaceWork?.ExtensionsWindow;
+            string projectRoot = SpaceWork?.Project.Path ?? string.Empty;
+            int enabledCount = extensionsWindow != null
+                ? extensionsWindow.GetEnabledCount()
+                : ProjectExtensionStore.CountEnabled(projectRoot);
+            IReadOnlyList<EngineExtensionDefinition> all = EngineExtensionCatalog.All;
+            PreferencesUi.GroupHeader(Loc.T("Extensions"));
+            PreferencesUi.Hint(Loc.F("Enabled {0} of {1} extensions for this project.", enabledCount, all.Count));
+            ProjectExtensionSettings fallbackSettings = extensionsWindow == null
+                ? ProjectExtensionStore.Load(projectRoot)
+                : null;
+            for (int i = 0; i < all.Count; i++)
             {
-                IGraphicsBackend backend = backends[i];
-                bool selected = string.Equals(preferredId, backend.Id, StringComparison.OrdinalIgnoreCase);
-                string label = (selected ? "[x] " : "[ ] ") + backend.DisplayName + "##graphicsBackend" + backend.Id;
-                if (ImGui.SmallButton(label))
+                EngineExtensionDefinition definition = all[i];
+                bool enabled = extensionsWindow != null
+                    ? extensionsWindow.IsEnabled(definition.Id)
+                    : fallbackSettings.IsEnabled(definition.Id);
+                string state = definition.Required
+                    ? Loc.T("Required")
+                    : definition.CompiledInCurrentBuild
+                        ? Loc.T("Compiled in engine build")
+                        : Loc.T("Not compiled in engine build");
+                bool next = enabled;
+                if (PreferencesUi.ToggleCardRow(definition.Id, FontAwesome5.PuzzlePiece, definition.DisplayName,
+                        definition.Description + " · " + state + " · " + definition.Id, ref next, !definition.Required))
                 {
-                    GraphicsBackendSettings.SetPreferredBackendId(backend.Id);
+                    if (extensionsWindow != null)
+                    {
+                        if (!extensionsWindow.SetEnabled(definition.Id, next))
+                        {
+                            _preferenceError = extensionsWindow.Feedback;
+                        }
+                        else
+                        {
+                            _preferenceError = string.Empty;
+                            _statusMessage = Loc.T("Settings saved.");
+                        }
+                    }
+                    else if (ProjectExtensionStore.SetEnabled(projectRoot, definition.Id, next, out string error))
+                    {
+                        _preferenceError = string.Empty;
+                        _statusMessage = Loc.T("Settings saved.");
+                    }
+                    else
+                    {
+                        _preferenceError = error;
+                    }
                 }
-
-                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextMuted);
-                ImGui.TextWrapped((backend.IsAvailable ? Loc.T("Available: ") : Loc.T("Unavailable: ")) + backend.StatusMessage);
-                ImGui.PopStyleColor();
             }
 
-            if (ImGui.SmallButton(Loc.T("Use automatic backend") + "##graphicsBackendAuto"))
-            {
-                GraphicsBackendSettings.SetPreferredBackendId(string.Empty);
-            }
-
-            EditorUi.Section(Loc.T("Tool Windows"));
-            ImGui.TextWrapped(Loc.T("Use the sidebar buttons to open and focus tool windows. Shift+click hides a tool window. Clicking diagnostics in the status bar opens the console filtered by severity."));
-            if (ImGui.Button(Loc.T("Reset Tool Window Layout")))
-            {
-                SpaceWork?.ToolWindows?.RequestResetLayout();
-            }
-
-            EditorUi.Section(Loc.T("Extensions"));
-            int enabledExtensions = SpaceWork?.ExtensionsWindow != null
-                ? SpaceWork.ExtensionsWindow.GetEnabledCount()
-                : ProjectExtensionStore.CountEnabled(SpaceWork?.Project.Path ?? string.Empty);
-            ImGui.TextWrapped(Loc.F("Enabled {0} of {1} extensions for this project.",
-                enabledExtensions, EngineExtensionCatalog.All.Count));
-            if (ImGui.Button(Loc.T("Manage extensions...") + "##settingsManageExtensions"))
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            if (PreferencesUi.RowButton(Loc.T("Extensions"), Loc.T("Manage extensions..."), "settingsManageExtensions", 240f))
             {
                 SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Extensions);
             }
 
             if (SpaceWork?.IsAiAgentExtensionEnabled == true)
             {
-                EditorUi.Section(Loc.T("Agents"));
-                ImGui.TextWrapped("Configure the embedded MCP server and OpenCode local-model integration for the active project.");
-                if (ImGui.Button(Loc.T("Manage agents...") + "##settingsManageAgents"))
+                PreferencesUi.GroupHeader(Loc.T("Agents"));
+                PreferencesUi.Hint(Loc.T("Configure the embedded MCP server and OpenCode local-model integration for the active project."));
+                if (PreferencesUi.RowButton(Loc.T("Agents"), Loc.T("Manage agents..."), "settingsManageAgents", 240f))
                 {
                     SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Agents);
                 }
             }
+        }
 
-            EditorUi.Section(Loc.T("Diagnostics and traces"));
+        /// <summary>Renders tracing, validation and logging preferences.</summary>
+        private void RenderDiagnosticsPreferences()
+        {
             EnsureDiagnosticsPreferences();
+            PreferencesUi.GroupHeader(Loc.T("Build"));
             if (EngineBuildInfo.IsDebugBuild)
             {
                 ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
@@ -250,12 +461,13 @@ namespace Alis.App.Engine.Windows.Settings
             }
             else
             {
-                ImGui.TextDisabled(Loc.T("Release build"));
+                PreferencesUi.Hint(Loc.T("Release build"));
             }
 
+            PreferencesUi.GroupHeader(Loc.T("Diagnostics and traces"));
             LogLevel currentLevel = EngineDiagnostics.Options.TraceLevel;
-            ImGui.SetNextItemWidth(180f);
-            if (ImGui.BeginCombo("##engineTraceLevel", Loc.T(EngineDiagnostics.LevelName(currentLevel))))
+            if (PreferencesUi.BeginComboRow(Loc.T("Trace level") + "##engineTraceLevel",
+                    Loc.T(EngineDiagnostics.LevelName(currentLevel))))
             {
                 LogLevel[] levels =
                 {
@@ -265,8 +477,8 @@ namespace Alis.App.Engine.Windows.Settings
                 for (int i = 0; i < levels.Length; i++)
                 {
                     LogLevel level = levels[i];
-                    bool selected = level == currentLevel;
-                    if (ImGui.Selectable(Loc.T(EngineDiagnostics.LevelName(level)) + "##traceLevel" + i, selected))
+                    if (ImGui.Selectable(Loc.T(EngineDiagnostics.LevelName(level)) + "##traceLevel" + i,
+                            level == currentLevel))
                     {
                         _preferences.TraceLevel = EngineDiagnostics.LevelName(level);
                         ApplyAndSaveDiagnostics();
@@ -276,51 +488,39 @@ namespace Alis.App.Engine.Windows.Settings
                 ImGui.EndCombo();
             }
 
-            ImGui.TextDisabled(Loc.T("Trace: most detailed. Info: normal. Warning/Error/Critical: only problems. Off: disables logs."));
-
+            PreferencesUi.Hint(Loc.T("Trace: most detailed. Info: normal. Warning/Error/Critical: only problems. Off: disables logs."));
             bool debugValidation = _preferences.EnableDebugValidation;
-            if (ImGui.Checkbox(Loc.T("Enable debug validations"), ref debugValidation))
+            if (PreferencesUi.ToggleRow(Loc.T("Enable debug validations"), ref debugValidation))
             {
                 _preferences.EnableDebugValidation = debugValidation;
                 ApplyAndSaveDiagnostics();
             }
 
             bool strictValidation = _preferences.StrictValidation;
-            if (ImGui.Checkbox(Loc.T("Strict validation (Debug)"), ref strictValidation))
+            if (PreferencesUi.ToggleRow(Loc.T("Strict validation (Debug)"), ref strictValidation))
             {
                 _preferences.StrictValidation = strictValidation;
                 ApplyAndSaveDiagnostics();
             }
 
             bool consoleLogs = _preferences.WriteLogsToConsole;
-            if (ImGui.Checkbox(Loc.T("Write logs to console"), ref consoleLogs))
+            if (PreferencesUi.ToggleRow(Loc.T("Write logs to console"), ref consoleLogs))
             {
                 _preferences.WriteLogsToConsole = consoleLogs;
                 ApplyAndSaveDiagnostics();
             }
 
             bool fileLogs = _preferences.WriteLogsToFile;
-            if (ImGui.Checkbox(Loc.T("Write logs to file"), ref fileLogs))
+            if (PreferencesUi.ToggleRow(Loc.T("Write logs to file"), ref fileLogs))
             {
                 _preferences.WriteLogsToFile = fileLogs;
                 ApplyAndSaveDiagnostics();
             }
 
-            RenderGraphicsPreferences();
-            RenderAudioPreferences();
-
-            if (!string.IsNullOrEmpty(_preferenceError))
-            {
-                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Error);
-                ImGui.TextWrapped(_preferenceError);
-                ImGui.PopStyleColor();
-            }
-
             EngineDiagnosticsStatistics stats = EngineDiagnostics.GetStatistics();
-            ImGui.TextDisabled(Loc.F("Logs: {0} · warnings {1} · errors {2} · dropped {3}",
+            PreferencesUi.GroupHeader(Loc.T("Statistics"));
+            PreferencesUi.Hint(Loc.F("Logs: {0} · warnings {1} · errors {2} · dropped {3}",
                 stats.TotalLogged, stats.Warnings, stats.Errors, stats.Dropped));
-
-            ImGui.End();
         }
 
         /// <summary>
@@ -328,9 +528,52 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         private void RenderGraphicsPreferences()
         {
-            EditorUi.Section(Loc.T("Graphics"));
-            ImGui.TextDisabled(Loc.T("Display & performance"));
+            GraphicsBackendSettings.RegisterBackends();
+            PreferencesUi.GroupHeader(Loc.T("Graphics API"));
+            IGraphicsBackend activeBackend = GraphicsRuntime.Backend;
+            PreferencesUi.ValueRow(Loc.T("Active"),
+                activeBackend != null ? activeBackend.DisplayName + " (" + activeBackend.Id + ")" : Loc.T("None"));
+            PreferencesUi.Hint(Loc.T("The active API is selected at startup; the preference is applied on the next launch."));
+            string preferredId = GraphicsBackendSettings.GetPreferredBackendId();
+            IReadOnlyList<IGraphicsBackend> backends = GraphicsBackendRegistry.GetBackends();
+            IGraphicsBackend preferredBackend = null;
+            for (int i = 0; i < backends.Count; i++)
+            {
+                if (string.Equals(preferredId, backends[i].Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    preferredBackend = backends[i];
+                    break;
+                }
+            }
 
+            string preferredLabel = preferredBackend != null ? preferredBackend.DisplayName : Loc.T("Auto");
+            if (PreferencesUi.BeginComboRow(Loc.T("Preferred backend") + "##graphicsBackend", preferredLabel))
+            {
+                if (ImGui.Selectable(Loc.T("Auto") + "##graphicsBackendAuto", string.IsNullOrEmpty(preferredId)))
+                {
+                    GraphicsBackendSettings.SetPreferredBackendId(string.Empty);
+                }
+
+                for (int i = 0; i < backends.Count; i++)
+                {
+                    IGraphicsBackend backend = backends[i];
+                    string availability = backend.IsAvailable ? Loc.T("Available") : Loc.T("Unavailable");
+                    if (ImGui.Selectable(backend.DisplayName + " · " + availability + "##graphicsBackend" + backend.Id,
+                            string.Equals(preferredId, backend.Id, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        GraphicsBackendSettings.SetPreferredBackendId(backend.Id);
+                    }
+
+                    if (ImGui.IsItemHovered())
+                    {
+                        ImGui.SetTooltip(backend.StatusMessage);
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            PreferencesUi.GroupHeader(Loc.T("Display & performance"));
             if (DrawChoice("graphicsQuality", "Quality preset", QualityValues, QualityValues,
                     _preferences.GraphicsQuality, out string quality))
             {
@@ -349,7 +592,7 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             float renderScale = _preferences.RenderScale;
-            if (ImGui.DragFloat(Loc.T("Render scale") + "##renderScale", ref renderScale, 0.01f, 0.25f, 2f, "%.2f"))
+            if (PreferencesUi.SliderFloatRow(Loc.T("Render scale"), ref renderScale, 0.25f, 2f, "%.2f"))
             {
                 _preferences.RenderScale = renderScale;
                 MarkGraphicsCustom();
@@ -365,14 +608,14 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             int targetFps = _preferences.TargetFps;
-            if (ImGui.DragInt(Loc.T("Target FPS") + "##targetFps", ref targetFps, 1f, 0, 480, "%d"))
+            if (PreferencesUi.SliderIntRow(Loc.T("Target FPS"), ref targetFps, 0, 480, "%d"))
             {
                 _preferences.TargetFps = targetFps;
                 ApplyAndSaveDiagnostics(false);
             }
 
             bool vsync = _preferences.VSync;
-            if (ImGui.Checkbox(Loc.T("VSync") + "##vsync", ref vsync))
+            if (PreferencesUi.ToggleRow(Loc.T("VSync"), ref vsync))
             {
                 _preferences.VSync = vsync;
                 ApplyAndSaveDiagnostics(true);
@@ -387,21 +630,20 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             int resolutionWidth = _preferences.ResolutionWidth;
-            if (ImGui.DragInt(Loc.T("Resolution width") + "##resolutionWidth", ref resolutionWidth, 8f, 320, 7680, "%d"))
+            if (PreferencesUi.DragIntRow(Loc.T("Resolution width"), ref resolutionWidth, 8f, 320, 7680, "%d"))
             {
                 _preferences.ResolutionWidth = resolutionWidth;
                 ApplyAndSaveDiagnostics(true);
             }
 
             int resolutionHeight = _preferences.ResolutionHeight;
-            if (ImGui.DragInt(Loc.T("Resolution height") + "##resolutionHeight", ref resolutionHeight, 8f, 240, 4320, "%d"))
+            if (PreferencesUi.DragIntRow(Loc.T("Resolution height"), ref resolutionHeight, 8f, 240, 4320, "%d"))
             {
                 _preferences.ResolutionHeight = resolutionHeight;
                 ApplyAndSaveDiagnostics(true);
             }
 
-            ImGui.TextDisabled(Loc.T("Resolution and fullscreen are applied immediately on desktop; restart if unsupported."));
-
+            PreferencesUi.Hint(Loc.T("Resolution and fullscreen are applied immediately on desktop; restart if unsupported."));
             if (DrawChoice("textureFilter", "Texture filtering", TextureFilterValues, TextureFilterValues,
                     _preferences.TextureFilter, out string textureFilter))
             {
@@ -411,7 +653,7 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             bool frustumCulling = _preferences.FrustumCulling;
-            if (ImGui.Checkbox(Loc.T("Frustum culling") + "##frustumCulling", ref frustumCulling))
+            if (PreferencesUi.ToggleRow(Loc.T("Frustum culling"), ref frustumCulling))
             {
                 _preferences.FrustumCulling = frustumCulling;
                 MarkGraphicsCustom();
@@ -419,7 +661,7 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             int cullMargin = _preferences.CullMargin;
-            if (ImGui.DragInt(Loc.T("Cull margin (px)") + "##cullMargin", ref cullMargin, 1f, 0, 512, "%d"))
+            if (PreferencesUi.SliderIntRow(Loc.T("Cull margin (px)"), ref cullMargin, 0, 512, "%d"))
             {
                 _preferences.CullMargin = cullMargin;
                 MarkGraphicsCustom();
@@ -427,7 +669,7 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             bool batchDrawCalls = _preferences.BatchDrawCalls;
-            if (ImGui.Checkbox(Loc.T("Batch draw calls") + "##batchDrawCalls", ref batchDrawCalls))
+            if (PreferencesUi.ToggleRow(Loc.T("Batch draw calls"), ref batchDrawCalls))
             {
                 _preferences.BatchDrawCalls = batchDrawCalls;
                 MarkGraphicsCustom();
@@ -435,45 +677,45 @@ namespace Alis.App.Engine.Windows.Settings
             }
 
             bool pixelPerfect = _preferences.PixelPerfect;
-            if (ImGui.Checkbox(Loc.T("Pixel perfect") + "##pixelPerfect", ref pixelPerfect))
+            if (PreferencesUi.ToggleRow(Loc.T("Pixel perfect"), ref pixelPerfect))
             {
                 _preferences.PixelPerfect = pixelPerfect;
                 MarkGraphicsCustom();
                 ApplyAndSaveDiagnostics(false);
             }
 
-            ImGui.TextDisabled(Loc.T("Color and post-processing"));
+            PreferencesUi.GroupHeader(Loc.T("Color and post-processing"));
             bool colorChanged = false;
             float brightness = _preferences.Brightness;
-            if (ImGui.DragFloat(Loc.T("Brightness") + "##brightness", ref brightness, 0.01f, 0.25f, 2f, "%.2f"))
+            if (PreferencesUi.SliderFloatRow(Loc.T("Brightness"), ref brightness, 0.25f, 2f, "%.2f"))
             {
                 _preferences.Brightness = brightness;
                 colorChanged = true;
             }
 
             float contrast = _preferences.Contrast;
-            if (ImGui.DragFloat(Loc.T("Contrast") + "##contrast", ref contrast, 0.01f, 0.25f, 2f, "%.2f"))
+            if (PreferencesUi.SliderFloatRow(Loc.T("Contrast"), ref contrast, 0.25f, 2f, "%.2f"))
             {
                 _preferences.Contrast = contrast;
                 colorChanged = true;
             }
 
             float saturation = _preferences.Saturation;
-            if (ImGui.DragFloat(Loc.T("Saturation") + "##saturation", ref saturation, 0.01f, 0f, 2f, "%.2f"))
+            if (PreferencesUi.SliderFloatRow(Loc.T("Saturation"), ref saturation, 0f, 2f, "%.2f"))
             {
                 _preferences.Saturation = saturation;
                 colorChanged = true;
             }
 
             float gamma = _preferences.Gamma;
-            if (ImGui.DragFloat(Loc.T("Gamma") + "##gamma", ref gamma, 0.01f, 0.25f, 2.5f, "%.2f"))
+            if (PreferencesUi.SliderFloatRow(Loc.T("Gamma"), ref gamma, 0.25f, 2.5f, "%.2f"))
             {
                 _preferences.Gamma = gamma;
                 colorChanged = true;
             }
 
             float vignette = _preferences.Vignette;
-            if (ImGui.DragFloat(Loc.T("Vignette") + "##vignette", ref vignette, 0.01f, 0f, 1f, "%.2f"))
+            if (PreferencesUi.SliderFloatRow(Loc.T("Vignette"), ref vignette, 0f, 1f, "%.2f"))
             {
                 _preferences.Vignette = vignette;
                 colorChanged = true;
@@ -485,7 +727,8 @@ namespace Alis.App.Engine.Windows.Settings
                 ApplyAndSaveDiagnostics(false);
             }
 
-            if (ImGui.Button(Loc.T("Reset graphics") + "##resetGraphics"))
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            if (PreferencesUi.RowButton(Loc.T("Graphics"), Loc.T("Reset graphics"), "resetGraphics", 200f))
             {
                 float uiScale = _preferences.UiScale;
                 _preferences.ResetVideo();
@@ -499,10 +742,8 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         private void RenderAudioPreferences()
         {
-            EditorUi.Section(Loc.T("Audio"));
-            ImGui.TextDisabled(Loc.T("Audio mixer"));
+            PreferencesUi.GroupHeader(Loc.T("Audio mixer"));
             bool changed = false;
-
             if (DrawMixerBus("master", "Master volume", "Mute master", _preferences.MasterVolume,
                     _preferences.MasterMuted, out float masterVolume, out bool masterMuted))
             {
@@ -548,21 +789,23 @@ namespace Alis.App.Engine.Windows.Settings
                 ApplyAndSaveDiagnostics(false);
             }
 
+            PreferencesUi.GroupHeader(Loc.T("Audio"));
             int maxVoices = _preferences.MaxAudioVoices;
-            if (ImGui.DragInt(Loc.T("Max voices") + "##maxVoices", ref maxVoices, 1f, 1, 256, "%d"))
+            if (PreferencesUi.SliderIntRow(Loc.T("Max voices"), ref maxVoices, 1, 256, "%d"))
             {
                 _preferences.MaxAudioVoices = maxVoices;
                 ApplyAndSaveDiagnostics(false);
             }
 
             bool spatialAudio = _preferences.SpatialAudioEnabled;
-            if (ImGui.Checkbox(Loc.T("Spatial audio") + "##spatialAudio", ref spatialAudio))
+            if (PreferencesUi.ToggleRow(Loc.T("Spatial audio"), ref spatialAudio))
             {
                 _preferences.SpatialAudioEnabled = spatialAudio;
                 ApplyAndSaveDiagnostics(false);
             }
 
-            if (ImGui.Button(Loc.T("Reset audio") + "##resetAudio"))
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            if (PreferencesUi.RowButton(Loc.T("Audio"), Loc.T("Reset audio"), "resetAudio", 200f))
             {
                 _preferences.ResetAudio();
                 ApplyAndSaveDiagnostics(false);
@@ -601,9 +844,8 @@ namespace Alis.App.Engine.Windows.Settings
                 }
             }
 
-            ImGui.SetNextItemWidth(220f);
             bool changed = false;
-            if (ImGui.BeginCombo(Loc.T(labelKey) + "##" + id, Loc.T(previewKey)))
+            if (PreferencesUi.BeginComboRow(Loc.T(labelKey) + "##" + id, Loc.T(previewKey)))
             {
                 for (int i = 0; i < values.Length; i++)
                 {
@@ -637,10 +879,26 @@ namespace Alis.App.Engine.Windows.Settings
         {
             float volume = currentVolume;
             bool muted = currentMuted;
-            ImGui.SetNextItemWidth(160f);
-            bool volumeChanged = ImGui.DragFloat(Loc.T(volumeKey) + "##vol" + id, ref volume, 0.01f, 0f, 1f, "%.2f");
-            ImGui.SameLine();
-            bool muteChanged = ImGui.Checkbox(Loc.T(muteKey) + "##mute" + id, ref muted);
+            ImGui.PushId("mixer_" + id);
+            float controlWidth = PreferencesUi.BeginRow(Loc.T(volumeKey));
+            float toggleWidth = MathF.Max(18f, ImGui.GetFrameHeight()) * 1.85f;
+            float sliderWidth = MathF.Max(60f, controlWidth - toggleWidth - 10f);
+            ImGui.SetNextItemWidth(sliderWidth);
+            float percentage = MathF.Round(volume * 100f);
+            bool volumeChanged = ImGui.SliderFloat("##vol", ref percentage, 0f, 100f, "%.0f%%");
+            if (volumeChanged)
+            {
+                volume = Math.Clamp(percentage / 100f, 0f, 1f);
+            }
+
+            ImGui.SameLine(0f, 8f);
+            bool muteChanged = PreferencesUi.ToggleInline("mute", ref muted);
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T(muteKey));
+            }
+
+            ImGui.PopId();
             newVolume = volumeChanged ? volume : currentVolume;
             newMuted = muteChanged ? muted : currentMuted;
             return volumeChanged || muteChanged;
@@ -660,6 +918,7 @@ namespace Alis.App.Engine.Windows.Settings
             {
                 _preferenceStore = new ScenePreferencesStore();
                 _preferences = _preferenceStore.LoadOrDefault(out string diagnostic);
+                _preferences.Normalize();
                 if (!string.IsNullOrEmpty(diagnostic) &&
                     diagnostic.IndexOf("not found", StringComparison.OrdinalIgnoreCase) < 0)
                 {
@@ -714,16 +973,19 @@ namespace Alis.App.Engine.Windows.Settings
                 if (_preferenceStore.Save(_preferences, out string error))
                 {
                     _preferenceError = string.Empty;
+                    _statusMessage = Loc.T("Settings saved.");
                 }
                 else
                 {
                     _preferenceError = error;
+                    _statusMessage = string.Empty;
                     EngineDiagnostics.Error("Settings", "PREFERENCES_SAVE_FAILED", error);
                 }
             }
             catch (Exception exception)
             {
                 _preferenceError = exception.Message;
+                _statusMessage = string.Empty;
                 EngineDiagnostics.Error("Settings", "PREFERENCES_SAVE_FAILED", exception.Message, exception);
             }
         }
