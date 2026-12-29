@@ -208,6 +208,9 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   category/submenu component picker; see [custom-gameobject-components.md](custom-gameobject-components.md).
 - **Scene and node graph:** canvas `#191A1C`, subtle grid based on `TextPrimary` at 7–14% alpha,
   selection and gizmos use `AccentHover`; node cards are tinted with status/semantic accents.
+  Scene toolbar buttons keep the current engine style while idle, switch to the accent pressed
+  color while held (`Accent` for action buttons, `AccentPressed` for active tool toggles), and
+  only keep the `Selection` highlight for toggled-on tools.
   The Hierarchy window renders a Unity-style scene root row (foldout arrow, scene cube glyph and
   scene name) with nested parent/child scene objects indented beneath it under a `Name` header,
   plus expand arrows, drag-and-drop parenting and context-menu Set Parent / Create Empty Child

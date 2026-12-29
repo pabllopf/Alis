@@ -56,6 +56,58 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Returns the press-feedback color used by scene toolbar buttons. Toggle/selection
+        ///     buttons use the pressed accent tone while ordinary action buttons use the brighter
+        ///     interaction accent so a mouse press is immediately visible.
+        /// </summary>
+        internal static Vector4F GetSceneToolbarPressedColor(bool active)
+        {
+            return active ? EditorTheme.AccentPressed : EditorTheme.Accent;
+        }
+
+        /// <summary>
+        ///     Draws a scene toolbar button. Idle buttons keep the active engine ImGui style
+        ///     untouched; a hovered/pressed button changes to the accent pressed state, and
+        ///     toggled-on buttons remain highlighted with the engine selection color.
+        /// </summary>
+        public static bool SceneToolbarButton(string icon, string tooltip, bool active = false, bool enabled = true)
+        {
+            if (!enabled)
+            {
+                ImGui.BeginDisabled();
+            }
+
+            if (active)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Selection);
+                ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.WithAlpha(EditorTheme.Accent, 0.55f));
+                ImGui.PushStyleColor(ImGuiCol.ButtonActive, GetSceneToolbarPressedColor(true));
+            }
+            else
+            {
+                ImGui.PushStyleColor(ImGuiCol.ButtonActive, GetSceneToolbarPressedColor(false));
+            }
+
+            bool clicked = ImGui.Button(icon, new Vector2F(EditorTheme.ToolbarButtonWidth, EditorTheme.ToolbarButtonHeight));
+
+            ImGui.PopStyleColor(active ? 3 : 1);
+
+            if (!string.IsNullOrEmpty(tooltip) && ImGui.IsItemHovered())
+            {
+                ImGui.BeginTooltip();
+                ImGui.TextUnformatted(tooltip);
+                ImGui.EndTooltip();
+            }
+
+            if (!enabled)
+            {
+                ImGui.EndDisabled();
+            }
+
+            return clicked;
+        }
+
+        /// <summary>
         ///     Draws a small separator between toolbar groups.
         /// </summary>
         public static void ToolbarSeparator()

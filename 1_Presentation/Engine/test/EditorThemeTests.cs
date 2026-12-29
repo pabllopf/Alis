@@ -90,6 +90,19 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Scene toolbar buttons keep the default style when idle and use distinct engine
+        ///     accent states while pressed or toggled on.
+        /// </summary>
+        [Fact]
+        public void SceneToolbarButtons_UseEngineAccentOnlyForPressedAndActiveStates()
+        {
+            Assert.Equal(EditorTheme.Accent, EditorUi.GetSceneToolbarPressedColor(false));
+            Assert.Equal(EditorTheme.AccentPressed, EditorUi.GetSceneToolbarPressedColor(true));
+            Assert.NotEqual(EditorTheme.Surface, EditorUi.GetSceneToolbarPressedColor(false));
+            Assert.NotEqual(EditorTheme.Accent, EditorUi.GetSceneToolbarPressedColor(true));
+        }
+
+        /// <summary>
         ///     Alpha helper keeps RGB channels intact and replaces only the alpha channel.
         /// </summary>
         [Fact]

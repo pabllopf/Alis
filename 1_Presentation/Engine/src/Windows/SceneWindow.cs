@@ -181,75 +181,75 @@ namespace Alis.App.Engine.Windows
         /// <param name="editor">The editor</param>
         private static void RenderToolbar(EditorState editor)
         {
-            if (EditorUi.ToolbarButton(FontAwesome5.MousePointer, Loc.T("Select (Q)"), editor.Tool == EditorTool.Select))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.MousePointer, Loc.T("Select (Q)"), editor.Tool == EditorTool.Select))
             {
                 editor.Tool = EditorTool.Select;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.ArrowsAlt, Loc.T("Move (W)"), editor.Tool == EditorTool.Move))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.ArrowsAlt, Loc.T("Move (W)"), editor.Tool == EditorTool.Move))
             {
                 editor.Tool = EditorTool.Move;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Sync, Loc.T("Rotate (E)"), editor.Tool == EditorTool.Rotate))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Sync, Loc.T("Rotate (E)"), editor.Tool == EditorTool.Rotate))
             {
                 editor.Tool = EditorTool.Rotate;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.ExpandArrowsAlt, Loc.T("Scale (R)"), editor.Tool == EditorTool.Scale))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.ExpandArrowsAlt, Loc.T("Scale (R)"), editor.Tool == EditorTool.Scale))
             {
                 editor.Tool = EditorTool.Scale;
             }
 
             EditorUi.ToolbarSeparator();
 
-            if (EditorUi.ToolbarButton(FontAwesome5.Undo, Loc.T("Undo (Ctrl/Cmd+Z)"), false, editor.CanUndo && !editor.IsPlaying))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Undo, Loc.T("Undo (Ctrl/Cmd+Z)"), false, editor.CanUndo && !editor.IsPlaying))
             {
                 editor.Undo();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Redo, Loc.T("Redo (Ctrl/Cmd+Shift+Z)"), false, editor.CanRedo && !editor.IsPlaying))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Redo, Loc.T("Redo (Ctrl/Cmd+Shift+Z)"), false, editor.CanRedo && !editor.IsPlaying))
             {
                 editor.Redo();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Copy, Loc.T("Duplicate (Ctrl/Cmd+D)"), false, editor.GetSelectedObject() != null && !editor.IsPlaying))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Copy, Loc.T("Duplicate (Ctrl/Cmd+D)"), false, editor.GetSelectedObject() != null && !editor.IsPlaying))
             {
                 editor.DuplicateSelected();
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Trash, Loc.T("Delete selected"), false, editor.GetSelectedObject() != null && !editor.IsPlaying))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Trash, Loc.T("Delete selected"), false, editor.GetSelectedObject() != null && !editor.IsPlaying))
             {
                 editor.DeleteSelected();
             }
 
             EditorUi.ToolbarSeparator();
 
-            if (EditorUi.ToolbarButton(FontAwesome5.SearchMinus, Loc.T("Zoom out")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.SearchMinus, Loc.T("Zoom out")))
             {
                 editor.ViewZoom = MathF.Max(0.1f, editor.ViewZoom / MathF.Max(1.01f, editor.ZoomStep));
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.CompressArrowsAlt, Loc.T("Reset zoom to 100%")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.CompressArrowsAlt, Loc.T("Reset zoom to 100%")))
             {
                 editor.ViewZoom = 1f;
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.SearchPlus, Loc.T("Zoom in")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.SearchPlus, Loc.T("Zoom in")))
             {
                 editor.ViewZoom = MathF.Min(8f, editor.ViewZoom * MathF.Max(1.01f, editor.ZoomStep));
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Crosshairs, Loc.T("Frame scene (Home)")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Crosshairs, Loc.T("Frame scene (Home)")))
             {
                 editor.FrameScene();
             }
@@ -276,49 +276,49 @@ namespace Alis.App.Engine.Windows
             ImGui.TextDisabled(Loc.T("Add:"));
             ImGui.SameLine();
             ImGui.BeginDisabled(editor.IsPlaying);
-            if (EditorUi.ToolbarButton(FontAwesome5.Plus, Loc.T("Add empty object")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Plus, Loc.T("Add empty object")))
             {
                 editor.CreateObject(SceneShapeKind.Empty);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Square, Loc.T("Add rectangle")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Square, Loc.T("Add rectangle")))
             {
                 editor.CreateObject(SceneShapeKind.Rectangle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Circle, Loc.T("Add circle")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Circle, Loc.T("Add circle")))
             {
                 editor.CreateObject(SceneShapeKind.Circle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.CaretUp, Loc.T("Add triangle")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.CaretUp, Loc.T("Add triangle")))
             {
                 editor.CreateObject(SceneShapeKind.Triangle);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Shapes, Loc.T("Add capsule")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Shapes, Loc.T("Add capsule")))
             {
                 editor.CreateObject(SceneShapeKind.Capsule);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Minus, Loc.T("Add line")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Minus, Loc.T("Add line")))
             {
                 editor.CreateObject(SceneShapeKind.Line);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.VectorSquare, Loc.T("Add polygon")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.VectorSquare, Loc.T("Add polygon")))
             {
                 editor.CreateObject(SceneShapeKind.Polygon);
             }
 
             ImGui.SameLine();
-            if (EditorUi.ToolbarButton(FontAwesome5.Font, Loc.T("Add text")))
+            if (EditorUi.SceneToolbarButton(FontAwesome5.Font, Loc.T("Add text")))
             {
                 editor.CreateObject(SceneShapeKind.Text);
             }
