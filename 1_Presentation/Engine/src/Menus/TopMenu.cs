@@ -56,27 +56,92 @@ namespace Alis.App.Engine.Menus
         {
         }
 
+        /// <summary>Vertical padding inside the compact application menu row.</summary>
+        internal const float MenuBarVerticalPadding = 3f;
+
+        /// <summary>Minimum compact height reserved for the application menu row.</summary>
+        internal const float MinimumMenuBarHeight = 20f;
+
         /// <summary>Gets the rendered height of the standalone main menu bar row.</summary>
-        internal float LastMenuBarHeight { get; private set; } = 36f;
+        internal float LastMenuBarHeight { get; private set; } = MinimumMenuBarHeight;
+
+        /// <summary>Gets the screen-space position of the menu row rendered on the last update.</summary>
+        internal Vector2F LastMenuBarPos { get; private set; }
+
+        /// <summary>Gets the size of the menu row rendered on the last update.</summary>
+        internal Vector2F LastMenuBarSize { get; private set; }
+
+        /// <summary>Gets whether the fixed menu row window was rendered on the last update.</summary>
+        internal bool MenuBarRenderedLastFrame { get; private set; }
+
+        /// <summary>Calculates the compact application menu row height for the current font scale.</summary>
+        internal static float GetMenuBarHeight()
+        {
+            return MathF.Max(MinimumMenuBarHeight, ImGui.GetFontSize() + (MenuBarVerticalPadding * 2f));
+        }
 
         /// <summary>
-        ///     Renders the full standalone ImGui main menu bar. Used on Windows, Linux, web and tests.
+        ///     Renders the application menu row as a fixed, viewport-aware window at the top of the
+        ///     editor work area. Rendering it in its own window keeps the row aligned with the
+        ///     control toolbar during macOS fullscreen transitions and avoids duplicate or offset
+        ///     main menu bars produced by the legacy main-menu-bar entry point.
         /// </summary>
         public void Render()
         {
-            ApplyTopMenuStyling();
-            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(10f, 11f));
-            float estimatedHeight = ImGui.GetFontSize() + 22f;
-            LastMenuBarHeight = estimatedHeight;
-            if (ImGui.BeginMainMenuBar())
+            MenuBarRenderedLastFrame = false;
+            ImGuiViewportPtr viewport = SpaceWork != null && SpaceWork.Viewport.NativePtr != IntPtr.Zero
+                ? SpaceWork.Viewport
+                : ImGui.GetMainViewport();
+            Vector2F workPos = EditorChromeLayout.GetWorkPos(viewport);
+            Vector2F workSize = EditorChromeLayout.GetWorkSize(viewport);
+            float barHeight = GetMenuBarHeight();
+            Vector2F barPos = workPos;
+            Vector2F barSize = new Vector2F(MathF.Max(1f, workSize.X), barHeight);
+            LastMenuBarPos = barPos;
+            LastMenuBarSize = barSize;
+            LastMenuBarHeight = barHeight;
+
+            if (viewport.NativePtr != IntPtr.Zero && viewport.Id != 0)
             {
-                RenderMenuBarItems();
-                float renderedHeight = ImGui.GetWindowSize().Y;
-                LastMenuBarHeight = renderedHeight > 0f ? renderedHeight : estimatedHeight;
-                ImGui.EndMainMenuBar();
+                ImGui.SetNextWindowViewport(viewport.Id);
             }
 
-            ImGui.PopStyleVar(3);
+            ImGui.SetNextWindowPos(barPos, ImGuiCond.Always);
+            ImGui.SetNextWindowSize(barSize, ImGuiCond.Always);
+            ApplyTopMenuStyling();
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(7f, MenuBarVerticalPadding));
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2F(0f, 0f));
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, new Vector2F(1f, 1f));
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
+            bool open = ImGui.Begin("##EditorTopMenuBar", ImGuiWindowFlags.NoTitleBar |
+                                                             ImGuiWindowFlags.NoResize |
+                                                             ImGuiWindowFlags.NoMove |
+                                                             ImGuiWindowFlags.NoCollapse |
+                                                             ImGuiWindowFlags.NoScrollbar |
+                                                             ImGuiWindowFlags.NoScrollWithMouse |
+                                                             ImGuiWindowFlags.NoSavedSettings |
+                                                             ImGuiWindowFlags.NoDocking |
+                                                             ImGuiWindowFlags.NoNavFocus |
+                                                             ImGuiWindowFlags.MenuBar);
+            if (open)
+            {
+                MenuBarRenderedLastFrame = true;
+                LastMenuBarPos = ImGui.GetWindowPos();
+                LastMenuBarSize = ImGui.GetWindowSize();
+                if (LastMenuBarSize.Y > 0f)
+                {
+                    LastMenuBarHeight = LastMenuBarSize.Y;
+                }
+
+                if (ImGui.BeginMenuBar())
+                {
+                    RenderMenuBarItems();
+                    ImGui.EndMenuBar();
+                }
+            }
+
+            ImGui.End();
+            ImGui.PopStyleVar(6);
             ImGui.PopStyleColor(3);
         }
 

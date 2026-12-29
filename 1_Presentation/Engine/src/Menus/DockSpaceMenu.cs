@@ -93,8 +93,11 @@ namespace Alis.App.Engine.Menus
         {
         }
 
-        /// <summary>Height of the full-width play/build toolbar row.</summary>
-        internal const float ControlBarHeight = 56f;
+        /// <summary>Height of the compact full-width play/build toolbar row.</summary>
+        internal const float ControlBarHeight = 28f;
+
+        /// <summary>Vertical padding inside the compact control bar window.</summary>
+        internal const float ControlBarVerticalPadding = 4f;
 
         /// <summary>Gets whether the application menus and controls use two in-window rows.</summary>
         internal bool UsesTwoRowTopBar
@@ -108,7 +111,7 @@ namespace Alis.App.Engine.Menus
 
         /// <summary>Gets the combined height reserved by the top chrome rows.</summary>
         internal float TopRowsHeight => (UsesTwoRowTopBar
-            ? (SpaceWork?.TopMenu?.LastMenuBarHeight ?? 36f)
+            ? (SpaceWork?.TopMenu?.LastMenuBarHeight ?? TopMenu.MinimumMenuBarHeight)
             : 0f) + ControlBarHeight;
 
         /// <summary>Gets whether the separate control bar window rendered on the last update.</summary>
@@ -128,7 +131,7 @@ namespace Alis.App.Engine.Menus
             if (UsesTwoRowTopBar)
             {
                 SpaceWork?.TopMenu?.Render();
-                float menuBarHeight = SpaceWork?.TopMenu?.LastMenuBarHeight ?? 36f;
+                float menuBarHeight = SpaceWork?.TopMenu?.LastMenuBarHeight ?? TopMenu.MinimumMenuBarHeight;
                 RenderControlBarWindow(menuBarHeight);
                 return;
             }
@@ -164,7 +167,8 @@ namespace Alis.App.Engine.Menus
             ImGui.PushStyleColor(ImGuiCol.Border, EditorTheme.Border);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 1f);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2F(0f, 10f));
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2F(0f, ControlBarVerticalPadding));
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, new Vector2F(1f, 1f));
             bool open = ImGui.Begin("##EditorTopControlBar", ImGuiWindowFlags.NoTitleBar |
                                                                   ImGuiWindowFlags.NoResize |
                                                                   ImGuiWindowFlags.NoMove |
@@ -184,14 +188,14 @@ namespace Alis.App.Engine.Menus
                 ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
                 ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
                 ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
-                ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(10f, 11f));
+                ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(6f, 3f));
                 RenderControlButtons();
                 ImGui.PopStyleVar(3);
                 ImGui.PopStyleColor(3);
             }
 
             ImGui.End();
-            ImGui.PopStyleVar(3);
+            ImGui.PopStyleVar(4);
             ImGui.PopStyleColor(2);
         }
 
@@ -234,7 +238,7 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void DrawTopBarStopIcon(Vector2F buttonMin, Vector2F buttonMax, Vector4F colorValue)
         {
-            const float iconSide = 18f;
+            const float iconSide = 10f;
             Vector2F center = new Vector2F((buttonMin.X + buttonMax.X) * 0.5f,
                 (buttonMin.Y + buttonMax.Y) * 0.5f);
             Vector2F iconMin = new Vector2F(center.X - (iconSide * 0.5f), center.Y - (iconSide * 0.5f));
@@ -269,13 +273,13 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private void RenderControlButtons()
         {
-            const float buttonWidth = 48f;
-            const float buttonHeight = 36f;
-            const float spacing = 6f;
+            const float buttonWidth = 28f;
+            const float buttonHeight = 20f;
+            const float spacing = 4f;
             float totalWidth = (buttonWidth * 3f) + (spacing * 2f);
             float controlOffset = MathF.Max(0f, (ImGui.GetWindowWidth() - totalWidth) * 0.5f);
             ImGui.SetCursorPosX(controlOffset);
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f);
+            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 3f);
 
             EditorState playbackEditor = SpaceWork?.Editor;
             bool playing = playbackEditor != null && playbackEditor.IsPlaying;
@@ -344,10 +348,10 @@ namespace Alis.App.Engine.Menus
             EngineExportTarget target = ResolveSelectedTarget();
             string targetLabel = FormatTargetLabel(target);
             string runLabel = BuildRunConfigurationLabel();
-            float iconWidth = 26f;
-            float targetWidth = MathF.Max(90f, MathF.Min(160f, EditorUi.MeasureText(targetLabel).X + 24f));
-            float runWidth = MathF.Max(110f, MathF.Min(220f, EditorUi.MeasureText(" " + runLabel).X + 38f));
-            const float separatorWidth = 5f;
+            float iconWidth = 18f;
+            float targetWidth = MathF.Max(70f, MathF.Min(130f, EditorUi.MeasureText(targetLabel).X + 16f));
+            float runWidth = MathF.Max(90f, MathF.Min(170f, EditorUi.MeasureText(" " + runLabel).X + 26f));
+            const float separatorWidth = 4f;
             float rightWidth = (iconWidth * 7f) + separatorWidth + targetWidth + runWidth + (spacing * 9f);
             float centerEndX = controlOffset + totalWidth;
             float rightStart = MathF.Max(centerEndX + 14f, ImGui.GetWindowWidth() - rightWidth - 12f);
@@ -365,7 +369,7 @@ namespace Alis.App.Engine.Menus
             ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
             ImGui.PushStyleColor(ImGuiCol.FrameBgHovered, EditorTheme.SurfaceHover);
             ImGui.PushStyleColor(ImGuiCol.FrameBgActive, EditorTheme.SurfacePressed);
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f);
+            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 3f);
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
 
             if (ImGui.Button($"{FontAwesome5.Hammer}##TopBarBuild", new Vector2F(iconWidth, iconHeight)))

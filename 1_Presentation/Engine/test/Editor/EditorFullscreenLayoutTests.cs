@@ -71,17 +71,32 @@ namespace Alis.App.Engine.Test.Editor
             ImDrawData drawData = session.RenderWindow(() => engine.RenderEditorDockHost(() => { }));
 
             Assert.True(drawData.Valid != 0);
+            Assert.True(engine._spaceWork.TopMenu.MenuBarRenderedLastFrame);
             Assert.True(engine._spaceWork.DockSpaceMenu.ControlBarRenderedLastFrame);
             float topRows = engine._spaceWork.DockSpaceMenu.TopRowsHeight;
             float menuHeight = engine._spaceWork.TopMenu.LastMenuBarHeight;
-            Assert.True(menuHeight >= 34f);
-            Assert.True(menuHeight <= 64f);
+            float controlHeight = engine._spaceWork.DockSpaceMenu.LastControlBarSize.Y;
+            Vector2F workPos = EditorChromeLayout.GetWorkPos(engine._spaceWork.Viewport);
+            Vector2F workSize = EditorChromeLayout.GetWorkSize(engine._spaceWork.Viewport);
+            Assert.True(menuHeight >= 18f);
+            Assert.True(menuHeight <= 26f);
+            Assert.Equal(DockSpaceMenu.ControlBarHeight, controlHeight, 2);
+            Assert.True(controlHeight <= 30f);
+            Assert.True(topRows <= 56f);
+            Assert.Equal(workPos, engine._spaceWork.TopMenu.LastMenuBarPos);
+            Assert.Equal(workSize.X, engine._spaceWork.TopMenu.LastMenuBarSize.X, 2);
+            Assert.Equal(workPos.Y + menuHeight,
+                engine._spaceWork.DockSpaceMenu.LastControlBarPos.Y, 2);
+            Assert.Equal(workSize.X, engine._spaceWork.DockSpaceMenu.LastControlBarSize.X, 2);
             Assert.Equal(menuHeight, engine._spaceWork.DockSpaceMenu.LastControlBarPos.Y, 2);
             Assert.True(engine._spaceWork.DockSpaceMenu.LastControlBarPos.Y +
                         engine._spaceWork.DockSpaceMenu.LastControlBarSize.Y <= topRows + 0.5f);
 
             bool foundControlBar = false;
+            bool foundMenuBar = false;
             bool foundDockBackground = false;
+            int controlBarLists = 0;
+            int menuBarLists = 0;
             for (int i = 0; i < drawData.CmdListsCount; i++)
             {
                 ImDrawListPtr list = drawData.CmdListsRange[i];
@@ -90,6 +105,13 @@ namespace Alis.App.Engine.Test.Editor
                 if (owner.Contains("EditorTopControlBar", StringComparison.Ordinal))
                 {
                     foundControlBar = true;
+                    controlBarLists++;
+                    Assert.True(vertices.Size > 0);
+                }
+                else if (owner.Contains("EditorTopMenuBar", StringComparison.Ordinal))
+                {
+                    foundMenuBar = true;
+                    menuBarLists++;
                     Assert.True(vertices.Size > 0);
                 }
                 else if (owner == "DockSpace Demo")
@@ -105,7 +127,10 @@ namespace Alis.App.Engine.Test.Editor
             }
 
             Assert.True(foundControlBar);
+            Assert.True(foundMenuBar);
             Assert.True(foundDockBackground);
+            Assert.Equal(1, controlBarLists);
+            Assert.Equal(1, menuBarLists);
         }
 
         /// <summary>

@@ -81,20 +81,23 @@ on Windows/Linux; the DockSpace and sidebar offsets also switch to the standard 
 Exiting fullscreen restores the native macOS menu bar behavior.
 
 When in-window menus are active (macOS fullscreen, Windows, Linux and web), the top chrome is
-rendered as **two separate rows**: row one is the application menu bar (Alis, File, Edit, View,
-Assets, GameObject, Component, Tools, Window, Git, Help, Language) and row two is the fixed
+rendered as **two separate compact rows**: row one is the application menu row (Alis, File, Edit,
+View, Assets, GameObject, Component, Tools, Window, Git, Help, Language) and row two is the fixed
 play/stop/reset and build/target/run/debug/search/settings toolbar. They are never combined into
-one row. The actual rendered menu bar height (captured from ImGui, not estimated) plus the 56 px
-control bar height shifts the DockSpace host, sidebar strips and bottom status bar offsets
-through the shared `EditorChromeLayout`, so panels always begin below both rows and end above
-the status bar. The toolbar is a separate full-width top-level window rendered before the
-DockSpace host; the host window's bounds are set with `SetNextWindowPos`/`SetNextWindowSize`
-before `Begin`, so its background cannot paint over the toolbar during a native macOS fullscreen
-transition or after a UI-scale change. Native macOS windowed mode keeps only the second toolbar
-row inside the window because the application menus live in the system menu bar, but that row
-still spans the full window width and the dockspace host and sidebar strips both begin directly
-below it, removing the corner gaps above the sidebars and aligning the sidebar tool buttons with
-the docked window tab rows.
+one row. Both rows are fixed, viewport-aware full-width windows rendered before the DockSpace
+host: the menu row is drawn directly at the viewport work origin and the toolbar directly below
+it. Rendering the menu row in its own window keeps it aligned with the toolbar during native
+macOS fullscreen transitions and prevents duplicate or offset main menu bars. The compact menu
+row is about `20 px` tall (font size plus `3 px` vertical padding) and the toolbar is `28 px`
+tall, so together they occupy roughly half of the previous `92 px` chrome. The measured heights
+shift the DockSpace host, sidebar strips and bottom status bar offsets through the shared
+`EditorChromeLayout`, so panels always begin below both rows and end above the status bar. The
+host window's bounds are set with `SetNextWindowPos`/`SetNextWindowSize` before `Begin`, so its
+background cannot paint over the toolbar during a fullscreen transition or after a UI-scale
+change. Native macOS windowed mode keeps only the toolbar row inside the window because the
+application menus live in the system menu bar, but that row still spans the full window width
+and the dockspace host and sidebar strips both begin directly below it, removing the corner gaps
+above the sidebars and aligning the sidebar tool buttons with the docked window tab rows.
 
 ## Hub surface
 
@@ -142,8 +145,8 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
 ## Metrics and geometry
 
 - Sidebar tool strip width: `40 px`; tool button: `32 × 32 px`.
-- Top application menu row height: `36 px`; top playback/build control bar height: `56 px`
-  with `48 × 36 px` playback buttons and `26 × 36 px` toolbar icon buttons.
+- Top application menu row height: `20 px`; top playback/build control bar height: `28 px`
+  with `28 × 20 px` playback buttons and `18 × 20 px` toolbar icon buttons.
 - Dock/tool tab rows derive their height from the standard frame padding so tabs have breathing
   room (`26 px` tall tabs in standard density).
 - Bottom tool window/status bar height: `26 px`.
@@ -151,8 +154,9 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   rounding adds `2 px` capped at `12 px`).
 - `FramePadding (8, 6)`, `ItemSpacing (8, 5)`, `WindowPadding (8, 6)` in standard density; compact
   density reduces horizontal spacing/padding to `6 px` and vertical spacing/padding to `4 px`.
-- Top menu/control rows use `FramePadding (10, 11)` so menu labels, combos and icons are not
-  vertically cramped.
+- Top menu row uses `FramePadding (7, 3)` and the control bar uses `FramePadding (6, 3)` with
+  `(0, 4)` window padding so the compact rows fit 14 px labels, combos and icons without
+  overlapping adjacent panels.
 - Borders: `1 px` for windows, children, popups and frames; no tab border.
 - Disabled opacity: `0.5`.
 - Interface scale (`UiScale`) is applied live to both ImGui style sizes and font scale; scaling is
@@ -177,8 +181,8 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   Play is solid green with a white icon while playing, Stop is solid red while running and solid
   amber while paused/frozen with a white stop glyph, Reset is solid accent-blue during active
   play, and all three use neutral `Surface` buttons with coloured icons when stopped (Play green,
-  Stop red, Reset blue). The bar uses a taller frame padding and 36 px controls inside a 56 px row
-  so it reads as a proper desktop toolbar instead of a thin strip. In in-window menu layouts the playback/tool
+  Stop red, Reset blue). The bar uses compact 20 px controls inside a 28 px row so it stays
+  readable without stealing workspace height. In in-window menu layouts the playback/tool
   bar is a dedicated second row below the application menu row; in native macOS windowed mode
   it is the only in-window top row. On the right at the same height sits the IDE-style work toolbar: a build button, the
   selected build target (`Platform | architecture`, defaulting to the host target), the run
