@@ -74,6 +74,15 @@ is hidden by AppKit, so `TopMenuMac` automatically switches to the same in-windo
 on Windows/Linux; the DockSpace and sidebar offsets also switch to the standard non-Mac layout.
 Exiting fullscreen restores the native macOS menu bar behavior.
 
+When in-window menus are active (macOS fullscreen, Windows, Linux and web), the top chrome is
+rendered as **two separate rows**: row one is the application menu bar (Alis, File, Edit, View,
+Assets, GameObject, Component, Tools, Window, Git, Help, Language) and row two is the fixed
+play/stop/reset and build/target/run/debug/search/settings toolbar. They are never combined into
+one row. The measured menu row height plus the 42 px control bar height shifts the DockSpace
+window, sidebar strips and bottom status bar offsets so panels always begin below both rows.
+Native macOS windowed mode keeps only the second toolbar row inside the window because the
+application menus live in the system menu bar.
+
 ## Hub surface
 
 The Hub shell follows the same panel, sidebar and card palette as the editor. It adds a fixed
@@ -137,7 +146,9 @@ see [sidebar-context-menu.md](sidebar-context-menu.md).
   `Surface` buttons — Play, Stop and Reset — with semantic hover states and localized
   tooltips. Starting or resetting play mode moves focus to the Game window so the running game
   is visible immediately. The bar uses a taller frame padding and 30 px controls so it reads as a
-  proper desktop toolbar instead of a thin strip. On the right at the same height sits the IDE-style work toolbar: a build button, the
+  proper desktop toolbar instead of a thin strip. In in-window menu layouts the playback/tool
+  bar is a dedicated second row below the application menu row; in native macOS windowed mode
+  it is the only in-window top row. On the right at the same height sits the IDE-style work toolbar: a build button, the
   selected build target (`Platform | architecture`, defaulting to the host target), the run
   configuration label (the rocket icon followed by the project name only, for example `My Game`),
   green run and debug buttons, an overflow

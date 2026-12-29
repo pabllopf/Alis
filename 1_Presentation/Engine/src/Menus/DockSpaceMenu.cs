@@ -93,11 +93,37 @@ namespace Alis.App.Engine.Menus
         {
         }
 
+        /// <summary>Height of the separate play/build toolbar row in in-window menu layouts.</summary>
+        internal const float ControlBarHeight = 42f;
+
+        /// <summary>Gets whether the application menus and controls use two in-window rows.</summary>
+        internal bool UsesTwoRowTopBar
+        {
+            get
+            {
+                TopMenuMac menuMac = SpaceWork?.TopMenuMac;
+                return menuMac == null || menuMac.ShouldUseInWindowMenuBar;
+            }
+        }
+
+        /// <summary>Gets the combined height of the menu row and the control bar row.</summary>
+        internal float TopRowsHeight => (SpaceWork?.TopMenu?.LastMenuBarHeight ?? 28f) + ControlBarHeight;
+
+        /// <summary>Gets whether the separate control bar window rendered on the last update.</summary>
+        internal bool ControlBarRenderedLastFrame { get; private set; }
+
         /// <summary>
         ///     Updates this instance
         /// </summary>
         public void Update()
         {
+            if (UsesTwoRowTopBar)
+            {
+                RenderInWindowTopRows();
+                return;
+            }
+
+            ControlBarRenderedLastFrame = false;
             ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
             ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
             ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
@@ -108,13 +134,70 @@ namespace Alis.App.Engine.Menus
 
             if (ImGui.BeginMenuBar())
             {
-                RenderTopMenuItems();
                 RenderMenuBarContent();
                 ImGui.EndMenuBar();
             }
 
             ImGui.PopStyleColor(3);
             ImGui.PopStyleVar(3);
+        }
+
+        /// <summary>
+        ///     Renders the application menu row and the play/build toolbar in two separate rows:
+        ///     the main menu bar at the top and a fixed control bar directly below it.
+        /// </summary>
+        private void RenderInWindowTopRows()
+        {
+            SpaceWork?.TopMenu?.Render();
+            RenderControlBarWindow();
+        }
+
+        /// <summary>Renders the play/build toolbar in its own non-docked fixed window.</summary>
+        private void RenderControlBarWindow()
+        {
+            ControlBarRenderedLastFrame = false;
+            if (SpaceWork?.Viewport == null)
+            {
+                return;
+            }
+
+            Vector2F viewportPos = SpaceWork.Viewport.WorkPos;
+            Vector2F viewportSize = SpaceWork.Viewport.Size;
+            float menuBarHeight = SpaceWork.TopMenu?.LastMenuBarHeight ?? 28f;
+            ImGui.SetNextWindowPos(new Vector2F(viewportPos.X, viewportPos.Y + menuBarHeight));
+            ImGui.SetNextWindowSize(new Vector2F(MathF.Max(1f, viewportSize.X), ControlBarHeight));
+            ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.Border, EditorTheme.Border);
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 1f);
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 0f);
+            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2F(0f, 6f));
+            bool open = ImGui.Begin("##EditorTopControlBar", ImGuiWindowFlags.NoTitleBar |
+                                                                  ImGuiWindowFlags.NoResize |
+                                                                  ImGuiWindowFlags.NoMove |
+                                                                  ImGuiWindowFlags.NoCollapse |
+                                                                  ImGuiWindowFlags.NoScrollbar |
+                                                                  ImGuiWindowFlags.NoScrollWithMouse |
+                                                                  ImGuiWindowFlags.NoSavedSettings |
+                                                                  ImGuiWindowFlags.NoDocking |
+                                                                  ImGuiWindowFlags.NoBringToFrontOnFocus |
+                                                                  ImGuiWindowFlags.NoNavFocus);
+            if (open)
+            {
+                ControlBarRenderedLastFrame = true;
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
+                ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
+                ImGui.PushStyleColor(ImGuiCol.WindowBg, EditorTheme.Background);
+                ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
+                ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f);
+                ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(8f, 9f));
+                RenderControlButtons();
+                ImGui.PopStyleVar(3);
+                ImGui.PopStyleColor(3);
+            }
+
+            ImGui.End();
+            ImGui.PopStyleVar(3);
+            ImGui.PopStyleColor(2);
         }
 
         /// <summary>

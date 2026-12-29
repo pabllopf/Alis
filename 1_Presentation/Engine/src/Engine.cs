@@ -1713,23 +1713,11 @@ namespace Alis.App.Engine
                
             bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
             float sidebarStripWidth = GetSidebarStripWidth();
-            Vector2F dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 95);
-
-            if (useNativeMacMenuLayout)
-            {
-                dockSize = _spaceWork.Viewport.Size - new Vector2F(5, 70);
-            }
-
-            dockSize = dockSize - new Vector2F(sidebarStripWidth * 2f, 0);
-
-            if (useNativeMacMenuLayout)
-            {
-                ImGui.SetWindowPos(new Vector2F(sidebarStripWidth, 0));
-            }
-            else
-            {
-                ImGui.SetWindowPos(new Vector2F(sidebarStripWidth, 25));
-            }
+            float topOffset = useNativeMacMenuLayout ? 0f : _spaceWork.DockSpaceMenu.TopRowsHeight;
+            Vector2F dockSize = new Vector2F(
+                MathF.Max(1f, _spaceWork.Viewport.Size.X - 5f - (sidebarStripWidth * 2f)),
+                MathF.Max(1f, _spaceWork.Viewport.Size.Y - topOffset - 70f));
+            ImGui.SetWindowPos(new Vector2F(sidebarStripWidth, topOffset));
 
             uint dockSpaceId = ImGui.GetId("MyDockSpace");
             ImGui.DockSpace(dockSpaceId, dockSize);
@@ -2045,7 +2033,9 @@ namespace Alis.App.Engine
 
             bool useNativeMacMenuLayout = _spaceWork.TopMenuMac != null && _spaceWork.TopMenuMac.UseNativeMacMenuLayout;
             float sidebarStripWidth = GetSidebarStripWidth();
-            float height = _spaceWork.Viewport.Size.Y - (useNativeMacMenuLayout ? 65f : 95f);
+            float topOffset = useNativeMacMenuLayout ? 0f : _spaceWork.DockSpaceMenu.TopRowsHeight;
+            float height = MathF.Max(1f, _spaceWork.Viewport.Size.Y - topOffset -
+                                         (useNativeMacMenuLayout ? 65f : 65f));
             ImGui.Begin(name, ImGuiWindowFlags.NoTitleBar |
                                ImGuiWindowFlags.NoResize |
                                ImGuiWindowFlags.NoMove |
@@ -2053,7 +2043,7 @@ namespace Alis.App.Engine
                                ImGuiWindowFlags.NoScrollWithMouse);
 
             float x = right ? _spaceWork.Viewport.Size.X - sidebarStripWidth : 0f;
-            float y = useNativeMacMenuLayout ? 40f : 66f;
+            float y = useNativeMacMenuLayout ? 40f : topOffset + 6f;
             ImGui.SetWindowPos(new Vector2F(x, y));
             ImGui.SetWindowSize(new Vector2F(sidebarStripWidth, height));
             if (right && _spaceWork.ToolWindows.ShowToolWindowNames)

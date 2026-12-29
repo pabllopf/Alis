@@ -121,6 +121,48 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     In-window menus use two rows (application menu row and play/build toolbar row), while
+        ///     native macOS windowed mode keeps only the single control bar.
+        /// </summary>
+        [NativeImGuiFact]
+        public void DockSpaceMenu_InWindowMenuLayout_UsesTwoRows()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            spaceWork.TopMenuMac.IsMacOsOverride = () => true;
+            spaceWork.TopMenuMac.NativeMenuInstalledOverride = () => true;
+            spaceWork.TopMenuMac.IsFullscreenOverride = () => true;
+            DockSpaceMenu menu = new DockSpaceMenu(spaceWork);
+
+            ImDrawData fullscreenData = session.RenderWindow(() =>
+            {
+                ImGui.Begin("DockSpace Demo");
+                menu.Update();
+                ImGui.End();
+            });
+
+            Assert.True(menu.UsesTwoRowTopBar);
+            Assert.True(menu.ControlBarRenderedLastFrame);
+            Assert.True(menu.TopRowsHeight >= DockSpaceMenu.ControlBarHeight +
+                spaceWork.TopMenu.LastMenuBarHeight - 0.01f);
+            Assert.True(fullscreenData.Valid != 0);
+            Assert.True(fullscreenData.TotalVtxCount > 0);
+
+            spaceWork.TopMenuMac.IsFullscreenOverride = () => false;
+            ImDrawData nativeData = session.RenderWindow(() =>
+            {
+                ImGui.Begin("DockSpace Demo");
+                menu.Update();
+                ImGui.End();
+            });
+
+            Assert.False(menu.UsesTwoRowTopBar);
+            Assert.False(menu.ControlBarRenderedLastFrame);
+            Assert.True(nativeData.Valid != 0);
+            Assert.True(nativeData.TotalVtxCount > 0);
+        }
+
+        /// <summary>
         ///     Search Everywhere renders the tab strip, results list, preview pane and footer actions.
         /// </summary>
         [NativeImGuiFact]

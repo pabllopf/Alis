@@ -56,16 +56,21 @@ namespace Alis.App.Engine.Menus
         {
         }
 
+        /// <summary>Gets the rendered height of the standalone main menu bar row.</summary>
+        internal float LastMenuBarHeight { get; private set; } = 28f;
+
         /// <summary>
         ///     Renders the full standalone ImGui main menu bar. Used on Windows, Linux, web and tests.
         /// </summary>
         public void Render()
         {
             ApplyTopMenuStyling();
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(8f, 8f));
+            LastMenuBarHeight = ImGui.GetFontSize() + 16f;
             ImGui.BeginMainMenuBar();
             RenderMenuBarItems();
             ImGui.EndMainMenuBar();
-            ImGui.PopStyleVar(2);
+            ImGui.PopStyleVar(3);
             ImGui.PopStyleColor(3);
         }
 
