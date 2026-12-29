@@ -33,7 +33,7 @@ namespace Alis.App.Engine.Test
             Assert.Equal(6f, style.PopupRounding);
             Assert.Equal(1f, style.FrameBorderSize);
             Assert.Equal(new Vector2F(8f, 6f), style.WindowPadding);
-            Assert.Equal(new Vector2F(8f, 4f), style.FramePadding);
+            Assert.Equal(new Vector2F(8f, 6f), style.FramePadding);
             Assert.Equal(0.5f, style.DisabledAlpha);
         }
 

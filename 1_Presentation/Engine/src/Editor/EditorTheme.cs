@@ -583,7 +583,7 @@ namespace Alis.App.Engine.Editor
             float horizontalSpacing = CompactDensity ? 6f : 8f;
             float verticalSpacing = CompactDensity ? 3f : 5f;
             float horizontalPadding = CompactDensity ? 6f : 8f;
-            float verticalPadding = CompactDensity ? 3f : 4f;
+            float verticalPadding = CompactDensity ? 4f : 6f;
             style.WindowPadding = new Vector2F(horizontalSpacing, verticalSpacing + 1f);
             style.FramePadding = new Vector2F(horizontalPadding, verticalPadding);
             style.ItemSpacing = new Vector2F(horizontalSpacing, verticalSpacing);

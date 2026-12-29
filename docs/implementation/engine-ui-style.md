@@ -129,12 +129,17 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
 ## Metrics and geometry
 
 - Sidebar tool strip width: `40 px`; tool button: `32 × 32 px`.
-- Compact toolbar icon button: `30 × 26 px`.
+- Top application menu row height: `36 px`; top playback/build control bar height: `56 px`
+  with `48 × 36 px` playback buttons and `26 × 36 px` toolbar icon buttons.
+- Dock/tool tab rows derive their height from the standard frame padding so tabs have breathing
+  room (`26 px` tall tabs in standard density).
 - Bottom tool window/status bar height: `26 px`.
 - Window rounding: `0`; child/frame/tab rounding: `4 px` by default (configurable `0–12 px`, popup
   rounding adds `2 px` capped at `12 px`).
-- `FramePadding (8, 4)`, `ItemSpacing (8, 5)`, `WindowPadding (8, 6)` in standard density; compact
-  density reduces horizontal spacing/padding to `6 px` and vertical spacing/padding to `3 px`.
+- `FramePadding (8, 6)`, `ItemSpacing (8, 5)`, `WindowPadding (8, 6)` in standard density; compact
+  density reduces horizontal spacing/padding to `6 px` and vertical spacing/padding to `4 px`.
+- Top menu/control rows use `FramePadding (10, 11)` so menu labels, combos and icons are not
+  vertically cramped.
 - Borders: `1 px` for windows, children, popups and frames; no tab border.
 - Disabled opacity: `0.5`.
 - Interface scale (`UiScale`) is applied live to both ImGui style sizes and font scale; scaling is
@@ -157,8 +162,8 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   Play is solid green with a white icon while playing, Stop is solid red while running and solid
   amber while paused/frozen with a white stop glyph, Reset is solid accent-blue during active
   play, and all three use neutral `Surface` buttons with coloured icons when stopped (Play green,
-  Stop red, Reset blue). The bar uses a taller frame padding and 30 px controls so it reads as a
-  proper desktop toolbar instead of a thin strip. In in-window menu layouts the playback/tool
+  Stop red, Reset blue). The bar uses a taller frame padding and 36 px controls inside a 56 px row
+  so it reads as a proper desktop toolbar instead of a thin strip. In in-window menu layouts the playback/tool
   bar is a dedicated second row below the application menu row; in native macOS windowed mode
   it is the only in-window top row. On the right at the same height sits the IDE-style work toolbar: a build button, the
   selected build target (`Platform | architecture`, defaulting to the host target), the run

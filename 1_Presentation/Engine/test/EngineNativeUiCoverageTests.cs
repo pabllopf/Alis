@@ -188,6 +188,8 @@ namespace Alis.App.Engine.Test
 
             Assert.True(menu.UsesTwoRowTopBar);
             Assert.True(menu.ControlBarRenderedLastFrame);
+            Assert.True(DockSpaceMenu.ControlBarHeight >= 54f);
+            Assert.True(spaceWork.TopMenu.LastMenuBarHeight >= 34f);
             Assert.True(menu.TopRowsHeight >= DockSpaceMenu.ControlBarHeight +
                 spaceWork.TopMenu.LastMenuBarHeight - 0.01f);
             Assert.True(fullscreenData.Valid != 0);
