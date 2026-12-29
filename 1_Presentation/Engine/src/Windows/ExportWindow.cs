@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -836,6 +837,7 @@ namespace Alis.App.Engine.Windows
                 : Loc.F("Export failed: {0}", result.Message);
             SpaceWork?.Editor?.SetStatus(status);
             SpaceWork?.ConsoleWindow?.WriteLine(status, !result.Success);
+            NotifyBuildResult(result.Success);
 
             _activeTask = null;
             _activeTargetId = string.Empty;
@@ -843,6 +845,19 @@ namespace Alis.App.Engine.Windows
             _activeCts = null;
             DrainPendingLogs();
             PumpQueue();
+        }
+
+        /// <summary>Publishes the build completion/failure notification shown in the timeline.</summary>
+        internal void NotifyBuildResult(bool success)
+        {
+            DateTimeOffset completedAt = DateTimeOffset.Now;
+            string completedTime = completedAt.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+            SpaceWork?.Notifications?.Add(
+                success ? NotificationSeverity.Success : NotificationSeverity.Error,
+                success
+                    ? Loc.F("Build completed at {0}", completedTime)
+                    : Loc.F("Build failed at {0}", completedTime),
+                "Build", NotificationTarget.Export, completedAt);
         }
 
         /// <summary>

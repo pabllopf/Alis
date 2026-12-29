@@ -208,6 +208,7 @@ namespace Alis.App.Engine.Core
             ChangesWindow = new ChangesWindow(this);
             HistoryWindow = new HistoryWindow(this);
             ExportWindow = new ExportWindow(this);
+            NotificationsWindow = new NotificationsWindow(this);
 
             ToolWindows.RegisterWindow(EditorToolWindowId.Hierarchy, SolutionWindow.NameWindow);
             ToolWindows.RegisterWindow(EditorToolWindowId.Project, ProjectWindow.NameWindow);
@@ -226,6 +227,7 @@ namespace Alis.App.Engine.Core
             ToolWindows.RegisterWindow(EditorToolWindowId.Changes, ChangesWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.History, HistoryWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Export, ExportWindow.WindowName);
+            ToolWindows.RegisterWindow(EditorToolWindowId.Notifications, NotificationsWindow.WindowName);
             ToolWindows.Hide(EditorToolWindowId.Metrics);
             ToolWindows.Hide(EditorToolWindowId.Changes);
             ToolWindows.Hide(EditorToolWindowId.History);
@@ -547,6 +549,12 @@ namespace Alis.App.Engine.Core
         /// </summary>
         internal MetricsWindow MetricsWindow { get; }
 
+        /// <summary>Gets the editor notification timeline center.</summary>
+        public NotificationCenter Notifications { get; } = new NotificationCenter();
+
+        /// <summary>Gets the Rider-style Notifications tool window.</summary>
+        internal NotificationsWindow NotificationsWindow { get; }
+
         /// <summary>Gets the source-control working tree changes window.</summary>
         internal ChangesWindow ChangesWindow { get; }
 
@@ -626,6 +634,7 @@ namespace Alis.App.Engine.Core
             ChangesWindow.Initialize();
             HistoryWindow.Initialize();
             ExportWindow.Initialize();
+            NotificationsWindow.Initialize();
             SettingsWindow.Initialize();
             HubWindow.OnInit();
         }
@@ -668,6 +677,7 @@ namespace Alis.App.Engine.Core
             ChangesWindow.Start();
             HistoryWindow.Start();
             ExportWindow.Start();
+            NotificationsWindow.Start();
             SettingsWindow.Start();
             HubWindow.OnStart();
         }
@@ -822,6 +832,11 @@ namespace Alis.App.Engine.Core
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Export))
             {
                 ExportWindow.Render();
+            }
+
+            if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Notifications))
+            {
+                NotificationsWindow.Render();
             }
 
             if (toolWindows == null || toolWindows.PrepareRender(EditorToolWindowId.Metrics))

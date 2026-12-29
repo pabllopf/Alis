@@ -131,6 +131,11 @@ Learn/Community catalog.
   `Background` results list using `Selection` highlights and semantic type icons, a `Canvas`
   preview pane with line numbers, and a footer with the result path plus an accent
   **Open In Right Split** link button. See [search-everywhere.md](search-everywhere.md).
+- **Notifications:** the Notifications tool window uses a dark `Background` surface with a bold
+  header, more/minimize icon buttons, `Timeline` caption with a blue `Clear all` link and rounded
+  `PanelAlt` cards containing circular severity icons, messages and `HH:mm` timestamps. The right
+  sidebar bell button uses the blue `Selection` tile with a red unread dot. See
+  [notifications-window.md](notifications-window.md).
 - **Git windows:** the Changes and History windows follow Rider's Git tool window: a dark inner
   navigation rail (`Local Changes`, `Branches`, `Log`, `Console`), flat toolbar icon/text buttons,
   a branch selector pill, Rider-style filter bar and commit table with colored graph lanes, ref

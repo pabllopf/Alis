@@ -29,12 +29,13 @@ namespace Alis.App.Engine.Test
             IReadOnlyList<EditorToolWindowId> right = manager.GetSidebarItems(EditorToolWindowSidebar.Right);
 
             Assert.Equal(12, left.Count);
-            Assert.Equal(7, right.Count);
+            Assert.Equal(8, right.Count);
             Assert.Equal(EditorToolWindowId.Hierarchy, left[0]);
             Assert.Equal(EditorToolWindowId.Export, left[left.Count - 1]);
-            Assert.Equal(EditorToolWindowId.Settings, right[0]);
-            Assert.Equal(EditorToolWindowId.Extensions, right[1]);
-            Assert.Equal(EditorToolWindowId.Agents, right[2]);
+            Assert.Equal(EditorToolWindowId.Notifications, right[0]);
+            Assert.Equal(EditorToolWindowId.Settings, right[1]);
+            Assert.Equal(EditorToolWindowId.Extensions, right[2]);
+            Assert.Equal(EditorToolWindowId.Agents, right[3]);
             Assert.Equal(EditorToolWindowId.Scene, right[right.Count - 1]);
             Assert.Equal(EditorToolWindowSidebar.Left, manager.GetSidebar(EditorToolWindowId.Hierarchy));
             Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Game));
@@ -71,7 +72,7 @@ namespace Alis.App.Engine.Test
             Assert.Equal(EditorToolWindowSection.Bottom, manager.GetSidebarSection(EditorToolWindowId.Game));
             Assert.Equal(8, manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Top).Count);
             Assert.Equal(4, manager.GetSidebarItems(EditorToolWindowSidebar.Left, EditorToolWindowSection.Bottom).Count);
-            Assert.Equal(4, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Top).Count);
+            Assert.Equal(5, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Top).Count);
             Assert.Equal(3, manager.GetSidebarItems(EditorToolWindowSidebar.Right, EditorToolWindowSection.Bottom).Count);
 
             manager.MoveToolWindowToSection(EditorToolWindowId.Hierarchy, EditorToolWindowSidebar.Left,

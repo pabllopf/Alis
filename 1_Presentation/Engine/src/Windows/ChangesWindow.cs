@@ -954,6 +954,12 @@ namespace Alis.App.Engine.Windows
             string status = result.Success ? label + ": " + _message : label + " failed: " + _message;
             SpaceWork?.Editor?.SetStatus(status);
             SpaceWork?.ConsoleWindow?.WriteLine(status, !result.Success);
+            if (!result.Success)
+            {
+                SpaceWork?.Notifications?.Add(NotificationSeverity.Error, status, "Git",
+                    NotificationTarget.Changes);
+            }
+
             _loadedRoot = "\0";
             Reload();
         }

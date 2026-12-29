@@ -381,7 +381,7 @@ namespace Alis.App.Engine.Test.Agent
                 EditorAutomationController automation = new EditorAutomationController(spaceWork);
                 Dictionary<string, object> windows = automation.ListWindows();
                 List<object> list = AgentJson.GetArray(windows, "windows");
-                Assert.Equal(19, list.Count);
+                Assert.Equal(20, list.Count);
                 Assert.Contains(AgentJson.GetArray(windows, "leftSidebar"),
                     item => item as string == "Console");
                 Assert.Contains(AgentJson.GetArray(windows, "rightSidebar"),
@@ -530,7 +530,7 @@ namespace Alis.App.Engine.Test.Agent
                 McpToolRegistry registry = provider.CreateRegistry();
 
                 Dictionary<string, object> windows = CallTool(registry, "list_windows");
-                Assert.Equal(19, AgentJson.GetArray(windows, "windows").Count);
+                Assert.Equal(20, AgentJson.GetArray(windows, "windows").Count);
                 CallTool(registry, "hide_window", new Dictionary<string, object> {["id"] = "preview"});
                 Assert.False(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Preview));
                 CallTool(registry, "show_window", new Dictionary<string, object> {["id"] = "preview"});

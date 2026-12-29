@@ -788,6 +788,11 @@ namespace Alis.App.Engine.Windows
         {
             _feedback = message ?? string.Empty;
             _feedbackIsError = isError;
+            if (isError && !string.IsNullOrEmpty(_feedback))
+            {
+                SpaceWork?.Notifications?.Add(NotificationSeverity.Error, _feedback, "Scripts",
+                    NotificationTarget.ScriptEditor);
+            }
         }
 
         /// <summary>

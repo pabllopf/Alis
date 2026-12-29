@@ -198,7 +198,7 @@ namespace Alis.App.Engine.Test.Editor
 
             Assert.Equal(EditorToolWindowSidebar.Right, manager.GetSidebar(EditorToolWindowId.Hierarchy));
             Assert.DoesNotContain(EditorToolWindowId.Hierarchy, manager.GetSidebarItems(EditorToolWindowSidebar.Left));
-            Assert.Equal(EditorToolWindowId.Hierarchy, manager.GetSidebarItems(EditorToolWindowSidebar.Right)[1]);
+            Assert.Equal(EditorToolWindowId.Hierarchy, manager.GetSidebarItems(EditorToolWindowSidebar.Right)[2]);
         }
 
         /// <summary>

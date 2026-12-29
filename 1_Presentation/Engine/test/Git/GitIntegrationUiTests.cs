@@ -65,8 +65,11 @@ namespace Alis.App.Engine.Test.Git
                 TopMenuAction.ExecuteMenuAction("Show History");
                 Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.History));
 
+                int notificationsBefore = spaceWork.Notifications.Count;
                 TopMenuAction.ExecuteMenuAction("Open on GitHub");
                 Assert.Contains("GitHub URL unavailable", spaceWork.Editor.StatusMessage);
+                Assert.True(spaceWork.Notifications.Count > notificationsBefore);
+                Assert.Equal(NotificationSeverity.Error, spaceWork.Notifications.Snapshot()[0].Severity);
                 TopMenuAction.ExecuteMenuAction("Create Pull Request");
                 Assert.Contains("GitHub URL unavailable", spaceWork.Editor.StatusMessage);
             }

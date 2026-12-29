@@ -324,7 +324,8 @@ namespace Alis.App.Engine.Agent
                     };
                     rightBottom = new[]
                     {
-                        EditorToolWindowId.Settings, EditorToolWindowId.Metrics, EditorToolWindowId.AudioPlayer
+                        EditorToolWindowId.Settings, EditorToolWindowId.Metrics, EditorToolWindowId.AudioPlayer,
+                        EditorToolWindowId.Notifications
                     };
                     break;
                 case "coding":
@@ -348,7 +349,7 @@ namespace Alis.App.Engine.Agent
                     rightBottom = new[]
                     {
                         EditorToolWindowId.Metrics, EditorToolWindowId.AudioPlayer, EditorToolWindowId.Scene,
-                        EditorToolWindowId.Game
+                        EditorToolWindowId.Game, EditorToolWindowId.Notifications
                     };
                     break;
                 case "play":
@@ -373,7 +374,7 @@ namespace Alis.App.Engine.Agent
                     {
                         EditorToolWindowId.Metrics, EditorToolWindowId.Settings, EditorToolWindowId.AudioPlayer,
                         EditorToolWindowId.Preview, EditorToolWindowId.VideoPlayer,
-                        EditorToolWindowId.ScriptEditor, EditorToolWindowId.NodeGraph
+                        EditorToolWindowId.ScriptEditor, EditorToolWindowId.NodeGraph, EditorToolWindowId.Notifications
                     };
                     break;
                 default:
@@ -691,6 +692,12 @@ namespace Alis.App.Engine.Agent
                 case "export":
                 case "build":
                     id = EditorToolWindowId.Export;
+                    return true;
+                case "notifications":
+                case "notification":
+                case "notify":
+                case "alerts":
+                    id = EditorToolWindowId.Notifications;
                     return true;
                 case "extensions":
                 case "plugins":

@@ -84,7 +84,11 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         /// The export editor tool window id
         /// </summary>
-        Export
+        Export,
+        /// <summary>
+        /// The notifications timeline editor tool window id
+        /// </summary>
+        Notifications
     }
 
     /// <summary>
@@ -147,6 +151,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         private static readonly EditorToolWindowId[] DefaultRightSidebar =
         {
+            EditorToolWindowId.Notifications,
             EditorToolWindowId.Settings,
             EditorToolWindowId.Extensions,
             EditorToolWindowId.Agents,
@@ -356,7 +361,8 @@ namespace Alis.App.Engine.Editor
                 EditorToolWindowId.Hierarchy or EditorToolWindowId.Project or EditorToolWindowId.Inspector or
                     EditorToolWindowId.NodeGraph or EditorToolWindowId.ScriptEditor or EditorToolWindowId.Assets or
                     EditorToolWindowId.Preview or EditorToolWindowId.VideoPlayer or EditorToolWindowId.Settings or
-                    EditorToolWindowId.Extensions or EditorToolWindowId.Agents or EditorToolWindowId.AudioPlayer
+                    EditorToolWindowId.Extensions or EditorToolWindowId.Agents or EditorToolWindowId.AudioPlayer or
+                    EditorToolWindowId.Notifications
                     => EditorToolWindowSection.Top,
                 _ => EditorToolWindowSection.Bottom
             };

@@ -1943,6 +1943,7 @@ namespace Alis.App.Engine
                 EditorToolWindowId.Changes => FontAwesome5.FileAlt,
                 EditorToolWindowId.History => FontAwesome5.History,
                 EditorToolWindowId.Export => FontAwesome5.FileExport,
+                EditorToolWindowId.Notifications => FontAwesome5.Bell,
                 EditorToolWindowId.Settings => FontAwesome5.Wrench,
                 EditorToolWindowId.AudioPlayer => FontAwesome5.Music,
                 EditorToolWindowId.Game => FontAwesome5.Gamepad,
@@ -1975,6 +1976,7 @@ namespace Alis.App.Engine
                 EditorToolWindowId.Changes => "Git Changes (Shift+click to hide)",
                 EditorToolWindowId.History => "Git History & Branches (Shift+click to hide)",
                 EditorToolWindowId.Export => "Export / Build (Shift+click to hide)",
+                EditorToolWindowId.Notifications => "Notifications (Shift+click to hide)",
                 EditorToolWindowId.Settings => "Settings (Shift+click to hide)",
                 EditorToolWindowId.AudioPlayer => "Audio Player & Mixer (Shift+click to hide)",
                 EditorToolWindowId.Game => "Game View (Shift+click to hide)",
@@ -2048,21 +2050,50 @@ namespace Alis.App.Engine
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
             bool visible = manager.IsVisible(id);
+            bool notificationsButton = id == EditorToolWindowId.Notifications;
             Vector4F textColor = visible ? EditorTheme.TextPrimary : EditorTheme.TextMuted;
-            PushSidebarButtonStyle(textColor);
+            if (notificationsButton && visible)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Selection);
+                ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.WithAlpha(EditorTheme.Accent, 0.55f));
+                ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.AccentPressed);
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextPrimary);
+            }
+            else
+            {
+                PushSidebarButtonStyle(textColor);
+            }
+
+            if (notificationsButton)
+            {
+                ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 6f);
+            }
+
             bool clicked = ImGui.Button($"{icon}##sidebar{id}", new Vector2F(EditorTheme.ToolButtonSize, EditorTheme.ToolButtonSize));
             bool hovered = ImGui.IsItemHovered();
             Vector2F min = ImGui.GetItemRectMin();
             Vector2F max = ImGui.GetItemRectMax();
             ImGui.PopStyleColor(4);
+            if (notificationsButton)
+            {
+                ImGui.PopStyleVar();
+            }
 
-            if (visible)
+            if (visible && !notificationsButton)
             {
                 ImGui.GetWindowDrawList().AddRectFilled(
                     new Vector2F(min.X + 1f, min.Y + 5f),
                     new Vector2F(min.X + 3f, max.Y - 5f),
                     ImGui.GetColorU32(EditorTheme.Accent),
                     1f);
+            }
+
+            if (notificationsButton && visible && _spaceWork?.Notifications?.UnreadCount > 0)
+            {
+                ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+                Vector2F dot = new Vector2F(max.X - 7f, min.Y + 7f);
+                drawList.AddCircleFilled(dot, 4.5f, ImGui.GetColorU32(EditorTheme.Background));
+                drawList.AddCircleFilled(dot, 3.3f, ImGui.GetColorU32(EditorTheme.Error));
             }
 
             ToolWindowDragDrop.BeginSource(id, tooltip);
@@ -2359,6 +2390,7 @@ namespace Alis.App.Engine
             ImGui.DockBuilderDockWindow(SettingsWindow.WindowName, dockIdRightTop);
             ImGui.DockBuilderDockWindow(ExtensionsWindow.WindowName, dockIdRightTop);
             ImGui.DockBuilderDockWindow(AgentsWindow.WindowName, dockIdRightTop);
+            ImGui.DockBuilderDockWindow(NotificationsWindow.WindowName, dockIdRightTop);
 
             ImGui.DockBuilderDockWindow(AudioPlayerWindow.WindowName, dockIdRightBottom);
             ImGui.DockBuilderDockWindow(MetricsWindow.NameWindow, dockIdRightBottom);
@@ -2391,6 +2423,7 @@ namespace Alis.App.Engine
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Settings, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Extensions, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Agents, dockIdRightTop);
+                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Notifications, dockIdRightTop);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.AudioPlayer, dockIdRightBottom);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Metrics, dockIdRightBottom);
                 _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Game, dockIdCenterTop);

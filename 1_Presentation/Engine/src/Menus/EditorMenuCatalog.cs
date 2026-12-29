@@ -233,6 +233,7 @@ namespace Alis.App.Engine.Menus
             Add(window, "Video Player", "Video Player");
             Add(window, "Runtime Metrics", "Runtime Metrics");
             Add(window, "Settings", "Settings");
+            Add(window, "Notifications", "Notifications");
             Separator(window);
             Add(window, "Show All Tool Windows", "Show All Tool Windows");
             Add(window, "Reset Layout", "Reset Layout");

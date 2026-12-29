@@ -177,6 +177,18 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   [git-window.md](git-window.md).
 
 
+## Rider-style notifications window (29/12/2026)
+
+- Added `NotificationCenter`/`EditorNotification` and `NotificationsWindow` matching Rider's
+  Notifications timeline: header with more-actions and minimize buttons, `Timeline` caption with
+  `Clear all`, severity-icon cards with message and `HH:mm` time, empty state and click-through
+  to the related tool window.
+- Added `EditorToolWindowId.Notifications` as the first right sidebar item (bell icon, active
+  blue tile, red unread dot), docked to the right-top group, exposed through
+  **Window → Notifications** and the `Notifications` automation/menu action. Build/export
+  completion and failure (`Build failed at HH:mm:ss`), failed Git operations, script errors and
+  menu exceptions now publish notifications. See [notifications-window.md](notifications-window.md).
+
 ## Cross-platform engine export (26/12/2026)
 
 - **`EngineExportService`**: export profiles for **Windows x64/x86/ARM64**, **macOS Apple Silicon/Intel**,

@@ -70,7 +70,7 @@ namespace Alis.App.Engine.Editor
                 }
 
                 int rawId = Marshal.ReadInt32(payload.Data);
-                if (rawId < (int) EditorToolWindowId.Hierarchy || rawId > (int) EditorToolWindowId.Export)
+                if (rawId < (int) EditorToolWindowId.Hierarchy || rawId > (int) EditorToolWindowId.Notifications)
                 {
                     return false;
                 }

@@ -240,6 +240,7 @@ namespace Alis.App.Engine.Menus
             MenuActions["Video Player"] = ShowVideoPlayer;
             MenuActions["Runtime Metrics"] = ShowMetrics;
             MenuActions["Settings"] = ShowSettings;
+            MenuActions["Notifications"] = ShowNotifications;
 
             MenuActions["Show Changes"] = ShowChanges;
             MenuActions["Show History"] = ShowHistory;
@@ -305,6 +306,9 @@ namespace Alis.App.Engine.Menus
                     Status(Loc.F("Menu action '{0}' failed.", action));
                     EngineDiagnostics.Error("Menus", "MENU_ACTION_FAILED",
                         "Menu action failed: " + action, exception, "action=" + action);
+                    _spaceWork?.Notifications?.Add(NotificationSeverity.Error,
+                        Loc.F("Menu action '{0}' failed: {1}", action, exception.Message), "Menus",
+                        NotificationTarget.Console);
                 }
             }
             else
@@ -1866,6 +1870,11 @@ namespace Alis.App.Engine.Menus
         private static void ShowMetrics() => ShowWindow(EditorToolWindowId.Metrics);
 
         /// <summary>
+        /// Shows the notifications timeline
+        /// </summary>
+        private static void ShowNotifications() => ShowWindow(EditorToolWindowId.Notifications);
+
+        /// <summary>
         /// Shows the changes
         /// </summary>
         private static void ShowChanges()
@@ -1901,6 +1910,8 @@ namespace Alis.App.Engine.Menus
                 string message = GitUi.DescribeUnavailable(status);
                 Status(message);
                 _spaceWork.ConsoleWindow?.WriteLine(message, true);
+                _spaceWork.Notifications?.Add(NotificationSeverity.Error, message, "Git",
+                    NotificationTarget.Console);
                 return false;
             }
 
@@ -1919,6 +1930,11 @@ namespace Alis.App.Engine.Menus
             string text = result.Success ? label + ": " + message : label + " failed: " + message;
             Status(text);
             _spaceWork?.ConsoleWindow?.WriteLine(text, !result.Success);
+            if (result != null && !result.Success)
+            {
+                _spaceWork?.Notifications?.Add(NotificationSeverity.Error, text, "Git",
+                    NotificationTarget.History);
+            }
         }
 
         /// <summary>
@@ -1978,6 +1994,8 @@ namespace Alis.App.Engine.Menus
                 string message = GitUi.DescribeUnavailable(status);
                 Status(message);
                 _spaceWork.ConsoleWindow?.WriteLine(message, true);
+                _spaceWork.Notifications?.Add(NotificationSeverity.Error, message, "Git",
+                    NotificationTarget.Console);
                 return;
             }
 
@@ -2033,6 +2051,8 @@ namespace Alis.App.Engine.Menus
                 string message = Loc.F("GitHub URL unavailable: {0}", error);
                 Status(message);
                 _spaceWork?.ConsoleWindow?.WriteLine(message, true);
+                _spaceWork?.Notifications?.Add(NotificationSeverity.Error, message, "Git",
+                    NotificationTarget.History);
                 return;
             }
 
@@ -2056,6 +2076,8 @@ namespace Alis.App.Engine.Menus
                 string message = GitUi.DescribeUnavailable(status);
                 Status(message);
                 _spaceWork?.ConsoleWindow?.WriteLine(message, true);
+                _spaceWork?.Notifications?.Add(NotificationSeverity.Error, message, "Git",
+                    NotificationTarget.History);
                 return;
             }
 
@@ -2064,19 +2086,27 @@ namespace Alis.App.Engine.Menus
                 string message = Loc.F("GitHub URL unavailable: {0}", error);
                 Status(message);
                 _spaceWork?.ConsoleWindow?.WriteLine(message, true);
+                _spaceWork?.Notifications?.Add(NotificationSeverity.Error, message, "Git",
+                    NotificationTarget.History);
                 return;
             }
 
             if (status.IsDetached || string.IsNullOrEmpty(status.Branch))
             {
-                Status(Loc.T("Detached HEAD cannot create a pull request."));
+                string message = Loc.T("Detached HEAD cannot create a pull request.");
+                Status(message);
+                _spaceWork?.Notifications?.Add(NotificationSeverity.Warning, message, "Git",
+                    NotificationTarget.History);
                 return;
             }
 
             string baseBranch = GitService.ResolveDefaultBaseBranch(root);
             if (string.Equals(baseBranch, status.Branch, StringComparison.OrdinalIgnoreCase))
             {
-                Status(Loc.T("Current branch is already the base branch."));
+                string message = Loc.T("Current branch is already the base branch.");
+                Status(message);
+                _spaceWork?.Notifications?.Add(NotificationSeverity.Warning, message, "Git",
+                    NotificationTarget.History);
                 return;
             }
 
