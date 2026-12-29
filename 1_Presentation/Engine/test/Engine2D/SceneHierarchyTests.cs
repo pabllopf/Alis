@@ -227,6 +227,57 @@ namespace Alis.App.Engine.Test.Engine2D
             Assert.False(window.SceneRootCollapsed);
         }
 
+        /// <summary>
+        ///     Clicking the scene root row collapses the object tree and selects the scene so the
+        ///     Inspector shows its scene properties instead of the previous object.
+        /// </summary>
+        [NativeImGuiFact]
+        public void SolutionWindow_ClickSceneRoot_CollapsesTreeAndShowsSceneProperties()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            EditorState editor = spaceWork.Editor;
+            editor.Scene.Name = "SceneProps";
+            editor.Scene.Objects.Clear();
+            editor.Scene.NextId = 1;
+            SceneObject parent = editor.CreateObject(SceneShapeKind.Empty, new Vector2F(50f, 50f));
+            editor.CreateChildObject(parent, SceneShapeKind.Rectangle, "Child");
+            editor.SelectObject(parent.Id);
+            Assert.NotNull(editor.GetSelectedObject());
+            SolutionWindow window = new SolutionWindow(spaceWork);
+            session.RenderWindow(window.Render);
+            Vector2F sceneCenter = window.LastSceneRootCenter;
+            Assert.True(sceneCenter.X > 0f && sceneCenter.Y > 0f);
+            Assert.False(window.SceneRootCollapsed);
+
+            ImGuiIoPtr io = ImGui.GetIo();
+            io.AddMousePosEvent(sceneCenter.X, sceneCenter.Y);
+            session.RenderWindow(window.Render);
+            io.AddMouseButtonEvent(0, true);
+            session.RenderWindow(window.Render);
+            io.AddMouseButtonEvent(0, false);
+            session.RenderWindow(window.Render);
+
+            Assert.True(window.SceneRootCollapsed);
+            Assert.Equal(0, editor.SelectedCount);
+            Assert.Null(editor.GetSelectedObject());
+            Assert.True(spaceWork.ToolWindows.IsFocused(EditorToolWindowId.Inspector));
+            InspectorWindow inspector = new InspectorWindow(spaceWork);
+            ImDrawData inspectorData = session.RenderWindow(inspector.Render);
+            Assert.True(inspectorData.Valid != 0);
+            Assert.True(inspectorData.TotalVtxCount > 0);
+
+            // Clicking the collapsed scene row again expands the tree while keeping scene selection.
+            io.AddMousePosEvent(sceneCenter.X, sceneCenter.Y);
+            session.RenderWindow(window.Render);
+            io.AddMouseButtonEvent(0, true);
+            session.RenderWindow(window.Render);
+            io.AddMouseButtonEvent(0, false);
+            session.RenderWindow(window.Render);
+            Assert.False(window.SceneRootCollapsed);
+            Assert.Null(editor.GetSelectedObject());
+        }
+
         /// <summary>The hierarchy window still renders its scene root row for an empty scene.</summary>
         [NativeImGuiFact]
         public void SolutionWindow_EmptyScene_RendersSceneRootRow()

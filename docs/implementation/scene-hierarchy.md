@@ -28,7 +28,10 @@ transforms.
   arrow, an isometric scene cube glyph and the scene name (`SampleScene`, etc.), with the scene
   objects nested underneath as a tree with vertical ancestor guide lines and elbow connectors
   for every parent/child level. The list has a muted `Name` header; collapsing the scene root
-  hides all object rows and clicking it again expands them. Search forces the scene root
+  hides all object rows and clicking it again expands them; clicking the scene row also clears
+  the object selection, selects the scene and brings the Inspector forward to show the scene
+  properties (name, world size, background, gravity, audio listener, gameplay camera and scene
+  details). Search forces the scene root
   expanded to show matches, and revealing a hierarchy object clears a collapsed scene root. In
   the default editor layout the Hierarchy is docked on the left; the Inspector is docked on the
   right. Search keeps matching objects, their ancestor path and descendants of matching parents.

@@ -46,6 +46,9 @@ namespace Alis.App.Engine.Windows
         /// <summary>Gets the screen center of the last rendered hierarchy object row; used by tests.</summary>
         internal Vector2F LastObjectRowCenter { get; private set; }
 
+        /// <summary>Gets the screen center of the last rendered scene root row; used by tests.</summary>
+        internal Vector2F LastSceneRootCenter { get; private set; }
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="SolutionWindow" /> class.
         /// </summary>
@@ -250,12 +253,23 @@ namespace Alis.App.Engine.Windows
 
             ImGui.SameLine(0f, 4f);
             float available = MathF.Max(80f, ImGui.GetContentRegionAvail().X);
-            if (ImGui.Selectable($"{sceneName}##HierarchySceneName", false, ImGuiSelectableFlags.None,
-                    new Vector2F(available, 0f)) && !filtering)
+            bool sceneSelected = editor.GetSelectedObject() == null;
+            if (ImGui.Selectable($"{sceneName}##HierarchySceneName", sceneSelected, ImGuiSelectableFlags.None,
+                    new Vector2F(available, 0f)))
             {
-                _sceneRootCollapsed = !_sceneRootCollapsed;
-                collapsed = _sceneRootCollapsed;
+                if (!filtering)
+                {
+                    _sceneRootCollapsed = !_sceneRootCollapsed;
+                    collapsed = _sceneRootCollapsed;
+                }
+
+                SelectHierarchyScene(editor);
             }
+
+            Vector2F sceneRowMin = ImGui.GetItemRectMin();
+            Vector2F sceneRowMax = ImGui.GetItemRectMax();
+            LastSceneRootCenter = new Vector2F((sceneRowMin.X + sceneRowMax.X) * 0.5f,
+                (sceneRowMin.Y + sceneRowMax.Y) * 0.5f);
 
             if (ImGui.IsItemHovered())
             {
@@ -507,6 +521,22 @@ namespace Alis.App.Engine.Windows
             _collapsedObjects.Remove(sceneObject.Id);
             SelectHierarchyObject(editor, sceneObject);
             return true;
+        }
+
+        /// <summary>
+        ///     Selects the scene itself (clearing any object selection) and brings the Inspector
+        ///     forward so it displays the scene properties.
+        /// </summary>
+        internal void SelectHierarchyScene(EditorState editor)
+        {
+            if (editor == null)
+            {
+                return;
+            }
+
+            editor.DeselectAll();
+            editor.SetStatus(Loc.T("Selected scene"));
+            SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.Inspector);
         }
 
         /// <summary>Selects a hierarchy object and reveals its Inspector components.</summary>
