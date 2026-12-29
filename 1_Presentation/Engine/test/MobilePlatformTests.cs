@@ -43,6 +43,20 @@ namespace Alis.App.Engine.Test
             Assert.Contains(".config/mobile/ios/AlisMobileMain.cs", targets);
             Assert.Contains(".config/mobile/ios/Info.plist", targets);
 
+            Assert.Contains("_AlisOverrideIosSimulatorRunArguments", targets);
+            Assert.Contains("launch_ios_simulator.sh", targets);
+            Assert.Contains("AfterTargets=\"_ComputeMlaunchRunArguments\"", targets);
+            Assert.Contains("RuntimeIdentifier.StartsWith('iossimulator')", targets);
+
+            string launcher = Path.Combine(root, ".config", "mobile", "ios", "launch_ios_simulator.sh");
+            Assert.True(File.Exists(launcher));
+            string launcherText = File.ReadAllText(launcher);
+            Assert.Contains("xcrun simctl boot", launcherText);
+            Assert.Contains("xcrun simctl install", launcherText);
+            Assert.Contains("xcrun simctl launch", launcherText);
+            Assert.Contains("CFBundleIdentifier", launcherText);
+            Assert.DoesNotContain("mlaunch", launcherText);
+
             string library = File.ReadAllText(Path.Combine(root, ".config", "Library.props"));
             Assert.Contains("net10.0-ios", library);
             Assert.Contains("net10.0-android", library);

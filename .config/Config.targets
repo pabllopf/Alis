@@ -83,6 +83,27 @@
         <None Include="$(SolutionDir).config/mobile/ios/Info.plist" Link="Info.plist" LogicalName="Info.plist" Condition="!Exists('$(ProjectDir)Info.plist')" />
     </ItemGroup>
 
+    <!--
+        iOS simulator run/launch override: the .NET iOS SDK defaults to mlaunch launchsim,
+        which requires Simulator.app inside the Xcode bundle and fails with MT1008 in headless
+        or minimal Xcode installations. Use xcrun simctl (boot/install/launch) instead while
+        keeping the generated .app and device selection behavior.
+    -->
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsIos)' == 'true' AND '$(RuntimeIdentifier)' != '' AND $(RuntimeIdentifier.StartsWith('iossimulator'))">
+        <_AlisIosSimulatorLauncher>$(SolutionDir).config/mobile/ios/launch_ios_simulator.sh</_AlisIosSimulatorLauncher>
+    </PropertyGroup>
+
+    <Target Name="_AlisOverrideIosSimulatorRunArguments"
+            AfterTargets="_ComputeMlaunchRunArguments"
+            Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsIos)' == 'true' AND '$(RuntimeIdentifier)' != '' AND $(RuntimeIdentifier.StartsWith('iossimulator'))">
+        <PropertyGroup>
+            <_AlisIosSimulatorApp Condition="'$(_AppBundlePath)' != ''">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(_AppBundlePath)'))))</_AlisIosSimulatorApp>
+            <_AlisIosSimulatorApp Condition="'$(_AlisIosSimulatorApp)' == ''">$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(TargetDir)', '$(AssemblyName).app'))))</_AlisIosSimulatorApp>
+            <RunCommand>/bin/bash</RunCommand>
+            <RunArguments>&quot;$(_AlisIosSimulatorLauncher)&quot; &quot;$(_AlisIosSimulatorApp)&quot; &quot;$(Device)&quot; &quot;$(ApplicationId)&quot;</RunArguments>
+        </PropertyGroup>
+    </Target>
+
     <!-- Final browser profile pass: overrides Debug/Release AOT settings from the project body. -->
     <PropertyGroup Condition="'$(AlisTestMode)' != 'true' AND '$(RuntimeIdentifier)' == 'browser-wasm'">
         <PublishAot>false</PublishAot>

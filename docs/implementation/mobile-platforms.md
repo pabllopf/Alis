@@ -47,9 +47,35 @@ iOS Simulator (on Apple Silicon):
 ```bash
 dotnet build 2_Application/Alis/samples/alis.sample.egg/src/Alis.Sample.Egg.csproj \
   -c Ios -p:Platform=simulator_arm64
+
+dotnet run --project 2_Application/Alis/samples/alis.sample.egg/src/Alis.Sample.Egg.csproj \
+  -c Ios -p:Platform=simulator_arm64
 ```
 
-Install and launch on a booted simulator:
+The shared iOS profile sets `ValidateXcodeVersion=false` so local builds also work when
+the installed Xcode is newer than the .NET iOS workload expects. `UseInterpreter=true`
+keeps dynamic GL entry-point delegates working on iOS while `MtouchLink=None` and
+`PublishTrimmed=true` satisfy the iOS SDK rules without trimming engine reflection.
+
+### iOS Simulator launch without `Simulator.app`
+
+The .NET iOS SDK normally launches simulator apps through `mlaunch --launchsim`, which
+fails with `MT1008` when `Simulator.app` is missing from the Xcode bundle (headless CI,
+minimal Xcode or command-line-only installations). `.config/Config.targets` overrides
+the simulator run command after `_ComputeMlaunchRunArguments` and points it to
+`.config/mobile/ios/launch_ios_simulator.sh`. The script:
+
+- Resolves the selected device (accepting `Device` values such as
+  `:v2:udid=<UUID>`, a UUID or a device name), otherwise uses a booted simulator or
+  picks and boots the first available iPhone/iPad.
+- Opens `Simulator.app` only when it exists on disk; never fails when it is absent.
+- Reads the bundle identifier from `Info.plist` (with `ApplicationId` as argument
+  override), terminates any previous instance, installs the `.app` with
+  `xcrun simctl install` and launches it with `xcrun simctl launch`.
+- Uses absolute `.app` paths so `dotnet run --project ...` works from the repository
+  root as well as from the project directory.
+
+Manual launch remains available on a booted simulator if preferred:
 
 ```bash
 xcrun simctl install booted 2_Application/Alis/samples/alis.sample.egg/src/bin/Ios/net10.0-ios/iossimulator-arm64/Alis.Sample.Egg.app
@@ -57,11 +83,7 @@ xcrun simctl launch booted com.alis.alis.sample.egg
 ```
 
 Use `-p:Platform=simulator_x64` for Intel Macs and `-c Ios -p:Platform=arm64` for
-device builds. The shared iOS profile sets `ValidateXcodeVersion=false` so local
-builds also work when the installed Xcode is newer than the .NET iOS workload
-expects. `UseInterpreter=true` keeps dynamic GL entry-point delegates working on
-iOS while `MtouchLink=None` and `PublishTrimmed=true` satisfy the iOS SDK rules
-without trimming engine reflection.
+device builds.
 
 ## Engine export
 
