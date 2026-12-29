@@ -146,7 +146,7 @@ namespace Alis.Sample.GrandmasterChess
 
         static GrandmasterDirector()
         {
-            SampleLocalization.Initialize(typeof(GrandmasterDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

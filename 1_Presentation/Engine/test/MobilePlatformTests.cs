@@ -82,7 +82,8 @@ namespace Alis.App.Engine.Test
 
             Assert.True(sampleCount >= 31, "Expected at least 31 sample application projects, found " + sampleCount);
             string rogueLoc = File.ReadAllText(Path.Combine(samplesDirectory, "alis.sample.rogue", "src", "RogueLoc.cs"));
-            Assert.Contains("typeof(RogueLoc).Assembly.GetManifestResourceStream(\"Alis.Assets.assets.zip\")", rogueLoc);
+            Assert.Contains("Alis.Core.Aspect.Memory.Generator.ResourceAnchor.LoadAsset()", rogueLoc);
+            Assert.DoesNotContain("typeof(RogueLoc).Assembly", rogueLoc);
         }
 
         /// <summary>

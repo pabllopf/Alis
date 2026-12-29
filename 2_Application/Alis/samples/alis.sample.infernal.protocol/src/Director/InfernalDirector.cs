@@ -42,7 +42,7 @@ namespace Alis.Sample.InfernalProtocol
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static InfernalDirector()
         {
-            SampleLocalization.Initialize(typeof(InfernalDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

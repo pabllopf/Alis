@@ -119,7 +119,7 @@ namespace Alis.Sample.RuinsOfTartarus
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static RuinsDirector()
         {
-            SampleLocalization.Initialize(typeof(RuinsDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

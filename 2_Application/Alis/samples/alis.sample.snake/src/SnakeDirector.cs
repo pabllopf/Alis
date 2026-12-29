@@ -168,7 +168,7 @@ namespace Alis.Sample.Snake
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static SnakeDirector()
         {
-            SampleLocalization.Initialize(typeof(SnakeDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

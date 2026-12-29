@@ -174,7 +174,7 @@ namespace Alis.Sample.Pong
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static PongDirector()
         {
-            SampleLocalization.Initialize(typeof(PongDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

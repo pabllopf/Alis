@@ -289,10 +289,10 @@ namespace Alis.Extension.Ai.Agent
         }
 
         /// <summary>Gets the chat-completions endpoint derived from the configured base URL.</summary>
-        public string EndpointUrl => _chatClient.EndpointUrl;
+        public Uri EndpointUrl => _chatClient.EndpointUrl;
 
         /// <summary>Gets the model listing endpoint derived from the configured base URL.</summary>
-        public string ModelsEndpointUrl => _chatClient.ModelsEndpointUrl;
+        public Uri ModelsEndpointUrl => _chatClient.ModelsEndpointUrl;
 
         /// <summary>Gets the normalized settings used by this runner.</summary>
         public AgentSettings Settings => _settings.Clone();

@@ -157,11 +157,11 @@ namespace Alis.Core.Sample
             }
 
             StringBuilder builder = new StringBuilder();
-            builder.Append(exception.GetType().Name).Append(": ").Append(exception.Message);
+            builder.Append(ExceptionNames.Get(exception)).Append(": ").Append(exception.Message);
             Exception inner = exception.InnerException;
             while (inner != null)
             {
-                builder.Append(" -> ").Append(inner.GetType().Name).Append(": ").Append(inner.Message);
+                builder.Append(" -> ").Append(ExceptionNames.Get(inner)).Append(": ").Append(inner.Message);
                 inner = inner.InnerException;
             }
 

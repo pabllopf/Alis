@@ -112,10 +112,10 @@ namespace Alis.Core.Sample.Validation
             }
             catch (Exception exception)
             {
-                throw new InvalidOperationException($"{message} Expected {typeof(TException).Name}; actual: {exception.GetType().Name}: {exception.Message}.", exception);
+                throw new InvalidOperationException($"{message} Expected {ExceptionNames.NameOf<TException>()}; actual: {ExceptionNames.Get(exception)}: {exception.Message}.", exception);
             }
 
-            throw new InvalidOperationException($"{message} Expected {typeof(TException).Name}; no exception was thrown.");
+            throw new InvalidOperationException($"{message} Expected {ExceptionNames.NameOf<TException>()}; no exception was thrown.");
         }
     }
 }

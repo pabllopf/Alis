@@ -148,7 +148,7 @@ namespace Alis.App.Engine.Windows
             AgentRuntime runtime = SpaceWork?.AgentRuntime;
             _draft.Host = _hostBuffer.Text;
             _draft.AuthToken = _tokenBuffer.Text;
-            _draft.BaseUrl = _baseUrlBuffer.Text;
+            _draft.BaseUrl = AgentSettings.ParseBaseUrl(_baseUrlBuffer.Text);
             _draft.Model = _modelBuffer.Text;
             _draft.ApiKey = _apiKeyBuffer.Text;
             if (runtime != null)
@@ -926,7 +926,7 @@ namespace Alis.App.Engine.Windows
                     {
                         _draft.Provider = providers[i];
                         _draft.BaseUrl = AgentSettings.GetDefaultBaseUrl(providers[i]);
-                        _baseUrlBuffer.Write(_draft.BaseUrl);
+                        _baseUrlBuffer.Write(_draft.BaseUrl.OriginalString);
                     }
                 }
 
@@ -983,7 +983,7 @@ namespace Alis.App.Engine.Windows
         {
             _hostBuffer.Write(_draft.Host);
             _tokenBuffer.Write(_draft.AuthToken);
-            _baseUrlBuffer.Write(_draft.BaseUrl);
+            _baseUrlBuffer.Write(_draft.BaseUrl == null ? string.Empty : _draft.BaseUrl.OriginalString);
             _modelBuffer.Write(_draft.Model);
             _apiKeyBuffer.Write(_draft.ApiKey);
         }

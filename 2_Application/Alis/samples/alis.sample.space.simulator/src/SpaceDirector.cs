@@ -125,7 +125,7 @@ namespace Alis.Sample.Space.Simulator
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static SpaceDirector()
         {
-            SampleLocalization.Initialize(typeof(SpaceDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

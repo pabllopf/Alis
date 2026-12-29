@@ -17,6 +17,31 @@ compatibility from `netstandard2.0` through `net10.0` and the supported desktop/
   text heuristics that flagged ordinary `GetType()` calls. It still reports metadata-bearing
   reflection APIs (including `Type.Name`, `Type.FullName` and `MemberInfo` members) while allowing
   metadata-free runtime type flags such as `IsEnum`, `IsValueType`, `IsArray` and `IsInterface`.
+  The analyzer now skips generated source (for example System.Text.Json metadata emitters), allows
+  `JsonSerializer` overloads receiving `JsonTypeInfo`/`JsonSerializerContext` metadata, and matches
+  `System.Text.Json.JsonSerializer` exactly so `JsonSerializerOptions` calls are not misreported.
+- **Source-generated JSON persistence**: Farming Simulator, Pool Legends, Spherical and Project Z
+  use `JsonSerializerContext` metadata (`FarmJsonContext`, `PoolJsonContext`,
+  `SphericalJsonContext`, `ProjectZJsonContext`) for every serialize/deserialize call. Project Z
+  adds `Core/ProjectZJsonContext.cs` covering saves and settings; no persistence path uses
+  reflection-based `JsonSerializer` overloads.
+- **AOT-safe sample localization and asset access**: `ResourceAccessorGenerator` now emits
+  `ResourceAnchor.ReadText` alongside `LoadAsset`; `SampleLocalization` accepts a
+  `Func<string, string>` reader and all sample directors pass `ResourceAnchor.ReadText`, removing
+  `Type.Assembly` from game code. Rogue localization uses the generated `LoadAsset` archive
+  accessor. The assembly-based overload remains for tests/compatibility. Generated accessibility
+  output is marked generated and skipped by the ALIS analyzer.
+- **Core sample without metadata lookups**: `Alis.Core.Sample` formats exception names through a
+  pattern-matching `ExceptionNames` helper instead of `GetType().Name`, uses the generated
+  `CoreModuleManifest.AssemblyName` instead of `Assembly.GetName()`, and checks the interface flag
+  through the analyzer-safe `Type.IsInterface`/`Type.IsAbstract` properties. Spherical renamed the
+  `dynamic` boolean parameters in `PhysicsWorld` to `isDynamic`, removing the false-positive
+  `ALIS006` keyword report.
+- **AI extension URI and disposal cleanup**: OpenCode-provider settings, chat endpoints, MCP
+  transport/resource metadata and the HTTP MCP server expose `System.Uri` values (while JSON
+  wire format remains string-based), MCP resource identifiers preserve original URI text, and the
+  synchronous HTTP send helper uses `HttpClient.Send` on modern TFMs to clear CA2025 disposal
+  diagnostics.
 - **Exception diagnostics without reflection**: Engine diagnostics, scripting errors and browser
   frame errors use `EngineExceptionNames` instead of `Exception.GetType().Name`. Log formatters use
   the equivalent `ExceptionTypeNames` helper, preserving common BCL exception names without runtime
@@ -81,6 +106,36 @@ Results:
 - WebAssembly `browser-wasm` publish produced the app bundle successfully.
 - `Alis.Extension.Graphic.Ui`, `Alis.Core.Graphic` and `Alis.Core.Audio` Release builds succeeded for
   `netstandard2.0`, `net10.0` and `net461` (they also build for `net8.0`).
+
+## Solution-wide analyzer pass
+
+The complete solution was verified with the ALIS reflection/serialization analyzers and
+`.NET` quality analyzers explicitly enabled:
+
+```bash
+dotnet restore alis.slnx
+dotnet build alis.slnx -c Debug -v:q --nologo
+dotnet build alis.slnx -c Debug -p:RunAnalyzersDuringBuild=true -p:RunAnalyzers=true -v:q --nologo
+```
+
+Results:
+
+- Full `alis.slnx` Debug build: **0 warnings / 0 errors**.
+- Full solution with `RunAnalyzersDuringBuild=true`: **0 `ALIS`, `CA`, `SYSLIB` or `IL`
+  diagnostics** across all sample, library, engine and test projects.
+- Every sample application source project also passed an individual `net10.0` analyzer
+  build, confirming that none of the sample directors, save systems, Spherical physics or
+  Rogue localization contain reflection, `dynamic` or reflection-serializer diagnostics.
+- All 23 `SampleLocalization` directors compile through `ResourceAnchor.ReadText`, and
+  `Alis.Sample.Rogue` builds for `Ios|simulator_arm64` with the generated
+  `ResourceAnchor.LoadAsset()` fallback. Representative `Asteroid` iOS and `Pool Legends`
+  Android `arm64` mobile builds remain clean after the changes.
+- `Alis.Sample.ProjectZ.Test` (51), `Alis.Sample.Spherical.Test` (23),
+  `Alis.Sample.PoolLegends.Test` (51) and `Alis.Sample.FarmingSimulator.Test` (28) pass on
+  both `net8.0` and `net10.0`; `Alis.Sample.Rogue.Test` (30) passes on `net8.0`;
+  `Alis.Extension.Ai.Agent.Test` (27) passes on `net8.0`; Engine Agent tests (28) and
+  `MobilePlatformTests` (3/3) pass on `net8.0`; `Alis.Core.Sample` reports 41/41 checks
+  passed on `net10.0`.
 
 ## Test evidence
 

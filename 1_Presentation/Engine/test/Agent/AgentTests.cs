@@ -145,7 +145,7 @@ namespace Alis.App.Engine.Test.Agent
                 Host = " ",
                 Port = 0,
                 Provider = "lm-studio",
-                BaseUrl = "",
+                BaseUrl = null,
                 Model = " qwen2.5-coder:14b ",
                 MaxFileBytes = 10
             };
@@ -153,7 +153,7 @@ namespace Alis.App.Engine.Test.Agent
             Assert.Equal("127.0.0.1", settings.Host);
             Assert.Equal(AgentSettings.DefaultPort, settings.Port);
             Assert.Equal("lmstudio", settings.Provider);
-            Assert.Equal("http://127.0.0.1:1234/v1", settings.BaseUrl);
+            Assert.Equal("http://127.0.0.1:1234/v1", settings.BaseUrl.OriginalString);
             Assert.Equal("qwen2.5-coder:14b", settings.Model);
             Assert.Equal(1024, settings.MaxFileBytes);
 
@@ -161,7 +161,7 @@ namespace Alis.App.Engine.Test.Agent
             Assert.True(AgentSettingsCodec.TryDeserialize(json, out AgentSettings loaded, out string error), error);
             Assert.Equal(settings.Port, loaded.Port);
             Assert.Equal(settings.Provider, loaded.Provider);
-            Assert.Equal(settings.BaseUrl, loaded.BaseUrl);
+            Assert.Equal(settings.BaseUrl.OriginalString, loaded.BaseUrl.OriginalString);
             Assert.Equal(settings.Model, loaded.Model);
             Assert.Equal("lmstudio/qwen2.5-coder:14b", loaded.GetModelReference());
             Assert.False(AgentSettingsCodec.TryDeserialize("{\"schemaVersion\":99}", out _, out _));
@@ -204,7 +204,7 @@ namespace Alis.App.Engine.Test.Agent
                 AgentSettings settings = new AgentSettings
                 {
                     Provider = "ollama",
-                    BaseUrl = "http://127.0.0.1:11434/v1",
+                    BaseUrl = new Uri("http://127.0.0.1:11434/v1"),
                     Model = "qwen3:8b",
                     AuthToken = "secret-token",
                     Port = 43888
@@ -228,7 +228,7 @@ namespace Alis.App.Engine.Test.Agent
                 Assert.Equal("ollama/qwen3:8b", AgentJson.GetString(local, "model", string.Empty));
 
                 settings.Provider = "openai-compatible";
-                settings.BaseUrl = "http://127.0.0.1:8080/v1";
+                settings.BaseUrl = new Uri("http://127.0.0.1:8080/v1");
                 settings.Model = "my-coder";
                 Dictionary<string, object> custom = ParseResponse(OpenCodeConfigBuilder.BuildJson(settings, root, command, false));
                 Dictionary<string, object> customProvider = AgentJson.GetObject(AgentJson.GetObject(custom, "providers"), "local");
@@ -553,7 +553,7 @@ namespace Alis.App.Engine.Test.Agent
                 listener = new McpHttpServer(protocol, "127.0.0.1", port, "secret");
                 Assert.True(listener.Start(out string error), error);
                 Assert.True(listener.IsRunning);
-                Assert.Equal("http://127.0.0.1:" + port + "/mcp", listener.Url);
+                Assert.Equal("http://127.0.0.1:" + port + "/mcp", listener.Url.OriginalString);
 
                 using HttpClient client = new HttpClient();
                 StringContent unauthorized = new StringContent(
@@ -611,7 +611,7 @@ namespace Alis.App.Engine.Test.Agent
                     Host = "127.0.0.1",
                     Port = port,
                     Provider = "ollama",
-                    BaseUrl = "http://127.0.0.1:11434/v1",
+                    BaseUrl = new Uri("http://127.0.0.1:11434/v1"),
                     Model = "qwen3:8b"
                 };
                 Assert.True(AgentProjectSettingsStore.Save(root, settings, out string saveError), saveError);

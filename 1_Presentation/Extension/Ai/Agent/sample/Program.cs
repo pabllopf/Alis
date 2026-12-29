@@ -16,9 +16,9 @@ namespace Alis.Extension.Ai.Agent.Sample
         {
             private int _calls;
 
-            public string EndpointUrl => "http://127.0.0.1:11434/v1/chat/completions";
+            public Uri EndpointUrl => new Uri("http://127.0.0.1:11434/v1/chat/completions");
 
-            public string ModelsEndpointUrl => "http://127.0.0.1:11434/v1/models";
+            public Uri ModelsEndpointUrl => new Uri("http://127.0.0.1:11434/v1/models");
 
             public bool TryListModels(out List<AgentModelInfo> models, out string error)
             {

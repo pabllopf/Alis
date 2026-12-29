@@ -51,7 +51,7 @@ namespace Alis.Sample.TowerDefense
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static TowerDirector()
         {
-            SampleLocalization.Initialize(typeof(TowerDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

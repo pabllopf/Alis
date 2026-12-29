@@ -117,6 +117,14 @@ The CLI also accepts `--host` and `--token` overrides.
 - Performs `initialize` / `notifications/initialized`, `ping`, tool listing/calling,
   provider tool import (`ImportTools(registry, prefix)`) and resource/prompt calls.
 - Tracks `Mcp-Session-Id`, bearer tokens and protocol errors deterministically.
+- URI metadata uses `System.Uri` (`AgentSettings.BaseUrl`, `AgentModelProviderInfo.DefaultBaseUrl`,
+  chat client/runner `EndpointUrl` and `ModelsEndpointUrl`, `McpHttpClientTransport.EndpointUrl`,
+  MCP resource URIs and `McpHttpServer.Url`). MCP resource identifiers preserve their exact
+  original text for protocol messages, and persisted settings JSON still stores `baseUrl` as text.
+- Chat and MCP HTTP transports use a synchronous send helper that calls `HttpClient.Send` on
+  modern target frameworks, avoiding blocked async tasks and disposal-race warnings while keeping
+  synchronous editor/tool execution deterministic; legacy target frameworks fall back to awaiting
+  the send task.
 
 ## MCP tools
 

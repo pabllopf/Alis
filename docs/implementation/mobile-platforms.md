@@ -107,9 +107,11 @@ package paths (`.apk` / `.app`) are added to `EngineExportResult.Artifacts`.
   `arm64-v8a` native code. No Android emulator or `adb` device was available on the
   verification machine, so Android runtime launch should be checked on a
   device/emulator when available.
-- The Rogue localization fallback reads `Alis.Assets.assets.zip` from its own
-  assembly instead of depending on an analyzer-generated anchor class, so it
-  compiles and runs on both Android and iOS targets.
+- The Rogue localization fallback uses the generated
+  `Alis.Core.Aspect.Memory.Generator.ResourceAnchor.LoadAsset()` accessor to read
+  `Alis.Assets.assets.zip` from its own assembly. Sample initialization likewise uses
+  `ResourceAnchor.ReadText` for embedded localization tables, so game code contains no direct
+  manifest-resource reflection and compiles and runs on both Android and iOS targets.
 - Android `EngineExportService` and CLI export paths were exercised end to end and
   produced signed APKs for both Debug and Release configurations.
 - Normal desktop/web builds and tests remain unchanged; mobile code is guarded by

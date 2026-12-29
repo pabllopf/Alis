@@ -77,10 +77,7 @@ namespace Alis.Sample.ProjectZ
         public const string Header = "PROJECTZ_SAVE_V1";
         public const string EndMarker = "END";
         public static readonly string[] Slots = { "slot1", "slot2", "slot3", "autosave" };
-        public static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-        {
-            IncludeFields = true, IgnoreReadOnlyProperties = true, WriteIndented = false, PropertyNameCaseInsensitive = true
-        };
+        public static readonly JsonSerializerOptions JsonOptions = ProjectZJsonContext.Default.Options;
 
         public static string GetDefaultDirectory()
         {
@@ -132,7 +129,7 @@ namespace Alis.Sample.ProjectZ
                     SurvivalScore = result.SurvivalScore, ZombiesKilled = result.ZombiesKilled, BuildingsDiscovered = result.BuildingsDiscovered,
                     SavedUtc = DateTime.UtcNow, Rules = game.World.Rules, World = game.World
                 };
-                string json = JsonSerializer.Serialize(container, JsonOptions);
+                string json = JsonSerializer.Serialize(container, ProjectZJsonContext.Default.ProjectZSaveContainer);
                 string path = SlotPath(dir, slot);
                 string temp = path + ".tmp";
                 StringBuilder sb = new StringBuilder(json.Length + 64);
@@ -160,7 +157,7 @@ namespace Alis.Sample.ProjectZ
                 if (end != EndMarker) { error = "Load failed: save is truncated (missing END marker)."; return null; }
                 string json = lines[1].Trim();
                 if (json.Length == 0) { error = "Load failed: empty save payload."; return null; }
-                ProjectZSaveContainer container = JsonSerializer.Deserialize<ProjectZSaveContainer>(json, JsonOptions);
+                ProjectZSaveContainer container = JsonSerializer.Deserialize(json, ProjectZJsonContext.Default.ProjectZSaveContainer);
                 if (container == null || container.World == null) { error = "Load failed: save payload is empty."; return null; }
                 if (container.Version != ProjectZConstants.Version) { error = "Load failed: unsupported save version " + container.Version + "."; return null; }
                 WorldState world = container.World;
@@ -230,7 +227,7 @@ namespace Alis.Sample.ProjectZ
             {
                 string[] lines = File.ReadAllLines(path, Encoding.UTF8);
                 if (lines.Length < 3 || lines[0].Trim().Trim('\uFEFF') != Header || lines[lines.Length - 1].Trim() != EndMarker) return null;
-                ProjectZSaveContainer container = JsonSerializer.Deserialize<ProjectZSaveContainer>(lines[1].Trim(), JsonOptions);
+                ProjectZSaveContainer container = JsonSerializer.Deserialize(lines[1].Trim(), ProjectZJsonContext.Default.ProjectZSaveContainer);
                 if (container == null) return null;
                 return new ProjectZSaveMeta
                 {
@@ -274,7 +271,7 @@ namespace Alis.Sample.ProjectZ
             if (!File.Exists(path)) return new ProjectZSettings();
             try
             {
-                ProjectZSettings settings = JsonSerializer.Deserialize<ProjectZSettings>(File.ReadAllText(path, Encoding.UTF8), JsonOptions);
+                ProjectZSettings settings = JsonSerializer.Deserialize(File.ReadAllText(path, Encoding.UTF8), ProjectZJsonContext.Default.ProjectZSettings);
                 if (settings == null) return new ProjectZSettings();
                 settings.Sanitize();
                 return settings;
@@ -290,7 +287,7 @@ namespace Alis.Sample.ProjectZ
                 settings = settings ?? new ProjectZSettings(); settings.Sanitize();
                 string dir = string.IsNullOrWhiteSpace(directory) ? GetDefaultDirectory() : directory;
                 Directory.CreateDirectory(dir);
-                File.WriteAllText(SettingsPath(dir), JsonSerializer.Serialize(settings, JsonOptions), new UTF8Encoding(false));
+                File.WriteAllText(SettingsPath(dir), JsonSerializer.Serialize(settings, ProjectZJsonContext.Default.ProjectZSettings), new UTF8Encoding(false));
                 return true;
             }
             catch (Exception ex) { error = "Settings save failed: " + ex.Message; return false; }

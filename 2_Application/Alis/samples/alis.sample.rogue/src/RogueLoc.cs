@@ -247,8 +247,8 @@ namespace Alis.Sample.Rogue
             catch (Exception)
             {
                 // Tests and mobile hosts may load the sample assembly directly without the active
-                // asset registry pointing at it; read this assembly's embedded archive directly.
-                using Stream archiveStream = typeof(RogueLoc).Assembly.GetManifestResourceStream("Alis.Assets.assets.zip");
+                // asset registry pointing at it; use the AOT-safe generated resource accessor.
+                using Stream archiveStream = Alis.Core.Aspect.Memory.Generator.ResourceAnchor.LoadAsset();
                 if (archiveStream == null)
                 {
                     throw new FileNotFoundException($"Embedded localization file '{fileName}' was not found.");

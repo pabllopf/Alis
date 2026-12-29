@@ -60,7 +60,7 @@ namespace Alis.Sample.MechanicEmpire
 
         static MechanicDirector()
         {
-            SampleLocalization.Initialize(typeof(MechanicDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

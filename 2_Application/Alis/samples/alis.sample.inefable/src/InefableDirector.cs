@@ -184,7 +184,7 @@ namespace Alis.Sample.Inefable
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static InefableDirector()
         {
-            SampleLocalization.Initialize(typeof(InefableDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

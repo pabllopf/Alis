@@ -348,7 +348,7 @@ namespace Alis.Sample.Asteroid
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static AsteroidDirector()
         {
-            SampleLocalization.Initialize(typeof(AsteroidDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

@@ -88,7 +88,7 @@ namespace Alis.Extension.Ai.Agent.Test
                 Host = " ",
                 Port = 0,
                 Provider = "lm-studio",
-                BaseUrl = "",
+                BaseUrl = null,
                 Model = " qwen2.5-coder:14b ",
                 MaxFileBytes = 10,
                 SelectedAgent = "Pixel Artist",
@@ -103,7 +103,7 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal("127.0.0.1", settings.Host);
             Assert.Equal(AgentSettings.DefaultPort, settings.Port);
             Assert.Equal("lmstudio", settings.Provider);
-            Assert.Equal("http://127.0.0.1:1234/v1", settings.BaseUrl);
+            Assert.Equal("http://127.0.0.1:1234/v1", settings.BaseUrl.OriginalString);
             Assert.Equal("qwen2.5-coder:14b", settings.Model);
             Assert.Equal(1024, settings.MaxFileBytes);
             Assert.Equal("pixel-artist", settings.SelectedAgent);
@@ -117,7 +117,7 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.True(AgentSettingsCodec.TryDeserialize(json, out AgentSettings loaded, out string error), error);
             Assert.Equal(settings.Port, loaded.Port);
             Assert.Equal(settings.Provider, loaded.Provider);
-            Assert.Equal(settings.BaseUrl, loaded.BaseUrl);
+            Assert.Equal(settings.BaseUrl.OriginalString, loaded.BaseUrl.OriginalString);
             Assert.Equal(settings.Model, loaded.Model);
             Assert.Equal("pixel-artist", loaded.SelectedAgent);
             Assert.False(AgentSettingsCodec.TryDeserialize("{\"schemaVersion\":99}", out _, out _));
@@ -125,18 +125,18 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.False(AgentSettingsCodec.TryDeserialize("[]", out _, out _));
 
             settings.Provider = "custom";
-            settings.BaseUrl = "";
+            settings.BaseUrl = null;
             settings.Port = 70000;
             settings.MaxFileBytes = 100000000;
             settings.Normalize();
             Assert.Equal("openai-compatible", settings.Provider);
-            Assert.Equal("http://127.0.0.1:8080/v1", settings.BaseUrl);
+            Assert.Equal("http://127.0.0.1:8080/v1", settings.BaseUrl.OriginalString);
             Assert.Equal(AgentSettings.DefaultPort, settings.Port);
             Assert.Equal(64 * 1024 * 1024, settings.MaxFileBytes);
             Assert.Equal("openai-compatible", AgentSettings.NormalizeProvider("local"));
             Assert.Equal("ollama", AgentSettings.NormalizeProvider("unknown"));
-            Assert.Equal("http://127.0.0.1:8000/v1", AgentSettings.GetDefaultBaseUrl("vllm"));
-            Assert.Equal("http://127.0.0.1:11434/v1", AgentSettings.GetDefaultBaseUrl("other"));
+            Assert.Equal("http://127.0.0.1:8000/v1", AgentSettings.GetDefaultBaseUrl("vllm").OriginalString);
+            Assert.Equal("http://127.0.0.1:11434/v1", AgentSettings.GetDefaultBaseUrl("other").OriginalString);
             Assert.Equal("local", settings.GetOpenCodeProviderId());
             Assert.Equal(settings.Provider, settings.Clone().Provider);
         }
@@ -148,7 +148,7 @@ namespace Alis.Extension.Ai.Agent.Test
             Assert.Equal(4, providers.Count);
             Assert.Contains(providers, provider => provider.Id == "ollama" && provider.SupportsToolCalling);
             Assert.Contains(providers, provider => provider.Id == "lmstudio" &&
-                                                   provider.DefaultBaseUrl == "http://127.0.0.1:1234/v1");
+                                                   provider.DefaultBaseUrl.OriginalString == "http://127.0.0.1:1234/v1");
             Assert.Contains(providers, provider => provider.Id == "vllm");
             Assert.Contains(providers, provider => provider.Id == "openai-compatible");
             Assert.Equal(4, AgentModelProviderCatalog.GetIds().Count);
@@ -413,7 +413,7 @@ namespace Alis.Extension.Ai.Agent.Test
                 AgentSettings settings = new AgentSettings
                 {
                     Provider = "ollama",
-                    BaseUrl = "http://127.0.0.1:11434/v1",
+                    BaseUrl = new Uri("http://127.0.0.1:11434/v1"),
                     Model = "qwen3:8b",
                     AuthToken = "secret-token",
                     Port = 43888
@@ -438,7 +438,7 @@ namespace Alis.Extension.Ai.Agent.Test
                 Assert.Equal("ollama/qwen3:8b", AgentJson.GetString(local, "model"));
 
                 settings.Provider = "openai-compatible";
-                settings.BaseUrl = "http://127.0.0.1:8080/v1";
+                settings.BaseUrl = new Uri("http://127.0.0.1:8080/v1");
                 settings.Model = "my-coder";
                 string customJson = OpenCodeConfigBuilder.BuildJson(settings, root, command, false);
                 Assert.True(AgentJson.TryParse(customJson, out object customParsed, out error), error);

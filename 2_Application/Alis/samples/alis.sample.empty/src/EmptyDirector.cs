@@ -69,7 +69,7 @@ namespace Alis.Sample.Empty
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static EmptyDirector()
         {
-            SampleLocalization.Initialize(typeof(EmptyDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

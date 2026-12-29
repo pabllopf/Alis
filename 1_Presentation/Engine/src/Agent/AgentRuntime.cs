@@ -68,7 +68,7 @@ namespace Alis.App.Engine.Agent
         public bool IsServerRunning => _server != null && _server.IsRunning;
 
         /// <summary>Gets the active MCP endpoint URL, or an empty string when stopped.</summary>
-        public string ServerUrl => _server != null && _server.IsRunning ? _server.Url : string.Empty;
+        public string ServerUrl => _server != null && _server.IsRunning ? _server.Url.OriginalString : string.Empty;
 
         /// <summary>Gets the active or configured HTTP port.</summary>
         public int ActivePort => _server != null ? _server.Port : _settings.Port;

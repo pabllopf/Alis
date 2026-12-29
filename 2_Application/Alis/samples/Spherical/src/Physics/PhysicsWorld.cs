@@ -154,12 +154,12 @@ namespace Alis.Sample.Spherical
         public bool BreakRequested => _breakRequested;
         public PhysicsBody PlayerBody { get; private set; }
 
-        public PhysicsBody AddCircle(float x, float y, float radius, MaterialType material, bool dynamic = false, bool player = false)
+        public PhysicsBody AddCircle(float x, float y, float radius, MaterialType material, bool isDynamic = false, bool player = false)
         {
             PhysicsBody b = new PhysicsBody
             {
                 Id = _nextId++, Shape = BodyShape.Circle, Material = material, X = x, Y = y, PrevX = x, PrevY = y,
-                Radius = radius, IsStatic = !dynamic && !player, IsDynamic = dynamic || player, IsPlayer = player,
+                Radius = radius, IsStatic = !isDynamic && !player, IsDynamic = isDynamic || player, IsPlayer = player,
                 CollisionRadius = radius, Area = (float)Math.PI * radius * radius
             };
             MaterialDef m = MaterialCatalog.Get(material);
@@ -170,12 +170,12 @@ namespace Alis.Sample.Spherical
             return b;
         }
 
-        public PhysicsBody AddBox(float x, float y, float halfWidth, float halfHeight, MaterialType material, bool dynamic = false, float rotation = 0f, float? mass = null)
+        public PhysicsBody AddBox(float x, float y, float halfWidth, float halfHeight, MaterialType material, bool isDynamic = false, float rotation = 0f, float? mass = null)
         {
             PhysicsBody b = new PhysicsBody
             {
                 Id = _nextId++, Shape = BodyShape.Box, Material = material, X = x, Y = y, PrevX = x, PrevY = y,
-                HalfWidth = halfWidth, HalfHeight = halfHeight, Rotation = rotation, IsStatic = !dynamic, IsDynamic = dynamic,
+                HalfWidth = halfWidth, HalfHeight = halfHeight, Rotation = rotation, IsStatic = !isDynamic, IsDynamic = isDynamic,
                 CollisionRadius = Math.Min(halfWidth, halfHeight), Area = halfWidth * halfHeight * 4f
             };
             MaterialDef m = MaterialCatalog.Get(material);

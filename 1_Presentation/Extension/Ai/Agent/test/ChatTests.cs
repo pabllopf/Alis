@@ -84,9 +84,9 @@ namespace Alis.Extension.Ai.Agent.Test
 
             public bool Disposed { get; private set; }
 
-            public string EndpointUrl => "http://custom.invalid/v1/chat/completions";
+            public Uri EndpointUrl => new Uri("http://custom.invalid/v1/chat/completions");
 
-            public string ModelsEndpointUrl => "http://custom.invalid/v1/models";
+            public Uri ModelsEndpointUrl => new Uri("http://custom.invalid/v1/models");
 
             public List<AgentModelInfo> Models { get; } = new List<AgentModelInfo>
             {
@@ -234,14 +234,14 @@ namespace Alis.Extension.Ai.Agent.Test
             AgentSettings settings = new AgentSettings
             {
                 Provider = "ollama",
-                BaseUrl = "http://127.0.0.1:11434/v1/",
+                BaseUrl = new Uri("http://127.0.0.1:11434/v1/"),
                 Model = "qwen3:8b",
                 ApiKey = "key-1"
             };
             using (OpenAiCompatibleChatClient client = new OpenAiCompatibleChatClient(settings, handler))
             {
-                Assert.Equal("http://127.0.0.1:11434/v1/chat/completions", client.EndpointUrl);
-                Assert.Equal("http://127.0.0.1:11434/v1/models", client.ModelsEndpointUrl);
+                Assert.Equal("http://127.0.0.1:11434/v1/chat/completions", client.EndpointUrl.OriginalString);
+                Assert.Equal("http://127.0.0.1:11434/v1/models", client.ModelsEndpointUrl.OriginalString);
                 Assert.True(client.TryListModels(out List<AgentModelInfo> models, out string error), error);
                 Assert.Equal(2, models.Count);
                 Assert.Equal("qwen3:8b", models[0].Id);
@@ -257,15 +257,15 @@ namespace Alis.Extension.Ai.Agent.Test
                 AgentSettings custom = new AgentSettings
                 {
                     Provider = "openai-compatible",
-                    BaseUrl = "https://host/v1/chat/completions"
+                    BaseUrl = new Uri("https://host/v1/chat/completions")
                 };
                 Assert.Equal("https://host/v1/chat/completions",
-                    OpenAiCompatibleChatClient.BuildEndpointUrl(custom, "/chat/completions"));
+                    OpenAiCompatibleChatClient.BuildEndpointUrl(custom, "/chat/completions").OriginalString);
                 Assert.Equal("https://host/v1/chat/completions/models",
-                    OpenAiCompatibleChatClient.BuildEndpointUrl(custom, "/models"));
+                    OpenAiCompatibleChatClient.BuildEndpointUrl(custom, "/models").OriginalString);
                 Assert.Equal("http://127.0.0.1:8080/v1/models",
                     OpenAiCompatibleChatClient.BuildEndpointUrl(
-                        new AgentSettings {Provider = "openai-compatible", BaseUrl = ""}, "/models"));
+                        new AgentSettings {Provider = "openai-compatible", BaseUrl = null}, "/models").OriginalString);
             }
         }
 
@@ -303,7 +303,7 @@ namespace Alis.Extension.Ai.Agent.Test
             AgentSettings settings = new AgentSettings
             {
                 Provider = "openai-compatible",
-                BaseUrl = "http://127.0.0.1:8080/v1",
+                BaseUrl = new Uri("http://127.0.0.1:8080/v1"),
                 Model = "test-model",
                 ApiKey = "token-123"
             };
@@ -416,13 +416,13 @@ namespace Alis.Extension.Ai.Agent.Test
             AgentSettings settings = new AgentSettings
             {
                 Provider = "openai-compatible",
-                BaseUrl = "http://127.0.0.1:8080/v1",
+                BaseUrl = new Uri("http://127.0.0.1:8080/v1"),
                 Model = "test-model",
                 ApiKey = "token-123"
             };
             using OpenAiCompatibleAgentRunner runner = new OpenAiCompatibleAgentRunner(settings, handler);
-            Assert.Equal("http://127.0.0.1:8080/v1/chat/completions", runner.EndpointUrl);
-            Assert.Equal("http://127.0.0.1:8080/v1/models", runner.ModelsEndpointUrl);
+            Assert.Equal("http://127.0.0.1:8080/v1/chat/completions", runner.EndpointUrl.OriginalString);
+            Assert.Equal("http://127.0.0.1:8080/v1/models", runner.ModelsEndpointUrl.OriginalString);
             Assert.Equal("test-model", runner.Settings.Model);
             AgentRunResult result = runner.Run("System prompt", history, registry, invocations.Add, CancellationToken.None);
             Assert.True(result.Success, result.Error);
@@ -598,8 +598,8 @@ namespace Alis.Extension.Ai.Agent.Test
             List<AgentToolInvocation> invocations = new List<AgentToolInvocation>();
             using (OpenAiCompatibleAgentRunner runner = new OpenAiCompatibleAgentRunner(customClient))
             {
-                Assert.Equal("http://custom.invalid/v1/chat/completions", runner.EndpointUrl);
-                Assert.Equal("http://custom.invalid/v1/models", runner.ModelsEndpointUrl);
+                Assert.Equal("http://custom.invalid/v1/chat/completions", runner.EndpointUrl.OriginalString);
+                Assert.Equal("http://custom.invalid/v1/models", runner.ModelsEndpointUrl.OriginalString);
                 Assert.True(runner.TryListModels(out List<AgentModelInfo> models, out string listError), listError);
                 Assert.Equal("custom-model", Assert.Single(models).Id);
                 AgentRunResult result = runner.Run("System", new List<AgentChatMessage>(), registry,

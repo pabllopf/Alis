@@ -70,7 +70,7 @@ namespace Alis.Sample.BeatEmUp
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static BeatDirector()
         {
-            SampleLocalization.Initialize(typeof(BeatDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

@@ -62,7 +62,7 @@ namespace Alis.Sample.RopePhysics
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static RopeDirector()
         {
-            SampleLocalization.Initialize(typeof(RopeDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

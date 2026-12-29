@@ -204,7 +204,7 @@ namespace Alis.Sample.Flappy.Bird
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static FlappyDirector()
         {
-            SampleLocalization.Initialize(typeof(FlappyDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

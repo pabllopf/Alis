@@ -68,6 +68,7 @@ namespace Alis.Extension.Ai.Agent
     public sealed class McpHttpClientTransport : IMcpClientTransport
     {
         private readonly string _endpointUrl;
+        private readonly Uri _endpointUri;
         private readonly string _authToken;
         private readonly HttpClient _client;
         private readonly bool _ownsClient;
@@ -79,6 +80,9 @@ namespace Alis.Extension.Ai.Agent
         public McpHttpClientTransport(string endpointUrl, string authToken = "", HttpMessageHandler handler = null)
         {
             _endpointUrl = (endpointUrl ?? string.Empty).Trim();
+            _endpointUri = Uri.TryCreate(_endpointUrl, UriKind.Absolute, out Uri parsedEndpoint)
+                ? parsedEndpoint
+                : null;
             _authToken = (authToken ?? string.Empty).Trim();
             _client = handler != null ? new HttpClient(handler, false) : new HttpClient();
             _ownsClient = true;
@@ -86,7 +90,7 @@ namespace Alis.Extension.Ai.Agent
         }
 
         /// <summary>Gets the MCP endpoint URL.</summary>
-        public string EndpointUrl => _endpointUrl;
+        public Uri EndpointUrl => _endpointUri;
 
         /// <summary>Gets the last session identifier reported by the server.</summary>
         public string SessionId
@@ -135,8 +139,7 @@ namespace Alis.Extension.Ai.Agent
                     }
                 }
 
-                using HttpResponseMessage response = _client.SendAsync(request, CancellationToken.None)
-                    .GetAwaiter().GetResult();
+                using HttpResponseMessage response = AgentHttp.Send(_client, request, CancellationToken.None);
                 string sessionId = GetSessionHeader(response);
                 if (!string.IsNullOrEmpty(sessionId))
                 {
@@ -425,7 +428,7 @@ namespace Alis.Extension.Ai.Agent
     public sealed class McpResourceInfo
     {
         /// <summary>Gets or sets the resource URI.</summary>
-        public string Uri { get; set; } = string.Empty;
+        public Uri Uri { get; set; }
 
         /// <summary>Gets or sets the resource name.</summary>
         public string Name { get; set; } = string.Empty;
@@ -741,7 +744,7 @@ namespace Alis.Extension.Ai.Agent
 
                 resources.Add(new McpResourceInfo
                 {
-                    Uri = AgentJson.GetString(item, "uri", string.Empty),
+                    Uri = McpUri.TryParse(AgentJson.GetString(item, "uri", string.Empty)),
                     Name = AgentJson.GetString(item, "name", string.Empty),
                     Description = AgentJson.GetString(item, "description", string.Empty),
                     MimeType = AgentJson.GetString(item, "mimeType", string.Empty)
@@ -788,7 +791,7 @@ namespace Alis.Extension.Ai.Agent
                 bool hasBlob = item.ContainsKey("blob");
                 contents.Add(new McpResourceContent
                 {
-                    Uri = AgentJson.GetString(item, "uri", uri),
+                    Uri = McpUri.TryParse(AgentJson.GetString(item, "uri", uri)),
                     MimeType = AgentJson.GetString(item, "mimeType", string.Empty),
                     Text = AgentJson.GetString(item, "text", string.Empty),
                     Blob = AgentJson.GetString(item, "blob", string.Empty),

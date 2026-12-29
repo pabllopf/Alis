@@ -29,6 +29,7 @@ namespace Alis.Extension.Language.Translator
         private static JsonTranslationProvider _provider;
         private static TranslationManager _manager;
         private static Assembly _assembly;
+        private static Func<string, string> _localizationReader;
         private static string _language = "en";
         private static bool _loaded;
 
@@ -82,29 +83,76 @@ namespace Alis.Extension.Language.Translator
                     return;
                 }
 
-                JsonTranslationProvider provider = new JsonTranslationProvider();
-                string english = ReadLocalization(assembly, "strings-en.json");
-                string spanish = ReadLocalization(assembly, "strings-es.json");
-                string french = ReadLocalization(assembly, "strings-fr.json");
-                if (english != null) provider.LoadJson("en", english);
-                if (spanish != null) provider.LoadJson("es", spanish);
-                if (french != null) provider.LoadJson("fr", french);
-
-                LanguageProvider languages = new LanguageProvider();
-                languages.AddLanguage(new Lang("en", "English", "English", "en-US", true));
-                languages.AddLanguage(new Lang("es", "Spanish", "Español", "es-ES", false));
-                languages.AddLanguage(new Lang("fr", "French", "Français", "fr-FR", false));
-
-                TranslationManager manager = new TranslationManager(languages, provider,
-                    new MemoryTranslationCache(), new PluralizationEngine());
-                manager.SetFallbackLanguages("en");
-                manager.SetLanguage("en");
-                _provider = provider;
-                _manager = manager;
+                ApplyLocalization(
+                    ReadLocalization(assembly, "strings-en.json"),
+                    ReadLocalization(assembly, "strings-es.json"),
+                    ReadLocalization(assembly, "strings-fr.json"));
                 _assembly = assembly;
-                _language = "en";
-                _loaded = true;
-                RebuildRules();
+                _localizationReader = null;
+            }
+        }
+
+        /// <summary>
+        ///     Loads the sample localization documents through an AOT-safe reader supplied by the
+        ///     sample assembly. Samples use the generated <c>ResourceAnchor.ReadText</c> accessor,
+        ///     avoiding runtime type and manifest reflection in game code.
+        /// </summary>
+        /// <param name="localizationReader">Delegate that returns the text of a localization file by name.</param>
+        public static void Initialize(Func<string, string> localizationReader)
+        {
+            if (localizationReader == null)
+            {
+                return;
+            }
+
+            lock (Sync)
+            {
+                if (_loaded && _localizationReader != null && _localizationReader.Equals(localizationReader))
+                {
+                    return;
+                }
+
+                ApplyLocalization(
+                    ReadLocalization(localizationReader, "strings-en.json"),
+                    ReadLocalization(localizationReader, "strings-es.json"),
+                    ReadLocalization(localizationReader, "strings-fr.json"));
+                _assembly = null;
+                _localizationReader = localizationReader;
+            }
+        }
+
+        private static void ApplyLocalization(string english, string spanish, string french)
+        {
+            JsonTranslationProvider provider = new JsonTranslationProvider();
+            if (english != null) provider.LoadJson("en", english);
+            if (spanish != null) provider.LoadJson("es", spanish);
+            if (french != null) provider.LoadJson("fr", french);
+
+            LanguageProvider languages = new LanguageProvider();
+            languages.AddLanguage(new Lang("en", "English", "English", "en-US", true));
+            languages.AddLanguage(new Lang("es", "Spanish", "Español", "es-ES", false));
+            languages.AddLanguage(new Lang("fr", "French", "Français", "fr-FR", false));
+
+            TranslationManager manager = new TranslationManager(languages, provider,
+                new MemoryTranslationCache(), new PluralizationEngine());
+            manager.SetFallbackLanguages("en");
+            manager.SetLanguage("en");
+            _provider = provider;
+            _manager = manager;
+            _language = "en";
+            _loaded = true;
+            RebuildRules();
+        }
+
+        private static string ReadLocalization(Func<string, string> localizationReader, string fileName)
+        {
+            try
+            {
+                return localizationReader(fileName);
+            }
+            catch (Exception)
+            {
+                return null;
             }
         }
 

@@ -145,7 +145,7 @@ namespace Alis.App.Engine.Agent
                 return true;
             }
 
-            Console.Error.WriteLine("[mcp] listening on " + httpListener.Url);
+            Console.Error.WriteLine("[mcp] listening on " + httpListener.Url.OriginalString);
             while (httpListener.IsRunning)
             {
                 Thread.Sleep(200);

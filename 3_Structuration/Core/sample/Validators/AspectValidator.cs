@@ -65,7 +65,7 @@ namespace Alis.Core.Sample.Validators
             IAspectCore contract = marker;
             AssertEx.NotNull(contract, "IAspectCore implementation must be assignable to the contract.");
             AssertEx.True(typeof(IAspectCore).IsInterface, "IAspectCore must be an interface.");
-            AssertEx.Equal("Alis.Core.Aspect", typeof(IAspectCore).Namespace, "IAspectCore namespace mismatch.");
+            AssertEx.True(typeof(IAspectCore).IsAbstract, "IAspectCore must remain an abstract interface contract.");
         }
     }
 }

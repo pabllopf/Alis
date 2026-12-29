@@ -225,7 +225,10 @@ namespace Alis.Core.Aspect.Fluent.Generator
         /// <param name="context">The context</param>
         public override void Initialize(AnalysisContext context)
         {
-            context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.Analyze | GeneratedCodeAnalysisFlags.ReportDiagnostics);
+            // Source generators emit framework integration code (for example System.Text.Json
+            // metadata accessors) that is trusted compiler output and is not authored reflection.
+            // Analyzing it would flag the generator internals rather than user code.
+            context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
 
             context.RegisterOperationAction(AnalyzeInvocation, OperationKind.Invocation);
@@ -285,7 +288,7 @@ namespace Alis.Core.Aspect.Fluent.Generator
                 return;
             }
 
-            if (IsKnownSerializer(method))
+            if (IsKnownSerializer(method) && !IsSourceGeneratedSerializerInvocation(invocation))
             {
                 Report(context, invocation.Syntax.GetLocation(), SerializationRule, fullName);
                 return;
@@ -582,14 +585,71 @@ namespace Alis.Core.Aspect.Fluent.Generator
                 return true; // although Newtonsoft can be configured, the default configuration uses reflection
             }
 
-            if (t.StartsWith("System.Text.Json.JsonSerializer", StringComparison.Ordinal))
+            if (string.Equals(t, "System.Text.Json.JsonSerializer", StringComparison.Ordinal))
             {
-                return true; // System.Text.Json may require metadata for AOT
+                return true; // reflection-based System.Text.Json overloads require metadata for AOT
             }
 
             if (t.Contains("XmlSerializer"))
             {
                 return true; // XmlSerializer generates assemblies dynamically or uses reflection
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Determines whether a System.Text.Json call uses source-generated metadata instead of
+        ///     reflection. Overloads accepting a <c>JsonTypeInfo</c> or a <c>JsonSerializerContext</c>
+        ///     are AOT-safe because all metadata is compiled statically by the JSON source generator.
+        /// </summary>
+        /// <param name="invocation">The invocation operation.</param>
+        /// <returns>True when the call receives source-generated JSON metadata.</returns>
+        internal static bool IsSourceGeneratedSerializerInvocation(IInvocationOperation invocation)
+        {
+            if (invocation == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < invocation.Arguments.Length; i++)
+            {
+                IArgumentOperation argument = invocation.Arguments[i];
+                ITypeSymbol argumentType = argument.Value?.Type;
+                if (IsSourceGeneratedJsonMetadataType(argumentType))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Returns whether the supplied type is a source-generated JSON metadata contract.
+        /// </summary>
+        /// <param name="type">The type to inspect.</param>
+        /// <returns>True for <c>JsonTypeInfo</c>, <c>JsonTypeInfo&lt;T&gt;</c> and <c>JsonSerializerContext</c>.</returns>
+        internal static bool IsSourceGeneratedJsonMetadataType(ITypeSymbol type)
+        {
+            if (type == null)
+            {
+                return false;
+            }
+
+            string name = type.ToDisplayString();
+            if (name.StartsWith("System.Text.Json.Serialization.Metadata.JsonTypeInfo", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            for (ITypeSymbol current = type; current != null; current = current.BaseType)
+            {
+                if (string.Equals(current.ToDisplayString(), "System.Text.Json.Serialization.JsonSerializerContext",
+                        StringComparison.Ordinal))
+                {
+                    return true;
+                }
             }
 
             return false;

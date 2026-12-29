@@ -272,7 +272,7 @@ namespace Alis.Sample.Dino
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static DinoDirector()
         {
-            SampleLocalization.Initialize(typeof(DinoDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

@@ -126,7 +126,7 @@ namespace Alis.Sample.Minesweeper
 
         static MinesweeperDirector()
         {
-            SampleLocalization.Initialize(typeof(MinesweeperDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

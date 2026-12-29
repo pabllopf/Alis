@@ -47,7 +47,7 @@ namespace Alis.Sample.CityBuilder
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static CityDirector()
         {
-            SampleLocalization.Initialize(typeof(CityDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

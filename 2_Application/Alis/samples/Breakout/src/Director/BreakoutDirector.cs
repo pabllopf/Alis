@@ -63,7 +63,7 @@ namespace Alis.Sample.Breakout
 
         static BreakoutDirector()
         {
-            SampleLocalization.Initialize(typeof(BreakoutDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

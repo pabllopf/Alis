@@ -40,7 +40,7 @@ namespace Alis.Extension.Ai.Agent
         public string Description { get; set; } = string.Empty;
 
         /// <summary>Gets or sets the default OpenAI-compatible base URL.</summary>
-        public string DefaultBaseUrl { get; set; } = string.Empty;
+        public Uri DefaultBaseUrl { get; set; }
 
         /// <summary>Gets or sets whether the provider normally requires an API key.</summary>
         public bool RequiresApiKey { get; set; }
@@ -323,10 +323,10 @@ namespace Alis.Extension.Ai.Agent
     public interface IAgentChatClient : IDisposable
     {
         /// <summary>Gets the resolved chat-completions endpoint URL.</summary>
-        string EndpointUrl { get; }
+        Uri EndpointUrl { get; }
 
         /// <summary>Gets the resolved models listing endpoint URL.</summary>
-        string ModelsEndpointUrl { get; }
+        Uri ModelsEndpointUrl { get; }
 
         /// <summary>Lists models exposed by the provider.</summary>
         bool TryListModels(out List<AgentModelInfo> models, out string error);
@@ -358,29 +358,27 @@ namespace Alis.Extension.Ai.Agent
         }
 
         /// <summary>Gets the chat-completions endpoint derived from the configured base URL.</summary>
-        public string EndpointUrl => BuildEndpointUrl(_settings, "/chat/completions");
+        public Uri EndpointUrl => BuildEndpointUrl(_settings, "/chat/completions");
 
         /// <summary>Gets the models endpoint derived from the configured base URL.</summary>
-        public string ModelsEndpointUrl => BuildEndpointUrl(_settings, "/models");
+        public Uri ModelsEndpointUrl => BuildEndpointUrl(_settings, "/models");
 
         /// <summary>Gets the normalized settings used by this client.</summary>
         public AgentSettings Settings => _settings.Clone();
 
         /// <summary>Builds an endpoint URL under the configured base URL, accepting a full endpoint too.</summary>
-        public static string BuildEndpointUrl(AgentSettings settings, string suffix)
+        public static Uri BuildEndpointUrl(AgentSettings settings, string suffix)
         {
             AgentSettings normalized = (settings ?? new AgentSettings()).Clone();
             normalized.Normalize();
-            string baseUrl = string.IsNullOrWhiteSpace(normalized.BaseUrl)
-                ? AgentSettings.GetDefaultBaseUrl(normalized.Provider)
-                : normalized.BaseUrl.Trim();
-            baseUrl = baseUrl.TrimEnd('/');
+            string baseUrl = (normalized.BaseUrl ?? AgentSettings.GetDefaultBaseUrl(normalized.Provider))
+                .OriginalString.TrimEnd('/');
             if (!string.IsNullOrEmpty(suffix) && baseUrl.EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
             {
-                return baseUrl;
+                return new Uri(baseUrl);
             }
 
-            return baseUrl + (suffix ?? string.Empty);
+            return new Uri(baseUrl + (suffix ?? string.Empty));
         }
 
         /// <summary>Lists models exposed by the configured OpenAI-compatible endpoint.</summary>
@@ -398,8 +396,7 @@ namespace Alis.Extension.Ai.Agent
             {
                 using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, ModelsEndpointUrl);
                 ApplyAuthorization(request);
-                using HttpResponseMessage response = _client.SendAsync(request, CancellationToken.None)
-                    .GetAwaiter().GetResult();
+                using HttpResponseMessage response = AgentHttp.Send(_client, request, CancellationToken.None);
                 string body = ReadBody(response);
                 if (!response.IsSuccessStatusCode)
                 {
@@ -490,8 +487,7 @@ namespace Alis.Extension.Ai.Agent
                 using HttpRequestMessage message = new HttpRequestMessage(HttpMethod.Post, EndpointUrl);
                 message.Content = new StringContent(requestBody, Encoding.UTF8, "application/json");
                 ApplyAuthorization(message);
-                using HttpResponseMessage response = _client.SendAsync(message, cancellationToken)
-                    .GetAwaiter().GetResult();
+                using HttpResponseMessage response = AgentHttp.Send(_client, message, cancellationToken);
                 string body = ReadBody(response);
                 if (!response.IsSuccessStatusCode)
                 {

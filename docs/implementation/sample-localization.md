@@ -8,8 +8,12 @@ extension.
 
 ## Runtime behavior
 
-- Each sample initializes `SampleLocalization` from its assembly in a static constructor and
-  installs `UiBatch.TextTranslator = SampleLocalization.Translate`.
+- Each sample initializes `SampleLocalization` in a static constructor through the generated
+  AOT-safe `Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText` accessor and installs
+  `UiBatch.TextTranslator = SampleLocalization.Translate`. Game code no longer performs
+  `Type.Assembly` or manifest-resource reflection directly.
+- `SampleLocalization.Initialize(Assembly)` remains available for tests and compatibility; the
+  sample delegates can be switched between assemblies or reader delegates deterministically.
 - `UiBatch.Text` resolves every rendered string through the active translation table. Because
   titles, HUD labels, menu items, instructions and debug labels all flow through `UiBatch.Text`,
   changing language updates the whole UI immediately without rebuilding menus or game logic.
@@ -29,8 +33,12 @@ extension.
 - Sample and test projects reference `Alis.Extension.Language.Translator.csproj`; sample projects
   embed `Localization/strings-*.json` as manifest resources, keeping the embedded asset-pack counts
   and sample asset catalogs unchanged.
-- `SampleLocalization` also falls back to reading the same files from `Alis.Assets.assets.zip`,
-  matching the existing Rogue/Sparta asset-pack convention.
+- The generated `ResourceAnchor` also exposes `LoadAsset()` for `Alis.Assets.assets.zip`
+  (used by Rogue localization) and `ReadText(fileName)` for embedded localization documents.
+  Both generated methods live in the sample assembly, so the reflection they encapsulate is
+  trusted generated code and is skipped by the ALIS AOT analyzer.
+- The assembly-based `SampleLocalization` path still falls back to reading the same files from
+  `Alis.Assets.assets.zip`, matching the Rogue/Sparta asset-pack convention.
 
 ## Verification
 

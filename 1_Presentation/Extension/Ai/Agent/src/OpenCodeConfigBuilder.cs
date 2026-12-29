@@ -88,7 +88,7 @@ namespace Alis.Extension.Ai.Agent
                 provider["package"] = "@opencode/ai/providers/openai-compatible";
                 provider["settings"] = new Dictionary<string, object>(StringComparer.Ordinal)
                 {
-                    ["baseURL"] = normalized.BaseUrl
+                    ["baseURL"] = normalized.BaseUrl.OriginalString
                 };
                 if (!string.IsNullOrEmpty(normalized.Model))
                 {
@@ -102,7 +102,7 @@ namespace Alis.Extension.Ai.Agent
             {
                 provider["settings"] = new Dictionary<string, object>(StringComparer.Ordinal)
                 {
-                    ["baseURL"] = normalized.BaseUrl
+                    ["baseURL"] = normalized.BaseUrl.OriginalString
                 };
             }
 

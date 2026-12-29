@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text;
 using Alis.Core.Aspect.Memory;
+using Alis.Core.Generator;
 using Alis.Core.Sample.Validation;
 
 namespace Alis.Core.Sample.Validators
@@ -76,7 +77,7 @@ namespace Alis.Core.Sample.Validators
 
         private static void ValidateRegistrationInvalidation()
         {
-            string assemblyName = typeof(Program).Assembly.GetName().Name;
+            string assemblyName = CoreModuleManifest.AssemblyName;
             Func<Stream> originalLoader = Alis.Core.Aspect.Memory.Generator.ResourceAnchor.LoadAsset;
             try
             {

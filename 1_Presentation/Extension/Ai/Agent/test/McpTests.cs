@@ -431,7 +431,7 @@ namespace Alis.Extension.Ai.Agent.Test
 
             Assert.True(client.ListResources(out List<McpResourceInfo> resources, out error), error);
             McpResourceInfo resource = Assert.Single(resources);
-            Assert.Equal("alis://readme", resource.Uri);
+            Assert.Equal("alis://readme", resource.Uri.OriginalString);
             Assert.Equal("text/plain", resource.MimeType);
             Assert.True(client.ReadResource("alis://readme", out List<McpResourceContent> contents, out error), error);
             Assert.Equal("resource text", Assert.Single(contents).Text);
@@ -546,15 +546,15 @@ namespace Alis.Extension.Ai.Agent.Test
                 listener = new McpHttpServer(server, "127.0.0.1", port, "secret");
                 Assert.True(listener.Start(out string startError), startError);
                 Assert.True(listener.IsRunning);
-                Assert.Equal("http://127.0.0.1:" + port + "/mcp", listener.Url);
+                Assert.Equal("http://127.0.0.1:" + port + "/mcp", listener.Url.OriginalString);
 
-                using (McpClient unauthorized = new McpClient(listener.Url, "wrong"))
+                using (McpClient unauthorized = new McpClient(listener.Url.OriginalString, "wrong"))
                 {
                     Assert.False(unauthorized.Initialize(out string unauthorizedError));
                     Assert.Contains("401", unauthorizedError);
                 }
 
-                using (McpClient client = new McpClient(listener.Url, "secret"))
+                using (McpClient client = new McpClient(listener.Url.OriginalString, "secret"))
                 {
                     Assert.True(client.Initialize(out string error), error);
                     Assert.Equal("alis-test", client.ServerName);
@@ -566,8 +566,8 @@ namespace Alis.Extension.Ai.Agent.Test
                     Assert.True(listener.RequestsHandled >= 4);
                 }
 
-                McpHttpClientTransport transport = new McpHttpClientTransport(listener.Url, "secret");
-                Assert.Equal(listener.Url, transport.EndpointUrl);
+                McpHttpClientTransport transport = new McpHttpClientTransport(listener.Url.OriginalString, "secret");
+                Assert.Equal(listener.Url.OriginalString, transport.EndpointUrl.OriginalString);
                 Assert.True(transport.Send("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}", true,
                     out string response, out string transportError), transportError);
                 Assert.Contains("result", response);

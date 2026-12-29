@@ -114,7 +114,7 @@ namespace Alis.Sample.CircuitMaster
 
         static CircuitDirector()
         {
-            SampleLocalization.Initialize(typeof(CircuitDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

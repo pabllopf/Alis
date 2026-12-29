@@ -44,7 +44,7 @@ namespace Alis.Extension.Ai.Agent
         public string Provider { get; set; } = "ollama";
 
         /// <summary>Gets or sets the OpenAI-compatible provider base URL.</summary>
-        public string BaseUrl { get; set; } = "http://127.0.0.1:11434/v1";
+        public Uri BaseUrl { get; set; } = new Uri("http://127.0.0.1:11434/v1");
 
         /// <summary>Gets or sets the default local model id.</summary>
         public string Model { get; set; } = "qwen3:8b";
@@ -78,14 +78,7 @@ namespace Alis.Extension.Ai.Agent
             AuthToken = (AuthToken ?? string.Empty).Trim();
             ApiKey = (ApiKey ?? string.Empty).Trim();
             Provider = NormalizeProvider(Provider);
-            if (string.IsNullOrWhiteSpace(BaseUrl))
-            {
-                BaseUrl = GetDefaultBaseUrl(Provider);
-            }
-            else
-            {
-                BaseUrl = BaseUrl.Trim();
-            }
+            BaseUrl = NormalizeBaseUrl(BaseUrl, Provider);
 
             Model = (Model ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(SelectedAgent))
@@ -158,19 +151,47 @@ namespace Alis.Extension.Ai.Agent
         }
 
         /// <summary>Gets the default OpenAI-compatible endpoint for a provider preset.</summary>
-        public static string GetDefaultBaseUrl(string provider)
+        public static Uri GetDefaultBaseUrl(string provider)
         {
             switch (NormalizeProvider(provider))
             {
                 case "lmstudio":
-                    return "http://127.0.0.1:1234/v1";
+                    return new Uri("http://127.0.0.1:1234/v1");
                 case "vllm":
-                    return "http://127.0.0.1:8000/v1";
+                    return new Uri("http://127.0.0.1:8000/v1");
                 case "openai-compatible":
-                    return "http://127.0.0.1:8080/v1";
+                    return new Uri("http://127.0.0.1:8080/v1");
                 default:
-                    return "http://127.0.0.1:11434/v1";
+                    return new Uri("http://127.0.0.1:11434/v1");
             }
+        }
+
+        /// <summary>
+        ///     Parses a base URL string, returning null for empty or invalid values so
+        ///     <see cref="Normalize" /> can apply the provider default.
+        /// </summary>
+        /// <param name="value">Candidate base URL text.</param>
+        /// <returns>The parsed absolute URI, or null when the text is not a valid absolute URL.</returns>
+        public static Uri ParseBaseUrl(string value)
+        {
+            string trimmed = (value ?? string.Empty).Trim();
+            if (trimmed.Length == 0)
+            {
+                return null;
+            }
+
+            return Uri.TryCreate(trimmed, UriKind.Absolute, out Uri parsed) ? parsed : null;
+        }
+
+        private static Uri NormalizeBaseUrl(Uri baseUrl, string provider)
+        {
+            if (baseUrl == null || string.IsNullOrWhiteSpace(baseUrl.OriginalString))
+            {
+                return GetDefaultBaseUrl(provider);
+            }
+
+            Uri parsed = ParseBaseUrl(baseUrl.OriginalString);
+            return parsed ?? GetDefaultBaseUrl(provider);
         }
 
         /// <summary>Canonicalizes a provider preset identifier.</summary>
@@ -221,7 +242,7 @@ namespace Alis.Extension.Ai.Agent
                 ["allowFileDeletes"] = normalized.AllowFileDeletes,
                 ["maxFileBytes"] = normalized.MaxFileBytes,
                 ["provider"] = normalized.Provider,
-                ["baseUrl"] = normalized.BaseUrl,
+                ["baseUrl"] = normalized.BaseUrl == null ? string.Empty : normalized.BaseUrl.OriginalString,
                 ["model"] = normalized.Model,
                 ["apiKey"] = normalized.ApiKey,
                 ["selectedAgent"] = normalized.SelectedAgent,
@@ -268,7 +289,7 @@ namespace Alis.Extension.Ai.Agent
                 AllowFileDeletes = AgentJson.GetBool(root, "allowFileDeletes", true),
                 MaxFileBytes = AgentJson.GetInt(root, "maxFileBytes", 4 * 1024 * 1024),
                 Provider = AgentJson.GetString(root, "provider", "ollama"),
-                BaseUrl = AgentJson.GetString(root, "baseUrl", string.Empty),
+                BaseUrl = AgentSettings.ParseBaseUrl(AgentJson.GetString(root, "baseUrl", string.Empty)),
                 Model = AgentJson.GetString(root, "model", string.Empty),
                 ApiKey = AgentJson.GetString(root, "apiKey", string.Empty),
                 SelectedAgent = AgentJson.GetString(root, "selectedAgent", AgentProfileCatalog.AssistantId),

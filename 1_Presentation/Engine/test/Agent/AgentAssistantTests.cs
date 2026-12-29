@@ -320,12 +320,12 @@ namespace Alis.App.Engine.Test.Agent
             AgentSettings settings = new AgentSettings
             {
                 Provider = "openai-compatible",
-                BaseUrl = "http://127.0.0.1:8080/v1",
+                BaseUrl = new Uri("http://127.0.0.1:8080/v1"),
                 Model = "test-model",
                 ApiKey = "token-123"
             };
             using OpenAiCompatibleAgentRunner runner = new OpenAiCompatibleAgentRunner(settings, handler);
-            Assert.Equal("http://127.0.0.1:8080/v1/chat/completions", runner.EndpointUrl);
+            Assert.Equal("http://127.0.0.1:8080/v1/chat/completions", runner.EndpointUrl.OriginalString);
             AgentRunResult result = runner.Run("System prompt", history, registry, invocations.Add, CancellationToken.None);
             Assert.True(result.Success, result.Error);
             Assert.Equal("Finished after echo.", result.Content);
@@ -632,7 +632,7 @@ namespace Alis.App.Engine.Test.Agent
                     AutoStartServer = false,
                     EnableMcpServer = false,
                     Provider = "openai-compatible",
-                    BaseUrl = "http://127.0.0.1:9999/v1",
+                    BaseUrl = new Uri("http://127.0.0.1:9999/v1"),
                     Model = "local-coder"
                 };
                 Assert.True(AgentProjectSettingsStore.Save(root, settings, out string saveError), saveError);

@@ -354,7 +354,7 @@ namespace Alis.Sample.Egg
         /// <summary>Initializes the shared Alis localization tables and UI translation hook.</summary>
         static EggDirector()
         {
-            SampleLocalization.Initialize(typeof(EggDirector).Assembly);
+            SampleLocalization.Initialize(Alis.Core.Aspect.Memory.Generator.ResourceAnchor.ReadText);
             UiBatch.TextTranslator = SampleLocalization.Translate;
         }
 

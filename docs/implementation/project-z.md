@@ -59,7 +59,7 @@ dotnet test 2_Application/Alis/samples/Project_Z/test/Alis.Sample.ProjectZ.Test.
 | Survivors | `Npc/SurvivorSystem.cs` | Autonomous survivors with trust, morale and personality; idle decisions, following, scavenging, water gathering, resting, defending, building, repairing and cooking; gifts, recruitment, orders, hostile camps and community morale. |
 | Events and radio | `Events/EventSystem.cs`, `Radio/RadioSystem.cs` | Alarms, fires, wandering hordes, survivor groups, abandoned vehicles, power cuts, storms, radio signals, plane flyovers with supply drops, contaminated zones and hostile camps; scheduled broadcasts, forecasts, location reveals and walkie-talkie contact. |
 | Orchestration | `Game/ProjectZGame.cs`, `Game/ProjectZRunResult.cs` | Fixed 1/60 simulation accumulator, input, timed actions, interactions, sleep/fast-forward, death, new-character-in-same-world, autosave and result scoring. |
-| Persistence | `Persistence/ProjectZSaveSystem.cs` | Versioned plain-text saves, validation and repair, atomic writes, slots, metadata and separate settings file. |
+| Persistence | `Persistence/ProjectZSaveSystem.cs`, `Core/ProjectZJsonContext.cs` | Versioned plain-text saves, validation and repair, atomic writes, slots, metadata and separate settings file, serialized through source-generated `ProjectZJsonContext` metadata for AOT/reflection-disabled builds. |
 | Presentation | `Director/ProjectZDirector*.cs`, `Program.cs` | ALIS `ImmediateModeGame` director with menus, character creation, save slots, settings, top-down world renderer, lighting/weather overlays, HUD and modal panels. |
 
 ### World model and generation

@@ -69,7 +69,7 @@ namespace Alis.Extension.Ai.Agent
     public sealed class McpResourceContent
     {
         /// <summary>Gets or sets the resource URI.</summary>
-        public string Uri { get; set; } = string.Empty;
+        public Uri Uri { get; set; }
 
         /// <summary>Gets or sets the MIME type.</summary>
         public string MimeType { get; set; } = string.Empty;
@@ -113,7 +113,7 @@ namespace Alis.Extension.Ai.Agent
         public McpResourceDefinition(string uri, string name, string description, string mimeType,
             Func<McpResourceContent> handler)
         {
-            Uri = uri ?? string.Empty;
+            Uri = McpUri.TryParse(uri);
             Name = name ?? string.Empty;
             Description = description ?? string.Empty;
             MimeType = mimeType ?? string.Empty;
@@ -121,7 +121,7 @@ namespace Alis.Extension.Ai.Agent
         }
 
         /// <summary>Gets the stable resource URI.</summary>
-        public string Uri { get; }
+        public Uri Uri { get; }
 
         /// <summary>Gets the resource display name.</summary>
         public string Name { get; }
@@ -361,17 +361,18 @@ namespace Alis.Extension.Ai.Agent
                 throw new ArgumentNullException(nameof(resource));
             }
 
-            if (string.IsNullOrWhiteSpace(resource.Uri))
+            string resourceUri = McpUri.ToText(resource.Uri);
+            if (string.IsNullOrWhiteSpace(resourceUri))
             {
                 throw new ArgumentException("Resource URI is required.", nameof(resource));
             }
 
-            if (_resourcesByUri.TryGetValue(resource.Uri, out McpResourceDefinition existing))
+            if (_resourcesByUri.TryGetValue(resourceUri, out McpResourceDefinition existing))
             {
                 _resources.Remove(existing);
             }
 
-            _resourcesByUri[resource.Uri] = resource;
+            _resourcesByUri[resourceUri] = resource;
             _resources.Add(resource);
         }
 
@@ -588,7 +589,7 @@ namespace Alis.Extension.Ai.Agent
                 McpResourceDefinition resource = _resources[i];
                 Dictionary<string, object> item = new Dictionary<string, object>(StringComparer.Ordinal)
                 {
-                    ["uri"] = resource.Uri,
+                    ["uri"] = McpUri.ToText(resource.Uri),
                     ["name"] = resource.Name,
                     ["description"] = resource.Description
                 };
@@ -622,7 +623,7 @@ namespace Alis.Extension.Ai.Agent
 
                 Dictionary<string, object> item = new Dictionary<string, object>(StringComparer.Ordinal)
                 {
-                    ["uri"] = resource.Uri
+                    ["uri"] = McpUri.ToText(resource.Uri)
                 };
                 string mimeType = string.IsNullOrEmpty(content.MimeType) ? resource.MimeType : content.MimeType;
                 if (!string.IsNullOrEmpty(mimeType))
@@ -862,7 +863,7 @@ namespace Alis.Extension.Ai.Agent
         public int Port => _port;
 
         /// <summary>Gets the MCP endpoint URL.</summary>
-        public string Url => "http://" + _host + ":" + _port.ToString(CultureInfo.InvariantCulture) + "/mcp";
+        public Uri Url => new Uri("http://" + _host + ":" + _port.ToString(CultureInfo.InvariantCulture) + "/mcp");
 
         /// <summary>Gets the last transport error, if any.</summary>
         public string LastError { get; private set; } = string.Empty;
