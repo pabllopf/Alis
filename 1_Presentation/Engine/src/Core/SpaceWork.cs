@@ -39,6 +39,7 @@ using Alis.App.Engine.Agent;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Entity;
+using Alis.App.Engine.Export;
 using Alis.App.Engine.Extensions;
 using Alis.App.Engine.Hub;
 using Alis.App.Engine.Hub.Entities;
@@ -47,6 +48,7 @@ using Alis.App.Engine.Menus;
 using Alis.App.Engine.Windows;
 using Alis.App.Engine.Windows.Settings;
 using Alis.Core.Aspect.Data.Json;
+using Alis.Core.Aspect.Data.Localization;
 using Alis.Extension.Graphic.Ui;
 
 namespace Alis.App.Engine.Core
@@ -186,6 +188,7 @@ namespace Alis.App.Engine.Core
             TopMenu = new TopMenu(this);
             TopMenuMac = new TopMenuMac(this);
             DockSpaceMenu = new DockSpaceMenu(this);
+            BuildAndRun = new EngineBuildAndRunRunner(this);
             ConsoleWindow = new ConsoleWindow(this);
             GameWindow = new GameWindow(this);
             SettingsWindow = new SettingsWindow(this);
@@ -524,6 +527,9 @@ namespace Alis.App.Engine.Core
         /// </summary>
         internal DockSpaceMenu DockSpaceMenu { get; }
 
+        /// <summary>Gets the toolbar build-and-run coordinator.</summary>
+        internal EngineBuildAndRunRunner BuildAndRun { get; }
+
         /// <summary>
         ///     Gets the value of the bottom menu
         /// </summary>
@@ -721,11 +727,29 @@ namespace Alis.App.Engine.Core
         }
 
         /// <summary>
+        ///     Builds and launches the target selected in the toolbar target selector.
+        /// </summary>
+        public bool BuildAndRunSelectedTarget()
+        {
+            EngineExportTarget target = DockSpaceMenu?.SelectedTarget;
+            if (target == null)
+            {
+                string message = Loc.T("No build target is selected.");
+                Editor?.SetStatus(message);
+                ConsoleWindow?.WriteLine(message, true);
+                return false;
+            }
+
+            return BuildAndRun.BuildAndRun(target.Id);
+        }
+
+        /// <summary>
         ///     Updates this instance
         /// </summary>
         /// <param name="scaleFactor"></param>
         public void OnRender(float scaleFactor)
         {
+            BuildAndRun?.Poll();
             if (Mode == HostMode.Hub)
             {
                 HubWindow.OnRender(scaleFactor);

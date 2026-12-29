@@ -106,7 +106,10 @@ Learn/Community catalog.
   is visible immediately. On the right at the same height sits the IDE-style work toolbar: a build button, the
   selected build target (`Platform | architecture`, defaulting to the host target), the run
   configuration label (`Alis.App.Engine: <project>`), green run and debug buttons, an overflow
-  menu, search and Settings. It deliberately omits the IDE's "New Session" selector. Hamburger,
+  menu, search and Settings. The green run button builds the target selected in the target
+  selector to its left (for example `macOS | arm64` / `macos-arm64` on an Apple Silicon Mac) and
+  launches the published executable when that target matches the host, reporting progress in the
+  background process widget. It deliberately omits the IDE's "New Session" selector. Hamburger,
   history arrows, solution selector and the old editor shortcut buttons are no longer rendered in
   this strip; menus remain in the native macOS menu bar or in-window menu groups on other hosts.
 - **Asset browser:** selected tiles use `Selection` with `SelectionBorder`; hovered tiles use

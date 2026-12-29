@@ -61,6 +61,22 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         internal TopMenu TopMenu { get; }
 
+        /// <summary>Gets the currently selected export target, defaulting to the host target.</summary>
+        internal EngineExportTarget SelectedTarget => ResolveSelectedTarget();
+
+        /// <summary>Gets the currently selected export target identifier.</summary>
+        internal string SelectedTargetId => SelectedTarget?.Id ?? string.Empty;
+
+        /// <summary>Selects an export target for toolbar build/run.</summary>
+        internal void SelectTarget(string targetId)
+        {
+            EngineExportTarget target = EngineExportService.FindTarget(targetId);
+            if (target != null)
+            {
+                _selectedTargetId = target.Id;
+            }
+        }
+
 
         /// <summary>
         ///     Gets or sets the value of the top menu mac
@@ -233,7 +249,7 @@ namespace Alis.App.Engine.Menus
                     if (ImGui.Selectable(label + "##TopBarTargetItem" + candidate.Id,
                             string.Equals(candidate.Id, target.Id, StringComparison.OrdinalIgnoreCase)))
                     {
-                        _selectedTargetId = candidate.Id;
+                        SelectTarget(candidate.Id);
                         Logger.Info("Target: " + label);
                     }
                 }

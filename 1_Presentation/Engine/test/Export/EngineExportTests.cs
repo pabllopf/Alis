@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Entity;
 using Alis.App.Engine.Editor;
@@ -210,6 +212,147 @@ namespace Alis.App.Engine.Test.Export
             Assert.Equal(2, EngineExportCli.Run(new[] {"--export", "not-a-target"}, new StringWriter(), errorWriter));
             Assert.Contains("unknown export target", errorWriter.ToString());
             Assert.Equal(2, EngineExportCli.Run(new[] {"--unknown"}, new StringWriter(), new StringWriter()));
+        }
+
+        /// <summary>
+        ///     The toolbar target selector defaults to the host target and accepts explicit choices.
+        /// </summary>
+        [Fact]
+        public void DockSpaceMenu_SelectedTarget_DefaultsToHostAndCanChange()
+        {
+            SpaceWork spaceWork = new SpaceWork();
+            string host = EngineExportService.GetHostRid();
+            EngineExportTarget hostTarget = EngineExportService.FindTarget(host);
+            Assert.NotNull(hostTarget);
+            Assert.Equal(hostTarget.Id, spaceWork.DockSpaceMenu.SelectedTargetId);
+
+            spaceWork.DockSpaceMenu.SelectTarget("windows-x64");
+            Assert.Equal("windows-x64", spaceWork.DockSpaceMenu.SelectedTargetId);
+            spaceWork.DockSpaceMenu.SelectTarget("not-a-target");
+            Assert.Equal("windows-x64", spaceWork.DockSpaceMenu.SelectedTargetId);
+        }
+
+        /// <summary>
+        ///     Build-and-run uses the selected target, reports it as a background process and launches
+        ///     the published host executable.
+        /// </summary>
+        [Fact]
+        public void BuildAndRunRunner_BuildsSelectedTargetAndLaunchesHostExecutable()
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                return;
+            }
+
+            EngineExportTarget target = EngineExportService.FindTarget(EngineExportService.GetHostRid());
+            Assert.NotNull(target);
+            string root = Path.Combine(Path.GetTempPath(), "alis-build-run-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string publish = Path.Combine(root, "publish");
+                Directory.CreateDirectory(publish);
+                string marker = Path.Combine(root, "launched.txt");
+                string executable = Path.Combine(publish, "Alis.App.Engine");
+                File.WriteAllText(executable, "#!/bin/sh\nprintf launched > \"" + marker + "\"\n");
+                File.SetUnixFileMode(executable,
+                    UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+
+                SpaceWork spaceWork = new SpaceWork();
+                EngineBuildAndRunRunner runner = new EngineBuildAndRunRunner(spaceWork);
+                EngineExportRequest capturedRequest = null;
+                runner.ExportHandler = request =>
+                {
+                    capturedRequest = request;
+                    return Task.FromResult(new EngineExportResult
+                    {
+                        Success = true,
+                        TargetId = request.TargetId,
+                        Rid = target.Rid,
+                        PublishDirectory = publish,
+                        Message = "Built"
+                    });
+                };
+
+                Assert.True(runner.BuildAndRun(target.Id));
+                for (int i = 0; i < 100 && runner.LastResult == null; i++)
+                {
+                    runner.Poll();
+                    if (runner.LastResult == null)
+                    {
+                        Thread.Sleep(10);
+                    }
+                }
+
+                Assert.NotNull(capturedRequest);
+                Assert.Equal(target.Id, capturedRequest.TargetId);
+                Assert.False(capturedRequest.CreateArchive);
+                Assert.Equal("Release", capturedRequest.Configuration);
+                Assert.NotNull(runner.LastResult);
+                Assert.True(runner.LastResult.Success);
+                Assert.True(runner.LastLaunchSucceeded);
+                Assert.Equal(executable, runner.LastLaunchedExecutable);
+                Assert.NotEmpty(spaceWork.BackgroundProcesses.Snapshot());
+                Assert.Equal(BackgroundProcessState.Completed, spaceWork.BackgroundProcesses.Snapshot()[0].State);
+                for (int i = 0; i < 100 && !File.Exists(marker); i++)
+                {
+                    Thread.Sleep(10);
+                }
+
+                Assert.True(File.Exists(marker));
+            }
+            finally
+            {
+                if (Directory.Exists(root))
+                {
+                    Directory.Delete(root, true);
+                }
+            }
+        }
+
+        /// <summary>
+        ///     Published executable lookup rejects cross-host and non-desktop targets.
+        /// </summary>
+        [Fact]
+        public void TryFindPublishedExecutable_RequiresMatchingHostDesktopTarget()
+        {
+            EngineExportTarget hostTarget = EngineExportService.FindTarget(EngineExportService.GetHostRid());
+            Assert.NotNull(hostTarget);
+            string root = Path.Combine(Path.GetTempPath(), "alis-launch-lookup-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(root);
+                string executableName = "Alis.App.Engine" + (OperatingSystem.IsWindows() ? ".exe" : string.Empty);
+                string executable = Path.Combine(root, executableName);
+                File.WriteAllText(executable, string.Empty);
+                EngineExportResult result = new EngineExportResult
+                {
+                    Success = true,
+                    TargetId = hostTarget.Id,
+                    Rid = hostTarget.Rid,
+                    PublishDirectory = root
+                };
+
+                Assert.True(EngineBuildAndRunRunner.TryFindPublishedExecutable(hostTarget, result, out string resolved, out _));
+                Assert.Equal(executable, resolved);
+
+                EngineExportTarget otherOs = hostTarget.Platform == EngineExportPlatform.Windows
+                    ? EngineExportService.FindTarget("linux-x64")
+                    : EngineExportService.FindTarget("windows-x64");
+                Assert.NotNull(otherOs);
+                Assert.False(EngineBuildAndRunRunner.TryFindPublishedExecutable(otherOs, result, out _, out string hostError));
+                Assert.Contains("cannot run", hostError);
+
+                EngineExportTarget web = EngineExportService.FindTarget("web");
+                Assert.NotNull(web);
+                Assert.False(EngineBuildAndRunRunner.TryFindPublishedExecutable(web, result, out _, out _));
+            }
+            finally
+            {
+                if (Directory.Exists(root))
+                {
+                    Directory.Delete(root, true);
+                }
+            }
         }
 
         /// <summary>

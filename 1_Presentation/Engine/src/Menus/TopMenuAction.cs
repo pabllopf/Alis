@@ -834,9 +834,11 @@ namespace Alis.App.Engine.Menus
             }
 
             Save();
-            editor.Play();
-            ShowWindow(EditorToolWindowId.Game);
-            Status(Loc.T("Saved and playing."));
+            bool started = _spaceWork.BuildAndRunSelectedTarget();
+            if (!started)
+            {
+                Status(Loc.T("Build and run could not be started."));
+            }
         }
 
         /// <summary>
