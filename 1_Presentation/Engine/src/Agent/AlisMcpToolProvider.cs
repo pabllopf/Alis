@@ -474,7 +474,7 @@ namespace Alis.App.Engine.Agent
                     Directory.CreateDirectory(directory);
                 }
 
-                File.WriteAllBytes(full, bytes);
+                Alis.App.Engine.Core.AtomicFile.WriteAllBytes(full, bytes);
                 NotifyChanged();
                 return McpToolResult.Json(new Dictionary<string, object>(StringComparer.Ordinal)
                 {
@@ -1469,9 +1469,18 @@ namespace Alis.App.Engine.Agent
                 string full = Path.GetFullPath(Path.Combine(_projectRoot, relative));
                 string prefix = _projectRoot.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
                                 Path.DirectorySeparatorChar;
-                if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                StringComparison comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+                if (!full.StartsWith(prefix, comparison))
                 {
                     error = "Path escapes the project directory.";
+                    return null;
+                }
+
+                if (IsSymlinkEscape(full, prefix, comparison))
+                {
+                    error = "Path resolves through a symbolic link outside the project directory.";
                     return null;
                 }
 
@@ -1484,9 +1493,60 @@ namespace Alis.App.Engine.Agent
             }
         }
 
-        private bool CollectEntries(string directory, bool recursive, List<string> entries, int maxEntries)
+        /// <summary>
+        ///     Returns whether any existing segment of a project path is a symbolic link whose final
+        ///     target escapes the project root.
+        /// </summary>
+        private static bool IsSymlinkEscape(string fullPath, string projectPrefix, StringComparison comparison)
         {
-            if (entries.Count > maxEntries)
+            try
+            {
+                string relative = fullPath.Substring(projectPrefix.Length);
+                string[] segments = relative.Split(new[] {Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar},
+                    StringSplitOptions.RemoveEmptyEntries);
+                string current = projectPrefix.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                for (int i = 0; i < segments.Length; i++)
+                {
+                    current = Path.Combine(current, segments[i]);
+                    bool directory = Directory.Exists(current);
+                    bool file = !directory && File.Exists(current);
+                    if (!directory && !file)
+                    {
+                        continue;
+                    }
+
+                    FileAttributes attributes = File.GetAttributes(current);
+                    if ((attributes & FileAttributes.ReparsePoint) == 0)
+                    {
+                        continue;
+                    }
+
+                    FileSystemInfo info = directory ? (FileSystemInfo)new DirectoryInfo(current) : new FileInfo(current);
+                    FileSystemInfo target = info.ResolveLinkTarget(true);
+                    if (target == null)
+                    {
+                        continue;
+                    }
+
+                    string targetFull = Path.GetFullPath(target.FullName);
+                    if (!targetFull.StartsWith(projectPrefix, comparison))
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool CollectEntries(string directory, bool recursive, List<string> entries, int maxEntries,
+            int depth = 0)
+        {
+            if (entries.Count > maxEntries || depth > 128)
             {
                 return true;
             }
@@ -1521,9 +1581,25 @@ namespace Alis.App.Engine.Agent
                     continue;
                 }
 
+                bool reparsePoint = false;
+                try
+                {
+                    reparsePoint = (File.GetAttributes(child) & FileAttributes.ReparsePoint) != 0;
+                }
+                catch
+                {
+                    reparsePoint = true;
+                }
+
+                if (reparsePoint)
+                {
+                    // Never follow directory symlinks: they can escape the project or create loops.
+                    continue;
+                }
+
                 if (recursive)
                 {
-                    if (CollectEntries(child, true, entries, maxEntries))
+                    if (CollectEntries(child, true, entries, maxEntries, depth + 1))
                     {
                         return true;
                     }

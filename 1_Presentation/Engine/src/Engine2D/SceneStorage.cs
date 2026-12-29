@@ -40,7 +40,7 @@ namespace Alis.App.Engine.Engine2D
                 string directory = ResolveDirectory(projectRoot);
                 Directory.CreateDirectory(directory);
                 string path = Path.Combine(directory, safeName + ".scene.json");
-                File.WriteAllText(path, json, Encoding.UTF8);
+                Alis.App.Engine.Core.AtomicFile.WriteAllText(path, json, Encoding.UTF8);
                 location = path;
                 return true;
             }

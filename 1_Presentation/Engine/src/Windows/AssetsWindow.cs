@@ -158,7 +158,10 @@ namespace Alis.App.Engine.Windows
                     string full = Path.GetFullPath(assetPath);
                     string root = Path.GetFullPath(projectRoot).TrimEnd(Path.DirectorySeparatorChar,
                         Path.AltDirectorySeparatorChar) + Path.DirectorySeparatorChar;
-                    if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+                    StringComparison comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+                        ? StringComparison.OrdinalIgnoreCase
+                        : StringComparison.Ordinal;
+                    if (!full.StartsWith(root, comparison))
                     {
                         return false;
                     }
@@ -171,6 +174,11 @@ namespace Alis.App.Engine.Windows
                 }
             }
 
+            if (!AssetPathSafety.IsSafeRelativePath(normalized))
+            {
+                return false;
+            }
+
             if (!normalized.StartsWith("Assets/", StringComparison.OrdinalIgnoreCase))
             {
                 normalized = "Assets/" + normalized.TrimStart('/');
@@ -178,6 +186,11 @@ namespace Alis.App.Engine.Windows
             else
             {
                 normalized = "Assets/" + normalized.Substring("Assets/".Length);
+            }
+
+            if (!AssetPathSafety.IsSafeRelativePath(normalized))
+            {
+                return false;
             }
 
             string relative = normalized.Substring("Assets/".Length);
@@ -249,9 +262,7 @@ namespace Alis.App.Engine.Windows
             {
                 try
                 {
-                    key = Path.GetFullPath(Path.Combine(projectRoot,
-                        normalized.Replace('/', Path.DirectorySeparatorChar)));
-                    if (!File.Exists(key))
+                    if (!AssetPathSafety.TryResolveUnderRoot(projectRoot, normalized, out key) || !File.Exists(key))
                     {
                         return false;
                     }

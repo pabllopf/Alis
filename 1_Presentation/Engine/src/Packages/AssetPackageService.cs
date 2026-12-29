@@ -425,6 +425,17 @@ namespace Alis.App.Engine.Packages
                 return false;
             }
 
+            long combinedBytes = 0;
+            for (int i = 0; i < entries.Count; i++)
+            {
+                combinedBytes += entries[i].Size + entries[i].MetadataSize;
+                if (combinedBytes > MaxPackageBytes)
+                {
+                    error = "Selected assets exceed the maximum package size.";
+                    return false;
+                }
+            }
+
             entries.Sort((left, right) => string.Compare(left.Path, right.Path, StringComparison.OrdinalIgnoreCase));
             AssetPackageManifest manifest = new AssetPackageManifest
             {
@@ -1153,9 +1164,29 @@ namespace Alis.App.Engine.Packages
             Dictionary<string, ZipArchiveEntry> entries, out string error)
         {
             error = string.Empty;
+            long combinedBytes = 0;
             for (int i = 0; i < manifest.Assets.Count; i++)
             {
                 AssetPackageAssetInfo asset = manifest.Assets[i];
+                if (asset == null)
+                {
+                    error = "Package manifest contains a null asset entry.";
+                    return false;
+                }
+
+                if (asset.Size < 0 || asset.MetadataSize < 0 || asset.Size > MaxSourceFileBytes ||
+                    asset.MetadataSize > MaxSourceFileBytes)
+                {
+                    error = "Package asset size is out of range: " + asset.Path;
+                    return false;
+                }
+
+                combinedBytes += asset.Size + asset.MetadataSize;
+                if (combinedBytes > MaxPackageBytes)
+                {
+                    error = "Package payload exceeds the maximum package size.";
+                    return false;
+                }
                 if (!entries.TryGetValue(PayloadPrefix + asset.Path, out ZipArchiveEntry entry))
                 {
                     error = "Package payload is missing asset: " + asset.Path;
@@ -1597,6 +1628,7 @@ namespace Alis.App.Engine.Packages
             List<FileBackup> backups, List<string> createdFiles, out string error)
         {
             error = string.Empty;
+            string tempPath = destinationPath + ".tmp-" + Guid.NewGuid().ToString("N");
             try
             {
                 string directory = Path.GetDirectoryName(destinationPath);
@@ -1605,18 +1637,20 @@ namespace Alis.App.Engine.Packages
                     Directory.CreateDirectory(directory);
                 }
 
-                if (File.Exists(destinationPath))
+                bool existed = File.Exists(destinationPath);
+                if (existed)
                 {
                     Directory.CreateDirectory(backupRoot);
                     string backupPath = Path.Combine(backupRoot,
                         (backupIndex++).ToString(CultureInfo.InvariantCulture) + ".bak");
                     File.Copy(destinationPath, backupPath, true);
                     backups.Add(new FileBackup {OriginalPath = destinationPath, BackupPath = backupPath});
-                    File.Copy(sourcePath, destinationPath, true);
                 }
-                else
+
+                File.Copy(sourcePath, tempPath, false);
+                File.Move(tempPath, destinationPath, true);
+                if (!existed)
                 {
-                    File.Copy(sourcePath, destinationPath, false);
                     createdFiles.Add(destinationPath);
                 }
 
@@ -1624,6 +1658,7 @@ namespace Alis.App.Engine.Packages
             }
             catch (Exception exception)
             {
+                TryDeleteFile(tempPath);
                 error = "Could not write imported file: " + exception.Message;
                 return false;
             }

@@ -199,7 +199,8 @@ namespace Alis.App.Engine.Localization
                 }
                 else
                 {
-                    File.WriteAllText(Path.Combine(Path.GetTempPath(), PreferenceFile), code, Encoding.UTF8);
+                    Alis.App.Engine.Core.AtomicFile.WriteAllText(Path.Combine(Path.GetTempPath(), PreferenceFile), code,
+                        Encoding.UTF8);
                 }
             }
             catch

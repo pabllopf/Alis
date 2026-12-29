@@ -588,15 +588,28 @@ namespace Alis.App.Engine.Agent
 
         private void OnProjectChanged()
         {
-            try
+            void ApplyProjectRefresh()
             {
-                _spaceWork?.ScriptEditorWindow?.RefreshFromDisk();
-                _spaceWork?.AssetsWindow?.RefreshAssets(false);
-                _spaceWork?.Editor?.SetStatus("Agent updated project files.");
+                try
+                {
+                    _spaceWork?.RefreshExtensionStates(true);
+                    _spaceWork?.ScriptEditorWindow?.RefreshFromDisk();
+                    _spaceWork?.AssetsWindow?.RefreshAssets(false);
+                    _spaceWork?.Editor?.SetStatus("Agent updated project files.");
+                }
+                catch
+                {
+                    // UI refreshes are best-effort.
+                }
             }
-            catch
+
+            if (_editorAutomation != null)
             {
-                // UI refreshes are best-effort while MCP calls run on a background thread.
+                _editorAutomation.Post(ApplyProjectRefresh);
+            }
+            else
+            {
+                ApplyProjectRefresh();
             }
         }
     }

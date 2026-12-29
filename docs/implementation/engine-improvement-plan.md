@@ -114,7 +114,42 @@ the existing assemblies.
 - **Tests:** `EngineRuntimePerformanceTests` covers index invalidation, allocation budgets after
   warm-up, geometry overload parity, navigation overflow/low-cost paths and VFX depth ordering.
 
-## Phase 4 — Editor and core reliability (pending)
+## Phase 4 — Editor and core reliability (done)
+
+- **Atomic persistence:** new `Core/AtomicFile` writes temp siblings, flushes them and moves
+  them over the destination, removing temp files on failure. Applied to scenes, project
+  layout, project extension settings, agent project settings, tag/layer settings, language
+  preference, MCP file writes and asset-package file commits. `ScriptStorage.SaveScript`
+  now preserves an existing file's BOM and CRLF line-ending style.
+- **Editor state correctness:** locked objects and descendants can no longer be deleted,
+  renamed, reordered, aligned or moved to view, and no undo snapshot is created when nothing
+  is eligible. `NewScene`/`LoadSampleScene` clear `LastSavedSceneName`, successful `LoadScene`
+  updates it, and loading no longer silently falls back to a different previously saved scene.
+- **Asset containment:** `AssetDragDrop.NormalizePath` rejects traversal, rooted and
+  drive-prefixed paths; asset placement, preview reads, image dimension probing and
+  `AssetsWindow.RevealAsset` resolve through `AssetPathSafety` under the project root.
+- **Editor UI safety:** Inspector object/scene editing is disabled during Play mode while the
+  Frame action remains available; scene gravity edits now create an undo snapshot; UTF-8 text
+  buffers truncate on code-point boundaries and `EditorUi.Ellipsize` never splits surrogate
+  pairs; `ProjectWindow` caches saved-scene/script scans (invalidated on save/delete/new
+  script or every 120 frames instead of rescanning every frame); Settings saves synchronize
+  live shortcut overrides and language and apply language on reset/cancel.
+- **Shortcuts:** multi-key chords are rejected; `ImportAll` validates every entry, rejects
+  empty/unknown/invalid presets and conflicting overrides without mutating existing state,
+  while still round-tripping exported defaults; parsed shortcut matching is cached and rebuilt
+  only after changes; capture only runs while the Shortcuts window is focused.
+- **Background automation and MCP security:** `EditorAutomationController` queues calls from
+  background threads once a live ImGui context/UI loop exists, cancels timed-out queued
+  commands so they never execute later, and releases waiting callers on dispose. MCP file
+  paths reject symlinked ancestors escaping the project, recursive listing skips reparse
+  points/depth bombs, and writes are atomic. `AgentRuntime.OnProjectChanged` dispatches UI
+  refreshes through automation and forces extension-state cache refresh.
+- **Lifecycle and packages:** startup project config loading falls back cleanly on corrupt
+  files and writes atomically; tag/layer caches update only after a successful save; engine
+  frame loop cleanup runs in `finally`, each cleanup step is isolated, and Aspect/Hub
+  resources are disposed. Asset package export and inspection enforce cumulative package
+  size limits and package file commits are atomic.
+- **Tests:** `EngineReliabilityTests` added (8 tests); full suite remains green.
 
 ## Phase 5 — Editor asset import integration (pending)
 
@@ -126,3 +161,5 @@ the existing assemblies.
   `Alis.App.Engine.Test` — 2489 passed, 0 failed.
 - Phase 3: `dotnet build alis.slnx -c Debug` — 0 warnings, 0 errors;
   `Alis.App.Engine.Test` — 2493 passed, 0 failed.
+- Phase 4: `dotnet build alis.slnx -c Debug` — 0 warnings, 0 errors;
+  `Alis.App.Engine.Test` — 2500 passed, 0 failed.

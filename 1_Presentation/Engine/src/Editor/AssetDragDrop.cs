@@ -15,7 +15,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         internal const string PayloadType = "ALIS_ASSET";
 
-        /// <summary>Normalizes a project-relative or embedded asset path.</summary>
+        /// <summary>Normalizes a project-relative or embedded asset path, rejecting traversal and rooted paths.</summary>
         internal static string NormalizePath(string path)
         {
             string normalized = (path ?? string.Empty).Trim().Replace('\\', '/');
@@ -24,7 +24,22 @@ namespace Alis.App.Engine.Editor
                 normalized = normalized.Substring(2);
             }
 
-            return normalized.TrimStart('/');
+            if (normalized.Length == 0 || normalized[0] == '/' || normalized.IndexOf(':') >= 0 ||
+                System.IO.Path.IsPathRooted(normalized))
+            {
+                return string.Empty;
+            }
+
+            string[] segments = normalized.Split('/');
+            for (int i = 0; i < segments.Length; i++)
+            {
+                if (segments[i].Length == 0 || segments[i] == "." || segments[i] == "..")
+                {
+                    return string.Empty;
+                }
+            }
+
+            return normalized;
         }
 
         /// <summary>Encodes an asset path into UTF-8 payload bytes.</summary>

@@ -27,6 +27,14 @@ namespace Alis.App.Engine.Windows
         /// The empty
         /// </summary>
         private string _selectedSceneName = string.Empty;
+        /// <summary>Cached project root for the saved-scene and script lists.</summary>
+        private string _cacheRoot = "\0";
+        /// <summary>Frames elapsed since the last filesystem list scan.</summary>
+        private int _cacheAge;
+        /// <summary>Cached saved scene names for the current project root.</summary>
+        private List<string> _savedScenes = new List<string>();
+        /// <summary>Cached script paths for the current project root.</summary>
+        private List<string> _scripts = new List<string>();
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="ProjectWindow" /> class.
@@ -103,7 +111,8 @@ namespace Alis.App.Engine.Windows
             }
 
             EditorUi.Section(Loc.T("Saved scenes"));
-            List<string> savedScenes = SceneStorage.ListScenes(project.Path);
+            RefreshCachedLists(project.Path);
+            List<string> savedScenes = _savedScenes;
             if (string.IsNullOrEmpty(_selectedSceneName) || !savedScenes.Contains(_selectedSceneName))
             {
                 _selectedSceneName = savedScenes.Count > 0 ? savedScenes[0] : string.Empty;
@@ -146,6 +155,7 @@ namespace Alis.App.Engine.Windows
                 if (editor.SaveScene(project.Path))
                 {
                     _selectedSceneName = editor.Scene.Name;
+                    InvalidateProjectLists();
                 }
             }
 
@@ -164,6 +174,7 @@ namespace Alis.App.Engine.Windows
                 {
                     editor.SetStatus(Loc.F("Deleted saved scene: {0}", _selectedSceneName));
                     _selectedSceneName = string.Empty;
+                    InvalidateProjectLists();
                 }
                 else
                 {
@@ -176,7 +187,7 @@ namespace Alis.App.Engine.Windows
             ImGui.EndDisabled();
 
             EditorUi.Section("Scripts");
-            List<string> scripts = ScriptStorage.ListScripts(project.Path);
+            List<string> scripts = _scripts;
             if (scripts.Count == 0)
             {
                 ImGui.TextDisabled("No C# scripts found in this project.");
@@ -195,11 +206,35 @@ namespace Alis.App.Engine.Windows
             if (ImGui.Button("New Script"))
             {
                 SpaceWork.ScriptEditorWindow?.RequestNewScript();
+                InvalidateProjectLists();
             }
 
             EditorUi.Section(Loc.T("Status"));
             ImGui.TextWrapped(editor.StatusMessage ?? string.Empty);
             ImGui.End();
+        }
+
+        /// <summary>Refreshes cached scene/script lists when the root changes or every 120 frames.</summary>
+        private void RefreshCachedLists(string projectRoot)
+        {
+            string root = projectRoot ?? string.Empty;
+            if (!string.Equals(_cacheRoot, root, StringComparison.Ordinal) || _cacheAge >= 120)
+            {
+                _cacheRoot = root;
+                _cacheAge = 0;
+                _savedScenes = SceneStorage.ListScenes(root);
+                _scripts = ScriptStorage.ListScripts(root);
+                return;
+            }
+
+            _cacheAge++;
+        }
+
+        /// <summary>Clears the cached scene/script lists so the next render rescans the filesystem.</summary>
+        internal void InvalidateProjectLists()
+        {
+            _cacheRoot = "\0";
+            _cacheAge = 0;
         }
     }
 }

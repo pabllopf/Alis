@@ -829,20 +829,22 @@ namespace Alis.App.Engine.Editor
             {
                 if (!string.IsNullOrWhiteSpace(projectRoot) && !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
                 {
-                    string normalized = relativePath.Replace('/', Path.DirectorySeparatorChar);
-                    string[] candidates =
+                    string normalized = AssetDragDrop.NormalizePath(relativePath);
+                    if (normalized.Length == 0)
                     {
-                        Path.Combine(projectRoot, "Assets", normalized),
-                        Path.Combine(projectRoot, normalized)
-                    };
-                    for (int i = 0; i < candidates.Length; i++)
+                        return fallback;
+                    }
+
+                    string[] relativeCandidates = {"Assets/" + normalized, normalized};
+                    for (int i = 0; i < relativeCandidates.Length; i++)
                     {
-                        if (!File.Exists(candidates[i]))
+                        if (!AssetPathSafety.TryResolveUnderRoot(projectRoot, relativeCandidates[i],
+                                out string candidate) || !File.Exists(candidate))
                         {
                             continue;
                         }
 
-                        using StreamReader reader = File.OpenText(candidates[i]);
+                        using StreamReader reader = File.OpenText(candidate);
                         return ReadTextPreview(reader) ?? fallback;
                     }
                 }
@@ -896,20 +898,22 @@ namespace Alis.App.Engine.Editor
             {
                 if (!string.IsNullOrWhiteSpace(projectRoot) && !projectRoot.StartsWith("/alis/", StringComparison.Ordinal))
                 {
-                    string normalized = relativePath.Replace('/', Path.DirectorySeparatorChar);
-                    string[] candidates =
+                    string normalized = AssetDragDrop.NormalizePath(relativePath);
+                    if (normalized.Length == 0)
                     {
-                        Path.Combine(projectRoot, "Assets", normalized),
-                        Path.Combine(projectRoot, normalized)
-                    };
-                    for (int i = 0; i < candidates.Length; i++)
+                        return false;
+                    }
+
+                    string[] relativeCandidates = {"Assets/" + normalized, normalized};
+                    for (int i = 0; i < relativeCandidates.Length; i++)
                     {
-                        if (!File.Exists(candidates[i]))
+                        if (!AssetPathSafety.TryResolveUnderRoot(projectRoot, relativeCandidates[i],
+                                out string candidate) || !File.Exists(candidate))
                         {
                             continue;
                         }
 
-                        Image image = TextureImageLoader.LoadFile(candidates[i]);
+                        Image image = TextureImageLoader.LoadFile(candidate);
                         if (image != null && image.Width > 0 && image.Height > 0)
                         {
                             width = image.Width;
@@ -1407,6 +1411,7 @@ namespace Alis.App.Engine.Editor
 
             List<SceneObject> targets = new List<SceneObject>();
             GetSelectedObjects(targets);
+            targets.RemoveAll(target => IsLockedOrHasLockedAncestor(target));
             if (targets.Count == 0)
             {
                 return false;
@@ -1420,11 +1425,21 @@ namespace Alis.App.Engine.Editor
                 List<SceneObject> subtree = SceneHierarchy.CollectSubtree(Scene, targets[t], true);
                 for (int s = 0; s < subtree.Count; s++)
                 {
+                    if (IsLockedOrHasLockedAncestor(subtree[s]))
+                    {
+                        continue;
+                    }
+
                     if (removeIds.Add(subtree[s].Id))
                     {
                         removalOrder.Add(subtree[s]);
                     }
                 }
+            }
+
+            if (removalOrder.Count == 0)
+            {
+                return false;
             }
 
             for (int r = 0; r < removalOrder.Count; r++)
@@ -2256,6 +2271,7 @@ namespace Alis.App.Engine.Editor
 
             List<SceneObject> targets = new List<SceneObject>();
             GetSelectedObjects(targets);
+            targets.RemoveAll(target => IsLockedOrHasLockedAncestor(target));
             if (targets.Count == 0)
             {
                 return;
@@ -2445,6 +2461,7 @@ namespace Alis.App.Engine.Editor
         {
             Stop();
             Scene = new SceneDocument { Name = "New Scene" };
+            LastSavedSceneName = string.Empty;
             DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();
@@ -2466,6 +2483,7 @@ namespace Alis.App.Engine.Editor
 
             Stop();
             Scene = CreateInitialScene(true);
+            LastSavedSceneName = string.Empty;
             DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();
@@ -2503,21 +2521,8 @@ namespace Alis.App.Engine.Editor
             string requested = string.IsNullOrWhiteSpace(sceneName) ? Scene.Name : sceneName;
             if (!SceneStorage.TryLoad(projectRoot, requested, out string json, out string location))
             {
-                if (!string.IsNullOrWhiteSpace(LastSavedSceneName) &&
-                    !string.Equals(LastSavedSceneName, requested, StringComparison.Ordinal))
-                {
-                    requested = LastSavedSceneName;
-                    if (!SceneStorage.TryLoad(projectRoot, requested, out json, out location))
-                    {
-                        SetStatus(Loc.F("Load failed: {0}", location));
-                        return false;
-                    }
-                }
-                else
-                {
-                    SetStatus(Loc.F("Load failed: {0}", location));
-                    return false;
-                }
+                SetStatus(Loc.F("Load failed: {0}", location));
+                return false;
             }
 
             if (!SceneDocumentCodec.TryDeserialize(json, out SceneDocument loaded))
@@ -2528,6 +2533,7 @@ namespace Alis.App.Engine.Editor
 
             Stop();
             Scene = loaded;
+            LastSavedSceneName = Scene.Name;
             DeselectAll();
             _undoStack.Clear();
             _redoStack.Clear();
@@ -2563,7 +2569,7 @@ namespace Alis.App.Engine.Editor
 
             SceneObject target = Scene.FindObject(id);
             string trimmed = (newName ?? string.Empty).Trim();
-            if (target == null || trimmed.Length == 0)
+            if (target == null || trimmed.Length == 0 || IsLockedOrHasLockedAncestor(target))
             {
                 return false;
             }
@@ -2593,6 +2599,7 @@ namespace Alis.App.Engine.Editor
 
             List<SceneObject> targets = new List<SceneObject>();
             GetSelectedObjects(targets);
+            targets.RemoveAll(target => HasSelectedAncestor(target) || IsLockedOrHasLockedAncestor(target));
             if (targets.Count == 0)
             {
                 return false;
@@ -2601,11 +2608,6 @@ namespace Alis.App.Engine.Editor
             BeforeChange();
             for (int i = 0; i < targets.Count; i++)
             {
-                if (HasSelectedAncestor(targets[i]))
-                {
-                    continue;
-                }
-
                 SceneWorldTransform world = SceneHierarchy.Resolve(Scene, targets[i]);
                 SceneHierarchy.SetWorldTransform(Scene, targets[i], ViewCenter, 0f, world.Scale);
             }
@@ -2624,6 +2626,7 @@ namespace Alis.App.Engine.Editor
 
             List<SceneObject> targets = new List<SceneObject>();
             GetSelectedObjects(targets);
+            targets.RemoveAll(target => HasSelectedAncestor(target) || IsLockedOrHasLockedAncestor(target));
             if (targets.Count == 0)
             {
                 return false;
@@ -2632,11 +2635,6 @@ namespace Alis.App.Engine.Editor
             BeforeChange();
             for (int i = 0; i < targets.Count; i++)
             {
-                if (HasSelectedAncestor(targets[i]))
-                {
-                    continue;
-                }
-
                 SceneWorldTransform world = SceneHierarchy.Resolve(Scene, targets[i]);
                 SceneHierarchy.SetWorldTransform(Scene, targets[i], ViewCenter, world.Rotation, world.Scale);
             }
@@ -2883,6 +2881,25 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>Returns whether any ancestor of the supplied object is currently selected.</summary>
+        /// <summary>Returns whether the object or any ancestor is locked against editing.</summary>
+        private bool IsLockedOrHasLockedAncestor(SceneObject sceneObject)
+        {
+            SceneObject current = sceneObject;
+            int depth = 0;
+            while (current != null && depth++ < 128)
+            {
+                if (current.Locked)
+                {
+                    return true;
+                }
+
+                current = SceneHierarchy.GetParent(Scene, current);
+            }
+
+            return false;
+        }
+
+
         private bool HasSelectedAncestor(SceneObject sceneObject)
         {
             if (sceneObject == null || sceneObject.ParentId <= 0)

@@ -469,16 +469,21 @@ namespace Alis.App.Engine
 
             ImGuiIoPtr io = ImGui.GetIo();
 
-            RunGameLoop(frameTimer, ref lastTime, targetFrameTime, io);
-
-#if browserwasm
-            if (OperatingSystem.IsBrowser())
+            try
             {
-                return;
+                RunGameLoop(frameTimer, ref lastTime, targetFrameTime, io);
             }
+            finally
+            {
+#if browserwasm
+                if (!OperatingSystem.IsBrowser())
+                {
+                    CleanupResources();
+                }
+#else
+                CleanupResources();
 #endif
-
-            CleanupResources();
+            }
         }
 
         /// <summary>
@@ -555,51 +560,74 @@ namespace Alis.App.Engine
         /// </summary>
         private void CleanupResources()
         {
-            SaveCurrentProjectLayoutOnExit();
+            SafeCleanup(SaveCurrentProjectLayoutOnExit, "LAYOUT_SAVE_FAILED");
             if (_vbo != 0)
             {
-                graphics?.DeleteBuffer(_vbo);
+                uint vbo = _vbo;
                 _vbo = 0;
+                SafeCleanup(() => graphics?.DeleteBuffer(vbo), "BUFFER_DELETE_FAILED");
             }
 
             if (_ebo != 0)
             {
-                graphics?.DeleteBuffer(_ebo);
+                uint ebo = _ebo;
                 _ebo = 0;
+                SafeCleanup(() => graphics?.DeleteBuffer(ebo), "BUFFER_DELETE_FAILED");
             }
 
             if (_vao != 0)
             {
-                graphics?.DeleteVertexArray(_vao);
+                uint vao = _vao;
                 _vao = 0;
+                SafeCleanup(() => graphics?.DeleteVertexArray(vao), "VERTEX_ARRAY_DELETE_FAILED");
             }
 
             if (_shaderProgram != 0)
             {
-                graphics?.DeleteProgram(_shaderProgram);
+                uint program = _shaderProgram;
                 _shaderProgram = 0;
+                SafeCleanup(() => graphics?.DeleteProgram(program), "PROGRAM_DELETE_FAILED");
             }
 
             if (_fontTexture != 0)
             {
-                graphics?.DeleteTexture(_fontTexture);
+                uint fontTexture = _fontTexture;
                 _fontTexture = 0;
+                SafeCleanup(() => graphics?.DeleteTexture(fontTexture), "TEXTURE_DELETE_FAILED");
             }
 
-            EngineDiagnostics.Info("Engine", "ENGINE_STOP", "Cleaning up engine resources.",
-                "build=" + EngineBuildInfo.ConfigurationName);
-            _spaceWork.Aspect.Record("Engine stopping: " + _spaceWork.Aspect.Describe());
-            TextureLibrary.Clear();
+            SafeCleanup(() =>
+            {
+                EngineDiagnostics.Info("Engine", "ENGINE_STOP", "Cleaning up engine resources.",
+                    "build=" + EngineBuildInfo.ConfigurationName);
+                _spaceWork?.Aspect?.Record("Engine stopping: " + _spaceWork.Aspect.Describe());
+            }, "ENGINE_STOP_LOG_FAILED");
+            SafeCleanup(TextureLibrary.Clear, "TEXTURE_LIBRARY_CLEAR_FAILED");
 #if ALIS_EXTENSION_AI_AGENT
-            _spaceWork?.AgentRuntime?.Dispose();
+            SafeCleanup(() => _spaceWork?.AgentRuntime?.Dispose(), "AGENT_DISPOSE_FAILED");
 #endif
-            SceneGlRenderer.Dispose();
-            GraphicsRuntime.Clear();
-            ImGui.SetCurrentContext(new IntPtr());
-            graphicsSession?.Dispose();
+            SafeCleanup(() => _spaceWork?.HubWindow?.OnDestroy(), "HUB_DESTROY_FAILED");
+            SafeCleanup(SceneGlRenderer.Dispose, "SCENE_RENDERER_DISPOSE_FAILED");
+            SafeCleanup(GraphicsRuntime.Clear, "GRAPHICS_RUNTIME_CLEAR_FAILED");
+            SafeCleanup(() => ImGui.SetCurrentContext(new IntPtr()), "IMGUI_CONTEXT_CLEAR_FAILED");
+            SafeCleanup(() => _spaceWork?.Aspect?.Dispose(), "ASPECT_DISPOSE_FAILED");
+            SafeCleanup(() => graphicsSession?.Dispose(), "GRAPHICS_SESSION_DISPOSE_FAILED");
             graphicsSession = null;
             graphics = null;
             platform = null;
+        }
+
+        /// <summary>Runs one cleanup step and logs failures so remaining resources are still released.</summary>
+        private static void SafeCleanup(Action action, string code)
+        {
+            try
+            {
+                action?.Invoke();
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Error("Engine", code, "Cleanup step failed: " + exception.Message, exception);
+            }
         }
 
         /// <summary>

@@ -611,7 +611,7 @@ namespace Alis.App.Engine.Engine2D
                     System.IO.Directory.CreateDirectory(directory);
                 }
 
-                System.IO.File.WriteAllText(path, json, Utf8NoBom);
+                Alis.App.Engine.Core.AtomicFile.WriteAllText(path, json, Utf8NoBom);
                 return true;
             }
             catch (Exception exception)

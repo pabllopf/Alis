@@ -231,6 +231,12 @@ namespace Alis.App.Engine.Windows
         /// <param name="editor">The editor</param>
         private void RenderSceneInspector(EditorState editor)
         {
+            bool editingEnabled = !editor.IsPlaying;
+            if (!editingEnabled)
+            {
+                ImGui.BeginDisabled();
+            }
+
             if (_syncedSceneName != editor.Scene.Name)
             {
                 _sceneNameBuffer.Write(editor.Scene.Name);
@@ -390,6 +396,10 @@ namespace Alis.App.Engine.Windows
             }
 
             EndComponent(detailsHeader);
+            if (!editingEnabled)
+            {
+                ImGui.EndDisabled();
+            }
         }
 
         /// <summary>
@@ -424,6 +434,11 @@ namespace Alis.App.Engine.Windows
             }
 
             bool editingEnabled = !editor.IsPlaying;
+            if (!editingEnabled)
+            {
+                ImGui.BeginDisabled();
+            }
+
             RenderObjectHeader(editor, selected);
             RenderTransformComponent(editor, selected);
 
@@ -456,6 +471,11 @@ namespace Alis.App.Engine.Windows
             RenderOrderComponent(editor, selected);
             RenderCustomComponentsSection(editor, selected);
             RenderAddComponentButton(editor, selected);
+            if (!editingEnabled)
+            {
+                ImGui.EndDisabled();
+            }
+
             RenderObjectActions(editor, editingEnabled);
         }
 

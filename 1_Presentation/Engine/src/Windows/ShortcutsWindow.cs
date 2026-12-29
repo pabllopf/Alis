@@ -102,7 +102,7 @@ namespace Alis.App.Engine.Windows
             bool open = _open;
             if (ImGui.Begin(WindowName, ref open, ImGuiWindowFlags.NoCollapse))
             {
-                if (IsCapturing)
+                if (IsCapturing && ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows))
                 {
                     HandleCaptureInput();
                 }

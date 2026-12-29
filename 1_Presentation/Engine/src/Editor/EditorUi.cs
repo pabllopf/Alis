@@ -207,6 +207,11 @@ namespace Alis.App.Engine.Editor
             while (length > 0 && MeasureText(text.Substring(0, length)).X + ellipsisWidth > maxWidth)
             {
                 length--;
+                if (length > 0 && length < text.Length && char.IsHighSurrogate(text[length - 1]) &&
+                    char.IsLowSurrogate(text[length]))
+                {
+                    length--;
+                }
             }
 
             return length <= 0 ? ellipsis : text.Substring(0, length) + ellipsis;
@@ -287,7 +292,17 @@ namespace Alis.App.Engine.Editor
             string text = value ?? string.Empty;
             byte[] bytes = Encoding.UTF8.GetBytes(text);
             int count = Math.Min(bytes.Length, _capacity - 1);
-            Marshal.Copy(bytes, 0, _buffer, count);
+            // Never cut in the middle of a multi-byte UTF-8 sequence when truncating.
+            while (count > 0 && count < bytes.Length && (bytes[count] & 0xC0) == 0x80)
+            {
+                count--;
+            }
+
+            if (count > 0)
+            {
+                Marshal.Copy(bytes, 0, _buffer, count);
+            }
+
             Marshal.WriteByte(_buffer, count, 0);
         }
 

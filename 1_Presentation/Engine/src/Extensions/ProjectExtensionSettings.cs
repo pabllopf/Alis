@@ -612,7 +612,7 @@ namespace Alis.App.Engine.Extensions
                     Directory.CreateDirectory(directory);
                 }
 
-                File.WriteAllText(path, json, Utf8NoBom);
+                Alis.App.Engine.Core.AtomicFile.WriteAllText(path, json, Utf8NoBom);
                 return true;
             }
             catch (Exception exception)

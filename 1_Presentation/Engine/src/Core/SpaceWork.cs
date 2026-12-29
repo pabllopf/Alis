@@ -272,24 +272,40 @@ namespace Alis.App.Engine.Core
                 return;
             }
 
-            string filetoread = Path.Combine(Path.GetTempPath(), "projectConfig.json");
-            if (!File.Exists(filetoread))
+            string configPath = Path.Combine(Path.GetTempPath(), "projectConfig.json");
+            Project loadedProject = default;
+            bool hasLoadedProject = false;
+            try
             {
-                Project = CreateDefaultProject(false);
-                string jsonDefaultValue = JsonNativeAot.Serialize(Project);
-                File.WriteAllText(filetoread, jsonDefaultValue);
+                if (File.Exists(configPath))
+                {
+                    string projectPath = File.ReadAllText(configPath);
+                    if (!string.IsNullOrWhiteSpace(projectPath))
+                    {
+                        loadedProject = JsonNativeAot.Deserialize<Project>(projectPath);
+                        hasLoadedProject = true;
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Warning("SpaceWork", "PROJECT_CONFIG_LOAD_FAILED",
+                    "Could not load startup project configuration; falling back to defaults: " + exception.Message);
+                hasLoadedProject = false;
             }
 
-            string projectPath = File.ReadAllText(filetoread);
-            Project projectToLoad = JsonNativeAot.Deserialize<Project>(projectPath);
-            if (!EngineBuildInfo.IsDebugBuild && ProjectsSection.IsEmbeddedSamplePath(projectToLoad.Path))
+            if (!hasLoadedProject || string.IsNullOrWhiteSpace(loadedProject.Name))
             {
-                Project = CreateDefaultProject(false);
-                File.WriteAllText(filetoread, JsonNativeAot.Serialize(Project));
-                return;
+                loadedProject = CreateDefaultProject(false);
+                TrySaveStartupProject(configPath, loadedProject);
+            }
+            else if (!EngineBuildInfo.IsDebugBuild && ProjectsSection.IsEmbeddedSamplePath(loadedProject.Path))
+            {
+                loadedProject = CreateDefaultProject(false);
+                TrySaveStartupProject(configPath, loadedProject);
             }
 
-            Project = projectToLoad;
+            Project = loadedProject;
         }
 
         /// <summary>
@@ -307,6 +323,20 @@ namespace Alis.App.Engine.Core
 
             return new Project(browser ? "Browser Project" : "Alis Project", string.Empty, "NOT CONNECTED",
                 browser ? "now" : "Never", "v0.8.6");
+        }
+
+        /// <summary>Writes the startup project configuration atomically and logs failures.</summary>
+        private static void TrySaveStartupProject(string configPath, Project project)
+        {
+            try
+            {
+                AtomicFile.WriteAllText(configPath, JsonNativeAot.Serialize(project));
+            }
+            catch (Exception exception)
+            {
+                EngineDiagnostics.Warning("SpaceWork", "PROJECT_CONFIG_SAVE_FAILED",
+                    "Could not save startup project configuration: " + exception.Message);
+            }
         }
 
         /// <summary>
@@ -447,26 +477,40 @@ namespace Alis.App.Engine.Core
         public bool TryAddTag(string name, out string tag, out string error)
         {
             tag = string.Empty;
-            ProjectTagLayerSettings settings = TagLayerSettings;
+            ProjectTagLayerSettings settings = TagLayerSettings.Clone();
             if (!settings.TryAddTag(name, out tag, out error))
             {
                 return false;
             }
 
-            return ProjectTagLayerStore.Save(Project.Path ?? string.Empty, settings, out error);
+            if (!ProjectTagLayerStore.Save(Project.Path ?? string.Empty, settings, out error))
+            {
+                return false;
+            }
+
+            _tagLayerSettings = settings;
+            _tagLayerSettingsRoot = Project.Path ?? string.Empty;
+            return true;
         }
 
         /// <summary>Adds or selects a layer in the active project and persists the settings.</summary>
         public bool TryAddLayer(string name, out int layer, out string error)
         {
             layer = 0;
-            ProjectTagLayerSettings settings = TagLayerSettings;
+            ProjectTagLayerSettings settings = TagLayerSettings.Clone();
             if (!settings.TryAddLayer(name, out layer, out error))
             {
                 return false;
             }
 
-            return ProjectTagLayerStore.Save(Project.Path ?? string.Empty, settings, out error);
+            if (!ProjectTagLayerStore.Save(Project.Path ?? string.Empty, settings, out error))
+            {
+                return false;
+            }
+
+            _tagLayerSettings = settings;
+            _tagLayerSettingsRoot = Project.Path ?? string.Empty;
+            return true;
         }
 
         /// <summary>Gets whether the optional ai.agent extension is compiled and enabled for the active project.</summary>

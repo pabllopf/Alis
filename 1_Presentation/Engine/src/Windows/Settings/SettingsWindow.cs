@@ -289,6 +289,7 @@ namespace Alis.App.Engine.Windows.Settings
             if (PreferencesUi.SecondaryButton(Loc.T("Reset defaults"), "settingsResetDefaults", resetWidth, height))
             {
                 _preferences.ResetAll();
+                EngineLocalization.SetLanguage(_preferences.LanguageCode);
                 ApplyAndSaveDiagnostics(true);
                 SpaceWork?.Editor?.ApplyPreferences(_preferences);
                 _sessionSnapshot = _preferences.Clone();
@@ -316,6 +317,11 @@ namespace Alis.App.Engine.Windows.Settings
             {
                 _preferences = _sessionSnapshot.Clone();
                 _preferences.Normalize();
+                if (!string.IsNullOrWhiteSpace(_preferences.LanguageCode))
+                {
+                    EngineLocalization.SetLanguage(_preferences.LanguageCode);
+                }
+
                 ApplyAndSaveDiagnostics(true);
                 SpaceWork?.Editor?.ApplyPreferences(_preferences);
                 _sessionSnapshot = _preferences.Clone();
@@ -911,6 +917,7 @@ namespace Alis.App.Engine.Windows.Settings
             float gravity = editor.Scene.Gravity;
             if (PreferencesUi.DragFloatRow(Loc.T("Gravity"), ref gravity, 1f, -10000f, 10000f))
             {
+                editor.BeforeChange();
                 editor.Scene.Gravity = gravity;
             }
 
@@ -1594,6 +1601,11 @@ namespace Alis.App.Engine.Windows.Settings
             {
                 _preferenceStore = new ScenePreferencesStore();
                 _preferences = _preferenceStore.LoadOrDefault(out string diagnostic);
+                if (!string.IsNullOrWhiteSpace(EngineLocalization.CurrentLanguage))
+                {
+                    _preferences.LanguageCode = EngineLocalization.CurrentLanguage;
+                }
+
                 _preferences.Normalize();
                 if (!string.IsNullOrEmpty(diagnostic) &&
                     diagnostic.IndexOf("not found", StringComparison.OrdinalIgnoreCase) < 0)
@@ -1621,6 +1633,14 @@ namespace Alis.App.Engine.Windows.Settings
             {
                 _preferences = SpaceWork?.Aspect?.CreateDefaultPreferences() ??
                                new EnginePreferencesBuilder().Build();
+            }
+
+            // Shortcut overrides and language are shared across windows; persist the live values
+            // instead of a stale Settings-window snapshot.
+            _preferences.ShortcutOverridesJson = ShortcutManager.SerializeOverrides();
+            if (!string.IsNullOrWhiteSpace(EngineLocalization.CurrentLanguage))
+            {
+                _preferences.LanguageCode = EngineLocalization.CurrentLanguage;
             }
 
             _preferences.Normalize();

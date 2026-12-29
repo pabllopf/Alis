@@ -149,7 +149,22 @@ namespace Alis.App.Engine.Editor
                     Directory.CreateDirectory(directory);
                 }
 
-                File.WriteAllText(fullPath, CodeEditorDocument.NormalizeNewlines(content ?? string.Empty), Utf8NoBom);
+                string normalizedContent = CodeEditorDocument.NormalizeNewlines(content ?? string.Empty);
+                bool preserveCrlf = false;
+                bool preserveBom = false;
+                if (File.Exists(fullPath))
+                {
+                    byte[] existing = File.ReadAllBytes(fullPath);
+                    preserveBom = existing.Length >= 3 && existing[0] == 0xEF && existing[1] == 0xBB &&
+                                  existing[2] == 0xBF;
+                    string existingText = Encoding.UTF8.GetString(existing, preserveBom ? 3 : 0,
+                        existing.Length - (preserveBom ? 3 : 0));
+                    preserveCrlf = existingText.Contains("\r\n", StringComparison.Ordinal);
+                }
+
+                string output = preserveCrlf ? normalizedContent.Replace("\n", "\r\n") : normalizedContent;
+                UTF8Encoding encoding = preserveBom ? new UTF8Encoding(true) : Utf8NoBom;
+                Alis.App.Engine.Core.AtomicFile.WriteAllText(fullPath, output, encoding);
                 return true;
             }
             catch (Exception exception)

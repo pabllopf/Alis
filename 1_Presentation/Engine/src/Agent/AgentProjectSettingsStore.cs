@@ -107,7 +107,7 @@ namespace Alis.App.Engine.Agent
                     Directory.CreateDirectory(directory);
                 }
 
-                File.WriteAllText(path, json, Utf8NoBom);
+                Alis.App.Engine.Core.AtomicFile.WriteAllText(path, json, Utf8NoBom);
                 return true;
             }
             catch (Exception exception)

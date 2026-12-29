@@ -98,6 +98,12 @@ namespace Alis.App.Engine.Shortcut
                         binding.Shift = true;
                         break;
                     default:
+                        if (keyToken.Length > 0)
+                        {
+                            binding = default;
+                            return false;
+                        }
+
                         keyToken = token;
                         break;
                 }
@@ -380,8 +386,24 @@ namespace Alis.App.Engine.Shortcut
                 ["Frame Selected"] = "Frame Selected"
             };
 
+        private struct CompiledShortcut
+        {
+            public ShortcutDefinition Definition;
+            public ShortcutBinding Binding;
+        }
+
+        private static readonly List<CompiledShortcut> Compiled = new List<CompiledShortcut>();
+        private static bool _compiledDirty = true;
+
         /// <summary>Raised after overrides change.</summary>
         public static event Action Changed;
+
+        /// <summary>Marks the parsed shortcut cache dirty and raises <see cref="Changed" />.</summary>
+        private static void NotifyChanged()
+        {
+            _compiledDirty = true;
+            Changed?.Invoke();
+        }
 
         /// <summary>Gets whether the Shortcuts window is currently capturing a new chord.</summary>
         public static bool IsCapturing { get; internal set; }
@@ -724,7 +746,7 @@ namespace Alis.App.Engine.Shortcut
                 }
             }
 
-            if (string.Equals(definition.DefaultShortcut, normalized, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(GetNormalizedDefaultFor(definition.Id), normalized, StringComparison.OrdinalIgnoreCase))
             {
                 Overrides.Remove(definition.Id);
             }
@@ -733,7 +755,7 @@ namespace Alis.App.Engine.Shortcut
                 Overrides[definition.Id] = normalized;
             }
 
-            Changed?.Invoke();
+            NotifyChanged();
             return true;
         }
 
@@ -783,7 +805,7 @@ namespace Alis.App.Engine.Shortcut
         public static void ResetDefaults()
         {
             Overrides.Clear();
-            Changed?.Invoke();
+            NotifyChanged();
         }
 
         /// <summary>Clears one command override.</summary>
@@ -792,7 +814,7 @@ namespace Alis.App.Engine.Shortcut
             ShortcutDefinition definition = Find(id);
             if (definition != null && Overrides.Remove(definition.Id))
             {
-                Changed?.Invoke();
+                NotifyChanged();
             }
         }
 
@@ -853,7 +875,7 @@ namespace Alis.App.Engine.Shortcut
                 }
             }
 
-            Changed?.Invoke();
+            NotifyChanged();
         }
 
         /// <summary>Serializes overrides to deterministic JSON for preferences or export.</summary>
@@ -930,7 +952,8 @@ namespace Alis.App.Engine.Shortcut
                     ShortcutDefinition definition = Find(property.Name);
                     if (definition == null || property.Value.ValueKind != JsonValueKind.String)
                     {
-                        continue;
+                        error = "Unknown shortcut or non-string value: " + property.Name;
+                        return false;
                     }
 
                     string value = property.Value.GetString() ?? string.Empty;
@@ -942,18 +965,60 @@ namespace Alis.App.Engine.Shortcut
                     {
                         imported[definition.Id] = binding.Format();
                     }
+                    else
+                    {
+                        error = "Invalid shortcut for " + definition.Id + ": " + value;
+                        return false;
+                    }
+                }
+
+                if (imported.Count == 0)
+                {
+                    error = "Shortcut preset contains no commands.";
+                    return false;
+                }
+
+                Dictionary<string, string> seenBindings = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                Dictionary<string, bool> seenOverrides = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < Catalog.Count; i++)
+                {
+                    ShortcutDefinition definition = Catalog[i];
+                    bool isImported = imported.TryGetValue(definition.Id, out string importedValue);
+                    string effective = isImported ? importedValue : definition.DefaultShortcut;
+                    if (string.IsNullOrWhiteSpace(effective))
+                    {
+                        continue;
+                    }
+
+                    bool isOverride = isImported &&
+                                      !string.Equals(effective, GetNormalizedDefaultFor(definition.Id),
+                                          StringComparison.OrdinalIgnoreCase);
+                    if (seenBindings.TryGetValue(effective, out string existingId))
+                    {
+                        if (isOverride || seenOverrides[effective])
+                        {
+                            error = "Shortcut conflict: " + effective + " is assigned to both " + existingId + " and " +
+                                    definition.Id + ".";
+                            return false;
+                        }
+
+                        continue;
+                    }
+
+                    seenBindings[effective] = definition.Id;
+                    seenOverrides[effective] = isOverride;
                 }
 
                 Overrides.Clear();
                 foreach (KeyValuePair<string, string> pair in imported)
                 {
-                    if (!string.Equals(GetDefaultFor(pair.Key), pair.Value, StringComparison.OrdinalIgnoreCase))
+                    if (!string.Equals(GetNormalizedDefaultFor(pair.Key), pair.Value, StringComparison.OrdinalIgnoreCase))
                     {
                         Overrides[pair.Key] = pair.Value;
                     }
                 }
 
-                Changed?.Invoke();
+                NotifyChanged();
                 return true;
             }
             catch (Exception exception)
@@ -966,6 +1031,15 @@ namespace Alis.App.Engine.Shortcut
         private static string GetDefaultFor(string id)
         {
             return ById.TryGetValue(id, out ShortcutDefinition definition) ? definition.DefaultShortcut : string.Empty;
+        }
+
+        /// <summary>Returns the default shortcut normalized through the same parser/formatter as overrides.</summary>
+        private static string GetNormalizedDefaultFor(string id)
+        {
+            string defaultValue = GetDefaultFor(id);
+            return ShortcutBinding.TryParse(defaultValue, out ShortcutBinding binding)
+                ? binding.Format()
+                : defaultValue;
         }
 
         /// <summary>Captures the first non-modifier key chord pressed this frame.</summary>
@@ -1047,6 +1121,29 @@ namespace Alis.App.Engine.Shortcut
                 return false;
             }
 
+            EnsureCompiled();
+            for (int i = 0; i < Compiled.Count; i++)
+            {
+                CompiledShortcut shortcut = Compiled[i];
+                if (shortcut.Binding.Matches(io))
+                {
+                    TopMenuAction.ExecuteMenuAction(shortcut.Definition.ActionId);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Rebuilds the parsed shortcut cache only after overrides change.</summary>
+        private static void EnsureCompiled()
+        {
+            if (!_compiledDirty)
+            {
+                return;
+            }
+
+            Compiled.Clear();
             for (int i = 0; i < Catalog.Count; i++)
             {
                 ShortcutDefinition definition = Catalog[i];
@@ -1056,19 +1153,13 @@ namespace Alis.App.Engine.Shortcut
                     continue;
                 }
 
-                if (!ShortcutBinding.TryParse(label, out ShortcutBinding binding) || !binding.IsValid)
+                if (ShortcutBinding.TryParse(label, out ShortcutBinding binding) && binding.IsValid)
                 {
-                    continue;
-                }
-
-                if (binding.Matches(io))
-                {
-                    TopMenuAction.ExecuteMenuAction(definition.ActionId);
-                    return true;
+                    Compiled.Add(new CompiledShortcut {Definition = definition, Binding = binding});
                 }
             }
 
-            return false;
+            _compiledDirty = false;
         }
 
         private static string Escape(string value)

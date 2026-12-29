@@ -3,6 +3,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
+using Alis.Extension.Graphic.Ui;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
@@ -20,15 +22,31 @@ namespace Alis.App.Engine.Agent
     {
         private sealed class PendingCommand
         {
+            private const int StateQueued = 0;
+            private const int StateRunning = 1;
+            private const int StateCancelled = 2;
+
+            private int _state;
             public Func<object> Action;
-            public object Result;
-            public Exception Error;
-            public readonly ManualResetEventSlim Completed = new ManualResetEventSlim(false);
+            public readonly TaskCompletionSource<object> Completion =
+                new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            /// <summary>Atomically claims the queued command for execution on the UI thread.</summary>
+            public bool TryStart()
+            {
+                return Interlocked.CompareExchange(ref _state, StateRunning, StateQueued) == StateQueued;
+            }
+
+            /// <summary>Cancels a command that has not started; returns true when cancellation won.</summary>
+            public bool TryCancel()
+            {
+                return Interlocked.CompareExchange(ref _state, StateCancelled, StateQueued) == StateQueued;
+            }
         }
 
         private readonly SpaceWork _spaceWork;
         private readonly ConcurrentQueue<PendingCommand> _queue = new ConcurrentQueue<PendingCommand>();
-        private volatile int _uiThreadId;
+        private int _uiThreadId;
         private volatile bool _hasUiThread;
         private volatile bool _disposed;
 
@@ -36,7 +54,25 @@ namespace Alis.App.Engine.Agent
         public EditorAutomationController(SpaceWork spaceWork)
         {
             _spaceWork = spaceWork ?? throw new ArgumentNullException(nameof(spaceWork));
+            // The controller is constructed by the host on its UI thread; background MCP threads
+            // are queued once a live ImGui context or UI frame loop exists.
+            _uiThreadId = Environment.CurrentManagedThreadId;
+            _hasUiThread = false;
         }
+
+        /// <summary>Returns whether background callers must marshal through the UI queue.</summary>
+        private bool ShouldQueueForUi()
+        {
+            if (Environment.CurrentManagedThreadId == _uiThreadId)
+            {
+                return false;
+            }
+
+            return _hasUiThread || ImGui.GetCurrentContext() != IntPtr.Zero;
+        }
+
+        /// <summary>Gets the number of commands currently waiting to run on the UI thread.</summary>
+        internal int PendingQueueCount => _queue.Count;
 
         /// <summary>Marks the calling render loop as the UI thread and drains queued commands.</summary>
         public void ProcessPending()
@@ -45,6 +81,12 @@ namespace Alis.App.Engine.Agent
             _hasUiThread = true;
             while (_queue.TryDequeue(out PendingCommand command))
             {
+                if (!command.TryStart())
+                {
+                    command.Completion.TrySetCanceled();
+                    continue;
+                }
+
                 RunCommand(command);
             }
 
@@ -603,7 +645,7 @@ namespace Alis.App.Engine.Agent
                 return;
             }
 
-            if (!_hasUiThread || Environment.CurrentManagedThreadId == _uiThreadId)
+            if (!ShouldQueueForUi())
             {
                 try
                 {
@@ -755,8 +797,8 @@ namespace Alis.App.Engine.Agent
             _disposed = true;
             while (_queue.TryDequeue(out PendingCommand command))
             {
-                command.Error = new ObjectDisposedException(nameof(EditorAutomationController));
-                command.Completed.Set();
+                command.TryCancel();
+                command.Completion.TrySetException(new ObjectDisposedException(nameof(EditorAutomationController)));
             }
         }
 
@@ -767,39 +809,63 @@ namespace Alis.App.Engine.Agent
                 throw new ObjectDisposedException(nameof(EditorAutomationController));
             }
 
-            if (!_hasUiThread || Environment.CurrentManagedThreadId == _uiThreadId)
+            if (!ShouldQueueForUi())
             {
                 return action();
             }
 
             PendingCommand command = new PendingCommand {Action = () => action()};
             _queue.Enqueue(command);
-            if (!command.Completed.Wait(TimeSpan.FromSeconds(10)))
+            Task<object> task = command.Completion.Task;
+            try
+            {
+                if (!task.Wait(TimeSpan.FromSeconds(10)))
+                {
+                    command.TryCancel();
+                    throw new TimeoutException("The editor did not process the agent command in time.");
+                }
+            }
+            catch (AggregateException aggregate)
+            {
+                Exception inner = aggregate.GetBaseException();
+                if (inner is ObjectDisposedException)
+                {
+                    throw inner;
+                }
+
+                throw new InvalidOperationException(inner.Message, inner);
+            }
+
+            if (task.IsCanceled)
             {
                 throw new TimeoutException("The editor did not process the agent command in time.");
             }
 
-            if (command.Error != null)
+            if (task.IsFaulted)
             {
-                throw new InvalidOperationException(command.Error.Message, command.Error);
+                Exception inner = task.Exception != null ? task.Exception.GetBaseException() : null;
+                if (inner is ObjectDisposedException)
+                {
+                    throw inner;
+                }
+
+                throw new InvalidOperationException(inner != null ? inner.Message : "Agent command failed.", inner);
             }
 
-            return command.Result is T typed ? typed : default;
+            object result = task.Status == TaskStatus.RanToCompletion ? task.Result : null;
+            return result is T typed ? typed : default;
         }
 
         private static void RunCommand(PendingCommand command)
         {
             try
             {
-                command.Result = command.Action != null ? command.Action() : null;
+                object result = command.Action != null ? command.Action() : null;
+                command.Completion.TrySetResult(result);
             }
             catch (Exception exception)
             {
-                command.Error = exception;
-            }
-            finally
-            {
-                command.Completed.Set();
+                command.Completion.TrySetException(exception);
             }
         }
 
