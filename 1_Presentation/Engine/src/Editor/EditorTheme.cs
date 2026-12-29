@@ -197,6 +197,13 @@ namespace Alis.App.Engine.Editor
         /// <summary>C# punctuation highlight colour.</summary>
         public static Vector4F SyntaxPunctuation = TextSecondary;
 
+        /// <summary>Built-in theme presets in display order.</summary>
+        public static readonly string[] BuiltInPresetNames =
+        {
+            "Dark", "Midnight", "Nord", "Light", "HighContrast", "Dracula", "Monokai",
+            "SolarizedDark", "SolarizedLight", "Gruvbox", "OneDark", "Classic"
+        };
+
         /// <summary>Gets the current dynamic corner radius applied to rounded UI controls.</summary>
         public static int CornerRadius { get; private set; } = 4;
 
@@ -205,6 +212,9 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>Gets a revision counter incremented whenever theme preferences change.</summary>
         public static int Revision { get; private set; }
+
+        /// <summary>Active full ImGui style override profile, or null when using derived defaults.</summary>
+        private static EditorStyleProfile _styleOverrides;
 
         /// <summary>Returns a copy of a colour with a new alpha channel.</summary>
         public static Vector4F WithAlpha(Vector4F color, float alpha)
@@ -254,6 +264,8 @@ namespace Alis.App.Engine.Editor
 
             string normalized = NormalizePreset(preset);
             preferences.ThemePreset = normalized;
+            preferences.ActiveStyleName = string.Empty;
+            preferences.ImGuiStyleOverridesJson = string.Empty;
             if (normalized == "Custom")
             {
                 ApplyPreferences(preferences);
@@ -263,6 +275,7 @@ namespace Alis.App.Engine.Editor
             ApplyPresetPalette(normalized);
             CopyPaletteToPreferences(preferences);
             CopyPreferencesToPalette(preferences);
+            _styleOverrides = null;
             Revision++;
         }
 
@@ -272,6 +285,13 @@ namespace Alis.App.Engine.Editor
             if (preferences == null)
             {
                 return;
+            }
+
+            _styleOverrides = null;
+            if (!string.IsNullOrWhiteSpace(preferences.ImGuiStyleOverridesJson) &&
+                EditorStyleProfile.TryParse(preferences.ImGuiStyleOverridesJson, out EditorStyleProfile styleProfile, out _))
+            {
+                _styleOverrides = styleProfile;
             }
 
             string preset = NormalizePreset(preferences.ThemePreset);
@@ -297,16 +317,151 @@ namespace Alis.App.Engine.Editor
             Revision++;
         }
 
-        /// <summary>Returns the normalized canonical name of a theme preset.</summary>
+        /// <summary>Gets whether a full ImGui style override profile is currently active.</summary>
+        public static bool HasStyleOverrides => _styleOverrides != null;
+
+        /// <summary>Returns the normalized canonical name of a built-in theme preset.</summary>
         public static string NormalizePreset(string preset)
         {
             string trimmed = (preset ?? string.Empty).Trim();
-            if (string.Equals(trimmed, "Midnight", StringComparison.OrdinalIgnoreCase)) return "Midnight";
-            if (string.Equals(trimmed, "Nord", StringComparison.OrdinalIgnoreCase)) return "Nord";
-            if (string.Equals(trimmed, "Light", StringComparison.OrdinalIgnoreCase)) return "Light";
-            if (string.Equals(trimmed, "HighContrast", StringComparison.OrdinalIgnoreCase)) return "HighContrast";
+            for (int i = 0; i < BuiltInPresetNames.Length; i++)
+            {
+                if (string.Equals(trimmed, BuiltInPresetNames[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    return BuiltInPresetNames[i];
+                }
+            }
+
+            if (string.Equals(trimmed, "High Contrast", StringComparison.OrdinalIgnoreCase)) return "HighContrast";
             if (string.Equals(trimmed, "Custom", StringComparison.OrdinalIgnoreCase)) return "Custom";
             return "Dark";
+        }
+
+        /// <summary>Captures the current effective ImGui style snapshot under the supplied name.</summary>
+        public static EditorStyleProfile CaptureCurrentStyleProfile(string name = "Custom")
+        {
+            ImGuiStyle style = default;
+            Apply(ref style);
+            EditorStyleProfile profile = EditorStyleProfile.FromStyle(name, style);
+            profile.BasePreset = "Custom";
+            return profile;
+        }
+
+        /// <summary>Applies a full style profile to preferences and marks the theme as Custom.</summary>
+        public static void SetStyleProfile(ScenePreferences preferences, EditorStyleProfile profile)
+        {
+            if (preferences == null || profile == null)
+            {
+                return;
+            }
+
+            EditorStyleProfile normalized = profile.Clone().Normalize();
+            preferences.ThemePreset = "Custom";
+            preferences.ActiveStyleName = string.Empty;
+            preferences.ImGuiStyleOverridesJson = normalized.ToJson();
+            ApplyPreferences(preferences);
+        }
+
+        /// <summary>Clears full ImGui style overrides while keeping the active semantic palette.</summary>
+        public static void ClearStyleProfile(ScenePreferences preferences)
+        {
+            if (preferences == null)
+            {
+                return;
+            }
+
+            preferences.ActiveStyleName = string.Empty;
+            preferences.ImGuiStyleOverridesJson = string.Empty;
+            _styleOverrides = null;
+            ApplyPreferences(preferences);
+        }
+
+        /// <summary>
+        ///     Updates the ImGui colors in the active override profile after a semantic palette
+        ///     color changes so the full style and the token palette stay consistent.
+        /// </summary>
+        public static void SyncStyleProfilePalette(ScenePreferences preferences)
+        {
+            if (preferences == null || _styleOverrides == null)
+            {
+                return;
+            }
+
+            EditorStyleProfile profile = _styleOverrides;
+            SetProfileColor(profile, ImGuiCol.CheckMark, Accent);
+            SetProfileColor(profile, ImGuiCol.SliderGrab, Accent);
+            SetProfileColor(profile, ImGuiCol.SliderGrabActive, AccentHover);
+            SetProfileColor(profile, ImGuiCol.SeparatorHovered, Accent);
+            SetProfileColor(profile, ImGuiCol.DragDropTarget, Accent);
+            SetProfileColor(profile, ImGuiCol.NavHighlight, Accent);
+            SetProfileColor(profile, ImGuiCol.MenuBarBg, Background);
+            SetProfileColor(profile, ImGuiCol.TitleBg, Background);
+            SetProfileColor(profile, ImGuiCol.TitleBgCollapsed, Background);
+            SetProfileColor(profile, ImGuiCol.FrameBg, Background);
+            SetProfileColor(profile, ImGuiCol.ScrollbarBg, Background);
+            SetProfileColor(profile, ImGuiCol.Tab, Background);
+            SetProfileColor(profile, ImGuiCol.TabUnfocused, Background);
+            SetProfileColor(profile, ImGuiCol.WindowBg, Panel);
+            SetProfileColor(profile, ImGuiCol.ChildBg, Panel);
+            SetProfileColor(profile, ImGuiCol.TabUnfocusedActive, Panel);
+            SetProfileColor(profile, ImGuiCol.PopupBg, PanelAlt);
+            SetProfileColor(profile, ImGuiCol.TitleBgActive, PanelAlt);
+            SetProfileColor(profile, ImGuiCol.TabActive, PanelAlt);
+            SetProfileColor(profile, ImGuiCol.TableHeaderBg, PanelAlt);
+            SetProfileColor(profile, ImGuiCol.DockingEmptyBg, Canvas);
+            SetProfileColor(profile, ImGuiCol.Text, TextPrimary);
+            SetProfileColor(profile, ImGuiCol.TextDisabled, TextDisabled);
+            SetProfileColor(profile, ImGuiCol.Button, Surface);
+            SetProfileColor(profile, ImGuiCol.ButtonHovered, SurfaceHover);
+            SetProfileColor(profile, ImGuiCol.ButtonActive, Selection);
+            SetProfileColor(profile, ImGuiCol.Header, Surface);
+            SetProfileColor(profile, ImGuiCol.HeaderHovered, SurfaceHover);
+            SetProfileColor(profile, ImGuiCol.HeaderActive, Selection);
+            SetProfileColor(profile, ImGuiCol.Border, Border);
+            SetProfileColor(profile, ImGuiCol.TableBorderLight, Border);
+            SetProfileColor(profile, ImGuiCol.TableBorderStrong, BorderStrong);
+            SetProfileColor(profile, ImGuiCol.PlotHistogram, Success);
+            preferences.ImGuiStyleOverridesJson = profile.ToJson();
+        }
+
+        /// <summary>
+        ///     Updates rounding and spacing values in the active override profile after corner
+        ///     radius or compact density changes.
+        /// </summary>
+        public static void SyncStyleProfileGeometry(ScenePreferences preferences)
+        {
+            if (preferences == null || _styleOverrides == null)
+            {
+                return;
+            }
+
+            EditorStyleProfile profile = _styleOverrides;
+            float rounding = Math.Clamp(preferences.CornerRadius, 0, 12);
+            bool compact = preferences.CompactDensity;
+            float horizontalSpacing = compact ? 6f : 8f;
+            float verticalSpacing = compact ? 3f : 5f;
+            float horizontalPadding = compact ? 6f : 8f;
+            float verticalPadding = compact ? 4f : 6f;
+            profile.ChildRounding = rounding;
+            profile.FrameRounding = rounding;
+            profile.PopupRounding = MathF.Min(12f, rounding + 2f);
+            profile.ScrollbarRounding = rounding;
+            profile.GrabRounding = rounding;
+            profile.TabRounding = rounding;
+            profile.WindowPadding = new Vector2F(horizontalSpacing, verticalSpacing + 1f);
+            profile.FramePadding = new Vector2F(horizontalPadding, verticalPadding);
+            profile.ItemSpacing = new Vector2F(horizontalSpacing, verticalSpacing);
+            profile.ItemInnerSpacing = new Vector2F(compact ? 4f : 6f, compact ? 3f : 4f);
+            profile.CellPadding = new Vector2F(horizontalSpacing, verticalPadding);
+            profile.IndentSpacing = compact ? 14f : 18f;
+            profile.ScrollbarSize = compact ? 10f : 12f;
+            profile.GrabMinSize = compact ? 10f : 12f;
+            preferences.ImGuiStyleOverridesJson = profile.ToJson();
+        }
+
+        private static void SetProfileColor(EditorStyleProfile profile, ImGuiCol color, Vector4F value)
+        {
+            profile.Colors[(int) color] = value;
         }
 
         /// <summary>Gets the default palette colors for a named theme preset, or Dark when unknown.</summary>
@@ -363,6 +518,90 @@ namespace Alis.App.Engine.Editor
                     success = Rgb(0x00, 0xFF, 0x66);
                     warning = Rgb(0xFF, 0xB0, 0x00);
                     error = Rgb(0xFF, 0x30, 0x30);
+                    break;
+                case "Dracula":
+                    accent = Rgb(0xBD, 0x93, 0xF9);
+                    background = Rgb(0x28, 0x2A, 0x36);
+                    panel = Rgb(0x2F, 0x31, 0x3F);
+                    panelAlt = Rgb(0x38, 0x3A, 0x4A);
+                    canvas = Rgb(0x1E, 0x1F, 0x29);
+                    text = Rgb(0xF8, 0xF8, 0xF2);
+                    selection = Rgb(0x44, 0x47, 0x5A);
+                    success = Rgb(0x50, 0xFA, 0x7B);
+                    warning = Rgb(0xFF, 0xB8, 0x6C);
+                    error = Rgb(0xFF, 0x55, 0x55);
+                    break;
+                case "Monokai":
+                    accent = Rgb(0xA6, 0xE2, 0x2E);
+                    background = Rgb(0x27, 0x28, 0x22);
+                    panel = Rgb(0x2E, 0x2F, 0x28);
+                    panelAlt = Rgb(0x3A, 0x3B, 0x32);
+                    canvas = Rgb(0x1E, 0x1F, 0x1A);
+                    text = Rgb(0xF8, 0xF8, 0xF2);
+                    selection = Rgb(0x49, 0x48, 0x3E);
+                    success = Rgb(0xA6, 0xE2, 0x2E);
+                    warning = Rgb(0xE6, 0xDB, 0x74);
+                    error = Rgb(0xF9, 0x26, 0x72);
+                    break;
+                case "SolarizedDark":
+                    accent = Rgb(0x26, 0x8B, 0xD2);
+                    background = Rgb(0x00, 0x2B, 0x36);
+                    panel = Rgb(0x07, 0x36, 0x42);
+                    panelAlt = Rgb(0x0B, 0x43, 0x50);
+                    canvas = Rgb(0x00, 0x21, 0x2B);
+                    text = Rgb(0xEE, 0xE8, 0xD5);
+                    selection = Rgb(0x1B, 0x51, 0x62);
+                    success = Rgb(0x85, 0x99, 0x00);
+                    warning = Rgb(0xB5, 0x89, 0x00);
+                    error = Rgb(0xDC, 0x32, 0x2F);
+                    break;
+                case "SolarizedLight":
+                    accent = Rgb(0x26, 0x8B, 0xD2);
+                    background = Rgb(0xFD, 0xF6, 0xE3);
+                    panel = Rgb(0xEE, 0xE8, 0xD5);
+                    panelAlt = Rgb(0xE6, 0xDF, 0xCC);
+                    canvas = Rgb(0xF5, 0xEF, 0xD9);
+                    text = Rgb(0x07, 0x36, 0x42);
+                    selection = Rgb(0xCF, 0xE3, 0xE8);
+                    success = Rgb(0x85, 0x99, 0x00);
+                    warning = Rgb(0xB5, 0x89, 0x00);
+                    error = Rgb(0xDC, 0x32, 0x2F);
+                    break;
+                case "Gruvbox":
+                    accent = Rgb(0xFA, 0xBD, 0x2F);
+                    background = Rgb(0x28, 0x28, 0x28);
+                    panel = Rgb(0x32, 0x30, 0x2F);
+                    panelAlt = Rgb(0x3C, 0x38, 0x36);
+                    canvas = Rgb(0x1D, 0x20, 0x21);
+                    text = Rgb(0xEB, 0xDB, 0xB2);
+                    selection = Rgb(0x50, 0x49, 0x45);
+                    success = Rgb(0xB8, 0xBB, 0x26);
+                    warning = Rgb(0xFA, 0xBD, 0x2F);
+                    error = Rgb(0xFB, 0x49, 0x34);
+                    break;
+                case "OneDark":
+                    accent = Rgb(0x61, 0xAF, 0xEF);
+                    background = Rgb(0x28, 0x2C, 0x34);
+                    panel = Rgb(0x2C, 0x31, 0x3A);
+                    panelAlt = Rgb(0x35, 0x3B, 0x45);
+                    canvas = Rgb(0x21, 0x25, 0x2B);
+                    text = Rgb(0xAB, 0xB2, 0xBF);
+                    selection = Rgb(0x3E, 0x44, 0x51);
+                    success = Rgb(0x98, 0xC3, 0x79);
+                    warning = Rgb(0xE5, 0xC0, 0x7B);
+                    error = Rgb(0xE0, 0x6C, 0x75);
+                    break;
+                case "Classic":
+                    accent = Rgb(0x42, 0x96, 0xFA);
+                    background = Rgb(0x0F, 0x0F, 0x0F);
+                    panel = Rgb(0x1A, 0x1A, 0x1A);
+                    panelAlt = Rgb(0x26, 0x26, 0x26);
+                    canvas = Rgb(0x0A, 0x0A, 0x0A);
+                    text = Rgb(0xE6, 0xE6, 0xE6);
+                    selection = Rgb(0x26, 0x4F, 0x78);
+                    success = Rgb(0x57, 0xA6, 0x4A);
+                    warning = Rgb(0xD9, 0xA4, 0x41);
+                    error = Rgb(0xE0, 0x52, 0x52);
                     break;
                 default:
                     accent = Rgb(0x35, 0x74, 0xF0);
@@ -424,6 +663,37 @@ namespace Alis.App.Engine.Editor
                 SyntaxNumber = Rgb(0x00, 0xFF, 0xE5);
                 SyntaxComment = Rgb(0xC8, 0xC8, 0xC8);
                 SyntaxPreprocessor = Rgb(0xFF, 0x7A, 0xFF);
+            }
+            else if (string.Equals(NormalizePreset(preset), "SolarizedLight", StringComparison.Ordinal) ||
+                     string.Equals(NormalizePreset(preset), "SolarizedDark", StringComparison.Ordinal))
+            {
+                SyntaxKeyword = Rgb(0x85, 0x99, 0x00);
+                SyntaxType = Rgb(0x26, 0x8B, 0xD2);
+                SyntaxMethod = Rgb(0x6C, 0x71, 0xC4);
+                SyntaxString = Rgb(0x2A, 0xA1, 0x98);
+                SyntaxNumber = Rgb(0xD3, 0x36, 0x82);
+                SyntaxComment = Rgb(0x58, 0x6E, 0x75);
+                SyntaxPreprocessor = Rgb(0xCB, 0x4B, 0x16);
+            }
+            else if (string.Equals(NormalizePreset(preset), "Gruvbox", StringComparison.Ordinal))
+            {
+                SyntaxKeyword = Rgb(0xFB, 0x49, 0x34);
+                SyntaxType = Rgb(0xFA, 0xBD, 0x2F);
+                SyntaxMethod = Rgb(0x8E, 0xC0, 0x7C);
+                SyntaxString = Rgb(0xB8, 0xBB, 0x26);
+                SyntaxNumber = Rgb(0xD3, 0x86, 0x9B);
+                SyntaxComment = Rgb(0x92, 0x83, 0x74);
+                SyntaxPreprocessor = Rgb(0xFE, 0x80, 0x19);
+            }
+            else if (string.Equals(NormalizePreset(preset), "Dracula", StringComparison.Ordinal))
+            {
+                SyntaxKeyword = Rgb(0xFF, 0x79, 0xC6);
+                SyntaxType = Rgb(0x8B, 0xE9, 0xFD);
+                SyntaxMethod = Rgb(0x50, 0xFA, 0x7B);
+                SyntaxString = Rgb(0xF1, 0xFA, 0x8C);
+                SyntaxNumber = Rgb(0xBD, 0x93, 0xF9);
+                SyntaxComment = Rgb(0x62, 0x72, 0xA4);
+                SyntaxPreprocessor = Rgb(0xFF, 0xB8, 0x6C);
             }
             else
             {
@@ -508,6 +778,21 @@ namespace Alis.App.Engine.Editor
 
         /// <summary>Applies the complete editor palette, spacing and geometry to an ImGui style.</summary>
         public static void Apply(ref ImGuiStyle style)
+        {
+            ApplyBase(ref style);
+            _styleOverrides?.ApplyTo(ref style);
+        }
+
+        /// <summary>Creates a full profile populated with the current derived default style.</summary>
+        public static EditorStyleProfile CreateDefaultStyleProfile()
+        {
+            ImGuiStyle style = default;
+            ApplyBase(ref style);
+            return EditorStyleProfile.FromStyle("Custom", style);
+        }
+
+        /// <summary>Applies the token-derived base palette and geometry without style overrides.</summary>
+        private static void ApplyBase(ref ImGuiStyle style)
         {
             style[(int) ImGuiCol.Text] = TextPrimary;
             style[(int) ImGuiCol.TextDisabled] = TextDisabled;

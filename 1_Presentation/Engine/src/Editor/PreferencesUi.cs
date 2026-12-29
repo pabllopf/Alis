@@ -318,6 +318,17 @@ namespace Alis.App.Engine.Editor
             return changed;
         }
 
+        /// <summary>Draws a labeled 2D float drag row.</summary>
+        public static bool Vector2Row(string label, ref Vector2F value, float speed, float min, float max,
+            string format = "%.2f")
+        {
+            ImGui.PushId(label);
+            BeginRow(label);
+            bool changed = ImGui.DragFloat2(HiddenLabel(label), ref value, speed, min, max, format);
+            ImGui.PopId();
+            return changed;
+        }
+
         /// <summary>Draws a labeled float drag row.</summary>
         public static bool DragFloatRow(string label, ref float value, float speed, float min, float max,
             string format = "%.2f")

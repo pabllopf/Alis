@@ -48,13 +48,18 @@ namespace Alis.App.Engine.Windows.Settings
 
         private static readonly string[] ThemePresetValues =
         {
-            "Dark", "Midnight", "Nord", "Light", "HighContrast", "Custom"
+            "Dark", "Midnight", "Nord", "Light", "HighContrast", "Dracula", "Monokai",
+            "SolarizedDark", "SolarizedLight", "Gruvbox", "OneDark", "Classic", "Custom"
         };
 
         private static readonly string[] ThemePresetLabels =
         {
-            "Dark", "Midnight", "Nord", "Light", "High contrast", "Custom"
+            "Dark", "Midnight", "Nord", "Light", "High contrast", "Dracula", "Monokai",
+            "Solarized dark", "Solarized light", "Gruvbox", "One Dark", "Classic", "Custom"
         };
+
+        private static readonly string[] DirectionNoneValues = {"None", "Left", "Right"};
+        private static readonly string[] DirectionValues = {"Left", "Right"};
 
         /// <summary>
         /// The preferences
@@ -72,20 +77,20 @@ namespace Alis.App.Engine.Windows.Settings
         private static readonly string[] CategoryKeys =
         {
             "General", "Appearance", "Colors", "2D Scene View", "Code Editor", "Shortcuts & Input",
-            "Graphics", "Audio", "Extensions", "Diagnostics"
+            "Graphics", "Audio", "Extensions", "Diagnostics", "ImGui Style"
         };
 
         private static readonly string[] CategoryIcons =
         {
             FontAwesome5.SlidersH, FontAwesome5.PaintBrush, FontAwesome5.Tint, FontAwesome5.LayerGroup,
             FontAwesome5.Code, FontAwesome5.Keyboard, FontAwesome5.Palette, FontAwesome5.VolumeUp,
-            FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList
+            FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList, FontAwesome5.Cogs
         };
 
         private static readonly string[] CategorySearchTerms =
         {
             "language translations interface scale ui tool windows workspace layout reset compact default large",
-            "theme preset dark midnight nord light high contrast compact density corner radius rounding personalization appearance styling",
+            "theme preset dark midnight nord light high contrast dracula monokai solarized gruvbox one dark classic saved styles library custom density corner radius rounding personalization appearance styling",
             "colors palette accent background panel canvas text selection success warning error syntax keyword type method string number comment preprocessor custom hex",
             "2d scene view grid snapping snap step gravity selection gizmos outline handles reset view frame scene zoom",
             "code editor line numbers syntax highlighting auto closing brackets quotes scripts csharp source",
@@ -93,7 +98,8 @@ namespace Alis.App.Engine.Windows.Settings
             "graphics api renderer quality vsync fps fps limit render scale anti aliasing window mode resolution texture filter culling batching pixel perfect brightness contrast saturation gamma vignette post processing",
             "audio mixer master music ambience effects sfx voices volume mute spatial max voices",
             "extensions plugins agents mcp opencode manage",
-            "diagnostics traces log logs debug validation strict console file warnings errors statistics watermark buffer capacity"
+            "diagnostics traces log logs debug validation strict console file warnings errors statistics watermark buffer capacity",
+            "imgui style variables metrics padding spacing rounding border scrollbar tab anti aliased tessellation alpha disabled alpha cursor scale colors palette custom saved style"
         };
 
         /// <summary>Gets the number of settings categories.</summary>
@@ -103,6 +109,12 @@ namespace Alis.App.Engine.Windows.Settings
         private string _searchQuery = string.Empty;
         private string _statusMessage = string.Empty;
         private ScenePreferences _sessionSnapshot;
+        private EditorStyleLibrary _styleLibrary;
+        private EditorStyleLibraryStore _styleStore;
+        private string _newStyleName = string.Empty;
+        private EditorStyleProfile _styleProfileCache;
+        private int _styleProfileRevision = -1;
+        private string _styleMessage = string.Empty;
 
         /// <summary>
         ///     The window name.
@@ -243,6 +255,9 @@ namespace Alis.App.Engine.Windows.Settings
                     break;
                 case 9:
                     RenderDiagnosticsPreferences();
+                    break;
+                case 10:
+                    RenderImGuiStylePreferences();
                     break;
                 default:
                     RenderGeneralPreferences();
@@ -392,7 +407,7 @@ namespace Alis.App.Engine.Windows.Settings
             }
         }
 
-        /// <summary>Renders theme preset, rounding and density personalization settings.</summary>
+        /// <summary>Renders theme preset, saved style library, rounding and density personalization settings.</summary>
         private void RenderAppearancePreferences()
         {
             PreferencesUi.GroupHeader(Loc.T("Theme"));
@@ -400,16 +415,77 @@ namespace Alis.App.Engine.Windows.Settings
                     _preferences.ThemePreset, out string themePreset))
             {
                 EditorTheme.ApplyPresetToPreferences(_preferences, themePreset);
+                _styleProfileCache = null;
                 ApplyAndSaveDiagnostics(false);
             }
 
             PreferencesUi.Hint(Loc.T("Choose a complete editor palette or customize individual colors in the Colors category. Editing a color switches the preset to Custom."));
+
+            PreferencesUi.GroupHeader(Loc.T("Saved styles"));
+            EnsureStyleLibrary();
+            if (_styleLibrary.Styles.Count == 0)
+            {
+                PreferencesUi.Hint(Loc.T("No saved styles yet. Customize your theme and save it to reuse it in other projects."));
+            }
+            else
+            {
+                string activeName = _preferences.ActiveStyleName ?? string.Empty;
+                string preview = string.IsNullOrEmpty(activeName) ? Loc.T("Select a saved style") : activeName;
+                if (PreferencesUi.BeginComboRow(Loc.T("Saved styles") + "##settingsSavedStyle", preview))
+                {
+                    for (int i = 0; i < _styleLibrary.Styles.Count; i++)
+                    {
+                        EditorStylePreset style = _styleLibrary.Styles[i];
+                        if (style == null)
+                        {
+                            continue;
+                        }
+
+                        bool selected = string.Equals(style.Name, activeName, StringComparison.OrdinalIgnoreCase);
+                        if (ImGui.Selectable(style.Name + "##savedStyle" + i, selected))
+                        {
+                            ApplySavedStyle(style.Name);
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                if (!string.IsNullOrEmpty(_preferences.ActiveStyleName))
+                {
+                    if (PreferencesUi.RowButton(Loc.T("Saved styles"), Loc.T("Delete saved style"),
+                            "settingsDeleteSavedStyle", 220f))
+                    {
+                        DeleteSavedStyle(_preferences.ActiveStyleName);
+                    }
+                }
+            }
+
+            if (PreferencesUi.InputTextRow(Loc.T("Style name") + "##settingsStyleName", ref _newStyleName, 64))
+            {
+                // The name is only committed when the user presses Save.
+            }
+
+            if (PreferencesUi.RowButton(Loc.T("Saved styles"), Loc.T("Save current style"), "settingsSaveStyle", 220f))
+            {
+                SaveCurrentStyle();
+            }
+
+            PreferencesUi.Hint(Loc.T("Saved styles are stored in your user profile and can be loaded from any project."));
+            if (!string.IsNullOrEmpty(_styleMessage))
+            {
+                PreferencesUi.Hint(_styleMessage);
+            }
 
             PreferencesUi.GroupHeader(Loc.T("Layout and styling"));
             int cornerRadius = _preferences.CornerRadius;
             if (PreferencesUi.SliderIntRow(Loc.T("Corner radius"), ref cornerRadius, 0, 12, "%d px"))
             {
                 _preferences.CornerRadius = cornerRadius;
+                _preferences.ActiveStyleName = string.Empty;
+                EditorTheme.ApplyPreferences(_preferences);
+                EditorTheme.SyncStyleProfileGeometry(_preferences);
+                _styleProfileCache = null;
                 ApplyAndSaveDiagnostics(false);
             }
 
@@ -417,6 +493,10 @@ namespace Alis.App.Engine.Windows.Settings
             if (PreferencesUi.ToggleRow(Loc.T("Compact density"), ref compact))
             {
                 _preferences.CompactDensity = compact;
+                _preferences.ActiveStyleName = string.Empty;
+                EditorTheme.ApplyPreferences(_preferences);
+                EditorTheme.SyncStyleProfileGeometry(_preferences);
+                _styleProfileCache = null;
                 ApplyAndSaveDiagnostics(false);
             }
 
@@ -425,9 +505,100 @@ namespace Alis.App.Engine.Windows.Settings
             if (PreferencesUi.RowButton(Loc.T("Theme"), Loc.T("Reset appearance"), "settingsResetAppearance", 220f))
             {
                 _preferences.ResetAppearance();
+                _styleProfileCache = null;
+                _styleMessage = string.Empty;
                 EditorTheme.ApplyPreferences(_preferences);
                 ApplyAndSaveDiagnostics(false);
             }
+        }
+
+        /// <summary>Loads the global user style library once per settings session.</summary>
+        private void EnsureStyleLibrary()
+        {
+            if (_styleLibrary != null)
+            {
+                return;
+            }
+
+            _styleStore ??= new EditorStyleLibraryStore();
+            _styleLibrary = _styleStore.LoadOrDefault(out string diagnostic);
+            if (!string.IsNullOrEmpty(diagnostic) &&
+                diagnostic.IndexOf("not found", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                EngineDiagnostics.Warning("Settings", "STYLE_LIBRARY_LOAD_FALLBACK", diagnostic);
+            }
+        }
+
+        /// <summary>Applies a saved custom style from the user style library.</summary>
+        private void ApplySavedStyle(string name)
+        {
+            EnsureStyleLibrary();
+            EditorStylePreset preset = _styleLibrary.Find(name);
+            if (preset == null)
+            {
+                _styleMessage = Loc.T("Saved style not found.");
+                return;
+            }
+
+            preset.ApplyTo(_preferences);
+            _styleProfileCache = null;
+            _styleMessage = Loc.T("Saved style applied.");
+            ApplyAndSaveDiagnostics(false);
+        }
+
+        /// <summary>Saves the current theme and full ImGui style into the user style library.</summary>
+        private void SaveCurrentStyle()
+        {
+            string name = (_newStyleName ?? string.Empty).Trim();
+            if (!EditorStylePreset.IsValidName(name))
+            {
+                _preferenceError = Loc.T("Style name is required.");
+                _styleMessage = string.Empty;
+                return;
+            }
+
+            EnsureStyleLibrary();
+            EditorStylePreset preset = EditorStylePreset.Capture(name, _preferences);
+            _styleLibrary.Upsert(preset);
+            if (!_styleStore.Save(_styleLibrary, out string error))
+            {
+                _preferenceError = error;
+                _styleMessage = string.Empty;
+                return;
+            }
+
+            _preferences.ActiveStyleName = name;
+            _preferences.ThemePreset = "Custom";
+            _preferences.ImGuiStyleOverridesJson = preset.Style.ToJson();
+            _styleMessage = Loc.T("Style saved.");
+            _styleProfileCache = null;
+            ApplyAndSaveDiagnostics(false);
+        }
+
+        /// <summary>Deletes a saved style from the user style library.</summary>
+        private void DeleteSavedStyle(string name)
+        {
+            EnsureStyleLibrary();
+            if (!_styleLibrary.Remove(name))
+            {
+                _styleMessage = Loc.T("Saved style not found.");
+                return;
+            }
+
+            if (!_styleStore.Save(_styleLibrary, out string error))
+            {
+                _preferenceError = error;
+                _styleMessage = string.Empty;
+                return;
+            }
+
+            if (string.Equals(_preferences.ActiveStyleName, name, StringComparison.OrdinalIgnoreCase))
+            {
+                _preferences.ActiveStyleName = string.Empty;
+            }
+
+            _styleMessage = Loc.T("Saved style deleted.");
+            ApplyAndSaveDiagnostics(false);
         }
 
         /// <summary>Renders custom interface and syntax color pickers.</summary>
@@ -476,6 +647,8 @@ namespace Alis.App.Engine.Windows.Settings
             if (PreferencesUi.RowButton(Loc.T("Colors"), Loc.T("Reset colors"), "settingsResetColors", 220f))
             {
                 _preferences.ResetAppearance();
+                _styleProfileCache = null;
+                _styleMessage = string.Empty;
                 EditorTheme.ApplyPreferences(_preferences);
                 ApplyAndSaveDiagnostics(false);
             }
@@ -490,8 +663,204 @@ namespace Alis.App.Engine.Windows.Settings
             if (PreferencesUi.ColorRow(Loc.T(labelKey) + "##" + id, ref color))
             {
                 _preferences.ThemePreset = "Custom";
+                _preferences.ActiveStyleName = string.Empty;
                 assign(EditorTheme.ToHex(color));
+                EditorTheme.ApplyPreferences(_preferences);
+                EditorTheme.SyncStyleProfilePalette(_preferences);
+                _styleProfileCache = null;
                 ApplyAndSaveDiagnostics(false);
+            }
+        }
+
+        /// <summary>Renders every editable ImGui style variable and color.</summary>
+        private void RenderImGuiStylePreferences()
+        {
+            PreferencesUi.Hint(Loc.T("Every ImGui style variable and color is editable. Changes switch the active theme to Custom."));
+            EditorStyleProfile profile = GetEditableStyleProfile();
+
+            PreferencesUi.GroupHeader(Loc.T("Layout and spacing"));
+            StyleVector2("styleWindowPadding", "WindowPadding", profile.WindowPadding, 0.5f, 0f, 64f,
+                value => profile.WindowPadding = value);
+            StyleVector2("styleWindowMinSize", "WindowMinSize", profile.WindowMinSize, 1f, 0f, 1024f,
+                value => profile.WindowMinSize = value);
+            StyleVector2("styleWindowTitleAlign", "WindowTitleAlign", profile.WindowTitleAlign, 0.05f, 0f, 1f,
+                value => profile.WindowTitleAlign = value);
+            StyleVector2("styleFramePadding", "FramePadding", profile.FramePadding, 0.5f, 0f, 64f,
+                value => profile.FramePadding = value);
+            StyleVector2("styleItemSpacing", "ItemSpacing", profile.ItemSpacing, 0.5f, 0f, 64f,
+                value => profile.ItemSpacing = value);
+            StyleVector2("styleItemInnerSpacing", "ItemInnerSpacing", profile.ItemInnerSpacing, 0.5f, 0f, 64f,
+                value => profile.ItemInnerSpacing = value);
+            StyleVector2("styleCellPadding", "CellPadding", profile.CellPadding, 0.5f, 0f, 64f,
+                value => profile.CellPadding = value);
+            StyleVector2("styleTouchExtraPadding", "TouchExtraPadding", profile.TouchExtraPadding, 0.5f, 0f, 64f,
+                value => profile.TouchExtraPadding = value);
+            StyleVector2("styleButtonTextAlign", "ButtonTextAlign", profile.ButtonTextAlign, 0.05f, 0f, 1f,
+                value => profile.ButtonTextAlign = value);
+            StyleVector2("styleSelectableTextAlign", "SelectableTextAlign", profile.SelectableTextAlign, 0.05f, 0f, 1f,
+                value => profile.SelectableTextAlign = value);
+            StyleVector2("styleDisplayWindowPadding", "DisplayWindowPadding", profile.DisplayWindowPadding, 0.5f, 0f, 128f,
+                value => profile.DisplayWindowPadding = value);
+            StyleVector2("styleDisplaySafeAreaPadding", "DisplaySafeAreaPadding", profile.DisplaySafeAreaPadding, 0.5f, 0f, 128f,
+                value => profile.DisplaySafeAreaPadding = value);
+            StyleFloat("styleIndentSpacing", "IndentSpacing", profile.IndentSpacing, value => profile.IndentSpacing = value,
+                0f, 128f);
+            StyleFloat("styleColumnsMinSpacing", "ColumnsMinSpacing", profile.ColumnsMinSpacing,
+                value => profile.ColumnsMinSpacing = value, 0f, 128f);
+
+            PreferencesUi.GroupHeader(Loc.T("Rounding and borders"));
+            StyleFloat("styleAlpha", "Alpha", profile.Alpha, value => profile.Alpha = value, 0f, 1f);
+            StyleFloat("styleDisabledAlpha", "DisabledAlpha", profile.DisabledAlpha,
+                value => profile.DisabledAlpha = value, 0f, 1f);
+            StyleFloat("styleWindowRounding", "WindowRounding", profile.WindowRounding,
+                value => profile.WindowRounding = value, 0f, 32f);
+            StyleFloat("styleWindowBorderSize", "WindowBorderSize", profile.WindowBorderSize,
+                value => profile.WindowBorderSize = value, 0f, 16f);
+            StyleFloat("styleChildRounding", "ChildRounding", profile.ChildRounding,
+                value => profile.ChildRounding = value, 0f, 32f);
+            StyleFloat("styleChildBorderSize", "ChildBorderSize", profile.ChildBorderSize,
+                value => profile.ChildBorderSize = value, 0f, 16f);
+            StyleFloat("stylePopupRounding", "PopupRounding", profile.PopupRounding,
+                value => profile.PopupRounding = value, 0f, 32f);
+            StyleFloat("stylePopupBorderSize", "PopupBorderSize", profile.PopupBorderSize,
+                value => profile.PopupBorderSize = value, 0f, 16f);
+            StyleFloat("styleFrameRounding", "FrameRounding", profile.FrameRounding,
+                value => profile.FrameRounding = value, 0f, 32f);
+            StyleFloat("styleFrameBorderSize", "FrameBorderSize", profile.FrameBorderSize,
+                value => profile.FrameBorderSize = value, 0f, 16f);
+            StyleFloat("styleScrollbarRounding", "ScrollbarRounding", profile.ScrollbarRounding,
+                value => profile.ScrollbarRounding = value, 0f, 32f);
+            StyleFloat("styleGrabRounding", "GrabRounding", profile.GrabRounding,
+                value => profile.GrabRounding = value, 0f, 32f);
+            StyleFloat("styleTabRounding", "TabRounding", profile.TabRounding,
+                value => profile.TabRounding = value, 0f, 32f);
+            StyleFloat("styleTabBorderSize", "TabBorderSize", profile.TabBorderSize,
+                value => profile.TabBorderSize = value, 0f, 16f);
+            StyleFloat("styleTabMinWidthForCloseButton", "TabMinWidthForCloseButton", profile.TabMinWidthForCloseButton,
+                value => profile.TabMinWidthForCloseButton = value, 0f, 256f, "%.0f");
+
+            PreferencesUi.GroupHeader(Loc.T("Sizing and misc"));
+            StyleFloat("styleScrollbarSize", "ScrollbarSize", profile.ScrollbarSize,
+                value => profile.ScrollbarSize = value, 4f, 48f, "%.0f");
+            StyleFloat("styleGrabMinSize", "GrabMinSize", profile.GrabMinSize,
+                value => profile.GrabMinSize = value, 4f, 64f, "%.0f");
+            StyleFloat("styleLogSliderDeadzone", "LogSliderDeadzone", profile.LogSliderDeadzone,
+                value => profile.LogSliderDeadzone = value, 0f, 32f);
+            StyleDirection("styleWindowMenuButtonPosition", "WindowMenuButtonPosition",
+                profile.WindowMenuButtonPosition, value => profile.WindowMenuButtonPosition = value, true);
+            StyleDirection("styleColorButtonPosition", "ColorButtonPosition",
+                profile.ColorButtonPosition, value => profile.ColorButtonPosition = value, false);
+            StyleFloat("styleMouseCursorScale", "MouseCursorScale", profile.MouseCursorScale,
+                value => profile.MouseCursorScale = value, 0.25f, 4f);
+            StyleToggleByte("styleAntiAliasedLines", "AntiAliasedLines", profile.AntiAliasedLines,
+                value => profile.AntiAliasedLines = value);
+            StyleToggleByte("styleAntiAliasedLinesUseTex", "AntiAliasedLinesUseTex", profile.AntiAliasedLinesUseTex,
+                value => profile.AntiAliasedLinesUseTex = value);
+            StyleToggleByte("styleAntiAliasedFill", "AntiAliasedFill", profile.AntiAliasedFill,
+                value => profile.AntiAliasedFill = value);
+            StyleFloat("styleCurveTessellationTol", "CurveTessellationTol", profile.CurveTessellationTol,
+                value => profile.CurveTessellationTol = value, 0.1f, 10f);
+            StyleFloat("styleCircleTessellationMaxError", "CircleTessellationMaxError",
+                profile.CircleTessellationMaxError, value => profile.CircleTessellationMaxError = value, 0.01f, 2f);
+
+            PreferencesUi.GroupHeader(Loc.T("ImGui colors"));
+            for (int i = 0; i < EditorStyleProfile.ColorCount; i++)
+            {
+                int index = i;
+                Vector4F color = profile.Colors[index];
+                if (PreferencesUi.ColorRow(EditorStyleProfile.GetColorName(index) + "##styleColor" + index, ref color))
+                {
+                    profile.Colors[index] = color;
+                    CommitStyleProfile();
+                }
+            }
+
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            if (PreferencesUi.RowButton(Loc.T("ImGui Style"), Loc.T("Reset ImGui style"), "settingsResetImGuiStyle", 220f))
+            {
+                EditorTheme.ClearStyleProfile(_preferences);
+                _styleProfileCache = null;
+                _styleMessage = Loc.T("ImGui style reset to the current palette defaults.");
+                ApplyAndSaveDiagnostics(false);
+            }
+        }
+
+        /// <summary>Returns the editable effective style profile and refreshes it after theme changes.</summary>
+        private EditorStyleProfile GetEditableStyleProfile()
+        {
+            if (_styleProfileCache == null || _styleProfileRevision != EditorTheme.Revision)
+            {
+                _styleProfileCache = EditorTheme.CaptureCurrentStyleProfile("Custom");
+                _styleProfileRevision = EditorTheme.Revision;
+            }
+
+            return _styleProfileCache;
+        }
+
+        /// <summary>Persists a changed style profile and applies it immediately.</summary>
+        private void CommitStyleProfile()
+        {
+            EditorStyleProfile profile = _styleProfileCache ?? EditorTheme.CaptureCurrentStyleProfile("Custom");
+            _preferences.ActiveStyleName = string.Empty;
+            _styleMessage = string.Empty;
+            EditorTheme.SetStyleProfile(_preferences, profile);
+            _styleProfileRevision = EditorTheme.Revision;
+            ApplyAndSaveDiagnostics(false);
+        }
+
+        private void StyleFloat(string id, string label, float current, Action<float> set, float min, float max,
+            string format = "%.2f")
+        {
+            float value = current;
+            if (PreferencesUi.SliderFloatRow(label + "##" + id, ref value, min, max, format))
+            {
+                set(value);
+                CommitStyleProfile();
+            }
+        }
+
+        private void StyleVector2(string id, string label, Vector2F current, float speed, float min, float max,
+            Action<Vector2F> set)
+        {
+            Vector2F value = current;
+            if (PreferencesUi.Vector2Row(label + "##" + id, ref value, speed, min, max))
+            {
+                set(value);
+                CommitStyleProfile();
+            }
+        }
+
+        private void StyleToggleByte(string id, string label, byte current, Action<byte> set)
+        {
+            bool value = current != 0;
+            if (PreferencesUi.ToggleRow(label + "##" + id, ref value))
+            {
+                set(value ? (byte) 1 : (byte) 0);
+                CommitStyleProfile();
+            }
+        }
+
+        private void StyleDirection(string id, string label, ImGuiDir current, Action<ImGuiDir> set, bool includeNone)
+        {
+            string[] values = includeNone ? DirectionNoneValues : DirectionValues;
+            if (PreferencesUi.BeginComboRow(label + "##" + id, current.ToString()))
+            {
+                for (int i = 0; i < values.Length; i++)
+                {
+                    if (ImGui.Selectable(values[i] + "##" + id + i,
+                            string.Equals(values[i], current.ToString(), StringComparison.Ordinal)))
+                    {
+                        if (Enum.TryParse(values[i], out ImGuiDir direction))
+                        {
+                            set(direction);
+                            ImGui.EndCombo();
+                            CommitStyleProfile();
+                            return;
+                        }
+                    }
+                }
+
+                ImGui.EndCombo();
             }
         }
 

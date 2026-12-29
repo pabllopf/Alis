@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using Alis.App.Engine.Editor;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging.Abstractions;
 using Alis.Core.Graphic.Backends;
@@ -203,6 +204,12 @@ namespace Alis.App.Engine.Engine2D
 
         /// <summary>Gets or sets whether compact UI spacing is enabled.</summary>
         public bool CompactDensity { get; set; }
+
+        /// <summary>Gets or sets the active saved custom style name, or empty for built-ins.</summary>
+        public string ActiveStyleName { get; set; } = string.Empty;
+
+        /// <summary>Gets or sets the serialized full ImGui style overrides snapshot.</summary>
+        public string ImGuiStyleOverridesJson { get; set; } = string.Empty;
 
         /// <summary>Gets or sets whether grid snapping is enabled in the scene view.</summary>
         public bool SnapToGrid { get; set; } = true;
@@ -510,6 +517,41 @@ namespace Alis.App.Engine.Engine2D
                 changed = true;
             }
 
+            string activeStyle = (ActiveStyleName ?? string.Empty).Trim();
+            if (activeStyle.Length > 64)
+            {
+                activeStyle = activeStyle.Substring(0, 64);
+            }
+
+            if (!string.Equals(ActiveStyleName, activeStyle, StringComparison.Ordinal))
+            {
+                ActiveStyleName = activeStyle;
+                changed = true;
+            }
+
+            if (ImGuiStyleOverridesJson == null)
+            {
+                ImGuiStyleOverridesJson = string.Empty;
+                changed = true;
+            }
+            else if (ImGuiStyleOverridesJson.Length > 0)
+            {
+                if (EditorStyleProfile.TryParse(ImGuiStyleOverridesJson, out EditorStyleProfile profile, out _))
+                {
+                    string canonical = profile.ToJson();
+                    if (!string.Equals(ImGuiStyleOverridesJson, canonical, StringComparison.Ordinal))
+                    {
+                        ImGuiStyleOverridesJson = canonical;
+                        changed = true;
+                    }
+                }
+                else
+                {
+                    ImGuiStyleOverridesJson = string.Empty;
+                    changed = true;
+                }
+            }
+
             return false;
         }
 
@@ -555,6 +597,13 @@ namespace Alis.App.Engine.Engine2D
                    string.Equals(preset, "Nord", StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(preset, "Light", StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(preset, "HighContrast", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Dracula", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Monokai", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "SolarizedDark", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "SolarizedLight", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Gruvbox", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "OneDark", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Classic", StringComparison.OrdinalIgnoreCase) ||
                    string.Equals(preset, "Custom", StringComparison.OrdinalIgnoreCase);
         }
 
@@ -668,6 +717,8 @@ namespace Alis.App.Engine.Engine2D
             SyntaxPreprocessorColor = "#B3AE60";
             CornerRadius = 4;
             CompactDensity = false;
+            ActiveStyleName = string.Empty;
+            ImGuiStyleOverridesJson = string.Empty;
         }
 
         /// <summary>Resets editor and input preferences to defaults.</summary>
@@ -780,6 +831,8 @@ namespace Alis.App.Engine.Engine2D
             SyntaxPreprocessorColor = SyntaxPreprocessorColor,
             CornerRadius = CornerRadius,
             CompactDensity = CompactDensity,
+            ActiveStyleName = ActiveStyleName,
+            ImGuiStyleOverridesJson = ImGuiStyleOverridesJson,
             SnapToGrid = SnapToGrid,
             GridSize = GridSize,
             SnapStep = SnapStep,
@@ -971,6 +1024,8 @@ namespace Alis.App.Engine.Engine2D
             AppendString(builder, ref first, "SyntaxPreprocessorColor", preferences.SyntaxPreprocessorColor);
             AppendInt(builder, ref first, "CornerRadius", preferences.CornerRadius);
             AppendBool(builder, ref first, "CompactDensity", preferences.CompactDensity);
+            AppendString(builder, ref first, "ActiveStyleName", preferences.ActiveStyleName);
+            AppendString(builder, ref first, "ImGuiStyleOverridesJson", preferences.ImGuiStyleOverridesJson);
             AppendBool(builder, ref first, "SnapToGrid", preferences.SnapToGrid);
             AppendFloat(builder, ref first, "GridSize", preferences.GridSize);
             AppendFloat(builder, ref first, "SnapStep", preferences.SnapStep);
@@ -1090,6 +1145,8 @@ namespace Alis.App.Engine.Engine2D
                     SyntaxPreprocessorColor = GetString(root, "SyntaxPreprocessorColor", "#B3AE60"),
                     CornerRadius = GetInt(root, "CornerRadius", 4),
                     CompactDensity = GetBool(root, "CompactDensity", false),
+                    ActiveStyleName = GetString(root, "ActiveStyleName", string.Empty),
+                    ImGuiStyleOverridesJson = GetString(root, "ImGuiStyleOverridesJson", string.Empty),
                     SnapToGrid = GetBool(root, "SnapToGrid", true),
                     GridSize = GetFloat(root, "GridSize", 32f),
                     SnapStep = GetFloat(root, "SnapStep", 16f),

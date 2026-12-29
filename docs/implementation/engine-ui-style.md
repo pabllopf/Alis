@@ -5,8 +5,12 @@ surfaces keep scene and asset content prominent, a single blue interaction accen
 and selection, and status colours are reserved for runtime and source-control state. The visual
 system lives in `EditorTheme` and is shared by every editor window, toolbar, status bar and
 vector icon. The palette tokens are the defaults for the **Dark** preset; **Midnight**, **Nord**,
-**Light**, **High contrast** and **Custom** palettes, per-token color pickers, corner radius and
-compact density are configured in Settings and applied live through `EditorTheme.Revision`.
+**Light**, **High contrast**, **Dracula**, **Monokai**, **Solarized dark**, **Solarized light**,
+**Gruvbox**, **One Dark**, **Classic** and **Custom** palettes, per-token color pickers, corner
+radius, compact density and every ImGui style variable/color are configured in Settings and
+applied live through `EditorTheme.Revision`. Named custom styles are saved to the cross-project
+user style library (`EditorStylePreset` / `EditorStyleLibraryStore`) and can be reloaded in any
+project.
 
 ## Design principles
 
@@ -249,10 +253,11 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
   subtle accent divider, two-column property rows (label column plus sliders, drags, combos,
   color pickers, toggle switches or action buttons), Rider-style extension cards with enable
   toggles, and a footer with status text and Reset defaults / Cancel / OK or Save actions.
-  The editor Settings window exposes ten categories: General (language and interface scale
-  presets), Appearance (theme presets, corner radius, compact density), Colors (interface and
-  syntax `#RRGGBB` pickers), 2D Scene View (grid, snap, gizmos, gravity, view actions), Code
-  Editor (line numbers, syntax highlighting, auto-closing pairs), Shortcuts & Input (zoom/pan,
-  shortcut reference, input overrides), Graphics, Audio, Extensions and Diagnostics. All options
-  persist through `ScenePreferences` and apply live; see
+  The editor Settings window exposes eleven categories: General (language and interface scale
+  presets), Appearance (built-in and saved theme presets, style library, corner radius, compact
+  density), Colors (interface and syntax `#RRGGBB` pickers), 2D Scene View (grid, snap, gizmos,
+  gravity, view actions), Code Editor (line numbers, syntax highlighting, auto-closing pairs),
+  Shortcuts & Input (zoom/pan, shortcut reference, input overrides), Graphics, Audio, Extensions,
+  Diagnostics and ImGui Style (all 40 ImGui style variables and all 55 ImGui colors). All options
+  persist through `ScenePreferences` or the global user style library and apply live; see
   [editor-settings.md](editor-settings.md).
