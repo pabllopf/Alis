@@ -72,6 +72,11 @@ namespace Alis.App.Engine.Test.Editor
 
             engine.HideSidebarToolWindow(EditorToolWindowId.Hierarchy);
             Assert.False(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Hierarchy));
+            Assert.False(spaceWork.ToolWindows.IsSidebarButtonVisible(EditorToolWindowId.Hierarchy));
+            Assert.Contains(nameof(EditorToolWindowId.Hierarchy),
+                spaceWork.ToolWindows.CaptureLayoutState().SidebarHidden);
+            spaceWork.ToolWindows.Show(EditorToolWindowId.Hierarchy);
+            Assert.True(spaceWork.ToolWindows.IsSidebarButtonVisible(EditorToolWindowId.Hierarchy));
 
             engine.MoveSidebarToolWindow(EditorToolWindowId.Console, EditorToolWindowSidebar.Right,
                 EditorToolWindowSection.Top);
@@ -84,6 +89,91 @@ namespace Alis.App.Engine.Test.Editor
             Assert.True(spaceWork.ToolWindows.ShowToolWindowNames);
             engine.ToggleSidebarToolWindowNames();
             Assert.False(spaceWork.ToolWindows.ShowToolWindowNames);
+        }
+
+        /// <summary>
+        ///     Clicking a sidebar button opens and highlights the tool window with the blue active
+        ///     style; clicking it again closes the window while keeping its sidebar button.
+        /// </summary>
+        [NativeImGuiFact]
+        public void SidebarButton_ClickTogglesWindowAndHighlightsActiveButton()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            Engine engine = new Engine();
+            PrepareEngine(session, engine);
+            EditorToolWindowManager manager = engine._spaceWork.ToolWindows;
+            manager.Hide(EditorToolWindowId.Hierarchy);
+            Assert.False(manager.IsVisible(EditorToolWindowId.Hierarchy));
+            Assert.True(manager.IsSidebarButtonVisible(EditorToolWindowId.Hierarchy));
+
+            Vector2F center = default;
+            uint accentColor = 0;
+            uint accentHoverColor = 0;
+            ImDrawData RenderProbe()
+            {
+                return session.RenderWindow(() =>
+                {
+                    ImGui.SetNextWindowPos(new Vector2F(100f, 100f));
+                    ImGui.SetNextWindowSize(new Vector2F(140f, 140f));
+                    ImGui.Begin("SidebarClickProbe", ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize |
+                                                     ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoScrollbar);
+                    ImGui.SetCursorPos(new Vector2F(10f, 10f));
+                    engine.DrawSidebarToolButton(EditorToolWindowId.Hierarchy,
+                        EditorToolWindowSidebar.Left, FontAwesome5.ProjectDiagram, "Hierarchy");
+                    Vector2F min = ImGui.GetItemRectMin();
+                    Vector2F max = ImGui.GetItemRectMax();
+                    center = new Vector2F((min.X + max.X) * 0.5f, (min.Y + max.Y) * 0.5f);
+                    accentColor = ImGui.GetColorU32(EditorTheme.Accent);
+                    accentHoverColor = ImGui.GetColorU32(EditorTheme.AccentHover);
+                    ImGui.End();
+                });
+            }
+
+            ImDrawData closedData = RenderProbe();
+            Assert.False(ContainsColor(closedData, accentColor) || ContainsColor(closedData, accentHoverColor));
+
+            ImGuiIoPtr io = ImGui.GetIo();
+            io.AddMousePosEvent(center.X, center.Y);
+            RenderProbe();
+            RenderProbe();
+            io.AddMouseButtonEvent(0, true);
+            RenderProbe();
+            io.AddMouseButtonEvent(0, false);
+            RenderProbe();
+            RenderProbe();
+
+            Assert.True(manager.IsVisible(EditorToolWindowId.Hierarchy));
+            ImDrawData activeData = RenderProbe();
+            Assert.True(ContainsColor(activeData, accentColor) || ContainsColor(activeData, accentHoverColor));
+
+            io.AddMouseButtonEvent(0, true);
+            RenderProbe();
+            io.AddMouseButtonEvent(0, false);
+            RenderProbe();
+            RenderProbe();
+
+            Assert.False(manager.IsVisible(EditorToolWindowId.Hierarchy));
+            Assert.True(manager.IsSidebarButtonVisible(EditorToolWindowId.Hierarchy));
+            ImDrawData hiddenData = RenderProbe();
+            Assert.False(ContainsColor(hiddenData, accentColor) || ContainsColor(hiddenData, accentHoverColor));
+        }
+
+        private static bool ContainsColor(ImDrawData drawData, uint color)
+        {
+            for (int i = 0; i < drawData.CmdListsCount; i++)
+            {
+                ImDrawListPtr list = drawData.CmdListsRange[i];
+                ImVectorG<ImDrawVert> vertices = list.VtxBuffer;
+                for (int v = 0; v < vertices.Size; v++)
+                {
+                    if (vertices[v].Col == color)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

@@ -79,7 +79,17 @@ namespace Alis.App.Engine.Editor
 
             Vector2F pos = ImGui.GetWindowPos();
             Vector2F size = ImGui.GetWindowSize();
-            spaceWork.ToolWindows.ObserveWindowBounds(id, pos, size, ImGui.IsWindowDocked());
+            bool docked = ImGui.IsWindowDocked();
+            if (docked)
+            {
+                uint dockId = ImGui.GetWindowDockId();
+                if (dockId != 0)
+                {
+                    spaceWork.ToolWindows.RegisterDock(id, dockId);
+                }
+            }
+
+            spaceWork.ToolWindows.ObserveWindowBounds(id, pos, size, docked);
         }
 
         /// <summary>

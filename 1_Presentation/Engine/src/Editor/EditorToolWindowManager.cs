@@ -210,6 +210,8 @@ namespace Alis.App.Engine.Editor
         /// <summary>Last dock quadrant observed for each tool window.</summary>
         private readonly Dictionary<EditorToolWindowId, int> _observedRegions =
             new Dictionary<EditorToolWindowId, int>();
+        /// <summary>Tool window buttons explicitly removed from the sidebars.</summary>
+        private readonly HashSet<EditorToolWindowId> _sidebarHidden = new HashSet<EditorToolWindowId>();
 
         /// <summary>
         ///     Initializes every tool window as visible in its default sidebar.
@@ -234,6 +236,12 @@ namespace Alis.App.Engine.Editor
         ///     Gets whether the tool window is currently open.
         /// </summary>
         public bool IsVisible(EditorToolWindowId id) => !_visible.TryGetValue(id, out bool visible) || visible;
+
+        /// <summary>
+        ///     Gets whether the tool window currently has a button in a sidebar. Closing a window
+        ///     by clicking its sidebar button keeps the button; the Hide action removes it.
+        /// </summary>
+        public bool IsSidebarButtonVisible(EditorToolWindowId id) => !_sidebarHidden.Contains(id);
 
         /// <summary>
         ///     Gets the sidebar that currently hosts the tool window button.
@@ -531,6 +539,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void Show(EditorToolWindowId id)
         {
+            _sidebarHidden.Remove(id);
             if (IsVisible(id))
             {
                 return;
@@ -545,6 +554,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void ShowAndFocus(EditorToolWindowId id)
         {
+            _sidebarHidden.Remove(id);
             bool wasVisible = IsVisible(id);
             _visible[id] = true;
             if (!wasVisible)
@@ -556,13 +566,22 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Hides a tool window.
+        ///     Hides a tool window while keeping its sidebar button so it can be toggled back.
         /// </summary>
         public void Hide(EditorToolWindowId id)
         {
             _visible[id] = false;
             _focusPending.Remove(id);
             _restorePending.Remove(id);
+        }
+
+        /// <summary>
+        ///     Hides a tool window and removes its sidebar button. Reopen it from the Window menu.
+        /// </summary>
+        public void HideFromSidebar(EditorToolWindowId id)
+        {
+            Hide(id);
+            _sidebarHidden.Add(id);
         }
 
         /// <summary>
@@ -625,6 +644,7 @@ namespace Alis.App.Engine.Editor
             }
 
             _observedRegions.Clear();
+            _sidebarHidden.Clear();
             ActiveLayout = layout;
             return true;
         }
@@ -648,6 +668,11 @@ namespace Alis.App.Engine.Editor
                 if (!IsVisible(id))
                 {
                     state.Hidden.Add(id.ToString());
+                }
+
+                if (!IsSidebarButtonVisible(id))
+                {
+                    state.SidebarHidden.Add(id.ToString());
                 }
             }
 
@@ -714,9 +739,26 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
+            HashSet<EditorToolWindowId> sidebarHidden = new HashSet<EditorToolWindowId>();
+            if (state.SidebarHidden != null)
+            {
+                for (int i = 0; i < state.SidebarHidden.Count; i++)
+                {
+                    if (Enum.TryParse(state.SidebarHidden[i], true, out EditorToolWindowId id))
+                    {
+                        sidebarHidden.Add(id);
+                    }
+                }
+            }
+
+            _sidebarHidden.Clear();
             foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
             {
-                _visible[id] = !hidden.Contains(id);
+                _visible[id] = !hidden.Contains(id) && !sidebarHidden.Contains(id);
+                if (sidebarHidden.Contains(id))
+                {
+                    _sidebarHidden.Add(id);
+                }
             }
 
             _restorePending.Clear();
@@ -764,6 +806,7 @@ namespace Alis.App.Engine.Editor
             _focusPending.Clear();
             _dockIds.Clear();
             _observedRegions.Clear();
+            _sidebarHidden.Clear();
             _layoutRequested = false;
             _resetSidebarRequested = false;
             ActiveLayout = EditorWorkspaceLayout.Default;
@@ -787,6 +830,7 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public void ShowAll()
         {
+            _sidebarHidden.Clear();
             foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
             {
                 if (!IsVisible(id))

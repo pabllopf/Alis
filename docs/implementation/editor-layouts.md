@@ -31,8 +31,8 @@ browser hosts use the Engine2D storage bridge):
   `Wide`).
 - `imguiSettings` — full ImGui ini snapshot containing the dock tree, tab groups, window
   dock/floating positions and window sizes.
-- `toolWindows` — sidebar ordering and top/bottom sections, hidden-tool-window list and
-  `ShowToolWindowNames`.
+- `toolWindows` — sidebar ordering and top/bottom sections, hidden-tool-window list,
+  `sidebarHidden` removed-button list and `ShowToolWindowNames`.
 
 Changes are captured automatically every 30 frames (~0.5 s at 60 FPS) when the serialized
 layout differs from the last saved snapshot, and again before switching projects or exiting the

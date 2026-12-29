@@ -160,9 +160,10 @@ Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
 
 ## Components
 
-- **Tool strips:** transparent buttons on `Background`, hover `SurfaceHover`, active `Selection`
-  and a 2 px blue marker for open tool windows. Hiding a tool window removes its sidebar button;
-  reopen it from the top **Window** menu.
+- **Tool strips:** inactive buttons are transparent on `Background` with secondary/muted icons;
+  open tool windows display a rounded `Accent` blue button with a light outline and white icon.
+  Clicking a button toggles its window open/closed (closing releases the docked space); the
+  context-menu Hide action removes the button and the window reopens from the top **Window** menu.
 - **Tool windows:** `Panel` background, `PanelAlt` active title, `Background` inactive title and
   menu bar; tabs use `Background` for the strip and `PanelAlt` for the active tab.
 - **Top playback bar:** keeps the menu bar `Background` and shows three centered rounded

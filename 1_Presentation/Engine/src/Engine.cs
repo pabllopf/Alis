@@ -1898,7 +1898,8 @@ namespace Alis.App.Engine
             int count = 0;
             for (int i = 0; i < items.Count; i++)
             {
-                if (_spaceWork.IsToolWindowAvailable(items[i]) && _spaceWork.ToolWindows.IsVisible(items[i]))
+                if (_spaceWork.IsToolWindowAvailable(items[i]) &&
+                    _spaceWork.ToolWindows.IsSidebarButtonVisible(items[i]))
                 {
                     count++;
                 }
@@ -1918,7 +1919,8 @@ namespace Alis.App.Engine
             for (int i = 0; i < items.Count; i++)
             {
                 EditorToolWindowId id = items[i];
-                if (!_spaceWork.IsToolWindowAvailable(id) || !_spaceWork.ToolWindows.IsVisible(id))
+                if (!_spaceWork.IsToolWindowAvailable(id) ||
+                    !_spaceWork.ToolWindows.IsSidebarButtonVisible(id))
                 {
                     continue;
                 }
@@ -2109,45 +2111,37 @@ namespace Alis.App.Engine
         {
             EditorToolWindowManager manager = _spaceWork.ToolWindows;
             bool visible = manager.IsVisible(id);
+            bool sidebarButtonVisible = manager.IsSidebarButtonVisible(id);
             bool notificationsButton = id == EditorToolWindowId.Notifications;
-            Vector4F textColor = visible ? EditorTheme.TextPrimary : EditorTheme.TextMuted;
-            if (notificationsButton && visible)
+            if (visible)
             {
-                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Selection);
-                ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.WithAlpha(EditorTheme.Accent, 0.55f));
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Accent);
+                ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.AccentHover);
                 ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.AccentPressed);
                 ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextPrimary);
+                ImGui.PushStyleColor(ImGuiCol.Border, EditorTheme.SelectionBorder);
+                ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 6f);
             }
             else
             {
-                PushSidebarButtonStyle(textColor);
-            }
-
-            if (notificationsButton)
-            {
-                ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 6f);
+                PushSidebarButtonStyle(EditorTheme.TextSecondary);
             }
 
             bool clicked = ImGui.Button($"{icon}##sidebar{id}", new Vector2F(EditorTheme.ToolButtonSize, EditorTheme.ToolButtonSize));
             bool hovered = ImGui.IsItemHovered();
             Vector2F min = ImGui.GetItemRectMin();
             Vector2F max = ImGui.GetItemRectMax();
-            ImGui.PopStyleColor(4);
-            if (notificationsButton)
+            if (visible)
             {
                 ImGui.PopStyleVar();
+                ImGui.PopStyleColor(5);
             }
-
-            if (visible && !notificationsButton)
+            else
             {
-                ImGui.GetWindowDrawList().AddRectFilled(
-                    new Vector2F(min.X + 1f, min.Y + 5f),
-                    new Vector2F(min.X + 3f, max.Y - 5f),
-                    ImGui.GetColorU32(EditorTheme.Accent),
-                    1f);
+                ImGui.PopStyleColor(4);
             }
 
-            if (notificationsButton && visible && _spaceWork?.Notifications?.UnreadCount > 0)
+            if (notificationsButton && _spaceWork?.Notifications?.UnreadCount > 0)
             {
                 ImDrawListPtr drawList = ImGui.GetWindowDrawList();
                 Vector2F dot = new Vector2F(max.X - 7f, min.Y + 7f);
@@ -2171,6 +2165,12 @@ namespace Alis.App.Engine
             {
                 if (ImGui.GetIo().KeyShift)
                 {
+                    manager.HideFromSidebar(id);
+                }
+                else if (visible)
+                {
+                    // Second click closes the window and releases its docked space, keeping the
+                    // sidebar button available to reopen it.
                     manager.Hide(id);
                 }
                 else
@@ -2193,7 +2193,7 @@ namespace Alis.App.Engine
             if (ImGui.BeginPopup(contextPopupId))
             {
                 SidebarContextMenuId = contextPopupId;
-                if (ImGui.MenuItem(Loc.T("Hide") + "##sidebarHide", string.Empty, false, visible))
+                if (ImGui.MenuItem(Loc.T("Hide") + "##sidebarHide", string.Empty, false, sidebarButtonVisible))
                 {
                     HideSidebarToolWindow(id);
                 }
@@ -2260,10 +2260,10 @@ namespace Alis.App.Engine
         /// <summary>Gets the popup identifier currently rendered for a sidebar context menu.</summary>
         internal string SidebarContextMenuId { get; private set; } = string.Empty;
 
-        /// <summary>Hides a tool window from the sidebar context menu.</summary>
+        /// <summary>Hides a tool window and removes its sidebar button.</summary>
         internal void HideSidebarToolWindow(EditorToolWindowId id)
         {
-            _spaceWork?.ToolWindows?.Hide(id);
+            _spaceWork?.ToolWindows?.HideFromSidebar(id);
         }
 
         /// <summary>Moves a tool window to the requested sidebar and section.</summary>

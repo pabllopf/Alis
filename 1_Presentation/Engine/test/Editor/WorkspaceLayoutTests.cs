@@ -78,7 +78,8 @@ namespace Alis.App.Engine.Test
                     LeftBottom = {nameof(EditorToolWindowId.Console)},
                     RightTop = {nameof(EditorToolWindowId.Inspector)},
                     RightBottom = {nameof(EditorToolWindowId.Metrics)},
-                    Hidden = {nameof(EditorToolWindowId.Export)}
+                    Hidden = {nameof(EditorToolWindowId.Export)},
+                    SidebarHidden = {nameof(EditorToolWindowId.Preview)}
                 }
             };
 
@@ -94,6 +95,7 @@ namespace Alis.App.Engine.Test
             Assert.Equal(settings.ToolWindows.RightTop, restored.ToolWindows.RightTop);
             Assert.Equal(settings.ToolWindows.RightBottom, restored.ToolWindows.RightBottom);
             Assert.Equal(settings.ToolWindows.Hidden, restored.ToolWindows.Hidden);
+            Assert.Equal(settings.ToolWindows.SidebarHidden, restored.ToolWindows.SidebarHidden);
 
             Assert.False(ProjectLayoutCodec.TryDeserialize(string.Empty, out _, out _));
             Assert.False(ProjectLayoutCodec.TryDeserialize("[]", out _, out _));

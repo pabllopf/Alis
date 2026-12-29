@@ -27,6 +27,9 @@ namespace Alis.App.Engine.Editor
         /// <summary>Gets or sets identifiers of hidden tool windows.</summary>
         public List<string> Hidden { get; set; } = new List<string>();
 
+        /// <summary>Gets or sets identifiers whose sidebar buttons were explicitly removed.</summary>
+        public List<string> SidebarHidden { get; set; } = new List<string>();
+
         /// <summary>Creates a deep copy.</summary>
         public EditorToolWindowLayoutState Clone() => new EditorToolWindowLayoutState
         {
@@ -35,7 +38,8 @@ namespace Alis.App.Engine.Editor
             LeftBottom = new List<string>(LeftBottom ?? new List<string>()),
             RightTop = new List<string>(RightTop ?? new List<string>()),
             RightBottom = new List<string>(RightBottom ?? new List<string>()),
-            Hidden = new List<string>(Hidden ?? new List<string>())
+            Hidden = new List<string>(Hidden ?? new List<string>()),
+            SidebarHidden = new List<string>(SidebarHidden ?? new List<string>())
         };
     }
 
@@ -85,7 +89,8 @@ namespace Alis.App.Engine.Editor
             AppendArray(builder, "leftBottom", value.ToolWindows.LeftBottom, true);
             AppendArray(builder, "rightTop", value.ToolWindows.RightTop, true);
             AppendArray(builder, "rightBottom", value.ToolWindows.RightBottom, true);
-            AppendArray(builder, "hidden", value.ToolWindows.Hidden, false);
+            AppendArray(builder, "hidden", value.ToolWindows.Hidden, true);
+            AppendArray(builder, "sidebarHidden", value.ToolWindows.SidebarHidden, false);
             builder.Append("  }\n}\n");
             return builder.ToString();
         }
@@ -155,6 +160,7 @@ namespace Alis.App.Engine.Editor
                     ReadStringArray(toolsElement, "rightTop", tools.RightTop);
                     ReadStringArray(toolsElement, "rightBottom", tools.RightBottom);
                     ReadStringArray(toolsElement, "hidden", tools.Hidden);
+                    ReadStringArray(toolsElement, "sidebarHidden", tools.SidebarHidden);
                 }
 
                 if (!EditorWorkspaceLayouts.TryParse(result.ActiveLayout, out EditorWorkspaceLayout parsedLayout))
