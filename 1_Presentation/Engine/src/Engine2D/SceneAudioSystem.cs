@@ -250,7 +250,7 @@ namespace Alis.App.Engine.Engine2D
 
             float volume = EngineMath.Clamp(float.IsNaN(sceneObject.AudioVolume) ? 0f : sceneObject.AudioVolume, 0f, 1f);
             float maxDistance = EngineMathF.Max(0.001f, float.IsNaN(sceneObject.AudioMaxDistance) ? 1f : sceneObject.AudioMaxDistance);
-            Vector2F position = sceneObject.Position;
+            Vector2F position = SceneHierarchy.GetWorldPosition(_scene, sceneObject);
 
             if (definition.Loop)
             {
@@ -385,7 +385,8 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = _scene.Objects[i];
-                if (sceneObject == null || !sceneObject.Active || !sceneObject.AudioEnabled || !sceneObject.AudioPlayOnStart || sceneObject.AudioClipId <= 0)
+                if (sceneObject == null || !SceneHierarchy.IsActiveInHierarchy(_scene, sceneObject) ||
+                    !sceneObject.AudioEnabled || !sceneObject.AudioPlayOnStart || sceneObject.AudioClipId <= 0)
                 {
                     continue;
                 }

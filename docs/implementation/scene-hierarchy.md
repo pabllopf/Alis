@@ -1,0 +1,40 @@
+# Scene GameObject hierarchy
+
+Scene objects support Unity-style parent/child relationships for logical grouping and inherited
+transforms.
+
+## Model and transforms
+
+- `SceneObject.ParentId` stores the parent object identifier (`0` for scene roots) and is
+  serialized by `SceneDocumentCodec`.
+- `Position`, `Rotation` and `Scale` are local values relative to the parent transform; root
+  objects keep the previous world-space semantics because they have no parent.
+- `SceneHierarchy` resolves the composed world transform and inherited `Active`/`Visible`
+  state. World position, rotation and scale are composed through the full ancestor chain:
+  child local position is scaled and rotated by the parent, rotations add, and scales multiply.
+- `SceneHierarchy.SetParent` preserves world position, rotation and scale by default while
+  recomputing the local transform relative to the new parent. Self-parenting, missing parents
+  and cycles are rejected; deserialization normalizes corrupt parent links.
+- Rendering, hit testing, selection bounds, gizmos, physics, ECS sync, gameplay, camera follow,
+  spatial audio, animation/scripts and runtime metrics use the resolved hierarchy transforms
+  and inherited active/visible state.
+- Deleting a parent deletes its descendants and removes joints that reference any removed
+  object. Duplicating or copy/pasting a parent includes its descendant subtree with remapped
+  parent links.
+
+## Hierarchy window and context menu
+
+- The Hierarchy window renders a nested tree with expand/collapse arrows and indentation.
+  Search keeps matching objects, their ancestor path and descendants of matching parents.
+- Dragging one hierarchy object onto another parents the dragged object under the drop target
+  while preserving its world transform.
+- The GameObject context menu adds **Set Parent** (including **None** to unparent) and
+  **Create Empty Child** now creates a real child of the targeted object.
+- Inactive-in-hierarchy rows are dimmed; toggling a parent's active state disables its
+  descendants without changing their individual active flags.
+
+## Verification
+
+`SceneHierarchyTests` covers transform composition, inherited active/visible state, reparenting
+with world-transform preservation, cycle rejection, codec round-trip and corrupt-link
+normalization, editor create/duplicate/delete/undo behavior and nested hierarchy rendering.

@@ -315,6 +315,7 @@ namespace Alis.App.Engine.Engine2D
                     }
                 }
 
+                SceneHierarchy.NormalizeParents(document);
                 scene = document;
                 return true;
             }
@@ -381,6 +382,7 @@ namespace Alis.App.Engine.Engine2D
             builder.Append('{');
             bool first = true;
             AppendInt(builder, ref first, "Id", sceneObject.Id);
+            AppendInt(builder, ref first, "ParentId", sceneObject.ParentId);
             AppendString(builder, ref first, "Name", sceneObject.Name);
             AppendBool(builder, ref first, "Active", sceneObject.Active);
             AppendBool(builder, ref first, "Visible", sceneObject.Visible);
@@ -704,6 +706,7 @@ namespace Alis.App.Engine.Engine2D
             SceneObject sceneObject = new SceneObject
             {
                 Id = GetInt(values, "Id", 0),
+                ParentId = EngineMath.Max(0, GetInt(values, "ParentId", 0)),
                 Name = GetString(values, "Name", "GameObject"),
                 Active = GetBool(values, "Active", true),
                 Visible = GetBool(values, "Visible", true),

@@ -1537,10 +1537,14 @@ namespace Alis.App.Engine.Menus
             }
 
             SceneObject parent = editor.GetSelectedObject();
-            Vector2F spawn = parent != null
-                ? new Vector2F(parent.Position.X + 32f, parent.Position.Y + 32f)
-                : new Vector2F(editor.ViewCenter.X, editor.ViewCenter.Y);
-            editor.CreateObjectNamed(SceneShapeKind.Empty, "Child", spawn);
+            if (parent != null)
+            {
+                editor.CreateChildObject(parent, SceneShapeKind.Empty, "Child");
+                return;
+            }
+
+            editor.CreateObjectNamed(SceneShapeKind.Empty, "Child",
+                new Vector2F(editor.ViewCenter.X, editor.ViewCenter.Y));
         }
 
         /// <summary>

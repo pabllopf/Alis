@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
@@ -25,6 +26,10 @@ namespace Alis.App.Engine.Windows
         /// The ui text buffer
         /// </summary>
         private readonly UiTextBuffer _searchBuffer = new UiTextBuffer(128);
+        /// <summary>Objects whose hierarchy subtrees are collapsed.</summary>
+        private readonly HashSet<int> _collapsedObjects = new HashSet<int>();
+        /// <summary>ImGui drag-drop payload type for hierarchy drag and drop.</summary>
+        internal const string HierarchyPayloadType = "ALIS_HIERARCHY_OBJECT";
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="SolutionWindow" /> class.
@@ -128,79 +133,236 @@ namespace Alis.App.Engine.Windows
         /// <param name="filter">The filter</param>
         private void RenderObjects(EditorState editor, string filter)
         {
-            List<SceneObject> ordered = new List<SceneObject>(editor.Scene.Objects);
-            ordered.Sort((a, b) =>
-            {
-                int order = a.Order.CompareTo(b.Order);
-                if (order != 0)
-                {
-                    return order;
-                }
-
-                return a.Id.CompareTo(b.Id);
-            });
-
-            if (ordered.Count == 0)
+            List<SceneObject> roots = SceneHierarchy.GetRoots(editor.Scene);
+            if (roots.Count == 0)
             {
                 ImGui.TextDisabled(Loc.T("The scene is empty."));
                 return;
             }
 
-            for (int i = 0; i < ordered.Count; i++)
+            HashSet<int> filterMatches = null;
+            if (!string.IsNullOrEmpty(filter))
             {
-                SceneObject sceneObject = ordered[i];
-                if (!string.IsNullOrEmpty(filter) &&
-                    sceneObject.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0)
+                filterMatches = new HashSet<int>();
+                for (int i = 0; i < editor.Scene.Objects.Count; i++)
                 {
-                    continue;
-                }
-
-                ImGui.PushId(sceneObject.Id);
-                string icon = GetShapeIcon(sceneObject.Shape);
-                bool selected = editor.IsSelected(sceneObject.Id);
-                float rowWidth = ImGui.GetContentRegionAvail().X;
-                float selectableWidth = MathF.Max(60f, rowWidth - 68f);
-                if (ImGui.Selectable($"{icon} {sceneObject.Name}##{sceneObject.Id}", selected, ImGuiSelectableFlags.None, new Vector2F(selectableWidth, 0f)))
-                {
-                    ImGuiIoPtr io = ImGui.GetIo();
-                    bool additive = io.KeyCtrl || io.KeySuper || io.KeyShift;
-                    if (additive)
+                    SceneObject candidate = editor.Scene.Objects[i];
+                    if (candidate == null)
                     {
-                        editor.ToggleSelection(sceneObject.Id);
+                        continue;
                     }
-                    else
+
+                    bool matches = candidate.Name != null &&
+                                   candidate.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (!matches)
                     {
-                        SelectHierarchyObject(editor, sceneObject);
-                        if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
+                        for (int a = 0; a < editor.Scene.Objects.Count; a++)
                         {
-                            editor.FrameSelected();
+                            SceneObject ancestor = editor.Scene.Objects[a];
+                            if (ancestor != null && ancestor.Id != candidate.Id &&
+                                ancestor.Name != null &&
+                                ancestor.Name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 &&
+                                SceneHierarchy.HasAncestor(editor.Scene, candidate, ancestor.Id))
+                            {
+                                matches = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if (matches)
+                    {
+                        for (int a = 0; a < editor.Scene.Objects.Count; a++)
+                        {
+                            SceneObject ancestor = editor.Scene.Objects[a];
+                            if (ancestor != null &&
+                                (ancestor.Id == candidate.Id || SceneHierarchy.HasAncestor(editor.Scene, candidate, ancestor.Id)))
+                            {
+                                filterMatches.Add(ancestor.Id);
+                            }
                         }
                     }
                 }
+            }
 
-                if (ImGui.BeginPopupContextItem("##ObjectContext"))
+            bool rendered = false;
+            for (int i = 0; i < roots.Count; i++)
+            {
+                rendered |= RenderObjectNode(editor, roots[i], filterMatches, 0, !string.IsNullOrEmpty(filter));
+            }
+
+            if (!rendered)
+            {
+                ImGui.TextDisabled(Loc.T("No matching objects."));
+            }
+        }
+
+        /// <summary>Renders one hierarchy row and its children recursively.</summary>
+        private bool RenderObjectNode(EditorState editor, SceneObject sceneObject, HashSet<int> filterMatches,
+            int depth, bool forceExpanded)
+        {
+            if (sceneObject == null || (filterMatches != null && !filterMatches.Contains(sceneObject.Id)))
+            {
+                return false;
+            }
+
+            List<SceneObject> children = SceneHierarchy.GetChildren(editor.Scene, sceneObject.Id);
+            bool hasChildren = children.Count > 0;
+            bool collapsed = !forceExpanded && _collapsedObjects.Contains(sceneObject.Id);
+            float baseX = ImGui.GetCursorPosX();
+            const float arrowWidth = 18f;
+            const float indentWidth = 14f;
+            ImGui.SetCursorPosX(baseX + depth * indentWidth);
+            ImGui.PushId(sceneObject.Id);
+
+            if (hasChildren)
+            {
+                if (ImGui.ArrowButton($"##HierarchyExpand{sceneObject.Id}",
+                        collapsed ? ImGuiDir.Right : ImGuiDir.Down))
                 {
-                    GameObjectContextMenu.Render(SpaceWork, editor, sceneObject);
-                    ImGui.EndPopup();
+                    if (!_collapsedObjects.Add(sceneObject.Id))
+                    {
+                        _collapsedObjects.Remove(sceneObject.Id);
+                    }
+                }
+            }
+            else
+            {
+                ImGui.Dummy(new Vector2F(arrowWidth, ImGui.GetFrameHeight()));
+            }
+
+            ImGui.SameLine(0f, 4f);
+            string icon = GetShapeIcon(sceneObject.Shape);
+            bool selected = editor.IsSelected(sceneObject.Id);
+            bool activeInHierarchy = SceneHierarchy.IsActiveInHierarchy(editor.Scene, sceneObject);
+            if (!activeInHierarchy)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.TextMuted);
+            }
+
+            float rowWidth = ImGui.GetContentRegionAvail().X;
+            float selectableWidth = MathF.Max(60f, rowWidth - 68f);
+            if (ImGui.Selectable($"{icon} {sceneObject.Name}##{sceneObject.Id}", selected, ImGuiSelectableFlags.None,
+                    new Vector2F(selectableWidth, 0f)))
+            {
+                ImGuiIoPtr io = ImGui.GetIo();
+                bool additive = io.KeyCtrl || io.KeySuper || io.KeyShift;
+                if (additive)
+                {
+                    editor.ToggleSelection(sceneObject.Id);
+                }
+                else
+                {
+                    SelectHierarchyObject(editor, sceneObject);
+                    if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
+                    {
+                        editor.FrameSelected();
+                    }
+                }
+            }
+
+            if (!activeInHierarchy)
+            {
+                ImGui.PopStyleColor();
+            }
+
+            if (ImGui.BeginPopupContextItem("##ObjectContext"))
+            {
+                GameObjectContextMenu.Render(SpaceWork, editor, sceneObject);
+                ImGui.EndPopup();
+            }
+
+            RenderHierarchyDragDrop(editor, sceneObject);
+
+            ImGui.SameLine();
+            string visibleIcon = sceneObject.Visible ? FontAwesome5.Eye : FontAwesome5.EyeSlash;
+            if (EditorUi.ToolbarButton($"{visibleIcon}##Vis{sceneObject.Id}",
+                    sceneObject.Visible ? Loc.T("Hide") : Loc.T("Show"), false, !editor.IsPlaying))
+            {
+                editor.BeforeChange();
+                sceneObject.Visible = !sceneObject.Visible;
+            }
+
+            ImGui.SameLine();
+            string lockIcon = sceneObject.Locked ? FontAwesome5.Lock : FontAwesome5.Unlock;
+            if (EditorUi.ToolbarButton($"{lockIcon}##Lock{sceneObject.Id}",
+                    sceneObject.Locked ? Loc.T("Unlock") : Loc.T("Lock"), false, !editor.IsPlaying))
+            {
+                editor.BeforeChange();
+                sceneObject.Locked = !sceneObject.Locked;
+            }
+
+            ImGui.PopId();
+
+            if (hasChildren && !collapsed)
+            {
+                for (int i = 0; i < children.Count; i++)
+                {
+                    RenderObjectNode(editor, children[i], filterMatches, depth + 1, forceExpanded);
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Allows dragging hierarchy objects onto other objects to parent them.</summary>
+        private static void RenderHierarchyDragDrop(EditorState editor, SceneObject sceneObject)
+        {
+            if (editor == null || sceneObject == null || editor.IsPlaying)
+            {
+                return;
+            }
+
+            if (ImGui.BeginDragDropSource())
+            {
+                try
+                {
+                    IntPtr data = Marshal.AllocHGlobal(sizeof(int));
+                    try
+                    {
+                        Marshal.WriteInt32(data, sceneObject.Id);
+                        ImGui.SetDragDropPayload(HierarchyPayloadType, data, sizeof(int));
+                    }
+                    finally
+                    {
+                        Marshal.FreeHGlobal(data);
+                    }
+
+                    ImGui.TextUnformatted(sceneObject.Name);
+                }
+                finally
+                {
+                    ImGui.EndDragDropSource();
+                }
+            }
+
+            if (!ImGui.BeginDragDropTarget())
+            {
+                return;
+            }
+
+            try
+            {
+                ImGuiPayload payload = ImGui.AcceptDragDropPayload(HierarchyPayloadType,
+                    ImGuiDragDropFlags.AcceptBeforeDelivery | ImGuiDragDropFlags.AcceptNoDrawDefaultRect);
+                if (payload.Data == IntPtr.Zero || payload.DataSize < sizeof(int))
+                {
+                    return;
                 }
 
-                ImGui.SameLine();
-                string visibleIcon = sceneObject.Visible ? FontAwesome5.Eye : FontAwesome5.EyeSlash;
-                if (EditorUi.ToolbarButton($"{visibleIcon}##Vis{sceneObject.Id}", sceneObject.Visible ? Loc.T("Hide") : Loc.T("Show"), false, !editor.IsPlaying))
+                int draggedId = Marshal.ReadInt32(payload.Data);
+                if (payload.Delivery != 0 && draggedId != sceneObject.Id)
                 {
-                    editor.BeforeChange();
-                    sceneObject.Visible = !sceneObject.Visible;
+                    SceneObject dragged = editor.Scene.FindObject(draggedId);
+                    if (dragged != null)
+                    {
+                        editor.SetParent(dragged, sceneObject, true);
+                    }
                 }
-
-                ImGui.SameLine();
-                string lockIcon = sceneObject.Locked ? FontAwesome5.Lock : FontAwesome5.Unlock;
-                if (EditorUi.ToolbarButton($"{lockIcon}##Lock{sceneObject.Id}", sceneObject.Locked ? Loc.T("Unlock") : Loc.T("Lock"), false, !editor.IsPlaying))
-                {
-                    editor.BeforeChange();
-                    sceneObject.Locked = !sceneObject.Locked;
-                }
-
-                ImGui.PopId();
+            }
+            finally
+            {
+                ImGui.EndDragDropTarget();
             }
         }
 

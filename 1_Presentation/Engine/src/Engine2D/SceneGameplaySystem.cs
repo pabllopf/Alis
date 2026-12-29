@@ -100,7 +100,8 @@ namespace Alis.App.Engine.Engine2D
             {
                 ref SceneEcsLink link = ref entity.Get<SceneEcsLink>();
                 SceneObject sceneObject = runtime.Scene.FindObject(link.ObjectId);
-                if (sceneObject == null || sceneObject.Behaviors == null)
+                if (sceneObject == null || sceneObject.Behaviors == null ||
+                    !SceneHierarchy.IsActiveInHierarchy(runtime.Scene, sceneObject))
                 {
                     continue;
                 }
@@ -159,7 +160,8 @@ namespace Alis.App.Engine.Engine2D
             {
                 ref SceneEcsLink link = ref entity.Get<SceneEcsLink>();
                 SceneObject sceneObject = runtime.Scene.FindObject(link.ObjectId);
-                if (sceneObject == null || sceneObject.Behaviors == null)
+                if (sceneObject == null || sceneObject.Behaviors == null ||
+                    !SceneHierarchy.IsActiveInHierarchy(runtime.Scene, sceneObject))
                 {
                     continue;
                 }
@@ -239,9 +241,13 @@ namespace Alis.App.Engine.Engine2D
             }
             else
             {
+                Vector2F worldDelta = new Vector2F(
+                    moveX * speed * deltaTime,
+                    moveY * speed * deltaTime - (jumpPressed ? jump * deltaTime : 0f));
+                Vector2F localDelta = SceneHierarchy.WorldDeltaToLocalDelta(runtime.Scene, sceneObject, worldDelta);
                 sceneObject.Position = new Vector2F(
-                    sceneObject.Position.X + moveX * speed * deltaTime,
-                    sceneObject.Position.Y + moveY * speed * deltaTime - (jumpPressed ? jump * deltaTime : 0f));
+                    sceneObject.Position.X + localDelta.X,
+                    sceneObject.Position.Y + localDelta.Y);
                 sceneObject.Velocity = new Vector2F(moveX * speed, moveY * speed);
             }
 
@@ -328,7 +334,8 @@ namespace Alis.App.Engine.Engine2D
             sceneObject.AngularVelocity = angularSpeed;
             if (runtime.Physics != null)
             {
-                runtime.Physics.SetBodyTransform(sceneObject.Id, sceneObject.Position, rotation);
+                SceneWorldTransform world = SceneHierarchy.Resolve(runtime.Scene, sceneObject);
+                runtime.Physics.SetBodyTransform(sceneObject.Id, world.Position, world.Rotation);
             }
         }
 
@@ -353,7 +360,9 @@ namespace Alis.App.Engine.Engine2D
                 return;
             }
 
-            Vector2F delta = new Vector2F(target.Position.X - sceneObject.Position.X, target.Position.Y - sceneObject.Position.Y);
+            Vector2F targetWorld = SceneHierarchy.GetWorldPosition(runtime.Scene, target);
+            Vector2F selfWorld = SceneHierarchy.GetWorldPosition(runtime.Scene, sceneObject);
+            Vector2F delta = new Vector2F(targetWorld.X - selfWorld.X, targetWorld.Y - selfWorld.Y);
             float distance = EngineMathF.Sqrt(delta.X * delta.X + delta.Y * delta.Y);
             if (distance <= 0.0001f)
             {
@@ -375,9 +384,11 @@ namespace Alis.App.Engine.Engine2D
             else
             {
                 float step = EngineMathF.Min(distance, speed * deltaTime);
+                Vector2F localStep = SceneHierarchy.WorldDeltaToLocalDelta(runtime.Scene, sceneObject,
+                    new Vector2F(direction.X * step, direction.Y * step));
                 sceneObject.Position = new Vector2F(
-                    sceneObject.Position.X + direction.X * step,
-                    sceneObject.Position.Y + direction.Y * step);
+                    sceneObject.Position.X + localStep.X,
+                    sceneObject.Position.Y + localStep.Y);
                 sceneObject.Velocity = velocity;
             }
         }
@@ -407,16 +418,13 @@ namespace Alis.App.Engine.Engine2D
             Vector2F position = new Vector2F(state.Origin.X + offsetX, state.Origin.Y);
             Vector2F velocity = new Vector2F(EngineMathF.Cos(phase) * EngineMathF.PI * 2f * frequency * range, 0f);
 
+            sceneObject.Position = position;
+            sceneObject.Velocity = velocity;
             if (runtime.Physics != null && runtime.Physics.TryGetBody(sceneObject.Id, out _))
             {
-                runtime.Physics.SetBodyTransform(sceneObject.Id, position, sceneObject.Rotation);
+                SceneWorldTransform world = SceneHierarchy.Resolve(runtime.Scene, sceneObject);
+                runtime.Physics.SetBodyTransform(sceneObject.Id, world.Position, world.Rotation);
             }
-            else
-            {
-                sceneObject.Position = position;
-            }
-
-            sceneObject.Velocity = velocity;
         }
 
         /// <summary>
@@ -439,7 +447,8 @@ namespace Alis.App.Engine.Engine2D
                     {
                         if (target != null && target.AudioSpatial)
                         {
-                            runtime.Audio.PlayClipAt(action.ClipId, target.Position, 1f, target.AudioMaxDistance);
+                            runtime.Audio.PlayClipAt(action.ClipId,
+                                SceneHierarchy.GetWorldPosition(runtime.Scene, target), 1f, target.AudioMaxDistance);
                         }
                         else
                         {

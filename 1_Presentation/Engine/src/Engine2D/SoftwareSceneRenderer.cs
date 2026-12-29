@@ -201,15 +201,16 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < ordered.Count; i++)
             {
                 SceneObject sceneObject = ordered[i];
-                if (!sceneObject.Visible || sceneObject.Shape == SceneShapeKind.Empty)
+                if (!SceneHierarchy.IsVisibleInHierarchy(scene, sceneObject) || sceneObject.Shape == SceneShapeKind.Empty)
                 {
                     LastCulledObjects++;
                     continue;
                 }
 
+                SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
                 if (options.FrustumCulling)
                 {
-                    Bounds2D bounds = SceneGeometry.GetBounds(sceneObject);
+                    Bounds2D bounds = SceneGeometry.GetBounds(sceneObject, scene);
                     if (!bounds.Intersects(cullBounds))
                     {
                         LastCulledObjects++;
@@ -217,17 +218,17 @@ namespace Alis.App.Engine.Engine2D
                     }
                 }
 
-                Vector2F screenCenter = view.WorldToScreen(sceneObject.Position);
+                Vector2F screenCenter = view.WorldToScreen(transform.Position);
                 if (options.PixelPerfect)
                 {
                     screenCenter = new Vector2F(EngineMathF.Round(screenCenter.X), EngineMathF.Round(screenCenter.Y));
                 }
 
                 Vector2F screenSize = new Vector2F(
-                    EngineMathF.Abs(sceneObject.Size.X * sceneObject.Scale.X) * zoom,
-                    EngineMathF.Abs(sceneObject.Size.Y * sceneObject.Scale.Y) * zoom);
+                    EngineMathF.Abs(sceneObject.Size.X * transform.Scale.X) * zoom,
+                    EngineMathF.Abs(sceneObject.Size.Y * transform.Scale.Y) * zoom);
                 Vector4F color = sceneObject.Color;
-                if (!sceneObject.Active)
+                if (!transform.Active)
                 {
                     color.W *= 0.35f;
                 }
@@ -260,7 +261,7 @@ namespace Alis.App.Engine.Engine2D
                     SoftwareTexture texture = GetTexture(texturePath, projectRoot);
                     if (texture != null)
                     {
-                        framebuffer.DrawSprite(texture, screenCenter, screenSize, sceneObject.Rotation, color,
+                        framebuffer.DrawSprite(texture, screenCenter, screenSize, transform.Rotation, color,
                             sceneObject.FlipX, sceneObject.FlipY, options.TextureFilter);
                         LastSpritesDrawn++;
                         LastObjectsDrawn++;
@@ -276,9 +277,9 @@ namespace Alis.App.Engine.Engine2D
                         break;
                     case SceneShapeKind.Line:
                     {
-                        Vector2F localA = SceneGeometry.LocalToWorld(sceneObject,
+                        Vector2F localA = transform.TransformPoint(
                             new Vector2F(-sceneObject.Size.X * 0.5f, 0f));
-                        Vector2F localB = SceneGeometry.LocalToWorld(sceneObject,
+                        Vector2F localB = transform.TransformPoint(
                             new Vector2F(sceneObject.Size.X * 0.5f, 0f));
                         Vector2F start = view.WorldToScreen(localA);
                         Vector2F end = view.WorldToScreen(localB);
@@ -293,7 +294,7 @@ namespace Alis.App.Engine.Engine2D
                         break;
                     }
                     default:
-                        framebuffer.FillRotatedRect(screenCenter, screenSize, sceneObject.Rotation, color);
+                        framebuffer.FillRotatedRect(screenCenter, screenSize, transform.Rotation, color);
                         break;
                 }
 

@@ -133,6 +133,9 @@ Learn/Community catalog.
   fields, and end with a centered **Add Component** button.
 - **Scene and node graph:** canvas `#191A1C`, subtle grid based on `TextPrimary` at 7–14% alpha,
   selection and gizmos use `AccentHover`; node cards are tinted with status/semantic accents.
+  The Hierarchy window renders nested parent/child trees with expand arrows, indentation,
+  drag-and-drop parenting and context-menu Set Parent / Create Empty Child actions; see
+  [scene-hierarchy.md](scene-hierarchy.md).
   In the Scene viewport, left-clicking an object selects it and reveals the Inspector when it was
   hidden; right-clicking an object opens the shared Unity-style GameObject context menu
   (clipboard, selection, references, creation submenus, components, view actions, toggle active

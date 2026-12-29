@@ -954,7 +954,9 @@ namespace Alis.App.Engine.Engine2D
                         }
                     }
 
-                    bool shouldBeEnabled = attachment.Enabled && owner.Active && !_pendingDestroy.Contains(owner.Id);
+                    bool shouldBeEnabled = attachment.Enabled &&
+                                           SceneHierarchy.IsActiveInHierarchy(runtime.Scene, owner) &&
+                                           !_pendingDestroy.Contains(owner.Id);
                     if (shouldBeEnabled && !instance.Enabled)
                     {
                         instance.Enabled = true;

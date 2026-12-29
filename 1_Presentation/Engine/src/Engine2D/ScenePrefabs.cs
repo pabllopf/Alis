@@ -1273,7 +1273,18 @@ namespace Alis.App.Engine.Engine2D
         /// <param name="map">The map</param>
         private static void RemapReferences(SceneObject sceneObject, Dictionary<int, int> map)
         {
-            if (sceneObject == null || sceneObject.NodeGraph == null)
+            if (sceneObject == null)
+            {
+                return;
+            }
+
+            if (sceneObject.ParentId > 0 &&
+                map.TryGetValue(sceneObject.ParentId, out int mappedParent))
+            {
+                sceneObject.ParentId = mappedParent;
+            }
+
+            if (sceneObject.NodeGraph == null)
             {
                 return;
             }

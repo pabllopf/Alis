@@ -464,7 +464,7 @@ namespace Alis.App.Engine.Editor
                     continue;
                 }
 
-                Bounds2D bounds = SceneGeometry.GetBounds(candidate);
+                Bounds2D bounds = SceneGeometry.GetBounds(candidate, Scene);
                 result = any ? result.Merge(bounds) : bounds;
                 any = true;
             }
@@ -1031,6 +1031,76 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Creates a new object parented under the supplied scene object. When no world position
+        ///     is specified the child is placed at the parent's world position (local zero).
+        /// </summary>
+        public SceneObject CreateChildObject(SceneObject parent, SceneShapeKind shape, string baseName = "Child",
+            Vector2F? worldPosition = null)
+        {
+            if (IsPlaying || parent == null || Scene.FindObject(parent.Id) == null)
+            {
+                return null;
+            }
+
+            Vector2F parentWorldPosition = SceneHierarchy.GetWorldPosition(Scene, parent);
+            Vector2F spawnPosition = worldPosition ?? parentWorldPosition;
+            SceneObject created = CreateObject(shape, spawnPosition);
+            if (created == null)
+            {
+                return null;
+            }
+
+            Vector2F actualSpawn = SceneHierarchy.GetWorldPosition(Scene, created);
+            SceneWorldTransform parentTransform = SceneHierarchy.Resolve(Scene, parent);
+            created.ParentId = parent.Id;
+            created.Position = parentTransform.InverseTransformPoint(actualSpawn);
+            created.Rotation = 0f;
+            created.Scale = new Vector2F(1f, 1f);
+            if (!string.IsNullOrWhiteSpace(baseName))
+            {
+                created.Name = MakeUniqueName(baseName);
+                SetStatus(Loc.F("Created {0}", created.Name));
+            }
+
+            return created;
+        }
+
+        /// <summary>
+        ///     Parents or unparents an object while preserving its world transform by default.
+        ///     Invalid parents (missing, self or descendants) are rejected.
+        /// </summary>
+        public bool SetParent(SceneObject child, SceneObject parent, bool keepWorldTransform = true)
+        {
+            if (IsPlaying || child == null)
+            {
+                return false;
+            }
+
+            if (!SceneHierarchy.CanSetParent(Scene, child, parent))
+            {
+                SetStatus(Loc.T("Cannot parent an object to itself or one of its children."));
+                return false;
+            }
+
+            int parentId = parent != null ? parent.Id : 0;
+            if (child.ParentId == parentId)
+            {
+                return false;
+            }
+
+            BeforeChange();
+            bool changed = SceneHierarchy.SetParent(Scene, child, parent, keepWorldTransform);
+            if (changed)
+            {
+                SetStatus(parent != null
+                    ? Loc.F("Parented {0} to {1}.", child.Name, parent.Name)
+                    : Loc.F("Unparented {0}.", child.Name));
+            }
+
+            return changed;
+        }
+
+        /// <summary>
         ///     Duplicates the selected object.
         /// </summary>
         public SceneObject DuplicateSelected()
@@ -1047,24 +1117,76 @@ namespace Alis.App.Engine.Editor
                 return null;
             }
 
-            BeforeChange();
-            _selectedObjectIds.Clear();
-            SceneObject firstCopy = null;
-            int order = Scene.GetNextOrder();
+            HashSet<int> copyIds = new HashSet<int>();
             for (int i = 0; i < targets.Count; i++)
             {
-                SceneObject source = targets[i];
+                List<SceneObject> subtree = SceneHierarchy.CollectSubtree(Scene, targets[i], true);
+                for (int s = 0; s < subtree.Count; s++)
+                {
+                    copyIds.Add(subtree[s].Id);
+                }
+            }
+
+            List<SceneObject> sources = new List<SceneObject>();
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate != null && copyIds.Contains(candidate.Id))
+                {
+                    sources.Add(candidate);
+                }
+            }
+
+            BeforeChange();
+            _selectedObjectIds.Clear();
+            Dictionary<int, int> idMap = new Dictionary<int, int>();
+            List<SceneObject> copies = new List<SceneObject>(sources.Count);
+            int order = Scene.GetNextOrder();
+            for (int i = 0; i < sources.Count; i++)
+            {
+                SceneObject source = sources[i];
                 SceneObject copy = source.Clone();
                 copy.Id = Scene.NextId++;
+                idMap[source.Id] = copy.Id;
                 copy.Name = MakeUniqueName(CopyBaseName(source.Name));
-                copy.Position = new Vector2F(source.Position.X + 16f, source.Position.Y + 16f);
                 copy.Order = order++;
                 Scene.Objects.Add(copy);
-                _selectedObjectIds.Add(copy.Id);
-                if (firstCopy == null)
+                copies.Add(copy);
+            }
+
+            for (int i = 0; i < copies.Count; i++)
+            {
+                SceneObject source = sources[i];
+                SceneObject copy = copies[i];
+                if (source.ParentId > 0 && idMap.TryGetValue(source.ParentId, out int mappedParent))
                 {
-                    firstCopy = copy;
+                    copy.ParentId = mappedParent;
                 }
+                else if (source.ParentId > 0 && Scene.FindObject(source.ParentId) != null)
+                {
+                    copy.ParentId = source.ParentId;
+                }
+                else
+                {
+                    copy.ParentId = 0;
+                }
+
+                bool topLevelCopy = copy.ParentId == 0 || !copyIds.Contains(source.ParentId);
+                if (topLevelCopy)
+                {
+                    SceneWorldTransform world = SceneHierarchy.Resolve(Scene, copy);
+                    SceneHierarchy.SetWorldTransform(Scene, copy,
+                        new Vector2F(world.Position.X + 16f, world.Position.Y + 16f),
+                        world.Rotation, world.Scale);
+                }
+
+                _selectedObjectIds.Add(copy.Id);
+            }
+
+            SceneObject firstCopy = copies.Count > 0 ? copies[0] : null;
+            if (firstCopy == null)
+            {
+                return null;
             }
 
             SelectedObjectId = firstCopy.Id;
@@ -1091,11 +1213,31 @@ namespace Alis.App.Engine.Editor
                 return false;
             }
 
-            _clipboard = targets[0].Clone();
-            _clipboardBatch.Clear();
+            HashSet<int> copyIds = new HashSet<int>();
             for (int i = 0; i < targets.Count; i++)
             {
-                _clipboardBatch.Add(targets[i].Clone());
+                List<SceneObject> subtree = SceneHierarchy.CollectSubtree(Scene, targets[i], true);
+                for (int s = 0; s < subtree.Count; s++)
+                {
+                    copyIds.Add(subtree[s].Id);
+                }
+            }
+
+            List<SceneObject> sources = new List<SceneObject>();
+            for (int i = 0; i < Scene.Objects.Count; i++)
+            {
+                SceneObject candidate = Scene.Objects[i];
+                if (candidate != null && copyIds.Contains(candidate.Id))
+                {
+                    sources.Add(candidate);
+                }
+            }
+
+            _clipboard = sources[0].Clone();
+            _clipboardBatch.Clear();
+            for (int i = 0; i < sources.Count; i++)
+            {
+                _clipboardBatch.Add(sources[i].Clone());
             }
 
             SetStatus(targets.Count == 1
@@ -1129,29 +1271,59 @@ namespace Alis.App.Engine.Editor
 
             BeforeChange();
             List<SceneObject> copies = new List<SceneObject>(_clipboardBatch.Count);
+            Dictionary<int, int> idMap = new Dictionary<int, int>();
             int order = Scene.GetNextOrder();
-            Vector2F firstSource = _clipboardBatch[0].Position;
             for (int i = 0; i < _clipboardBatch.Count; i++)
             {
                 SceneObject source = _clipboardBatch[i];
                 SceneObject copy = source.Clone();
                 copy.Id = Scene.NextId++;
+                idMap[source.Id] = copy.Id;
                 copy.Name = MakeUniqueName(CopyBaseName(source.Name));
-                if (targetCenter.HasValue)
-                {
-                    Vector2F position = new Vector2F(
-                        targetCenter.Value.X + (source.Position.X - firstSource.X),
-                        targetCenter.Value.Y + (source.Position.Y - firstSource.Y));
-                    copy.Position = SnapEnabled ? SnapPoint(position) : position;
-                }
-                else
-                {
-                    copy.Position = new Vector2F(source.Position.X + 16f, source.Position.Y + 16f);
-                }
-
                 copy.Order = order++;
                 Scene.Objects.Add(copy);
                 copies.Add(copy);
+            }
+
+            Vector2F? firstRootWorld = null;
+            for (int i = 0; i < copies.Count; i++)
+            {
+                SceneObject source = _clipboardBatch[i];
+                SceneObject copy = copies[i];
+                if (source.ParentId > 0 && idMap.TryGetValue(source.ParentId, out int mappedParent))
+                {
+                    copy.ParentId = mappedParent;
+                }
+                else if (source.ParentId > 0 && Scene.FindObject(source.ParentId) != null)
+                {
+                    copy.ParentId = source.ParentId;
+                }
+                else
+                {
+                    copy.ParentId = 0;
+                }
+
+                bool topLevel = copy.ParentId == 0 || !idMap.ContainsValue(copy.ParentId);
+                if (topLevel)
+                {
+                    SceneWorldTransform world = SceneHierarchy.Resolve(Scene, copy);
+                    if (!firstRootWorld.HasValue)
+                    {
+                        firstRootWorld = world.Position;
+                    }
+
+                    Vector2F position = targetCenter.HasValue
+                        ? new Vector2F(
+                            targetCenter.Value.X + (world.Position.X - firstRootWorld.Value.X),
+                            targetCenter.Value.Y + (world.Position.Y - firstRootWorld.Value.Y))
+                        : new Vector2F(world.Position.X + 16f, world.Position.Y + 16f);
+                    if (SnapEnabled)
+                    {
+                        position = SnapPoint(position);
+                    }
+
+                    SceneHierarchy.SetWorldTransform(Scene, copy, position, world.Rotation, world.Scale);
+                }
             }
 
             _clipboardBatch.Clear();
@@ -1206,14 +1378,28 @@ namespace Alis.App.Engine.Editor
             }
 
             BeforeChange();
+            HashSet<int> removeIds = new HashSet<int>();
+            List<SceneObject> removalOrder = new List<SceneObject>();
             for (int t = 0; t < targets.Count; t++)
             {
-                SceneObject target = targets[t];
+                List<SceneObject> subtree = SceneHierarchy.CollectSubtree(Scene, targets[t], true);
+                for (int s = 0; s < subtree.Count; s++)
+                {
+                    if (removeIds.Add(subtree[s].Id))
+                    {
+                        removalOrder.Add(subtree[s]);
+                    }
+                }
+            }
+
+            for (int r = 0; r < removalOrder.Count; r++)
+            {
+                SceneObject target = removalOrder[r];
                 Scene.Objects.Remove(target);
                 for (int i = Scene.Joints.Count - 1; i >= 0; i--)
                 {
                     SceneJoint joint = Scene.Joints[i];
-                    if (joint.BodyAId == target.Id || joint.BodyBId == target.Id)
+                    if (removeIds.Contains(joint.BodyAId) || removeIds.Contains(joint.BodyBId))
                     {
                         Scene.Joints.RemoveAt(i);
                     }
@@ -2011,10 +2197,13 @@ namespace Alis.App.Engine.Editor
             for (int i = 0; i < targets.Count; i++)
             {
                 SceneObject target = targets[i];
-                if (!target.Locked)
+                if (target.Locked || HasSelectedAncestor(target))
                 {
-                    target.Position = new Vector2F(target.Position.X + delta.X, target.Position.Y + delta.Y);
+                    continue;
                 }
+
+                Vector2F localDelta = SceneHierarchy.WorldDeltaToLocalDelta(Scene, target, delta);
+                target.Position = new Vector2F(target.Position.X + localDelta.X, target.Position.Y + localDelta.Y);
             }
 
             return true;
@@ -2056,7 +2245,7 @@ namespace Alis.App.Engine.Editor
                 SceneObject selected = GetSelectedObject();
                 if (selected != null)
                 {
-                    ViewCenter = selected.Position;
+                    ViewCenter = SceneHierarchy.GetWorldPosition(Scene, selected);
                 }
             }
 
@@ -2358,8 +2547,13 @@ namespace Alis.App.Engine.Editor
             BeforeChange();
             for (int i = 0; i < targets.Count; i++)
             {
-                targets[i].Position = new Vector2F(ViewCenter.X, ViewCenter.Y);
-                targets[i].Rotation = 0f;
+                if (HasSelectedAncestor(targets[i]))
+                {
+                    continue;
+                }
+
+                SceneWorldTransform world = SceneHierarchy.Resolve(Scene, targets[i]);
+                SceneHierarchy.SetWorldTransform(Scene, targets[i], ViewCenter, 0f, world.Scale);
             }
 
             SetStatus(Loc.T("Aligned selection to view."));
@@ -2384,7 +2578,13 @@ namespace Alis.App.Engine.Editor
             BeforeChange();
             for (int i = 0; i < targets.Count; i++)
             {
-                targets[i].Position = new Vector2F(ViewCenter.X, ViewCenter.Y);
+                if (HasSelectedAncestor(targets[i]))
+                {
+                    continue;
+                }
+
+                SceneWorldTransform world = SceneHierarchy.Resolve(Scene, targets[i]);
+                SceneHierarchy.SetWorldTransform(Scene, targets[i], ViewCenter, world.Rotation, world.Scale);
             }
 
             SetStatus(Loc.T("Moved selection to view."));
@@ -2623,6 +2823,35 @@ namespace Alis.App.Engine.Editor
                 {
                     return true;
                 }
+            }
+
+            return false;
+        }
+
+        /// <summary>Returns whether any ancestor of the supplied object is currently selected.</summary>
+        private bool HasSelectedAncestor(SceneObject sceneObject)
+        {
+            if (sceneObject == null || sceneObject.ParentId <= 0)
+            {
+                return false;
+            }
+
+            HashSet<int> visited = new HashSet<int>();
+            int currentId = sceneObject.ParentId;
+            while (currentId > 0 && visited.Add(currentId))
+            {
+                if (_selectedObjectIds.Contains(currentId))
+                {
+                    return true;
+                }
+
+                SceneObject parent = Scene.FindObject(currentId);
+                if (parent == null)
+                {
+                    return false;
+                }
+
+                currentId = parent.ParentId;
             }
 
             return false;

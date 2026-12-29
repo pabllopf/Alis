@@ -15,6 +15,11 @@ namespace Alis.App.Engine.Engine2D
         public int Id { get; set; }
 
         /// <summary>
+        ///     Gets or sets the parent object identifier, or zero when the object is a scene root.
+        /// </summary>
+        public int ParentId { get; set; }
+
+        /// <summary>
         ///     Gets or sets the display name.
         /// </summary>
         public string Name { get; set; } = "GameObject";
@@ -60,17 +65,17 @@ namespace Alis.App.Engine.Engine2D
         public SceneShapeKind Shape { get; set; } = SceneShapeKind.Rectangle;
 
         /// <summary>
-        ///     Gets or sets the world-space position.
+        ///     Gets or sets the local position relative to the parent transform (world position for roots).
         /// </summary>
         public Vector2F Position { get; set; }
 
         /// <summary>
-        ///     Gets or sets the rotation in degrees.
+        ///     Gets or sets the local rotation in degrees relative to the parent transform.
         /// </summary>
         public float Rotation { get; set; }
 
         /// <summary>
-        ///     Gets or sets the local scale.
+        ///     Gets or sets the local scale relative to the parent transform.
         /// </summary>
         public Vector2F Scale { get; set; } = new Vector2F(1f, 1f);
 
@@ -419,6 +424,7 @@ namespace Alis.App.Engine.Engine2D
         public SceneObject Clone() => new SceneObject
         {
             Id = Id,
+            ParentId = ParentId,
             Name = Name,
             Active = Active,
             Visible = Visible,

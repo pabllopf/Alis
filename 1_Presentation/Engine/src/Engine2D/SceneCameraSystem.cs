@@ -77,8 +77,11 @@ namespace Alis.App.Engine.Engine2D
             SceneObject follow = camera.FollowObjectId > 0 && camera.FollowObjectId != 0
                 ? runtime.Scene.FindObject(camera.FollowObjectId)
                 : null;
+            Vector2F followPosition = follow != null
+                ? SceneHierarchy.GetWorldPosition(runtime.Scene, follow)
+                : camera.Position;
             Vector2F target = follow != null
-                ? new Vector2F(follow.Position.X + camera.FollowOffset.X, follow.Position.Y + camera.FollowOffset.Y)
+                ? new Vector2F(followPosition.X + camera.FollowOffset.X, followPosition.Y + camera.FollowOffset.Y)
                 : camera.Position;
 
             if (follow != null)

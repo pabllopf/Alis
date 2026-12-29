@@ -429,24 +429,20 @@ namespace Alis.App.Engine.Engine2D
                 for (int i = 0; i < ordered.Count; i++)
                 {
                     SceneObject sceneObject = ordered[i];
-                    if (!sceneObject.Visible)
+                    if (!SceneHierarchy.IsVisibleInHierarchy(scene, sceneObject) ||
+                        sceneObject.Shape == SceneShapeKind.Empty || sceneObject.Shape == SceneShapeKind.Text)
                     {
                         continue;
                     }
 
-                    if (!sceneObject.Visible || sceneObject.Shape == SceneShapeKind.Empty || sceneObject.Shape == SceneShapeKind.Text)
-                    {
-                        continue;
-                    }
-
-                    if (options.FrustumCulling && !SceneGeometry.GetBounds(sceneObject).Intersects(cullBounds))
+                    if (options.FrustumCulling && !SceneGeometry.GetBounds(sceneObject, scene).Intersects(cullBounds))
                     {
                         LastCulledObjects++;
                         continue;
                     }
 
                     Vector4F color = sceneObject.Color;
-                    if (!sceneObject.Active)
+                    if (!SceneHierarchy.IsActiveInHierarchy(scene, sceneObject))
                     {
                         color = new Vector4F(color.X, color.Y, color.Z, color.W * 0.35f);
                     }
@@ -473,7 +469,7 @@ namespace Alis.App.Engine.Engine2D
                         IntPtr texture = TextureLibrary.GetOrLoad(texturePath, projectRoot);
                         if (texture != IntPtr.Zero)
                         {
-                            AddSprite(sceneObject, view, texture, color, options.PixelPerfect);
+                            AddSprite(sceneObject, scene, view, texture, color, options.PixelPerfect);
                             LastObjects++;
                             continue;
                         }
@@ -481,12 +477,12 @@ namespace Alis.App.Engine.Engine2D
 
                     if (sceneObject.Shape == SceneShapeKind.Line)
                     {
-                        AddLine(sceneObject, view, color, options.PixelPerfect);
+                        AddLine(sceneObject, scene, view, color, options.PixelPerfect);
                         LastObjects++;
                         continue;
                     }
 
-                    Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject);
+                    Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject, scene);
                     Vector2F[] screenPolygon = new Vector2F[worldPolygon.Length];
                     for (int p = 0; p < worldPolygon.Length; p++)
                     {
@@ -851,9 +847,9 @@ namespace Alis.App.Engine.Engine2D
         /// <param name="view">The view</param>
         /// <param name="color">The color</param>
         /// <param name="pixelPerfect">The pixel perfect</param>
-        private static void AddLine(SceneObject sceneObject, SceneView view, Vector4F color, bool pixelPerfect)
+        private static void AddLine(SceneObject sceneObject, SceneDocument scene, SceneView view, Vector4F color, bool pixelPerfect)
         {
-            SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd);
+            SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd, scene);
             Vector2F start = view.WorldToScreen(worldStart);
             Vector2F end = view.WorldToScreen(worldEnd);
             if (pixelPerfect)
@@ -862,7 +858,8 @@ namespace Alis.App.Engine.Engine2D
                 end = Snap(end);
             }
 
-            float scale = EngineMathF.Max(EngineMathF.Abs(sceneObject.Scale.X), EngineMathF.Abs(sceneObject.Scale.Y));
+            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
+            float scale = EngineMathF.Max(EngineMathF.Abs(transform.Scale.X), EngineMathF.Abs(transform.Scale.Y));
             float thickness = EngineMathF.Max(1f, sceneObject.LineThickness * scale * Math.Abs(view.Zoom));
             AddSegmentQuad(_whiteTexturePointer, start, end, color, thickness);
         }
@@ -875,9 +872,9 @@ namespace Alis.App.Engine.Engine2D
         /// <param name="texture">The texture</param>
         /// <param name="color">The color</param>
         /// <param name="pixelPerfect">The pixel perfect</param>
-        private static void AddSprite(SceneObject sceneObject, SceneView view, IntPtr texture, Vector4F color, bool pixelPerfect)
+        private static void AddSprite(SceneObject sceneObject, SceneDocument scene, SceneView view, IntPtr texture, Vector4F color, bool pixelPerfect)
         {
-            SceneGeometry.FillWorldCorners(sceneObject, CornerScratch);
+            SceneGeometry.FillWorldCorners(sceneObject, CornerScratch, scene);
             Vector2F p1 = view.WorldToScreen(CornerScratch[0]);
             Vector2F p2 = view.WorldToScreen(CornerScratch[1]);
             Vector2F p3 = view.WorldToScreen(CornerScratch[2]);

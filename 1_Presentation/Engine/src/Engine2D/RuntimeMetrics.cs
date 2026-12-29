@@ -875,7 +875,7 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < runtime.Scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = runtime.Scene.Objects[i];
-                if (sceneObject != null && sceneObject.Active)
+                if (sceneObject != null && SceneHierarchy.IsActiveInHierarchy(runtime.Scene, sceneObject))
                 {
                     active++;
                 }

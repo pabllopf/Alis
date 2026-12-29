@@ -165,20 +165,21 @@ namespace Alis.App.Engine.Engine2D
                     continue;
                 }
 
+                SceneWorldTransform world = SceneHierarchy.Resolve(_scene, sceneObject);
                 GameObject entity = EcsScene.Create(
                     new SceneEcsLink {ObjectId = sceneObject.Id},
                     new SceneEcsTransform
                     {
-                        Position = sceneObject.Position,
-                        Rotation = sceneObject.Rotation,
-                        Scale = sceneObject.Scale
+                        Position = world.Position,
+                        Rotation = world.Rotation,
+                        Scale = world.Scale
                     },
                     new SceneEcsVelocity
                     {
                         Velocity = sceneObject.Velocity,
                         AngularVelocity = sceneObject.AngularVelocity
                     },
-                    new SceneEcsRenderable {Visible = sceneObject.Visible, Culled = false});
+                    new SceneEcsRenderable {Visible = world.Visible, Culled = false});
                 entity.Add(new SceneEcsRenderableTag());
                 AddBehaviorTags(entity, sceneObject);
                 _entities[sceneObject.Id] = entity;
@@ -250,17 +251,18 @@ namespace Alis.App.Engine.Engine2D
                     continue;
                 }
 
+                SceneWorldTransform world = SceneHierarchy.Resolve(_scene, sceneObject);
                 ref SceneEcsTransform transform = ref pair.Value.Get<SceneEcsTransform>();
-                transform.Position = sceneObject.Position;
-                transform.Rotation = sceneObject.Rotation;
-                transform.Scale = sceneObject.Scale;
+                transform.Position = world.Position;
+                transform.Rotation = world.Rotation;
+                transform.Scale = world.Scale;
 
                 ref SceneEcsVelocity velocity = ref pair.Value.Get<SceneEcsVelocity>();
                 velocity.Velocity = sceneObject.Velocity;
                 velocity.AngularVelocity = sceneObject.AngularVelocity;
 
                 ref SceneEcsRenderable renderable = ref pair.Value.Get<SceneEcsRenderable>();
-                renderable.Visible = sceneObject.Visible;
+                renderable.Visible = world.Visible;
             }
         }
 

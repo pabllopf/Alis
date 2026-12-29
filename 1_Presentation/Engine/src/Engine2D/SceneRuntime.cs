@@ -302,7 +302,7 @@ namespace Alis.App.Engine.Engine2D
                 SceneObject sceneObject = Scene.FindObject(animationEvent.ObjectId);
                 if (sceneObject != null && sceneObject.AudioSpatial)
                 {
-                    Audio.PlayClipAt(animationEvent.AudioClipId, sceneObject.Position, 1f, sceneObject.AudioMaxDistance);
+                    Audio.PlayClipAt(animationEvent.AudioClipId, SceneHierarchy.GetWorldPosition(Scene, sceneObject), 1f, sceneObject.AudioMaxDistance);
                 }
                 else
                 {

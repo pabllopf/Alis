@@ -385,13 +385,13 @@ namespace Alis.App.Engine.Windows
             SceneObject selected = editor.GetSelectedObject();
             if (selected != null)
             {
-                SceneRenderer.DrawSelection(drawList, selected, view, editor.Tool);
+                SceneRenderer.DrawSelection(drawList, selected, view, editor.Tool, editor.Scene);
                 for (int i = 0; i < editor.Scene.Objects.Count; i++)
                 {
                     SceneObject other = editor.Scene.Objects[i];
                     if (other != null && other.Id != selected.Id && editor.IsSelected(other.Id))
                     {
-                        SceneRenderer.DrawSelectionHighlight(drawList, other, view);
+                        SceneRenderer.DrawSelectionHighlight(drawList, other, view, editor.Scene);
                     }
                 }
             }
@@ -644,7 +644,7 @@ namespace Alis.App.Engine.Windows
             {
                 if (editor.Tool == EditorTool.Rotate)
                 {
-                    Vector2F handle = SceneRenderer.GetRotationHandle(selected, view, out _);
+                    Vector2F handle = SceneRenderer.GetRotationHandle(selected, view, out _, editor.Scene);
                     if (Distance(handle, screenMouse) <= 12f)
                     {
                         StartRotate(editor, selected, worldMouse);
@@ -653,7 +653,7 @@ namespace Alis.App.Engine.Windows
                 }
                 else if (editor.Tool == EditorTool.Scale)
                 {
-                    Vector2F[] handles = SceneRenderer.GetCornerHandles(selected, view);
+                    Vector2F[] handles = SceneRenderer.GetCornerHandles(selected, view, editor.Scene);
                     for (int i = 0; i < handles.Length; i++)
                     {
                         if (Distance(handles[i], screenMouse) <= 12f)
@@ -822,9 +822,9 @@ namespace Alis.App.Engine.Windows
             _dragObjectId = sceneObject.Id;
             _dragStartMouse = ImGui.GetMousePos();
             _dragStartWorld = worldMouse;
-            _dragStartObjectPosition = sceneObject.Position;
+            _dragStartObjectPosition = SceneHierarchy.GetWorldPosition(editor.Scene, sceneObject);
             _dragStartObjectScale = sceneObject.Scale;
-            _dragStartObjectRotation = sceneObject.Rotation;
+            _dragStartObjectRotation = SceneHierarchy.GetWorldRotation(editor.Scene, sceneObject);
             _dragStartViewCenter = editor.ViewCenter;
         }
 
@@ -839,8 +839,9 @@ namespace Alis.App.Engine.Windows
             editor.BeforeChange();
             _dragMode = DragMode.Rotate;
             _dragObjectId = sceneObject.Id;
-            _dragStartObjectRotation = sceneObject.Rotation;
-            _dragStartAngle = MathF.Atan2(worldMouse.Y - sceneObject.Position.Y, worldMouse.X - sceneObject.Position.X);
+            _dragStartObjectRotation = SceneHierarchy.GetWorldRotation(editor.Scene, sceneObject);
+            Vector2F worldCenter = SceneHierarchy.GetWorldPosition(editor.Scene, sceneObject);
+            _dragStartAngle = MathF.Atan2(worldMouse.Y - worldCenter.Y, worldMouse.X - worldCenter.X);
         }
 
         /// <summary>
@@ -858,7 +859,7 @@ namespace Alis.App.Engine.Windows
             _dragMode = DragMode.Scale;
             _dragObjectId = sceneObject.Id;
             _dragStartObjectScale = sceneObject.Scale;
-            _dragStartLocalMouse = ToUnscaledLocal(sceneObject, worldMouse);
+            _dragStartLocalMouse = ToUnscaledLocal(editor.Scene, sceneObject, worldMouse);
             switch (cornerIndex)
             {
                 case 0:
@@ -938,12 +939,14 @@ namespace Alis.App.Engine.Windows
                     position = editor.SnapPoint(position);
                 }
 
-                sceneObject.Position = position;
+                SceneWorldTransform current = SceneHierarchy.Resolve(editor.Scene, sceneObject);
+                SceneHierarchy.SetWorldTransform(editor.Scene, sceneObject, position, current.Rotation, current.Scale);
                 editor.SetStatus($"{sceneObject.Name}  ({position.X:0.0}, {position.Y:0.0})");
             }
             else if (_dragMode == DragMode.Rotate)
             {
-                float angle = MathF.Atan2(worldMouse.Y - sceneObject.Position.Y, worldMouse.X - sceneObject.Position.X);
+                Vector2F worldCenter = SceneHierarchy.GetWorldPosition(editor.Scene, sceneObject);
+                float angle = MathF.Atan2(worldMouse.Y - worldCenter.Y, worldMouse.X - worldCenter.X);
                 float deltaDegrees = (angle - _dragStartAngle) * 180f / MathF.PI;
                 float rotation = _dragStartObjectRotation + deltaDegrees;
                 if (snap)
@@ -951,12 +954,13 @@ namespace Alis.App.Engine.Windows
                     rotation = MathF.Round(rotation / 15f) * 15f;
                 }
 
-                sceneObject.Rotation = rotation;
+                SceneWorldTransform current = SceneHierarchy.Resolve(editor.Scene, sceneObject);
+                SceneHierarchy.SetWorldTransform(editor.Scene, sceneObject, worldCenter, rotation, current.Scale);
                 editor.SetStatus($"{sceneObject.Name}  {rotation:0.0}°");
             }
             else if (_dragMode == DragMode.Scale)
             {
-                Vector2F localMouse = ToUnscaledLocal(sceneObject, worldMouse);
+                Vector2F localMouse = ToUnscaledLocal(editor.Scene, sceneObject, worldMouse);
                 float deltaX = localMouse.X - _dragStartLocalMouse.X;
                 float deltaY = localMouse.Y - _dragStartLocalMouse.Y;
                 float halfWidth = MathF.Max(1f, sceneObject.Size.X * 0.5f);
@@ -1131,12 +1135,12 @@ namespace Alis.App.Engine.Windows
             for (int i = ordered.Count - 1; i >= 0; i--)
             {
                 SceneObject sceneObject = ordered[i];
-                if (!sceneObject.Visible)
+                if (!SceneHierarchy.IsVisibleInHierarchy(scene, sceneObject))
                 {
                     continue;
                 }
 
-                if (SceneGeometry.HitTest(sceneObject, worldPoint))
+                if (SceneGeometry.HitTest(sceneObject, worldPoint, scene))
                 {
                     return sceneObject;
                 }
@@ -1148,13 +1152,16 @@ namespace Alis.App.Engine.Windows
         /// <summary>
         /// Returns the unscaled local using the specified scene object
         /// </summary>
+        /// <param name="scene">The owning scene</param>
         /// <param name="sceneObject">The scene object</param>
         /// <param name="worldPoint">The world point</param>
         /// <returns>The vector</returns>
-        private static Vector2F ToUnscaledLocal(SceneObject sceneObject, Vector2F worldPoint)
+        private static Vector2F ToUnscaledLocal(SceneDocument scene, SceneObject sceneObject, Vector2F worldPoint)
         {
-            Vector2F delta = new Vector2F(worldPoint.X - sceneObject.Position.X, worldPoint.Y - sceneObject.Position.Y);
-            return SceneGeometry.RotateVector(delta, -sceneObject.Rotation);
+            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
+            Vector2F delta = new Vector2F(worldPoint.X - transform.Position.X, worldPoint.Y - transform.Position.Y);
+            Vector2F parentLocal = SceneHierarchy.WorldDeltaToLocalDelta(scene, sceneObject, delta);
+            return SceneGeometry.RotateVector(parentLocal, -sceneObject.Rotation);
         }
 
         /// <summary>

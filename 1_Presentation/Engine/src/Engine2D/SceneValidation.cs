@@ -121,6 +121,24 @@ namespace Alis.App.Engine.Engine2D
                     result.Add(SceneValidationSeverity.Error, "Object #" + obj.Id + " has invalid position.");
                 }
 
+                if (obj.ParentId > 0)
+                {
+                    if (obj.ParentId == obj.Id)
+                    {
+                        result.Add(SceneValidationSeverity.Error, "Object #" + obj.Id + " is parented to itself.");
+                    }
+                    else if (scene.FindObject(obj.ParentId) == null)
+                    {
+                        result.Add(SceneValidationSeverity.Error,
+                            "Object #" + obj.Id + " references missing parent " + obj.ParentId + ".");
+                    }
+                    else if (SceneHierarchy.HasAncestor(scene, scene.FindObject(obj.ParentId), obj.Id))
+                    {
+                        result.Add(SceneValidationSeverity.Error,
+                            "Object #" + obj.Id + " has a cyclic parent hierarchy.");
+                    }
+                }
+
                 if (obj.AnimationClipId > 0 && scene.FindAnimationClip(obj.AnimationClipId) == null)
                 {
                     result.Add(SceneValidationSeverity.Error,

@@ -253,13 +253,15 @@ namespace Alis.App.Engine.Test.Menus
                 selected.Position = new Vector2F(1f, 2f);
                 selected.Rotation = 45f;
                 TopMenuAction.ExecuteMenuAction("Align With View");
-                Assert.Equal(250f, selected.Position.X);
-                Assert.Equal(260f, selected.Position.Y);
-                Assert.Equal(0f, selected.Rotation);
+                Vector2F alignedWorld = SceneHierarchy.GetWorldPosition(editor.Scene, selected);
+                Assert.Equal(250f, alignedWorld.X, 3);
+                Assert.Equal(260f, alignedWorld.Y, 3);
+                Assert.Equal(0f, SceneHierarchy.GetWorldRotation(editor.Scene, selected), 3);
                 selected.Position = new Vector2F(1f, 2f);
                 TopMenuAction.ExecuteMenuAction("Move to View");
-                Assert.Equal(250f, selected.Position.X);
-                Assert.Equal(260f, selected.Position.Y);
+                Vector2F movedWorld = SceneHierarchy.GetWorldPosition(editor.Scene, selected);
+                Assert.Equal(250f, movedWorld.X, 3);
+                Assert.Equal(260f, movedWorld.Y, 3);
 
                 int order = selected.Order;
                 TopMenuAction.ExecuteMenuAction("Bring Forward");

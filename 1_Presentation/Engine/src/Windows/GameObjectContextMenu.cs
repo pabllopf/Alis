@@ -58,7 +58,7 @@ namespace Alis.App.Engine.Windows
 
                 if (Item("Paste at Object Position", string.Empty, editing && editor.HasClipboard))
                 {
-                    editor.PasteAt(target.Position);
+                    editor.PasteAt(SceneHierarchy.GetWorldPosition(editor.Scene, target));
                     close = true;
                 }
 
@@ -140,17 +140,47 @@ namespace Alis.App.Engine.Windows
 
             ImGui.Separator();
 
+            if (ImGui.BeginMenu(Loc.T("Set Parent")))
+            {
+                ImGui.BeginDisabled(!editing);
+                if (target.ParentId > 0 && ImGui.MenuItem(Loc.T("None") + "##SetParentNone"))
+                {
+                    editor.SetParent(target, null, true);
+                    close = true;
+                }
+
+                for (int i = 0; i < editor.Scene.Objects.Count; i++)
+                {
+                    SceneObject candidate = editor.Scene.Objects[i];
+                    if (candidate == null || candidate.Id == target.Id ||
+                        !SceneHierarchy.CanSetParent(editor.Scene, target, candidate))
+                    {
+                        continue;
+                    }
+
+                    bool currentParent = target.ParentId == candidate.Id;
+                    if (ImGui.MenuItem(candidate.Name + "##SetParent" + candidate.Id, string.Empty, currentParent, true))
+                    {
+                        editor.SetParent(target, candidate, true);
+                        close = true;
+                    }
+                }
+
+                ImGui.EndDisabled();
+                ImGui.EndMenu();
+            }
+
             if (Item("Create Empty", Command("Shift+N"), editing))
             {
-                Vector2F spawn = new Vector2F(target.Position.X + 32f, target.Position.Y + 32f);
+                Vector2F targetWorld = SceneHierarchy.GetWorldPosition(editor.Scene, target);
+                Vector2F spawn = new Vector2F(targetWorld.X + 32f, targetWorld.Y + 32f);
                 editor.CreateObjectNamed(SceneShapeKind.Empty, "Empty", spawn);
                 close = true;
             }
 
             if (Item("Create Empty Child", "Alt+Shift+N", editing))
             {
-                Vector2F spawn = new Vector2F(target.Position.X + 48f, target.Position.Y + 48f);
-                editor.CreateObjectNamed(SceneShapeKind.Empty, "Child", spawn);
+                editor.CreateChildObject(target, SceneShapeKind.Empty, "Child");
                 close = true;
             }
 
@@ -176,7 +206,8 @@ namespace Alis.App.Engine.Windows
             {
                 if (Item("Audio Source", string.Empty, editing))
                 {
-                    Vector2F spawn = new Vector2F(target.Position.X + 48f, target.Position.Y);
+                    Vector2F targetWorld = SceneHierarchy.GetWorldPosition(editor.Scene, target);
+                    Vector2F spawn = new Vector2F(targetWorld.X + 48f, targetWorld.Y);
                     SceneObject source = editor.CreateObjectNamed(SceneShapeKind.Empty, "Audio Source", spawn);
                     if (source != null)
                     {

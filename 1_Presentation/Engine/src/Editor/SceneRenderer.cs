@@ -164,19 +164,19 @@ namespace Alis.App.Engine.Editor
             for (int i = 0; i < ordered.Count; i++)
             {
                 SceneObject sceneObject = ordered[i];
-                if (!sceneObject.Visible)
+                if (!SceneHierarchy.IsVisibleInHierarchy(scene, sceneObject))
                 {
                     continue;
                 }
 
-                Bounds2D bounds = SceneGeometry.GetBounds(sceneObject);
+                Bounds2D bounds = SceneGeometry.GetBounds(sceneObject, scene);
                 if (!bounds.Intersects(cullBounds))
                 {
                     LastCulledObjects++;
                     continue;
                 }
 
-                DrawObject(drawList, sceneObject, view, editorPreview, projectRoot);
+                DrawObject(drawList, sceneObject, view, editorPreview, projectRoot, scene);
                 LastDrawnObjects++;
             }
         }
@@ -197,8 +197,8 @@ namespace Alis.App.Engine.Editor
                     continue;
                 }
 
-                Vector2F worldA = SceneGeometry.LocalToWorld(bodyA, joint.AnchorA);
-                Vector2F worldB = SceneGeometry.LocalToWorld(bodyB, joint.AnchorB);
+                Vector2F worldA = SceneGeometry.LocalToWorld(scene, bodyA, joint.AnchorA);
+                Vector2F worldB = SceneGeometry.LocalToWorld(scene, bodyB, joint.AnchorB);
                 Vector2F pA = view.WorldToScreen(worldA);
                 Vector2F pB = view.WorldToScreen(worldB);
                 Vector4F color = joint.Kind switch
@@ -276,7 +276,7 @@ namespace Alis.App.Engine.Editor
                 SceneObject target = scene.FindObject(camera.FollowObjectId);
                 if (target != null)
                 {
-                    Vector2F targetPoint = view.WorldToScreen(target.Position);
+                    Vector2F targetPoint = view.WorldToScreen(SceneHierarchy.GetWorldPosition(scene, target));
                     drawList.AddLine(point, targetPoint, color, 1f);
                 }
             }
@@ -308,17 +308,17 @@ namespace Alis.App.Engine.Editor
             for (int i = 0; i < ordered.Count; i++)
             {
                 SceneObject sceneObject = ordered[i];
-                if (!sceneObject.Visible || sceneObject.Shape != SceneShapeKind.Text)
+                if (!SceneHierarchy.IsVisibleInHierarchy(scene, sceneObject) || sceneObject.Shape != SceneShapeKind.Text)
                 {
                     continue;
                 }
 
-                if (!SceneGeometry.GetBounds(sceneObject).Intersects(cullBounds))
+                if (!SceneGeometry.GetBounds(sceneObject, scene).Intersects(cullBounds))
                 {
                     continue;
                 }
 
-                DrawTextObject(drawList, sceneObject, view, editorPreview);
+                DrawTextObject(drawList, sceneObject, view, editorPreview, scene);
                 LastTextObjects++;
             }
         }
@@ -326,9 +326,10 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Draws one scene object.
         /// </summary>
-        public static void DrawObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, bool editorPreview, string projectRoot = null)
+        public static void DrawObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, bool editorPreview,
+            string projectRoot = null, SceneDocument scene = null)
         {
-            if (!sceneObject.Visible)
+            if (!SceneHierarchy.IsVisibleInHierarchy(scene, sceneObject))
             {
                 return;
             }
@@ -340,8 +341,8 @@ namespace Alis.App.Engine.Editor
                     return;
                 }
 
-                Vector2F center = view.WorldToScreen(sceneObject.Position);
-                uint markerColor = ImGui.GetColorU32(sceneObject.Active
+                Vector2F center = view.WorldToScreen(SceneHierarchy.GetWorldPosition(scene, sceneObject));
+                uint markerColor = ImGui.GetColorU32(SceneHierarchy.IsActiveInHierarchy(scene, sceneObject)
                     ? new Vector4F(0.85f, 0.85f, 0.9f, 0.9f)
                     : new Vector4F(0.85f, 0.85f, 0.9f, 0.3f));
                 float radius = 7f;
@@ -353,13 +354,13 @@ namespace Alis.App.Engine.Editor
 
             if (sceneObject.Shape == SceneShapeKind.Text)
             {
-                DrawTextObject(drawList, sceneObject, view, editorPreview);
+                DrawTextObject(drawList, sceneObject, view, editorPreview, scene);
                 LastTextObjects++;
                 return;
             }
 
             Vector4F color = sceneObject.Color;
-            if (!sceneObject.Active)
+            if (!SceneHierarchy.IsActiveInHierarchy(scene, sceneObject))
             {
                 color = new Vector4F(color.X, color.Y, color.Z, color.W * 0.35f);
             }
@@ -377,7 +378,7 @@ namespace Alis.App.Engine.Editor
                 IntPtr texture = TextureLibrary.GetOrLoad(sceneObject.TexturePath, projectRoot);
                 if (texture != IntPtr.Zero)
                 {
-                    DrawSprite(drawList, sceneObject, view, texture, color, editorPreview);
+                    DrawSprite(drawList, sceneObject, view, texture, color, editorPreview, scene);
                     LastSpriteObjects++;
                     return;
                 }
@@ -385,12 +386,12 @@ namespace Alis.App.Engine.Editor
 
             if (sceneObject.Shape == SceneShapeKind.Line)
             {
-                DrawLineObject(drawList, sceneObject, view, color);
+                DrawLineObject(drawList, sceneObject, view, color, scene);
                 LastLineObjects++;
                 return;
             }
 
-            Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject);
+            Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject, scene);
             if (worldPolygon.Length < 3)
             {
                 return;
@@ -428,9 +429,10 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Draws a textured sprite using the four transformed object corners.
         /// </summary>
-        private static void DrawSprite(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, IntPtr texture, Vector4F color, bool editorPreview)
+        private static void DrawSprite(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, IntPtr texture,
+            Vector4F color, bool editorPreview, SceneDocument scene)
         {
-            Vector2F[] worldCorners = SceneGeometry.GetWorldCorners(sceneObject);
+            Vector2F[] worldCorners = SceneGeometry.GetWorldCorners(sceneObject, scene);
             Vector2F p1 = view.WorldToScreen(worldCorners[0]);
             Vector2F p2 = view.WorldToScreen(worldCorners[1]);
             Vector2F p3 = view.WorldToScreen(worldCorners[2]);
@@ -453,12 +455,14 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Draws a line or beam shape.
         /// </summary>
-        private static void DrawLineObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, Vector4F color)
+        private static void DrawLineObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view,
+            Vector4F color, SceneDocument scene)
         {
-            SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd);
+            SceneGeometry.GetLineEndpoints(sceneObject, out Vector2F worldStart, out Vector2F worldEnd, scene);
             Vector2F start = view.WorldToScreen(worldStart);
             Vector2F end = view.WorldToScreen(worldEnd);
-            float scale = MathF.Max(MathF.Abs(sceneObject.Scale.X), MathF.Abs(sceneObject.Scale.Y));
+            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
+            float scale = MathF.Max(MathF.Abs(transform.Scale.X), MathF.Abs(transform.Scale.Y));
             float thickness = MathF.Max(1f, sceneObject.LineThickness * scale * view.Zoom);
             uint packed = ImGui.GetColorU32(color);
             drawList.AddLine(start, end, packed, thickness);
@@ -473,7 +477,8 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Draws a text object centered on its transform.
         /// </summary>
-        public static void DrawTextObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, bool editorPreview)
+        public static void DrawTextObject(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view,
+            bool editorPreview, SceneDocument scene = null)
         {
             _ = editorPreview;
             if (string.IsNullOrEmpty(sceneObject.Text))
@@ -481,19 +486,20 @@ namespace Alis.App.Engine.Editor
                 return;
             }
 
+            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
             Vector4F color = sceneObject.Color;
-            if (!sceneObject.Active)
+            if (!transform.Active)
             {
                 color = new Vector4F(color.X, color.Y, color.Z, color.W * 0.35f);
             }
 
-            float scale = MathF.Max(MathF.Abs(sceneObject.Scale.X), MathF.Abs(sceneObject.Scale.Y));
+            float scale = MathF.Max(MathF.Abs(transform.Scale.X), MathF.Abs(transform.Scale.Y));
             float fontSize = MathF.Max(1f, sceneObject.FontSize * scale * view.Zoom);
             float baseFontSize = MathF.Max(1f, ImGui.GetFontSize());
             Vector2F baseSize = ImGui.CalcTextSize(sceneObject.Text);
             float ratio = fontSize / baseFontSize;
             Vector2F scaledSize = new Vector2F(baseSize.X * ratio, baseSize.Y * ratio);
-            Vector2F center = view.WorldToScreen(sceneObject.Position);
+            Vector2F center = view.WorldToScreen(transform.Position);
             Vector2F drawPos = new Vector2F(center.X - scaledSize.X * 0.5f, center.Y - scaledSize.Y * 0.5f);
             drawList.AddText(ImGui.GetFont(), fontSize, drawPos, ImGui.GetColorU32(color), sceneObject.Text);
         }
@@ -501,14 +507,15 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Draws a lightweight outline for secondary selected objects in a multi-selection.
         /// </summary>
-        public static void DrawSelectionHighlight(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view)
+        public static void DrawSelectionHighlight(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view,
+            SceneDocument scene = null)
         {
             if (sceneObject == null)
             {
                 return;
             }
 
-            Bounds2D bounds = SceneGeometry.GetBounds(sceneObject);
+            Bounds2D bounds = SceneGeometry.GetBounds(sceneObject, scene);
             Vector2F a = view.WorldToScreen(bounds.Min);
             Vector2F b = view.WorldToScreen(bounds.Max);
             Vector2F min = new Vector2F(MathF.Min(a.X, b.X), MathF.Min(a.Y, b.Y));
@@ -519,14 +526,16 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Draws the selection outline and the active tool handles.
         /// </summary>
-        public static void DrawSelection(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view, EditorTool tool)
+        public static void DrawSelection(ImDrawListPtr drawList, SceneObject sceneObject, SceneView view,
+            EditorTool tool, SceneDocument scene = null)
         {
             if (sceneObject == null)
             {
                 return;
             }
 
-            Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject);
+            SceneWorldTransform transform = SceneHierarchy.Resolve(scene, sceneObject);
+            Vector2F[] worldPolygon = SceneGeometry.GetWorldPolygon(sceneObject, scene);
             if (worldPolygon.Length >= 3)
             {
                 Vector2F[] screenPolygon = new Vector2F[worldPolygon.Length];
@@ -544,13 +553,13 @@ namespace Alis.App.Engine.Editor
             }
             else
             {
-                Vector2F center = view.WorldToScreen(sceneObject.Position);
+                Vector2F center = view.WorldToScreen(transform.Position);
                 drawList.AddCircle(center, 30f, ImGui.GetColorU32(SelectionColor), 24, 2f);
             }
 
             if (tool == EditorTool.Scale)
             {
-                Vector2F[] corners = GetCornerHandles(sceneObject, view);
+                Vector2F[] corners = GetCornerHandles(sceneObject, view, scene);
                 for (int i = 0; i < corners.Length; i++)
                 {
                     Vector2F p = corners[i];
@@ -562,14 +571,14 @@ namespace Alis.App.Engine.Editor
             }
             else if (tool == EditorTool.Rotate)
             {
-                Vector2F handle = GetRotationHandle(sceneObject, view, out Vector2F basePoint);
+                Vector2F handle = GetRotationHandle(sceneObject, view, out Vector2F basePoint, scene);
                 drawList.AddLine(basePoint, handle, ImGui.GetColorU32(SelectionColor), 1.5f);
                 drawList.AddCircleFilled(handle, 5f, ImGui.GetColorU32(HandleColor));
                 drawList.AddCircle(handle, 5f, ImGui.GetColorU32(HandleBorderColor), 16, 1.5f);
             }
             else if (tool == EditorTool.Move)
             {
-                Vector2F center = view.WorldToScreen(sceneObject.Position);
+                Vector2F center = view.WorldToScreen(transform.Position);
                 drawList.AddCircle(center, 3.5f, ImGui.GetColorU32(SelectionColor), 12, 1.5f);
             }
         }
@@ -577,9 +586,9 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Returns the four screen-space corner handles in top-left, top-right, bottom-right, bottom-left order.
         /// </summary>
-        public static Vector2F[] GetCornerHandles(SceneObject sceneObject, SceneView view)
+        public static Vector2F[] GetCornerHandles(SceneObject sceneObject, SceneView view, SceneDocument scene = null)
         {
-            Vector2F[] world = SceneGeometry.GetWorldCorners(sceneObject);
+            Vector2F[] world = SceneGeometry.GetWorldCorners(sceneObject, scene);
             Vector2F[] screen = new Vector2F[world.Length];
             for (int i = 0; i < world.Length; i++)
             {
@@ -592,10 +601,11 @@ namespace Alis.App.Engine.Editor
         /// <summary>
         ///     Returns the screen-space rotation handle and its base point.
         /// </summary>
-        public static Vector2F GetRotationHandle(SceneObject sceneObject, SceneView view, out Vector2F basePoint)
+        public static Vector2F GetRotationHandle(SceneObject sceneObject, SceneView view, out Vector2F basePoint,
+            SceneDocument scene = null)
         {
-            basePoint = view.WorldToScreen(SceneGeometry.GetTopCenter(sceneObject));
-            Vector2F center = view.WorldToScreen(sceneObject.Position);
+            basePoint = view.WorldToScreen(SceneGeometry.GetTopCenter(sceneObject, scene));
+            Vector2F center = view.WorldToScreen(SceneHierarchy.GetWorldPosition(scene, sceneObject));
             float dx = basePoint.X - center.X;
             float dy = basePoint.Y - center.Y;
             float length = MathF.Sqrt(dx * dx + dy * dy);

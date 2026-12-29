@@ -69,7 +69,7 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < objects.Count; i++)
             {
                 SceneObject owner = objects[i];
-                if (owner == null || !owner.Active)
+                if (owner == null || !SceneHierarchy.IsActiveInHierarchy(runtime.Scene, owner))
                 {
                     continue;
                 }
@@ -144,7 +144,8 @@ namespace Alis.App.Engine.Engine2D
                 for (int i = 0; i < runtime.Scene.Objects.Count; i++)
                 {
                     SceneObject owner = runtime.Scene.Objects[i];
-                    if (owner == null || !owner.Active || owner.NodeGraph == null || !owner.NodeGraph.Enabled)
+                    if (owner == null || !SceneHierarchy.IsActiveInHierarchy(runtime.Scene, owner) ||
+                        owner.NodeGraph == null || !owner.NodeGraph.Enabled)
                     {
                         continue;
                     }
@@ -348,7 +349,7 @@ namespace Alis.App.Engine.Engine2D
                 case SceneNodeConditionKind.TargetActive:
                     int targetId = ResolveTarget(node.TargetObjectId, otherObjectId);
                     SceneObject target = runtime.Scene.FindObject(targetId > 0 ? targetId : owner.Id);
-                    return target != null && target.Active;
+                    return target != null && SceneHierarchy.IsActiveInHierarchy(runtime.Scene, target);
                 case SceneNodeConditionKind.AlwaysTrue:
                     return true;
                 default:

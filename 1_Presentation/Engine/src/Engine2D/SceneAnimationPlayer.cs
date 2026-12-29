@@ -94,7 +94,8 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = _scene.Objects[i];
-                if (sceneObject == null || !sceneObject.Active || sceneObject.AnimationClipId <= 0 || !sceneObject.AnimationAutoPlay)
+                if (sceneObject == null || !SceneHierarchy.IsActiveInHierarchy(_scene, sceneObject) ||
+                    sceneObject.AnimationClipId <= 0 || !sceneObject.AnimationAutoPlay)
                 {
                     continue;
                 }
@@ -217,7 +218,8 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = _scene.Objects[i];
-                if (sceneObject == null || !sceneObject.Active || sceneObject.AnimationClipId <= 0)
+                if (sceneObject == null || !SceneHierarchy.IsActiveInHierarchy(_scene, sceneObject) ||
+                    sceneObject.AnimationClipId <= 0)
                 {
                     continue;
                 }

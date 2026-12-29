@@ -376,8 +376,13 @@ namespace Alis.App.Engine.Engine2D
                 return false;
             }
 
-            binding.Body.Enabled = active;
             binding.SceneObject.Active = active;
+            foreach (KeyValuePair<int, BodyBinding> pair in _bindings)
+            {
+                BodyBinding candidate = pair.Value;
+                candidate.Body.Enabled = SceneHierarchy.IsActiveInHierarchy(_scene, candidate.SceneObject);
+            }
+
             return true;
         }
 
@@ -395,8 +400,8 @@ namespace Alis.App.Engine.Engine2D
             binding.Body.Position = ToPhysics(position);
             binding.Body.Rotation = rotationRadians;
             binding.Body.Awake = true;
-            binding.SceneObject.Position = position;
-            binding.SceneObject.Rotation = rotationDegrees;
+            SceneHierarchy.SetWorldTransform(_scene, binding.SceneObject, position, rotationDegrees,
+                SceneHierarchy.GetWorldScale(_scene, binding.SceneObject));
             return true;
         }
 
@@ -480,7 +485,7 @@ namespace Alis.App.Engine.Engine2D
             for (int i = 0; i < _scene.Objects.Count; i++)
             {
                 SceneObject sceneObject = _scene.Objects[i];
-                if (sceneObject == null || !sceneObject.Active || !sceneObject.PhysicsEnabled)
+                if (sceneObject == null || !SceneHierarchy.IsActiveInHierarchy(_scene, sceneObject) || !sceneObject.PhysicsEnabled)
                 {
                     continue;
                 }
@@ -505,14 +510,15 @@ namespace Alis.App.Engine.Engine2D
         private void CreateBodyForObject(SceneObject sceneObject)
         {
             BodyType bodyType = sceneObject.Static ? BodyType.Static : BodyType.Dynamic;
-            float rotation = Sanitize(sceneObject.Rotation, 0f) * SceneGeometry.DegreesToRadians;
-            Body body = _world.CreateBody(ToPhysics(sceneObject.Position), rotation, bodyType);
+            SceneWorldTransform world = SceneHierarchy.Resolve(_scene, sceneObject);
+            float rotation = Sanitize(world.Rotation, 0f) * SceneGeometry.DegreesToRadians;
+            Body body = _world.CreateBody(ToPhysics(world.Position), rotation, bodyType);
             body.Tag = sceneObject;
             body.FixedRotation = sceneObject.FixedRotation;
             body.IgnoreGravity = true;
             body.Awake = true;
 
-            Fixture fixture = CreateFixture(body, sceneObject);
+            Fixture fixture = CreateFixtureWithScale(body, sceneObject, world.Scale);
             fixture.Tag = sceneObject;
             fixture.GetFriction = EngineMath.Clamp(Sanitize(sceneObject.Friction, 0.5f), 0f, 10f);
             fixture.GetRestitution = EngineMath.Clamp(Sanitize(sceneObject.Restitution, 0.25f), 0f, 1f);
@@ -543,11 +549,17 @@ namespace Alis.App.Engine.Engine2D
         /// <param name="body">The body</param>
         /// <param name="sceneObject">The scene object</param>
         /// <returns>The fixture</returns>
-        private static Fixture CreateFixture(Body body, SceneObject sceneObject)
+        private static Fixture CreateFixture(Body body, SceneObject sceneObject) =>
+            CreateFixtureWithScale(body, sceneObject, sceneObject.Scale);
+
+        /// <summary>
+        /// Creates the fixture using the specified body, scene object and composed world scale.
+        /// </summary>
+        private static Fixture CreateFixtureWithScale(Body body, SceneObject sceneObject, Vector2F worldScale)
         {
             float density = EngineMathF.Max(0.0001f, Sanitize(sceneObject.Density, 1f));
-            float scaleX = EngineMathF.Max(0.001f, EngineMathF.Abs(Sanitize(sceneObject.Scale.X, 1f)));
-            float scaleY = EngineMathF.Max(0.001f, EngineMathF.Abs(Sanitize(sceneObject.Scale.Y, 1f)));
+            float scaleX = EngineMathF.Max(0.001f, EngineMathF.Abs(Sanitize(worldScale.X, 1f)));
+            float scaleY = EngineMathF.Max(0.001f, EngineMathF.Abs(Sanitize(worldScale.Y, 1f)));
 
             if (sceneObject.Shape == SceneShapeKind.Circle)
             {
@@ -722,8 +734,8 @@ namespace Alis.App.Engine.Engine2D
                 BodyBinding binding = pair.Value;
                 Body body = binding.Body;
                 SceneObject sceneObject = binding.SceneObject;
-                sceneObject.Position = ToScene(body.Position);
-                sceneObject.Rotation = body.Rotation / SceneGeometry.DegreesToRadians;
+                SceneHierarchy.SetWorldTransform(_scene, sceneObject, ToScene(body.Position),
+                    body.Rotation / SceneGeometry.DegreesToRadians, SceneHierarchy.GetWorldScale(_scene, sceneObject));
                 sceneObject.Velocity = ToScene(body.LinearVelocity);
                 sceneObject.AngularVelocity = body.AngularVelocity / SceneGeometry.DegreesToRadians;
             }

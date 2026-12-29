@@ -38,7 +38,7 @@ namespace Alis.App.Engine.Engine2D
                 ref SceneEcsLink link = ref entity.Get<SceneEcsLink>();
                 ref SceneEcsRenderable renderable = ref entity.Get<SceneEcsRenderable>();
                 SceneObject sceneObject = runtime.Scene.FindObject(link.ObjectId);
-                if (sceneObject == null || !sceneObject.Visible)
+                if (sceneObject == null || !SceneHierarchy.IsVisibleInHierarchy(runtime.Scene, sceneObject))
                 {
                     renderable.Visible = false;
                     renderable.Culled = true;
@@ -47,7 +47,7 @@ namespace Alis.App.Engine.Engine2D
                 }
 
                 renderable.Visible = true;
-                bool culled = !SceneGeometry.GetBounds(sceneObject).Intersects(cullBounds);
+                bool culled = !SceneGeometry.GetBounds(sceneObject, runtime.Scene).Intersects(cullBounds);
                 renderable.Culled = culled;
                 if (culled)
                 {
