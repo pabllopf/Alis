@@ -475,6 +475,33 @@
             <Build Solution="*|wasm" Project="false" />
         </Project>
     </Folder>
+    <Folder Name="/2_Application/Alis/samples/PacMan/">
+        <Project Path="2_Application/Alis/samples/PacMan/src/Alis.Sample.PacMan.csproj">
+            <Platform Solution="*|x64" Project="x64" />
+            <Platform Solution="*|x86" Project="x86" />
+            <Platform Solution="*|arm" Project="arm" />
+            <Platform Solution="*|arm64" Project="arm64" />
+            <Platform Solution="*|simulator_arm64" Project="simulator_arm64" />
+            <Platform Solution="*|simulator_x64" Project="simulator_x64" />
+            <Platform Solution="*|wasm" Project="wasm" />
+        </Project>
+        <Project Path="2_Application/Alis/samples/PacMan/test/Alis.Sample.PacMan.Test.csproj">
+            <Platform Solution="*|x64" Project="AnyCPU" />
+            <Platform Solution="*|x86" Project="AnyCPU" />
+            <Platform Solution="*|arm" Project="AnyCPU" />
+            <Platform Solution="*|arm64" Project="AnyCPU" />
+            <Platform Solution="*|simulator_arm64" Project="AnyCPU" />
+            <Platform Solution="*|simulator_x64" Project="AnyCPU" />
+            <Platform Solution="*|wasm" Project="AnyCPU" />
+            <Build Solution="*|x64" Project="false" />
+            <Build Solution="*|x86" Project="false" />
+            <Build Solution="*|arm" Project="false" />
+            <Build Solution="*|arm64" Project="false" />
+            <Build Solution="*|simulator_arm64" Project="false" />
+            <Build Solution="*|simulator_x64" Project="false" />
+            <Build Solution="*|wasm" Project="false" />
+        </Project>
+    </Folder>
     <Folder Name="/2_Application/Alis/samples/Pong/">
         <Project Path="2_Application/Alis/samples/alis.sample.pong/src/Alis.Sample.Pong.csproj">
             <Platform Solution="*|x64" Project="x64" />
