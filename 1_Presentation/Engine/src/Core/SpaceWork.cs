@@ -703,6 +703,24 @@ namespace Alis.App.Engine.Core
         }
 
         /// <summary>
+        ///     Starts play mode and focuses the Game window so the running game is visible immediately.
+        /// </summary>
+        public void PlayAndFocusGame()
+        {
+            Editor?.Play();
+            ToolWindows?.ShowAndFocus(EditorToolWindowId.Game);
+        }
+
+        /// <summary>
+        ///     Restarts play mode from the scene snapshot and focuses the Game window.
+        /// </summary>
+        public void ResetPlayAndFocusGame()
+        {
+            Editor?.ResetPlay();
+            ToolWindows?.ShowAndFocus(EditorToolWindowId.Game);
+        }
+
+        /// <summary>
         ///     Updates this instance
         /// </summary>
         /// <param name="scaleFactor"></param>
@@ -725,7 +743,7 @@ namespace Alis.App.Engine.Core
                 bool playing = Editor.IsPlaying;
                 if (playing && !_wasEditorPlaying)
                 {
-                    ToolWindows?.ShowAndFocus(EditorToolWindowId.Metrics);
+                    ToolWindows?.ShowAndFocus(EditorToolWindowId.Game);
                 }
 
                 _wasEditorPlaying = playing;

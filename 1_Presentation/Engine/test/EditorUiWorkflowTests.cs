@@ -233,6 +233,34 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
+        ///     Starting or resetting play mode must show and focus the Game window.
+        /// </summary>
+        [Fact]
+        public void SpaceWork_PlayAndFocusGame_ShowsGameWindowOnStartAndReset()
+        {
+            SpaceWork spaceWork = new SpaceWork();
+            spaceWork.ToolWindows.Hide(EditorToolWindowId.Game);
+            Assert.False(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Game));
+
+            spaceWork.PlayAndFocusGame();
+
+            Assert.True(spaceWork.Editor.IsPlaying);
+            Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Game));
+
+            spaceWork.Editor.Tick(0.1f);
+            Assert.True(spaceWork.Editor.RuntimeTime > 0f);
+            spaceWork.ToolWindows.Hide(EditorToolWindowId.Game);
+
+            spaceWork.ResetPlayAndFocusGame();
+
+            Assert.True(spaceWork.Editor.IsPlaying);
+            Assert.False(spaceWork.Editor.IsPaused);
+            Assert.Equal(0f, spaceWork.Editor.RuntimeTime);
+            Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Game));
+            spaceWork.Editor.Stop();
+        }
+
+        /// <summary>
         /// Tests that asset preview windows are dedicated tool windows
         /// </summary>
         [Fact]

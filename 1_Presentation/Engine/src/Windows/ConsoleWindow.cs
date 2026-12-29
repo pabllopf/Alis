@@ -293,7 +293,15 @@ namespace Alis.App.Engine.Windows
 
                     break;
                 case "play":
-                    editor?.Play();
+                    if (SpaceWork != null)
+                    {
+                        SpaceWork.PlayAndFocusGame();
+                    }
+                    else
+                    {
+                        editor?.Play();
+                    }
+
                     WriteInfo(Loc.T("Play mode started."));
                     break;
                 case "pause":

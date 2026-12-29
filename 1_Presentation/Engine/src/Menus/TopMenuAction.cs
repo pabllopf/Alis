@@ -1456,7 +1456,7 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Play()
         {
-            _spaceWork?.Editor?.Play();
+            _spaceWork?.PlayAndFocusGame();
         }
 
         /// <summary>
@@ -1495,7 +1495,7 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
-            editor.ResetPlay();
+            _spaceWork.ResetPlayAndFocusGame();
         }
 
         /// <summary>

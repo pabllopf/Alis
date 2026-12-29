@@ -261,7 +261,7 @@ namespace Alis.App.Engine.Windows
         /// <param name="editor">The editor</param>
         /// <param name="tracker">The tracker</param>
         /// <param name="history">The history</param>
-        private static void RenderToolbar(EditorState editor, RuntimeMetricsTracker tracker, RuntimeMetricsHistory history)
+        private void RenderToolbar(EditorState editor, RuntimeMetricsTracker tracker, RuntimeMetricsHistory history)
         {
             if (editor.IsPlaying)
             {
@@ -287,7 +287,7 @@ namespace Alis.App.Engine.Windows
             {
                 if (ImGui.SmallButton(Loc.T("Play") + "##metricsPlay"))
                 {
-                    editor.Play();
+                    SpaceWork?.PlayAndFocusGame();
                 }
             }
             else

@@ -31,6 +31,7 @@ using System;
 using System.IO;
 using System.Threading.Tasks;
 using Alis.App.Engine.Core;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Entity;
 using Alis.App.Engine.Demos;
 using Alis.App.Engine.Menus;
@@ -454,6 +455,34 @@ namespace Alis.App.Engine.Test
 
                 Assert.True(drawData.Valid != 0);
                 Assert.True(drawData.TotalVtxCount > 0);
+            }
+            finally
+            {
+                DeleteTemporaryProject(projectRoot);
+            }
+        }
+
+        /// <summary>
+        ///     Starting play mode during the render pass must focus the Game window instead of Metrics.
+        /// </summary>
+        [NativeImGuiFact(requiresExtras: true)]
+        public void SpaceWork_OnRender_WhenPlayStarts_FocusesGameWindow()
+        {
+            string projectRoot = CreateTemporaryProject();
+            try
+            {
+                using NativeImGuiSession session = NativeImGuiSession.Create();
+                SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+                spaceWork.Project = new Project("Render Project", projectRoot, "CONNECTED", "now", "1.0.0");
+                spaceWork.ToolWindows.Hide(EditorToolWindowId.Game);
+                spaceWork.Editor.Play();
+
+                session.BeginFrame();
+                spaceWork.OnRender(1.0f);
+                session.RenderFrame();
+
+                Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Game));
+                Assert.False(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Metrics));
             }
             finally
             {

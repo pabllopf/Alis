@@ -102,7 +102,8 @@ Learn/Community catalog.
   menu bar; tabs use `Background` for the strip and `PanelAlt` for the active tab.
 - **Top playback bar:** keeps the menu bar `Background` and shows three centered rounded
   `Surface` buttons — Play, Stop and Reset — with semantic hover states and localized
-  tooltips. On the right at the same height sits the IDE-style work toolbar: a build button, the
+  tooltips. Starting or resetting play mode moves focus to the Game window so the running game
+  is visible immediately. On the right at the same height sits the IDE-style work toolbar: a build button, the
   selected build target (`Platform | architecture`, defaulting to the host target), the run
   configuration label (`Alis.App.Engine: <project>`), green run and debug buttons, an overflow
   menu, search and Settings. It deliberately omits the IDE's "New Session" selector. Hamburger,

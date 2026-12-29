@@ -148,7 +148,7 @@ namespace Alis.App.Engine.Menus
 
             if (ImGui.Button($"{FontAwesome5.Play}##TopBarPlay", new Vector2F(buttonWidth, buttonHeight)))
             {
-                SpaceWork?.Editor?.Play();
+                SpaceWork?.PlayAndFocusGame();
                 Logger.Info("Playing...");
             }
 
@@ -172,7 +172,7 @@ namespace Alis.App.Engine.Menus
             ImGui.SameLine(0f, spacing);
             if (ImGui.Button($"{FontAwesome5.RedoAlt}##TopBarReset", new Vector2F(buttonWidth, buttonHeight)))
             {
-                SpaceWork?.Editor?.ResetPlay();
+                SpaceWork?.ResetPlayAndFocusGame();
                 Logger.Info("Play mode reset.");
             }
 
