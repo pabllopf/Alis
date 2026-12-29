@@ -350,6 +350,17 @@ namespace Alis.App.Engine.Editor
             return changed;
         }
 
+        /// <summary>Draws a labeled RGBA color picker row.</summary>
+        public static bool ColorRow(string label, ref Vector4F color)
+        {
+            ImGui.PushId(label);
+            BeginRow(label);
+            bool changed = ImGui.ColorEdit4(EditorUi.ColorLabel, ref color,
+                ImGuiColorEditFlags.AlphaPreviewHalf | ImGuiColorEditFlags.NoInputs);
+            ImGui.PopId();
+            return changed;
+        }
+
         /// <summary>Draws a labeled action button row.</summary>
         public static bool RowButton(string label, string buttonLabel, string id, float buttonWidth = 220f)
         {

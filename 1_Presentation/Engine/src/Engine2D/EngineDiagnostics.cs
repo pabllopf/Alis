@@ -538,6 +538,8 @@ namespace Alis.App.Engine.Engine2D
             options.WriteToConsole = preferences.WriteLogsToConsole;
             options.WriteToFile = preferences.WriteLogsToFile;
             options.LogFilePath = preferences.LogFilePath ?? string.Empty;
+            options.ShowDebugWatermark = preferences.ShowDebugWatermark;
+            options.BufferCapacity = preferences.LogBufferCapacity;
             Configure(options);
         }
 
@@ -556,6 +558,8 @@ namespace Alis.App.Engine.Engine2D
             preferences.WriteLogsToConsole = options.WriteToConsole;
             preferences.WriteLogsToFile = options.WriteToFile;
             preferences.LogFilePath = options.LogFilePath;
+            preferences.ShowDebugWatermark = options.ShowDebugWatermark;
+            preferences.LogBufferCapacity = options.BufferCapacity;
         }
 
         /// <summary>

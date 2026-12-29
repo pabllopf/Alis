@@ -177,6 +177,41 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         public float SnapSize { get; set; } = 16f;
 
+        /// <summary>Gets or sets whether selection outlines and transform handles are drawn.</summary>
+        public bool ShowSelectionGizmos { get; set; } = true;
+
+        /// <summary>Gets or sets whether the mouse wheel zooms the scene view.</summary>
+        public bool MouseWheelZoom { get; set; } = true;
+
+        /// <summary>Gets or sets whether the mouse wheel zoom direction is inverted.</summary>
+        public bool InvertZoomDirection { get; set; }
+
+        /// <summary>Gets or sets the multiplicative scene zoom step.</summary>
+        public float ZoomStep { get; set; } = 1.12f;
+
+        /// <summary>Gets or sets the scene pan speed multiplier.</summary>
+        public float PanSpeed { get; set; } = 1f;
+
+        /// <summary>Applies persisted editor-view preferences to this editor state.</summary>
+        public void ApplyPreferences(ScenePreferences preferences)
+        {
+            if (preferences == null)
+            {
+                return;
+            }
+
+            preferences.Normalize();
+            ShowGrid = preferences.ShowGrid;
+            SnapEnabled = preferences.SnapToGrid;
+            GridSize = preferences.GridSize;
+            SnapSize = preferences.SnapStep;
+            ShowSelectionGizmos = preferences.ShowSelectionGizmos;
+            MouseWheelZoom = preferences.MouseWheelZoom;
+            InvertZoomDirection = preferences.InvertZoomDirection;
+            ZoomStep = preferences.ZoomStep;
+            PanSpeed = preferences.PanSpeed;
+        }
+
         /// <summary>
         ///     Gets or sets the editor view center in world space.
         /// </summary>

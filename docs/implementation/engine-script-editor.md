@@ -26,14 +26,18 @@ and saved from inside the editor without switching to an external IDE or text ed
 ## Editing features
 
 - Full C# source editing in a custom immediate-mode code surface with line numbers, current-line
-  highlighting, selection highlight and horizontal/vertical scrolling.
+  highlighting, selection highlight and horizontal/vertical scrolling. Settings → **Code Editor**
+  toggles line numbers, and hiding them reclaims the gutter width for code and selection.
 - Syntax highlighting for C# keywords, type names, method calls, strings, character literals,
-  numbers, comments, preprocessor directives and punctuation.
+  numbers, comments, preprocessor directives and punctuation. Settings → **Code Editor** can turn
+  highlighting off, and Settings → **Colors** customizes every syntax token color through the
+  shared `EditorTheme` palette.
 - Normal text editing: click and drag selection, double-click word selection, Shift selection,
   copy/cut/paste, select all, undo/redo with a 256-step history and dirty-state tracking.
 - C#-oriented input: auto-indent after `{`, smart newline between braces, four-space Tab and
   Shift+Tab indentation for selections, auto-closing `{}`/`()`/`[]`/`""`/`''` pairs, paired
-  Backspace deletion and closing-character skip.
+  Backspace deletion and closing-character skip. Auto-closing pairs can be disabled in Settings →
+  **Code Editor** for plain character insertion.
 - Keyboard shortcuts: `Ctrl/Cmd+S` save, `Ctrl/Cmd+F` find, `Ctrl/Cmd+Z` undo, `Ctrl/Cmd+Shift+Z`
   or `Ctrl/Cmd+Y` redo, `Ctrl/Cmd+A` select all, `Ctrl/Cmd+C/X/V` clipboard, word movement with
   `Ctrl/Cmd+Left/Right`, Home/End, Page Up/Down and `Esc` to leave the surface.

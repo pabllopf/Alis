@@ -4,6 +4,7 @@ using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.App.Engine.Extensions;
+using Alis.App.Engine.Shortcut;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Core.Graphic.Backends;
 using Alis.Extension.Graphic.Ui;
@@ -45,6 +46,16 @@ namespace Alis.App.Engine.Windows.Settings
         /// </summary>
         private static readonly string[] TextureFilterValues = {"Nearest", "Linear"};
 
+        private static readonly string[] ThemePresetValues =
+        {
+            "Dark", "Midnight", "Nord", "Light", "HighContrast", "Custom"
+        };
+
+        private static readonly string[] ThemePresetLabels =
+        {
+            "Dark", "Midnight", "Nord", "Light", "High contrast", "Custom"
+        };
+
         /// <summary>
         /// The preferences
         /// </summary>
@@ -60,24 +71,33 @@ namespace Alis.App.Engine.Windows.Settings
 
         private static readonly string[] CategoryKeys =
         {
-            "General", "2D Scene View", "Graphics", "Audio", "Extensions", "Diagnostics"
+            "General", "Appearance", "Colors", "2D Scene View", "Code Editor", "Shortcuts & Input",
+            "Graphics", "Audio", "Extensions", "Diagnostics"
         };
 
         private static readonly string[] CategoryIcons =
         {
-            FontAwesome5.SlidersH, FontAwesome5.LayerGroup, FontAwesome5.Palette,
-            FontAwesome5.VolumeUp, FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList
+            FontAwesome5.SlidersH, FontAwesome5.PaintBrush, FontAwesome5.Tint, FontAwesome5.LayerGroup,
+            FontAwesome5.Code, FontAwesome5.Keyboard, FontAwesome5.Palette, FontAwesome5.VolumeUp,
+            FontAwesome5.PuzzlePiece, FontAwesome5.ClipboardList
         };
 
         private static readonly string[] CategorySearchTerms =
         {
-            "language translations interface tool windows workspace layout",
-            "grid snapping snap gravity scene view reset view frame scene zoom",
+            "language translations interface scale ui tool windows workspace layout reset compact default large",
+            "theme preset dark midnight nord light high contrast compact density corner radius rounding personalization appearance styling",
+            "colors palette accent background panel canvas text selection success warning error syntax keyword type method string number comment preprocessor custom hex",
+            "2d scene view grid snapping snap step gravity selection gizmos outline handles reset view frame scene zoom",
+            "code editor line numbers syntax highlighting auto closing brackets quotes scripts csharp source",
+            "shortcuts keybindings keyboard mouse wheel zoom pan speed invert zoom input overrides json navigation",
             "graphics api renderer quality vsync fps fps limit render scale anti aliasing window mode resolution texture filter culling batching pixel perfect brightness contrast saturation gamma vignette post processing",
             "audio mixer master music ambience effects sfx voices volume mute spatial max voices",
             "extensions plugins agents mcp opencode manage",
-            "diagnostics traces log logs debug validation strict console file warnings errors statistics"
+            "diagnostics traces log logs debug validation strict console file warnings errors statistics watermark buffer capacity"
         };
+
+        /// <summary>Gets the number of settings categories.</summary>
+        internal static int CategoryCount => CategoryKeys.Length;
 
         private int _activeCategory;
         private string _searchQuery = string.Empty;
@@ -198,18 +218,30 @@ namespace Alis.App.Engine.Windows.Settings
             switch (_activeCategory)
             {
                 case 1:
-                    Render2DScenePreferences(editor);
+                    RenderAppearancePreferences();
                     break;
                 case 2:
-                    RenderGraphicsPreferences();
+                    RenderColorPreferences();
                     break;
                 case 3:
-                    RenderAudioPreferences();
+                    Render2DScenePreferences(editor);
                     break;
                 case 4:
-                    RenderExtensionsPreferences();
+                    RenderCodeEditorPreferences();
                     break;
                 case 5:
+                    RenderShortcutsPreferences(editor);
+                    break;
+                case 6:
+                    RenderGraphicsPreferences();
+                    break;
+                case 7:
+                    RenderAudioPreferences();
+                    break;
+                case 8:
+                    RenderExtensionsPreferences();
+                    break;
+                case 9:
                     RenderDiagnosticsPreferences();
                     break;
                 default:
@@ -246,6 +278,7 @@ namespace Alis.App.Engine.Windows.Settings
             {
                 _preferences.ResetAll();
                 ApplyAndSaveDiagnostics(true);
+                SpaceWork?.Editor?.ApplyPreferences(_preferences);
                 _sessionSnapshot = _preferences.Clone();
             }
 
@@ -272,6 +305,7 @@ namespace Alis.App.Engine.Windows.Settings
                 _preferences = _sessionSnapshot.Clone();
                 _preferences.Normalize();
                 ApplyAndSaveDiagnostics(true);
+                SpaceWork?.Editor?.ApplyPreferences(_preferences);
                 _sessionSnapshot = _preferences.Clone();
             }
 
@@ -319,11 +353,145 @@ namespace Alis.App.Engine.Windows.Settings
                 EngineLocalization.ReloadExternalCatalogs();
             }
 
+            PreferencesUi.GroupHeader(Loc.T("Interface"));
+            float uiScale = _preferences.UiScale;
+            if (PreferencesUi.SliderFloatRow(Loc.T("Interface scale"), ref uiScale, 0.75f, 1.5f, "%.2f"))
+            {
+                _preferences.UiScale = MathF.Round(uiScale * 100f) / 100f;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            float controlWidth = PreferencesUi.BeginRow(Loc.T("Interface presets"));
+            float buttonWidth = MathF.Min(120f, MathF.Max(64f, (controlWidth - 12f) / 3f));
+            float buttonHeight = MathF.Max(22f, ImGui.GetFrameHeight());
+            if (PreferencesUi.SecondaryButton(Loc.T("Compact"), "settingsScaleCompact", buttonWidth, buttonHeight))
+            {
+                _preferences.UiScale = 0.85f;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            ImGui.SameLine(0f, 6f);
+            if (PreferencesUi.SecondaryButton(Loc.T("Default"), "settingsScaleDefault", buttonWidth, buttonHeight))
+            {
+                _preferences.UiScale = 1f;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            ImGui.SameLine(0f, 6f);
+            if (PreferencesUi.SecondaryButton(Loc.T("Large"), "settingsScaleLarge", buttonWidth, buttonHeight))
+            {
+                _preferences.UiScale = 1.15f;
+                ApplyAndSaveDiagnostics(false);
+            }
+
             PreferencesUi.GroupHeader(Loc.T("Tool Windows"));
             PreferencesUi.Hint(Loc.T("Use the sidebar buttons to open and focus tool windows. Shift+click hides a tool window. Clicking diagnostics in the status bar opens the console filtered by severity."));
             if (PreferencesUi.RowButton(Loc.T("Workspace"), Loc.T("Reset Tool Window Layout"), "settingsResetLayout", 250f))
             {
                 SpaceWork?.ToolWindows?.RequestResetLayout();
+            }
+        }
+
+        /// <summary>Renders theme preset, rounding and density personalization settings.</summary>
+        private void RenderAppearancePreferences()
+        {
+            PreferencesUi.GroupHeader(Loc.T("Theme"));
+            if (DrawChoice("settingsThemePreset", "Theme preset", ThemePresetValues, ThemePresetLabels,
+                    _preferences.ThemePreset, out string themePreset))
+            {
+                EditorTheme.ApplyPresetToPreferences(_preferences, themePreset);
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            PreferencesUi.Hint(Loc.T("Choose a complete editor palette or customize individual colors in the Colors category. Editing a color switches the preset to Custom."));
+
+            PreferencesUi.GroupHeader(Loc.T("Layout and styling"));
+            int cornerRadius = _preferences.CornerRadius;
+            if (PreferencesUi.SliderIntRow(Loc.T("Corner radius"), ref cornerRadius, 0, 12, "%d px"))
+            {
+                _preferences.CornerRadius = cornerRadius;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool compact = _preferences.CompactDensity;
+            if (PreferencesUi.ToggleRow(Loc.T("Compact density"), ref compact))
+            {
+                _preferences.CompactDensity = compact;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            PreferencesUi.Hint(Loc.T("Compact density reduces padding and item spacing for denser tool windows."));
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            if (PreferencesUi.RowButton(Loc.T("Theme"), Loc.T("Reset appearance"), "settingsResetAppearance", 220f))
+            {
+                _preferences.ResetAppearance();
+                EditorTheme.ApplyPreferences(_preferences);
+                ApplyAndSaveDiagnostics(false);
+            }
+        }
+
+        /// <summary>Renders custom interface and syntax color pickers.</summary>
+        private void RenderColorPreferences()
+        {
+            PreferencesUi.Hint(Loc.T("Colors are stored as #RRGGBB values. Changing any color switches the active theme preset to Custom."));
+            PreferencesUi.GroupHeader(Loc.T("Interface colors"));
+            RenderColorRow("colorAccent", "Accent", _preferences.AccentColor, "#3574F0",
+                value => _preferences.AccentColor = value);
+            RenderColorRow("colorBackground", "Background", _preferences.BackgroundColor, "#1E1F22",
+                value => _preferences.BackgroundColor = value);
+            RenderColorRow("colorPanel", "Panel", _preferences.PanelColor, "#2B2D30",
+                value => _preferences.PanelColor = value);
+            RenderColorRow("colorPanelAlt", "Panel alt", _preferences.PanelAltColor, "#313338",
+                value => _preferences.PanelAltColor = value);
+            RenderColorRow("colorCanvas", "Canvas", _preferences.CanvasColor, "#191A1C",
+                value => _preferences.CanvasColor = value);
+            RenderColorRow("colorText", "Text primary", _preferences.TextColor, "#DFE1E5",
+                value => _preferences.TextColor = value);
+            RenderColorRow("colorSelection", "Selection", _preferences.SelectionColor, "#2E436E",
+                value => _preferences.SelectionColor = value);
+            RenderColorRow("colorSuccess", "Success", _preferences.SuccessColor, "#57965C",
+                value => _preferences.SuccessColor = value);
+            RenderColorRow("colorWarning", "Warning", _preferences.WarningColor, "#E5A13A",
+                value => _preferences.WarningColor = value);
+            RenderColorRow("colorError", "Error", _preferences.ErrorColor, "#F75464",
+                value => _preferences.ErrorColor = value);
+
+            PreferencesUi.GroupHeader(Loc.T("Syntax highlighting"));
+            RenderColorRow("colorSyntaxKeyword", "Keyword", _preferences.SyntaxKeywordColor, "#CF8E6D",
+                value => _preferences.SyntaxKeywordColor = value);
+            RenderColorRow("colorSyntaxType", "Type name", _preferences.SyntaxTypeColor, "#B5BCF0",
+                value => _preferences.SyntaxTypeColor = value);
+            RenderColorRow("colorSyntaxMethod", "Method", _preferences.SyntaxMethodColor, "#56A8F5",
+                value => _preferences.SyntaxMethodColor = value);
+            RenderColorRow("colorSyntaxString", "String", _preferences.SyntaxStringColor, "#6AAB73",
+                value => _preferences.SyntaxStringColor = value);
+            RenderColorRow("colorSyntaxNumber", "Number", _preferences.SyntaxNumberColor, "#2AACB8",
+                value => _preferences.SyntaxNumberColor = value);
+            RenderColorRow("colorSyntaxComment", "Comment", _preferences.SyntaxCommentColor, "#7A7E85",
+                value => _preferences.SyntaxCommentColor = value);
+            RenderColorRow("colorSyntaxPreprocessor", "Preprocessor", _preferences.SyntaxPreprocessorColor, "#B3AE60",
+                value => _preferences.SyntaxPreprocessorColor = value);
+
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            if (PreferencesUi.RowButton(Loc.T("Colors"), Loc.T("Reset colors"), "settingsResetColors", 220f))
+            {
+                _preferences.ResetAppearance();
+                EditorTheme.ApplyPreferences(_preferences);
+                ApplyAndSaveDiagnostics(false);
+            }
+        }
+
+        /// <summary>Renders one color picker bound to a persisted #RRGGBB preference.</summary>
+        private void RenderColorRow(string id, string labelKey, string currentHex, string fallbackHex,
+            Action<string> assign)
+        {
+            Vector4F fallback = EditorTheme.FromHex(fallbackHex, EditorTheme.TextPrimary);
+            Vector4F color = EditorTheme.FromHex(currentHex, fallback);
+            if (PreferencesUi.ColorRow(Loc.T(labelKey) + "##" + id, ref color))
+            {
+                _preferences.ThemePreset = "Custom";
+                assign(EditorTheme.ToHex(color));
+                ApplyAndSaveDiagnostics(false);
             }
         }
 
@@ -334,27 +502,41 @@ namespace Alis.App.Engine.Windows.Settings
             bool showGrid = editor.ShowGrid;
             if (PreferencesUi.ToggleRow(Loc.T("Show Grid"), ref showGrid))
             {
-                editor.ShowGrid = showGrid;
                 _preferences.ShowGrid = showGrid;
+                editor.ShowGrid = showGrid;
                 ApplyAndSaveDiagnostics(false);
             }
 
             bool snap = editor.SnapEnabled;
             if (PreferencesUi.ToggleRow(Loc.T("Snap to Grid"), ref snap))
             {
+                _preferences.SnapToGrid = snap;
                 editor.SnapEnabled = snap;
+                ApplyAndSaveDiagnostics(false);
             }
 
             float gridSize = editor.GridSize;
             if (PreferencesUi.DragFloatRow(Loc.T("Grid Size"), ref gridSize, 0.5f, 4f, 512f))
             {
+                _preferences.GridSize = gridSize;
                 editor.GridSize = gridSize;
+                ApplyAndSaveDiagnostics(false);
             }
 
             float snapSize = editor.SnapSize;
             if (PreferencesUi.DragFloatRow(Loc.T("Snap Step"), ref snapSize, 0.5f, 1f, 256f))
             {
+                _preferences.SnapStep = snapSize;
                 editor.SnapSize = snapSize;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool gizmos = editor.ShowSelectionGizmos;
+            if (PreferencesUi.ToggleRow(Loc.T("Show selection gizmos"), ref gizmos))
+            {
+                _preferences.ShowSelectionGizmos = gizmos;
+                editor.ShowSelectionGizmos = gizmos;
+                ApplyAndSaveDiagnostics(false);
             }
 
             PreferencesUi.GroupHeader(Loc.T("Scene"));
@@ -375,6 +557,105 @@ namespace Alis.App.Engine.Windows.Settings
             else if (clicked == 2)
             {
                 editor.FrameScene();
+            }
+        }
+
+        /// <summary>Renders code editor display and editing behavior settings.</summary>
+        private void RenderCodeEditorPreferences()
+        {
+            PreferencesUi.GroupHeader(Loc.T("Code Editor"));
+            bool lineNumbers = _preferences.ShowLineNumbers;
+            if (PreferencesUi.ToggleRow(Loc.T("Show line numbers"), ref lineNumbers))
+            {
+                _preferences.ShowLineNumbers = lineNumbers;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool syntax = _preferences.SyntaxHighlighting;
+            if (PreferencesUi.ToggleRow(Loc.T("Syntax highlighting"), ref syntax))
+            {
+                _preferences.SyntaxHighlighting = syntax;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            bool autoPairs = _preferences.AutoClosingPairs;
+            if (PreferencesUi.ToggleRow(Loc.T("Auto-closing pairs"), ref autoPairs))
+            {
+                _preferences.AutoClosingPairs = autoPairs;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            PreferencesUi.Hint(Loc.T("Syntax colors are configured in the Colors category. The built-in C# editor keeps undo, selection, clipboard and save shortcuts active."));
+        }
+
+        /// <summary>Renders navigation, zoom and shortcut reference preferences.</summary>
+        private void RenderShortcutsPreferences(EditorState editor)
+        {
+            PreferencesUi.GroupHeader(Loc.T("Mouse and navigation"));
+            bool zoomChanged = false;
+            float panSpeed = _preferences.PanSpeed;
+            if (PreferencesUi.SliderFloatRow(Loc.T("Pan speed"), ref panSpeed, 0.1f, 5f, "%.2f"))
+            {
+                _preferences.PanSpeed = panSpeed;
+                zoomChanged = true;
+            }
+
+            float zoomStep = _preferences.ZoomStep;
+            if (PreferencesUi.SliderFloatRow(Loc.T("Zoom step"), ref zoomStep, 1.01f, 2f, "%.2f"))
+            {
+                _preferences.ZoomStep = zoomStep;
+                zoomChanged = true;
+            }
+
+            bool wheelZoom = _preferences.MouseWheelZoom;
+            if (PreferencesUi.ToggleRow(Loc.T("Mouse wheel zoom"), ref wheelZoom))
+            {
+                _preferences.MouseWheelZoom = wheelZoom;
+                zoomChanged = true;
+            }
+
+            bool invertZoom = _preferences.InvertZoomDirection;
+            if (PreferencesUi.ToggleRow(Loc.T("Invert zoom direction"), ref invertZoom))
+            {
+                _preferences.InvertZoomDirection = invertZoom;
+                zoomChanged = true;
+            }
+
+            if (zoomChanged)
+            {
+                editor.MouseWheelZoom = _preferences.MouseWheelZoom;
+                editor.InvertZoomDirection = _preferences.InvertZoomDirection;
+                editor.ZoomStep = _preferences.ZoomStep;
+                editor.PanSpeed = _preferences.PanSpeed;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            PreferencesUi.GroupHeader(Loc.T("Shortcut reference"));
+            PreferencesUi.ValueRow(Loc.T("New scene"), Shortcuts.NewScene);
+            PreferencesUi.ValueRow(Loc.T("Open scene"), Shortcuts.OpenScene);
+            PreferencesUi.ValueRow(Loc.T("Save"), Shortcuts.Save);
+            PreferencesUi.ValueRow(Loc.T("Undo"), Shortcuts.Undo);
+            PreferencesUi.ValueRow(Loc.T("Redo"), Shortcuts.Redo);
+            PreferencesUi.ValueRow(Loc.T("Play"), Shortcuts.Play);
+            PreferencesUi.ValueRow(Loc.T("Pause"), Shortcuts.Pause);
+            PreferencesUi.ValueRow(Loc.T("Duplicate"), Shortcuts.Duplicate);
+            PreferencesUi.ValueRow(Loc.T("Delete"), Shortcuts.Delete);
+            PreferencesUi.ValueRow(Loc.T("Search"), Shortcuts.Search);
+            PreferencesUi.ValueRow(Loc.T("Preferences"), Shortcuts.Preferences);
+            PreferencesUi.Hint(Loc.T("Shortcuts follow the active desktop platform. Scene hotkeys: Q/W/E/R switch tools, F frames the selection, Home frames the scene and arrow keys nudge."));
+
+            PreferencesUi.GroupHeader(Loc.T("Input overrides"));
+            string overrides = _preferences.InputOverridesJson ?? string.Empty;
+            if (PreferencesUi.InputTextRow(Loc.T("Input overrides JSON") + "##settingsInputOverrides", ref overrides, 1024))
+            {
+                _preferences.InputOverridesJson = overrides;
+                ApplyAndSaveDiagnostics(false);
+            }
+
+            if (PreferencesUi.RowButton(Loc.T("Input overrides"), Loc.T("Reset input overrides"), "settingsResetInput", 240f))
+            {
+                _preferences.InputOverridesJson = string.Empty;
+                ApplyAndSaveDiagnostics(false);
             }
         }
 
@@ -516,6 +797,29 @@ namespace Alis.App.Engine.Windows.Settings
                 _preferences.WriteLogsToFile = fileLogs;
                 ApplyAndSaveDiagnostics();
             }
+
+            string logPath = _preferences.LogFilePath ?? string.Empty;
+            if (PreferencesUi.InputTextRow(Loc.T("Log file path") + "##settingsLogPath", ref logPath, 512))
+            {
+                _preferences.LogFilePath = logPath;
+                ApplyAndSaveDiagnostics();
+            }
+
+            bool watermark = _preferences.ShowDebugWatermark;
+            if (PreferencesUi.ToggleRow(Loc.T("Show debug watermark"), ref watermark))
+            {
+                _preferences.ShowDebugWatermark = watermark;
+                ApplyAndSaveDiagnostics();
+            }
+
+            int bufferCapacity = _preferences.LogBufferCapacity;
+            if (PreferencesUi.SliderIntRow(Loc.T("Log buffer capacity"), ref bufferCapacity, 64, 16384, "%d lines"))
+            {
+                _preferences.LogBufferCapacity = bufferCapacity;
+                ApplyAndSaveDiagnostics();
+            }
+
+            PreferencesUi.Hint(Loc.T("The debug watermark is shown only in Debug builds. The log file path is optional; empty uses the default user-data log location."));
 
             EngineDiagnosticsStatistics stats = EngineDiagnostics.GetStatistics();
             PreferencesUi.GroupHeader(Loc.T("Statistics"));

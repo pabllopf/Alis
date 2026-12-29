@@ -4,7 +4,9 @@ The editor uses a compact dark workstation style designed for long sessions: low
 surfaces keep scene and asset content prominent, a single blue interaction accent marks focus
 and selection, and status colours are reserved for runtime and source-control state. The visual
 system lives in `EditorTheme` and is shared by every editor window, toolbar, status bar and
-vector icon.
+vector icon. The palette tokens are the defaults for the **Dark** preset; **Midnight**, **Nord**,
+**Light**, **High contrast** and **Custom** palettes, per-token color pickers, corner radius and
+compact density are configured in Settings and applied live through `EditorTheme.Revision`.
 
 ## Design principles
 
@@ -49,6 +51,12 @@ vector icon.
 Asset icon accents: folders use cool grey `#A7B1C2`; images use cyan `#4CB8C4`; sprites use pink
 `#D5759B`; audio uses green `#57965C`; video/archive use orange `#D9824C`; code uses purple
 `#9876CF`; fonts use gold `#D6B45C`; shaders and config use blue `#3574F0`.
+
+Theme presets replace the shared palette tokens rather than only tinting a single surface, and
+custom color pickers write `#RRGGBB` values to the persisted preferences. Syntax token colors are
+part of the same theme and are consumed by the built-in C# script editor. See
+[editor-settings.md](editor-settings.md) for the complete Settings categories and persistence
+details.
 
 ## Desktop startup window
 
@@ -97,10 +105,14 @@ Learn/Community catalog.
 - Sidebar tool strip width: `40 px`; tool button: `32 × 32 px`.
 - Compact toolbar icon button: `30 × 26 px`.
 - Bottom tool window/status bar height: `26 px`.
-- Window rounding: `0`; child/frame/tab rounding: `4 px`; popup rounding: `6 px`.
-- `FramePadding (8, 4)`, `ItemSpacing (8, 5)`, `WindowPadding (8, 6)`.
+- Window rounding: `0`; child/frame/tab rounding: `4 px` by default (configurable `0–12 px`, popup
+  rounding adds `2 px` capped at `12 px`).
+- `FramePadding (8, 4)`, `ItemSpacing (8, 5)`, `WindowPadding (8, 6)` in standard density; compact
+  density reduces horizontal spacing/padding to `6 px` and vertical spacing/padding to `3 px`.
 - Borders: `1 px` for windows, children, popups and frames; no tab border.
 - Disabled opacity: `0.5`.
+- Interface scale (`UiScale`) is applied live to both ImGui style sizes and font scale; scaling is
+  refreshed whenever the window metrics, UI scale or theme revision changes.
 
 ## Components
 
@@ -176,5 +188,12 @@ Learn/Community catalog.
   share `Editor/PreferencesUi.cs`. They use a `Background` category sidebar with live search,
   icon rows and blue `Selection` highlights, a `Panel` content pane with a large heading and
   subtle accent divider, two-column property rows (label column plus sliders, drags, combos,
-  toggle switches or action buttons), Rider-style extension cards with enable toggles, and a
-  footer with status text and Reset defaults / Cancel / OK or Save actions.
+  color pickers, toggle switches or action buttons), Rider-style extension cards with enable
+  toggles, and a footer with status text and Reset defaults / Cancel / OK or Save actions.
+  The editor Settings window exposes ten categories: General (language and interface scale
+  presets), Appearance (theme presets, corner radius, compact density), Colors (interface and
+  syntax `#RRGGBB` pickers), 2D Scene View (grid, snap, gizmos, gravity, view actions), Code
+  Editor (line numbers, syntax highlighting, auto-closing pairs), Shortcuts & Input (zoom/pan,
+  shortcut reference, input overrides), Graphics, Audio, Extensions and Diagnostics. All options
+  persist through `ScenePreferences` and apply live; see
+  [editor-settings.md](editor-settings.md).

@@ -366,7 +366,7 @@ namespace Alis.App.Engine.Test
             using NativeImGuiSession session = NativeImGuiSession.Create();
             SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
             SettingsWindow window = new SettingsWindow(spaceWork);
-            for (int category = 0; category < 6; category++)
+            for (int category = 0; category < SettingsWindow.CategoryCount; category++)
             {
                 window.SelectCategory(category);
                 Assert.Equal(category, window.ActiveCategory);

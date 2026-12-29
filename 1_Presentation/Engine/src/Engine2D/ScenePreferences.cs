@@ -138,6 +138,105 @@ namespace Alis.App.Engine.Engine2D
         /// <summary>Gets or sets the optional log file path.</summary>
         public string LogFilePath { get; set; } = string.Empty;
 
+        /// <summary>Gets or sets whether the debug watermark is drawn by desktop hosts.</summary>
+        public bool ShowDebugWatermark { get; set; } = true;
+
+        /// <summary>Gets or sets the diagnostic ring-buffer capacity.</summary>
+        public int LogBufferCapacity { get; set; } = 1024;
+
+        /// <summary>Gets or sets the editor theme preset (Dark, Midnight, Nord, Light, HighContrast, Custom).</summary>
+        public string ThemePreset { get; set; } = "Dark";
+
+        /// <summary>Gets or sets the accent color as #RRGGBB.</summary>
+        public string AccentColor { get; set; } = "#3574F0";
+
+        /// <summary>Gets or sets the editor chrome background color as #RRGGBB.</summary>
+        public string BackgroundColor { get; set; } = "#1E1F22";
+
+        /// <summary>Gets or sets the panel color as #RRGGBB.</summary>
+        public string PanelColor { get; set; } = "#2B2D30";
+
+        /// <summary>Gets or sets the raised panel color as #RRGGBB.</summary>
+        public string PanelAltColor { get; set; } = "#313338";
+
+        /// <summary>Gets or sets the scene canvas color as #RRGGBB.</summary>
+        public string CanvasColor { get; set; } = "#191A1C";
+
+        /// <summary>Gets or sets the primary text color as #RRGGBB.</summary>
+        public string TextColor { get; set; } = "#DFE1E5";
+
+        /// <summary>Gets or sets the selection highlight color as #RRGGBB.</summary>
+        public string SelectionColor { get; set; } = "#2E436E";
+
+        /// <summary>Gets or sets the success state color as #RRGGBB.</summary>
+        public string SuccessColor { get; set; } = "#57965C";
+
+        /// <summary>Gets or sets the warning state color as #RRGGBB.</summary>
+        public string WarningColor { get; set; } = "#E5A13A";
+
+        /// <summary>Gets or sets the error state color as #RRGGBB.</summary>
+        public string ErrorColor { get; set; } = "#F75464";
+
+        /// <summary>Gets or sets the syntax keyword color as #RRGGBB.</summary>
+        public string SyntaxKeywordColor { get; set; } = "#CF8E6D";
+
+        /// <summary>Gets or sets the syntax type color as #RRGGBB.</summary>
+        public string SyntaxTypeColor { get; set; } = "#B5BCF0";
+
+        /// <summary>Gets or sets the syntax method color as #RRGGBB.</summary>
+        public string SyntaxMethodColor { get; set; } = "#56A8F5";
+
+        /// <summary>Gets or sets the syntax string color as #RRGGBB.</summary>
+        public string SyntaxStringColor { get; set; } = "#6AAB73";
+
+        /// <summary>Gets or sets the syntax number color as #RRGGBB.</summary>
+        public string SyntaxNumberColor { get; set; } = "#2AACB8";
+
+        /// <summary>Gets or sets the syntax comment color as #RRGGBB.</summary>
+        public string SyntaxCommentColor { get; set; } = "#7A7E85";
+
+        /// <summary>Gets or sets the syntax preprocessor color as #RRGGBB.</summary>
+        public string SyntaxPreprocessorColor { get; set; } = "#B3AE60";
+
+        /// <summary>Gets the configured corner radius in pixels (0..12).</summary>
+        public int CornerRadius { get; set; } = 4;
+
+        /// <summary>Gets or sets whether compact UI spacing is enabled.</summary>
+        public bool CompactDensity { get; set; }
+
+        /// <summary>Gets or sets whether grid snapping is enabled in the scene view.</summary>
+        public bool SnapToGrid { get; set; } = true;
+
+        /// <summary>Gets or sets the scene grid spacing.</summary>
+        public float GridSize { get; set; } = 32f;
+
+        /// <summary>Gets or sets the scene snap increment.</summary>
+        public float SnapStep { get; set; } = 16f;
+
+        /// <summary>Gets or sets whether selection outlines and transform gizmos are shown.</summary>
+        public bool ShowSelectionGizmos { get; set; } = true;
+
+        /// <summary>Gets or sets whether the mouse wheel zooms the scene view.</summary>
+        public bool MouseWheelZoom { get; set; } = true;
+
+        /// <summary>Gets or sets whether mouse wheel zoom direction is inverted.</summary>
+        public bool InvertZoomDirection { get; set; }
+
+        /// <summary>Gets or sets the multiplicative scene zoom step.</summary>
+        public float ZoomStep { get; set; } = 1.12f;
+
+        /// <summary>Gets or sets the scene pan speed multiplier.</summary>
+        public float PanSpeed { get; set; } = 1f;
+
+        /// <summary>Gets or sets whether the code editor shows line numbers.</summary>
+        public bool ShowLineNumbers { get; set; } = true;
+
+        /// <summary>Gets or sets whether the code editor applies semantic syntax colors.</summary>
+        public bool SyntaxHighlighting { get; set; } = true;
+
+        /// <summary>Gets or sets whether the code editor auto-closes brackets and quotes.</summary>
+        public bool AutoClosingPairs { get; set; } = true;
+
         /// <summary>Normalizes ranges and language code, returning true when values changed.</summary>
         public bool Normalize()
         {
@@ -353,7 +452,149 @@ namespace Alis.App.Engine.Engine2D
                 changed = true;
             }
 
+            int bufferCapacity = ClampInt(LogBufferCapacity, 64, 65536);
+            if (bufferCapacity != LogBufferCapacity)
+            {
+                LogBufferCapacity = bufferCapacity;
+                changed = true;
+            }
+
+            NormalizeAppearance(ref changed);
+            NormalizeEditorView(ref changed);
             return changed;
+        }
+
+        /// <summary>Normalizes appearance, color and code-editor settings.</summary>
+        private bool NormalizeAppearance(ref bool changed)
+        {
+            string preset = (ThemePreset ?? string.Empty).Trim();
+            if (!IsKnownThemePreset(preset))
+            {
+                preset = "Dark";
+            }
+
+            if (!string.Equals(ThemePreset, preset, StringComparison.Ordinal))
+            {
+                ThemePreset = preset;
+                changed = true;
+            }
+
+            changed |= NormalizeColor(AccentColor, "#3574F0", value => AccentColor = value);
+            changed |= NormalizeColor(BackgroundColor, "#1E1F22", value => BackgroundColor = value);
+            changed |= NormalizeColor(PanelColor, "#2B2D30", value => PanelColor = value);
+            changed |= NormalizeColor(PanelAltColor, "#313338", value => PanelAltColor = value);
+            changed |= NormalizeColor(CanvasColor, "#191A1C", value => CanvasColor = value);
+            changed |= NormalizeColor(TextColor, "#DFE1E5", value => TextColor = value);
+            changed |= NormalizeColor(SelectionColor, "#2E436E", value => SelectionColor = value);
+            changed |= NormalizeColor(SuccessColor, "#57965C", value => SuccessColor = value);
+            changed |= NormalizeColor(WarningColor, "#E5A13A", value => WarningColor = value);
+            changed |= NormalizeColor(ErrorColor, "#F75464", value => ErrorColor = value);
+            changed |= NormalizeColor(SyntaxKeywordColor, "#CF8E6D", value => SyntaxKeywordColor = value);
+            changed |= NormalizeColor(SyntaxTypeColor, "#B5BCF0", value => SyntaxTypeColor = value);
+            changed |= NormalizeColor(SyntaxMethodColor, "#56A8F5", value => SyntaxMethodColor = value);
+            changed |= NormalizeColor(SyntaxStringColor, "#6AAB73", value => SyntaxStringColor = value);
+            changed |= NormalizeColor(SyntaxNumberColor, "#2AACB8", value => SyntaxNumberColor = value);
+            changed |= NormalizeColor(SyntaxCommentColor, "#7A7E85", value => SyntaxCommentColor = value);
+            changed |= NormalizeColor(SyntaxPreprocessorColor, "#B3AE60", value => SyntaxPreprocessorColor = value);
+
+            int rounding = ClampInt(CornerRadius, 0, 12);
+            if (rounding != CornerRadius)
+            {
+                CornerRadius = rounding;
+                changed = true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Normalizes scene and code editor interaction settings.</summary>
+        private bool NormalizeEditorView(ref bool changed)
+        {
+            float grid = ClampFloat(GridSize, 4f, 512f, 32f);
+            if (grid != GridSize || float.IsNaN(GridSize) || float.IsInfinity(GridSize))
+            {
+                GridSize = grid;
+                changed = true;
+            }
+
+            float snap = ClampFloat(SnapStep, 1f, 256f, 16f);
+            if (snap != SnapStep || float.IsNaN(SnapStep) || float.IsInfinity(SnapStep))
+            {
+                SnapStep = snap;
+                changed = true;
+            }
+
+            float zoom = ClampFloat(ZoomStep, 1.01f, 2f, 1.12f);
+            if (zoom != ZoomStep || float.IsNaN(ZoomStep) || float.IsInfinity(ZoomStep))
+            {
+                ZoomStep = zoom;
+                changed = true;
+            }
+
+            float pan = ClampFloat(PanSpeed, 0.1f, 5f, 1f);
+            if (pan != PanSpeed || float.IsNaN(PanSpeed) || float.IsInfinity(PanSpeed))
+            {
+                PanSpeed = pan;
+                changed = true;
+            }
+
+            return false;
+        }
+
+        /// <summary>Returns whether the supplied theme preset name is supported.</summary>
+        public static bool IsKnownThemePreset(string preset)
+        {
+            return string.Equals(preset, "Dark", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Midnight", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Nord", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Light", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "HighContrast", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(preset, "Custom", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Normalizes a #RRGGBB color string in place.</summary>
+        private static bool NormalizeColor(string current, string fallback, Action<string> assign)
+        {
+            string normalized = NormalizeHexColor(current, fallback);
+            if (string.Equals(current, normalized, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            assign(normalized);
+            return true;
+        }
+
+        /// <summary>Normalizes a #RRGGBB color string or returns the fallback.</summary>
+        public static string NormalizeHexColor(string value, string fallback = "#FFFFFF")
+        {
+            string candidate = (value ?? string.Empty).Trim();
+            if (candidate.Length == 0)
+            {
+                return fallback;
+            }
+
+            if (!candidate.StartsWith("#", StringComparison.Ordinal))
+            {
+                candidate = "#" + candidate;
+            }
+
+            if (candidate.Length != 7)
+            {
+                return fallback;
+            }
+
+            for (int i = 1; i < candidate.Length; i++)
+            {
+                char c = candidate[i];
+                bool hex = (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+                if (!hex)
+                {
+                    return fallback;
+                }
+            }
+
+            return candidate.ToUpperInvariant();
         }
 
         /// <summary>Resets audio preferences to defaults.</summary>
@@ -398,10 +639,46 @@ namespace Alis.App.Engine.Engine2D
             Vignette = 0f;
         }
 
+        /// <summary>Resets appearance, theme colors and editor styling preferences to defaults.</summary>
+        public void ResetAppearance()
+        {
+            ThemePreset = "Dark";
+            AccentColor = "#3574F0";
+            BackgroundColor = "#1E1F22";
+            PanelColor = "#2B2D30";
+            PanelAltColor = "#313338";
+            CanvasColor = "#191A1C";
+            TextColor = "#DFE1E5";
+            SelectionColor = "#2E436E";
+            SuccessColor = "#57965C";
+            WarningColor = "#E5A13A";
+            ErrorColor = "#F75464";
+            SyntaxKeywordColor = "#CF8E6D";
+            SyntaxTypeColor = "#B5BCF0";
+            SyntaxMethodColor = "#56A8F5";
+            SyntaxStringColor = "#6AAB73";
+            SyntaxNumberColor = "#2AACB8";
+            SyntaxCommentColor = "#7A7E85";
+            SyntaxPreprocessorColor = "#B3AE60";
+            CornerRadius = 4;
+            CompactDensity = false;
+        }
+
         /// <summary>Resets editor and input preferences to defaults.</summary>
         public void ResetInput()
         {
             ShowGrid = true;
+            SnapToGrid = true;
+            GridSize = 32f;
+            SnapStep = 16f;
+            ShowSelectionGizmos = true;
+            MouseWheelZoom = true;
+            InvertZoomDirection = false;
+            ZoomStep = 1.12f;
+            PanSpeed = 1f;
+            ShowLineNumbers = true;
+            SyntaxHighlighting = true;
+            AutoClosingPairs = true;
             InputOverridesJson = string.Empty;
         }
 
@@ -414,6 +691,8 @@ namespace Alis.App.Engine.Engine2D
             WriteLogsToConsole = true;
             WriteLogsToFile = false;
             LogFilePath = string.Empty;
+            ShowDebugWatermark = true;
+            LogBufferCapacity = 1024;
         }
 
         /// <summary>Resets every preference to defaults.</summary>
@@ -423,6 +702,7 @@ namespace Alis.App.Engine.Engine2D
             LanguageCode = "en";
             ResetAudio();
             ResetVideo();
+            ResetAppearance();
             ResetInput();
             ResetDiagnostics();
         }
@@ -471,7 +751,40 @@ namespace Alis.App.Engine.Engine2D
             StrictValidation = StrictValidation,
             WriteLogsToConsole = WriteLogsToConsole,
             WriteLogsToFile = WriteLogsToFile,
-            LogFilePath = LogFilePath
+            LogFilePath = LogFilePath,
+            ShowDebugWatermark = ShowDebugWatermark,
+            LogBufferCapacity = LogBufferCapacity,
+            ThemePreset = ThemePreset,
+            AccentColor = AccentColor,
+            BackgroundColor = BackgroundColor,
+            PanelColor = PanelColor,
+            PanelAltColor = PanelAltColor,
+            CanvasColor = CanvasColor,
+            TextColor = TextColor,
+            SelectionColor = SelectionColor,
+            SuccessColor = SuccessColor,
+            WarningColor = WarningColor,
+            ErrorColor = ErrorColor,
+            SyntaxKeywordColor = SyntaxKeywordColor,
+            SyntaxTypeColor = SyntaxTypeColor,
+            SyntaxMethodColor = SyntaxMethodColor,
+            SyntaxStringColor = SyntaxStringColor,
+            SyntaxNumberColor = SyntaxNumberColor,
+            SyntaxCommentColor = SyntaxCommentColor,
+            SyntaxPreprocessorColor = SyntaxPreprocessorColor,
+            CornerRadius = CornerRadius,
+            CompactDensity = CompactDensity,
+            SnapToGrid = SnapToGrid,
+            GridSize = GridSize,
+            SnapStep = SnapStep,
+            ShowSelectionGizmos = ShowSelectionGizmos,
+            MouseWheelZoom = MouseWheelZoom,
+            InvertZoomDirection = InvertZoomDirection,
+            ZoomStep = ZoomStep,
+            PanSpeed = PanSpeed,
+            ShowLineNumbers = ShowLineNumbers,
+            SyntaxHighlighting = SyntaxHighlighting,
+            AutoClosingPairs = AutoClosingPairs
         };
 
         /// <summary>Applies the language to the runtime localization service when available.</summary>
@@ -630,6 +943,39 @@ namespace Alis.App.Engine.Engine2D
             AppendBool(builder, ref first, "WriteLogsToConsole", preferences.WriteLogsToConsole);
             AppendBool(builder, ref first, "WriteLogsToFile", preferences.WriteLogsToFile);
             AppendString(builder, ref first, "LogFilePath", preferences.LogFilePath);
+            AppendBool(builder, ref first, "ShowDebugWatermark", preferences.ShowDebugWatermark);
+            AppendInt(builder, ref first, "LogBufferCapacity", preferences.LogBufferCapacity);
+            AppendString(builder, ref first, "ThemePreset", preferences.ThemePreset);
+            AppendString(builder, ref first, "AccentColor", preferences.AccentColor);
+            AppendString(builder, ref first, "BackgroundColor", preferences.BackgroundColor);
+            AppendString(builder, ref first, "PanelColor", preferences.PanelColor);
+            AppendString(builder, ref first, "PanelAltColor", preferences.PanelAltColor);
+            AppendString(builder, ref first, "CanvasColor", preferences.CanvasColor);
+            AppendString(builder, ref first, "TextColor", preferences.TextColor);
+            AppendString(builder, ref first, "SelectionColor", preferences.SelectionColor);
+            AppendString(builder, ref first, "SuccessColor", preferences.SuccessColor);
+            AppendString(builder, ref first, "WarningColor", preferences.WarningColor);
+            AppendString(builder, ref first, "ErrorColor", preferences.ErrorColor);
+            AppendString(builder, ref first, "SyntaxKeywordColor", preferences.SyntaxKeywordColor);
+            AppendString(builder, ref first, "SyntaxTypeColor", preferences.SyntaxTypeColor);
+            AppendString(builder, ref first, "SyntaxMethodColor", preferences.SyntaxMethodColor);
+            AppendString(builder, ref first, "SyntaxStringColor", preferences.SyntaxStringColor);
+            AppendString(builder, ref first, "SyntaxNumberColor", preferences.SyntaxNumberColor);
+            AppendString(builder, ref first, "SyntaxCommentColor", preferences.SyntaxCommentColor);
+            AppendString(builder, ref first, "SyntaxPreprocessorColor", preferences.SyntaxPreprocessorColor);
+            AppendInt(builder, ref first, "CornerRadius", preferences.CornerRadius);
+            AppendBool(builder, ref first, "CompactDensity", preferences.CompactDensity);
+            AppendBool(builder, ref first, "SnapToGrid", preferences.SnapToGrid);
+            AppendFloat(builder, ref first, "GridSize", preferences.GridSize);
+            AppendFloat(builder, ref first, "SnapStep", preferences.SnapStep);
+            AppendBool(builder, ref first, "ShowSelectionGizmos", preferences.ShowSelectionGizmos);
+            AppendBool(builder, ref first, "MouseWheelZoom", preferences.MouseWheelZoom);
+            AppendBool(builder, ref first, "InvertZoomDirection", preferences.InvertZoomDirection);
+            AppendFloat(builder, ref first, "ZoomStep", preferences.ZoomStep);
+            AppendFloat(builder, ref first, "PanSpeed", preferences.PanSpeed);
+            AppendBool(builder, ref first, "ShowLineNumbers", preferences.ShowLineNumbers);
+            AppendBool(builder, ref first, "SyntaxHighlighting", preferences.SyntaxHighlighting);
+            AppendBool(builder, ref first, "AutoClosingPairs", preferences.AutoClosingPairs);
             builder.Append('}');
             return builder.ToString();
         }
@@ -651,7 +997,8 @@ namespace Alis.App.Engine.Engine2D
                 string[] floatFields =
                 {
                     "MasterVolume", "MusicVolume", "SfxVolume", "AmbienceVolume", "VoicesVolume", "UiScale",
-                    "RenderScale", "Brightness", "Contrast", "Saturation", "Gamma", "Vignette"
+                    "RenderScale", "Brightness", "Contrast", "Saturation", "Gamma", "Vignette",
+                    "GridSize", "SnapStep", "ZoomStep", "PanSpeed"
                 };
                 for (int i = 0; i < floatFields.Length; i++)
                 {
@@ -714,7 +1061,40 @@ namespace Alis.App.Engine.Engine2D
                     StrictValidation = GetBool(root, "StrictValidation", true),
                     WriteLogsToConsole = GetBool(root, "WriteLogsToConsole", true),
                     WriteLogsToFile = GetBool(root, "WriteLogsToFile", false),
-                    LogFilePath = GetString(root, "LogFilePath", string.Empty)
+                    LogFilePath = GetString(root, "LogFilePath", string.Empty),
+                    ShowDebugWatermark = GetBool(root, "ShowDebugWatermark", true),
+                    LogBufferCapacity = GetInt(root, "LogBufferCapacity", 1024),
+                    ThemePreset = GetString(root, "ThemePreset", "Dark"),
+                    AccentColor = GetString(root, "AccentColor", "#3574F0"),
+                    BackgroundColor = GetString(root, "BackgroundColor", "#1E1F22"),
+                    PanelColor = GetString(root, "PanelColor", "#2B2D30"),
+                    PanelAltColor = GetString(root, "PanelAltColor", "#313338"),
+                    CanvasColor = GetString(root, "CanvasColor", "#191A1C"),
+                    TextColor = GetString(root, "TextColor", "#DFE1E5"),
+                    SelectionColor = GetString(root, "SelectionColor", "#2E436E"),
+                    SuccessColor = GetString(root, "SuccessColor", "#57965C"),
+                    WarningColor = GetString(root, "WarningColor", "#E5A13A"),
+                    ErrorColor = GetString(root, "ErrorColor", "#F75464"),
+                    SyntaxKeywordColor = GetString(root, "SyntaxKeywordColor", "#CF8E6D"),
+                    SyntaxTypeColor = GetString(root, "SyntaxTypeColor", "#B5BCF0"),
+                    SyntaxMethodColor = GetString(root, "SyntaxMethodColor", "#56A8F5"),
+                    SyntaxStringColor = GetString(root, "SyntaxStringColor", "#6AAB73"),
+                    SyntaxNumberColor = GetString(root, "SyntaxNumberColor", "#2AACB8"),
+                    SyntaxCommentColor = GetString(root, "SyntaxCommentColor", "#7A7E85"),
+                    SyntaxPreprocessorColor = GetString(root, "SyntaxPreprocessorColor", "#B3AE60"),
+                    CornerRadius = GetInt(root, "CornerRadius", 4),
+                    CompactDensity = GetBool(root, "CompactDensity", false),
+                    SnapToGrid = GetBool(root, "SnapToGrid", true),
+                    GridSize = GetFloat(root, "GridSize", 32f),
+                    SnapStep = GetFloat(root, "SnapStep", 16f),
+                    ShowSelectionGizmos = GetBool(root, "ShowSelectionGizmos", true),
+                    MouseWheelZoom = GetBool(root, "MouseWheelZoom", true),
+                    InvertZoomDirection = GetBool(root, "InvertZoomDirection", false),
+                    ZoomStep = GetFloat(root, "ZoomStep", 1.12f),
+                    PanSpeed = GetFloat(root, "PanSpeed", 1f),
+                    ShowLineNumbers = GetBool(root, "ShowLineNumbers", true),
+                    SyntaxHighlighting = GetBool(root, "SyntaxHighlighting", true),
+                    AutoClosingPairs = GetBool(root, "AutoClosingPairs", true)
                 };
                 if (!root.ContainsKey("Fullscreen") && root.ContainsKey("WindowMode"))
                 {
@@ -732,7 +1112,9 @@ namespace Alis.App.Engine.Engine2D
                     float.IsNaN(result.AmbienceVolume) || float.IsNaN(result.VoicesVolume) ||
                     float.IsNaN(result.RenderScale) || float.IsNaN(result.Brightness) ||
                     float.IsNaN(result.Contrast) || float.IsNaN(result.Saturation) ||
-                    float.IsNaN(result.Gamma) || float.IsNaN(result.Vignette))
+                    float.IsNaN(result.Gamma) || float.IsNaN(result.Vignette) ||
+                    float.IsNaN(result.GridSize) || float.IsNaN(result.SnapStep) ||
+                    float.IsNaN(result.ZoomStep) || float.IsNaN(result.PanSpeed))
                 {
                     error = "Preferences contain non-finite numeric values.";
                     return false;

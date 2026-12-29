@@ -233,7 +233,7 @@ namespace Alis.App.Engine.Windows
 
             if (EditorUi.ToolbarButton(FontAwesome5.SearchMinus, Loc.T("Zoom out")))
             {
-                editor.ViewZoom = MathF.Max(0.1f, editor.ViewZoom / 1.2f);
+                editor.ViewZoom = MathF.Max(0.1f, editor.ViewZoom / MathF.Max(1.01f, editor.ZoomStep));
             }
 
             ImGui.SameLine();
@@ -245,7 +245,7 @@ namespace Alis.App.Engine.Windows
             ImGui.SameLine();
             if (EditorUi.ToolbarButton(FontAwesome5.SearchPlus, Loc.T("Zoom in")))
             {
-                editor.ViewZoom = MathF.Min(8f, editor.ViewZoom * 1.2f);
+                editor.ViewZoom = MathF.Min(8f, editor.ViewZoom * MathF.Max(1.01f, editor.ZoomStep));
             }
 
             ImGui.SameLine();
@@ -383,7 +383,7 @@ namespace Alis.App.Engine.Windows
             SceneRenderer.DrawCameraMarker(drawList, editor.Scene, view);
             SceneRenderer.DrawAudioListener(drawList, editor.Scene.AudioListenerPosition, view);
             SceneObject selected = editor.GetSelectedObject();
-            if (selected != null)
+            if (selected != null && editor.ShowSelectionGizmos)
             {
                 SceneRenderer.DrawSelection(drawList, selected, view, editor.Tool, editor.Scene);
                 for (int i = 0; i < editor.Scene.Objects.Count; i++)
@@ -581,10 +581,11 @@ namespace Alis.App.Engine.Windows
             Vector2F mouse = io.MousePos;
             Vector2F worldMouse = view.ScreenToWorld(mouse);
 
-            if (hovered && MathF.Abs(io.MouseWheel) > 0.01f)
+            if (hovered && editor.MouseWheelZoom && MathF.Abs(io.MouseWheel) > 0.01f)
             {
                 _autoFitScene = false;
-                float zoomFactor = MathF.Pow(1.12f, io.MouseWheel);
+                float wheel = editor.InvertZoomDirection ? -io.MouseWheel : io.MouseWheel;
+                float zoomFactor = MathF.Pow(MathF.Max(1.01f, editor.ZoomStep), wheel);
                 float newZoom = Math.Clamp(view.Zoom * zoomFactor, 0.1f, 8f);
                 Vector2F screenOffset = new Vector2F(
                     mouse.X - (view.Origin.X + view.Size.X * 0.5f),
@@ -640,7 +641,7 @@ namespace Alis.App.Engine.Windows
         private void HandleLeftPress(EditorState editor, SceneView view, Vector2F screenMouse, Vector2F worldMouse)
         {
             SceneObject selected = editor.GetSelectedObject();
-            if (selected != null && !selected.Locked)
+            if (selected != null && !selected.Locked && editor.ShowSelectionGizmos)
             {
                 if (editor.Tool == EditorTool.Rotate)
                 {
@@ -904,9 +905,10 @@ namespace Alis.App.Engine.Windows
             {
                 Vector2F delta = new Vector2F(mouse.X - _dragStartMouse.X, mouse.Y - _dragStartMouse.Y);
                 float zoom = MathF.Max(0.0001f, view.Zoom);
+                float panSpeed = EngineMath.Clamp(editor.PanSpeed, 0.1f, 5f);
                 view.Center = new Vector2F(
-                    _dragStartViewCenter.X - delta.X / zoom,
-                    _dragStartViewCenter.Y - delta.Y / zoom);
+                    _dragStartViewCenter.X - delta.X * panSpeed / zoom,
+                    _dragStartViewCenter.Y - delta.Y * panSpeed / zoom);
                 editor.ViewCenter = view.Center;
                 return;
             }

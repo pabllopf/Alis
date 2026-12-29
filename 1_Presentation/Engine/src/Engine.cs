@@ -162,6 +162,8 @@ namespace Alis.App.Engine
         ///     The style scale currently applied to ImGui.
         /// </summary>
         private float appliedStyleScale = 1.0f;
+        /// <summary>Last editor theme revision applied to the live ImGui style.</summary>
+        private int appliedThemeRevision;
 
         /// <summary>
         ///     The ebo
@@ -297,6 +299,7 @@ namespace Alis.App.Engine
                 }
 
                 EngineRuntimeSettings.Apply(preferences);
+                _spaceWork?.Editor?.ApplyPreferences(preferences);
                 if (!string.IsNullOrEmpty(preferenceDiagnostic) &&
                     preferenceDiagnostic.IndexOf("not found", StringComparison.OrdinalIgnoreCase) < 0)
                 {
@@ -307,6 +310,7 @@ namespace Alis.App.Engine
             {
                 EngineRuntimeSettings.NormalizeDesktopStartupWindowMode(preferences, desktopHost);
                 EngineRuntimeSettings.Apply(preferences);
+                _spaceWork?.Editor?.ApplyPreferences(preferences);
                 EngineDiagnostics.Warning("Engine", "PREFERENCES_LOAD_FAILED", exception.Message);
             }
 
@@ -1115,8 +1119,9 @@ namespace Alis.App.Engine
                 return false;
             }
 
-            if (windowWidth != lastWindowWidth || windowHeight != lastWindowHeight ||
-                framebufferWidth != lastFramebufferWidth || framebufferHeight != lastFramebufferHeight)
+            bool metricsChanged = windowWidth != lastWindowWidth || windowHeight != lastWindowHeight ||
+                                  framebufferWidth != lastFramebufferWidth || framebufferHeight != lastFramebufferHeight;
+            if (metricsChanged)
             {
                 lastWindowWidth = windowWidth;
                 lastWindowHeight = windowHeight;
@@ -1131,25 +1136,29 @@ namespace Alis.App.Engine
                     (float) framebufferWidth / windowWidth,
                     (float) framebufferHeight / windowHeight);
                 graphics?.SetViewport(0, 0, framebufferWidth, framebufferHeight);
-
-                float nextScale = Math.Min(windowWidth / DesignWidth, windowHeight / DesignHeight);
-                if (nextScale <= 0)
-                {
-                    nextScale = 1.0f;
-                }
-
-                nextScale *= Math.Clamp(EngineRuntimeSettings.UiScale, 0.5f, 2f);
-
-                if (Math.Abs(nextScale - appliedStyleScale) > 0.001f)
-                {
-                    SetStyle();
-                    _spaceWork.Style.ScaleAllSizes(nextScale);
-                    _spaceWork.io.FontGlobalScale = nextScale;
-                    appliedStyleScale = nextScale;
-                }
-
-                scaleFactor = nextScale;
             }
+
+            float nextScale = Math.Min(windowWidth / DesignWidth, windowHeight / DesignHeight);
+            if (nextScale <= 0)
+            {
+                nextScale = 1.0f;
+            }
+
+            nextScale *= Math.Clamp(EngineRuntimeSettings.UiScale, 0.5f, 2f);
+
+            if (metricsChanged || Math.Abs(nextScale - appliedStyleScale) > 0.001f ||
+                EditorTheme.Revision != appliedThemeRevision)
+            {
+                appliedThemeRevision = EditorTheme.Revision;
+                SetStyle();
+                ref ImGuiStyle style = ref ImGui.GetStyle();
+                style.ScaleAllSizes(nextScale);
+                _spaceWork.Style = style;
+                _spaceWork.io.FontGlobalScale = nextScale;
+                appliedStyleScale = nextScale;
+            }
+
+            scaleFactor = nextScale;
 
             return true;
         }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Alis.App.Engine.Engine2D;
 using Alis.Core.Aspect.Math.Vector;
 using Alis.Extension.Graphic.Ui;
 
@@ -45,6 +46,32 @@ namespace Alis.App.Engine.Editor
         /// The focus time
         /// </summary>
         private double _focusTime;
+
+        /// <summary>Gets or sets whether the code editor displays line numbers.</summary>
+        public static bool ShowLineNumbers { get; private set; } = true;
+
+        /// <summary>Gets or sets whether the code editor applies syntax highlighting colors.</summary>
+        public static bool SyntaxHighlighting { get; private set; } = true;
+
+        /// <summary>Gets or sets whether typed brackets and quotes are auto-closed.</summary>
+        public static bool AutoClosingPairs { get; private set; } = true;
+
+        /// <summary>Applies persisted code-editor preferences to the global editor renderer.</summary>
+        public static void ApplyPreferences(ScenePreferences preferences)
+        {
+            if (preferences == null)
+            {
+                return;
+            }
+
+            preferences.Normalize();
+            ShowLineNumbers = preferences.ShowLineNumbers;
+            SyntaxHighlighting = preferences.SyntaxHighlighting;
+            AutoClosingPairs = preferences.AutoClosingPairs;
+        }
+
+        /// <summary>Returns the active gutter width, collapsing it when line numbers are hidden.</summary>
+        private static float Gutter => ShowLineNumbers ? GutterWidth : 0f;
 
         /// <summary>Gets whether the editor accepts keyboard input.</summary>
         public bool IsFocused { get; set; } = true;
@@ -143,19 +170,26 @@ namespace Alis.App.Engine.Editor
             List<CodeToken> tokens = GetTokens(document);
 
             drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Background));
-            drawList.AddRectFilled(min, new Vector2F(min.X + GutterWidth, max.Y), ImGui.GetColorU32(EditorTheme.Panel));
+            if (ShowLineNumbers)
+            {
+                drawList.AddRectFilled(min, new Vector2F(min.X + Gutter, max.Y), ImGui.GetColorU32(EditorTheme.Panel));
+            }
 
             int cursorLine = document.GetLineIndexAt(document.CursorIndex);
             if (cursorLine >= firstLine && cursorLine <= lastLine)
             {
                 float activeY = min.Y + (cursorLine * LineHeight) - _scrollY;
-                drawList.AddRectFilled(new Vector2F(min.X + GutterWidth, activeY),
+                drawList.AddRectFilled(new Vector2F(min.X + Gutter, activeY),
                     new Vector2F(max.X, activeY + LineHeight),
                     ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.PanelAlt, 0.55f)));
             }
 
             DrawSelection(drawList, document, min, firstLine, lastLine, charWidth);
-            DrawLineNumbers(drawList, document, min, firstLine, lastLine, cursorLine);
+            if (ShowLineNumbers)
+            {
+                DrawLineNumbers(drawList, document, min, firstLine, lastLine, cursorLine);
+            }
+
             DrawTokens(drawList, document, tokens, min, max, firstLine, lastLine, charWidth);
 
             if (IsFocused && cursorLine >= firstLine && cursorLine <= lastLine)
@@ -165,8 +199,8 @@ namespace Alis.App.Engine.Editor
                 if (visible)
                 {
                     float cursorTop = min.Y + (cursorLine * LineHeight) - _scrollY + 2f;
-                    float cursorX = min.X + GutterWidth + 6f - _scrollX + (document.GetVisualColumn(document.CursorIndex) * charWidth);
-                    if (cursorX >= min.X + GutterWidth && cursorX <= max.X)
+                    float cursorX = min.X + Gutter + 6f - _scrollX + (document.GetVisualColumn(document.CursorIndex) * charWidth);
+                    if (cursorX >= min.X + Gutter && cursorX <= max.X)
                     {
                         drawList.AddLine(new Vector2F(cursorX, cursorTop), new Vector2F(cursorX, cursorTop + LineHeight - 4f),
                             ImGui.GetColorU32(EditorTheme.TextPrimary), 1.5f);
@@ -174,8 +208,11 @@ namespace Alis.App.Engine.Editor
                 }
             }
 
-            drawList.AddLine(new Vector2F(min.X + GutterWidth, min.Y), new Vector2F(min.X + GutterWidth, max.Y),
-                ImGui.GetColorU32(EditorTheme.Border), 1f);
+            if (ShowLineNumbers)
+            {
+                drawList.AddLine(new Vector2F(min.X + Gutter, min.Y), new Vector2F(min.X + Gutter, max.Y),
+                    ImGui.GetColorU32(EditorTheme.Border), 1f);
+            }
 
             ImGui.EndChild();
             return changed;
@@ -215,7 +252,7 @@ namespace Alis.App.Engine.Editor
                 _draggingSelection = false;
             }
 
-            if (inside && ImGui.IsMouseClicked(ImGuiMouseButton.Left) && mouse.X < min.X + GutterWidth)
+            if (inside && ImGui.IsMouseClicked(ImGuiMouseButton.Left) && mouse.X < min.X + Gutter)
             {
                 int line = (int) ((mouse.Y - min.Y + _scrollY) / LineHeight);
                 document.MoveCursor(document.GetLineStart(Math.Clamp(line, 0, document.LineCount - 1)));
@@ -238,7 +275,7 @@ namespace Alis.App.Engine.Editor
             bool extendSelection)
         {
             int line = Math.Clamp((int) ((mouse.Y - min.Y + _scrollY) / LineHeight), 0, document.LineCount - 1);
-            float localX = mouse.X - (min.X + GutterWidth + 6f) + _scrollX;
+            float localX = mouse.X - (min.X + Gutter + 6f) + _scrollX;
             int visualColumn = Math.Max(0, (int) MathF.Round(localX / charWidth));
             int index = document.GetIndexFromVisualColumn(line, visualColumn);
             int before = document.CursorIndex;
@@ -449,6 +486,11 @@ namespace Alis.App.Engine.Editor
         /// <returns>The bool</returns>
         private static bool InsertTypedCharacter(CodeEditorDocument document, char character)
         {
+            if (!AutoClosingPairs)
+            {
+                return document.InsertText(new string(character, 1));
+            }
+
             if (character == '{')
             {
                 return document.InsertPair('{', '}');
@@ -519,7 +561,7 @@ namespace Alis.App.Engine.Editor
                 string number = (line + 1).ToString();
                 float textWidth = EditorUi.MeasureText(number).X;
                 Vector4F color = line == cursorLine ? EditorTheme.TextSecondary : EditorTheme.TextMuted;
-                drawList.AddText(new Vector2F(min.X + GutterWidth - 10f - textWidth, y), ImGui.GetColorU32(color), number);
+                drawList.AddText(new Vector2F(min.X + Gutter - 10f - textWidth, y), ImGui.GetColorU32(color), number);
             }
         }
 
@@ -567,7 +609,7 @@ namespace Alis.App.Engine.Editor
                 }
 
                 float y = min.Y + (line * LineHeight) - _scrollY;
-                float x1 = min.X + GutterWidth + 6f - _scrollX + (startColumn * charWidth);
+                float x1 = min.X + Gutter + 6f - _scrollX + (startColumn * charWidth);
                 float x2 = x1 + ((endColumn - startColumn) * charWidth);
                 drawList.AddRectFilled(new Vector2F(x1, y + 2f), new Vector2F(x2, y + LineHeight - 2f),
                     ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.Selection, 0.85f)));
@@ -588,7 +630,7 @@ namespace Alis.App.Engine.Editor
         private void DrawTokens(ImDrawListPtr drawList, CodeEditorDocument document, List<CodeToken> tokens, Vector2F min,
             Vector2F max, int firstLine, int lastLine, float charWidth)
         {
-            drawList.PushClipRect(new Vector2F(min.X + GutterWidth + 1f, min.Y), max, true);
+            drawList.PushClipRect(new Vector2F(min.X + Gutter + 1f, min.Y), max, true);
             int tokenIndex = 0;
             for (int line = firstLine; line <= lastLine; line++)
             {
@@ -609,7 +651,7 @@ namespace Alis.App.Engine.Editor
                     if (segmentEnd > segmentStart)
                     {
                         int visualColumn = document.GetVisualColumn(segmentStart);
-                        float x = min.X + GutterWidth + 6f - _scrollX + (visualColumn * charWidth);
+                        float x = min.X + Gutter + 6f - _scrollX + (visualColumn * charWidth);
                         string segment = document.Text.Substring(segmentStart, segmentEnd - segmentStart).Replace("\t", "    ");
                         drawList.AddText(new Vector2F(x, y), ImGui.GetColorU32(ColorForToken(token.Kind)), segment);
                     }
@@ -641,7 +683,7 @@ namespace Alis.App.Engine.Editor
             }
 
             float x = document.GetVisualColumn(document.CursorIndex) * charWidth;
-            float codeWidth = MathF.Max(20f, size.X - GutterWidth - 12f);
+            float codeWidth = MathF.Max(20f, size.X - Gutter - 12f);
             if (x < _scrollX)
             {
                 _scrollX = x;
@@ -689,6 +731,11 @@ namespace Alis.App.Engine.Editor
         /// <returns>The vector</returns>
         private static Vector4F ColorForToken(CodeTokenKind kind)
         {
+            if (!SyntaxHighlighting)
+            {
+                return EditorTheme.TextPrimary;
+            }
+
             switch (kind)
             {
                 case CodeTokenKind.Keyword:

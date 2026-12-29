@@ -1,4 +1,5 @@
 using System;
+using Alis.App.Engine.Editor;
 using Alis.Core.Audio;
 using Alis.Core.Graphic.Backends;
 using Alis.Core.Graphic.Platforms;
@@ -54,6 +55,8 @@ namespace Alis.App.Engine.Engine2D
             EngineDiagnostics.ApplyPreferences(preferences);
             GraphicsRenderConfiguration.Apply(ToGraphicsOptions(preferences));
             AudioConfiguration.Apply(ToAudioSettings(preferences));
+            EditorTheme.ApplyPreferences(preferences);
+            CodeEditorView.ApplyPreferences(preferences);
         }
 
         /// <summary>Captures the active runtime configuration back into a preferences object.</summary>

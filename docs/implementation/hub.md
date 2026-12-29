@@ -78,6 +78,13 @@ through `EngineRuntimeSettings` and saves automatically.
   **Reset Tool Window Layout**. Diagnostics and audio changes are forwarded to active runtime
   services immediately when available.
 
+The Hub and the editor Settings window share the same `ScenePreferences` document. Extended
+options edited from the editor Settings window — appearance/theme presets, custom colors, corner
+radius, density, grid/snap values, code-editor behavior and zoom/pan settings — are applied through
+`EngineRuntimeSettings`, `EditorTheme`, `CodeEditorView` and `EditorState`, so both surfaces stay
+consistent and existing preference files load with defaults for the new fields. See
+[editor-settings.md](editor-settings.md) for the full category list.
+
 ## About
 
 The About modal shows the Hub version, author and safe links to the website and documentation.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Alis.App.Engine.Editor;
 using Alis.App.Engine.Engine2D;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Math.Vector;
@@ -163,6 +164,179 @@ namespace Alis.App.Engine.Test.Engine2D
             Loc.RegisterLanguage("es", "Español", "Spanish", new Dictionary<string, string>());
             Assert.True(p.ApplyLocale());
             Assert.True(new ScenePreferences { LanguageCode = "EN" }.ApplyLocale());
+        }
+
+        /// <summary>Extended appearance, scene, editor and diagnostics settings round-trip and normalize.</summary>
+        [Fact]
+        public void PreferencesCodec_RoundTripsExtendedAppearanceEditorAndDiagnosticsSettings()
+        {
+            ScenePreferences prefs = new ScenePreferences
+            {
+                ThemePreset = "Midnight",
+                AccentColor = "#5b8cff",
+                BackgroundColor = "#10131a",
+                PanelColor = "#171b26",
+                PanelAltColor = "#1f2433",
+                CanvasColor = "#0a0c12",
+                TextColor = "#e6eaf2",
+                SelectionColor = "#263b66",
+                SuccessColor = "#4cc38a",
+                WarningColor = "#f2b84b",
+                ErrorColor = "#ff6b7a",
+                SyntaxKeywordColor = "#cf8e6d",
+                SyntaxTypeColor = "#b5bcf0",
+                SyntaxMethodColor = "#56a8f5",
+                SyntaxStringColor = "#6aab73",
+                SyntaxNumberColor = "#2aacb8",
+                SyntaxCommentColor = "#7a7e85",
+                SyntaxPreprocessorColor = "#b3ae60",
+                CornerRadius = 8,
+                CompactDensity = true,
+                SnapToGrid = false,
+                GridSize = 64f,
+                SnapStep = 8f,
+                ShowSelectionGizmos = false,
+                MouseWheelZoom = false,
+                InvertZoomDirection = true,
+                ZoomStep = 1.25f,
+                PanSpeed = 1.5f,
+                ShowLineNumbers = false,
+                SyntaxHighlighting = false,
+                AutoClosingPairs = false,
+                ShowDebugWatermark = false,
+                LogBufferCapacity = 4096
+            };
+            string json = ScenePreferencesCodec.Serialize(prefs);
+            Assert.True(ScenePreferencesCodec.TryDeserialize(json, out ScenePreferences restored, out string error), error);
+            Assert.Equal("Midnight", restored.ThemePreset);
+            Assert.Equal("#5B8CFF", restored.AccentColor);
+            Assert.Equal(8, restored.CornerRadius);
+            Assert.True(restored.CompactDensity);
+            Assert.False(restored.SnapToGrid);
+            Assert.Equal(64f, restored.GridSize);
+            Assert.Equal(8f, restored.SnapStep);
+            Assert.False(restored.ShowSelectionGizmos);
+            Assert.False(restored.MouseWheelZoom);
+            Assert.True(restored.InvertZoomDirection);
+            Assert.Equal(1.25f, restored.ZoomStep);
+            Assert.Equal(1.5f, restored.PanSpeed);
+            Assert.False(restored.ShowLineNumbers);
+            Assert.False(restored.SyntaxHighlighting);
+            Assert.False(restored.AutoClosingPairs);
+            Assert.False(restored.ShowDebugWatermark);
+            Assert.Equal(4096, restored.LogBufferCapacity);
+
+            ScenePreferences invalid = new ScenePreferences
+            {
+                ThemePreset = "Bogus",
+                AccentColor = "not-a-color",
+                BackgroundColor = "#12345",
+                CornerRadius = 99,
+                GridSize = float.NaN,
+                SnapStep = 0f,
+                ZoomStep = 99f,
+                PanSpeed = -5f,
+                LogBufferCapacity = 1
+            };
+            invalid.Normalize();
+            Assert.Equal("Dark", invalid.ThemePreset);
+            Assert.Equal("#3574F0", invalid.AccentColor);
+            Assert.Equal("#1E1F22", invalid.BackgroundColor);
+            Assert.Equal(12, invalid.CornerRadius);
+            Assert.Equal(32f, invalid.GridSize);
+            Assert.Equal(1f, invalid.SnapStep);
+            Assert.Equal(2f, invalid.ZoomStep);
+            Assert.Equal(0.1f, invalid.PanSpeed);
+            Assert.Equal(64, invalid.LogBufferCapacity);
+            Assert.True(ScenePreferences.IsKnownThemePreset("HighContrast"));
+            Assert.False(ScenePreferences.IsKnownThemePreset("nope"));
+            Assert.Equal("#ABCDEF", ScenePreferences.NormalizeHexColor("abcdef"));
+            Assert.Equal("#FFFFFF", ScenePreferences.NormalizeHexColor("zzz", "#FFFFFF"));
+        }
+
+        /// <summary>Theme presets and custom colors update the live editor palette.</summary>
+        [Fact]
+        public void EditorTheme_AppliesPresetsAndCustomColors()
+        {
+            ScenePreferences prefs = new ScenePreferences();
+            try
+            {
+                EditorTheme.ApplyPresetToPreferences(prefs, "Nord");
+                Assert.Equal("Nord", prefs.ThemePreset);
+                Assert.Equal("#88C0D0", prefs.AccentColor);
+                EditorTheme.ApplyPreferences(prefs);
+                Assert.Equal("#88C0D0", EditorTheme.ToHex(EditorTheme.Accent));
+                int revision = EditorTheme.Revision;
+                EditorTheme.ApplyPreferences(prefs);
+                Assert.True(EditorTheme.Revision > revision);
+
+                prefs.ThemePreset = "Custom";
+                prefs.AccentColor = "#112233";
+                prefs.BackgroundColor = "#010203";
+                prefs.PanelColor = "#040506";
+                prefs.TextColor = "#FEFEFE";
+                EditorTheme.ApplyPreferences(prefs);
+                Assert.Equal(0x11, (int) MathF.Round(EditorTheme.Accent.X * 255f));
+                Assert.Equal(0x22, (int) MathF.Round(EditorTheme.Accent.Y * 255f));
+                Assert.Equal(0x33, (int) MathF.Round(EditorTheme.Accent.Z * 255f));
+                Assert.Equal("#FEFEFE", EditorTheme.ToHex(EditorTheme.TextPrimary));
+
+                prefs.ResetAppearance();
+                EditorTheme.ApplyPreferences(prefs);
+                Assert.Equal("#3574F0", EditorTheme.ToHex(EditorTheme.Accent));
+                Assert.Equal(4, EditorTheme.CornerRadius);
+                Assert.False(EditorTheme.CompactDensity);
+            }
+            finally
+            {
+                ScenePreferences defaults = new ScenePreferences();
+                EditorTheme.ApplyPreferences(defaults);
+            }
+        }
+
+        /// <summary>Editor view and code editor preferences are applied to the live state and renderer.</summary>
+        [Fact]
+        public void EditorStateAndCodeEditor_ApplyExtendedPreferences()
+        {
+            ScenePreferences prefs = new ScenePreferences
+            {
+                ShowGrid = false,
+                SnapToGrid = false,
+                GridSize = 64f,
+                SnapStep = 8f,
+                ShowSelectionGizmos = false,
+                MouseWheelZoom = false,
+                InvertZoomDirection = true,
+                ZoomStep = 1.3f,
+                PanSpeed = 2f,
+                ShowLineNumbers = false,
+                SyntaxHighlighting = false,
+                AutoClosingPairs = false
+            };
+            try
+            {
+                EditorState editor = new EditorState();
+                editor.ApplyPreferences(prefs);
+                Assert.False(editor.ShowGrid);
+                Assert.False(editor.SnapEnabled);
+                Assert.Equal(64f, editor.GridSize);
+                Assert.Equal(8f, editor.SnapSize);
+                Assert.False(editor.ShowSelectionGizmos);
+                Assert.False(editor.MouseWheelZoom);
+                Assert.True(editor.InvertZoomDirection);
+                Assert.Equal(1.3f, editor.ZoomStep);
+                Assert.Equal(2f, editor.PanSpeed);
+
+                CodeEditorView.ApplyPreferences(prefs);
+                Assert.False(CodeEditorView.ShowLineNumbers);
+                Assert.False(CodeEditorView.SyntaxHighlighting);
+                Assert.False(CodeEditorView.AutoClosingPairs);
+            }
+            finally
+            {
+                ScenePreferences defaults = new ScenePreferences();
+                CodeEditorView.ApplyPreferences(defaults);
+            }
         }
 
         /// <summary>

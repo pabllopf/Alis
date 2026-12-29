@@ -1162,7 +1162,7 @@ namespace Alis.App.Engine.Menus
             EditorState editor = _spaceWork?.Editor;
             if (editor != null)
             {
-                editor.ViewZoom = Math.Min(8f, editor.ViewZoom * 1.2f);
+                editor.ViewZoom = Math.Min(8f, editor.ViewZoom * MathF.Max(1.01f, editor.ZoomStep));
                 Status(Loc.F("Zoom {0}%", (int) Math.Round(editor.ViewZoom * 100f)));
             }
         }
@@ -1175,7 +1175,7 @@ namespace Alis.App.Engine.Menus
             EditorState editor = _spaceWork?.Editor;
             if (editor != null)
             {
-                editor.ViewZoom = Math.Max(0.1f, editor.ViewZoom / 1.2f);
+                editor.ViewZoom = Math.Max(0.1f, editor.ViewZoom / MathF.Max(1.01f, editor.ZoomStep));
                 Status(Loc.F("Zoom {0}%", (int) Math.Round(editor.ViewZoom * 100f)));
             }
         }

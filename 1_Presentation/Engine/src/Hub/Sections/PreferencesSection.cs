@@ -689,10 +689,7 @@ namespace Alis.App.Engine.Hub.Sections
             }
 
             EngineRuntimeSettings.Apply(_preferences);
-            if (SpaceWork?.Editor != null)
-            {
-                SpaceWork.Editor.ShowGrid = _preferences.ShowGrid;
-            }
+            SpaceWork?.Editor?.ApplyPreferences(_preferences);
 
             if (applyDisplay && GraphicsRuntime.Platform != null)
             {
