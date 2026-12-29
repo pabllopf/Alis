@@ -72,6 +72,10 @@ normalized to windowed and the native window is sized to fill the available desk
 area (keeping the title bar and the menu bar/Dock/taskbar visible). `Toggle Fullscreen` in
 the View menu still switches to fullscreen at runtime.
 
+The application icon uses the macOS rounded-square (squircle) silhouette with transparent outer
+margins, a subtle drop shadow and the Alis cream/charcoal emblem inside; the same artwork is
+exported as PNG, ICNS, ICO and BMP assets for every host platform.
+
 ## macOS fullscreen menu bar
 
 On windowed macOS the editor and Hub use the native global AppKit menu bar and hide the
