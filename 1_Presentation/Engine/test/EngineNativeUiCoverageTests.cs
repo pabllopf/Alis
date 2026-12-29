@@ -96,7 +96,7 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
-        ///     The dock space top bar renders only the centered play, pause and step controls.
+        ///     The dock space top bar renders only the centered play, stop and reset controls.
         /// </summary>
         [NativeImGuiFact]
         public void DockSpaceMenu_Update_RendersCompactPlaybackBar()

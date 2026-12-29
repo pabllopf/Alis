@@ -149,7 +149,7 @@ namespace Alis.App.Engine.Menus
             if (ImGui.Button($"{FontAwesome5.Play}##TopBarPlay", new Vector2F(buttonWidth, buttonHeight)))
             {
                 SpaceWork?.Editor?.Play();
-                Logger.Info("Iniciando...");
+                Logger.Info("Playing...");
             }
 
             if (ImGui.IsItemHovered())
@@ -158,27 +158,27 @@ namespace Alis.App.Engine.Menus
             }
 
             ImGui.SameLine(0f, spacing);
-            if (ImGui.Button($"{FontAwesome5.Pause}##TopBarPause", new Vector2F(buttonWidth, buttonHeight)))
+            if (ImGui.Button($"{FontAwesome5.Stop}##TopBarStop", new Vector2F(buttonWidth, buttonHeight)))
             {
-                SpaceWork?.Editor?.TogglePause();
-                Logger.Info("Pausando...");
+                SpaceWork?.Editor?.Stop();
+                Logger.Info("Stopped.");
             }
 
             if (ImGui.IsItemHovered())
             {
-                ImGui.SetTooltip(Loc.T("Pause"));
+                ImGui.SetTooltip(Loc.T("Stop"));
             }
 
             ImGui.SameLine(0f, spacing);
-            if (ImGui.Button($"{FontAwesome5.StepForward}##TopBarStep", new Vector2F(buttonWidth, buttonHeight)))
+            if (ImGui.Button($"{FontAwesome5.RedoAlt}##TopBarReset", new Vector2F(buttonWidth, buttonHeight)))
             {
-                SpaceWork?.Editor?.Step();
-                Logger.Info("Paso...");
+                SpaceWork?.Editor?.ResetPlay();
+                Logger.Info("Play mode reset.");
             }
 
             if (ImGui.IsItemHovered())
             {
-                ImGui.SetTooltip(Loc.T("Step"));
+                ImGui.SetTooltip(Loc.T("Reset Play"));
             }
 
             ImGui.PopStyleVar();

@@ -2186,6 +2186,16 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Restarts play mode from the current editor scene snapshot.
+        /// </summary>
+        public void ResetPlay()
+        {
+            Stop();
+            Play();
+            SetStatus(Loc.T("Play mode reset."));
+        }
+
+        /// <summary>
         ///     Replaces the scene with a new empty scene.
         /// </summary>
         public void NewScene()

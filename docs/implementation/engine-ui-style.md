@@ -101,7 +101,7 @@ Learn/Community catalog.
 - **Tool windows:** `Panel` background, `PanelAlt` active title, `Background` inactive title and
   menu bar; tabs use `Background` for the strip and `PanelAlt` for the active tab.
 - **Top playback bar:** keeps the menu bar `Background` and shows three centered rounded
-  `Surface` buttons — Play, Pause and Step Forward — with semantic hover states and localized
+  `Surface` buttons — Play, Stop and Reset — with semantic hover states and localized
   tooltips. On the right at the same height sits the IDE-style work toolbar: a build button, the
   selected build target (`Platform | architecture`, defaulting to the host target), the run
   configuration label (`Alis.App.Engine: <project>`), green run and debug buttons, an overflow

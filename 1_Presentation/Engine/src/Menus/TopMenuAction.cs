@@ -1495,9 +1495,7 @@ namespace Alis.App.Engine.Menus
                 return;
             }
 
-            editor.Stop();
-            editor.Play();
-            Status(Loc.T("Play mode reset."));
+            editor.ResetPlay();
         }
 
         /// <summary>

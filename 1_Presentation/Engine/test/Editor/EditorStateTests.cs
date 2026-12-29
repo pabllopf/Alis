@@ -456,6 +456,31 @@ namespace Alis.App.Engine.Test.Editor
         }
 
         /// <summary>
+        ///     ResetPlay must restart play mode from the current editor scene snapshot.
+        /// </summary>
+        [Fact]
+        public void EditorState_ResetPlay_RestartsRuntimeFromEditorSnapshot()
+        {
+            EditorState editor = new EditorState();
+            SceneObject origin = editor.Scene.Objects[0];
+            editor.Play();
+            editor.Tick(0.05f);
+            Assert.True(editor.RuntimeTime > 0f);
+
+            editor.ResetPlay();
+
+            Assert.True(editor.IsPlaying);
+            Assert.False(editor.IsPaused);
+            Assert.Equal(0f, editor.RuntimeTime);
+            Assert.NotNull(editor.RuntimeScene);
+            Assert.Equal(editor.Scene.Objects.Count, editor.RuntimeScene.Objects.Count);
+            SceneObject resetObject = editor.RuntimeScene.FindObject(origin.Id);
+            Assert.NotNull(resetObject);
+            Assert.Equal(editor.Scene.FindObject(origin.Id).Position, resetObject.Position);
+            editor.Stop();
+        }
+
+        /// <summary>
         ///     Saving and loading a scene through desktop storage must round trip.
         /// </summary>
         [Fact]
