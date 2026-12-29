@@ -128,6 +128,11 @@ Learn/Community catalog.
   changing the current selection until an option is chosen.
 - **Media previews:** canvas `#191A1C`, checkerboard built from `PanelAlt`/`SurfaceHover`, amber
   selection frame and blue zoom/transport actions.
+- **Help menu:** the in-window Help popup has a dark bordered search field with magnifier
+  placeholder, the full help destination list, a nested `Licenses` submenu and matching indexed
+  documentation results. The `Documentation` modal uses the same dark modal style with result
+  cards, an inline markdown viewer, Esc/Close/Back controls and an indexed-document counter. See
+  [help-menu.md](help-menu.md).
 - **Search Everywhere:** the toolbar magnifier opens a large rounded `Panel` modal with a tab
   strip (All, Classes, Files, Symbols, Actions, Text), a blue-bordered focused search field, a
   `Background` results list using `Selection` highlights and semantic type icons, a `Canvas`

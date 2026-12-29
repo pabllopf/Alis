@@ -25,10 +25,33 @@ namespace Alis.Core.Graphic.Platforms
         /// <summary>Gets whether this entry is a separator line.</summary>
         public bool Separator { get; private set; }
 
+        /// <summary>Gets the nested menu items when this entry is a submenu.</summary>
+        public List<AppMenuItem> Children { get; } = new List<AppMenuItem>();
+
+        /// <summary>Gets whether this entry opens a submenu.</summary>
+        public bool HasChildren => Children.Count > 0;
+
         /// <summary>Creates a normal command item.</summary>
         public static AppMenuItem Command(string label, string actionId, string shortcut = "")
         {
             return new AppMenuItem {Label = label, ActionId = actionId, Shortcut = shortcut ?? string.Empty};
+        }
+
+        /// <summary>Creates a submenu item with optional fallback action identifier.</summary>
+        public static AppMenuItem Submenu(string label, string actionId = "")
+        {
+            return new AppMenuItem {Label = label, ActionId = actionId ?? string.Empty};
+        }
+
+        /// <summary>Adds a nested command item to this submenu and returns it.</summary>
+        public AppMenuItem AddChild(AppMenuItem child)
+        {
+            if (child != null)
+            {
+                Children.Add(child);
+            }
+
+            return this;
         }
 
         /// <summary>Creates a separator entry.</summary>
@@ -250,40 +273,7 @@ namespace Alis.Core.Graphic.Platforms
                     IntPtr submenuAlloc = MsgSend(nsMenuClass, GetSelector("alloc"));
                     IntPtr submenu = MsgSend1(submenuAlloc, GetSelector("initWithTitle:"), NsString(group.Title ?? string.Empty));
 
-                    for (int i = 0; i < group.Items.Count; i++)
-                    {
-                        AppMenuItem item = group.Items[i];
-                        if (item == null)
-                        {
-                            continue;
-                        }
-
-                        if (item.Separator)
-                        {
-                            IntPtr separator = MsgSend(nsMenuItemClass, GetSelector("separatorItem"));
-                            MsgSendVoid1(submenu, GetSelector("addItem:"), separator);
-                            continue;
-                        }
-
-                        IntPtr actionSelector = IntPtr.Zero;
-                        IntPtr target = IntPtr.Zero;
-                        int tag = -1;
-                        if (!string.IsNullOrEmpty(item.ActionId))
-                        {
-                            tag = _actions.Count;
-                            _actions.Add(item.ActionId);
-                            actionSelector = _customSelector;
-                            target = _target;
-                        }
-                        else if (!string.IsNullOrEmpty(item.NativeSelector))
-                        {
-                            actionSelector = GetSelector(item.NativeSelector);
-                        }
-
-                        IntPtr menuItem = CreateMenuItem(nsMenuItemClass, item.Label, actionSelector, item.Shortcut,
-                            target, tag);
-                        MsgSendVoid1(submenu, GetSelector("addItem:"), menuItem);
-                    }
+                    AddMenuItems(submenu, nsMenuItemClass, nsMenuClass, group.Items);
 
                     if (g == 0)
                     {
@@ -309,6 +299,63 @@ namespace Alis.Core.Graphic.Platforms
             catch
             {
                 _installed = false;
+            }
+        }
+
+        private static unsafe void AddMenuItems(IntPtr menu, IntPtr nsMenuItemClass, IntPtr nsMenuClass,
+            IReadOnlyList<AppMenuItem> items)
+        {
+            if (items == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                AppMenuItem item = items[i];
+                if (item == null)
+                {
+                    continue;
+                }
+
+                if (item.Separator)
+                {
+                    IntPtr separator = MsgSend(nsMenuItemClass, GetSelector("separatorItem"));
+                    MsgSendVoid1(menu, GetSelector("addItem:"), separator);
+                    continue;
+                }
+
+                if (item.HasChildren)
+                {
+                    IntPtr childAlloc = MsgSend(nsMenuClass, GetSelector("alloc"));
+                    IntPtr childMenu = MsgSend1(childAlloc, GetSelector("initWithTitle:"),
+                        NsString(item.Label ?? string.Empty));
+                    AddMenuItems(childMenu, nsMenuItemClass, nsMenuClass, item.Children);
+                    IntPtr parentItem = CreateMenuItem(nsMenuItemClass, item.Label ?? string.Empty, IntPtr.Zero,
+                        string.Empty, IntPtr.Zero, -1);
+                    MsgSendVoid1(parentItem, GetSelector("setSubmenu:"), childMenu);
+                    MsgSendVoid1(menu, GetSelector("addItem:"), parentItem);
+                    continue;
+                }
+
+                IntPtr actionSelector = IntPtr.Zero;
+                IntPtr target = IntPtr.Zero;
+                int tag = -1;
+                if (!string.IsNullOrEmpty(item.ActionId))
+                {
+                    tag = _actions.Count;
+                    _actions.Add(item.ActionId);
+                    actionSelector = _customSelector;
+                    target = _target;
+                }
+                else if (!string.IsNullOrEmpty(item.NativeSelector))
+                {
+                    actionSelector = GetSelector(item.NativeSelector);
+                }
+
+                IntPtr menuItem = CreateMenuItem(nsMenuItemClass, item.Label, actionSelector, item.Shortcut,
+                    target, tag);
+                MsgSendVoid1(menu, GetSelector("addItem:"), menuItem);
             }
         }
 

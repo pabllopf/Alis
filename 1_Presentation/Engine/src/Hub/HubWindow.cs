@@ -270,28 +270,44 @@ namespace Alis.App.Engine.Hub
                     continue;
                 }
 
-                for (int i = 0; i < group.Items.Count; i++)
+                RenderInlineMenuItems(group.Items);
+                ImGui.EndMenu();
+            }
+        }
+
+        /// <summary>Renders flat or nested application menu items in the inline Hub menu bar.</summary>
+        private static void RenderInlineMenuItems(List<AppMenuItem> items)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                AppMenuItem item = items[i];
+                if (item == null)
                 {
-                    AppMenuItem item = group.Items[i];
-                    if (item == null)
-                    {
-                        continue;
-                    }
-
-                    if (item.Separator)
-                    {
-                        ImGui.Separator();
-                        continue;
-                    }
-
-                    string shortcut = item.Shortcut ?? string.Empty;
-                    if (ImGui.MenuItem(item.Label, shortcut))
-                    {
-                        TopMenuAction.ExecuteMenuAction(item.ActionId);
-                    }
+                    continue;
                 }
 
-                ImGui.EndMenu();
+                if (item.Separator)
+                {
+                    ImGui.Separator();
+                    continue;
+                }
+
+                if (item.HasChildren)
+                {
+                    if (ImGui.BeginMenu(item.Label))
+                    {
+                        RenderInlineMenuItems(item.Children);
+                        ImGui.EndMenu();
+                    }
+
+                    continue;
+                }
+
+                string shortcut = item.Shortcut ?? string.Empty;
+                if (ImGui.MenuItem(item.Label, shortcut))
+                {
+                    TopMenuAction.ExecuteMenuAction(item.ActionId);
+                }
             }
         }
 

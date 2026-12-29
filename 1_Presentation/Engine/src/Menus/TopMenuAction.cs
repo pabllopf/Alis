@@ -261,6 +261,17 @@ namespace Alis.App.Engine.Menus
             MenuActions["Report a Bug"] = ReportBug;
             MenuActions["Alis Website"] = AlisWebsite;
             MenuActions["Documentation"] = ApiReference;
+            MenuActions["Search Documentation..."] = OpenSearchDocumentation;
+            MenuActions["Tutorials"] = OpenTutorials;
+            MenuActions["Support"] = OpenSupport;
+            MenuActions["Discussions"] = OpenDiscussions;
+            MenuActions["Release Notes"] = OpenReleaseNotes;
+            MenuActions["Roadmap"] = OpenRoadmap;
+            MenuActions["Download Beta..."] = OpenDownloadBeta;
+            MenuActions["Licenses"] = OpenLicenses;
+            MenuActions["Alis License"] = OpenAlisLicense;
+            MenuActions["Third-Party Licenses"] = OpenThirdPartyLicenses;
+            MenuActions["Code of Conduct"] = OpenCodeOfConduct;
 
             // Legacy aliases keep old identifiers functional for automation and shortcuts.
             MenuActions["Select Children"] = SelectSameTag;
@@ -329,6 +340,7 @@ namespace Alis.App.Engine.Menus
             RenderRenameModal();
             RenderSearchModal();
             RenderRemoveUnusedModal();
+            HelpDocumentationPopup.Render(_spaceWork);
         }
 
         /// <summary>
@@ -2145,6 +2157,82 @@ namespace Alis.App.Engine.Menus
         private static void AlisWebsite()
         {
             OpenUrl(Urls.AlisEngine);
+        }
+
+        /// <summary>Opens the indexed documentation search modal.</summary>
+        private static void OpenSearchDocumentation()
+        {
+            HelpDocumentationPopup.OpenSearch();
+        }
+
+        /// <summary>Opens the implementation documentation and tutorial index.</summary>
+        private static void OpenTutorials()
+        {
+            OpenUrl(Urls.AlisTutorials);
+            Status(Loc.T("Opened tutorials."));
+        }
+
+        /// <summary>Opens the issue tracker support page.</summary>
+        private static void OpenSupport()
+        {
+            OpenUrl(Urls.AlisSupport);
+            Status(Loc.T("Opened support."));
+        }
+
+        /// <summary>Opens the community discussions page.</summary>
+        private static void OpenDiscussions()
+        {
+            OpenUrl(Urls.AlisDiscussions);
+            Status(Loc.T("Opened discussions."));
+        }
+
+        /// <summary>Opens the release notes and downloads page.</summary>
+        private static void OpenReleaseNotes()
+        {
+            OpenUrl(Urls.AlisReleases);
+            Status(Loc.T("Opened release notes."));
+        }
+
+        /// <summary>Opens the Alis roadmap document.</summary>
+        private static void OpenRoadmap()
+        {
+            OpenUrl(Urls.AlisRoadmap);
+            Status(Loc.T("Opened roadmap."));
+        }
+
+        /// <summary>Opens the beta downloads page.</summary>
+        private static void OpenDownloadBeta()
+        {
+            OpenUrl(Urls.AlisBeta);
+            Status(Loc.T("Opened beta downloads."));
+        }
+
+        /// <summary>Opens the Alis license file.</summary>
+        private static void OpenLicenses()
+        {
+            OpenUrl(Urls.AlisLicense);
+            Status(Loc.T("Opened licenses."));
+        }
+
+        /// <summary>Opens the Alis GPL v3 license file.</summary>
+        private static void OpenAlisLicense()
+        {
+            OpenUrl(Urls.AlisLicense);
+            Status(Loc.T("Opened license."));
+        }
+
+        /// <summary>Opens the third-party licenses section.</summary>
+        private static void OpenThirdPartyLicenses()
+        {
+            OpenUrl(Urls.AlisThirdPartyLicenses);
+            Status(Loc.T("Opened third-party licenses."));
+        }
+
+        /// <summary>Opens the contributor code of conduct.</summary>
+        private static void OpenCodeOfConduct()
+        {
+            OpenUrl(Urls.AlisCodeOfConduct);
+            Status(Loc.T("Opened code of conduct."));
         }
 
         /// <summary>

@@ -258,17 +258,21 @@ namespace Alis.App.Engine.Menus
             groups.Add(git);
 
             AppMenuGroup help = Group("Help");
-            Add(help, "About Alis", "About Alis");
-            Add(help, "Preferences...", "Preferences");
-            Separator(help);
-            Add(help, "Alis Manual", "Alis Manual");
-            Add(help, "API Reference", "API Reference");
-            Add(help, "Alis Website", "Alis Website");
+            Add(help, "Search Documentation...", "Search Documentation...");
             Add(help, "Documentation", "Documentation");
-            Add(help, "Report Bug", "Report Bug");
-            Add(help, "Report a Bug", "Report a Bug");
+            Add(help, "Tutorials", "Tutorials");
+            Add(help, "Support", "Support");
+            Add(help, "Discussions", "Discussions");
+            Add(help, "Release Notes", "Release Notes");
+            Add(help, "Roadmap", "Roadmap");
+            Add(help, "Download Beta...", "Download Beta...");
+            AppMenuItem licenses = AppMenuItem.Submenu(Loc.T("Licenses"), "Licenses");
+            licenses.AddChild(AppMenuItem.Command(Loc.T("Alis License"), "Alis License"));
+            licenses.AddChild(AppMenuItem.Command(Loc.T("Third-Party Licenses"), "Third-Party Licenses"));
+            licenses.AddChild(AppMenuItem.Command(Loc.T("Code of Conduct"), "Code of Conduct"));
+            help.Items.Add(licenses);
             Separator(help);
-            Add(help, "Quit Alis", "Quit Alis");
+            Add(help, "Report a Bug...", "Report Bug");
             groups.Add(help);
 
             AppMenuGroup language = Group("Language");

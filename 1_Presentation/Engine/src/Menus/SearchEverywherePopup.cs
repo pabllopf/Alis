@@ -1151,30 +1151,48 @@ namespace Alis.App.Engine.Menus
             for (int g = 0; g < groups.Count; g++)
             {
                 AppMenuGroup group = groups[g];
-                for (int i = 0; i < group.Items.Count; i++)
+                AddActionItems(group.Items, group.Title, query, results);
+            }
+        }
+
+        /// <summary>Adds flattened menu actions including nested submenu entries.</summary>
+        private static void AddActionItems(List<AppMenuItem> items, string groupTitle, string query,
+            List<SearchResult> results)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                AppMenuItem item = items[i];
+                if (item == null || item.Separator)
                 {
-                    AppMenuItem item = group.Items[i];
-                    if (item == null || item.Separator || string.IsNullOrEmpty(item.ActionId))
-                    {
-                        continue;
-                    }
-
-                    if (!MatchesQuery(query, item.Label, group.Title + " " + item.ActionId + " " + item.Shortcut))
-                    {
-                        continue;
-                    }
-
-                    string subtitle = group.Title + (string.IsNullOrEmpty(item.Shortcut) ? string.Empty : " · " + item.Shortcut);
-                    results.Add(new SearchResult
-                    {
-                        Kind = SearchResultKind.Action,
-                        Category = SearchTab.Actions,
-                        Title = item.Label,
-                        Subtitle = subtitle,
-                        ActionId = item.ActionId,
-                        Description = "Editor menu action."
-                    });
+                    continue;
                 }
+
+                if (item.HasChildren)
+                {
+                    AddActionItems(item.Children, groupTitle + " / " + item.Label, query, results);
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(item.ActionId))
+                {
+                    continue;
+                }
+
+                if (!MatchesQuery(query, item.Label, groupTitle + " " + item.ActionId + " " + item.Shortcut))
+                {
+                    continue;
+                }
+
+                string subtitle = groupTitle + (string.IsNullOrEmpty(item.Shortcut) ? string.Empty : " · " + item.Shortcut);
+                results.Add(new SearchResult
+                {
+                    Kind = SearchResultKind.Action,
+                    Category = SearchTab.Actions,
+                    Title = item.Label,
+                    Subtitle = subtitle,
+                    ActionId = item.ActionId,
+                    Description = "Editor menu action."
+                });
             }
         }
 

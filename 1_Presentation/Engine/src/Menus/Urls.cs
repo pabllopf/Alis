@@ -49,5 +49,32 @@ namespace Alis.App.Engine.Menus
         /// The alis bug report
         /// </summary>
         public const string AlisBugReport = "https://github.com/pabllopf/Alis/issues/new?assignees=&labels=&projects=&template=bug_report.md&title=";
+
+        /// <summary>The repository implementation documentation index.</summary>
+        public const string AlisTutorials = "https://github.com/pabllopf/Alis/tree/master/docs/implementation";
+
+        /// <summary>The issue tracker used for support requests.</summary>
+        public const string AlisSupport = "https://github.com/pabllopf/Alis/issues";
+
+        /// <summary>The community discussions page.</summary>
+        public const string AlisDiscussions = "https://github.com/pabllopf/Alis/discussions";
+
+        /// <summary>The release notes and downloadable builds page.</summary>
+        public const string AlisReleases = "https://github.com/pabllopf/Alis/releases";
+
+        /// <summary>The product roadmap and implementation progress document.</summary>
+        public const string AlisRoadmap = "https://github.com/pabllopf/Alis/blob/master/docs/implementation/alis2d-progress.md";
+
+        /// <summary>The beta releases entry point.</summary>
+        public const string AlisBeta = "https://github.com/pabllopf/Alis/releases";
+
+        /// <summary>The Alis GPL v3 license file.</summary>
+        public const string AlisLicense = "https://github.com/pabllopf/Alis/blob/master/license.md";
+
+        /// <summary>The third-party libraries and licenses section.</summary>
+        public const string AlisThirdPartyLicenses = "https://github.com/pabllopf/Alis/blob/master/readme.md";
+
+        /// <summary>The contributor code of conduct.</summary>
+        public const string AlisCodeOfConduct = "https://github.com/pabllopf/Alis/blob/master/code_of_conduct.md";
     }
 }
