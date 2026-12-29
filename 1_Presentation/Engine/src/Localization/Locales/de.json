@@ -1396,5 +1396,10 @@
   "Physics": "Physik",
   "Search components...": "Komponenten suchen...",
   "No components found.": "Keine Komponenten gefunden.",
-  "Custom Component": "Benutzerdefinierte Komponente"
+  "Custom Component": "Benutzerdefinierte Komponente",
+  "Layout": "Layout",
+  "2 by 3": "2 mal 3",
+  "4 Split": "4 geteilt",
+  "Tall": "Hoch",
+  "Wide": "Breit"
 }

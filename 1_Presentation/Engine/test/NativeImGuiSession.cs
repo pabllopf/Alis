@@ -294,13 +294,18 @@ namespace Alis.App.Engine.Test
         ///     <see cref="ImGui.NewFrame" /> can run safely in a headless test.
         /// </summary>
         /// <returns>The created session.</returns>
-        public static NativeImGuiSession Create()
+        public static NativeImGuiSession Create(bool enableDocking = false)
         {
             IntPtr ctx = ImGui.CreateContext();
             ImGui.SetCurrentContext(ctx);
             SyncContextSlots(ctx);
 
             ImGuiIoPtr io = ImGui.GetIo();
+            if (enableDocking)
+            {
+                io.ConfigFlags |= ImGuiConfigFlags.DockingEnable;
+            }
+
             IntPtr ioPtr = io.NativePtr;
             Marshal.StructureToPtr(1280.0f, IntPtr.Add(ioPtr, 8), false);
             Marshal.StructureToPtr(720.0f, IntPtr.Add(ioPtr, 12), false);

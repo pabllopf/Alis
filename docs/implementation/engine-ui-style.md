@@ -114,13 +114,17 @@ Learn/Community catalog.
 The default workspace docks the **Hierarchy** (with Project) in the left column and the
 **Inspector** in the right column together with Settings, Extensions, Agents and Notifications.
 Scene, Game, Preview, Video Player, Node Graph and Script Editor share the centre area; Assets,
-Console, Changes, History and Export share the bottom dock. The left/right sidebar tool groups
-match this layout (Hierarchy on the left, Inspector on the right), and the `play` automation
-preset also keeps Hierarchy on the left and Inspector on the right. Optional ImGui sample demos
-start closed, are not docked with production windows and open only from **Window → Demos**; see
-[demo-windows.md](demo-windows.md). Right-clicking a sidebar tool window button opens a
-context menu with **Hide**, **Move to** (Left/Right/Top/Bottom) and **Show Tool Window Names**;
-see [sidebar-context-menu.md](sidebar-context-menu.md).
+Console, Changes, History and Export share the bottom dock. The toolbar **Layout** button opens
+a Unity-style menu with **2 by 3**, **4 Split**, **Default**, **Tall** and **Wide** workspace
+presets; users can freely move/floating-dock windows afterwards and each project persists its
+last layout, sidebar order and hidden windows in `Settings/editor-layout.json`; see
+[editor-layouts.md](editor-layouts.md). The left/right sidebar tool groups
+match the default layout (Hierarchy on the left, Inspector on the right), and the `play`
+automation preset also keeps Hierarchy on the left and Inspector on the right. Optional ImGui
+sample demos start closed, are not docked with production windows and open only from
+**Window → Demos**; see [demo-windows.md](demo-windows.md). Right-clicking a sidebar tool window
+button opens a context menu with **Hide**, **Move to** (Left/Right/Top/Bottom) and **Show Tool
+Window Names**; see [sidebar-context-menu.md](sidebar-context-menu.md).
 
 ## Metrics and geometry
 

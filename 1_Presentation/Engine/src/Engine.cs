@@ -111,6 +111,16 @@ namespace Alis.App.Engine
         ///     Last workspace mode applied to the native window title.
         /// </summary>
         private HostMode lastHostMode;
+        /// <summary>Project root whose saved layout is currently active.</summary>
+        private string _layoutProjectRoot = "\0";
+        /// <summary>Whether the dock layout has been built or restored for the active project.</summary>
+        private bool _layoutReady;
+        /// <summary>Last serialized project layout successfully written or loaded.</summary>
+        private string _lastSavedLayoutJson = string.Empty;
+        /// <summary>Frame counter used to periodically persist user layout changes.</summary>
+        private int _layoutSavePollCounter;
+        /// <summary>Persisted layout awaiting a dock-builder pass because its ini data was empty.</summary>
+        private EditorWorkspaceLayout? _pendingLayoutBuild;
 
         /// <summary>
         ///     Initializes a new instance of the <see cref="Engine" /> class in the requested workspace mode.
@@ -543,6 +553,7 @@ namespace Alis.App.Engine
         /// </summary>
         private void CleanupResources()
         {
+            SaveCurrentProjectLayoutOnExit();
             if (_vbo != 0)
             {
                 graphics?.DeleteBuffer(_vbo);
@@ -1679,7 +1690,8 @@ namespace Alis.App.Engine
         public void Draw()
         {
             _spaceWork.io = ImGui.GetIo();
-            
+            EnsureProjectLayoutLoaded();
+
             ImGui.NewFrame();
 
             if (_spaceWork.Mode != lastHostMode)
@@ -1721,15 +1733,27 @@ namespace Alis.App.Engine
             _spaceWork.OnRender(scaleFactor);
             RenderProject();
 
-            if (!IsInit && (FrameCounter >= 2))
+            if (_spaceWork.ToolWindows != null &&
+                _spaceWork.ToolWindows.ConsumeLayoutRequest(out EditorWorkspaceLayout requestedLayout))
             {
-                BuildDefaultLayout();
+                BuildWorkspaceLayout(requestedLayout);
+                IsInit = true;
+                MarkLayoutReady();
+            }
+            else if (_pendingLayoutBuild.HasValue)
+            {
+                EditorWorkspaceLayout pendingLayout = _pendingLayoutBuild.Value;
+                _pendingLayoutBuild = null;
+                BuildWorkspaceLayout(pendingLayout);
+                IsInit = true;
+                MarkLayoutReady();
+            }
+            else if (!IsInit && (FrameCounter >= 2))
+            {
+                BuildWorkspaceLayout(EditorWorkspaceLayout.Default);
                 ImGui.SetWindowFocus(SceneWindow.NameWindow);
                 IsInit = true;
-            }
-            else if (_spaceWork.ToolWindows != null && _spaceWork.ToolWindows.ConsumeResetLayoutRequest())
-            {
-                BuildDefaultLayout();
+                MarkLayoutReady();
             }
                 
             ImGui.End();
@@ -1737,6 +1761,7 @@ namespace Alis.App.Engine
             ImGui.Render();
             ImDrawData drawData = ImGui.GetDrawData();
             RenderDrawData(drawData);
+            UpdateLayoutPersistence();
 
             if (!IsInit)
             {
@@ -2491,84 +2516,332 @@ namespace Alis.App.Engine
         
         
         /// <summary>
-        ///     Builds the default layout
+        ///     Loads the active project's saved layout (or schedules the default layout) when the
+        ///     project root changes.
         /// </summary>
-        private void BuildDefaultLayout()
+        internal void EnsureProjectLayoutLoaded()
+        {
+            if (_spaceWork.Mode != HostMode.Editor)
+            {
+                return;
+            }
+
+            string root = _spaceWork.Project.Path ?? string.Empty;
+            if (string.Equals(root, _layoutProjectRoot, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (_layoutReady && _layoutProjectRoot != "\0" && _layoutProjectRoot.Length > 0 &&
+                ImGui.GetCurrentContext() != IntPtr.Zero)
+            {
+                SaveCurrentProjectLayout(_layoutProjectRoot);
+            }
+
+            _layoutProjectRoot = root;
+            _layoutReady = false;
+            _lastSavedLayoutJson = string.Empty;
+            _layoutSavePollCounter = 0;
+            _pendingLayoutBuild = null;
+
+            EditorToolWindowManager tools = _spaceWork.ToolWindows;
+            if (tools == null)
+            {
+                return;
+            }
+
+            if (ProjectLayoutStore.TryLoad(root, out ProjectLayoutSettings saved, out _))
+            {
+                tools.ApplyLayoutState(saved.ToolWindows);
+                if (EditorWorkspaceLayouts.TryParse(saved.ActiveLayout, out EditorWorkspaceLayout activeLayout))
+                {
+                    tools.ActiveLayout = activeLayout;
+                }
+
+                if (!string.IsNullOrEmpty(saved.ImGuiSettings) && ImGui.GetCurrentContext() != IntPtr.Zero)
+                {
+                    ImGui.LoadIniSettingsFromMemory(saved.ImGuiSettings);
+                    IsInit = true;
+                    FrameCounter = 0;
+                    _layoutReady = true;
+                    _lastSavedLayoutJson = ProjectLayoutCodec.Serialize(saved);
+                    return;
+                }
+
+                EditorWorkspaceLayouts.TryParse(saved.ActiveLayout, out EditorWorkspaceLayout pendingLayout);
+                _pendingLayoutBuild = pendingLayout;
+                IsInit = false;
+                FrameCounter = 0;
+                return;
+            }
+
+            tools.ResetToStartupDefaults();
+            IsInit = false;
+            FrameCounter = 0;
+        }
+
+        /// <summary>Marks the live dock layout as ready and schedules its next persistence pass.</summary>
+        internal void MarkLayoutReady()
+        {
+            _layoutReady = true;
+            _lastSavedLayoutJson = string.Empty;
+            _layoutSavePollCounter = 29;
+        }
+
+        /// <summary>Periodically persists user dock/window changes into the active project.</summary>
+        private void UpdateLayoutPersistence()
+        {
+            if (!_layoutReady || _spaceWork.IsHubMode || _layoutProjectRoot == "\0" ||
+                _layoutProjectRoot.Length == 0 || ImGui.GetCurrentContext() == IntPtr.Zero)
+            {
+                return;
+            }
+
+            _layoutSavePollCounter++;
+            if (_layoutSavePollCounter < 30)
+            {
+                return;
+            }
+
+            _layoutSavePollCounter = 0;
+            SaveCurrentProjectLayout(_layoutProjectRoot);
+        }
+
+        /// <summary>Captures and saves the live layout when it differs from the last persisted JSON.</summary>
+        internal void SaveCurrentProjectLayout(string projectRoot)
+        {
+            if (!_layoutReady || string.IsNullOrEmpty(projectRoot) || ImGui.GetCurrentContext() == IntPtr.Zero)
+            {
+                return;
+            }
+
+            EditorToolWindowManager tools = _spaceWork.ToolWindows;
+            ProjectLayoutSettings settings = new ProjectLayoutSettings
+            {
+                ActiveLayout = (tools != null ? tools.ActiveLayout : EditorWorkspaceLayout.Default).ToString(),
+                ImGuiSettings = ImGui.SaveIniSettingsToMemory(),
+                ToolWindows = tools != null ? tools.CaptureLayoutState() : new EditorToolWindowLayoutState()
+            };
+            string json = ProjectLayoutCodec.Serialize(settings);
+            if (string.Equals(json, _lastSavedLayoutJson, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            if (ProjectLayoutStore.Save(projectRoot, settings, out _))
+            {
+                _lastSavedLayoutJson = json;
+            }
+        }
+
+        /// <summary>Saves the active project layout before the ImGui context is destroyed.</summary>
+        private void SaveCurrentProjectLayoutOnExit()
+        {
+            if (!_layoutReady || _layoutProjectRoot == "\0" || string.IsNullOrEmpty(_layoutProjectRoot) ||
+                ImGui.GetCurrentContext() == IntPtr.Zero)
+            {
+                return;
+            }
+
+            SaveCurrentProjectLayout(_layoutProjectRoot);
+        }
+
+        private void DockGroup(uint dockId, params (string Window, EditorToolWindowId Id)[] items)
+        {
+            for (int i = 0; i < items.Length; i++)
+            {
+                ImGui.DockBuilderDockWindow(items[i].Window, dockId);
+                _spaceWork.ToolWindows?.RegisterDock(items[i].Id, dockId);
+            }
+        }
+
+        /// <summary>
+        ///     Rebuilds the ImGui dockspace using the requested named workspace layout.
+        /// </summary>
+        internal void BuildWorkspaceLayout(EditorWorkspaceLayout layout)
         {
             uint dockspaceId = ImGui.GetId("MyDockSpace");
-
             Vector2F fullSize = _spaceWork.Viewport.Size;
-
             ImGui.DockBuilderRemoveNode(dockspaceId);
             ImGui.DockBuilderAddNode(dockspaceId, ImGuiDockNodeFlags.NoWindowMenuButton);
-
             ImGui.DockBuilderSetNodeSize(dockspaceId, fullSize);
-
-            float leftRatio = 0.20f; // width of the left column (20%)
-            float rightRatio = 0.25f; // width of the right column (20%)
-            float bottomRatio = 0.30f; // shared height of all bottom zones (20%)
-
-            uint dockMainId = dockspaceId;
-
-            uint dockIdLeft = ImGui.DockBuilderSplitNode(dockMainId, ImGuiDir.Left, leftRatio, null, out uint dockRemaining);
-
-            uint dockIdLeftTop = ImGui.DockBuilderSplitNode(dockIdLeft, ImGuiDir.Up, 1.0f - bottomRatio, null, out uint dockIdLeftBottom);
-
-            uint dockIdRight = ImGui.DockBuilderSplitNode(dockRemaining, ImGuiDir.Right, rightRatio, null, out uint dockIdCenter);
-
-            uint dockIdRightTop = ImGui.DockBuilderSplitNode(dockIdRight, ImGuiDir.Up, 1.0f - bottomRatio, null, out uint dockIdRightBottom);
-
-            uint dockIdCenterTop = ImGui.DockBuilderSplitNode(dockIdCenter, ImGuiDir.Up, 1.0f - bottomRatio, null, out uint dockIdCenterBottom);
-
-            ImGui.DockBuilderSplitNode(dockIdCenterBottom, ImGuiDir.Left, 0.50f, null, out uint dockIdCenterBottomLeft);
-
-            ImGui.DockBuilderDockWindow(ProjectWindow.NameWindow, dockIdLeftTop);
-            ImGui.DockBuilderDockWindow(SolutionWindow.NameWindow, dockIdLeftTop);
-
-            ImGui.DockBuilderDockWindow(InspectorWindow.NameWindow, dockIdRightTop);
-            ImGui.DockBuilderDockWindow(SettingsWindow.WindowName, dockIdRightTop);
-            ImGui.DockBuilderDockWindow(ExtensionsWindow.WindowName, dockIdRightTop);
-            ImGui.DockBuilderDockWindow(AgentsWindow.WindowName, dockIdRightTop);
-            ImGui.DockBuilderDockWindow(NotificationsWindow.WindowName, dockIdRightTop);
-
-            ImGui.DockBuilderDockWindow(AudioPlayerWindow.WindowName, dockIdRightBottom);
-            ImGui.DockBuilderDockWindow(MetricsWindow.NameWindow, dockIdRightBottom);
-
-            ImGui.DockBuilderDockWindow(GameWindow.NameWindow, dockIdCenterTop);
-            ImGui.DockBuilderDockWindow(SceneWindow.NameWindow, dockIdCenterTop);
-            ImGui.DockBuilderDockWindow(PreviewWindow.WindowName, dockIdCenterTop);
-            ImGui.DockBuilderDockWindow(VideoPlayerWindow.WindowName, dockIdCenterTop);
-            ImGui.DockBuilderDockWindow(NodeGraphWindow.WindowName, dockIdCenterTop);
-            ImGui.DockBuilderDockWindow(ScriptEditorWindow.WindowName, dockIdCenterTop);
-
-            ImGui.DockBuilderDockWindow(AssetsWindow.WindowName, dockIdCenterBottomLeft);
-            ImGui.DockBuilderDockWindow(ConsoleWindow.NameWindow, dockIdCenterBottomLeft);
-            ImGui.DockBuilderDockWindow(ChangesWindow.WindowName, dockIdCenterBottomLeft);
-            ImGui.DockBuilderDockWindow(HistoryWindow.WindowName, dockIdCenterBottomLeft);
-            ImGui.DockBuilderDockWindow(ExportWindow.WindowName, dockIdCenterBottomLeft);
-
             if (_spaceWork.ToolWindows != null)
             {
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Hierarchy, dockIdLeftTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Project, dockIdLeftTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Inspector, dockIdRightTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Settings, dockIdRightTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Extensions, dockIdRightTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Agents, dockIdRightTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Notifications, dockIdRightTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.AudioPlayer, dockIdRightBottom);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Metrics, dockIdRightBottom);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Game, dockIdCenterTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Scene, dockIdCenterTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Preview, dockIdCenterTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.VideoPlayer, dockIdCenterTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.NodeGraph, dockIdCenterTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.ScriptEditor, dockIdCenterTop);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Assets, dockIdCenterBottomLeft);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Console, dockIdCenterBottomLeft);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Changes, dockIdCenterBottomLeft);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.History, dockIdCenterBottomLeft);
-                _spaceWork.ToolWindows.RegisterDock(EditorToolWindowId.Export, dockIdCenterBottomLeft);
+                _spaceWork.ToolWindows.ActiveLayout = layout;
+            }
+
+            switch (layout)
+            {
+                case EditorWorkspaceLayout.TwoByThree:
+                {
+                    uint top = ImGui.DockBuilderSplitNode(dockspaceId, ImGuiDir.Up, 0.50f, null, out uint bottom);
+                    uint topLeft = ImGui.DockBuilderSplitNode(top, ImGuiDir.Left, 1f / 3f, null, out uint topRemaining);
+                    uint topCenter = ImGui.DockBuilderSplitNode(topRemaining, ImGuiDir.Left, 0.50f, null, out uint topRight);
+                    uint bottomLeft = ImGui.DockBuilderSplitNode(bottom, ImGuiDir.Left, 1f / 3f, null, out uint bottomRemaining);
+                    uint bottomCenter = ImGui.DockBuilderSplitNode(bottomRemaining, ImGuiDir.Left, 0.50f, null, out uint bottomRight);
+                    DockGroup(topLeft,
+                        (ProjectWindow.NameWindow, EditorToolWindowId.Project),
+                        (SolutionWindow.NameWindow, EditorToolWindowId.Hierarchy));
+                    DockGroup(topCenter,
+                        (SceneWindow.NameWindow, EditorToolWindowId.Scene),
+                        (GameWindow.NameWindow, EditorToolWindowId.Game),
+                        (PreviewWindow.WindowName, EditorToolWindowId.Preview),
+                        (VideoPlayerWindow.WindowName, EditorToolWindowId.VideoPlayer));
+                    DockGroup(topRight,
+                        (InspectorWindow.NameWindow, EditorToolWindowId.Inspector),
+                        (SettingsWindow.WindowName, EditorToolWindowId.Settings),
+                        (ExtensionsWindow.WindowName, EditorToolWindowId.Extensions),
+                        (AgentsWindow.WindowName, EditorToolWindowId.Agents),
+                        (NotificationsWindow.WindowName, EditorToolWindowId.Notifications));
+                    DockGroup(bottomLeft,
+                        (AssetsWindow.WindowName, EditorToolWindowId.Assets),
+                        (ConsoleWindow.NameWindow, EditorToolWindowId.Console));
+                    DockGroup(bottomCenter,
+                        (NodeGraphWindow.WindowName, EditorToolWindowId.NodeGraph),
+                        (ScriptEditorWindow.WindowName, EditorToolWindowId.ScriptEditor));
+                    DockGroup(bottomRight,
+                        (AudioPlayerWindow.WindowName, EditorToolWindowId.AudioPlayer),
+                        (MetricsWindow.NameWindow, EditorToolWindowId.Metrics),
+                        (ChangesWindow.WindowName, EditorToolWindowId.Changes),
+                        (HistoryWindow.WindowName, EditorToolWindowId.History),
+                        (ExportWindow.WindowName, EditorToolWindowId.Export));
+                    break;
+                }
+                case EditorWorkspaceLayout.FourSplit:
+                {
+                    uint top = ImGui.DockBuilderSplitNode(dockspaceId, ImGuiDir.Up, 0.50f, null, out uint bottom);
+                    uint topLeft = ImGui.DockBuilderSplitNode(top, ImGuiDir.Left, 0.50f, null, out uint topRight);
+                    uint bottomLeft = ImGui.DockBuilderSplitNode(bottom, ImGuiDir.Left, 0.50f, null, out uint bottomRight);
+                    DockGroup(topLeft,
+                        (ProjectWindow.NameWindow, EditorToolWindowId.Project),
+                        (SolutionWindow.NameWindow, EditorToolWindowId.Hierarchy),
+                        (AssetsWindow.WindowName, EditorToolWindowId.Assets));
+                    DockGroup(topRight,
+                        (SceneWindow.NameWindow, EditorToolWindowId.Scene),
+                        (GameWindow.NameWindow, EditorToolWindowId.Game),
+                        (PreviewWindow.WindowName, EditorToolWindowId.Preview),
+                        (VideoPlayerWindow.WindowName, EditorToolWindowId.VideoPlayer),
+                        (NodeGraphWindow.WindowName, EditorToolWindowId.NodeGraph),
+                        (ScriptEditorWindow.WindowName, EditorToolWindowId.ScriptEditor));
+                    DockGroup(bottomLeft,
+                        (ConsoleWindow.NameWindow, EditorToolWindowId.Console),
+                        (ChangesWindow.WindowName, EditorToolWindowId.Changes),
+                        (HistoryWindow.WindowName, EditorToolWindowId.History),
+                        (ExportWindow.WindowName, EditorToolWindowId.Export));
+                    DockGroup(bottomRight,
+                        (InspectorWindow.NameWindow, EditorToolWindowId.Inspector),
+                        (SettingsWindow.WindowName, EditorToolWindowId.Settings),
+                        (ExtensionsWindow.WindowName, EditorToolWindowId.Extensions),
+                        (AgentsWindow.WindowName, EditorToolWindowId.Agents),
+                        (NotificationsWindow.WindowName, EditorToolWindowId.Notifications),
+                        (AudioPlayerWindow.WindowName, EditorToolWindowId.AudioPlayer),
+                        (MetricsWindow.NameWindow, EditorToolWindowId.Metrics));
+                    break;
+                }
+                case EditorWorkspaceLayout.Tall:
+                {
+                    uint left = ImGui.DockBuilderSplitNode(dockspaceId, ImGuiDir.Left, 0.30f, null, out uint right);
+                    uint leftTop = ImGui.DockBuilderSplitNode(left, ImGuiDir.Up, 0.65f, null, out uint leftBottom);
+                    uint rightTop = ImGui.DockBuilderSplitNode(right, ImGuiDir.Up, 0.58f, null, out uint rightBottom);
+                    DockGroup(leftTop,
+                        (ProjectWindow.NameWindow, EditorToolWindowId.Project),
+                        (SolutionWindow.NameWindow, EditorToolWindowId.Hierarchy),
+                        (AssetsWindow.WindowName, EditorToolWindowId.Assets));
+                    DockGroup(leftBottom,
+                        (ConsoleWindow.NameWindow, EditorToolWindowId.Console),
+                        (ChangesWindow.WindowName, EditorToolWindowId.Changes),
+                        (HistoryWindow.WindowName, EditorToolWindowId.History),
+                        (ExportWindow.WindowName, EditorToolWindowId.Export),
+                        (NodeGraphWindow.WindowName, EditorToolWindowId.NodeGraph),
+                        (ScriptEditorWindow.WindowName, EditorToolWindowId.ScriptEditor));
+                    DockGroup(rightTop,
+                        (SceneWindow.NameWindow, EditorToolWindowId.Scene),
+                        (GameWindow.NameWindow, EditorToolWindowId.Game),
+                        (PreviewWindow.WindowName, EditorToolWindowId.Preview),
+                        (VideoPlayerWindow.WindowName, EditorToolWindowId.VideoPlayer));
+                    DockGroup(rightBottom,
+                        (InspectorWindow.NameWindow, EditorToolWindowId.Inspector),
+                        (SettingsWindow.WindowName, EditorToolWindowId.Settings),
+                        (ExtensionsWindow.WindowName, EditorToolWindowId.Extensions),
+                        (AgentsWindow.WindowName, EditorToolWindowId.Agents),
+                        (NotificationsWindow.WindowName, EditorToolWindowId.Notifications),
+                        (AudioPlayerWindow.WindowName, EditorToolWindowId.AudioPlayer),
+                        (MetricsWindow.NameWindow, EditorToolWindowId.Metrics));
+                    break;
+                }
+                case EditorWorkspaceLayout.Wide:
+                {
+                    uint top = ImGui.DockBuilderSplitNode(dockspaceId, ImGuiDir.Up, 0.68f, null, out uint bottom);
+                    uint topLeft = ImGui.DockBuilderSplitNode(top, ImGuiDir.Left, 0.22f, null, out uint topRemaining);
+                    uint topCenter = ImGui.DockBuilderSplitNode(topRemaining, ImGuiDir.Left, 0.68f, null, out uint topRight);
+                    uint bottomLeft = ImGui.DockBuilderSplitNode(bottom, ImGuiDir.Left, 0.34f, null, out uint bottomRemaining);
+                    uint bottomCenter = ImGui.DockBuilderSplitNode(bottomRemaining, ImGuiDir.Left, 0.50f, null, out uint bottomRight);
+                    DockGroup(topLeft,
+                        (ProjectWindow.NameWindow, EditorToolWindowId.Project),
+                        (SolutionWindow.NameWindow, EditorToolWindowId.Hierarchy));
+                    DockGroup(topCenter,
+                        (SceneWindow.NameWindow, EditorToolWindowId.Scene),
+                        (GameWindow.NameWindow, EditorToolWindowId.Game),
+                        (PreviewWindow.WindowName, EditorToolWindowId.Preview),
+                        (VideoPlayerWindow.WindowName, EditorToolWindowId.VideoPlayer),
+                        (NodeGraphWindow.WindowName, EditorToolWindowId.NodeGraph),
+                        (ScriptEditorWindow.WindowName, EditorToolWindowId.ScriptEditor));
+                    DockGroup(topRight,
+                        (InspectorWindow.NameWindow, EditorToolWindowId.Inspector),
+                        (SettingsWindow.WindowName, EditorToolWindowId.Settings),
+                        (ExtensionsWindow.WindowName, EditorToolWindowId.Extensions),
+                        (AgentsWindow.WindowName, EditorToolWindowId.Agents),
+                        (NotificationsWindow.WindowName, EditorToolWindowId.Notifications));
+                    DockGroup(bottomLeft,
+                        (AssetsWindow.WindowName, EditorToolWindowId.Assets),
+                        (ConsoleWindow.NameWindow, EditorToolWindowId.Console),
+                        (ChangesWindow.WindowName, EditorToolWindowId.Changes));
+                    DockGroup(bottomCenter,
+                        (AudioPlayerWindow.WindowName, EditorToolWindowId.AudioPlayer),
+                        (MetricsWindow.NameWindow, EditorToolWindowId.Metrics));
+                    DockGroup(bottomRight,
+                        (HistoryWindow.WindowName, EditorToolWindowId.History),
+                        (ExportWindow.WindowName, EditorToolWindowId.Export));
+                    break;
+                }
+                default:
+                {
+                    const float leftRatio = 0.20f;
+                    const float rightRatio = 0.25f;
+                    const float bottomRatio = 0.30f;
+                    uint dockIdLeft = ImGui.DockBuilderSplitNode(dockspaceId, ImGuiDir.Left, leftRatio, null, out uint dockRemaining);
+                    uint dockIdLeftTop = ImGui.DockBuilderSplitNode(dockIdLeft, ImGuiDir.Up, 1.0f - bottomRatio, null, out uint _);
+                    uint dockIdRight = ImGui.DockBuilderSplitNode(dockRemaining, ImGuiDir.Right, rightRatio, null, out uint dockIdCenter);
+                    uint dockIdRightTop = ImGui.DockBuilderSplitNode(dockIdRight, ImGuiDir.Up, 1.0f - bottomRatio, null, out uint dockIdRightBottom);
+                    uint dockIdCenterTop = ImGui.DockBuilderSplitNode(dockIdCenter, ImGuiDir.Up, 1.0f - bottomRatio, null, out uint dockIdCenterBottom);
+                    ImGui.DockBuilderSplitNode(dockIdCenterBottom, ImGuiDir.Left, 0.50f, null, out uint dockIdCenterBottomLeft);
+                    DockGroup(dockIdLeftTop,
+                        (ProjectWindow.NameWindow, EditorToolWindowId.Project),
+                        (SolutionWindow.NameWindow, EditorToolWindowId.Hierarchy));
+                    DockGroup(dockIdRightTop,
+                        (InspectorWindow.NameWindow, EditorToolWindowId.Inspector),
+                        (SettingsWindow.WindowName, EditorToolWindowId.Settings),
+                        (ExtensionsWindow.WindowName, EditorToolWindowId.Extensions),
+                        (AgentsWindow.WindowName, EditorToolWindowId.Agents),
+                        (NotificationsWindow.WindowName, EditorToolWindowId.Notifications));
+                    DockGroup(dockIdRightBottom,
+                        (AudioPlayerWindow.WindowName, EditorToolWindowId.AudioPlayer),
+                        (MetricsWindow.NameWindow, EditorToolWindowId.Metrics));
+                    DockGroup(dockIdCenterTop,
+                        (GameWindow.NameWindow, EditorToolWindowId.Game),
+                        (SceneWindow.NameWindow, EditorToolWindowId.Scene),
+                        (PreviewWindow.WindowName, EditorToolWindowId.Preview),
+                        (VideoPlayerWindow.WindowName, EditorToolWindowId.VideoPlayer),
+                        (NodeGraphWindow.WindowName, EditorToolWindowId.NodeGraph),
+                        (ScriptEditorWindow.WindowName, EditorToolWindowId.ScriptEditor));
+                    DockGroup(dockIdCenterBottomLeft,
+                        (AssetsWindow.WindowName, EditorToolWindowId.Assets),
+                        (ConsoleWindow.NameWindow, EditorToolWindowId.Console),
+                        (ChangesWindow.WindowName, EditorToolWindowId.Changes),
+                        (HistoryWindow.WindowName, EditorToolWindowId.History),
+                        (ExportWindow.WindowName, EditorToolWindowId.Export));
+                    break;
+                }
             }
 
             ImGui.DockBuilderFinish(dockspaceId);

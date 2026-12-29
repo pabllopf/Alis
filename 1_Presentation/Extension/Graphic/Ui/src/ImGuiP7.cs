@@ -28,6 +28,7 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Runtime.InteropServices;
 using System.Text;
 using Alis.Core.Aspect.Math.Vector;
 
@@ -727,14 +728,23 @@ namespace Alis.Extension.Graphic.Ui
         ///     Saves the ini settings to memory
         /// </summary>
         /// <returns>The string</returns>
-        public static string SaveIniSettingsToMemory() => Encoding.UTF8.GetString(ImGuiNative.igSaveIniSettingsToMemory(out _));
+        public static string SaveIniSettingsToMemory()
+        {
+            IntPtr data = ImGuiNative.igSaveIniSettingsToMemory(out UIntPtr size);
+            return data == IntPtr.Zero || size == UIntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(data) ?? string.Empty;
+        }
 
         /// <summary>
         ///     Saves the ini settings to memory using the specified out ini size
         /// </summary>
         /// <param name="outIniSize">The out ini size</param>
         /// <returns>The string</returns>
-        public static string SaveIniSettingsToMemory(out uint outIniSize) => Encoding.UTF8.GetString(ImGuiNative.igSaveIniSettingsToMemory(out outIniSize));
+        public static string SaveIniSettingsToMemory(out uint outIniSize)
+        {
+            IntPtr data = ImGuiNative.igSaveIniSettingsToMemory(out UIntPtr size);
+            outIniSize = (uint) size;
+            return data == IntPtr.Zero || size == UIntPtr.Zero ? string.Empty : Marshal.PtrToStringUTF8(data) ?? string.Empty;
+        }
 
         /// <summary>
         ///     Describes whether selectable

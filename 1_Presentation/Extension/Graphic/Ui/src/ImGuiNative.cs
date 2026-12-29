@@ -2512,10 +2512,10 @@ namespace Alis.Extension.Graphic.Ui
         ///     Igs the save ini settings to memory using the specified out ini size
         /// </summary>
         /// <param name="outIniSize">The out ini size</param>
-        /// <returns>The byte</returns>
+        /// <returns>The UTF-8 pointer to the ImGui ini settings string.</returns>
         [ExcludeFromCodeCoverage]
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl, EntryPoint = "igSaveIniSettingsToMemory")]
-        public static extern byte[] igSaveIniSettingsToMemory(out uint outIniSize);
+        public static extern IntPtr igSaveIniSettingsToMemory(out UIntPtr outIniSize);
 
         /// <summary>
         ///     Igs the selectable bool using the specified label

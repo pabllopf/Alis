@@ -97,18 +97,20 @@ namespace Alis.Extension.Graphic.Ui.Test
         }
 
         /// <summary>
-        ///     Verifies SaveIniSettingsToMemory throws because the generated wrapper
-        ///     cannot marshal the native const char return value.
+        ///     Verifies SaveIniSettingsToMemory marshals the native const char return value.
         /// </summary>
         [RequireCImguiSystemFact]
-        public void SaveIniSettingsToMemory_ThrowsMarshalDirectiveException()
+        public void SaveIniSettingsToMemory_ReturnsIniText()
         {
             IntPtr ctx = ImGuiNative.igCreateContext(IntPtr.Zero);
             try
             {
                 ImGuiNative.igSetCurrentContext(ctx);
-                Assert.Throws<MarshalDirectiveException>(() => ImGui.SaveIniSettingsToMemory());
-                Assert.Throws<MarshalDirectiveException>(() => ImGui.SaveIniSettingsToMemory(out uint size));
+                string settings = ImGui.SaveIniSettingsToMemory();
+                Assert.NotNull(settings);
+                string sized = ImGui.SaveIniSettingsToMemory(out uint size);
+                Assert.NotNull(sized);
+                Assert.Equal((uint) System.Text.Encoding.UTF8.GetByteCount(sized), size);
             }
             finally
             {

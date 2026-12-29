@@ -314,7 +314,7 @@ namespace Alis.App.Engine.Menus
             float targetWidth = MathF.Max(90f, MathF.Min(160f, EditorUi.MeasureText(targetLabel).X + 24f));
             float runWidth = MathF.Max(110f, MathF.Min(220f, EditorUi.MeasureText(" " + runLabel).X + 38f));
             const float separatorWidth = 5f;
-            float rightWidth = (iconWidth * 6f) + separatorWidth + targetWidth + runWidth + (spacing * 8f);
+            float rightWidth = (iconWidth * 7f) + separatorWidth + targetWidth + runWidth + (spacing * 9f);
             float centerEndX = controlOffset + totalWidth;
             float rightStart = MathF.Max(centerEndX + 14f, ImGui.GetWindowWidth() - rightWidth - 12f);
             ImGui.SameLine(rightStart);
@@ -437,6 +437,37 @@ namespace Alis.App.Engine.Menus
                 if (ImGui.Selectable(Loc.T("Open Settings") + "##TopBarMoreSettings"))
                 {
                     TopMenuAction.ExecuteMenuAction("Open Settings");
+                }
+
+                ImGui.EndPopup();
+            }
+
+            ImGui.SameLine(0f, spacing);
+            if (ImGui.Button($"{FontAwesome5.ThLarge}##TopBarLayout", new Vector2F(iconWidth, iconHeight)))
+            {
+                ImGui.OpenPopup("##TopBarLayoutMenu");
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("Layout"));
+            }
+
+            if (ImGui.BeginPopup("##TopBarLayoutMenu"))
+            {
+                ImGui.TextDisabled(Loc.T("Layout"));
+                ImGui.Separator();
+                EditorWorkspaceLayout active = SpaceWork?.ToolWindows?.ActiveLayout ?? EditorWorkspaceLayout.Default;
+                for (int i = 0; i < EditorWorkspaceLayouts.MenuOrder.Length; i++)
+                {
+                    EditorWorkspaceLayout layout = EditorWorkspaceLayouts.MenuOrder[i];
+                    bool selected = layout == active;
+                    if (ImGui.Selectable(Loc.T(EditorWorkspaceLayouts.GetLabelKey(layout)) +
+                                         "##TopBarLayoutItem" + (int) layout, selected))
+                    {
+                        SpaceWork?.ToolWindows?.RequestLayout(layout);
+                        Logger.Info("Layout: " + EditorWorkspaceLayouts.GetLabelKey(layout));
+                    }
                 }
 
                 ImGui.EndPopup();

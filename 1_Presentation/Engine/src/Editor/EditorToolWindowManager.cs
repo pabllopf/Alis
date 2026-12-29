@@ -194,10 +194,12 @@ namespace Alis.App.Engine.Editor
         /// </summary>
         private readonly Dictionary<EditorToolWindowId, EditorToolWindowSection> _sections =
             new Dictionary<EditorToolWindowId, EditorToolWindowSection>();
-        /// <summary>
-        /// The reset layout requested
-        /// </summary>
-        private bool _resetLayoutRequested;
+        /// <summary>Whether a layout preset request is pending for the next frame.</summary>
+        private bool _layoutRequested;
+        /// <summary>Layout preset requested for the next frame.</summary>
+        private EditorWorkspaceLayout _requestedLayout = EditorWorkspaceLayout.Default;
+        /// <summary>Whether the pending layout request also resets sidebar ordering.</summary>
+        private bool _resetSidebarRequested;
 
         /// <summary>
         ///     Initializes every tool window as visible in its default sidebar.
@@ -211,6 +213,9 @@ namespace Alis.App.Engine.Editor
 
             ResetSidebarOrder();
         }
+
+        /// <summary>Gets the last applied named workspace layout.</summary>
+        public EditorWorkspaceLayout ActiveLayout { get; internal set; } = EditorWorkspaceLayout.Default;
 
         /// <summary>Gets or sets whether sidebar buttons display their tool window names.</summary>
         public bool ShowToolWindowNames { get; set; }
@@ -511,25 +516,43 @@ namespace Alis.App.Engine.Editor
             }
         }
 
+        /// <summary>Requests a named workspace dock layout for the next frame.</summary>
+        public void RequestLayout(EditorWorkspaceLayout layout)
+        {
+            _requestedLayout = layout;
+            _layoutRequested = true;
+            _resetSidebarRequested = false;
+        }
+
         /// <summary>
         ///     Requests a full reset of the default dock layout, visibility state and sidebar order.
         /// </summary>
         public void RequestResetLayout()
         {
-            _resetLayoutRequested = true;
+            _requestedLayout = EditorWorkspaceLayout.Default;
+            _layoutRequested = true;
+            _resetSidebarRequested = true;
         }
 
         /// <summary>
-        ///     Consumes a pending layout reset request and marks every tool window visible.
+        ///     Consumes a pending layout request and returns the layout to build. Marks every tool
+        ///     window visible so the new dock groups are populated.
         /// </summary>
-        public bool ConsumeResetLayoutRequest()
+        public bool ConsumeLayoutRequest(out EditorWorkspaceLayout layout)
         {
-            if (!_resetLayoutRequested)
+            layout = _requestedLayout;
+            if (!_layoutRequested)
             {
                 return false;
             }
 
-            _resetLayoutRequested = false;
+            _layoutRequested = false;
+            if (_resetSidebarRequested)
+            {
+                ResetSidebarOrder();
+            }
+
+            _resetSidebarRequested = false;
             foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
             {
                 _visible[id] = true;
@@ -537,8 +560,159 @@ namespace Alis.App.Engine.Editor
                 _focusPending.Remove(id);
             }
 
-            ResetSidebarOrder();
+            ActiveLayout = layout;
             return true;
+        }
+
+        /// <summary>
+        ///     Consumes a pending layout request and returns true when the dock layout must rebuild.
+        /// </summary>
+        public bool ConsumeResetLayoutRequest() => ConsumeLayoutRequest(out _);
+
+        /// <summary>Captures sidebar ordering, visibility and name-display state for persistence.</summary>
+        public EditorToolWindowLayoutState CaptureLayoutState()
+        {
+            EditorToolWindowLayoutState state = new EditorToolWindowLayoutState
+            {
+                ShowToolWindowNames = ShowToolWindowNames
+            };
+            CaptureSidebar(_leftSidebar, state.LeftTop, state.LeftBottom);
+            CaptureSidebar(_rightSidebar, state.RightTop, state.RightBottom);
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
+            {
+                if (!IsVisible(id))
+                {
+                    state.Hidden.Add(id.ToString());
+                }
+            }
+
+            return state;
+        }
+
+        private void CaptureSidebar(List<EditorToolWindowId> sidebar, List<string> top, List<string> bottom)
+        {
+            for (int i = 0; i < sidebar.Count; i++)
+            {
+                EditorToolWindowId id = sidebar[i];
+                if (GetSidebarSection(id) == EditorToolWindowSection.Top)
+                {
+                    top.Add(id.ToString());
+                }
+                else
+                {
+                    bottom.Add(id.ToString());
+                }
+            }
+        }
+
+        /// <summary>Applies persisted sidebar ordering, visibility and name-display state.</summary>
+        public void ApplyLayoutState(EditorToolWindowLayoutState state)
+        {
+            if (state == null)
+            {
+                ResetToStartupDefaults();
+                return;
+            }
+
+            _leftSidebar.Clear();
+            _rightSidebar.Clear();
+            _sections.Clear();
+            HashSet<EditorToolWindowId> placed = new HashSet<EditorToolWindowId>();
+            AppendSidebarState(state.LeftTop, EditorToolWindowSidebar.Left, EditorToolWindowSection.Top, placed);
+            AppendSidebarState(state.LeftBottom, EditorToolWindowSidebar.Left, EditorToolWindowSection.Bottom, placed);
+            AppendSidebarState(state.RightTop, EditorToolWindowSidebar.Right, EditorToolWindowSection.Top, placed);
+            AppendSidebarState(state.RightBottom, EditorToolWindowSidebar.Right, EditorToolWindowSection.Bottom, placed);
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
+            {
+                if (placed.Contains(id))
+                {
+                    continue;
+                }
+
+                EditorToolWindowSidebar side = IsDefaultLeftSidebar(id)
+                    ? EditorToolWindowSidebar.Left
+                    : EditorToolWindowSidebar.Right;
+                EditorToolWindowSection section = GetDefaultSection(id);
+                GetSidebarList(side).Add(id);
+                _sections[id] = section;
+            }
+
+            HashSet<EditorToolWindowId> hidden = new HashSet<EditorToolWindowId>();
+            if (state.Hidden != null)
+            {
+                for (int i = 0; i < state.Hidden.Count; i++)
+                {
+                    if (Enum.TryParse(state.Hidden[i], true, out EditorToolWindowId id))
+                    {
+                        hidden.Add(id);
+                    }
+                }
+            }
+
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
+            {
+                _visible[id] = !hidden.Contains(id);
+            }
+
+            _restorePending.Clear();
+            _focusPending.Clear();
+            _layoutRequested = false;
+            _resetSidebarRequested = false;
+            ShowToolWindowNames = state.ShowToolWindowNames;
+        }
+
+        private void AppendSidebarState(List<string> ids, EditorToolWindowSidebar side,
+            EditorToolWindowSection section, HashSet<EditorToolWindowId> placed)
+        {
+            if (ids == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (!Enum.TryParse(ids[i], true, out EditorToolWindowId id) || !placed.Add(id))
+                {
+                    continue;
+                }
+
+                GetSidebarList(side).Add(id);
+                _sections[id] = section;
+            }
+        }
+
+        /// <summary>Restores startup project defaults: default sidebars and optional windows hidden.</summary>
+        public void ResetToStartupDefaults()
+        {
+            ResetSidebarOrder();
+            ShowToolWindowNames = false;
+            foreach (EditorToolWindowId id in Enum.GetValues<EditorToolWindowId>())
+            {
+                _visible[id] = id != EditorToolWindowId.Metrics &&
+                               id != EditorToolWindowId.Changes &&
+                               id != EditorToolWindowId.History &&
+                               id != EditorToolWindowId.Export;
+            }
+
+            _restorePending.Clear();
+            _focusPending.Clear();
+            _dockIds.Clear();
+            _layoutRequested = false;
+            _resetSidebarRequested = false;
+            ActiveLayout = EditorWorkspaceLayout.Default;
+        }
+
+        private static bool IsDefaultLeftSidebar(EditorToolWindowId id)
+        {
+            for (int i = 0; i < DefaultLeftSidebar.Length; i++)
+            {
+                if (DefaultLeftSidebar[i] == id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

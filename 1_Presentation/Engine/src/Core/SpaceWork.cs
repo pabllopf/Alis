@@ -243,10 +243,7 @@ namespace Alis.App.Engine.Core
             ToolWindows.RegisterWindow(EditorToolWindowId.History, HistoryWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Export, ExportWindow.WindowName);
             ToolWindows.RegisterWindow(EditorToolWindowId.Notifications, NotificationsWindow.WindowName);
-            ToolWindows.Hide(EditorToolWindowId.Metrics);
-            ToolWindows.Hide(EditorToolWindowId.Changes);
-            ToolWindows.Hide(EditorToolWindowId.History);
-            ToolWindows.Hide(EditorToolWindowId.Export);
+            ToolWindows.ResetToStartupDefaults();
 
             BottomMenu = new BottomMenu(this);
             HubWindow = new HubWindow(this);

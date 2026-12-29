@@ -537,8 +537,8 @@ namespace Alis.Extension.Graphic.Ui.Test
                 ImGui.SetMouseCursor(ImGuiMouseCursor.Arrow);
                 ImGui.SetColorEditOptions((ImGuiColorEditFlags) 0);
                 ImGui.SaveIniSettingsToDisk("p7.ini");
-                Assert.Throws<MarshalDirectiveException>(() => ImGui.SaveIniSettingsToMemory());
-                Assert.Throws<MarshalDirectiveException>(() => ImGui.SaveIniSettingsToMemory(out _));
+                Assert.NotNull(ImGui.SaveIniSettingsToMemory());
+                Assert.NotNull(ImGui.SaveIniSettingsToMemory(out _));
                 ImGui.EndFrame();
             }
             finally
