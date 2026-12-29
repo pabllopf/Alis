@@ -189,6 +189,7 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   completion and failure (`Build failed at HH:mm:ss`), failed Git operations, script errors and
   menu exceptions now publish notifications. See [notifications-window.md](notifications-window.md).
 
+<<<<<<< HEAD
 ## Unity-style GameObject context menu (29/12/2026)
 
 - Added shared `GameObjectContextMenu` for Scene viewport and Hierarchy right-clicks with
@@ -209,6 +210,8 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   for engine and Hub, six-size Windows ICO (16–256 px), multi-resolution macOS ICNS (16–1024 px)
   and 256×256 32-bit BMP for Linux. See [alis-logo.md](alis-logo.md).
 
+=======
+>>>>>>> parent of 5cdfb3502 (feat(branding): redesign Alis app icon in modern engine style)
 ## Cross-platform engine export (26/12/2026)
 
 - **`EngineExportService`**: export profiles for **Windows x64/x86/ARM64**, **macOS Apple Silicon/Intel**,
