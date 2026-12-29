@@ -111,9 +111,11 @@ Learn/Community catalog.
 - **Top playback bar:** keeps the menu bar `Background` and shows three centered rounded
   `Surface` buttons — Play, Stop and Reset — with semantic hover states and localized
   tooltips. Starting or resetting play mode moves focus to the Game window so the running game
-  is visible immediately. On the right at the same height sits the IDE-style work toolbar: a build button, the
+  is visible immediately. The bar uses a taller frame padding and 30 px controls so it reads as a
+  proper desktop toolbar instead of a thin strip. On the right at the same height sits the IDE-style work toolbar: a build button, the
   selected build target (`Platform | architecture`, defaulting to the host target), the run
-  configuration label (`Alis.App.Engine: <project>`), green run and debug buttons, an overflow
+  configuration label (the rocket icon followed by the project name only, for example `My Game`),
+  green run and debug buttons, an overflow
   menu, search and Settings. The green run button builds the target selected in the target
   selector to its left (for example `macOS | arm64` / `macos-arm64` on an Apple Silicon Mac) and
   launches the published executable when that target matches the host, reporting progress in the

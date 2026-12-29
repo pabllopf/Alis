@@ -230,6 +230,22 @@ namespace Alis.App.Engine.Test.Export
             Assert.Equal("windows-x64", spaceWork.DockSpaceMenu.SelectedTargetId);
             spaceWork.DockSpaceMenu.SelectTarget("not-a-target");
             Assert.Equal("windows-x64", spaceWork.DockSpaceMenu.SelectedTargetId);
+
+            Assert.Equal("Alis", spaceWork.DockSpaceMenu.RunConfigurationLabel);
+            string projectRoot = Path.Combine(Path.GetTempPath(), "alis-run-label-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(projectRoot);
+            try
+            {
+                spaceWork.Project = new Project("My Game", projectRoot, "Local", "now", "1.0.0");
+                Assert.Equal("My Game", spaceWork.DockSpaceMenu.RunConfigurationLabel);
+            }
+            finally
+            {
+                if (Directory.Exists(projectRoot))
+                {
+                    Directory.Delete(projectRoot, true);
+                }
+            }
         }
 
         /// <summary>

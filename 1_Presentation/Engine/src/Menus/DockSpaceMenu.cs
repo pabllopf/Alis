@@ -67,6 +67,9 @@ namespace Alis.App.Engine.Menus
         /// <summary>Gets the currently selected export target identifier.</summary>
         internal string SelectedTargetId => SelectedTarget?.Id ?? string.Empty;
 
+        /// <summary>Gets the run configuration label shown next to the rocket icon.</summary>
+        internal string RunConfigurationLabel => BuildRunConfigurationLabel();
+
         /// <summary>Selects an export target for toolbar build/run.</summary>
         internal void SelectTarget(string targetId)
         {
@@ -101,6 +104,7 @@ namespace Alis.App.Engine.Menus
             
             ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0);
             ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(8f, 9f));
 
             if (ImGui.BeginMenuBar())
             {
@@ -110,7 +114,7 @@ namespace Alis.App.Engine.Menus
             }
 
             ImGui.PopStyleColor(3);
-            ImGui.PopStyleVar(2);
+            ImGui.PopStyleVar(3);
         }
 
         /// <summary>
@@ -151,8 +155,8 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private void RenderControlButtons()
         {
-            const float buttonWidth = 44f;
-            const float buttonHeight = 24f;
+            const float buttonWidth = 46f;
+            const float buttonHeight = 30f;
             const float spacing = 5f;
             float totalWidth = (buttonWidth * 3f) + (spacing * 2f);
             float controlOffset = MathF.Max(0f, (ImGui.GetWindowWidth() - totalWidth) * 0.5f);
@@ -203,9 +207,9 @@ namespace Alis.App.Engine.Menus
             EngineExportTarget target = ResolveSelectedTarget();
             string targetLabel = FormatTargetLabel(target);
             string runLabel = BuildRunConfigurationLabel();
-            float iconWidth = 22f;
+            float iconWidth = 24f;
             float targetWidth = MathF.Max(90f, MathF.Min(160f, EditorUi.MeasureText(targetLabel).X + 24f));
-            float runWidth = MathF.Max(140f, MathF.Min(240f, EditorUi.MeasureText(" " + runLabel).X + 38f));
+            float runWidth = MathF.Max(110f, MathF.Min(220f, EditorUi.MeasureText(" " + runLabel).X + 38f));
             const float separatorWidth = 5f;
             float rightWidth = (iconWidth * 6f) + separatorWidth + targetWidth + runWidth + (spacing * 8f);
             float centerEndX = controlOffset + totalWidth;
@@ -433,7 +437,7 @@ namespace Alis.App.Engine.Menus
                 projectName = "Alis";
             }
 
-            return "Alis.App.Engine: " + projectName;
+            return projectName;
         }
 
         /// <summary>
