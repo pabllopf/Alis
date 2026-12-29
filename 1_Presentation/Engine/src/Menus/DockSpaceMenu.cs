@@ -28,8 +28,10 @@
 //  --------------------------------------------------------------------------
 
 using System;
+using System.Collections.Generic;
 using Alis.App.Engine.Core;
 using Alis.App.Engine.Editor;
+using Alis.App.Engine.Export;
 using Alis.Core.Aspect.Data.Localization;
 using Alis.Core.Aspect.Logging;
 using Alis.Core.Aspect.Math.Vector;
@@ -45,6 +47,9 @@ namespace Alis.App.Engine.Menus
     /// <seealso cref="IMenu" />
     internal class DockSpaceMenu : IMenu
     {
+        /// <summary>Currently selected build/export target id shown in the top bar.</summary>
+        private string _selectedTargetId = string.Empty;
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="DockSpaceMenu" /> class
         /// </summary>
@@ -126,13 +131,13 @@ namespace Alis.App.Engine.Menus
         }
 
         /// <summary>
-        ///     Renders the control buttons
+        ///     Renders the centered playback controls and the project/tool toolbar on the right.
         /// </summary>
         private void RenderControlButtons()
         {
             const float buttonWidth = 44f;
             const float buttonHeight = 24f;
-            const float spacing = 6f;
+            const float spacing = 5f;
             float totalWidth = (buttonWidth * 3f) + (spacing * 2f);
             float controlOffset = MathF.Max(0f, (ImGui.GetWindowWidth() - totalWidth) * 0.5f);
             ImGui.SetCursorPosX(controlOffset);
@@ -178,6 +183,241 @@ namespace Alis.App.Engine.Menus
 
             ImGui.PopStyleVar();
             ImGui.PopStyleColor(3);
+
+            EngineExportTarget target = ResolveSelectedTarget();
+            string targetLabel = FormatTargetLabel(target);
+            string runLabel = BuildRunConfigurationLabel();
+            float iconWidth = 22f;
+            float targetWidth = MathF.Max(90f, MathF.Min(160f, EditorUi.MeasureText(targetLabel).X + 24f));
+            float runWidth = MathF.Max(140f, MathF.Min(240f, EditorUi.MeasureText(" " + runLabel).X + 38f));
+            const float separatorWidth = 5f;
+            float rightWidth = (iconWidth * 6f) + separatorWidth + targetWidth + runWidth + (spacing * 8f);
+            float centerEndX = controlOffset + totalWidth;
+            float rightStart = MathF.Max(centerEndX + 14f, ImGui.GetWindowWidth() - rightWidth - 12f);
+            ImGui.SameLine(rightStart);
+            RenderRightToolbar(target, targetLabel, runLabel, iconWidth, targetWidth, runWidth, separatorWidth, buttonHeight, spacing);
+        }
+
+        /// <summary>Renders the Rider-style build, target, run, debug, search and settings toolbar group.</summary>
+        private void RenderRightToolbar(EngineExportTarget target, string targetLabel, string runLabel, float iconWidth,
+            float targetWidth, float runWidth, float separatorWidth, float iconHeight, float spacing)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.SurfaceHover);
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.SurfacePressed);
+            ImGui.PushStyleColor(ImGuiCol.FrameBg, EditorTheme.Background);
+            ImGui.PushStyleColor(ImGuiCol.FrameBgHovered, EditorTheme.SurfaceHover);
+            ImGui.PushStyleColor(ImGuiCol.FrameBgActive, EditorTheme.SurfacePressed);
+            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f);
+            ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0f);
+
+            if (ImGui.Button($"{FontAwesome5.Hammer}##TopBarBuild", new Vector2F(iconWidth, iconHeight)))
+            {
+                TopMenuAction.ExecuteMenuAction("Build Profiles");
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("Build Profiles"));
+            }
+
+            ImGui.SameLine(0f, spacing);
+            ImGui.SetNextItemWidth(targetWidth);
+            if (ImGui.BeginCombo("##TopBarTarget", targetLabel))
+            {
+                IReadOnlyList<EngineExportTarget> targets = EngineExportService.GetTargets();
+                for (int i = 0; i < targets.Count; i++)
+                {
+                    EngineExportTarget candidate = targets[i];
+                    string label = FormatTargetLabel(candidate);
+                    if (ImGui.Selectable(label + "##TopBarTargetItem" + candidate.Id,
+                            string.Equals(candidate.Id, target.Id, StringComparison.OrdinalIgnoreCase)))
+                    {
+                        _selectedTargetId = candidate.Id;
+                        Logger.Info("Target: " + label);
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(target.Description);
+            }
+
+            ImGui.SameLine(0f, spacing);
+            ImGui.SetNextItemWidth(runWidth);
+            if (ImGui.BeginCombo("##TopBarRunConfiguration", $"{FontAwesome5.Rocket} {runLabel}"))
+            {
+                _ = ImGui.Selectable($"{FontAwesome5.Rocket} {runLabel}##TopBarRunConfigurationCurrent", true);
+                ImGui.Separator();
+                string sceneName = SpaceWork?.Editor?.Scene?.Name ?? string.Empty;
+                ImGui.TextDisabled(Loc.T("Scene") + ": " + sceneName);
+                ImGui.EndCombo();
+            }
+
+            ImGui.SameLine(0f, spacing);
+            ImGui.PushStyleColor(ImGuiCol.Text, EditorTheme.Success);
+            if (ImGui.Button($"{FontAwesome5.Play}##TopBarRun", new Vector2F(iconWidth, iconHeight)))
+            {
+                TopMenuAction.ExecuteMenuAction("Build And Run");
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("Build And Run"));
+            }
+
+            ImGui.SameLine(0f, spacing);
+            if (ImGui.Button($"{FontAwesome5.Bug}##TopBarDebug", new Vector2F(iconWidth, iconHeight)))
+            {
+                TopMenuAction.ExecuteMenuAction("Build And Run");
+                TopMenuAction.ExecuteMenuAction("Console");
+                Logger.Info("Debugging...");
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("Debug"));
+            }
+
+            ImGui.PopStyleColor();
+            ImGui.SameLine(0f, spacing);
+            if (ImGui.Button($"{FontAwesome5.EllipsisV}##TopBarMore", new Vector2F(iconWidth, iconHeight)))
+            {
+                ImGui.OpenPopup("##TopBarMoreMenu");
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("More"));
+            }
+
+            if (ImGui.BeginPopup("##TopBarMoreMenu"))
+            {
+                if (ImGui.Selectable(Loc.T("Save") + "##TopBarMoreSave"))
+                {
+                    TopMenuAction.ExecuteMenuAction("Save");
+                }
+
+                if (ImGui.Selectable(Loc.T("Build Profiles") + "##TopBarMoreBuild"))
+                {
+                    TopMenuAction.ExecuteMenuAction("Build Profiles");
+                }
+
+                if (ImGui.Selectable(Loc.T("Reset Layout") + "##TopBarMoreLayout"))
+                {
+                    TopMenuAction.ExecuteMenuAction("Reset Layout");
+                }
+
+                if (ImGui.Selectable(Loc.T("Open Settings") + "##TopBarMoreSettings"))
+                {
+                    TopMenuAction.ExecuteMenuAction("Open Settings");
+                }
+
+                ImGui.EndPopup();
+            }
+
+            ImGui.SameLine(0f, spacing);
+            ImGui.Dummy(new Vector2F(separatorWidth, iconHeight));
+            Vector2F separatorMin = ImGui.GetItemRectMin();
+            Vector2F separatorMax = ImGui.GetItemRectMax();
+            float separatorX = (separatorMin.X + separatorMax.X) * 0.5f;
+            ImGui.GetWindowDrawList().AddLine(new Vector2F(separatorX, separatorMin.Y + 3f),
+                new Vector2F(separatorX, separatorMax.Y - 3f), ImGui.GetColorU32(EditorTheme.BorderStrong), 1f);
+
+            ImGui.SameLine(0f, spacing);
+            if (ImGui.Button($"{FontAwesome5.Search}##TopBarSearch", new Vector2F(iconWidth, iconHeight)))
+            {
+                TopMenuAction.ExecuteMenuAction("Search");
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("Search"));
+            }
+
+            ImGui.SameLine(0f, spacing);
+            if (ImGui.Button($"{FontAwesome5.Cog}##TopBarSettings", new Vector2F(iconWidth, iconHeight)))
+            {
+                TopMenuAction.ExecuteMenuAction("Open Settings");
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("Open Settings"));
+            }
+
+            ImGui.PopStyleVar(2);
+            ImGui.PopStyleColor(6);
+        }
+
+        /// <summary>Resolves the selected export target, defaulting to the current host target.</summary>
+        private EngineExportTarget ResolveSelectedTarget()
+        {
+            EngineExportTarget selected = EngineExportService.FindTarget(_selectedTargetId);
+            if (selected != null)
+            {
+                return selected;
+            }
+
+            selected = EngineExportService.FindTarget(EngineExportService.GetHostRid());
+            if (selected != null)
+            {
+                _selectedTargetId = selected.Id;
+                return selected;
+            }
+
+            IReadOnlyList<EngineExportTarget> targets = EngineExportService.GetTargets();
+            selected = targets.Count > 0 ? targets[0] : null;
+            if (selected != null)
+            {
+                _selectedTargetId = selected.Id;
+            }
+
+            return selected;
+        }
+
+        /// <summary>Formats an export target as the compact Platform | architecture label.</summary>
+        private static string FormatTargetLabel(EngineExportTarget target)
+        {
+            if (target == null)
+            {
+                return string.Empty;
+            }
+
+            string platform;
+            switch (target.Platform)
+            {
+                case EngineExportPlatform.MacOS:
+                    platform = "macOS";
+                    break;
+                case EngineExportPlatform.Ios:
+                    platform = "iOS";
+                    break;
+                default:
+                    platform = target.Platform.ToString();
+                    break;
+            }
+
+            string architecture = (target.Architecture ?? string.Empty).ToLowerInvariant();
+            return platform + " | " + architecture;
+        }
+
+        /// <summary>Builds the run configuration label shown in the toolbar.</summary>
+        private string BuildRunConfigurationLabel()
+        {
+            string projectName = SpaceWork?.Project.Name?.Trim() ?? string.Empty;
+            if (string.IsNullOrEmpty(projectName) || string.Equals(projectName, "Not Set", StringComparison.Ordinal) ||
+                projectName.StartsWith("MacOS Project", StringComparison.Ordinal) ||
+                projectName.StartsWith("Browser Project", StringComparison.Ordinal) ||
+                string.Equals(projectName, "Alis Project", StringComparison.Ordinal))
+            {
+                projectName = "Alis";
+            }
+
+            return "Alis.App.Engine: " + projectName;
         }
 
         /// <summary>
