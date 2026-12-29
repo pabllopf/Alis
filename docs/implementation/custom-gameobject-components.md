@@ -19,14 +19,15 @@ user-defined custom components:
 
 ## Inspector UI
 
-The Inspector **Components** section lists built-in capabilities with per-component Remove
-buttons and the existing **Add Component** picker for unattached built-ins. Below it, **Custom
-Components** provides:
+The Inspector renders the selected object with a Unity-style header and a stack of collapsible
+component cards (Transform, built-ins and custom components). Each built-in card exposes its
+remove action through the three-dot component menu; the centered **Add Component** button opens
+a picker for unattached built-ins and includes a custom-component name field plus **Add Custom
+Component** button (Enter also submits).
 
-- A name field and **Add Custom Component** button (Enter also submits) for creating arbitrary
-  components on the selected object.
-- Per component: Enabled checkbox, editable name, Remove button, editable property name/value
-  rows with per-property remove buttons, and **Add Property**.
+- Each custom component renders as a collapsible card with an Enabled checkbox in its header,
+  a **Name** row, editable property name/value rows with per-property remove buttons, and
+  **Add Property**.
 - Name edits are validated against duplicates and empty names; duplicate or reserved names snap
   back to the previous valid name. Errors and results appear in the editor status line.
 

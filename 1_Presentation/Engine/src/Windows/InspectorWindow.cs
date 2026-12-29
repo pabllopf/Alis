@@ -123,6 +123,43 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         private string _newCustomComponentName = string.Empty;
 
+        /// <summary>Collapsed inspector component sections, keyed by object and component identifier.</summary>
+        private readonly HashSet<string> _collapsedSections = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Default Unity-style object tags offered by the inspector header.</summary>
+        private static readonly string[] ObjectTagOptions =
+        {
+            "Untagged", "Respawn", "Finish", "EditorOnly", "MainCamera", "Player", "GameController"
+        };
+
+        /// <summary>Visual icon used by a Unity-style inspector component header.</summary>
+        private enum InspectorIconKind
+        {
+            Cube,
+            Transform,
+            Scene,
+            Renderer,
+            Physics,
+            Animator,
+            Audio,
+            Gameplay,
+            Script,
+            Order,
+            Camera,
+            Details
+        }
+
+        /// <summary>Interaction result of an inspector component header.</summary>
+        private struct ComponentHeaderState
+        {
+            public bool Open;
+            public bool CheckChanged;
+            public bool RemoveRequested;
+        }
+
+        private const float ComponentHeaderHeight = 24f;
+        private const float ComponentBodyIndent = 6f;
+
         /// <summary>
         ///     Initializes a new instance of the <see cref="InspectorWindow" /> class.
         /// </summary>
@@ -179,153 +216,165 @@ namespace Alis.App.Engine.Windows
         /// <param name="editor">The editor</param>
         private void RenderSceneInspector(EditorState editor)
         {
-            EditorUi.Section(Loc.T("Scene"));
             if (_syncedSceneName != editor.Scene.Name)
             {
                 _sceneNameBuffer.Write(editor.Scene.Name);
                 _syncedSceneName = editor.Scene.Name;
             }
 
-            ImGui.SetNextItemWidth(-1f);
-            bool nameChanged = _sceneNameBuffer.InputText("##SceneName", 128);
-            if (ImGui.IsItemActivated())
+            ComponentHeaderState sceneHeader = BeginComponent("scene:main", Loc.T("Scene"), InspectorIconKind.Scene,
+                true, true, false, false);
+            if (sceneHeader.Open)
             {
-                editor.BeforeChange();
+                if (InputTextRow(editor, _sceneNameBuffer, Loc.T("Name"), 128))
+                {
+                    editor.Scene.Name = _sceneNameBuffer.Text;
+                    _syncedSceneName = editor.Scene.Name;
+                }
+
+                Vector2F worldSize = editor.Scene.WorldSize;
+                if (DragFloat2(editor, Loc.T("World Size"), ref worldSize, 1f, 16f, 100000f))
+                {
+                    editor.Scene.WorldSize = worldSize;
+                }
+
+                Vector4F background = editor.Scene.BackgroundColor;
+                if (ColorRow(editor, Loc.T("Background"), ref background))
+                {
+                    editor.Scene.BackgroundColor = background;
+                }
+
+                float gravity = editor.Scene.Gravity;
+                if (DragFloat(editor, Loc.T("Gravity"), ref gravity, 1f, -10000f, 10000f))
+                {
+                    editor.Scene.Gravity = gravity;
+                }
+
+                Vector2F listener = editor.Scene.AudioListenerPosition;
+                if (DragFloat2(editor, Loc.T("Audio Listener"), ref listener, 1f, -100000f, 100000f))
+                {
+                    editor.Scene.AudioListenerPosition = listener;
+                }
             }
 
-            if (nameChanged)
-            {
-                editor.Scene.Name = _sceneNameBuffer.Text;
-                _syncedSceneName = editor.Scene.Name;
-            }
+            EndComponent(sceneHeader);
 
-            Vector2F worldSize = editor.Scene.WorldSize;
-            if (DragFloat2(editor, Loc.T("World Size"), ref worldSize, 1f, 16f, 100000f))
+            ComponentHeaderState cameraHeader = BeginComponent("scene:camera", Loc.T("Gameplay Camera"),
+                InspectorIconKind.Camera, true, true, false, false);
+            if (cameraHeader.Open)
             {
-                editor.Scene.WorldSize = worldSize;
-            }
+                SceneCamera2D camera = editor.Scene.Camera;
+                if (camera == null)
+                {
+                    camera = new SceneCamera2D();
+                    editor.Scene.Camera = camera;
+                }
 
-            Vector4F background = editor.Scene.BackgroundColor;
-            if (EditorUi.ColorEdit(Loc.T("Background"), ref background))
-            {
-                if (ImGui.IsItemActivated())
+                bool cameraEnabled = camera.Enabled;
+                if (CheckboxRow(Loc.T("Camera Enabled"), ref cameraEnabled))
                 {
                     editor.BeforeChange();
+                    camera.Enabled = cameraEnabled;
                 }
 
-                editor.Scene.BackgroundColor = background;
-            }
-
-            float gravity = editor.Scene.Gravity;
-            if (DragFloat(editor, Loc.T("Gravity"), ref gravity, 1f, -10000f, 10000f))
-            {
-                editor.Scene.Gravity = gravity;
-            }
-
-            Vector2F listener = editor.Scene.AudioListenerPosition;
-            if (DragFloat2(editor, Loc.T("Audio Listener"), ref listener, 1f, -100000f, 100000f))
-            {
-                editor.Scene.AudioListenerPosition = listener;
-            }
-
-            EditorUi.Section(Loc.T("Gameplay Camera"));
-            SceneCamera2D camera = editor.Scene.Camera;
-            if (camera == null)
-            {
-                camera = new SceneCamera2D();
-                editor.Scene.Camera = camera;
-            }
-
-            bool cameraEnabled = camera.Enabled;
-            if (ImGui.Checkbox(Loc.T("Camera Enabled"), ref cameraEnabled))
-            {
-                editor.BeforeChange();
-                camera.Enabled = cameraEnabled;
-            }
-
-            Vector2F cameraPosition = camera.Position;
-            if (DragFloat2(editor, Loc.T("Camera Position"), ref cameraPosition, 1f, -100000f, 100000f))
-            {
-                camera.Position = cameraPosition;
-            }
-
-            float cameraZoom = camera.Zoom;
-            if (DragFloat(editor, Loc.T("Camera Zoom"), ref cameraZoom, 0.01f, 0.05f, 16f))
-            {
-                camera.Zoom = cameraZoom;
-            }
-
-            string followLabel = Loc.T("None");
-            for (int i = 0; i < editor.Scene.Objects.Count; i++)
-            {
-                if (editor.Scene.Objects[i].Id == camera.FollowObjectId)
+                Vector2F cameraPosition = camera.Position;
+                if (DragFloat2(editor, Loc.T("Camera Position"), ref cameraPosition, 1f, -100000f, 100000f))
                 {
-                    followLabel = editor.Scene.Objects[i].Name;
-                    break;
+                    camera.Position = cameraPosition;
                 }
-            }
 
-            if (ImGui.BeginCombo(Loc.T("Camera Follow"), followLabel))
-            {
-                if (ImGui.Selectable(Loc.T("None"), camera.FollowObjectId == 0))
+                float cameraZoom = camera.Zoom;
+                if (DragFloat(editor, Loc.T("Camera Zoom"), ref cameraZoom, 0.01f, 0.05f, 16f))
                 {
-                    editor.BeforeChange();
-                    camera.FollowObjectId = 0;
+                    camera.Zoom = cameraZoom;
                 }
 
+                string followLabel = Loc.T("None");
                 for (int i = 0; i < editor.Scene.Objects.Count; i++)
                 {
-                    SceneObject candidate = editor.Scene.Objects[i];
-                    if (ImGui.Selectable(candidate.Name, candidate.Id == camera.FollowObjectId))
+                    if (editor.Scene.Objects[i].Id == camera.FollowObjectId)
                     {
-                        editor.BeforeChange();
-                        camera.FollowObjectId = candidate.Id;
+                        followLabel = editor.Scene.Objects[i].Name;
+                        break;
                     }
                 }
 
-                ImGui.EndCombo();
-            }
-
-            Vector2F followOffset = camera.FollowOffset;
-            if (DragFloat2(editor, Loc.T("Camera Offset"), ref followOffset, 1f, -100000f, 100000f))
-            {
-                camera.FollowOffset = followOffset;
-            }
-
-            float smoothing = camera.Smoothing;
-            if (DragFloat(editor, Loc.T("Camera Smoothing"), ref smoothing, 0.1f, 0f, 50f))
-            {
-                camera.Smoothing = smoothing;
-            }
-
-            bool clampCamera = camera.ClampToWorld;
-            if (ImGui.Checkbox(Loc.T("Clamp Camera"), ref clampCamera))
-            {
-                editor.BeforeChange();
-                camera.ClampToWorld = clampCamera;
-            }
-
-            EditorUi.Section(Loc.T("Details"));
-            ImGui.Text(Loc.F("Objects: {0}", editor.Scene.Objects.Count));
-            ImGui.Text(Loc.F("Joints: {0}", editor.Scene.Joints.Count));
-            ImGui.Text(Loc.F("Animation Clips: {0}", editor.Scene.AnimationClips.Count));
-            ImGui.Text(Loc.F("Audio Clips: {0}", editor.Scene.AudioClips.Count));
-            ImGui.TextDisabled(Loc.T("Select an object in the Scene or Hierarchy to edit its properties."));
-
-            ImGui.Spacing();
-            if (ImGui.Button(Loc.T("Frame Scene")))
-            {
-                editor.FrameScene();
-            }
-
-            if (EngineBuildInfo.IsDebugBuild)
-            {
-                ImGui.SameLine();
-                if (ImGui.Button(Loc.T("Load Sample Scene")))
+                if (BeginComboRow(Loc.T("Camera Follow"), followLabel))
                 {
-                    editor.LoadSampleScene();
+                    if (ImGui.Selectable(Loc.T("None"), camera.FollowObjectId == 0))
+                    {
+                        editor.BeforeChange();
+                        camera.FollowObjectId = 0;
+                    }
+
+                    for (int i = 0; i < editor.Scene.Objects.Count; i++)
+                    {
+                        SceneObject candidate = editor.Scene.Objects[i];
+                        if (ImGui.Selectable(candidate.Name + "##CameraFollow" + candidate.Id,
+                                candidate.Id == camera.FollowObjectId))
+                        {
+                            editor.BeforeChange();
+                            camera.FollowObjectId = candidate.Id;
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                Vector2F followOffset = camera.FollowOffset;
+                if (DragFloat2(editor, Loc.T("Camera Offset"), ref followOffset, 1f, -100000f, 100000f))
+                {
+                    camera.FollowOffset = followOffset;
+                }
+
+                float smoothing = camera.Smoothing;
+                if (DragFloat(editor, Loc.T("Camera Smoothing"), ref smoothing, 0.1f, 0f, 50f))
+                {
+                    camera.Smoothing = smoothing;
+                }
+
+                bool clampCamera = camera.ClampToWorld;
+                if (CheckboxRow(Loc.T("Clamp Camera"), ref clampCamera))
+                {
+                    editor.BeforeChange();
+                    camera.ClampToWorld = clampCamera;
                 }
             }
+
+            EndComponent(cameraHeader);
+
+            ComponentHeaderState detailsHeader = BeginComponent("scene:details", Loc.T("Details"),
+                InspectorIconKind.Details, true, true, false, false);
+            if (detailsHeader.Open)
+            {
+                ImGui.Text(Loc.F("Objects: {0}", editor.Scene.Objects.Count));
+                ImGui.Text(Loc.F("Joints: {0}", editor.Scene.Joints.Count));
+                ImGui.Text(Loc.F("Animation Clips: {0}", editor.Scene.AnimationClips.Count));
+                ImGui.Text(Loc.F("Audio Clips: {0}", editor.Scene.AudioClips.Count));
+                ImGui.TextDisabled(Loc.T("Select an object in the Scene or Hierarchy to edit its properties."));
+                ImGui.Dummy(new Vector2F(0f, 2f));
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                if (ImGui.Button(Loc.T("Frame Scene"),
+                        new Vector2F(MathF.Min(220f, ImGui.GetContentRegionAvail().X), 24f)))
+                {
+                    editor.FrameScene();
+                }
+
+                ImGui.PopStyleColor();
+                if (EngineBuildInfo.IsDebugBuild)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                    if (ImGui.Button(Loc.T("Load Sample Scene"),
+                            new Vector2F(MathF.Min(220f, ImGui.GetContentRegionAvail().X), 24f)))
+                    {
+                        editor.LoadSampleScene();
+                    }
+
+                    ImGui.PopStyleColor();
+                }
+            }
+
+            EndComponent(detailsHeader);
         }
 
         /// <summary>
@@ -354,8 +403,75 @@ namespace Alis.App.Engine.Windows
                 _syncedText = selected.Text ?? string.Empty;
             }
 
-            EditorUi.Section(Loc.T("Object"));
-            ImGui.SetNextItemWidth(-1f);
+            if (selected.Components == null)
+            {
+                selected.Components = new List<SceneComponentKind>();
+            }
+
+            bool editingEnabled = !editor.IsPlaying;
+            RenderObjectHeader(editor, selected);
+            RenderTransformComponent(editor, selected);
+
+            List<SceneComponentKind> attachedComponents = new List<SceneComponentKind>(selected.Components);
+            for (int i = 0; i < attachedComponents.Count; i++)
+            {
+                switch (attachedComponents[i])
+                {
+                    case SceneComponentKind.Renderer:
+                        RenderRendererComponent(editor, selected);
+                        break;
+                    case SceneComponentKind.Animator:
+                        RenderAnimatorSection(editor, selected);
+                        break;
+                    case SceneComponentKind.AudioSource:
+                        RenderAudioSection(editor, selected);
+                        break;
+                    case SceneComponentKind.GameplayBehavior:
+                        RenderGameplaySection(editor, selected);
+                        break;
+                    case SceneComponentKind.NodeScript:
+                        RenderNodeScriptSection(editor, selected);
+                        break;
+                    case SceneComponentKind.Physics2D:
+                        RenderPhysicsComponent(editor, selected, editingEnabled);
+                        break;
+                }
+            }
+
+            RenderOrderComponent(editor, selected);
+            RenderCustomComponentsSection(editor, selected);
+            RenderAddComponentButton(editor, selected);
+            RenderObjectActions(editor, editingEnabled);
+        }
+
+        /// <summary>Renders the Unity-style object identity header with active, static, tag and layer controls.</summary>
+        private void RenderObjectHeader(EditorState editor, SceneObject selected)
+        {
+            ImGui.PushId("ObjectHeader" + selected.Id);
+            float iconSize = 26f;
+            Vector2F iconScreenMin = ImGui.GetCursorScreenPos();
+            ImGui.Dummy(new Vector2F(iconSize, 24f));
+            DrawObjectCubeIcon(ImGui.GetWindowDrawList(),
+                new Vector2F(iconScreenMin.X + 2f, iconScreenMin.Y + 1f),
+                new Vector2F(iconScreenMin.X + iconSize - 2f, iconScreenMin.Y + 23f));
+            ImGui.SameLine(0f, 6f);
+
+            bool active = selected.Active;
+            if (ImGui.Checkbox("##ObjectActive", ref active))
+            {
+                editor.BeforeChange();
+                selected.Active = active;
+            }
+
+            if (ImGui.IsItemHovered())
+            {
+                ImGui.SetTooltip(Loc.T("Active"));
+            }
+
+            ImGui.SameLine(0f, 6f);
+            float staticWidth = ImGui.GetFrameHeight() + EditorUi.MeasureText(Loc.T("Static")).X + 10f;
+            float nameWidth = MathF.Max(76f, ImGui.GetContentRegionAvail().X - staticWidth - 6f);
+            ImGui.SetNextItemWidth(nameWidth);
             bool nameChanged = _objectNameBuffer.InputText("##ObjectName", 128);
             if (ImGui.IsItemActivated())
             {
@@ -368,69 +484,169 @@ namespace Alis.App.Engine.Windows
                 _syncedObjectName = selected.Name;
             }
 
-            bool editingEnabled = !editor.IsPlaying;
-            bool active = selected.Active;
-            if (ImGui.Checkbox(Loc.T("Active"), ref active))
+            ImGui.SameLine(0f, 6f);
+            bool isStatic = selected.Static;
+            if (ImGui.Checkbox(Loc.T("Static") + "##ObjectStatic", ref isStatic))
             {
                 editor.BeforeChange();
-                selected.Active = active;
+                selected.Static = isStatic;
             }
 
-            ImGui.SameLine();
+            ImGui.Dummy(new Vector2F(0f, 2f));
+            RenderTagAndLayerRow(editor, selected);
+
+            ImGui.Dummy(new Vector2F(0f, 1f));
             bool visible = selected.Visible;
-            if (ImGui.Checkbox(Loc.T("Visible"), ref visible))
+            if (ImGui.Checkbox(Loc.T("Visible") + "##ObjectVisible", ref visible))
             {
                 editor.BeforeChange();
                 selected.Visible = visible;
             }
 
-            ImGui.SameLine();
+            ImGui.SameLine(0f, 12f);
             bool locked = selected.Locked;
-            if (ImGui.Checkbox(Loc.T("Locked"), ref locked))
+            if (ImGui.Checkbox(Loc.T("Locked") + "##ObjectLocked", ref locked))
             {
                 editor.BeforeChange();
                 selected.Locked = locked;
             }
 
-            EditorUi.Section(Loc.T("Transform"));
-            Vector2F position = selected.Position;
-            if (DragFloat2(editor, Loc.T("Position"), ref position, 1f, -100000f, 100000f))
+            ImGui.Dummy(new Vector2F(0f, 2f));
+            ImGui.PopId();
+        }
+
+        /// <summary>Renders the tag and layer dropdowns below the object header.</summary>
+        private void RenderTagAndLayerRow(EditorState editor, SceneObject selected)
+        {
+            float available = MathF.Max(160f, ImGui.GetContentRegionAvail().X);
+            float tagLabelWidth = EditorUi.MeasureText(Loc.T("Tag")).X;
+            float layerLabelWidth = EditorUi.MeasureText(Loc.T("Layer")).X;
+            float tagFieldWidth = MathF.Max(64f, (available - tagLabelWidth - layerLabelWidth - 24f) * 0.54f);
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(EditorTheme.TextSecondary, Loc.T("Tag"));
+            ImGui.SameLine(0f, 4f);
+            ImGui.SetNextItemWidth(tagFieldWidth);
+            string currentTag = string.IsNullOrWhiteSpace(selected.Tag) ? "Untagged" : selected.Tag;
+            if (ImGui.BeginCombo("##ObjectTag", currentTag))
             {
-                selected.Position = position;
+                bool hasCurrent = false;
+                for (int i = 0; i < ObjectTagOptions.Length; i++)
+                {
+                    string tag = ObjectTagOptions[i];
+                    if (string.Equals(tag, currentTag, StringComparison.Ordinal))
+                    {
+                        hasCurrent = true;
+                    }
+
+                    if (ImGui.Selectable(tag + "##ObjectTagItem" + i, string.Equals(tag, currentTag, StringComparison.Ordinal)))
+                    {
+                        editor.BeforeChange();
+                        selected.Tag = tag;
+                    }
+                }
+
+                if (!hasCurrent && ImGui.Selectable(currentTag + "##ObjectTagCustom", true))
+                {
+                    editor.BeforeChange();
+                    selected.Tag = currentTag;
+                }
+
+                ImGui.EndCombo();
             }
 
-            float rotation = selected.Rotation;
-            if (DragFloat(editor, Loc.T("Rotation"), ref rotation, 1f, -36000f, 36000f))
+            ImGui.SameLine(0f, 10f);
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(EditorTheme.TextSecondary, Loc.T("Layer"));
+            ImGui.SameLine(0f, 4f);
+            ImGui.SetNextItemWidth(MathF.Max(56f, ImGui.GetContentRegionAvail().X));
+            if (ImGui.BeginCombo("##ObjectLayer", LayerName(selected.Layer)))
             {
-                selected.Rotation = rotation;
+                for (int i = 0; i < 32; i++)
+                {
+                    if (ImGui.Selectable(LayerName(i) + "##ObjectLayerItem" + i, i == selected.Layer))
+                    {
+                        editor.BeforeChange();
+                        selected.Layer = i;
+                    }
+                }
+
+                ImGui.EndCombo();
+            }
+        }
+
+        /// <summary>Renders the always-present Transform component as a collapsible Unity-style card.</summary>
+        private void RenderTransformComponent(EditorState editor, SceneObject selected)
+        {
+            ComponentHeaderState header = BeginComponent("obj" + selected.Id + ":transform", Loc.T("Transform"),
+                InspectorIconKind.Transform, true, true, false, false);
+            if (header.Open)
+            {
+                float positionX = selected.Position.X;
+                float positionY = selected.Position.Y;
+                float positionZ = 0f;
+                if (DragVector3Row(editor, Loc.T("Position"), ref positionX, true, ref positionY, true,
+                        ref positionZ, false, 1f, -100000f, 100000f))
+                {
+                    selected.Position = new Vector2F(positionX, positionY);
+                }
+
+                float rotationX = 0f;
+                float rotationY = 0f;
+                float rotationZ = selected.Rotation;
+                if (DragVector3Row(editor, Loc.T("Rotation"), ref rotationX, false, ref rotationY, false,
+                        ref rotationZ, true, 1f, -36000f, 36000f))
+                {
+                    selected.Rotation = rotationZ;
+                }
+
+                float scaleX = selected.Scale.X;
+                float scaleY = selected.Scale.Y;
+                float scaleZ = 1f;
+                if (DragVector3Row(editor, Loc.T("Scale"), ref scaleX, true, ref scaleY, true,
+                        ref scaleZ, false, 0.01f, 0.05f, 100f))
+                {
+                    selected.Scale = new Vector2F(scaleX, scaleY);
+                }
+
+                float buttonWidth = MathF.Min(190f, MathF.Max(120f, ImGui.GetContentRegionAvail().X));
+                ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, ImGui.GetContentRegionAvail().X - buttonWidth));
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                if (ImGui.Button(Loc.T("Reset Transform") + "##ResetTransform",
+                        new Vector2F(buttonWidth, 22f)))
+                {
+                    editor.BeforeChange();
+                    selected.Position = new Vector2F(0f, 0f);
+                    selected.Rotation = 0f;
+                    selected.Scale = new Vector2F(1f, 1f);
+                }
+
+                ImGui.PopStyleColor();
             }
 
-            Vector2F scale = selected.Scale;
-            if (DragFloat2(editor, Loc.T("Scale"), ref scale, 0.01f, 0.05f, 100f))
+            EndComponent(header);
+        }
+
+        /// <summary>Renders the optional Renderer component as a collapsible Unity-style card.</summary>
+        private void RenderRendererComponent(EditorState editor, SceneObject selected)
+        {
+            ComponentHeaderState header = BeginComponent("obj" + selected.Id + ":renderer", Loc.T("Renderer"),
+                InspectorIconKind.Renderer, true, true, false, true);
+            if (header.RemoveRequested)
             {
-                selected.Scale = scale;
+                EndComponent(header);
+                editor.RemoveComponent(selected, SceneComponentKind.Renderer);
+                return;
             }
 
-            if (ImGui.Button(Loc.T("Reset Transform")))
+            if (header.Open)
             {
-                editor.BeforeChange();
-                selected.Position = new Vector2F(0f, 0f);
-                selected.Rotation = 0f;
-                selected.Scale = new Vector2F(1f, 1f);
-            }
-
-            RenderComponentsSection(editor, selected);
-
-            if (selected.HasComponent(SceneComponentKind.Renderer))
-            {
-                EditorUi.Section(Loc.T("Shape"));
                 string[] shapeNames = {"Rectangle", "Circle", "Triangle", "Capsule", "Empty", "Line", "Polygon", "Text"};
                 int shapeIndex = (int) selected.Shape;
-                if (ImGui.BeginCombo(Loc.T("Shape"), Loc.T(shapeNames[Math.Clamp(shapeIndex, 0, shapeNames.Length - 1)])))
+                if (BeginComboRow(Loc.T("Shape"), Loc.T(shapeNames[Math.Clamp(shapeIndex, 0, shapeNames.Length - 1)])))
                 {
                     for (int i = 0; i < shapeNames.Length; i++)
                     {
-                        if (ImGui.Selectable(Loc.T(shapeNames[i]), i == shapeIndex))
+                        if (ImGui.Selectable(Loc.T(shapeNames[i]) + "##RendererShape" + i, i == shapeIndex))
                         {
                             editor.BeforeChange();
                             selected.Shape = (SceneShapeKind) i;
@@ -447,13 +663,8 @@ namespace Alis.App.Engine.Windows
                 }
 
                 Vector4F color = selected.Color;
-                if (EditorUi.ColorEdit(Loc.T("Color"), ref color))
+                if (ColorRow(editor, Loc.T("Color"), ref color))
                 {
-                    if (ImGui.IsItemActivated())
-                    {
-                        editor.BeforeChange();
-                    }
-
                     selected.Color = color;
                 }
 
@@ -478,27 +689,15 @@ namespace Alis.App.Engine.Windows
                 if (selected.Shape == SceneShapeKind.Polygon)
                 {
                     int sides = selected.PolygonSides;
-                    if (ImGui.DragInt(Loc.T("Sides"), ref sides, 0.1f, 3, 64))
+                    if (DragInt(editor, Loc.T("Sides"), ref sides, 0.1f, 3, 64))
                     {
-                        if (ImGui.IsItemActivated())
-                        {
-                            editor.BeforeChange();
-                        }
-
                         selected.PolygonSides = Math.Clamp(sides, 3, 64);
                     }
                 }
 
                 if (selected.Shape == SceneShapeKind.Text)
                 {
-                    ImGui.SetNextItemWidth(-1f);
-                    bool textChanged = _textBuffer.InputText("##TextContent", 256);
-                    if (ImGui.IsItemActivated())
-                    {
-                        editor.BeforeChange();
-                    }
-
-                    if (textChanged)
+                    if (InputTextRow(editor, _textBuffer, Loc.T("Text"), 256))
                     {
                         selected.Text = _textBuffer.Text;
                         _syncedText = selected.Text;
@@ -511,122 +710,82 @@ namespace Alis.App.Engine.Windows
                     }
                 }
 
-                if (selected.Shape != SceneShapeKind.Empty && selected.Shape != SceneShapeKind.Line && selected.Shape != SceneShapeKind.Text)
+                if (selected.Shape != SceneShapeKind.Empty && selected.Shape != SceneShapeKind.Line &&
+                    selected.Shape != SceneShapeKind.Text)
                 {
-                    EditorUi.Section(Loc.T("Sprite / Texture"));
-                    ImGui.SetNextItemWidth(-1f);
-                    bool pathChanged = _texturePathBuffer.InputText("##TexturePath", 256);
-                    if (ImGui.IsItemActivated())
-                    {
-                        editor.BeforeChange();
-                    }
-
-                    if (pathChanged)
+                    if (InputTextRow(editor, _texturePathBuffer, Loc.T("Sprite / Texture"), 256))
                     {
                         selected.TexturePath = _texturePathBuffer.Text;
                         _syncedTexturePath = selected.TexturePath;
                     }
 
                     int columns = selected.SpriteColumns;
-                    if (ImGui.DragInt(Loc.T("Sheet Columns"), ref columns, 0.1f, 1, 64))
+                    if (DragInt(editor, Loc.T("Sheet Columns"), ref columns, 0.1f, 1, 64))
                     {
-                        if (ImGui.IsItemActivated())
-                        {
-                            editor.BeforeChange();
-                        }
-
                         selected.SpriteColumns = Math.Max(1, columns);
                     }
 
                     int rows = selected.SpriteRows;
-                    if (ImGui.DragInt(Loc.T("Sheet Rows"), ref rows, 0.1f, 1, 64))
+                    if (DragInt(editor, Loc.T("Sheet Rows"), ref rows, 0.1f, 1, 64))
                     {
-                        if (ImGui.IsItemActivated())
-                        {
-                            editor.BeforeChange();
-                        }
-
                         selected.SpriteRows = Math.Max(1, rows);
                     }
 
                     int frame = selected.SpriteFrame;
-                    if (ImGui.DragInt(Loc.T("Sheet Frame"), ref frame, 0.1f, 0, 4095))
+                    if (DragInt(editor, Loc.T("Sheet Frame"), ref frame, 0.1f, 0, 4095))
                     {
-                        if (ImGui.IsItemActivated())
-                        {
-                            editor.BeforeChange();
-                        }
-
                         selected.SpriteFrame = Math.Max(0, frame);
                     }
 
                     bool flipX = selected.FlipX;
-                    if (ImGui.Checkbox(Loc.T("Flip X"), ref flipX))
+                    if (CheckboxRow(Loc.T("Flip X"), ref flipX))
                     {
                         editor.BeforeChange();
                         selected.FlipX = flipX;
                     }
 
-                    ImGui.SameLine();
                     bool flipY = selected.FlipY;
-                    if (ImGui.Checkbox(Loc.T("Flip Y"), ref flipY))
+                    if (CheckboxRow(Loc.T("Flip Y"), ref flipY))
                     {
                         editor.BeforeChange();
                         selected.FlipY = flipY;
                     }
                 }
-
             }
 
-            if (selected.HasComponent(SceneComponentKind.Animator))
+            EndComponent(header);
+        }
+
+        /// <summary>Renders the optional Physics 2D component as a collapsible Unity-style card.</summary>
+        private void RenderPhysicsComponent(EditorState editor, SceneObject selected, bool editingEnabled)
+        {
+            ComponentHeaderState header = BeginComponent("obj" + selected.Id + ":physics2d", Loc.T("Physics 2D"),
+                InspectorIconKind.Physics, true, selected.PhysicsEnabled, true, true);
+            if (header.CheckChanged)
             {
-                RenderAnimatorSection(editor, selected);
+                editor.BeforeChange();
+                selected.PhysicsEnabled = !selected.PhysicsEnabled;
             }
 
-            if (selected.HasComponent(SceneComponentKind.AudioSource))
+            if (header.RemoveRequested)
             {
-                RenderAudioSection(editor, selected);
+                EndComponent(header);
+                editor.RemoveComponent(selected, SceneComponentKind.Physics2D);
+                return;
             }
 
-            if (selected.HasComponent(SceneComponentKind.GameplayBehavior))
+            if (header.Open)
             {
-                RenderGameplaySection(editor, selected);
-            }
-
-            if (selected.HasComponent(SceneComponentKind.NodeScript))
-            {
-                RenderNodeScriptSection(editor, selected);
-            }
-
-            if (selected.HasComponent(SceneComponentKind.Physics2D))
-            {
-                EditorUi.Section(Loc.T("Physics 2D"));
-                bool physicsEnabled = selected.PhysicsEnabled;
-                if (ImGui.Checkbox(Loc.T("Physics Enabled"), ref physicsEnabled))
-                {
-                    editor.BeforeChange();
-                    selected.PhysicsEnabled = physicsEnabled;
-                }
-
                 ImGui.BeginDisabled(!selected.PhysicsEnabled);
-                bool isStatic = selected.Static;
-                if (ImGui.Checkbox(Loc.T("Static"), ref isStatic))
-                {
-                    editor.BeforeChange();
-                    selected.Static = isStatic;
-                }
-
-                ImGui.SameLine();
                 bool isTrigger = selected.IsTrigger;
-                if (ImGui.Checkbox(Loc.T("Trigger"), ref isTrigger))
+                if (CheckboxRow(Loc.T("Trigger"), ref isTrigger))
                 {
                     editor.BeforeChange();
                     selected.IsTrigger = isTrigger;
                 }
 
-                ImGui.SameLine();
                 bool fixedRotation = selected.FixedRotation;
-                if (ImGui.Checkbox(Loc.T("Fixed Rotation"), ref fixedRotation))
+                if (CheckboxRow(Loc.T("Fixed Rotation"), ref fixedRotation))
                 {
                     editor.BeforeChange();
                     selected.FixedRotation = fixedRotation;
@@ -669,165 +828,112 @@ namespace Alis.App.Engine.Windows
                 }
 
                 ImGui.EndDisabled();
-
                 RenderJointsSection(editor, selected, editingEnabled);
-
             }
 
-            EditorUi.Section(Loc.T("Order"));
-            SceneSortingLayer currentSortingLayer = editor.Scene.FindSortingLayer(selected.SortingLayerId);
-            string sortingLayerLabel = currentSortingLayer != null
-                ? currentSortingLayer.Name
-                : Loc.T("Default") + " (" + selected.SortingLayerId + ")";
-            if (ImGui.BeginCombo(Loc.T("Sorting Layer"), sortingLayerLabel))
-            {
-                if (editor.Scene.SortingLayers != null)
-                {
-                    for (int i = 0; i < editor.Scene.SortingLayers.Count; i++)
-                    {
-                        SceneSortingLayer sortingLayer = editor.Scene.SortingLayers[i];
-                        if (sortingLayer == null)
-                        {
-                            continue;
-                        }
-
-                        if (ImGui.Selectable(sortingLayer.Name + "##SortingLayer" + sortingLayer.Id,
-                                sortingLayer.Id == selected.SortingLayerId))
-                        {
-                            editor.BeforeChange();
-                            selected.SortingLayerId = sortingLayer.Id;
-                        }
-                    }
-                }
-
-                ImGui.EndCombo();
-            }
-
-            SceneMaterial2D currentMaterial = editor.Scene.FindMaterial(selected.MaterialId);
-            string materialLabel = currentMaterial != null ? currentMaterial.Name : Loc.T("None");
-            if (ImGui.BeginCombo(Loc.T("Material"), materialLabel))
-            {
-                if (ImGui.Selectable(Loc.T("None") + "##MaterialNone", selected.MaterialId == 0))
-                {
-                    editor.BeforeChange();
-                    selected.MaterialId = 0;
-                }
-
-                if (editor.Scene.MaterialLibrary != null)
-                {
-                    for (int i = 0; i < editor.Scene.MaterialLibrary.Materials.Count; i++)
-                    {
-                        SceneMaterial2D material = editor.Scene.MaterialLibrary.Materials[i];
-                        if (material == null)
-                        {
-                            continue;
-                        }
-
-                        if (ImGui.Selectable(material.Name + "##Material" + material.Id,
-                                material.Id == selected.MaterialId))
-                        {
-                            editor.BeforeChange();
-                            selected.MaterialId = material.Id;
-                        }
-                    }
-                }
-
-                ImGui.EndCombo();
-            }
-
-            int layer = selected.Layer;
-            if (ImGui.DragInt(Loc.T("Layer"), ref layer, 0.1f, -1000, 1000))
-            {
-                if (ImGui.IsItemActivated())
-                {
-                    editor.BeforeChange();
-                }
-
-                selected.Layer = layer;
-            }
-
-            int order = selected.Order;
-            if (ImGui.DragInt(Loc.T("Order"), ref order, 0.1f, -10000, 10000))
-            {
-                if (ImGui.IsItemActivated())
-                {
-                    editor.BeforeChange();
-                }
-
-                selected.Order = order;
-            }
-
-            ImGui.Spacing();
-            ImGui.BeginDisabled(!editingEnabled);
-            if (ImGui.Button(Loc.T("Duplicate")))
-            {
-                editor.DuplicateSelected();
-            }
-
-            ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Delete")))
-            {
-                editor.DeleteSelected();
-                return;
-            }
-
-            ImGui.EndDisabled();
-
-            ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Frame")))
-            {
-                editor.FrameSelected();
-            }
+            EndComponent(header);
         }
 
-        /// <summary>
-        /// Renders the components section using the specified editor
-        /// </summary>
-        /// <param name="editor">The editor</param>
-        /// <param name="selected">The selected</param>
-        private void RenderComponentsSection(EditorState editor, SceneObject selected)
+        /// <summary>Renders sorting layer, material and draw order as a collapsible card.</summary>
+        private void RenderOrderComponent(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section(Loc.T("Components"));
-            if (selected.Components == null)
+            ComponentHeaderState header = BeginComponent("obj" + selected.Id + ":order", Loc.T("Order"),
+                InspectorIconKind.Order, true, true, false, false);
+            if (header.Open)
             {
-                selected.Components = new List<SceneComponentKind>();
-            }
-
-            SceneComponentKind? removeKind = null;
-            for (int i = 0; i < selected.Components.Count; i++)
-            {
-                SceneComponentKind kind = selected.Components[i];
-                ImGui.TextUnformatted(ComponentLabel(kind));
-                ImGui.SameLine();
-                ImGui.BeginDisabled(editor.IsPlaying);
-                if (ImGui.SmallButton(Loc.T("Remove") + "##componentRemove" + i))
+                SceneSortingLayer currentSortingLayer = editor.Scene.FindSortingLayer(selected.SortingLayerId);
+                string sortingLayerLabel = currentSortingLayer != null
+                    ? currentSortingLayer.Name
+                    : Loc.T("Default") + " (" + selected.SortingLayerId + ")";
+                if (BeginComboRow(Loc.T("Sorting Layer"), sortingLayerLabel))
                 {
-                    removeKind = kind;
+                    if (editor.Scene.SortingLayers != null)
+                    {
+                        for (int i = 0; i < editor.Scene.SortingLayers.Count; i++)
+                        {
+                            SceneSortingLayer sortingLayer = editor.Scene.SortingLayers[i];
+                            if (sortingLayer == null)
+                            {
+                                continue;
+                            }
+
+                            if (ImGui.Selectable(sortingLayer.Name + "##SortingLayer" + sortingLayer.Id,
+                                    sortingLayer.Id == selected.SortingLayerId))
+                            {
+                                editor.BeforeChange();
+                                selected.SortingLayerId = sortingLayer.Id;
+                            }
+                        }
+                    }
+
+                    ImGui.EndCombo();
                 }
 
-                ImGui.EndDisabled();
+                SceneMaterial2D currentMaterial = editor.Scene.FindMaterial(selected.MaterialId);
+                string materialLabel = currentMaterial != null ? currentMaterial.Name : Loc.T("None");
+                if (BeginComboRow(Loc.T("Material"), materialLabel))
+                {
+                    if (ImGui.Selectable(Loc.T("None") + "##MaterialNone", selected.MaterialId == 0))
+                    {
+                        editor.BeforeChange();
+                        selected.MaterialId = 0;
+                    }
+
+                    if (editor.Scene.MaterialLibrary != null)
+                    {
+                        for (int i = 0; i < editor.Scene.MaterialLibrary.Materials.Count; i++)
+                        {
+                            SceneMaterial2D material = editor.Scene.MaterialLibrary.Materials[i];
+                            if (material == null)
+                            {
+                                continue;
+                            }
+
+                            if (ImGui.Selectable(material.Name + "##Material" + material.Id,
+                                    material.Id == selected.MaterialId))
+                            {
+                                editor.BeforeChange();
+                                selected.MaterialId = material.Id;
+                            }
+                        }
+                    }
+
+                    ImGui.EndCombo();
+                }
+
+                int order = selected.Order;
+                if (DragInt(editor, Loc.T("Order"), ref order, 0.1f, -10000, 10000))
+                {
+                    selected.Order = order;
+                }
             }
 
-            if (removeKind.HasValue)
-            {
-                editor.RemoveComponent(selected, removeKind.Value);
-                return;
-            }
+            EndComponent(header);
+        }
 
-            if (selected.Components.Count == 0)
-            {
-                ImGui.TextDisabled(Loc.T("No optional components attached."));
-            }
-
+        /// <summary>Renders the centered Unity-style Add Component button and its picker popup.</summary>
+        private void RenderAddComponentButton(EditorState editor, SceneObject selected)
+        {
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            float available = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
+            float buttonWidth = MathF.Min(available, MathF.Max(160f, available * 0.62f));
+            float startX = ImGui.GetCursorPosX();
+            ImGui.SetCursorPosX(startX + MathF.Max(0f, (available - buttonWidth) * 0.5f));
             ImGui.BeginDisabled(editor.IsPlaying);
-            if (ImGui.Button(Loc.T("Add Component")))
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.SurfaceHover);
+            ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.SurfacePressed);
+            bool clicked = ImGui.Button(Loc.T("Add Component"), new Vector2F(buttonWidth, 26f));
+            ImGui.PopStyleColor(3);
+            ImGui.EndDisabled();
+            if (clicked)
             {
                 ImGui.OpenPopup("AddComponentPopup");
             }
 
-            ImGui.EndDisabled();
             if (ImGui.BeginPopup("AddComponentPopup"))
             {
+                ImGui.BeginDisabled(editor.IsPlaying);
                 bool anyAvailable = false;
                 for (int i = 0; i < ComponentCatalog.Length; i++)
                 {
@@ -851,10 +957,60 @@ namespace Alis.App.Engine.Windows
                     ImGui.TextDisabled(Loc.T("All components attached."));
                 }
 
+                ImGui.Separator();
+                ImGui.SetNextItemWidth(220f);
+                bool submitted = ImGui.InputTextWithHint("##NewCustomComponentName", Loc.T("Custom component name"),
+                    ref _newCustomComponentName, (uint) SceneCustomComponent.MaxNameLength,
+                    ImGuiInputTextFlags.EnterReturnsTrue);
+                if (submitted && !string.IsNullOrWhiteSpace(_newCustomComponentName))
+                {
+                    if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
+                    {
+                        _newCustomComponentName = string.Empty;
+                        ImGui.CloseCurrentPopup();
+                    }
+                }
+
+                ImGui.BeginDisabled(string.IsNullOrWhiteSpace(_newCustomComponentName));
+                if (ImGui.Button(Loc.T("Add Custom Component") + "##AddCustomComponentButton"))
+                {
+                    if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
+                    {
+                        _newCustomComponentName = string.Empty;
+                        ImGui.CloseCurrentPopup();
+                    }
+                }
+
+                ImGui.EndDisabled();
+                ImGui.EndDisabled();
                 ImGui.EndPopup();
             }
+        }
 
-            RenderCustomComponentsSection(editor, selected);
+        /// <summary>Renders duplicate, delete and frame actions in a compact footer row.</summary>
+        private void RenderObjectActions(EditorState editor, bool editingEnabled)
+        {
+            ImGui.Dummy(new Vector2F(0f, 4f));
+            ImGui.BeginDisabled(!editingEnabled);
+            if (ImGui.Button(Loc.T("Duplicate") + "##InspectorDuplicate"))
+            {
+                editor.DuplicateSelected();
+            }
+
+            ImGui.SameLine(0f, 6f);
+            if (ImGui.Button(Loc.T("Delete") + "##InspectorDelete"))
+            {
+                editor.DeleteSelected();
+                ImGui.EndDisabled();
+                return;
+            }
+
+            ImGui.EndDisabled();
+            ImGui.SameLine(0f, 6f);
+            if (ImGui.Button(Loc.T("Frame") + "##InspectorFrame"))
+            {
+                editor.FrameSelected();
+            }
         }
 
         /// <summary>
@@ -864,18 +1020,11 @@ namespace Alis.App.Engine.Windows
         /// <param name="selected">The selected</param>
         private void RenderCustomComponentsSection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section(Loc.T("Custom Components"));
             if (selected.CustomComponents == null)
             {
                 selected.CustomComponents = new List<SceneCustomComponent>();
             }
 
-            if (selected.CustomComponents.Count == 0)
-            {
-                ImGui.TextDisabled(Loc.T("No custom components attached."));
-            }
-
-            SceneCustomComponent removeCustom = null;
             for (int i = 0; i < selected.CustomComponents.Count; i++)
             {
                 SceneCustomComponent component = selected.CustomComponents[i];
@@ -884,153 +1033,128 @@ namespace Alis.App.Engine.Windows
                     continue;
                 }
 
-                ImGui.PushId(component.LocalId > 0 ? component.LocalId : 1000 + i);
-                ImGui.BeginDisabled(editor.IsPlaying);
-                bool enabled = component.Enabled;
-                if (ImGui.Checkbox(Loc.T("Enabled") + "##customEnabled", ref enabled))
+                string componentId = "obj" + selected.Id + ":custom" +
+                                     (component.LocalId > 0 ? component.LocalId : 1000 + i);
+                string title = string.IsNullOrWhiteSpace(component.Name) ? Loc.T("Component") : component.Name;
+                ComponentHeaderState header = BeginComponent(componentId, title, InspectorIconKind.Script,
+                    true, component.Enabled, true, true);
+                if (header.CheckChanged)
                 {
                     editor.BeforeChange();
-                    component.Enabled = enabled;
+                    component.Enabled = !component.Enabled;
                 }
 
-                ImGui.SameLine();
-                ImGui.SetNextItemWidth(140f);
-                string componentName = component.Name ?? string.Empty;
-                bool componentNameChanged = ImGui.InputText("##CustomComponentName", ref componentName,
-                    SceneCustomComponent.MaxNameLength);
-                if (ImGui.IsItemActivated())
+                if (header.RemoveRequested)
                 {
-                    editor.BeforeChange();
+                    EndComponent(header);
+                    editor.RemoveCustomComponent(selected, component);
+                    return;
                 }
 
-                if (componentNameChanged)
+                if (header.Open)
                 {
-                    string normalized = SceneCustomComponent.NormalizeName(componentName);
-                    if (normalized.Length > 0 &&
-                        (string.Equals(normalized, component.Name, StringComparison.OrdinalIgnoreCase) ||
-                         !selected.HasCustomComponent(normalized)))
+                    ImGui.BeginDisabled(editor.IsPlaying);
+                    string componentName = component.Name ?? string.Empty;
+                    if (InputTextRow(editor, ref componentName, Loc.T("Name"),
+                            (uint) SceneCustomComponent.MaxNameLength))
                     {
-                        component.Name = normalized;
-                    }
-                }
-
-                ImGui.SameLine();
-                if (ImGui.SmallButton(Loc.T("Remove") + "##customComponentRemove"))
-                {
-                    removeCustom = component;
-                }
-
-                SceneCustomComponentProperty removeProperty = null;
-                if (component.Properties == null)
-                {
-                    component.Properties = new List<SceneCustomComponentProperty>();
-                }
-
-                for (int propertyIndex = 0; propertyIndex < component.Properties.Count; propertyIndex++)
-                {
-                    SceneCustomComponentProperty property = component.Properties[propertyIndex];
-                    if (property == null)
-                    {
-                        continue;
-                    }
-
-                    ImGui.PushId(propertyIndex);
-                    ImGui.SetNextItemWidth(100f);
-                    string propertyName = property.Name ?? string.Empty;
-                    bool propertyNameChanged = ImGui.InputText("##CustomPropertyName", ref propertyName,
-                        SceneCustomComponent.MaxPropertyNameLength);
-                    if (ImGui.IsItemActivated())
-                    {
-                        editor.BeforeChange();
-                    }
-
-                    if (propertyNameChanged)
-                    {
-                        string normalizedProperty = SceneCustomComponent.NormalizePropertyName(propertyName);
-                        if (normalizedProperty.Length > 0 &&
-                            (string.Equals(normalizedProperty, property.Name, StringComparison.OrdinalIgnoreCase) ||
-                             !component.HasProperty(normalizedProperty)))
+                        string normalized = SceneCustomComponent.NormalizeName(componentName);
+                        if (normalized.Length > 0 &&
+                            (string.Equals(normalized, component.Name, StringComparison.OrdinalIgnoreCase) ||
+                             !selected.HasCustomComponent(normalized)))
                         {
-                            property.Name = normalizedProperty;
+                            component.Name = normalized;
                         }
                     }
 
-                    ImGui.SameLine();
-                    ImGui.SetNextItemWidth(120f);
-                    string propertyValue = property.Value ?? string.Empty;
-                    bool propertyValueChanged = ImGui.InputText("##CustomPropertyValue", ref propertyValue, 128);
-                    if (ImGui.IsItemActivated())
+                    if (component.Properties == null)
                     {
-                        editor.BeforeChange();
+                        component.Properties = new List<SceneCustomComponentProperty>();
                     }
 
-                    if (propertyValueChanged)
+                    SceneCustomComponentProperty removeProperty = null;
+                    for (int propertyIndex = 0; propertyIndex < component.Properties.Count; propertyIndex++)
                     {
-                        property.Value = propertyValue;
+                        SceneCustomComponentProperty property = component.Properties[propertyIndex];
+                        if (property == null)
+                        {
+                            continue;
+                        }
+
+                        ImGui.PushId(propertyIndex);
+                        float available = MathF.Max(100f, ImGui.GetContentRegionAvail().X);
+                        float labelWidth = PropertyLabelWidth(available);
+                        float removeWidth = 22f;
+                        ImGui.SetNextItemWidth(MathF.Max(36f, labelWidth - 4f));
+                        string propertyName = property.Name ?? string.Empty;
+                        bool propertyNameChanged = ImGui.InputText("##CustomPropertyName", ref propertyName,
+                            (uint) SceneCustomComponent.MaxPropertyNameLength);
+                        if (ImGui.IsItemActivated())
+                        {
+                            editor.BeforeChange();
+                        }
+
+                        if (propertyNameChanged)
+                        {
+                            string normalizedProperty = SceneCustomComponent.NormalizePropertyName(propertyName);
+                            if (normalizedProperty.Length > 0 &&
+                                (string.Equals(normalizedProperty, property.Name, StringComparison.OrdinalIgnoreCase) ||
+                                 !component.HasProperty(normalizedProperty)))
+                            {
+                                property.Name = normalizedProperty;
+                            }
+                        }
+
+                        ImGui.SameLine(0f, 4f);
+                        float valueWidth = MathF.Max(36f, available - labelWidth - removeWidth - 12f);
+                        ImGui.SetNextItemWidth(valueWidth);
+                        string propertyValue = property.Value ?? string.Empty;
+                        bool propertyValueChanged = ImGui.InputText("##CustomPropertyValue", ref propertyValue, 128);
+                        if (ImGui.IsItemActivated())
+                        {
+                            editor.BeforeChange();
+                        }
+
+                        if (propertyValueChanged)
+                        {
+                            property.Value = propertyValue;
+                        }
+
+                        ImGui.SameLine(0f, 4f);
+                        if (ImGui.SmallButton("x##CustomPropertyRemove"))
+                        {
+                            removeProperty = property;
+                        }
+
+                        ImGui.PopId();
                     }
 
-                    ImGui.SameLine();
-                    if (ImGui.SmallButton("x##CustomPropertyRemove"))
+                    if (removeProperty != null)
                     {
-                        removeProperty = property;
+                        editor.RemoveCustomComponentProperty(selected, component, removeProperty.Name);
                     }
 
-                    ImGui.PopId();
-                }
-
-                if (removeProperty != null)
-                {
-                    editor.RemoveCustomComponentProperty(selected, component, removeProperty.Name);
-                }
-
-                if (ImGui.SmallButton(Loc.T("Add Property") + "##CustomPropertyAdd"))
-                {
-                    string propertyName = "Property";
-                    int suffix = 2;
-                    while (component.HasProperty(propertyName))
+                    float addRowStartX = ImGui.GetCursorPosX();
+                    float addRowWidth = MathF.Max(100f, ImGui.GetContentRegionAvail().X);
+                    ImGui.SetCursorPosX(addRowStartX + PropertyLabelWidth(addRowWidth));
+                    if (ImGui.SmallButton(Loc.T("Add Property") + "##CustomPropertyAdd"))
                     {
-                        propertyName = "Property " + suffix;
-                        suffix++;
+                        string propertyName = "Property";
+                        int suffix = 2;
+                        while (component.HasProperty(propertyName))
+                        {
+                            propertyName = "Property " + suffix;
+                            suffix++;
+                        }
+
+                        editor.AddCustomComponentProperty(selected, component, propertyName, string.Empty);
                     }
 
-                    editor.AddCustomComponentProperty(selected, component, propertyName, string.Empty);
+                    ImGui.EndDisabled();
                 }
 
-                ImGui.EndDisabled();
-                ImGui.PopId();
-                ImGui.Separator();
+                EndComponent(header);
             }
-
-            if (removeCustom != null)
-            {
-                editor.RemoveCustomComponent(selected, removeCustom);
-                return;
-            }
-
-            ImGui.BeginDisabled(editor.IsPlaying);
-            ImGui.SetNextItemWidth(-1f);
-            bool submitted = ImGui.InputTextWithHint("##NewCustomComponentName", Loc.T("Custom component name"),
-                ref _newCustomComponentName, SceneCustomComponent.MaxNameLength,
-                ImGuiInputTextFlags.EnterReturnsTrue);
-            if (submitted && !string.IsNullOrWhiteSpace(_newCustomComponentName))
-            {
-                if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
-                {
-                    _newCustomComponentName = string.Empty;
-                }
-            }
-
-            ImGui.BeginDisabled(string.IsNullOrWhiteSpace(_newCustomComponentName));
-            if (ImGui.Button(Loc.T("Add Custom Component") + "##AddCustomComponentButton"))
-            {
-                if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
-                {
-                    _newCustomComponentName = string.Empty;
-                }
-            }
-
-            ImGui.EndDisabled();
-            ImGui.EndDisabled();
         }
 
         /// <summary>
@@ -1066,66 +1190,90 @@ namespace Alis.App.Engine.Windows
         /// <param name="selected">The selected</param>
         private void RenderAnimatorSection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section(Loc.T("Animator"));
-            SceneAnimationClip clip = selected.AnimationClipId > 0 ? editor.Scene.FindAnimationClip(selected.AnimationClipId) : null;
-            string clipLabel = clip != null ? clip.Name : Loc.T("None");
-            if (ImGui.BeginCombo(Loc.T("Animation Clip"), clipLabel))
+            string componentId = "obj" + selected.Id + ":animator";
+            ComponentHeaderState header = BeginComponent(componentId, Loc.T("Animator"),
+                InspectorIconKind.Animator, true, true, false, true);
+            if (header.RemoveRequested)
             {
-                if (ImGui.Selectable(Loc.T("None"), selected.AnimationClipId == 0))
-                {
-                    editor.BeforeChange();
-                    selected.AnimationClipId = 0;
-                }
+                EndComponent(header);
+                editor.RemoveComponent(selected, SceneComponentKind.Animator);
+                return;
+            }
 
-                for (int i = 0; i < editor.Scene.AnimationClips.Count; i++)
+            if (header.Open)
+            {
+                SceneAnimationClip clip = selected.AnimationClipId > 0
+                    ? editor.Scene.FindAnimationClip(selected.AnimationClipId)
+                    : null;
+                string clipLabel = clip != null ? clip.Name : Loc.T("None");
+                if (BeginComboRow(Loc.T("Animation Clip"), clipLabel))
                 {
-                    SceneAnimationClip candidate = editor.Scene.AnimationClips[i];
-                    if (ImGui.Selectable(candidate.Name, candidate.Id == selected.AnimationClipId))
+                    if (ImGui.Selectable(Loc.T("None") + "##AnimatorClipNone", selected.AnimationClipId == 0))
                     {
                         editor.BeforeChange();
-                        selected.AnimationClipId = candidate.Id;
+                        selected.AnimationClipId = 0;
                     }
+
+                    for (int i = 0; i < editor.Scene.AnimationClips.Count; i++)
+                    {
+                        SceneAnimationClip candidate = editor.Scene.AnimationClips[i];
+                        if (ImGui.Selectable(candidate.Name + "##AnimatorClip" + candidate.Id,
+                                candidate.Id == selected.AnimationClipId))
+                        {
+                            editor.BeforeChange();
+                            selected.AnimationClipId = candidate.Id;
+                        }
+                    }
+
+                    ImGui.EndCombo();
                 }
 
-                ImGui.EndCombo();
-            }
-
-            float speed = selected.AnimationSpeed;
-            if (DragFloat(editor, Loc.T("Animation Speed"), ref speed, 0.05f, 0f, 20f))
-            {
-                selected.AnimationSpeed = speed;
-            }
-
-            bool autoPlay = selected.AnimationAutoPlay;
-            if (ImGui.Checkbox(Loc.T("Animation Auto Play"), ref autoPlay))
-            {
-                editor.BeforeChange();
-                selected.AnimationAutoPlay = autoPlay;
-            }
-
-            if (!editor.IsPlaying)
-            {
-                if (ImGui.Button(Loc.T("New Animation Clip")))
+                float speed = selected.AnimationSpeed;
+                if (DragFloat(editor, Loc.T("Animation Speed"), ref speed, 0.05f, 0f, 20f))
                 {
-                    editor.AddAnimationClip(selected);
+                    selected.AnimationSpeed = speed;
                 }
 
-                clip = selected.AnimationClipId > 0 ? editor.Scene.FindAnimationClip(selected.AnimationClipId) : null;
+                bool autoPlay = selected.AnimationAutoPlay;
+                if (CheckboxRow(Loc.T("Animation Auto Play"), ref autoPlay))
+                {
+                    editor.BeforeChange();
+                    selected.AnimationAutoPlay = autoPlay;
+                }
+
+                if (!editor.IsPlaying)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                    if (ImGui.Button(Loc.T("New Animation Clip") + "##NewAnimationClip"))
+                    {
+                        editor.AddAnimationClip(selected);
+                    }
+
+                    clip = selected.AnimationClipId > 0
+                        ? editor.Scene.FindAnimationClip(selected.AnimationClipId)
+                        : null;
+                    if (clip != null)
+                    {
+                        ImGui.SameLine(0f, 6f);
+                        if (ImGui.Button(Loc.T("Delete Animation Clip") + "##DeleteAnimationClip"))
+                        {
+                            editor.DeleteAnimationClip(clip.Id);
+                            ImGui.PopStyleColor();
+                            EndComponent(header);
+                            return;
+                        }
+                    }
+
+                    ImGui.PopStyleColor();
+                }
+
                 if (clip != null)
                 {
-                    ImGui.SameLine();
-                    if (ImGui.Button(Loc.T("Delete Animation Clip")))
-                    {
-                        editor.DeleteAnimationClip(clip.Id);
-                        return;
-                    }
+                    RenderAnimationClipEditor(editor, clip);
                 }
             }
 
-            if (clip != null)
-            {
-                RenderAnimationClipEditor(editor, clip);
-            }
+            EndComponent(header);
         }
 
         /// <summary>
@@ -1143,14 +1291,7 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.Separator();
-            ImGui.SetNextItemWidth(-1f);
-            bool nameChanged = _clipNameBuffer.InputText("##ClipName", 128);
-            if (ImGui.IsItemActivated())
-            {
-                editor.BeforeChange();
-            }
-
-            if (nameChanged)
+            if (InputTextRow(editor, _clipNameBuffer, Loc.T("Name"), 128))
             {
                 clip.Name = _clipNameBuffer.Text;
                 _syncedClipName = clip.Name;
@@ -1163,7 +1304,7 @@ namespace Alis.App.Engine.Windows
             }
 
             bool loop = clip.Loop;
-            if (ImGui.Checkbox(Loc.T("Clip Loop"), ref loop))
+            if (CheckboxRow(Loc.T("Clip Loop"), ref loop))
             {
                 editor.BeforeChange();
                 clip.Loop = loop;
@@ -1292,102 +1433,126 @@ namespace Alis.App.Engine.Windows
         /// <param name="selected">The selected</param>
         private void RenderAudioSection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section(Loc.T("Audio 2D / Spatial"));
-            SceneAudioClip clip = selected.AudioClipId > 0 ? editor.Scene.FindAudioClip(selected.AudioClipId) : null;
-            string clipLabel = clip != null ? clip.Name : Loc.T("None");
-            if (ImGui.BeginCombo(Loc.T("Audio Clip"), clipLabel))
+            string componentId = "obj" + selected.Id + ":audiosource";
+            ComponentHeaderState header = BeginComponent(componentId, Loc.T("Audio Source"),
+                InspectorIconKind.Audio, true, selected.AudioEnabled, true, true);
+            if (header.CheckChanged)
             {
-                if (ImGui.Selectable(Loc.T("None"), selected.AudioClipId == 0))
-                {
-                    editor.BeforeChange();
-                    selected.AudioClipId = 0;
-                }
+                editor.BeforeChange();
+                selected.AudioEnabled = !selected.AudioEnabled;
+            }
 
-                for (int i = 0; i < editor.Scene.AudioClips.Count; i++)
+            if (header.RemoveRequested)
+            {
+                EndComponent(header);
+                editor.RemoveComponent(selected, SceneComponentKind.AudioSource);
+                return;
+            }
+
+            if (header.Open)
+            {
+                SceneAudioClip clip = selected.AudioClipId > 0
+                    ? editor.Scene.FindAudioClip(selected.AudioClipId)
+                    : null;
+                string clipLabel = clip != null ? clip.Name : Loc.T("None");
+                if (BeginComboRow(Loc.T("Audio Clip"), clipLabel))
                 {
-                    SceneAudioClip candidate = editor.Scene.AudioClips[i];
-                    if (ImGui.Selectable(candidate.Name, candidate.Id == selected.AudioClipId))
+                    if (ImGui.Selectable(Loc.T("None") + "##AudioClipNone", selected.AudioClipId == 0))
                     {
                         editor.BeforeChange();
-                        selected.AudioClipId = candidate.Id;
+                        selected.AudioClipId = 0;
                     }
+
+                    for (int i = 0; i < editor.Scene.AudioClips.Count; i++)
+                    {
+                        SceneAudioClip candidate = editor.Scene.AudioClips[i];
+                        if (ImGui.Selectable(candidate.Name + "##SceneAudioClip" + candidate.Id,
+                                candidate.Id == selected.AudioClipId))
+                        {
+                            editor.BeforeChange();
+                            selected.AudioClipId = candidate.Id;
+                        }
+                    }
+
+                    ImGui.EndCombo();
                 }
 
-                ImGui.EndCombo();
-            }
-
-            bool enabled = selected.AudioEnabled;
-            if (ImGui.Checkbox(Loc.T("Audio Enabled"), ref enabled))
-            {
-                editor.BeforeChange();
-                selected.AudioEnabled = enabled;
-            }
-
-            ImGui.SameLine();
-            bool spatial = selected.AudioSpatial;
-            if (ImGui.Checkbox(Loc.T("Spatial"), ref spatial))
-            {
-                editor.BeforeChange();
-                selected.AudioSpatial = spatial;
-            }
-
-            ImGui.SameLine();
-            bool playOnStart = selected.AudioPlayOnStart;
-            if (ImGui.Checkbox(Loc.T("Play On Start"), ref playOnStart))
-            {
-                editor.BeforeChange();
-                selected.AudioPlayOnStart = playOnStart;
-            }
-
-            float volume = selected.AudioVolume;
-            if (DragFloat(editor, Loc.T("Source Volume"), ref volume, 0.01f, 0f, 1f))
-            {
-                selected.AudioVolume = volume;
-            }
-
-            float maxDistance = selected.AudioMaxDistance;
-            if (DragFloat(editor, Loc.T("Max Distance"), ref maxDistance, 1f, 1f, 100000f))
-            {
-                selected.AudioMaxDistance = maxDistance;
-            }
-
-            ImGui.BeginDisabled(!editor.IsPlaying || selected.AudioClipId == 0);
-            if (ImGui.Button(Loc.T("Play Audio Source")))
-            {
-                editor.RuntimeAudio?.PlayObject(selected.Id);
-            }
-
-            ImGui.SameLine();
-            if (ImGui.Button(Loc.T("Stop Audio Source")))
-            {
-                editor.RuntimeAudio?.StopObject(selected.Id);
-            }
-
-            ImGui.EndDisabled();
-
-            if (!editor.IsPlaying)
-            {
-                if (ImGui.Button(Loc.T("New Audio Clip")))
+                bool spatial = selected.AudioSpatial;
+                if (CheckboxRow(Loc.T("Spatial"), ref spatial))
                 {
-                    editor.AddAudioClip(selected);
+                    editor.BeforeChange();
+                    selected.AudioSpatial = spatial;
                 }
 
-                clip = selected.AudioClipId > 0 ? editor.Scene.FindAudioClip(selected.AudioClipId) : null;
+                bool playOnStart = selected.AudioPlayOnStart;
+                if (CheckboxRow(Loc.T("Play On Start"), ref playOnStart))
+                {
+                    editor.BeforeChange();
+                    selected.AudioPlayOnStart = playOnStart;
+                }
+
+                float volume = selected.AudioVolume;
+                if (DragFloat(editor, Loc.T("Source Volume"), ref volume, 0.01f, 0f, 1f))
+                {
+                    selected.AudioVolume = volume;
+                }
+
+                float maxDistance = selected.AudioMaxDistance;
+                if (DragFloat(editor, Loc.T("Max Distance"), ref maxDistance, 1f, 1f, 100000f))
+                {
+                    selected.AudioMaxDistance = maxDistance;
+                }
+
+                ImGui.Dummy(new Vector2F(0f, 2f));
+                ImGui.BeginDisabled(!editor.IsPlaying || selected.AudioClipId == 0);
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                if (ImGui.Button(Loc.T("Play Audio Source") + "##PlayAudioSource"))
+                {
+                    editor.RuntimeAudio?.PlayObject(selected.Id);
+                }
+
+                ImGui.SameLine(0f, 6f);
+                if (ImGui.Button(Loc.T("Stop Audio Source") + "##StopAudioSource"))
+                {
+                    editor.RuntimeAudio?.StopObject(selected.Id);
+                }
+
+                ImGui.PopStyleColor();
+                ImGui.EndDisabled();
+
+                if (!editor.IsPlaying)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                    if (ImGui.Button(Loc.T("New Audio Clip") + "##NewAudioClip"))
+                    {
+                        editor.AddAudioClip(selected);
+                    }
+
+                    clip = selected.AudioClipId > 0
+                        ? editor.Scene.FindAudioClip(selected.AudioClipId)
+                        : null;
+                    if (clip != null)
+                    {
+                        ImGui.SameLine(0f, 6f);
+                        if (ImGui.Button(Loc.T("Delete Audio Clip") + "##DeleteAudioClip"))
+                        {
+                            editor.DeleteAudioClip(clip.Id);
+                            ImGui.PopStyleColor();
+                            EndComponent(header);
+                            return;
+                        }
+                    }
+
+                    ImGui.PopStyleColor();
+                }
+
                 if (clip != null)
                 {
-                    ImGui.SameLine();
-                    if (ImGui.Button(Loc.T("Delete Audio Clip")))
-                    {
-                        editor.DeleteAudioClip(clip.Id);
-                        return;
-                    }
+                    RenderAudioClipEditor(editor, clip);
                 }
             }
 
-            if (clip != null)
-            {
-                RenderAudioClipEditor(editor, clip);
-            }
+            EndComponent(header);
         }
 
         /// <summary>
@@ -1411,27 +1576,13 @@ namespace Alis.App.Engine.Windows
             }
 
             ImGui.Separator();
-            ImGui.SetNextItemWidth(-1f);
-            bool nameChanged = _audioClipNameBuffer.InputText("##AudioClipName", 128);
-            if (ImGui.IsItemActivated())
-            {
-                editor.BeforeChange();
-            }
-
-            if (nameChanged)
+            if (InputTextRow(editor, _audioClipNameBuffer, Loc.T("Name"), 128))
             {
                 clip.Name = _audioClipNameBuffer.Text;
                 _syncedAudioClipName = clip.Name;
             }
 
-            ImGui.SetNextItemWidth(-1f);
-            bool resourceChanged = _audioResourceBuffer.InputText("##AudioResource", 256);
-            if (ImGui.IsItemActivated())
-            {
-                editor.BeforeChange();
-            }
-
-            if (resourceChanged)
+            if (InputTextRow(editor, _audioResourceBuffer, Loc.T("Resource"), 256))
             {
                 clip.Resource = _audioResourceBuffer.Text;
                 _syncedAudioResource = clip.Resource;
@@ -1443,11 +1594,11 @@ namespace Alis.App.Engine.Windows
                 busIndex = (int) AudioBus.Effects;
             }
 
-            if (ImGui.BeginCombo(Loc.T("Audio Bus"), Loc.T(_audioBusNames[busIndex])))
+            if (BeginComboRow(Loc.T("Audio Bus"), Loc.T(_audioBusNames[busIndex])))
             {
                 for (int i = 0; i < _audioBusNames.Length; i++)
                 {
-                    if (ImGui.Selectable(Loc.T(_audioBusNames[i]), i == busIndex))
+                    if (ImGui.Selectable(Loc.T(_audioBusNames[i]) + "##AudioBus" + i, i == busIndex))
                     {
                         editor.BeforeChange();
                         clip.Bus = (AudioBus) i;
@@ -1458,7 +1609,7 @@ namespace Alis.App.Engine.Windows
             }
 
             bool loop = clip.Loop;
-            if (ImGui.Checkbox(Loc.T("Audio Loop"), ref loop))
+            if (CheckboxRow(Loc.T("Audio Loop"), ref loop))
             {
                 editor.BeforeChange();
                 clip.Loop = loop;
@@ -1477,24 +1628,14 @@ namespace Alis.App.Engine.Windows
             }
 
             int maxInstances = clip.MaxInstances;
-            if (ImGui.DragInt(Loc.T("Max Instances"), ref maxInstances, 0.1f, 1, 32))
+            if (DragInt(editor, Loc.T("Max Instances"), ref maxInstances, 0.1f, 1, 32))
             {
-                if (ImGui.IsItemActivated())
-                {
-                    editor.BeforeChange();
-                }
-
                 clip.MaxInstances = Math.Max(1, maxInstances);
             }
 
             int priority = clip.Priority;
-            if (ImGui.DragInt(Loc.T("Priority"), ref priority, 0.1f, -100, 100))
+            if (DragInt(editor, Loc.T("Priority"), ref priority, 0.1f, -100, 100))
             {
-                if (ImGui.IsItemActivated())
-                {
-                    editor.BeforeChange();
-                }
-
                 clip.Priority = priority;
             }
         }
@@ -1506,35 +1647,55 @@ namespace Alis.App.Engine.Windows
         /// <param name="selected">The selected</param>
         private void RenderNodeScriptSection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section(Loc.T("Node Script"));
-            SceneNodeGraph graph = selected.NodeGraph;
-            if (graph == null)
+            string componentId = "obj" + selected.Id + ":nodescript";
+            ComponentHeaderState header = BeginComponent(componentId, Loc.T("Node Script"),
+                InspectorIconKind.Script, true, true, false, true);
+            if (header.RemoveRequested)
             {
-                ImGui.TextDisabled(Loc.T("No visual script attached."));
-                ImGui.BeginDisabled(editor.IsPlaying);
-                if (ImGui.Button(Loc.T("Create Node Graph")))
-                {
-                    editor.EnsureNodeGraph(selected);
-                }
-
-                ImGui.EndDisabled();
+                EndComponent(header);
+                editor.RemoveComponent(selected, SceneComponentKind.NodeScript);
                 return;
             }
 
-            ImGui.Text(Loc.F("Nodes: {0} · Links: {1} · {2}", graph.Nodes.Count, graph.Links.Count, graph.Enabled ? Loc.T("Enabled") : Loc.T("Disabled")));
-            if (ImGui.Button(Loc.T("Open Node Graph")))
+            if (header.Open)
             {
-                SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.NodeGraph);
+                SceneNodeGraph graph = selected.NodeGraph;
+                if (graph == null)
+                {
+                    ImGui.TextDisabled(Loc.T("No visual script attached."));
+                    ImGui.BeginDisabled(editor.IsPlaying);
+                    ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                    if (ImGui.Button(Loc.T("Create Node Graph") + "##CreateNodeGraph"))
+                    {
+                        editor.EnsureNodeGraph(selected);
+                    }
+
+                    ImGui.PopStyleColor();
+                    ImGui.EndDisabled();
+                    EndComponent(header);
+                    return;
+                }
+
+                ImGui.Text(Loc.F("Nodes: {0} · Links: {1} · {2}", graph.Nodes.Count, graph.Links.Count,
+                    graph.Enabled ? Loc.T("Enabled") : Loc.T("Disabled")));
+                ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+                if (ImGui.Button(Loc.T("Open Node Graph") + "##OpenNodeGraph"))
+                {
+                    SpaceWork?.ToolWindows?.ShowAndFocus(EditorToolWindowId.NodeGraph);
+                }
+
+                ImGui.SameLine(0f, 6f);
+                ImGui.BeginDisabled(editor.IsPlaying);
+                if (ImGui.Button(Loc.T("Delete Node Graph") + "##DeleteNodeGraph"))
+                {
+                    editor.DeleteNodeGraph(selected);
+                }
+
+                ImGui.EndDisabled();
+                ImGui.PopStyleColor();
             }
 
-            ImGui.SameLine();
-            ImGui.BeginDisabled(editor.IsPlaying);
-            if (ImGui.Button(Loc.T("Delete Node Graph")))
-            {
-                editor.DeleteNodeGraph(selected);
-            }
-
-            ImGui.EndDisabled();
+            EndComponent(header);
         }
 
         /// <summary>
@@ -1544,20 +1705,38 @@ namespace Alis.App.Engine.Windows
         /// <param name="selected">The selected</param>
         private void RenderGameplaySection(EditorState editor, SceneObject selected)
         {
-            EditorUi.Section(Loc.T("Gameplay Behaviors"));
+            string componentId = "obj" + selected.Id + ":gameplay";
+            ComponentHeaderState header = BeginComponent(componentId, Loc.T("Gameplay Behaviors"),
+                InspectorIconKind.Gameplay, true, true, false, true);
+            if (header.RemoveRequested)
+            {
+                EndComponent(header);
+                editor.RemoveComponent(selected, SceneComponentKind.GameplayBehavior);
+                return;
+            }
+
+            if (!header.Open)
+            {
+                EndComponent(header);
+                return;
+            }
+
             if (selected.Behaviors == null)
             {
                 selected.Behaviors = new List<SceneBehavior>();
             }
 
-            if (!editor.IsPlaying && ImGui.Button(Loc.T("New Behavior")))
+            ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
+            if (!editor.IsPlaying && ImGui.Button(Loc.T("New Behavior") + "##NewBehavior"))
             {
                 editor.AddBehavior(selected, SceneBehaviorKind.PlayerController);
             }
 
+            ImGui.PopStyleColor();
             if (selected.Behaviors.Count == 0)
             {
                 ImGui.TextDisabled(Loc.T("No behavior components attached."));
+                EndComponent(header);
                 return;
             }
 
@@ -1680,6 +1859,8 @@ namespace Alis.App.Engine.Windows
             {
                 editor.DeleteBehavior(selected, removeBehaviorIndex);
             }
+
+            EndComponent(header);
         }
 
         /// <summary>
@@ -2013,6 +2194,448 @@ namespace Alis.App.Engine.Windows
             }
         }
 
+        /// <summary>Draws a collapsible Unity-style component card header and pushes its id scope.</summary>
+        private ComponentHeaderState BeginComponent(string id, string title, InspectorIconKind icon, bool checkVisible,
+            bool checkValue, bool checkInteractive, bool removable)
+        {
+            ImGui.PushId(id);
+            ComponentHeaderState state = new ComponentHeaderState();
+            bool open = !_collapsedSections.Contains(id);
+            float width = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
+            Vector2F min = ImGui.GetCursorScreenPos();
+            Vector2F max = new Vector2F(min.X + width, min.Y + ComponentHeaderHeight);
+            ImGui.InvisibleButton("##componentHeader", new Vector2F(width, ComponentHeaderHeight));
+            bool hovered = ImGui.IsItemHovered();
+            bool clicked = ImGui.IsItemClicked();
+            bool rightClicked = ImGui.IsItemClicked(ImGuiMouseButton.Right);
+
+            Vector2F checkMin = new Vector2F(min.X + 42f, min.Y + ((ComponentHeaderHeight - 13f) * 0.5f));
+            Vector2F checkMax = new Vector2F(checkMin.X + 13f, checkMin.Y + 13f);
+            Vector2F menuMin = new Vector2F(max.X - 24f, min.Y + 2f);
+            Vector2F menuMax = new Vector2F(max.X - 2f, max.Y - 2f);
+
+            if (clicked)
+            {
+                if (checkVisible && ImGui.IsMouseHoveringRect(checkMin, checkMax))
+                {
+                    if (checkInteractive)
+                    {
+                        state.CheckChanged = true;
+                    }
+                }
+                else if (removable && ImGui.IsMouseHoveringRect(menuMin, menuMax))
+                {
+                    ImGui.OpenPopup("##componentMenu");
+                }
+                else
+                {
+                    if (open)
+                    {
+                        _collapsedSections.Add(id);
+                    }
+                    else
+                    {
+                        _collapsedSections.Remove(id);
+                    }
+
+                    open = !open;
+                }
+            }
+
+            if (removable && rightClicked)
+            {
+                ImGui.OpenPopup("##componentMenu");
+            }
+
+            ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(hovered ? EditorTheme.SurfaceHover : EditorTheme.PanelAlt), 3f);
+            drawList.AddRect(min, max, ImGui.GetColorU32(EditorTheme.Border), 3f, ImDrawFlags.None, 1f);
+            DrawFoldout(drawList, new Vector2F(min.X + 11f, min.Y + (ComponentHeaderHeight * 0.5f)), open,
+                ImGui.GetColorU32(EditorTheme.TextSecondary));
+            DrawComponentIcon(drawList, icon, new Vector2F(min.X + 20f, min.Y + 4f),
+                new Vector2F(min.X + 36f, min.Y + 20f));
+            float textX = min.X + 42f;
+            if (checkVisible)
+            {
+                DrawInspectorCheckbox(drawList, checkMin, checkMax, checkValue, checkInteractive);
+                textX = checkMax.X + 6f;
+            }
+
+            float textY = min.Y + ((ComponentHeaderHeight - ImGui.GetFontSize()) * 0.5f);
+            float textWidth = MathF.Max(20f, max.X - textX - (removable ? 26f : 8f));
+            EditorUi.DrawTextEllipsized(drawList, title, new Vector2F(textX, textY), textWidth,
+                ImGui.GetColorU32(EditorTheme.TextPrimary));
+            if (removable)
+            {
+                DrawKebabMenu(drawList, new Vector2F(max.X - 14f, min.Y + (ComponentHeaderHeight * 0.5f)),
+                    ImGui.GetColorU32(EditorTheme.TextSecondary));
+            }
+
+            state.Open = open;
+            if (removable && ImGui.BeginPopup("##componentMenu"))
+            {
+                if (ImGui.Selectable(Loc.T("Remove") + " " + Loc.T("Component") + "##ComponentMenuRemove"))
+                {
+                    state.RemoveRequested = true;
+                    ImGui.CloseCurrentPopup();
+                }
+
+                ImGui.EndPopup();
+            }
+
+            if (open)
+            {
+                ImGui.Indent(ComponentBodyIndent);
+                ImGui.Dummy(new Vector2F(0f, 2f));
+            }
+
+            return state;
+        }
+
+        /// <summary>Closes a component header scope and restores the indentation.</summary>
+        private static void EndComponent(ComponentHeaderState state)
+        {
+            if (state.Open)
+            {
+                ImGui.Dummy(new Vector2F(0f, 2f));
+                ImGui.Unindent(ComponentBodyIndent);
+            }
+
+            ImGui.PopId();
+            ImGui.Dummy(new Vector2F(0f, 4f));
+        }
+
+        /// <summary>Returns the visible portion of an ImGui label that may contain a hidden id suffix.</summary>
+        private static string PropertyVisibleLabel(string label)
+        {
+            if (string.IsNullOrEmpty(label))
+            {
+                return string.Empty;
+            }
+
+            int index = label.IndexOf("##", StringComparison.Ordinal);
+            return index >= 0 ? label.Substring(0, index) : label;
+        }
+
+        /// <summary>Returns the hidden id portion of an ImGui label.</summary>
+        private static string PropertyHiddenLabel(string label)
+        {
+            if (string.IsNullOrEmpty(label))
+            {
+                return "##Property";
+            }
+
+            int index = label.IndexOf("##", StringComparison.Ordinal);
+            return index >= 0 ? label.Substring(index) : "##" + label;
+        }
+
+        /// <summary>Returns the width of the inspector label column for the available row width.</summary>
+        private static float PropertyLabelWidth(float availableWidth)
+        {
+            return Math.Clamp(availableWidth * 0.40f, 82f, 150f);
+        }
+
+        /// <summary>Starts a Unity-style left-label/right-control row and returns the control width.</summary>
+        private static float BeginPropertyRow(string label)
+        {
+            float startX = ImGui.GetCursorPosX();
+            float available = MathF.Max(40f, ImGui.GetContentRegionAvail().X);
+            string visible = PropertyVisibleLabel(label);
+            float labelWidth = visible.Length > 0 ? PropertyLabelWidth(available) : 0f;
+            if (visible.Length > 0)
+            {
+                ImGui.AlignTextToFramePadding();
+                ImGui.TextColored(EditorTheme.TextSecondary, visible);
+                ImGui.SameLine(0f, 0f);
+                ImGui.SetCursorPosX(startX + labelWidth);
+            }
+
+            float controlStart = ImGui.GetCursorPosX();
+            float controlWidth = MathF.Max(24f, startX + available - controlStart);
+            ImGui.SetNextItemWidth(controlWidth);
+            return controlWidth;
+        }
+
+        /// <summary>Returns the semantic axis colour used by transform fields.</summary>
+        private static Vector4F AxisColor(string axis)
+        {
+            switch (axis)
+            {
+                case "X":
+                    return EditorTheme.Error;
+                case "Y":
+                    return EditorTheme.Success;
+                default:
+                    return EditorTheme.Info;
+            }
+        }
+
+        /// <summary>Draws an axis label and drag field inside a vector row.</summary>
+        private static bool DrawAxisDragFloat(EditorState editor, string axis, string id, ref float value,
+            float speed, float min, float max, float fieldWidth, bool enabled)
+        {
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextColored(enabled ? AxisColor(axis) : EditorTheme.TextDisabled, axis);
+            ImGui.SameLine(0f, 3f);
+            ImGui.SetNextItemWidth(fieldWidth);
+            if (!enabled)
+            {
+                ImGui.BeginDisabled();
+            }
+
+            bool changed = ImGui.DragFloat(id, ref value, speed, min, max);
+            if (enabled && ImGui.IsItemActivated())
+            {
+                editor.BeforeChange();
+            }
+
+            if (!enabled)
+            {
+                ImGui.EndDisabled();
+            }
+
+            return changed && enabled;
+        }
+
+        /// <summary>Draws a three-axis vector row, optionally disabling individual axes.</summary>
+        private static bool DragVector3Row(EditorState editor, string label, ref float x, bool xEnabled,
+            ref float y, bool yEnabled, ref float z, bool zEnabled, float speed, float min, float max)
+        {
+            ImGui.PushId(label);
+            float width = BeginPropertyRow(label);
+            float axisWidth = MathF.Max(EditorUi.MeasureText("X").X, EditorUi.MeasureText("Z").X);
+            const float gap = 3f;
+            const float between = 6f;
+            float fieldWidth = MathF.Max(24f, (width - (axisWidth * 3f) - (gap * 3f) - (between * 2f)) / 3f);
+            bool changed = DrawAxisDragFloat(editor, "X", "##x", ref x, speed, min, max, fieldWidth, xEnabled);
+            ImGui.SameLine(0f, between);
+            changed |= DrawAxisDragFloat(editor, "Y", "##y", ref y, speed, min, max, fieldWidth, yEnabled);
+            ImGui.SameLine(0f, between);
+            changed |= DrawAxisDragFloat(editor, "Z", "##z", ref z, speed, min, max, fieldWidth, zEnabled);
+            ImGui.PopId();
+            return changed;
+        }
+
+        /// <summary>Draws a collapsed/expanded triangle for collapsible component headers.</summary>
+        private static void DrawFoldout(ImDrawListPtr drawList, Vector2F center, bool open, uint color)
+        {
+            if (open)
+            {
+                drawList.AddTriangleFilled(new Vector2F(center.X - 4f, center.Y - 2f),
+                    new Vector2F(center.X + 4f, center.Y - 2f), new Vector2F(center.X, center.Y + 3f), color);
+            }
+            else
+            {
+                drawList.AddTriangleFilled(new Vector2F(center.X - 2f, center.Y - 4f),
+                    new Vector2F(center.X - 2f, center.Y + 4f), new Vector2F(center.X + 3f, center.Y), color);
+            }
+        }
+
+        /// <summary>Draws a Unity-style checkbox glyph inside a component header.</summary>
+        private static void DrawInspectorCheckbox(ImDrawListPtr drawList, Vector2F min, Vector2F max, bool value,
+            bool interactive)
+        {
+            drawList.AddRectFilled(min, max, ImGui.GetColorU32(EditorTheme.Background), 2f);
+            drawList.AddRect(min, max,
+                ImGui.GetColorU32(interactive ? EditorTheme.BorderStrong : EditorTheme.Border),
+                2f, ImDrawFlags.None, 1f);
+            if (!value)
+            {
+                return;
+            }
+
+            uint check = ImGui.GetColorU32(interactive ? EditorTheme.TextPrimary : EditorTheme.TextSecondary);
+            Vector2F p0 = new Vector2F(min.X + 3f, min.Y + 7f);
+            Vector2F p1 = new Vector2F(min.X + 5.5f, min.Y + 9.5f);
+            Vector2F p2 = new Vector2F(max.X - 3f, min.Y + 3.5f);
+            drawList.AddLine(p0, p1, check, 1.8f);
+            drawList.AddLine(p1, p2, check, 1.8f);
+        }
+
+        /// <summary>Draws the three-dot component menu affordance.</summary>
+        private static void DrawKebabMenu(ImDrawListPtr drawList, Vector2F center, uint color)
+        {
+            for (int i = -1; i <= 1; i++)
+            {
+                drawList.AddCircleFilled(new Vector2F(center.X, center.Y + (i * 5f)), 1.4f, color);
+            }
+        }
+
+        /// <summary>Draws the object header cube glyph.</summary>
+        private static void DrawObjectCubeIcon(ImDrawListPtr drawList, Vector2F min, Vector2F max)
+        {
+            uint color = ImGui.GetColorU32(EditorTheme.TextSecondary);
+            uint fill = ImGui.GetColorU32(EditorTheme.WithAlpha(EditorTheme.TextSecondary, 0.12f));
+            float cx = (min.X + max.X) * 0.5f;
+            Vector2F top = new Vector2F(cx, min.Y + 1f);
+            Vector2F leftTop = new Vector2F(min.X + 2f, min.Y + 7f);
+            Vector2F rightTop = new Vector2F(max.X - 2f, min.Y + 7f);
+            Vector2F mid = new Vector2F(cx, min.Y + 13f);
+            Vector2F leftBottom = new Vector2F(min.X + 2f, max.Y - 7f);
+            Vector2F rightBottom = new Vector2F(max.X - 2f, max.Y - 7f);
+            Vector2F bottom = new Vector2F(cx, max.Y - 1f);
+            drawList.AddTriangleFilled(top, leftTop, mid, fill);
+            drawList.AddTriangleFilled(top, mid, rightTop, fill);
+            drawList.AddLine(top, leftTop, color, 1.3f);
+            drawList.AddLine(top, rightTop, color, 1.3f);
+            drawList.AddLine(leftTop, mid, color, 1.3f);
+            drawList.AddLine(rightTop, mid, color, 1.3f);
+            drawList.AddLine(mid, leftBottom, color, 1.3f);
+            drawList.AddLine(mid, rightBottom, color, 1.3f);
+            drawList.AddLine(leftTop, leftBottom, color, 1.3f);
+            drawList.AddLine(rightTop, rightBottom, color, 1.3f);
+            drawList.AddLine(leftBottom, bottom, color, 1.3f);
+            drawList.AddLine(rightBottom, bottom, color, 1.3f);
+        }
+
+        /// <summary>Draws the semantic vector icon for a component header.</summary>
+        private static void DrawComponentIcon(ImDrawListPtr drawList, InspectorIconKind icon, Vector2F min, Vector2F max)
+        {
+            switch (icon)
+            {
+                case InspectorIconKind.Cube:
+                    DrawObjectCubeIcon(drawList, min, max);
+                    return;
+                case InspectorIconKind.Transform:
+                    DrawTransformIcon(drawList, min, max);
+                    return;
+                case InspectorIconKind.Renderer:
+                    EditorIcons.Draw(drawList, EditorIconKind.Sprite, min, max, ImGui.GetColorU32(EditorTheme.Cyan));
+                    return;
+                case InspectorIconKind.Physics:
+                    EditorIcons.Draw(drawList, EditorIconKind.Config, min, max, ImGui.GetColorU32(EditorTheme.Warning));
+                    return;
+                case InspectorIconKind.Animator:
+                    EditorIcons.Draw(drawList, EditorIconKind.Play, min, max, ImGui.GetColorU32(EditorTheme.Success));
+                    return;
+                case InspectorIconKind.Audio:
+                    EditorIcons.Draw(drawList, EditorIconKind.Audio, min, max, ImGui.GetColorU32(EditorTheme.Success));
+                    return;
+                case InspectorIconKind.Gameplay:
+                    EditorIcons.Draw(drawList, EditorIconKind.Code, min, max, ImGui.GetColorU32(EditorTheme.Purple));
+                    return;
+                case InspectorIconKind.Script:
+                    EditorIcons.Draw(drawList, EditorIconKind.Code, min, max, ImGui.GetColorU32(EditorTheme.Success));
+                    return;
+                case InspectorIconKind.Order:
+                    EditorIcons.Draw(drawList, EditorIconKind.List, min, max, ImGui.GetColorU32(EditorTheme.Info));
+                    return;
+                case InspectorIconKind.Camera:
+                    EditorIcons.Draw(drawList, EditorIconKind.Camera, min, max, ImGui.GetColorU32(EditorTheme.Cyan));
+                    return;
+                case InspectorIconKind.Details:
+                    EditorIcons.Draw(drawList, EditorIconKind.Info, min, max, ImGui.GetColorU32(EditorTheme.Info));
+                    return;
+                default:
+                    EditorIcons.Draw(drawList, EditorIconKind.Scene, min, max, ImGui.GetColorU32(EditorTheme.TextSecondary));
+                    return;
+            }
+        }
+
+        /// <summary>Draws the colored three-axis Transform glyph.</summary>
+        private static void DrawTransformIcon(ImDrawListPtr drawList, Vector2F min, Vector2F max)
+        {
+            Vector2F center = new Vector2F((min.X + max.X) * 0.5f, (min.Y + max.Y) * 0.5f + 1f);
+            drawList.AddLine(center, new Vector2F(max.X - 1f, center.Y + 1f),
+                ImGui.GetColorU32(EditorTheme.Error), 1.8f);
+            drawList.AddLine(center, new Vector2F(center.X, min.Y + 1f),
+                ImGui.GetColorU32(EditorTheme.Success), 1.8f);
+            drawList.AddLine(center, new Vector2F(min.X + 3f, max.Y - 2f),
+                ImGui.GetColorU32(EditorTheme.Info), 1.8f);
+        }
+
+        /// <summary>Returns the display name of a Unity-style layer index.</summary>
+        private static string LayerName(int layer)
+        {
+            switch (layer)
+            {
+                case 0:
+                    return Loc.T("Default");
+                case 1:
+                    return "TransparentFX";
+                case 2:
+                    return "Ignore Raycast";
+                case 4:
+                    return "Water";
+                case 5:
+                    return "UI";
+                default:
+                    return Loc.T("Layer") + " " + layer;
+            }
+        }
+
+        /// <summary>Draws a label/checkbox inspector row.</summary>
+        private static bool CheckboxRow(string label, ref bool value, bool enabled = true)
+        {
+            ImGui.PushId(label);
+            BeginPropertyRow(label);
+            if (!enabled)
+            {
+                ImGui.BeginDisabled();
+            }
+
+            bool changed = ImGui.Checkbox(PropertyHiddenLabel(label), ref value);
+            if (!enabled)
+            {
+                ImGui.EndDisabled();
+            }
+
+            ImGui.PopId();
+            return changed;
+        }
+
+        /// <summary>Draws a label/input-text inspector row for a native text buffer.</summary>
+        private static bool InputTextRow(EditorState editor, UiTextBuffer buffer, string label, uint maxLength)
+        {
+            ImGui.PushId(label);
+            BeginPropertyRow(label);
+            bool changed = buffer.InputText(PropertyHiddenLabel(label), maxLength);
+            if (ImGui.IsItemActivated())
+            {
+                editor.BeforeChange();
+            }
+
+            ImGui.PopId();
+            return changed;
+        }
+
+        /// <summary>Draws a label/input-text inspector row for a string value.</summary>
+        private static bool InputTextRow(EditorState editor, ref string value, string label, uint maxLength)
+        {
+            ImGui.PushId(label);
+            BeginPropertyRow(label);
+            bool changed = ImGui.InputText(PropertyHiddenLabel(label), ref value, maxLength);
+            if (ImGui.IsItemActivated())
+            {
+                editor.BeforeChange();
+            }
+
+            ImGui.PopId();
+            return changed;
+        }
+
+        /// <summary>Begins a label/combo inspector row and returns whether the popup opened.</summary>
+        private static bool BeginComboRow(string label, string preview)
+        {
+            BeginPropertyRow(label);
+            return ImGui.BeginCombo(PropertyHiddenLabel(label), preview);
+        }
+
+        /// <summary>Draws a label/color inspector row and records undo on activation.</summary>
+        private static bool ColorRow(EditorState editor, string label, ref Vector4F color)
+        {
+            ImGui.PushId(label);
+            BeginPropertyRow(label);
+            bool changed = EditorUi.ColorEdit(label, ref color);
+            if (ImGui.IsItemActivated())
+            {
+                editor.BeforeChange();
+            }
+
+            ImGui.PopId();
+            return changed;
+        }
+
         /// <summary>
         /// Drags the float using the specified editor
         /// </summary>
@@ -2025,12 +2648,15 @@ namespace Alis.App.Engine.Windows
         /// <returns>The changed</returns>
         private static bool DragFloat(EditorState editor, string label, ref float value, float speed, float min, float max)
         {
-            bool changed = ImGui.DragFloat(label, ref value, speed, min, max);
+            ImGui.PushId(label);
+            BeginPropertyRow(label);
+            bool changed = ImGui.DragFloat(PropertyHiddenLabel(label), ref value, speed, min, max);
             if (ImGui.IsItemActivated())
             {
                 editor.BeforeChange();
             }
 
+            ImGui.PopId();
             return changed;
         }
 
@@ -2046,12 +2672,38 @@ namespace Alis.App.Engine.Windows
         /// <returns>The changed</returns>
         private static bool DragFloat2(EditorState editor, string label, ref Vector2F value, float speed, float min, float max)
         {
-            bool changed = ImGui.DragFloat2(label, ref value, speed, min, max);
+            ImGui.PushId(label);
+            float width = BeginPropertyRow(label);
+            float axisWidth = MathF.Max(EditorUi.MeasureText("X").X, EditorUi.MeasureText("Y").X);
+            const float gap = 3f;
+            const float between = 6f;
+            float fieldWidth = MathF.Max(24f, (width - (axisWidth * 2f) - (gap * 2f) - between) / 2f);
+            float x = value.X;
+            float y = value.Y;
+            bool changed = DrawAxisDragFloat(editor, "X", "##x", ref x, speed, min, max, fieldWidth, true);
+            ImGui.SameLine(0f, between);
+            changed |= DrawAxisDragFloat(editor, "Y", "##y", ref y, speed, min, max, fieldWidth, true);
+            if (changed)
+            {
+                value = new Vector2F(x, y);
+            }
+
+            ImGui.PopId();
+            return changed;
+        }
+
+        /// <summary>Draws a label/integer drag inspector row and records undo on activation.</summary>
+        private static bool DragInt(EditorState editor, string label, ref int value, float speed, int min, int max)
+        {
+            ImGui.PushId(label);
+            BeginPropertyRow(label);
+            bool changed = ImGui.DragInt(PropertyHiddenLabel(label), ref value, speed, min, max);
             if (ImGui.IsItemActivated())
             {
                 editor.BeforeChange();
             }
 
+            ImGui.PopId();
             return changed;
         }
     }
