@@ -1392,5 +1392,9 @@
   "Layer name is required.": "El nombre de la capa es obligatorio.",
   "Tag name is too long.": "El nombre de la etiqueta es demasiado largo.",
   "Layer name is too long.": "El nombre de la capa es demasiado largo.",
-  "All 32 layers are already defined.": "Las 32 capas ya están definidas."
+  "All 32 layers are already defined.": "Las 32 capas ya están definidas.",
+  "Physics": "Física",
+  "Search components...": "Buscar componentes...",
+  "No components found.": "No se encontraron componentes.",
+  "Custom Component": "Componente personalizado"
 }

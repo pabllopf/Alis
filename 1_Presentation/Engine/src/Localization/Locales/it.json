@@ -1392,5 +1392,9 @@
   "Layer name is required.": "Il nome del livello è obbligatorio.",
   "Tag name is too long.": "Il nome del tag è troppo lungo.",
   "Layer name is too long.": "Il nome del livello è troppo lungo.",
-  "All 32 layers are already defined.": "Tutti i 32 livelli sono già definiti."
+  "All 32 layers are already defined.": "Tutti i 32 livelli sono già definiti.",
+  "Physics": "Fisica",
+  "Search components...": "Cerca componenti...",
+  "No components found.": "Nessun componente trovato.",
+  "Custom Component": "Componente personalizzato"
 }

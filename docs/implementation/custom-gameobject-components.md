@@ -22,8 +22,12 @@ user-defined custom components:
 The Inspector renders the selected object with a Unity-style header and a stack of collapsible
 component cards (Transform, built-ins and custom components). Each built-in card exposes its
 remove action through the three-dot component menu; the centered **Add Component** button opens
-a picker for unattached built-ins and includes a custom-component name field plus **Add Custom
-Component** button (Enter also submits).
+a Unity-style searchable picker popup. The popup auto-focuses a search field with a magnifier
+icon; with an empty query it shows category rows with submenus (`Rendering`, `Physics`,
+`Animation`, `Audio`, `Scripts`) containing only unattached components, and typing filters a
+flat list across component names and categories (multi-token, case-insensitive; Enter adds an
+exact or single match). The popup also keeps a **Custom Component** name field with **Add
+Custom Component** (Enter also submits).
 
 - Each custom component renders as a collapsible card with an Enabled checkbox in its header,
   a **Name** row, editable property name/value rows with per-property remove buttons, and
@@ -46,4 +50,6 @@ Component** button (Enter also submits).
 - `GameObjectComponentTests` covers add/remove/rename/property operations, undo, play-mode
   blocking, JSON round-trip with escaped values, legacy compatibility, deep clone and corrupt
   name sanitization.
-- `InspectorWindowTest` renders the Inspector with a selected object and custom components.
+- `InspectorWindowTest` renders the Inspector with a selected object and custom components,
+  covers category/search filtering and attached-component exclusion, and renders the picker
+  popup in category, search-result and empty-result states.

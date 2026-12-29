@@ -180,7 +180,8 @@ see [sidebar-context-menu.md](sidebar-context-menu.md).
   [gameobject-appearance.md](gameobject-appearance.md). Transform and attached components render as collapsible `PanelAlt` header cards with
   foldout arrows, semantic icons, header checkboxes and three-dot component menus. Property rows
   align a left label column with right-side controls, use colored X/Y/Z axis labels for vector
-  fields, and end with a centered **Add Component** button.
+  fields, and end with a centered **Add Component** button that opens a Unity-style searchable
+  category/submenu component picker; see [custom-gameobject-components.md](custom-gameobject-components.md).
 - **Scene and node graph:** canvas `#191A1C`, subtle grid based on `TextPrimary` at 7–14% alpha,
   selection and gizmos use `AccentHover`; node cards are tinted with status/semantic accents.
   The Hierarchy window renders nested parent/child trees with expand arrows, indentation,

@@ -1392,5 +1392,9 @@
   "Layer name is required.": "Ein Ebenenname ist erforderlich.",
   "Tag name is too long.": "Der Tag-Name ist zu lang.",
   "Layer name is too long.": "Der Ebenenname ist zu lang.",
-  "All 32 layers are already defined.": "Alle 32 Ebenen sind bereits definiert."
+  "All 32 layers are already defined.": "Alle 32 Ebenen sind bereits definiert.",
+  "Physics": "Physik",
+  "Search components...": "Komponenten suchen...",
+  "No components found.": "Keine Komponenten gefunden.",
+  "Custom Component": "Benutzerdefinierte Komponente"
 }

@@ -1392,5 +1392,9 @@
   "Layer name is required.": "Le nom du calque est obligatoire.",
   "Tag name is too long.": "Le nom du tag est trop long.",
   "Layer name is too long.": "Le nom du calque est trop long.",
-  "All 32 layers are already defined.": "Les 32 calques sont déjà définis."
+  "All 32 layers are already defined.": "Les 32 calques sont déjà définis.",
+  "Physics": "Physique",
+  "Search components...": "Rechercher des composants...",
+  "No components found.": "Aucun composant trouvé.",
+  "Custom Component": "Composant personnalisé"
 }

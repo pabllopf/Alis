@@ -1392,5 +1392,9 @@
   "Layer name is required.": "O nome da camada é obrigatório.",
   "Tag name is too long.": "O nome da tag é muito longo.",
   "Layer name is too long.": "O nome da camada é muito longo.",
-  "All 32 layers are already defined.": "As 32 camadas já estão definidas."
+  "All 32 layers are already defined.": "As 32 camadas já estão definidas.",
+  "Physics": "Física",
+  "Search components...": "Pesquisar componentes...",
+  "No components found.": "Nenhum componente encontrado.",
+  "Custom Component": "Componente personalizado"
 }

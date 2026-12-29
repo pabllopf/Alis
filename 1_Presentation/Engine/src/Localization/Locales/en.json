@@ -1392,5 +1392,9 @@
   "Layer name is required.": "Layer name is required.",
   "Tag name is too long.": "Tag name is too long.",
   "Layer name is too long.": "Layer name is too long.",
-  "All 32 layers are already defined.": "All 32 layers are already defined."
+  "All 32 layers are already defined.": "All 32 layers are already defined.",
+  "Physics": "Physics",
+  "Search components...": "Search components...",
+  "No components found.": "No components found.",
+  "Custom Component": "Custom Component"
 }

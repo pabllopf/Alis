@@ -66,6 +66,8 @@ namespace Alis.App.Engine.Windows
             SceneComponentKind.GameplayBehavior,
             SceneComponentKind.NodeScript
         };
+        /// <summary>Unity-style category rows shown in the component picker popup.</summary>
+        private static readonly string[] ComponentCategoryOrder = { "Rendering", "Physics", "Animation", "Audio", "Scripts" };
         /// <summary>
         /// The behavior kind names
         /// </summary>
@@ -122,6 +124,10 @@ namespace Alis.App.Engine.Windows
         /// The empty
         /// </summary>
         private string _newCustomComponentName = string.Empty;
+        /// <summary>Current query in the Add Component search field.</summary>
+        private string _componentSearch = string.Empty;
+        /// <summary>Requests the Add Component popup to open on the next render (used by tests).</summary>
+        private bool _requestComponentPopupForTests;
 
         /// <summary>Collapsed inspector component sections, keyed by object and component identifier.</summary>
         private readonly HashSet<string> _collapsedSections = new HashSet<string>(StringComparer.Ordinal);
@@ -1088,80 +1094,327 @@ namespace Alis.App.Engine.Windows
             EndComponent(header);
         }
 
-        /// <summary>Renders the centered Unity-style Add Component button and its picker popup.</summary>
+        /// <summary>Renders the centered Unity-style Add Component button and its searchable picker popup.</summary>
         private void RenderAddComponentButton(EditorState editor, SceneObject selected)
         {
-            ImGui.Dummy(new Vector2F(0f, 4f));
+            ImGui.Dummy(new Vector2F(0f, 6f));
             float available = MathF.Max(120f, ImGui.GetContentRegionAvail().X);
-            float buttonWidth = MathF.Min(available, MathF.Max(160f, available * 0.62f));
+            float buttonWidth = MathF.Min(available, MathF.Max(180f, available * 0.78f));
             float startX = ImGui.GetCursorPosX();
             ImGui.SetCursorPosX(startX + MathF.Max(0f, (available - buttonWidth) * 0.5f));
             ImGui.BeginDisabled(editor.IsPlaying);
             ImGui.PushStyleColor(ImGuiCol.Button, EditorTheme.Surface);
             ImGui.PushStyleColor(ImGuiCol.ButtonHovered, EditorTheme.SurfaceHover);
             ImGui.PushStyleColor(ImGuiCol.ButtonActive, EditorTheme.SurfacePressed);
-            bool clicked = ImGui.Button(Loc.T("Add Component"), new Vector2F(buttonWidth, 26f));
+            bool clicked = ImGui.Button(Loc.T("Add Component"), new Vector2F(buttonWidth, 28f));
             ImGui.PopStyleColor(3);
             ImGui.EndDisabled();
-            if (clicked)
+            if (clicked || _requestComponentPopupForTests)
             {
+                _requestComponentPopupForTests = false;
                 ImGui.OpenPopup("AddComponentPopup");
             }
 
+            ImGui.SetNextWindowSizeConstraints(new Vector2F(340f, 180f), new Vector2F(340f, 560f));
             if (ImGui.BeginPopup("AddComponentPopup"))
             {
-                ImGui.BeginDisabled(editor.IsPlaying);
-                bool anyAvailable = false;
-                for (int i = 0; i < ComponentCatalog.Length; i++)
+                RenderAddComponentPickerContents(editor, selected);
+                ImGui.EndPopup();
+            }
+        }
+
+        /// <summary>Renders the searchable Unity-style component picker contents.</summary>
+        private void RenderAddComponentPickerContents(EditorState editor, SceneObject selected)
+        {
+            if (ImGui.IsWindowAppearing())
+            {
+                _componentSearch = string.Empty;
+                ImGui.SetKeyboardFocusHere();
+            }
+
+            ImGui.SetNextItemWidth(-1f);
+            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2F(28f, 6f));
+            bool submitted = ImGui.InputTextWithHint("##ComponentSearch", Loc.T("Search components..."),
+                ref _componentSearch, 64, ImGuiInputTextFlags.EnterReturnsTrue);
+            Vector2F searchMin = ImGui.GetItemRectMin();
+            Vector2F searchMax = ImGui.GetItemRectMax();
+            float iconTop = searchMin.Y + ((searchMax.Y - searchMin.Y - 14f) * 0.5f);
+            EditorIcons.Draw(ImGui.GetWindowDrawList(), EditorIconKind.Search,
+                new Vector2F(searchMin.X + 8f, iconTop),
+                new Vector2F(searchMin.X + 22f, iconTop + 14f),
+                ImGui.GetColorU32(EditorTheme.TextMuted));
+            ImGui.PopStyleVar();
+
+            string query = (_componentSearch ?? string.Empty).Trim();
+            List<SceneComponentKind> matches = SearchAvailableComponents(query, selected);
+            if (submitted && !editor.IsPlaying)
+            {
+                SceneComponentKind? autoAdd = ResolveEnterAddComponent(query, matches);
+                if (autoAdd.HasValue)
                 {
-                    SceneComponentKind kind = ComponentCatalog[i];
-                    if (selected.HasComponent(kind))
+                    editor.AddComponent(selected, autoAdd.Value);
+                    ImGui.CloseCurrentPopup();
+                    return;
+                }
+            }
+
+            ImGui.Dummy(new Vector2F(0f, 2f));
+            DrawCenteredMutedLabel(Loc.T("Component"));
+            ImGui.Separator();
+
+            if (query.Length == 0)
+            {
+                float categoriesHeight = MathF.Min(240f, (ComponentCategoryOrder.Length * 25f) + 4f);
+                SceneComponentKind? pickedFromCategory = null;
+                if (ImGui.BeginChild("##AddComponentCategories", new Vector2F(0f, categoriesHeight), false))
+                {
+                    bool anyAvailable = false;
+                    for (int c = 0; c < ComponentCategoryOrder.Length; c++)
                     {
-                        continue;
+                        string category = ComponentCategoryOrder[c];
+                        bool categoryAvailable = CategoryHasAvailableComponent(category, selected);
+                        anyAvailable |= categoryAvailable;
+                        if (!ImGui.BeginMenu(Loc.T(category), categoryAvailable))
+                        {
+                            continue;
+                        }
+
+                        for (int i = 0; i < ComponentCatalog.Length; i++)
+                        {
+                            SceneComponentKind kind = ComponentCatalog[i];
+                            if (!string.Equals(GetComponentCategoryKey(kind), category, StringComparison.Ordinal) ||
+                                selected.HasComponent(kind))
+                            {
+                                continue;
+                            }
+
+                            if (ImGui.MenuItem(ComponentLabel(kind) + "##addComponent" + i))
+                            {
+                                pickedFromCategory = kind;
+                                break;
+                            }
+                        }
+
+                        ImGui.EndMenu();
+                        if (pickedFromCategory.HasValue)
+                        {
+                            break;
+                        }
                     }
 
-                    anyAvailable = true;
-                    if (ImGui.Selectable(ComponentLabel(kind) + "##addComponent" + i))
+                    if (!anyAvailable)
                     {
-                        editor.AddComponent(selected, kind);
-                        ImGui.CloseCurrentPopup();
+                        ImGui.TextDisabled(Loc.T("All components attached."));
+                    }
+                }
+
+                ImGui.EndChild();
+                if (pickedFromCategory.HasValue)
+                {
+                    editor.AddComponent(selected, pickedFromCategory.Value);
+                    ImGui.CloseCurrentPopup();
+                    return;
+                }
+            }
+            else if (matches.Count == 0)
+            {
+                ImGui.Dummy(new Vector2F(0f, 2f));
+                DrawCenteredMutedLabel(Loc.T("No components found."));
+                ImGui.Dummy(new Vector2F(0f, 2f));
+            }
+            else
+            {
+                float matchesHeight = MathF.Min(240f, MathF.Max(30f, (matches.Count * 25f) + 4f));
+                SceneComponentKind? pickedFromSearch = null;
+                if (ImGui.BeginChild("##AddComponentResults", new Vector2F(0f, matchesHeight), false))
+                {
+                    string lastCategory = string.Empty;
+                    for (int i = 0; i < matches.Count; i++)
+                    {
+                        SceneComponentKind kind = matches[i];
+                        string category = GetComponentCategoryKey(kind);
+                        if (!string.Equals(category, lastCategory, StringComparison.Ordinal))
+                        {
+                            if (lastCategory.Length > 0)
+                            {
+                                ImGui.Dummy(new Vector2F(0f, 2f));
+                            }
+
+                            ImGui.TextDisabled(Loc.T(category));
+                            lastCategory = category;
+                        }
+
+                        float rowWidth = MathF.Max(80f, ImGui.GetContentRegionAvail().X);
+                        if (ImGui.Selectable(ComponentLabel(kind) + "##addComponentSearch" + i, false,
+                                ImGuiSelectableFlags.None, new Vector2F(rowWidth, 0f)))
+                        {
+                            pickedFromSearch = kind;
+                            break;
+                        }
+                    }
+                }
+
+                ImGui.EndChild();
+                if (pickedFromSearch.HasValue)
+                {
+                    editor.AddComponent(selected, pickedFromSearch.Value);
+                    ImGui.CloseCurrentPopup();
+                    return;
+                }
+            }
+
+            ImGui.Separator();
+            ImGui.TextDisabled(Loc.T("Custom Component"));
+            ImGui.SetNextItemWidth(-1f);
+            bool customSubmitted = ImGui.InputTextWithHint("##NewCustomComponentName",
+                Loc.T("Custom component name"), ref _newCustomComponentName,
+                (uint) SceneCustomComponent.MaxNameLength, ImGuiInputTextFlags.EnterReturnsTrue);
+            if (customSubmitted && TryAddCustomComponent(editor, selected))
+            {
+                ImGui.CloseCurrentPopup();
+                return;
+            }
+
+            bool canAddCustom = !editor.IsPlaying && !string.IsNullOrWhiteSpace(_newCustomComponentName);
+            ImGui.BeginDisabled(!canAddCustom);
+            if (ImGui.Button(Loc.T("Add Custom Component") + "##AddCustomComponentButton",
+                    new Vector2F(MathF.Max(120f, ImGui.GetContentRegionAvail().X), 26f)) &&
+                TryAddCustomComponent(editor, selected))
+            {
+                ImGui.EndDisabled();
+                ImGui.CloseCurrentPopup();
+                return;
+            }
+
+            ImGui.EndDisabled();
+        }
+
+        private bool TryAddCustomComponent(EditorState editor, SceneObject selected)
+        {
+            if (editor.IsPlaying || string.IsNullOrWhiteSpace(_newCustomComponentName))
+            {
+                return false;
+            }
+
+            if (editor.AddCustomComponent(selected, _newCustomComponentName) == null)
+            {
+                return false;
+            }
+
+            _newCustomComponentName = string.Empty;
+            return true;
+        }
+
+        /// <summary>Centers a muted section label across the current content width.</summary>
+        private static void DrawCenteredMutedLabel(string text)
+        {
+            float available = ImGui.GetContentRegionAvail().X;
+            float textWidth = EditorUi.MeasureText(text).X;
+            float startX = ImGui.GetCursorPosX();
+            ImGui.SetCursorPosX(startX + MathF.Max(0f, (available - textWidth) * 0.5f));
+            ImGui.TextDisabled(text);
+        }
+
+        /// <summary>Returns the Unity-style category key for a built-in component.</summary>
+        internal static string GetComponentCategoryKey(SceneComponentKind kind)
+        {
+            switch (kind)
+            {
+                case SceneComponentKind.Renderer:
+                    return "Rendering";
+                case SceneComponentKind.Physics2D:
+                    return "Physics";
+                case SceneComponentKind.Animator:
+                    return "Animation";
+                case SceneComponentKind.AudioSource:
+                    return "Audio";
+                case SceneComponentKind.GameplayBehavior:
+                case SceneComponentKind.NodeScript:
+                    return "Scripts";
+                default:
+                    return "Component";
+            }
+        }
+
+        /// <summary>Returns whether a category has at least one unattached component.</summary>
+        private static bool CategoryHasAvailableComponent(string categoryKey, SceneObject selected)
+        {
+            for (int i = 0; i < ComponentCatalog.Length; i++)
+            {
+                SceneComponentKind kind = ComponentCatalog[i];
+                if (string.Equals(GetComponentCategoryKey(kind), categoryKey, StringComparison.Ordinal) &&
+                    !selected.HasComponent(kind))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Filters unattached components by multi-token, case-insensitive name/category query.</summary>
+        internal static List<SceneComponentKind> SearchAvailableComponents(string query, SceneObject selected)
+        {
+            List<SceneComponentKind> matches = new List<SceneComponentKind>();
+            string[] tokens = (query ?? string.Empty).Trim().Split(new[] {' ', '\t'}, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < ComponentCatalog.Length; i++)
+            {
+                SceneComponentKind kind = ComponentCatalog[i];
+                if (selected != null && selected.HasComponent(kind))
+                {
+                    continue;
+                }
+
+                string haystack = ComponentLabel(kind) + " " + kind + " " + Loc.T(GetComponentCategoryKey(kind));
+                bool match = true;
+                for (int t = 0; t < tokens.Length; t++)
+                {
+                    if (haystack.IndexOf(tokens[t], StringComparison.OrdinalIgnoreCase) < 0)
+                    {
+                        match = false;
                         break;
                     }
                 }
 
-                if (!anyAvailable)
+                if (match)
                 {
-                    ImGui.TextDisabled(Loc.T("All components attached."));
+                    matches.Add(kind);
                 }
-
-                ImGui.Separator();
-                ImGui.SetNextItemWidth(220f);
-                bool submitted = ImGui.InputTextWithHint("##NewCustomComponentName", Loc.T("Custom component name"),
-                    ref _newCustomComponentName, (uint) SceneCustomComponent.MaxNameLength,
-                    ImGuiInputTextFlags.EnterReturnsTrue);
-                if (submitted && !string.IsNullOrWhiteSpace(_newCustomComponentName))
-                {
-                    if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
-                    {
-                        _newCustomComponentName = string.Empty;
-                        ImGui.CloseCurrentPopup();
-                    }
-                }
-
-                ImGui.BeginDisabled(string.IsNullOrWhiteSpace(_newCustomComponentName));
-                if (ImGui.Button(Loc.T("Add Custom Component") + "##AddCustomComponentButton"))
-                {
-                    if (editor.AddCustomComponent(selected, _newCustomComponentName) != null)
-                    {
-                        _newCustomComponentName = string.Empty;
-                        ImGui.CloseCurrentPopup();
-                    }
-                }
-
-                ImGui.EndDisabled();
-                ImGui.EndDisabled();
-                ImGui.EndPopup();
             }
+
+            return matches;
+        }
+
+        /// <summary>Selects the single exact/first result when Enter is pressed in the search field.</summary>
+        private static SceneComponentKind? ResolveEnterAddComponent(string query, List<SceneComponentKind> matches)
+        {
+            if (matches.Count == 0)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < matches.Count; i++)
+            {
+                if (string.Equals(ComponentLabel(matches[i]), query, StringComparison.OrdinalIgnoreCase))
+                {
+                    return matches[i];
+                }
+            }
+
+            return matches.Count == 1 ? matches[0] : (SceneComponentKind?) null;
+        }
+
+        /// <summary>Gets or sets the current component search text; used by native UI tests.</summary>
+        internal string ComponentSearchText
+        {
+            get => _componentSearch;
+            set => _componentSearch = value ?? string.Empty;
+        }
+
+        /// <summary>Opens the picker popup on the next render; used by native UI tests.</summary>
+        internal void RequestComponentPickerForTests()
+        {
+            _requestComponentPopupForTests = true;
         }
 
         /// <summary>Renders duplicate, delete and frame actions in a compact footer row.</summary>

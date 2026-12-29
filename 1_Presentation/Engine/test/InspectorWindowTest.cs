@@ -93,5 +93,58 @@ namespace Alis.App.Engine.Test
             Assert.True(drawData.Valid != 0);
             Assert.True(drawData.TotalVtxCount > 0);
         }
+
+        /// <summary>The component picker maps Unity-style categories and filters available components by search tokens.</summary>
+        [Fact]
+        public void ComponentPicker_SearchFiltersByCategoryAndHidesAttachedComponents()
+        {
+            Assert.Equal("Rendering", InspectorWindow.GetComponentCategoryKey(SceneComponentKind.Renderer));
+            Assert.Equal("Physics", InspectorWindow.GetComponentCategoryKey(SceneComponentKind.Physics2D));
+            Assert.Equal("Animation", InspectorWindow.GetComponentCategoryKey(SceneComponentKind.Animator));
+            Assert.Equal("Audio", InspectorWindow.GetComponentCategoryKey(SceneComponentKind.AudioSource));
+            Assert.Equal("Scripts", InspectorWindow.GetComponentCategoryKey(SceneComponentKind.GameplayBehavior));
+            Assert.Equal("Scripts", InspectorWindow.GetComponentCategoryKey(SceneComponentKind.NodeScript));
+
+            SceneObject target = new SceneObject { Id = 1, Name = "Picker Target" };
+            Assert.Contains(SceneComponentKind.Renderer, InspectorWindow.SearchAvailableComponents("render", target));
+            Assert.Contains(SceneComponentKind.Physics2D, InspectorWindow.SearchAvailableComponents("PHYS", target));
+            Assert.Contains(SceneComponentKind.Physics2D, InspectorWindow.SearchAvailableComponents("physics 2d", target));
+            Assert.Contains(SceneComponentKind.AudioSource, InspectorWindow.SearchAvailableComponents("audio source", target));
+            Assert.Contains(SceneComponentKind.GameplayBehavior, InspectorWindow.SearchAvailableComponents("scripts", target));
+            Assert.Contains(SceneComponentKind.NodeScript, InspectorWindow.SearchAvailableComponents("node", target));
+            Assert.DoesNotContain(SceneComponentKind.Renderer, InspectorWindow.SearchAvailableComponents("audio", target));
+            Assert.Empty(InspectorWindow.SearchAvailableComponents("not-a-component", target));
+
+            target.AddComponent(SceneComponentKind.Renderer);
+            Assert.Empty(InspectorWindow.SearchAvailableComponents("renderer", target));
+            Assert.DoesNotContain(SceneComponentKind.Renderer, InspectorWindow.SearchAvailableComponents("", target));
+        }
+
+        /// <summary>The Add Component popup renders category rows, search results and empty search states.</summary>
+        [NativeImGuiFact]
+        public void InspectorWindow_AddComponentPicker_RendersCategoriesAndSearch()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            SceneObject selected = spaceWork.Editor.Scene.Objects[0];
+            selected.Components = new System.Collections.Generic.List<SceneComponentKind>();
+            spaceWork.Editor.SelectObject(selected.Id);
+            InspectorWindow window = new InspectorWindow(spaceWork);
+            window.RequestComponentPickerForTests();
+
+            ImDrawData categoriesData = session.RenderWindow(window.Render);
+            Assert.True(categoriesData.Valid != 0);
+            Assert.True(categoriesData.TotalVtxCount > 0);
+
+            window.ComponentSearchText = "phys";
+            ImDrawData searchData = session.RenderWindow(window.Render);
+            Assert.True(searchData.Valid != 0);
+            Assert.True(searchData.TotalVtxCount > 0);
+
+            window.ComponentSearchText = "does-not-exist";
+            ImDrawData emptySearchData = session.RenderWindow(window.Render);
+            Assert.True(emptySearchData.Valid != 0);
+            Assert.True(emptySearchData.TotalVtxCount > 0);
+        }
     }
 }
