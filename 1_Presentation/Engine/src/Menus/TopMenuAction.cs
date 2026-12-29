@@ -1546,7 +1546,7 @@ namespace Alis.App.Engine.Menus
         /// </summary>
         private static void Stop()
         {
-            _spaceWork?.Editor?.Stop();
+            _spaceWork?.Editor?.StopAtCurrentFrame();
         }
 
         /// <summary>

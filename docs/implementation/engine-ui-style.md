@@ -144,8 +144,12 @@ see [sidebar-context-menu.md](sidebar-context-menu.md).
   menu bar; tabs use `Background` for the strip and `PanelAlt` for the active tab.
 - **Top playback bar:** keeps the menu bar `Background` and shows three centered rounded
   `Surface` buttons — Play, Stop and Reset — with semantic hover states and localized
-  tooltips. Starting or resetting play mode moves focus to the Game window so the running game
-  is visible immediately. The bar uses a taller frame padding and 30 px controls so it reads as a
+  tooltips. **Play** starts or resumes play mode. **Stop** draws the same square vector stop
+  glyph used by the audio/video transport and freezes the running scene at its current frame,
+  keeping that runtime snapshot visible; pressing Play resumes from the frozen frame. **Reset**
+  immediately stops play mode, resets the scene to its editor snapshot and returns to edit mode
+  ready for the next Play without starting it automatically. Starting Play or resetting the
+  scene focuses the Game window. The bar uses a taller frame padding and 30 px controls so it reads as a
   proper desktop toolbar instead of a thin strip. In in-window menu layouts the playback/tool
   bar is a dedicated second row below the application menu row; in native macOS windowed mode
   it is the only in-window top row. On the right at the same height sits the IDE-style work toolbar: a build button, the

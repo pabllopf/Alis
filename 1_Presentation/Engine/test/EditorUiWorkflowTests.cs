@@ -235,7 +235,8 @@ namespace Alis.App.Engine.Test
         }
 
         /// <summary>
-        ///     Starting or resetting play mode must show and focus the Game window.
+        ///     Starting play or resetting the scene must show and focus the Game window; Reset
+        ///     stops play mode and leaves the editor ready for a fresh Play.
         /// </summary>
         [Fact]
         public void SpaceWork_PlayAndFocusGame_ShowsGameWindowOnStartAndReset()
@@ -255,10 +256,15 @@ namespace Alis.App.Engine.Test
 
             spaceWork.ResetPlayAndFocusGame();
 
-            Assert.True(spaceWork.Editor.IsPlaying);
+            Assert.False(spaceWork.Editor.IsPlaying);
             Assert.False(spaceWork.Editor.IsPaused);
             Assert.Equal(0f, spaceWork.Editor.RuntimeTime);
+            Assert.Null(spaceWork.Editor.RuntimeScene);
             Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Game));
+
+            spaceWork.PlayAndFocusGame();
+            Assert.True(spaceWork.Editor.IsPlaying);
+            Assert.Equal(0f, spaceWork.Editor.RuntimeTime);
             spaceWork.Editor.Stop();
         }
 

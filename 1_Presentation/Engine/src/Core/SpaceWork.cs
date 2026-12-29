@@ -722,7 +722,8 @@ namespace Alis.App.Engine.Core
         }
 
         /// <summary>
-        ///     Restarts play mode from the scene snapshot and focuses the Game window.
+        ///     Stops play mode, resets the scene to its editor snapshot and focuses the Game
+        ///     window ready for the next Play.
         /// </summary>
         public void ResetPlayAndFocusGame()
         {

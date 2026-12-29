@@ -94,6 +94,9 @@ namespace Alis.App.Engine.Test
                 TopMenuAction.ExecuteMenuAction("Pause");
                 Assert.True(spaceWork.Editor.IsPaused);
                 TopMenuAction.ExecuteMenuAction("Stop");
+                Assert.True(spaceWork.Editor.IsPlaying);
+                Assert.True(spaceWork.Editor.IsPaused);
+                spaceWork.Editor.Stop();
                 Assert.False(spaceWork.Editor.IsPlaying);
 
                 int count = spaceWork.Editor.Scene.Objects.Count;

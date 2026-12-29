@@ -456,18 +456,58 @@ namespace Alis.App.Engine.Test.Editor
         }
 
         /// <summary>
-        ///     ResetPlay must restart play mode from the current editor scene snapshot.
+        ///     StopAtCurrentFrame must freeze the running scene at the current frame without
+        ///     discarding the runtime snapshot or resetting its time.
         /// </summary>
         [Fact]
-        public void EditorState_ResetPlay_RestartsRuntimeFromEditorSnapshot()
+        public void EditorState_StopAtCurrentFrame_FreezesRuntimeAtFrame()
+        {
+            EditorState editor = new EditorState();
+            editor.Play();
+            editor.Tick(0.05f);
+            float frozenTime = editor.RuntimeTime;
+            SceneDocument frozenScene = editor.RuntimeScene;
+            SceneObject frozenObject = frozenScene.FindObject(editor.Scene.Objects[0].Id);
+            Vector2F frozenPosition = frozenObject.Position;
+            Assert.True(frozenTime > 0f);
+
+            editor.StopAtCurrentFrame();
+
+            Assert.True(editor.IsPlaying);
+            Assert.True(editor.IsPaused);
+            Assert.Same(frozenScene, editor.RuntimeScene);
+            Assert.Equal(frozenTime, editor.RuntimeTime);
+            Assert.Equal(frozenPosition, frozenObject.Position);
+            editor.Tick(0.05f);
+            Assert.Equal(frozenTime, editor.RuntimeTime);
+            Assert.Equal(frozenPosition, frozenObject.Position);
+            editor.Stop();
+        }
+
+        /// <summary>
+        ///     ResetPlay must stop play mode, reset the scene to its editor snapshot and leave
+        ///     the editor ready for a fresh Play instead of starting it automatically.
+        /// </summary>
+        [Fact]
+        public void EditorState_ResetPlay_StopsAndResetsReadyForPlay()
         {
             EditorState editor = new EditorState();
             SceneObject origin = editor.Scene.Objects[0];
+            Vector2F editorPosition = origin.Position;
             editor.Play();
             editor.Tick(0.05f);
             Assert.True(editor.RuntimeTime > 0f);
 
             editor.ResetPlay();
+
+            Assert.False(editor.IsPlaying);
+            Assert.False(editor.IsPaused);
+            Assert.Equal(0f, editor.RuntimeTime);
+            Assert.Null(editor.RuntimeScene);
+            Assert.Null(editor.Runtime);
+            Assert.Equal(editorPosition, editor.Scene.FindObject(origin.Id).Position);
+
+            editor.Play();
 
             Assert.True(editor.IsPlaying);
             Assert.False(editor.IsPaused);
@@ -476,7 +516,7 @@ namespace Alis.App.Engine.Test.Editor
             Assert.Equal(editor.Scene.Objects.Count, editor.RuntimeScene.Objects.Count);
             SceneObject resetObject = editor.RuntimeScene.FindObject(origin.Id);
             Assert.NotNull(resetObject);
-            Assert.Equal(editor.Scene.FindObject(origin.Id).Position, resetObject.Position);
+            Assert.Equal(editorPosition, resetObject.Position);
             editor.Stop();
         }
 

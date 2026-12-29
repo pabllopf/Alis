@@ -234,6 +234,23 @@ namespace Alis.App.Engine.Menus
         }
 
         /// <summary>
+        ///     Draws the same square vector stop glyph used by the audio/video transport controls
+        ///     centered inside the top-bar Stop button.
+        /// </summary>
+        private static void DrawTopBarStopIcon(Vector2F buttonMin, Vector2F buttonMax, bool highlighted)
+        {
+            const float iconSide = 18f;
+            Vector2F center = new Vector2F((buttonMin.X + buttonMax.X) * 0.5f,
+                (buttonMin.Y + buttonMax.Y) * 0.5f);
+            Vector2F iconMin = new Vector2F(center.X - (iconSide * 0.5f), center.Y - (iconSide * 0.5f));
+            Vector2F iconMax = new Vector2F(center.X + (iconSide * 0.5f), center.Y + (iconSide * 0.5f));
+            uint color = ImGui.GetColorU32(highlighted
+                ? EditorTheme.TextPrimary
+                : EditorIcons.ColorFor(EditorIconKind.Stop));
+            EditorIcons.Draw(ImGui.GetWindowDrawList(), EditorIconKind.Stop, iconMin, iconMax, color);
+        }
+
+        /// <summary>
         ///     Renders the centered playback controls and the project/tool toolbar on the right.
         /// </summary>
         private void RenderControlButtons()
@@ -261,11 +278,14 @@ namespace Alis.App.Engine.Menus
             }
 
             ImGui.SameLine(0f, spacing);
-            if (ImGui.Button($"{FontAwesome5.Stop}##TopBarStop", new Vector2F(buttonWidth, buttonHeight)))
+            if (ImGui.Button("##TopBarStop", new Vector2F(buttonWidth, buttonHeight)))
             {
-                SpaceWork?.Editor?.Stop();
-                Logger.Info("Stopped.");
+                SpaceWork?.Editor?.StopAtCurrentFrame();
+                Logger.Info("Stopped at current frame.");
             }
+
+            DrawTopBarStopIcon(ImGui.GetItemRectMin(), ImGui.GetItemRectMax(),
+                ImGui.IsItemHovered() || ImGui.IsItemActive());
 
             if (ImGui.IsItemHovered())
             {

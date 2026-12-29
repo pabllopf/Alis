@@ -330,11 +330,18 @@ namespace Alis.App.Engine.Test.Menus
                 TopMenuAction.ExecuteMenuAction("Pause");
                 Assert.False(editor.IsPaused);
                 TopMenuAction.ExecuteMenuAction("Reset Play");
-                Assert.True(editor.IsPlaying);
+                Assert.False(editor.IsPlaying);
                 Assert.False(editor.IsPaused);
                 Assert.Equal(0f, editor.RuntimeTime);
+                Assert.Null(editor.RuntimeScene);
+                TopMenuAction.ExecuteMenuAction("Play");
+                editor.Tick(0.1f);
+                float frozenTime = editor.RuntimeTime;
                 TopMenuAction.ExecuteMenuAction("Stop");
-                Assert.False(editor.IsPlaying);
+                Assert.True(editor.IsPlaying);
+                Assert.True(editor.IsPaused);
+                Assert.Equal(frozenTime, editor.RuntimeTime);
+                editor.Stop();
 
                 GraphicsRenderOptions graphics = EngineRuntimeSettings.Graphics;
                 GraphicsQualityPreset quality = graphics.Quality;

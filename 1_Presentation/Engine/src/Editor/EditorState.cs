@@ -2390,6 +2390,23 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
+        ///     Freezes the running scene at its current frame while keeping the runtime snapshot
+        ///     and rendered state visible. Pressing Play resumes from the frozen frame; use
+        ///     <see cref="ResetPlay" /> or <see cref="Stop" /> to leave play mode entirely.
+        /// </summary>
+        public void StopAtCurrentFrame()
+        {
+            if (!IsPlaying)
+            {
+                SetStatus(Loc.T("Stopped"));
+                return;
+            }
+
+            IsPaused = true;
+            SetStatus(Loc.T("Stopped"));
+        }
+
+        /// <summary>
         ///     Stops play mode and discards the runtime snapshot.
         /// </summary>
         public void Stop()
@@ -2410,12 +2427,14 @@ namespace Alis.App.Engine.Editor
         }
 
         /// <summary>
-        ///     Restarts play mode from the current editor scene snapshot.
+        ///     Stops play mode, resets the scene to its editor snapshot and leaves the editor ready
+        ///     for the next Play without starting it automatically.
         /// </summary>
         public void ResetPlay()
         {
             Stop();
-            Play();
+            SceneSimulation.Reset(Scene);
+            RuntimeTime = 0f;
             SetStatus(Loc.T("Play mode reset."));
         }
 
