@@ -1112,6 +1112,9 @@ namespace Alis.App.Engine.Editor
         /// <summary>Pastes the clipboard object at the current view center.</summary>
         public SceneObject PasteAtViewCenter() => PasteFromClipboard(ViewCenter);
 
+        /// <summary>Pastes the clipboard object centered at the supplied world position.</summary>
+        public SceneObject PasteAt(Vector2F position) => PasteFromClipboard(position);
+
         /// <summary>
         /// Pastes the from clipboard using the specified target center
         /// </summary>

@@ -189,6 +189,18 @@ reload, external retarget, gameplay AI, etc.) remain out of scope or deferred.
   completion and failure (`Build failed at HH:mm:ss`), failed Git operations, script errors and
   menu exceptions now publish notifications. See [notifications-window.md](notifications-window.md).
 
+## Unity-style GameObject context menu (29/12/2026)
+
+- Added shared `GameObjectContextMenu` for Scene viewport and Hierarchy right-clicks with
+  clipboard (`Cut`/`Copy`/`Paste`/`Paste Special`), `Rename`, `Duplicate`, `Delete`, selection
+  extensions, `Find References In Scene`, `Create Empty`/`Create Empty Child`, `2D Object`,
+  `Audio`, `UI`, `Rendering`, `Gameplay` and `Physics 2D` submenus, view alignment actions,
+  `Toggle Active State` and `Properties...`.
+- Added `EditorState.PasteAt`, reference discovery across camera follow, joints, behaviors,
+  actions and shared assets, and hierarchy left-click selection that reveals the selected
+  object's components in the Inspector. See
+  [gameobject-context-menu.md](gameobject-context-menu.md).
+
 ## Alis app icon redesign (29/12/2026)
 
 - Replaced the legacy cream circular gamepad logo with a modern rounded-square blue gradient app

@@ -750,22 +750,7 @@ namespace Alis.App.Engine.Windows
                 return;
             }
 
-            if (ImGui.MenuItem(Loc.T("Duplicate")))
-            {
-                DuplicateContextObject(editor);
-            }
-
-            if (ImGui.MenuItem(Loc.T("Delete")))
-            {
-                DeleteContextObject(editor);
-            }
-
-            ImGui.Separator();
-            if (ImGui.MenuItem(Loc.T("Frame")))
-            {
-                FrameContextObject(editor);
-            }
-
+            GameObjectContextMenu.Render(SpaceWork, editor, target);
             ImGui.EndPopup();
         }
 

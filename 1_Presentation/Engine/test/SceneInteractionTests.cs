@@ -164,5 +164,54 @@ namespace Alis.App.Engine.Test
             Assert.Null(editor.Scene.FindObject(clicked.Id));
             Assert.NotNull(editor.Scene.FindObject(selected.Id));
         }
+
+        /// <summary>
+        ///     GameObject context-menu actions support pasting at a position, scene reference search,
+        ///     active toggling with undo, and hierarchy selection revealing Inspector components.
+        /// </summary>
+        [NativeImGuiFact]
+        public void GameObjectContextMenu_ActionsWorkAndHierarchySelectionRevealsInspector()
+        {
+            using NativeImGuiSession session = NativeImGuiSession.Create();
+            SpaceWork spaceWork = session.CreateSpaceWorkWithFonts();
+            EditorState editor = spaceWork.Editor;
+            editor.Scene.Objects.Clear();
+            SceneObject target = editor.CreateObject(SceneShapeKind.Rectangle, new Vector2F(200f, 200f));
+            SceneObject follower = editor.CreateObject(SceneShapeKind.Circle, new Vector2F(420f, 200f));
+            follower.Behaviors.Add(new SceneBehavior
+            {
+                Kind = SceneBehaviorKind.FollowTarget,
+                TargetObjectId = target.Id
+            });
+
+            editor.SelectObject(target.Id);
+            editor.SnapEnabled = false;
+            Assert.True(editor.CopySelected());
+            SceneObject pasted = editor.PasteAt(new Vector2F(640f, 360f));
+            Assert.NotNull(pasted);
+            Assert.Equal(640f, pasted.Position.X);
+            Assert.Equal(360f, pasted.Position.Y);
+
+            editor.DeselectAll();
+            int references = GameObjectContextMenu.FindReferences(editor, target);
+            Assert.True(references >= 1);
+            Assert.True(editor.IsSelected(follower.Id));
+            Assert.Contains("references", editor.StatusMessage);
+
+            bool active = target.Active;
+            GameObjectContextMenu.ToggleActiveState(editor, target);
+            Assert.NotEqual(active, target.Active);
+            Assert.True(editor.Undo());
+            Assert.Equal(active, editor.Scene.FindObject(target.Id).Active);
+
+            spaceWork.ToolWindows.Hide(EditorToolWindowId.Inspector);
+            SolutionWindow hierarchy = new SolutionWindow(spaceWork);
+            hierarchy.SelectHierarchyObject(editor, follower);
+            Assert.Equal(follower.Id, editor.SelectedObjectId);
+            Assert.True(spaceWork.ToolWindows.IsVisible(EditorToolWindowId.Inspector));
+            ImDrawData inspectorData = session.RenderWindow(spaceWork.InspectorWindow.Render);
+            Assert.True(inspectorData.Valid != 0);
+            Assert.True(inspectorData.TotalVtxCount > 0);
+        }
     }
 }

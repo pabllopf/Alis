@@ -126,7 +126,7 @@ namespace Alis.App.Engine.Windows
         /// </summary>
         /// <param name="editor">The editor</param>
         /// <param name="filter">The filter</param>
-        private static void RenderObjects(EditorState editor, string filter)
+        private void RenderObjects(EditorState editor, string filter)
         {
             List<SceneObject> ordered = new List<SceneObject>(editor.Scene.Objects);
             ordered.Sort((a, b) =>
@@ -170,7 +170,7 @@ namespace Alis.App.Engine.Windows
                     }
                     else
                     {
-                        editor.SelectObject(sceneObject.Id);
+                        SelectHierarchyObject(editor, sceneObject);
                         if (ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left))
                         {
                             editor.FrameSelected();
@@ -180,25 +180,7 @@ namespace Alis.App.Engine.Windows
 
                 if (ImGui.BeginPopupContextItem("##ObjectContext"))
                 {
-                    if (ImGui.MenuItem(Loc.T("Duplicate")))
-                    {
-                        editor.SelectObject(sceneObject.Id);
-                        editor.DuplicateSelected();
-                    }
-
-                    if (ImGui.MenuItem(Loc.T("Delete")))
-                    {
-                        editor.SelectObject(sceneObject.Id);
-                        editor.DeleteSelected();
-                    }
-
-                    ImGui.Separator();
-                    if (ImGui.MenuItem(Loc.T("Frame")))
-                    {
-                        editor.SelectObject(sceneObject.Id);
-                        editor.FrameSelected();
-                    }
-
+                    GameObjectContextMenu.Render(SpaceWork, editor, sceneObject);
                     ImGui.EndPopup();
                 }
 
@@ -219,6 +201,33 @@ namespace Alis.App.Engine.Windows
                 }
 
                 ImGui.PopId();
+            }
+        }
+
+        /// <summary>Selects a hierarchy object and reveals its Inspector components.</summary>
+        internal void SelectHierarchyObject(EditorState editor, SceneObject sceneObject)
+        {
+            if (editor == null || sceneObject == null)
+            {
+                return;
+            }
+
+            editor.SelectObject(sceneObject.Id);
+            editor.SetStatus(Loc.F("Selected {0}", sceneObject.Name));
+            RevealInspectorIfHidden();
+        }
+
+        /// <summary>Shows and focuses the Inspector when a hierarchy object is selected.</summary>
+        private void RevealInspectorIfHidden()
+        {
+            if (SpaceWork?.ToolWindows == null)
+            {
+                return;
+            }
+
+            if (!SpaceWork.ToolWindows.IsVisible(EditorToolWindowId.Inspector))
+            {
+                SpaceWork.ToolWindows.ShowAndFocus(EditorToolWindowId.Inspector);
             }
         }
 
