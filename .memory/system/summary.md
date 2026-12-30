@@ -109,3 +109,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 1
 Status: DONE
 ```
+
+## 4_Operation/Graphic/src/OpenGL/TextureUploader.cs
+
+```text
+File: 4_Operation/Graphic/src/OpenGL/TextureUploader.cs
+CoverageBefore: 29.8%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 5
+Status: DONE
+```
