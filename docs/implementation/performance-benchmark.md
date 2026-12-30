@@ -106,3 +106,41 @@ three targeted hot paths improved.
 - `Alis.Test` still has only the two pre-existing `ApplicationCatalogGeneratorTest` namespace
   assertion failures (`Alis.Test.CatalogTestGame` vs generated
   `Alis.Test.Generator.CatalogTestGame`), unchanged by this pass.
+
+## Follow-up pass: bitmap-font line scanning (30/12/2026)
+
+### Problem
+
+`BitmapFont.MeasureWidth` and `MeasureHeight` scanned every UTF-16 code unit in managed loops
+to locate line breaks. The existing `BitmapFont_MeasureWidth` benchmark (1024 measurements of a
+113-character single-line UI label per operation) showed the per-character branch dominating the
+cost even though the label contained no line break.
+
+### Optimization
+
+The measurement helpers now use `string.IndexOf('\n')` (and the indexed overload for subsequent
+lines) to delegate line-break discovery to the runtime's vectorized character search. The
+single-line fast path returns directly, while multiline width still selects the widest line and
+height still counts every line. Behavior for empty input, trailing newlines, consecutive
+newlines, scale factors and UTF-16 code-unit counts is unchanged.
+
+### Benchmark evidence
+
+Environment: Apple M3 Max, .NET 8.0.27, Arm64 RyuJIT, Release build, `QuickConfig` (3 warmup,
+3 measured iterations, in-process emit toolchain).
+
+| Benchmark | Before | After | Change |
+|---|---:|---:|---:|
+| `BitmapFont_MeasureWidth` | 48.59 us | 8.575 us | **-82.4% (5.67x faster)** |
+
+Both runs allocated 0 bytes per operation. Raw reports are stored in
+`.memory/knowledge/benchmark-results/bitmapfont-before/` and
+`.memory/knowledge/benchmark-results/bitmapfont-after/`.
+
+### Tests and compatibility
+
+- Added `BitmapFontMeasureCoverageTests` with characterization cases for null/empty input,
+  scaling, multiline widest-line selection, consecutive/trailing newlines and UTF-16 code units.
+- Full `Alis.Core.Graphic.Test`: **2176 passed, 0 failed, 613 skipped**.
+- `Alis.Sample.Flappy.Bird` desktop `net8.0` build succeeds with 0 warnings and 0 errors.
+- Uses only `string.IndexOf`, available across `netstandard2.0` to `net10.0` and all platforms.

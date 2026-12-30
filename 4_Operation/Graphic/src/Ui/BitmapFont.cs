@@ -201,27 +201,29 @@ namespace Alis.Core.Graphic.Ui
                 return 0f;
             }
 
-            int widest = 0;
-            int current = 0;
-            for (int i = 0; i < text.Length; i++)
+            int firstNewline = text.IndexOf('\n');
+            if (firstNewline < 0)
             {
-                if (text[i] == '\n')
-                {
-                    if (current > widest)
-                    {
-                        widest = current;
-                    }
-
-                    current = 0;
-                    continue;
-                }
-
-                current++;
+                return text.Length * Advance * scale;
             }
 
-            if (current > widest)
+            int widest = firstNewline;
+            int lineStart = firstNewline + 1;
+            while (lineStart < text.Length)
             {
-                widest = current;
+                int nextNewline = text.IndexOf('\n', lineStart);
+                int lineLength = nextNewline < 0 ? text.Length - lineStart : nextNewline - lineStart;
+                if (lineLength > widest)
+                {
+                    widest = lineLength;
+                }
+
+                if (nextNewline < 0)
+                {
+                    break;
+                }
+
+                lineStart = nextNewline + 1;
             }
 
             return widest * Advance * scale;
@@ -241,12 +243,11 @@ namespace Alis.Core.Graphic.Ui
             }
 
             int lines = 1;
-            for (int i = 0; i < text.Length; i++)
+            int newline = text.IndexOf('\n');
+            while (newline >= 0)
             {
-                if (text[i] == '\n')
-                {
-                    lines++;
-                }
+                lines++;
+                newline = text.IndexOf('\n', newline + 1);
             }
 
             return lines * LineHeight * scale;
