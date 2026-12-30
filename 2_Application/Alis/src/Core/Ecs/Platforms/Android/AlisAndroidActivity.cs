@@ -63,6 +63,12 @@ namespace Alis.Core.Ecs.Platforms.Android
                 return;
             }
 
+            if (OperatingSystem.IsAndroidVersionAtLeast(33))
+            {
+                Finish();
+                return;
+            }
+
             base.OnBackPressed();
         }
 

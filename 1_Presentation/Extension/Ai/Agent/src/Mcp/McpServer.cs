@@ -807,8 +807,13 @@ namespace Alis.Extension.Ai.Agent
                 throw new ArgumentNullException(nameof(server));
             }
 
+#if ANDROID || IOS
+            input = input ?? new StringReader(string.Empty);
+            output = output ?? new StringWriter(CultureInfo.InvariantCulture);
+#else
             input = input ?? Console.In;
             output = output ?? Console.Out;
+#endif
             string line;
             while ((line = input.ReadLine()) != null)
             {

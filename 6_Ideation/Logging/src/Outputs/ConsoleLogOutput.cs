@@ -86,6 +86,9 @@ namespace Alis.Core.Aspect.Logging.Outputs
             }
 
             string formatted = _formatter.Format(entry);
+#if ANDROID || IOS
+            Console.WriteLine(formatted);
+#else
             ConsoleColor originalColor;
             try
             {
@@ -114,6 +117,7 @@ namespace Alis.Core.Aspect.Logging.Outputs
                     // Ignore consoles that cannot restore colors.
                 }
             }
+#endif
         }
 
         /// <summary>

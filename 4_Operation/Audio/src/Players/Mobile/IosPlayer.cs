@@ -10,7 +10,7 @@ using Foundation;
 namespace Alis.Core.Audio.Players
 {
     /// <summary>iOS AVAudioPlayer implementation of the Alis audio player contract.</summary>
-    internal sealed class IosPlayer : IPlayer
+    internal sealed class IosPlayer : IPlayer, IDisposable
     {
         private AVAudioPlayer _player;
         private bool _playing;
@@ -53,6 +53,12 @@ namespace Alis.Core.Audio.Players
             _playing = true;
             _paused = false;
             return Task.CompletedTask;
+        }
+
+        /// <inheritdoc />
+        public void Dispose()
+        {
+            StopInternal();
         }
 
         /// <inheritdoc />

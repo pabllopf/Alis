@@ -212,11 +212,16 @@ namespace Alis.Extension.Language.Dialogue
 #endif
             
 
+#if ANDROID || IOS
+            // Mobile targets have no standard console input; dialogs are driven by the UI.
+            return;
+#else
             int choice = Convert.ToInt32(Console.ReadLine()) - 1;
             if ((choice >= 0) && (choice < dialog.Options.Count))
             {
                 dialog.Options[choice].Action?.Invoke();
             }
+#endif
         }
 
         /// <summary>
