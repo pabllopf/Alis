@@ -44,6 +44,8 @@ namespace Alis.App.Engine.Test
             Assert.Contains(".config/mobile/android/AlisMainActivity.cs", targets);
             Assert.Contains(".config/mobile/ios/AlisMobileMain.cs", targets);
             Assert.Contains(".config/mobile/ios/Info.plist", targets);
+            Assert.Contains("Module samples outside Presentation/Application", targets);
+            Assert.Contains("!$(AlisProjectDirNormalized.Contains('/1_Presentation/'))", targets);
 
             Assert.Contains("_AlisOverrideIosSimulatorRunArguments", targets);
             Assert.Contains("launch_ios_simulator.sh", targets);
@@ -62,11 +64,51 @@ namespace Alis.App.Engine.Test
             string library = File.ReadAllText(Path.Combine(root, ".config", "Library.props"));
             Assert.Contains("net10.0-ios", library);
             Assert.Contains("net10.0-android", library);
+            Assert.Contains("<AndroidNativeLibrary Remove=\"$(ProjectDir)runtimes/**\"/>", library);
+            Assert.Contains("<AndroidNativeLibrary Remove=\"runtimes/**\"/>", library);
+            Assert.Contains("not Android ABI libraries", library);
 
             Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "android", "AlisMainActivity.cs")));
             Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "android", "Resources", "values", "strings.xml")));
             Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "ios", "AlisMobileMain.cs")));
             Assert.True(File.Exists(Path.Combine(root, ".config", "mobile", "ios", "Info.plist")));
+
+            foreach (string relativeProject in new[]
+                     {
+                         "1_Presentation/Extension/Graphic/Direct3D/src/Alis.Extension.Graphic.Direct3D.csproj",
+                         "1_Presentation/Extension/Graphic/Metal/src/Alis.Extension.Graphic.Metal.csproj",
+                         "1_Presentation/Extension/Graphic/OpenGL/src/Alis.Extension.Graphic.OpenGL.csproj",
+                         "1_Presentation/Extension/Graphic/Vulkan/src/Alis.Extension.Graphic.Vulkan.csproj"
+                     })
+            {
+                string projectText = File.ReadAllText(Path.Combine(root, relativeProject));
+                Assert.Contains("_AlisIsAndroid", projectText);
+                Assert.Contains("_AlisIsIos", projectText);
+                Assert.Contains("net8.0</TargetFrameworks>", projectText);
+            }
+        }
+
+        /// <summary>
+        /// Tests that every executable sample project has an Android manifest template for Android builds and IDE launch.
+        /// </summary>
+        [Fact]
+        public void AllExecutableSamples_HaveAndroidManifestTemplate()
+        {
+            string root = FindRoot();
+            int sampleCount = 0;
+            foreach (string project in Directory.GetFiles(root, "*.csproj", SearchOption.AllDirectories))
+            {
+                string normalized = project.Replace('\\', '/');
+                if (!normalized.Contains("/sample/") && !normalized.Contains("/samples/")) continue;
+                if (normalized.Contains("/obj/") || normalized.Contains("/bin/") || normalized.Contains("/test/")) continue;
+                if (!File.ReadAllText(project).Contains("<OutputType>Exe</OutputType>")) continue;
+                sampleCount++;
+                string manifest = Path.Combine(Path.GetDirectoryName(project) ?? string.Empty, "AndroidManifest.xml");
+                Assert.True(File.Exists(manifest), "Missing AndroidManifest.xml: " + manifest);
+                Assert.Contains("android.permission.INTERNET", File.ReadAllText(manifest));
+            }
+
+            Assert.True(sampleCount >= 60, "Expected all executable samples to be checked, found " + sampleCount);
         }
 
         /// <summary>

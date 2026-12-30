@@ -78,6 +78,12 @@
         <AndroidResource Include="$(SolutionDir).config/mobile/android/Resources/values/strings.xml" Link="Resources/values/strings.xml" />
     </ItemGroup>
 
+    <!-- Module samples outside Presentation/Application become mobile apps too; they need the shared host from Alis. -->
+    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Android' OR '$(AlisMobilePlatform)' == 'Ios'">
+        <ProjectReference Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"
+                          Condition="!$(AlisProjectDirNormalized.Contains('/1_Presentation/')) AND !$(AlisProjectDirNormalized.Contains('/2_Application/'))" />
+    </ItemGroup>
+
     <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Ios'">
         <Compile Include="$(SolutionDir).config/mobile/ios/AlisMobileMain.cs" Link="AlisMobile/AlisMobileMain.cs" />
         <None Include="$(SolutionDir).config/mobile/ios/Info.plist" Link="Info.plist" LogicalName="Info.plist" Condition="!Exists('$(ProjectDir)Info.plist')" />

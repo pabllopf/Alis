@@ -2,8 +2,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <Import Project="$(SolutionDir).config/Config.props" />
     <PropertyGroup>
-        <TargetFrameworks>net8.0</TargetFrameworks>
-        <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' != 'browser-wasm'">win-x64;win-x86;linux-x64;linux-arm64;linux-arm;osx-x64;osx-arm64</RuntimeIdentifiers>
+        <TargetFrameworks Condition="'$(_AlisIsAndroid)' != 'true' AND '$(_AlisIsIos)' != 'true'">net8.0</TargetFrameworks>
+        <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' != 'browser-wasm' AND '$(_AlisIsAndroid)' != 'true' AND '$(_AlisIsIos)' != 'true'">win-x64;win-x86;linux-x64;linux-arm64;linux-arm;osx-x64;osx-arm64</RuntimeIdentifiers>
         <OutDir>bin/$(Configuration)/$(RuntimeIdentifier)/lib/$(TargetFramework)/</OutDir>
         <OutDir Condition="($(AssemblyName.Contains('Sample')) OR $(AssemblyName.Contains('App'))) AND $(AssemblyName.Contains('Test')) == false">bin/$(Configuration)/$(RuntimeIdentifier)/lib/</OutDir>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

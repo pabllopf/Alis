@@ -172,7 +172,17 @@
         <None Remove="$(ProjectDir)runtimes/**"/>
     </ItemGroup>
 
-    <ItemGroup>
+    <!--
+        Android's default items glob every .so below the project directory. The desktop
+        runtime assets under runtimes/ are not Android ABI libraries and must not be packed
+        into mobile apps.
+    -->
+    <ItemGroup Condition="'$(_AlisIsAndroid)' == 'true'">
+        <AndroidNativeLibrary Remove="$(ProjectDir)runtimes/**"/>
+        <AndroidNativeLibrary Remove="runtimes/**"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(_AlisIsAndroid)' != 'true' AND '$(_AlisIsIos)' != 'true'">
         <None Include="runtimes/**" Pack="true" PackagePath="runtimes/" Visible="false" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never"/>
     </ItemGroup>
 
