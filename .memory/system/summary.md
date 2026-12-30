@@ -69,3 +69,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 2
 Status: DONE
 ```
+
+## 4_Operation/Graphic/src/Ui/UiBatch.cs
+
+```text
+File: 4_Operation/Graphic/src/Ui/UiBatch.cs
+CoverageBefore: 2.4%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 5
+Status: DONE
+```
