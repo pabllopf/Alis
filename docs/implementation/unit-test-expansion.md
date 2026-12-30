@@ -1,4 +1,4 @@
-# Unit Test Expansion to 50,000+ Passing Tests
+# Unit Test Expansion to 60,000+ Tests
 
 The suite was expanded with explicit, individually discovered xUnit cases for previously untested
 edge conditions. Every case is declared as a concrete `InlineData` row or dedicated test method;
@@ -30,8 +30,22 @@ no runtime-generated test discovery (`MemberData`/`ClassData`) or placeholder as
 - `JsonAndLocalizationCaseMatrixTests` (Data): escape detection and unescaping across standard,
   Unicode and malformed sequences; parser handling of strings, primitives, nested raw JSON,
   whitespace and string-dictionary filtering; language-code normalization.
+- `VectorMatrixShapeExtendedCaseMatrixTests` (Core.Aspect.Math): affine and quaternion vector
+  transforms, normal transforms, reflections, clamping, square roots, normalization, cross/dot
+  products and lengths, Vector4F indexing, quaternion negation/equality, Matrix2X2/3X2/4X4
+  arithmetic and factories, rectangle containment grids and color byte construction.
+- `CustomMathFHelperExtendedCaseMatrixTests` (Core.Aspect.Math): CustomMathF clamp/min/max/abs,
+  half-up rounding, exponentiation and Newton square roots over broad numeric grids; Helper
+  clamp, lerp extrapolation, distances, min/max, barycentric weights, Catmull-Rom and Hermite
+  splines, smooth-step, angle conversions, angle wrapping and power-of-two detection.
+
+## Regression fixes
+
+- Moved the macOS startup hook types for the SFML, GLFW and Core.Graphic test hosts into the
+  global namespace so `DOTNET_STARTUP_HOOKS` can resolve `StartupHook`.
+- Updated generator catalog expectations for the test namespaces moved by the test reorganisation.
 
 ## Verification
 
-- Full solution suite: 39 test projects, **50,454 passed**, **0 failed**, 648 skipped
-  (51,102 total tests discovered).
+- Full solution suite: 70 test projects, **60,409 passed**, **0 failed**, 648 skipped
+  (61,057 total tests discovered).

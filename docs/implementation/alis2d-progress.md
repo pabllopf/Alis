@@ -548,3 +548,19 @@ asset metadata/import chain and standalone asset serialization debt.
   project materials, tint/opacity/alpha cutoff/texture override/scalar properties, validation,
   deterministic JSON codec, scene/prefab/Inspector integration and software/GL color resolution.
 - **Tests:** `SceneRenderPipeline2DTests` added (7 tests); full `Engine.Test` **2384 passed / 0 failed**.
+
+
+## Test stability and expansion beyond 60,000 discovered tests (30/12/2026)
+
+- Fixed the SFML, GLFW and Core.Graphic macOS test hosts by placing `StartupHook` types in the
+  global namespace so `DOTNET_STARTUP_HOOKS` can resolve them and the main-thread native
+  workers execute before the test runner.
+- Aligned generator catalog assertions with the moved test namespaces for the application
+  catalog and math shape catalog tests.
+- Added two explicit `InlineData` case-matrix files in `Alis.Core.Aspect.Math.Test` covering
+  vector affine/quaternion transforms, reflections, clamping, normalization, cross/dot products,
+  Matrix2X2/3X2/4X4 arithmetic and factories, rectangle containment, colors, CustomMathF
+  primitives and Helper interpolation/angle/power-of-two helpers. Every case is statically
+  declared with concrete expected values; no runtime-generated discovery is used.
+- Full solution verification: 70 test projects, **60,409 passed**, **0 failed**, 648 skipped
+  (61,057 total tests discovered). Details are in `docs/implementation/unit-test-expansion.md`.
