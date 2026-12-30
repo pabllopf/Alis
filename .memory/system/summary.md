@@ -129,3 +129,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 1
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Glfw/src/Vulkan.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Glfw/src/Vulkan.cs
+CoverageBefore: 45.5%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 2
+Status: DONE
+```
