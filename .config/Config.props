@@ -22,6 +22,9 @@
         <AlisGeneratorMode Condition="'$(AlisGeneratorMode)' == ''">false</AlisGeneratorMode>
         <AlisTestMode Condition="'$(AlisTestMode)' == '' AND ($(AlisProjectDirNormalized.Contains('/test/')) OR $(MSBuildProjectName.EndsWith('.Test')))">true</AlisTestMode>
         <AlisTestMode Condition="'$(AlisTestMode)' == ''">false</AlisTestMode>
+        <!-- Only sample projects become native mobile app heads; desktop tools such as the installer stay desktop. -->
+        <_AlisIsSample>false</_AlisIsSample>
+        <_AlisIsSample Condition="$(AlisProjectDirNormalized.Contains('/sample/')) OR $(AlisProjectDirNormalized.EndsWith('/sample')) OR $(AlisProjectDirNormalized.Contains('/samples/')) OR $(AlisProjectDirNormalized.EndsWith('/samples'))">true</_AlisIsSample>
         <!-- Analyzers always run in the host process, so they must stay AnyCPU without a RID. -->
         <PlatformTarget Condition="'$(AlisGeneratorMode)' == 'true'">AnyCPU</PlatformTarget>
         <RuntimeIdentifier Condition="'$(AlisGeneratorMode)' == 'true'"></RuntimeIdentifier>

@@ -1603,6 +1603,8 @@
             <Platform Solution="*|simulator_arm64" Project="simulator_arm64" />
             <Platform Solution="*|simulator_x64" Project="simulator_x64" />
             <Platform Solution="*|wasm" Project="wasm" />
+            <Build Solution="Android|*" Project="false" />
+            <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Installer/test/Alis.App.Installer.Test.csproj">
             <Platform Solution="*|x64" Project="AnyCPU" />
@@ -1630,6 +1632,8 @@
             <Platform Solution="*|simulator_arm64" Project="simulator_arm64" />
             <Platform Solution="*|simulator_x64" Project="simulator_x64" />
             <Platform Solution="*|wasm" Project="wasm" />
+            <Build Solution="Android|*" Project="false" />
+            <Build Solution="Ios|*" Project="false" />
         </Project>
     </Folder>
 
@@ -1642,6 +1646,8 @@
             <Platform Solution="*|simulator_arm64" Project="simulator_arm64" />
             <Platform Solution="*|simulator_x64" Project="simulator_x64" />
             <Platform Solution="*|wasm" Project="wasm" />
+            <Build Solution="Android|*" Project="false" />
+            <Build Solution="Ios|*" Project="false" />
         </Project>
         <Project Path="1_Presentation/Engine/test/Alis.App.Engine.Test.csproj">
             <Platform Solution="*|x64" Project="AnyCPU" />

@@ -31,7 +31,7 @@
     </PropertyGroup>
 
     <!-- Mobile application profile: samples/games become Android or iOS app heads. -->
-    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsAndroid)' == 'true'">
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsSample)' == 'true' AND '$(_AlisIsAndroid)' == 'true'">
         <TargetFramework>net10.0-android</TargetFramework>
         <TargetFrameworks></TargetFrameworks>
         <OutputType>Exe</OutputType>
@@ -51,7 +51,7 @@
         <AlisMobilePlatform>Android</AlisMobilePlatform>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsIos)' == 'true'">
+    <PropertyGroup Condition="'$(AlisGeneratorMode)' != 'true' AND '$(AlisTestMode)' != 'true' AND '$(AlisLibraryMode)' != 'true' AND '$(_AlisIsSample)' == 'true' AND '$(_AlisIsIos)' == 'true'">
         <TargetFramework>net10.0-ios</TargetFramework>
         <TargetFrameworks></TargetFrameworks>
         <OutputType>Exe</OutputType>
@@ -73,18 +73,18 @@
         <AlisMobilePlatform>Ios</AlisMobilePlatform>
     </PropertyGroup>
 
-    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Android'">
+    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Android' AND '$(_AlisIsSample)' == 'true'">
         <Compile Include="$(SolutionDir).config/mobile/android/AlisMainActivity.cs" Link="AlisMobile/AlisMainActivity.cs" />
         <AndroidResource Include="$(SolutionDir).config/mobile/android/Resources/values/strings.xml" Link="Resources/values/strings.xml" />
     </ItemGroup>
 
     <!-- Module samples outside Presentation/Application become mobile apps too; they need the shared host from Alis. -->
-    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Android' OR '$(AlisMobilePlatform)' == 'Ios'">
+    <ItemGroup Condition="('$(AlisMobilePlatform)' == 'Android' OR '$(AlisMobilePlatform)' == 'Ios') AND '$(_AlisIsSample)' == 'true'">
         <ProjectReference Include="$(SolutionDir)2_Application/Alis/src/Alis.csproj"
                           Condition="!$(AlisProjectDirNormalized.Contains('/1_Presentation/')) AND !$(AlisProjectDirNormalized.Contains('/2_Application/'))" />
     </ItemGroup>
 
-    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Ios'">
+    <ItemGroup Condition="'$(AlisMobilePlatform)' == 'Ios' AND '$(_AlisIsSample)' == 'true'">
         <Compile Include="$(SolutionDir).config/mobile/ios/AlisMobileMain.cs" Link="AlisMobile/AlisMobileMain.cs" />
         <None Include="$(SolutionDir).config/mobile/ios/Info.plist" Link="Info.plist" LogicalName="Info.plist" Condition="!Exists('$(ProjectDir)Info.plist')" />
     </ItemGroup>

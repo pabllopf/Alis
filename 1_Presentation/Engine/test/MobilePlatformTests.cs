@@ -36,6 +36,12 @@ namespace Alis.App.Engine.Test
             Assert.Contains("AlisTargetOs", props);
             Assert.Contains("<CompilerVisibleProperty Include=\"OutputType\" />", props);
             Assert.Contains("<CompilerVisibleProperty Include=\"AndroidApplication\" />", props);
+            Assert.Contains("<_AlisIsSample>", props);
+            Assert.Contains("Contains('/sample/')", props);
+            Assert.Contains("EndsWith('/sample')", props);
+
+            string solution = File.ReadAllText(Path.Combine(root, "alis.slnx"));
+            Assert.Contains("<Build Solution=\"Android|*\" Project=\"false\" />", solution);
 
             string targets = File.ReadAllText(Path.Combine(root, ".config", "Config.targets"));
             Assert.Contains("net10.0-android", targets);
@@ -46,6 +52,7 @@ namespace Alis.App.Engine.Test
             Assert.Contains(".config/mobile/ios/Info.plist", targets);
             Assert.Contains("Module samples outside Presentation/Application", targets);
             Assert.Contains("!$(AlisProjectDirNormalized.Contains('/1_Presentation/'))", targets);
+            Assert.Contains("'$(_AlisIsSample)' == 'true'", targets);
 
             Assert.Contains("_AlisOverrideIosSimulatorRunArguments", targets);
             Assert.Contains("launch_ios_simulator.sh", targets);

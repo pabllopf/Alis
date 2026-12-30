@@ -46,8 +46,10 @@ When a platform is selected, runnable projects target one framework so
 (`net8.0;net10.0` for platform-selected Release builds) so both modern
 consumers can reference them. When the target OS is `Android` or `Ios`, shared
 libraries target `net10.0-android` or `net10.0-ios` respectively, and
-executables become native mobile app heads through the shared entry files in
-`.config/mobile/`. The `AlisTargetOs=Android|Ios` global property can be passed
+sample executables become native mobile app heads through the shared entry files in
+`.config/mobile/`; desktop tools (`Alis.App.Installer`, `Alis.App.Engine` and
+`Alis.Benchmark`) are excluded from Android/iOS solution builds and keep their
+desktop target. The `AlisTargetOs=Android|Ios` global property can be passed
 explicitly by tooling (the engine exporter uses it) to keep mobile OS selection
 stable across project-reference evaluation.
 
