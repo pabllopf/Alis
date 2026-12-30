@@ -45,7 +45,7 @@ namespace Alis.Test.Generator
         [Fact]
         public void ApplicationCatalog_ShouldDiscoverGameImplementation()
         {
-            Assert.Contains("Alis.Test.CatalogTestGame", ApplicationCatalog.GameTypeNames);
+            Assert.Contains("Alis.Test.Generator.CatalogTestGame", ApplicationCatalog.GameTypeNames);
         }
 
         /// <summary>
@@ -54,7 +54,7 @@ namespace Alis.Test.Generator
         [Fact]
         public void ApplicationCatalog_ShouldDiscoverBuilderImplementation()
         {
-            Assert.Contains("Alis.Test.CatalogTestBuilder", ApplicationCatalog.BuilderTypeNames);
+            Assert.Contains("Alis.Test.Generator.CatalogTestBuilder", ApplicationCatalog.BuilderTypeNames);
         }
     }
 

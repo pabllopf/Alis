@@ -44,7 +44,7 @@ namespace Alis.Core.Aspect.Math.Test.Generator
         [Fact]
         public void MathShapeCatalog_ShouldDiscoverShapeImplementations()
         {
-            Assert.Contains("Alis.Core.Aspect.Math.Test.CatalogTestShape", MathShapeCatalog.ShapeTypeNames);
+            Assert.Contains("Alis.Core.Aspect.Math.Test.Generator.CatalogTestShape", MathShapeCatalog.ShapeTypeNames);
         }
     }
 
