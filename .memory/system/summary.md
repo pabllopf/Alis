@@ -49,3 +49,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 4
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Glfw/src/GameWindow.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Glfw/src/GameWindow.cs
+CoverageBefore: 0.0%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 2
+Status: DONE
+```
