@@ -84,6 +84,11 @@ namespace Alis.App.Engine.Test
                 string normalized = project.Replace('\\', '/');
                 if (!normalized.Contains("/src/") || normalized.Contains("/obj/") || normalized.Contains("/bin/")) continue;
                 sampleCount++;
+                string manifest = Path.Combine(Path.GetDirectoryName(project) ?? string.Empty, "AndroidManifest.xml");
+                Assert.True(File.Exists(manifest), "Missing AndroidManifest.xml: " + manifest);
+                string manifestText = File.ReadAllText(manifest);
+                Assert.Contains("<manifest xmlns:android=", manifestText);
+                Assert.Contains("android.permission.INTERNET", manifestText);
                 string text = File.ReadAllText(project);
                 Assert.Contains("Label=\"Mobile (Android and iOS)\"", text);
                 Assert.Contains("<ApplicationTitle Condition=\"'$(_AlisIsAndroid)' == 'true' OR '$(_AlisIsIos)' == 'true'\">", text);

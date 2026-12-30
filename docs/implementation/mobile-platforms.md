@@ -14,7 +14,7 @@ target-framework selection and native build profile.
 | Area | Implementation | Status |
 | --- | --- | --- |
 | Build matrix | Shared `.config/Config.props`, `Library.props` and `Config.targets` select `net10.0-android` / `net10.0-ios` for configuration (`Android` / `Ios`), platform (`arm64`, `x64`, `simulator_arm64`, `simulator_x64`) or RID (`android-*`, `ios-*`) selection. `AlisTargetOs=Android|Ios` is an explicit global override used by the exporter. | Done |
-| Per-sample project metadata | Every sample `src/*.csproj` contains a `Mobile (Android and iOS)` property group with its display title, `com.alis.<assembly>` application id, version `1`/`1.0`, `SupportedOSPlatformVersion` `21.0` for Android and `13.0` for iOS, `AndroidPackageFormat` `apk`, and iOS `UseInterpreter`, `MtouchLink=None` and `ValidateXcodeVersion=false`. | Done |
+| Per-sample project metadata | Every sample `src/*.csproj` contains a `Mobile (Android and iOS)` property group with its display title, `com.alis.<assembly>` application id, version `1`/`1.0`, `SupportedOSPlatformVersion` `21.0` for Android and `13.0` for iOS, `AndroidPackageFormat` `apk`, and iOS `UseInterpreter`, `MtouchLink=None` and `ValidateXcodeVersion=false`. Each sample `src` also contains an `AndroidManifest.xml` template so the Android SDK and Rider's Xamarin.Android run configuration can resolve the manifest while SDK metadata and `[Activity]` attributes are merged into it at build time. | Done |
 | Shared libraries | `Alis`, `Alis.Core*` and `Alis.Extension.*` retarget to the mobile TFM when the target OS is mobile; desktop/web builds remain unchanged. | Done |
 | Android host | `.config/mobile/android/AlisMainActivity.cs` launches `AlisAndroidActivity`, which hosts a `GLSurfaceView` (GLES3), forwards lifecycle, touch and hardware back/key events, and invokes the sample's `Program.Main` by reflection. | Done |
 | iOS host | `.config/mobile/ios/AlisMobileMain.cs` and `Info.plist` launch `AlisIosAppDelegate`, which hosts a `GLKViewController`/`GLKView` (EAGL OpenGL ES 3), forwards multi-touch and invokes `Program.Main` by reflection. | Done |
@@ -173,9 +173,12 @@ package paths (`.apk` / `.app`) are added to `EngineExportResult.Artifacts`.
 
 ## Verification
 
-- All 31 sample projects under `2_Application/Alis/samples/*/src` compile and
-  package for `Android|arm64` (signed APK) and `Ios|simulator_arm64` (`.app` bundle)
-  with zero warnings and zero errors.
+- All 31 sample projects under `2_Application/Alis/samples/*/src` include an
+  `AndroidManifest.xml` template and compile and package for `Android|arm64`
+  (signed APK) and `Ios|simulator_arm64` (`.app` bundle) with zero warnings and
+  zero errors. The manifest template lets Rider/Xamarin.Android resolve the
+  manifest when running a sample and is merged with the shared activity and
+  per-project application metadata by the .NET Android SDK.
 - All 31 iOS sample apps were installed and launched on the booted iPhone 17 Pro
   simulator (iOS 26.5) and verified still running after startup, including the new
   Pool Legends, Farming Simulator, Spherical, Project Z, Tetris, Pac-Man,
