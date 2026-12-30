@@ -149,3 +149,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 1
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Media/FFmpeg/src/Video/AudioVideoWriter.cs
+
+```text
+File: 1_Presentation/Extension/Media/FFmpeg/src/Video/AudioVideoWriter.cs
+CoverageBefore: 50.0%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 3
+Status: DONE
+```
