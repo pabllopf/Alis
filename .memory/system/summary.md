@@ -59,3 +59,13 @@ CoverageAfter: pending SonarCloud rescan
 TestsAdded: 2
 Status: DONE
 ```
+
+## 1_Presentation/Extension/Graphic/Sdl2/src/Mapping/SdlInputConst.cs
+
+```text
+File: 1_Presentation/Extension/Graphic/Sdl2/src/Mapping/SdlInputConst.cs
+CoverageBefore: 0.0%
+CoverageAfter: pending SonarCloud rescan
+TestsAdded: 2
+Status: DONE
+```
